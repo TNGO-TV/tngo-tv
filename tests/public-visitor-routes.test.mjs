@@ -30,7 +30,13 @@ test(
     const browser = await launchBrowser(chromium);
     t.after(() => browser.close());
     const page = await browser.newPage();
-    for (const slug of ["pof-usa", "hardy-rifles", "archon-firearms", "grayboe-rifle-stocks", "keltec-usa"]) {
+    for (const slug of [
+      "pof-usa",
+      "hardy-rifles",
+      "archon-firearms",
+      "grayboe-rifle-stocks",
+      "keltec-usa",
+    ]) {
       const response = await page.request.get(origin + "/brands/" + slug);
       assert.equal(response.status(), 404, slug);
     }
@@ -158,11 +164,16 @@ test(
     const page = await browser.newPage();
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.
     const anchors = [
-      ["/", 'a[data-home-layer="Tab"][href="/news"]', { href: "/news", "data-home-layer": "Tab" }],
+      ["/", 'a.r1-nav-link[href="/news"]', { href: "/news", class: "r1-nav-link" }],
       [
         "/",
-        'a[data-home-layer="More"][href="/news#feature"]',
-        { href: "/news#feature", "data-home-layer": "More" },
+        'a[data-home-layer="Icon/Search"]',
+        {
+          href: "/search",
+          "data-home-layer": "Icon/Search",
+          "aria-label": "Search TNGO",
+          class: "r1-btn-ghost !min-h-[38px] !px-2.5",
+        },
       ],
       [
         "/news",

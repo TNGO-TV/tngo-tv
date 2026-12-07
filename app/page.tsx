@@ -1,6 +1,7 @@
 import { logError } from "../lib/server/log";
 import type { Metadata } from "next";
 import { defaultHomepage } from "../lib/domain/homepage";
+import { publicHomepage } from "../lib/server/homepage";
 import { publishedHomeMedia } from "../lib/server/home-editorial";
 import { listCalendarEvents } from "../lib/server/calendar";
 import { homepageNewsFeed } from "../lib/server/home-news";
@@ -12,7 +13,17 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const device = deviceFromRequest(await headers());
-  const [media, news, events] = await Promise.all([
+  const [content, media, news, events] = await Promise.all([
+    publicHomepage().catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.home.content", error);
+      }
+      return defaultHomepage;
+    }),
     publishedHomeMedia().catch((error) => {
       const failure = error as { name?: string; status?: number } | null;
       if (
@@ -37,7 +48,7 @@ export default async function Home() {
   ]);
   return (
     <HomepageView
-      content={defaultHomepage}
+      content={content}
       media={media}
       news={news}
       events={events}

@@ -404,84 +404,53 @@ test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VID
   assert.match(html, />IMAGE</);
   assert.match(html, /src="\/api\/v1\/channels\/pof-usa\/flares\/flare1\/image\?v=1"/);
 });
-test("Homepage empty database keeps every section with Figma placecard counts and the dark hero", () => {
+test("Homepage empty database renders every redesigned broadcast section cleanly with zero legacy wireframe labels", () => {
   const html = renderToStaticMarkup(
     React.createElement(HomepageView, { content: domain.defaultHomepage }),
   );
   assert.match(html, /edHomeHero/);
   for (const id of [
     "about",
+    "news",
+    "sporting-calendar",
     "channels",
     "how-it-works",
     "flares-app",
-    "news",
-    "sporting-calendar",
     "opportunities",
     "academy",
   ]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  assert.equal(
-    (html.match(/data-placecard="true"/g) ?? []).length >= 20,
-    true,
-    "expected structure placecards",
-  );
-  assert.equal((html.match(/id="channels"[\s\S]*?<article class="edCard"/g) ?? []).length, 1);
-  assert.equal(
-    (
-      html.match(/id="channels"[\s\S]*?id="how-it-works"/)[0].match(/<article class="edCard"/g) ??
-      []
-    ).length,
-    4,
-  );
   assert.equal((html.match(/edHomeFormat-/g) ?? []).length, 3);
   assert.equal((html.match(/edOpportunity/g) ?? []).length, 3);
   assert.equal(
-    (html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard"/g) ?? []).length,
+    (html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard/g) ?? []).length,
     5,
   );
-  assert.equal(
-    (html.match(/id="news"[\s\S]*?id="sporting-calendar"/)[0].match(/edNewsPlacecard/g) ?? [])
-      .length,
-    1 + 4 + 3 + 3 + 3,
-  );
-  assert.equal(
-    (
-      html
-        .match(/id="sporting-calendar"[\s\S]*?id="opportunities"/)[0]
-        .match(/edEventRowPlacecard/g) ?? []
-    ).length >= 5,
-    true,
-  );
   assert.match(html, /Join TNGO/);
-  assert.doesNotMatch(html, /isEmpty|homeWheel|TNGO Test/i);
-  assert.match(
+  assert.match(html, /Built for Independence\./);
+  assert.match(html, /TNGO SOCIAL PLATFORM/);
+  assert.match(html, /PLATFORM INTEGRITY/);
+  assert.doesNotMatch(
     html,
-    /data-placeholder-kind="film" aria-label="Film 16:9 · 1920×1080"/,
-    "media placeholders carry their Figma label",
+    /isEmpty|homeWheel|TNGO Test|MEDIA SPEC|1920×1080|Verified 18\+|Kids and Teens|13 years or older/i,
   );
 });
-for (const [device, width, expected] of [
-  ["phone", 390, "Headline"],
-  ["desktop", 1440, "The range, the workshop, the field. On screen."],
-  ["tv", 1920, "The range, the workshop, the field. On screen."],
+for (const [device, width] of [
+  ["phone", 390],
+  ["desktop", 1440],
+  ["tv", 1920],
 ]) {
-  test(`the empty homepage introduction uses the approved ${width}px headline`, async () => {
-    const frame = JSON.parse(
-      await readFile(new URL(`../app/homepage/frames/${device}.json`, import.meta.url), "utf8"),
-    );
+  test(`the redesigned homepage introduction renders the broadcast headline at ${width}px`, async () => {
     const { HomepageView } = await loadHomeView({ device, width });
     const html = renderToStaticMarkup(
       React.createElement(HomepageView, {
         content: domain.defaultHomepage,
-        frames: { [device]: frame },
       }),
     );
-    const section = html.match(/id="about"[\s\S]*?id="channels"/)?.[0];
-    const intro = section?.match(/<h2 class="edTextPlaceholder"([^>]*)>([^<]*)<\/h2>/);
-    assert.ok(intro, "the introduction contains its headline");
-    assert.equal(intro[2], expected);
-    assert.equal(intro[1].includes('data-placeholder="text"'), device === "phone");
+    const section = html.match(/id="about"[\s\S]*?id="news"/)?.[0];
+    assert.ok(section, "spotlights section exists before news");
+    assert.match(section, /The range, the workshop, the field\. On screen\./);
   });
 }
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
@@ -586,6 +555,32 @@ test("Homepage download slots retain their identity when optional icon or store 
     css,
     /\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s+\.edMedia\s*\{\s*aspect-ratio:\s*1\s*;/,
   );
+});
+
+test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and omits demo handles", () => {
+  const edited = structuredClone(domain.defaultHomepage);
+  const byId = new Map(edited.sections.map((section) => [section.id, section]));
+  byId.get("hero").label = "TNGO BROADCAST DESK";
+  byId.get("hero").title = "Built for Competition.\nBuilt for Shooters.";
+  byId.get("hero").text = "Owner-edited homepage introduction.";
+  byId.get("hero").image = {
+    ...domain.emptyImage,
+    src: "/api/v1/homepage/assets/asset_partner_0123456789abcdef0123456789abcdef",
+    alt: "Hero artwork",
+  };
+  byId.get("brands").title = "Verified Manufacturer Channels";
+  byId.get("academy").title = "Structured Marksmanship Faculty";
+  byId.get("news").enabled = false;
+  const html = renderToStaticMarkup(React.createElement(HomepageView, { content: edited }));
+  assert.match(html, /TNGO BROADCAST DESK/);
+  assert.match(html, /Built for Competition\./);
+  assert.match(html, /Owner-edited homepage introduction\./);
+  assert.match(html, /asset_partner_0123456789abcdef0123456789abcdef/);
+  assert.match(html, /Verified Manufacturer Channels/);
+  assert.match(html, /Structured Marksmanship Faculty/);
+  assert.match(html, /id="news"/);
+  assert.match(html, /Brand Spotlight/);
+  assert.doesNotMatch(html, /@range_captain|MEDIA SPEC|DD MON|brands\.tngo\.tv|academy\.tngo\.tv/);
 });
 
 const Link = ({ children, ...props }) => React.createElement("a", props, children);
@@ -1126,18 +1121,18 @@ test("brand switcher retains the selected brand on its nested public library rou
   assert.match(html, /<option value="\/brands\/example" selected="">Example<\/option>/);
 });
 
-test("Homepage uses the approved master section order without the superseded wheel", async () => {
+test("Homepage uses the redesigned master section order without the superseded wheel", async () => {
   const html = renderToStaticMarkup(
     React.createElement(HomepageView, { content: domain.defaultHomepage }),
   );
   const order = [
     "edHomeHero",
     'id="about"',
+    'id="news"',
+    'id="sporting-calendar"',
     'id="channels"',
     'id="how-it-works"',
     'id="flares-app"',
-    'id="news"',
-    'id="sporting-calendar"',
     'id="opportunities"',
     'id="academy"',
     "edJoin",
