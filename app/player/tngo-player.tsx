@@ -16,6 +16,7 @@ import { useWatchHeartbeat } from "./use-watch-heartbeat";
 import "./tngo-player.css";
 
 const TngoPlayerStage = lazy(() => import("./tngo-player-stage"));
+const TngoPrerollStage = lazy(() => import("./tngo-preroll-stage"));
 
 export type TngoPlayerProps = {
   mode: TngoPlayerMode;
@@ -51,7 +52,53 @@ export type TngoPlayerProps = {
   className?: string;
 };
 
-export type TngoPlayerPhase = "idle" | "loading" | "playing" | "locked" | "error";
+export type TngoPlayerPhase = "idle" | "loading" | "preroll" | "playing" | "locked" | "error";
+
+/** The one spot a free viewer sees before a full film (served by TNGO, never an ad network). */
+export type TngoPreroll = {
+  ticket: string;
+  kind: "sponsor" | "house";
+  label: string;
+  advertiserName: string;
+  ctaLabel: string | null;
+  destinationUrl: string | null;
+  source: TngoPlayerSource;
+  skipAfterSeconds: number;
+};
+
+/** Asks for the pre-roll before a free film. Any failure means no pre-roll, never no film. */
+export async function resolvePreroll(
+  film: string,
+  signal: AbortSignal,
+): Promise<TngoPreroll | null> {
+  try {
+    const response = await fetch(`/api/v1/prerolls?film=${encodeURIComponent(film)}`, {
+      cache: "no-store",
+      credentials: "same-origin",
+      signal,
+    });
+    if (!response.ok) return null;
+    const body = (await response.json().catch(() => null)) as {
+      preroll?: (Omit<TngoPreroll, "source"> & { manifestUrl?: unknown }) | null;
+    } | null;
+    const spot = body?.preroll;
+    const source = tngoPlayerSource(spot?.manifestUrl);
+    if (!spot || !source || source.kind !== "mux" || !/^[A-Za-z0-9_-]{32}$/.test(spot.ticket))
+      return null;
+    return {
+      ticket: spot.ticket,
+      kind: spot.kind === "sponsor" ? "sponsor" : "house",
+      label: String(spot.label),
+      advertiserName: String(spot.advertiserName),
+      ctaLabel: typeof spot.ctaLabel === "string" ? spot.ctaLabel : null,
+      destinationUrl: typeof spot.destinationUrl === "string" ? spot.destinationUrl : null,
+      source,
+      skipAfterSeconds: Math.max(0, Math.min(60, Number(spot.skipAfterSeconds) || 0)),
+    };
+  } catch {
+    return null;
+  }
+}
 
 /** The playback endpoint declined under the free-tier rules (limit, region, network, members). */
 export class PlayerRefusal extends Error {
@@ -70,6 +117,15 @@ export async function resolvePlayerSource(
   signal: AbortSignal,
   humanCheck?: string | null,
 ): Promise<TngoPlayerSource> {
+  return (await resolvePlayback(endpoint, signal, humanCheck)).source;
+}
+
+/** The signed manifest and, for a free viewer's full film, the film to ask a pre-roll for. */
+export async function resolvePlayback(
+  endpoint: string | undefined,
+  signal: AbortSignal,
+  humanCheck?: string | null,
+): Promise<{ source: TngoPlayerSource; prerollFor: string | null }> {
   if (!endpoint) throw new Error("PLAYER_SOURCE_MISSING");
   const response = await fetch(endpoint, {
     cache: "no-store",
@@ -85,10 +141,16 @@ export async function resolvePlayerSource(
       throw new PlayerRefusal("MEMBERS_ONLY");
     throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
   }
-  const body = (await response.json().catch(() => null)) as { manifestUrl?: unknown } | null;
+  const body = (await response.json().catch(() => null)) as {
+    manifestUrl?: unknown;
+    prerollFor?: unknown;
+  } | null;
   const source = tngoPlayerSource(body?.manifestUrl);
   if (!source) throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
-  return source;
+  return {
+    source,
+    prerollFor: typeof body?.prerollFor === "string" ? body.prerollFor : null,
+  };
 }
 
 /**
@@ -118,6 +180,7 @@ export function TngoPlayer({
   const controller = useRef<AbortController | null>(null);
   const [phase, setPhaseState] = useState<TngoPlayerPhase>("idle");
   const [refusal, setRefusal] = useState<FreeRefusal | null>(null);
+  const [preroll, setPreroll] = useState<TngoPreroll | null>(null);
   const checkNode = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState<TngoPlayerSource | null>(null);
   const [media, setMedia] = useState<HTMLVideoElement | null>(null);
@@ -137,13 +200,15 @@ export function TngoPlayer({
     controller.current = abort;
     setSource(null);
     setRefusal(null);
+    setPreroll(null);
     setPhase("loading");
     try {
       let resolved: TngoPlayerSource | null;
+      let prerollFor: string | null = null;
       if (manifestUrl) resolved = tngoPlayerSource(manifestUrl);
       else {
         try {
-          resolved = await resolvePlayerSource(endpoint, abort.signal);
+          ({ source: resolved, prerollFor } = await resolvePlayback(endpoint, abort.signal));
         } catch (reason) {
           // A free play may first need the invisible human check; it runs once, then retries.
           if (!(reason instanceof PlayerRefusal && reason.code === "FREE_CHECK_REQUIRED"))
@@ -151,13 +216,22 @@ export function TngoPlayer({
           const node = checkNode.current;
           const token = node ? await runTurnstile(node, FREE_PLAY_ACTION, abort.signal) : null;
           if (!token) throw reason;
-          resolved = await resolvePlayerSource(endpoint, abort.signal, token);
+          ({ source: resolved, prerollFor } = await resolvePlayback(
+            endpoint,
+            abort.signal,
+            token,
+          ));
         }
       }
       if (abort.signal.aborted) return;
       if (!resolved) throw new Error("PLAYER_PLAYBACK_UNAVAILABLE");
+      // Free full films get one pre-roll; members, trailers and embeds never do.
+      const spot =
+        prerollFor && policy.prerolls ? await resolvePreroll(prerollFor, abort.signal) : null;
+      if (abort.signal.aborted) return;
       setSource(resolved);
-      setPhase("playing");
+      setPreroll(spot);
+      setPhase(spot ? "preroll" : "playing");
     } catch (reason) {
       if (abort.signal.aborted) return;
       if (reason instanceof PlayerRefusal) {
@@ -165,7 +239,7 @@ export function TngoPlayer({
         setPhase("locked");
       } else setPhase("error");
     }
-  }, [endpoint, manifestUrl, interceptPlay, setPhase]);
+  }, [endpoint, manifestUrl, interceptPlay, setPhase, policy.prerolls]);
 
   useEffect(() => {
     if (!startOnMount) return;
@@ -199,7 +273,11 @@ export function TngoPlayer({
       {priorityPoster && poster ? (
         <link rel="preload" as="image" href={poster} fetchPriority="high" />
       ) : null}
-      {phase === "playing" && source ? (
+      {phase === "preroll" && preroll ? (
+        <Suspense fallback={<PlayerPoster poster={poster} busy />}>
+          <TngoPrerollStage preroll={preroll} onDone={() => setPhase("playing")} />
+        </Suspense>
+      ) : phase === "playing" && source ? (
         <Suspense fallback={<PlayerPoster poster={poster} busy />}>
           <TngoPlayerStage
             title={title}
