@@ -132,7 +132,8 @@ jobs:
     # console errors or a crashed request. Screenshots are uploaded for every page.
     name: Rendered pages (${{ matrix.width }}px)
     needs: checks
-    runs-on: ubuntu-latest
+    # Playwright 1.56 cannot install its Chromium on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
