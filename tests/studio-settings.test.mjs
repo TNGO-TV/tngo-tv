@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
 import { load } from "./helpers/studios-fixture.mjs";
+const muxCredentials = await load("lib/server/mux-credentials.ts");
 
 const route = "app/api/studio/settings-check/route.ts";
 const document = await readFile("docs/SETTINGS.md", "utf8");
@@ -63,6 +64,7 @@ test("every setting read by application code has one documented row and an owner
     env: { DB: {}, CLERK_SECRET_KEY: "private", TNGO_EMBED_CLIENTS: "  " },
     getCustomerContext: () => ({ user: {} }),
     requireStudioOwner: async () => ({}),
+    ...muxCredentials,
   });
   const response = await GET(new Request("https://tngo.tv/api/studio/settings-check"));
   assert.match(response.headers.get("cache-control"), /no-store/);

@@ -1,3 +1,4 @@
+import { muxCredentialShape } from "../../../../lib/server/mux-credentials";
 import { env } from "cloudflare:workers";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { requireStudioOwner } from "../../../../lib/server/studio";
@@ -77,5 +78,9 @@ export async function GET(request: Request) {
       configured: typeof value === "string" ? value.trim().length > 0 : value != null,
     };
   });
-  return Response.json({ settings }, { headers: { "cache-control": "private, no-store" } });
+  const muxTokenShape = muxCredentialShape(
+    typeof bindings.MUX_TOKEN_ID === "string" ? bindings.MUX_TOKEN_ID : undefined,
+    typeof bindings.MUX_TOKEN_SECRET === "string" ? bindings.MUX_TOKEN_SECRET : undefined,
+  );
+  return Response.json({ settings, muxTokenShape }, { headers: { "cache-control": "private, no-store" } });
 }

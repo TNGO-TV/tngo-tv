@@ -2,6 +2,10 @@ import { prepareMuxIngest } from "./mux-ingest-plan";
 import { uploadStandardProblem } from "../domain/upload-standard";
 import type { RetainedOriginalReference } from "../domain/video-providers";
 
+/** Keys pasted from a .env file often keep quotes or a trailing newline; Mux then answers 401. */
+const cleanMuxCredential = (value: string | undefined) =>
+  value?.trim().replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
+
 export type StudioMuxAsset = {
   id: string;
   status: string;
@@ -28,6 +32,10 @@ export function createStudioMux(
   credentials: Credentials,
   fetcher: typeof fetch = fetch,
 ): StudioMux {
+  credentials = {
+    tokenId: cleanMuxCredential(credentials.tokenId),
+    tokenSecret: cleanMuxCredential(credentials.tokenSecret),
+  };
   async function request(path: string, body?: object): Promise<StudioMuxAsset> {
     if (!credentials.tokenId || !credentials.tokenSecret)
       throw new Error("MUX_INGEST_NOT_CONFIGURED");
