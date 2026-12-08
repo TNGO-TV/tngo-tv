@@ -7,8 +7,6 @@ export default function Page() {
       scope="advertising-studio"
       title="Advertising"
       list="Invoices"
-      frames={["229:2333", "229:2418", "229:2487"]}
-      dark
       fields={["Account", "Title", "Creator", "Price"]}
       action="Create invoice"
       rowAction="View"

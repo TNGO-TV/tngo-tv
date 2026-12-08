@@ -9,9 +9,9 @@ export const metadata = { title: "Your account | TNGO TV" };
 export default async function AccountPage() {
   const user = await requireCustomerUser("/account");
   return (
-    <div className="min-h-screen bg-[#0B0C0E] text-white">
+    <>
       <AgeGateBoundary />
       <AccountScreen mode="account" member={{ name: user.displayName, email: user.email }} />
-    </div>
+    </>
   );
 }

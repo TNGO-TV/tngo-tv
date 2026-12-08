@@ -25,15 +25,15 @@ test("Studio billing routes render native studioWorkspace without Figma layout f
   }
 });
 
-test("BillingPage studioWorkspace branch omits public chrome and wireframe placeholders", () => {
+test("BillingPage draws no Figma layout, public chrome or wireframe placeholders", () => {
   const source = read("app/billing-page.tsx");
-  const start = source.indexOf("if (p.studioWorkspace)");
-  const end = source.indexOf("if (p.layouts)");
-  assert.ok(start > 0 && end > start, "studioWorkspace branch should appear before layouts branch");
-  const branch = source.slice(start, end);
-  assert.match(branch, /billingStudioWorkspace/);
-  assert.doesNotMatch(branch, /FoundationsHeader|HomeBottomNav|FigmaLayoutView|TextPlaceholder/);
-  assert.doesNotMatch(branch, /placeholder="Label"/);
+  assert.match(source, /billingStudioWorkspace/);
+  assert.match(source, /<PageHead/);
+  assert.doesNotMatch(
+    source,
+    /FoundationsHeader|HomeBottomNav|FigmaLayoutView|TextPlaceholder|figma/i,
+  );
+  assert.doesNotMatch(source, /placeholder="Label"/);
 });
 
 test("ShopShell draws no header or bottom nav of its own; the site header is the only one", () => {

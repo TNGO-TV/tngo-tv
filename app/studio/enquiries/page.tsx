@@ -7,8 +7,6 @@ export default function Page() {
       scope="enquiries"
       title="Brand enquiries"
       list="Enquiries"
-      frames={["229:2734", "229:2800", "229:2850"]}
-      dark
       fields={[]}
       action={null}
       rowAction={null}

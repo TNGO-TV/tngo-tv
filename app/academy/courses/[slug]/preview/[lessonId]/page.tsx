@@ -6,7 +6,7 @@ import { getPublishedAcademyCourse } from "../../../../../../lib/server/academy-
 import { requireCustomerUser } from "../../../../../customer-auth";
 import { PreviewContent } from "./preview-content";
 import { CourseVideo } from "../../../../course-video";
-import { AcademyPageHead } from "../../../../_ui/course-card";
+import { PageHead } from "../../../../../ui/page-head";
 
 export default async function PreviewLesson({
   params,
@@ -42,7 +42,7 @@ export default async function PreviewLesson({
     );
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[
           { label: "Academy", href: "/academy" },
           { label: course.title, href: coursePath },
@@ -57,7 +57,7 @@ export default async function PreviewLesson({
             View course
           </Link>
         </div>
-      </AcademyPageHead>
+      </PageHead>
       <section className="tv-section">
         <div className="tv-container grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div

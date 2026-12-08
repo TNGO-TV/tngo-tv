@@ -5,7 +5,7 @@ import AcademyCoursePage, {
 } from "../../courses/[slug]/page";
 import { getPublishedAcademyCourse } from "../../courses/published-course";
 import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
-import { AcademyPageHead } from "../../_ui/course-card";
+import { PageHead } from "../../../ui/page-head";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -41,7 +41,7 @@ export default async function UpcomingCoursePage({
   if (published) return <AcademyCoursePage params={params} />;
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: course.title }]}
         eyebrow="Planned course"
         title={course.title}
