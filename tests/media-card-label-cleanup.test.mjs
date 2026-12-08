@@ -25,8 +25,9 @@ test("Channel Studio separates image artwork from private video playback process
   assert.doesNotMatch(cards, /humanize\(media\.orientation|>IMAGE<|>FILM<|bsImageMark/);
   assert.match(cards, /isVideo && privatePlaybackReady/);
   assert.match(cards, /isVideo && formatDuration/);
-  // Media without artwork shows the frame's labelled placeholder (Placecard), never a made-up mark.
-  assert.match(cards, /<Placecard kind=\{isVideo \? "film" : "image"\} \/>/);
+  // Media without artwork leaves its neutral tile empty: no placeholder words or made-up mark.
+  assert.match(cards, /\{artwork && <img src=\{artwork\} alt="" \/>\}/);
+  assert.doesNotMatch(cards, /Placecard/);
   assert.doesNotMatch(cards, /aria-label="Video coming soon"/);
   assert.match(cards, /!isVideo\s*\? "Channel artwork\. No video processing applies\."/);
   assert.match(cards, /!isVideo\s*\? media\.releaseStatus \|\| "private_artwork"/);
