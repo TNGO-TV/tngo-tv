@@ -936,4 +936,7 @@ test("Brand page header shows the whole horizontal logo and its banner never cut
     css,
     /\.channelLogo \{[^}]*height: 72px;[^}]*aspect-ratio: 3 \/ 1;[^}]*object-fit: contain;/,
   );
+  // On phones the name takes its own full-width row, so it never breaks mid-word beside the logo.
+  const phone = css.slice(css.indexOf("@media (max-width: 767px)"));
+  assert.match(phone, /\.channelTitle \{[^}]*order: 3;[^}]*flex-basis: 100%;/);
 });
