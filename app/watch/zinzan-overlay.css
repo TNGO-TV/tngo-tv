@@ -317,13 +317,6 @@
 
 /* The resting shoppable frame leaves the film clear. Pointer entry or keyboard
    focus reveals the existing player controls, including when the film is paused. */
-.publishedFilm:has(.zinzanDots):not(:hover):not(:focus-visible):not(
-    :has(.filmPlayerControls :focus-visible)
-  )
-  .filmPlayerControls {
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* Native dismissal artwork sits within the labelled, focusable 56 × 46 control. */
 .zinzanDismissGlyph {

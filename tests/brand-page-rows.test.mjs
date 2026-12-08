@@ -202,7 +202,6 @@ test("row tiles use the media standard: 16:9 films, 9:16 Stories, 4:5 Flares, co
   assert.match(rows, /\.brandRow--flares \{[^}]*--brand-row-ratio: 4 \/ 5;/);
   assert.match(rows, /aspect-ratio: var\(--brand-row-ratio\);/);
   assert.match(rows, /\.brandRowMedia > img \{[^}]*object-fit: cover;/);
-  assert.match(rows, /-webkit-line-clamp: 2;/);
   assert.match(rows, /scroll-snap-type: x mandatory;/);
   assert.match(rows, /--brand-row-film: 410px;[\s\S]*--brand-row-story: 225px;/);
   assert.match(
