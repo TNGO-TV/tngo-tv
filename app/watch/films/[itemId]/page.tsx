@@ -2,13 +2,10 @@ import { logError } from "../../../../lib/server/log";
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getPublicWatchFilm, listPublicWatchFilms } from "../../../../lib/server/public-watch-film";
 import { AgeGateBoundary } from "../../../age-gate";
-import { FilmPlayer } from "../../film-player";
-import { FilmActions } from "../../film-actions";
-import { Rail, Section, filmTile } from "../../watch-ui";
-import { FilmFrame } from "./film-frame";
+import { Rail, Section } from "../../watch-ui";
+import { FilmView } from "./film-view";
 import { StoryViewer } from "../../story-viewer";
 import { listPublicCreatorWatchFilms } from "../../../../lib/server/public-creator-film";
 import { WatchShell } from "../../watch-shell";
@@ -71,9 +68,7 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
   const tv = (await searchParams)?.tv === "1";
   const film = await readFilm(itemId);
   if (!film) notFound();
-  const frameEligible = !("frameEligible" in film && film.frameEligible === false);
   const channelHref = film.channelPath ?? `/brands/${encodeURIComponent(film.channelSlug)}`;
-  const path = `/watch/films/${encodeURIComponent(film.id)}`;
   const endpoint =
     film.playbackEndpoint ??
     `/api/v1/official-channel-media/${encodeURIComponent(film.id)}/playback`;
@@ -92,64 +87,30 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
       dangerouslySetInnerHTML={{ __html: jsonLdText(structured) }}
     />
   ) : null;
-  // The TV app keeps its focus-navigated shell; every browser gets the approved Player frame.
-  if ((tv || film.shortForm) && frameEligible)
-    return (
-      <WatchShell tv={tv}>
-        {structuredData}
-        <AgeGateBoundary />
-        {film.shortForm ? (
-          <StoryViewer film={film} />
-        ) : (
-          <main className="wxMain wxFilm">
-            <FilmPlayer
-              className="wxPlayer publishedFilm"
-              title={film.title}
-              progressEndpoint={"/api/v1/watch/progress?film=" + encodeURIComponent(film.id)}
-              captionsEndpoint={film.captionsEndpoint}
-              endpoint={endpoint}
-              poster={film.thumbnailPath}
-              details={
-                <div className="wxFilmIdentity">
-                  <h1>{film.title}</h1>
-                  <Link prefetch={false} href={channelHref} data-tv-focus="">
-                    {film.channelName}
-                  </Link>
-                </div>
-              }
-            />
-            <FilmActions key={film.id} title={film.title} path={path} filmId={film.id} />
-            <Section
-              heading="Films"
-              more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}
-            >
-              <Rail films={more} kind="film" />
-            </Section>
-          </main>
-        )}
-      </WatchShell>
-    );
   return (
-    <>
+    <WatchShell tv={tv}>
       {structuredData}
       <AgeGateBoundary />
-      <FilmFrame
-        key={film.id}
-        film={{
-          frameEligible,
-          id: film.id,
-          title: film.title,
-          channelName: film.channelName,
-          channelHref,
-          endpoint,
-          captionsEndpoint: film.captionsEndpoint,
-          poster: film.thumbnailPath,
-          moreHref: `/watch?channel=${encodeURIComponent(film.channelSlug)}`,
-        }}
-        more={more
-          .map(filmTile)
-          .filter((item): item is NonNullable<ReturnType<typeof filmTile>> => item !== null)}
-      />
-    </>
+      {film.shortForm ? (
+        <StoryViewer film={film} />
+      ) : (
+        <main className="wxMain wxFilm tv-surface">
+          <FilmView
+            film={{
+              id: film.id,
+              title: film.title,
+              channelName: film.channelName,
+              channelHref,
+              endpoint,
+              captionsEndpoint: film.captionsEndpoint,
+              poster: film.thumbnailPath,
+            }}
+          />
+          <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}>
+            <Rail films={more} kind="film" empty={`No other films from ${film.channelName} yet.`} />
+          </Section>
+        </main>
+      )}
+    </WatchShell>
   );
 }

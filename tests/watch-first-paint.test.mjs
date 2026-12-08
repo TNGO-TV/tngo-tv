@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { publicWorker } from "./helpers/public-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
-test("the first Watch document exposes its phone frame without a client reveal", async (t) => {
+test("the first Watch document shows its page without a client reveal", async (t) => {
   const worker = await publicWorker(t);
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
@@ -15,8 +15,9 @@ test("the first Watch document exposes its phone frame without a client reveal",
   });
   const response = await page.goto(new URL("/watch", await worker.ready).href);
   assert.equal(response.status(), 200);
-  const frame = page.locator('[data-figma-route="/watch"][data-figma-device="phone"]');
-  assert.ok(await frame.isVisible());
-  assert.equal(await frame.evaluate((node) => Boolean(node.closest("[hidden]"))), false);
+  const main = page.locator("main.wxMain");
+  assert.ok(await main.isVisible());
+  assert.equal(await main.evaluate((node) => Boolean(node.closest("[hidden]"))), false);
+  assert.equal(await page.locator("[data-figma-route]").count(), 0);
   assert.ok(await page.getByRole("dialog").isVisible());
 });

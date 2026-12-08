@@ -15,9 +15,6 @@ export type WatchTile = {
   srcSet?: string;
 };
 
-/** Desktop Figma 82:13101 / 82:13581 visible columns. CSS still collapses on tablet/phone. */
-export const PLACECARD_COUNTS = { film: 3, story: 5, flare: 4 } as const;
-
 function thumbnailSrcSet(image: string) {
   const separator = image.includes("?") ? "&" : "?";
   return [400, 640, 800, 1280]
@@ -25,7 +22,7 @@ function thumbnailSrcSet(image: string) {
     .join(", ");
 }
 
-/** Foundations Tile, with reviewed content replacing Figma's size/title slots. */
+/** One film, story or flare: its picture, title and channel. */
 export function Tile({ item, priority = false }: { item: WatchTile; priority?: boolean }) {
   const sizes =
     item.kind === "story"
@@ -40,12 +37,6 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
       data-tv-focus=""
     >
       <span className={`wxMedia wxMedia-${item.kind}`}>
-        <span
-          className={`wxBadge wxBadge-${item.kind === "flare" ? "image" : "video"}`}
-          aria-hidden="true"
-        >
-          {item.kind === "flare" ? "IMAGE" : "▶ VIDEO"}
-        </span>
         <img
           src={item.image}
           srcSet={
@@ -63,15 +54,6 @@ export function Tile({ item, priority = false }: { item: WatchTile; priority?: b
       <strong className="wxTitle">{item.title}</strong>
       <span className="wxMeta">{item.channelName}</span>
     </Link>
-  );
-}
-
-/** Grey Figma placecard — infrastructure placeholder, not brand media or invented copy. */
-export function PlaceTile({ kind }: { kind: TileKind }) {
-  return (
-    <div className={`wxTile wxTile-${kind} wxTile-placecard`} data-placecard="true">
-      <span className={`wxMedia wxMedia-${kind}`} data-placeholder-kind={kind}></span>
-    </div>
   );
 }
 
@@ -95,26 +77,19 @@ export function Rail({
   items,
   kind,
   priority = false,
+  empty,
 }: {
   id?: string;
   films?: PublicWatchFilm[];
   items?: WatchTile[];
   kind?: TileKind;
   priority?: boolean;
+  /** Said in place of the row when it has nothing yet. */
+  empty: string;
 }) {
   const tiles = items ?? films.map(filmTile).filter((item): item is WatchTile => item !== null);
   const railKind = kind ?? tiles[0]?.kind ?? "film";
-  if (!tiles.length) {
-    return (
-      <ul className={`wxRail wxRail-${railKind}`} id={id} data-placecards="true">
-        {Array.from({ length: PLACECARD_COUNTS[railKind] }, (_, index) => (
-          <li key={`placecard-${railKind}-${index}`}>
-            <PlaceTile kind={railKind} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  if (!tiles.length) return <p className="tv-empty">{empty}</p>;
   return (
     <ul className={`wxRail wxRail-${railKind}`} id={id}>
       {tiles.slice(0, 12).map((item, index) => (

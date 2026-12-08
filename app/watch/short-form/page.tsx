@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../../age-gate";
 import { ShortFormDiscovery } from "./discovery";
+import { WatchShell } from "../watch-shell";
 
 export const metadata: Metadata = {
   title: "Stories | TNGO TV",
@@ -19,9 +20,9 @@ export default async function ShortFormPage({
       ? params.channel
       : undefined;
   return (
-    <>
+    <WatchShell>
       <AgeGateBoundary />
       <ShortFormDiscovery key={channel || "all"} channel={channel} />
-    </>
+    </WatchShell>
   );
 }

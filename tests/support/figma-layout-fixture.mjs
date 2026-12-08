@@ -49,10 +49,6 @@ export const layout = async (slug) =>
   JSON.parse(
     await readFile(new URL(`../../app/figma-layouts/data/${slug}.json`, import.meta.url), "utf8"),
   );
-export async function watchBindings() {
-  const footer = await load("app/figma-layouts/footer.ts", { ...bind });
-  return load("app/watch/watch-exact-bindings.ts", { ...bind, bindFooter: footer.bindFooter });
-}
 export async function brandPageDeps() {
   const linkIcons = await load("app/channels/channel-link-icons.tsx");
   return {
