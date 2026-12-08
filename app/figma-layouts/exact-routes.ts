@@ -28,7 +28,6 @@ export const exactRoutes: ReadonlySet<string> = new Set([
   "/shooting-sports",
   "/advertise",
   "/viewers/[slug]",
-  "/course-studio",
   "/enquire",
   "/tv",
   "/sign-in",

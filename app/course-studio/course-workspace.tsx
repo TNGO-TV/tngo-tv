@@ -8,21 +8,10 @@ import { useQuizBuilder } from "./quiz-builder";
 import { useVideoBuilder } from "./video-builder";
 import type { Hotspot } from "./video-model";
 import { CourseVideo } from "../academy/course-video";
-import {
-  FigmaLayoutView,
-  type Device,
-  type RouteLayouts,
-} from "../figma-layouts/figma-layout-view";
-import { DEVICES } from "../figma-layouts/bind";
-import {
-  studioEditorBindings,
-  studioHomeBindings,
-  studioSlot,
-  studioState,
-  type EditorSession,
-  type StudioState,
-  type StudioStudent,
-} from "./studio-frames";
+import { PageHead } from "../ui/page-head";
+import type { EditorSession, StudioStudent } from "./studio-types";
+import { LAYOUTS, LAYOUT_CHIPS, hasImage, textSlots } from "./slide-model";
+import { QUESTION_TYPES, QUESTIONS, TYPE_CHIPS } from "./quiz-model";
 type Course = Awaited<ReturnType<typeof studioCourse>>;
 type Analytics = Awaited<ReturnType<typeof studioAnalytics>>;
 type Student = StudioStudent;
@@ -48,28 +37,6 @@ async function api<T>(path: string, body?: object): Promise<T> {
   if (!response.ok) throw new Error(result.message || "Course Studio unavailable");
   return result;
 }
-// Each tabbed frame loads when the Studio first enters that state.
-const frames: Record<StudioState, () => Promise<{ default: unknown }>> = {
-  outline: () => import("../figma-layouts/data/course-studio--studio-outline.json"),
-  pricing: () => import("../figma-layouts/data/course-studio--studio-pricing.json"),
-  students: () => import("../figma-layouts/data/course-studio--studio-students.json"),
-  analytics: () => import("../figma-layouts/data/course-studio--studio-analytics.json"),
-  slides: () => import("../figma-layouts/data/course-studio--studio-slides.json"),
-  slidesTitle: () => import("../figma-layouts/data/course-studio--studio-slidesTitle.json"),
-  slidesImageText: () => import("../figma-layouts/data/course-studio--studio-slidesImageText.json"),
-  slidesSteps: () => import("../figma-layouts/data/course-studio--studio-slidesSteps.json"),
-  slidesCompare: () => import("../figma-layouts/data/course-studio--studio-slidesCompare.json"),
-  quiz: () => import("../figma-layouts/data/course-studio--studio-quiz.json"),
-  quizMultiple: () => import("../figma-layouts/data/course-studio--studio-quizMultiple.json"),
-  quizTrueFalse: () => import("../figma-layouts/data/course-studio--studio-quizTrueFalse.json"),
-  interactiveVideo: () =>
-    import("../figma-layouts/data/course-studio--studio-interactiveVideo.json"),
-  imageUpload: () => import("../figma-layouts/data/course-studio--studio-imageUpload.json"),
-  saveConflict: () => import("../figma-layouts/data/course-studio--studio-saveConflict.json"),
-  ownershipRevoked: () =>
-    import("../figma-layouts/data/course-studio--studio-ownershipRevoked.json"),
-  sessionClosed: () => import("../figma-layouts/data/course-studio--studio-sessionClosed.json"),
-};
 const CHANNELS = [
   ["firearms-101", "Firearms 101"],
   ["skills-and-training", "Skills and Training"],
@@ -100,17 +67,23 @@ const lengthOf = (kind: string, hours: number) =>
 const idle: EditorSession = { state: "idle", upload: "none", message: "" };
 const LESSON_DRAG = "application/x-tngo-lesson";
 
+const ADD_MENU: Array<[string, string]> = [
+  ["Section", "section"],
+  ["Video lesson", "video"],
+  ["Slides", "slides"],
+  ["Quiz", "quiz"],
+  ["Document / PDF", "document"],
+  ["Downloadable file", "download"],
+];
 const STUDIO_TABS = ["Outline", "Lesson editor", "Pricing", "Students", "Analytics"];
 export default function CourseWorkspace({
   initialCourseId,
   initialLessonId = "",
   initialTab = "",
-  homeFrames,
 }: {
   initialCourseId: string;
   initialLessonId?: string;
   initialTab?: string;
-  homeFrames: RouteLayouts;
 }) {
   const [courses, setCourses] = useState<Array<{ id: string; name: string }>>([]);
   const [selected, setSelected] = useState(initialCourseId || "");
@@ -130,13 +103,10 @@ export default function CourseWorkspace({
   const [days, setDays] = useState(30);
   const from = useMemo(() => periodStart(days), [days]);
   const [session, setSession] = useState<EditorSession>(idle);
-  const [imageOpen, setImageOpen] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const [addName, setAddName] = useState("");
   const [channel, setChannel] = useState("firearms-101");
   const [addKind, setAddKind] = useState("slides");
-  const [loaded, setLoaded] = useState<Partial<Record<StudioState, RouteLayouts>>>({});
-  const [shown, setShown] = useState<StudioState | null>(null);
   useEffect(() => {
     let active = true;
     void api<{ courses: Array<{ id: string; name: string }> }>("")
@@ -277,7 +247,6 @@ export default function CourseWorkspace({
     setTitle(chosen?.name ?? "");
     setSectionTitle(source?.sections.find((s) => s.id === chosen?.sectionId)?.title ?? "");
     setSession(idle);
-    setImageOpen(false);
     setVideoTime(0);
     setSeek(undefined);
   };
@@ -331,7 +300,6 @@ export default function CourseWorkspace({
     (lesson.slide_category !== "video" || lesson.videoReady) &&
     !lesson.tags.includes("intro"),
   );
-  const editing = Boolean(course);
   const slideLesson = Boolean(editable && lesson?.slide_category === "slides");
   const quizLesson = Boolean(editable && lesson?.slide_category === "quiz");
   const videoLesson = Boolean(editable && lesson?.slide_category === "video");
@@ -360,55 +328,11 @@ export default function CourseWorkspace({
   const question = quizLesson ? quiz.current : (video.current?.question ?? null);
   const edits = quizLesson ? quiz : video;
   const slide = builder.current;
-  const state = studioState(
-    lesson?.slide_category,
-    session,
-    tab,
-    slideLesson ? { layout: slide?.layout ?? null, imageOpen } : null,
-    quizLesson ? (question?.type ?? null) : null,
-  );
-  useEffect(() => {
-    let active = true;
-    if (!editing || loaded[state]) return;
-    void frames[state]().then((module) => {
-      if (!active) return;
-      setLoaded((value) => ({ ...value, [state]: module.default as RouteLayouts }));
-      setShown(state);
-    });
-    return () => {
-      active = false;
-    };
-  }, [editing, state, loaded]);
-  const editorFrames = loaded[state] ?? (shown ? loaded[shown] : undefined);
   const lessonReviews =
     course?.pendingH5pReviews.filter((review) => review.lessonId === lessonId) ?? [];
-  const live = tab === "Lesson editor" && lesson && (
-    <div className="figmaStudioLive">
-      {["document", "download"].includes(lesson.slide_category) && (
-        <LessonFileUpload
-          key={lesson.id}
-          courseId={selected}
-          lessonId={lesson.id}
-          onComplete={reload}
-        />
-      )}
-      {videoLesson && (
-        <button
-          type="button"
-          disabled={working}
-          onClick={() => void mutate({ action: "intro", lessonId: lesson.id })}
-        >
-          Use as intro
-        </button>
-      )}
-      {lessonReviews.map((review) => (
-        <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
-      ))}
-    </div>
-  );
   const addDialog = adding && (
     <form
-      className="figmaSheet figmaStudioDialog"
+      className="tv-panel tv-form csDialog"
       role="dialog"
       aria-label={adding === "course" ? "New course" : `Add ${KINDS[adding] ?? adding}`}
       onSubmit={(event) => {
@@ -426,17 +350,20 @@ export default function CourseWorkspace({
                 ? "Add lesson"
                 : `Add ${KINDS[adding]?.toLowerCase() ?? ""} lesson`}
         </h2>
-        <button type="button" onClick={() => setAdding(null)}>
+        <button type="button" className="tv-btn-ghost" onClick={() => setAdding(null)}>
           Cancel
         </button>
       </header>
-      <label>
-        {adding === "course"
-          ? "Course title"
-          : adding === "section"
-            ? "Section title"
-            : "Lesson title"}
+      <label className="tv-field">
+        <span>
+          {adding === "course"
+            ? "Course title"
+            : adding === "section"
+              ? "Section title"
+              : "Lesson title"}
+        </span>
         <input
+          className="tv-input"
           autoFocus
           required
           maxLength={200}
@@ -445,9 +372,13 @@ export default function CourseWorkspace({
         />
       </label>
       {adding === "course" && (
-        <label>
-          Channel
-          <select value={channel} onChange={(event) => setChannel(event.target.value)}>
+        <label className="tv-field">
+          <span>Channel</span>
+          <select
+            className="tv-select"
+            value={channel}
+            onChange={(event) => setChannel(event.target.value)}
+          >
             {CHANNELS.map(([id, label]) => (
               <option key={id} value={id}>
                 {label}
@@ -457,9 +388,13 @@ export default function CourseWorkspace({
         </label>
       )}
       {adding === "lesson-kind" && (
-        <label>
-          Lesson type
-          <select value={addKind} onChange={(event) => setAddKind(event.target.value)}>
+        <label className="tv-field">
+          <span>Lesson type</span>
+          <select
+            className="tv-select"
+            value={addKind}
+            onChange={(event) => setAddKind(event.target.value)}
+          >
             {Object.entries(KINDS)
               .filter(([id]) => id !== "section")
               .map(([id, label]) => (
@@ -470,632 +405,42 @@ export default function CourseWorkspace({
           </select>
         </label>
       )}
-      <button disabled={working || !addName.trim()}>
+      <button className="tv-btn-lime" disabled={working || !addName.trim()}>
         {adding === "course" ? "Create course" : "Add"}
       </button>
     </form>
   );
 
-  const homeBindings = useMemo(
-    () =>
-      studioHomeBindings(
-        homeFrames,
-        { working },
-        {
-          create: () => {
-            setAdding("course");
-            setAddName("");
-          },
-        },
-        {
-          course: (
-            <select
-              className="figmaStudioInput"
-              aria-label="Course"
-              value={selected}
-              disabled={working}
-              onChange={(event) => {
-                setSelected(event.target.value);
-                setCourse(null);
-                setStudents([]);
-                setAnalytics(null);
-                setSession(idle);
-              }}
-            >
-              <option value="" disabled>
-                {courses.length ? "Choose a course" : "No courses yet"}
-              </option>
-              {courses.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          ),
-        },
-      ),
-    [homeFrames, courses, selected, working],
-  );
-
-  const editorBindings = useMemo(
-    () =>
-      !editorFrames || !course
-        ? {}
-        : studioEditorBindings(
-            editorFrames,
-            {
-              courseTitle: course.channel.name,
-              published: course.channel.is_published,
-              working,
-              tab,
-              firstLessonFree: Boolean(course.channel.first_lesson_free),
-              signInRequired: Boolean(course.channel.free_requires_signin),
-              selectedFree: lesson ? Boolean(lesson.is_preview) : null,
-              previewHref: lesson
-                ? `/academy/courses/${encodeURIComponent(course.channel.slug)}/preview/${encodeURIComponent(lesson.id)}`
-                : null,
-              sections: course.sections.map((section) => ({
-                id: section.id,
-                title: section.title,
-              })),
-              lessons: course.lessons.map((item) => ({
-                id: item.id,
-                title: item.name,
-                kind: item.slide_category,
-                length: lengthOf(item.slide_category, item.completion_time),
-                free: Boolean(item.is_preview),
-                sectionId: item.sectionId ?? null,
-                selected: item.id === lessonId,
-              })),
-              session,
-              students: tab === "Students" ? students : null,
-              analytics: tab === "Analytics" ? analytics : null,
-              slides:
-                slideLesson && builder.ready
-                  ? {
-                      slides: builder.slides.map((item) => ({
-                        key: item.key,
-                        selected: item.key === slide?.key,
-                      })),
-                      layout: slide?.layout ?? null,
-                      image:
-                        slide?.layout && slide.image
-                          ? {
-                              src: builder.imageUrl(slide.image.file.path),
-                              alt: slide.image.alt,
-                            }
-                          : null,
-                      imageOpen,
-                    }
-                  : null,
-              video:
-                lesson?.slide_category === "video"
-                  ? {
-                      video: Boolean(lesson.videoReady),
-                      canAddQuestion: videoLesson && video.ready,
-                      hotspots: video.hotspots,
-                      chapters: video.chapters,
-                      selectedItem: video.selected,
-                      selectionKind: video.hotspot
-                        ? "Hotspot"
-                        : video.chapter
-                          ? "Chapter"
-                          : undefined,
-                      duration: Math.round((lesson.completion_time ?? 0) * 3600),
-                      time: videoTime,
-                      questions: video.questions.map((item) => ({
-                        key: item.key,
-                        time: item.time,
-                        selected: item.key === video.current?.key,
-                      })),
-                      quiz: {
-                        canAdd: videoLesson && video.ready,
-                        questions: [],
-                        current: question
-                          ? { type: question.type, answers: question.type ? question.answers : [] }
-                          : null,
-                        passMark: null,
-                        attempts: null,
-                      },
-                    }
-                  : null,
-              quiz:
-                quizLesson && quiz.ready
-                  ? {
-                      questions: quiz.questions.map((item) => ({
-                        key: item.key,
-                        selected: item.key === question?.key,
-                      })),
-                      current: question
-                        ? {
-                            type: question.type,
-                            answers: question.type ? question.answers : [],
-                          }
-                        : null,
-                      passMark: quiz.passMark ?? policy?.passMark ?? 70,
-                      attempts: policy?.maxAttempts ?? 3,
-                    }
-                  : null,
-            },
-            {
-              home: leave,
-              tab: setTab,
-              select: choose,
-              publish: () =>
-                void mutate({ action: course.channel.is_published ? "unpublish" : "publish" }),
-              add: (kind: string) => {
-                setAdding(kind);
-                setAddName("");
-              },
-              firstFree: () =>
-                void mutate({ action: "first-free", free: !course.channel.first_lesson_free }),
-              markFree: () => {
-                if (lesson)
-                  void mutate({ action: "preview", lessonId: lesson.id, free: !lesson.is_preview });
-              },
-              signIn: () =>
-                void mutate({ action: "signin", required: !course.channel.free_requires_signin }),
-              dismissUpload: () => {
-                setSession((value) => ({ ...value, upload: "none" }));
-                setImageOpen(false);
-              },
-              savePrice: () => void mutate({ action: "pricing", price: Number(price) }),
-              slide: builder.select,
-              addSlide: builder.add,
-              layout: builder.layout,
-              question: quiz.select,
-              addQuestion: videoLesson
-                ? () => video.add(Math.round(videoTime * 10) / 10)
-                : quiz.add,
-              questionType: edits.type,
-              markCorrect: edits.correct,
-              addHotspot: () =>
-                video.addHotspot(
-                  videoTime,
-                  Math.max(videoTime, (lesson?.completion_time ?? 0) * 3600),
-                ),
-              addChapter: () => video.addChapter(videoTime),
-              selectVideoItem: (key, time) => {
-                video.select(key);
-                setSeek(time);
-              },
-              addVideoQuestion: () => video.add(Math.round(videoTime * 10) / 10),
-              videoQuestion: (key: string) => {
-                video.select(key);
-                const at = video.questions.find((item) => item.key === key)?.time;
-                if (at !== undefined) setSeek(at);
-              },
-              openImage: () => setImageOpen(true),
-            },
-            {
-              intro: (
-                <IntroUpload
-                  courseId={selected}
-                  introId={intro?.id}
-                  addIntro={async (name: string) => {
-                    const result = await mutate({ action: "add", name, category: "video" });
-                    return result?.lessons.at(-1)?.id;
-                  }}
-                  onComplete={reload}
-                  onMessage={(message, failed) => {
-                    setNotice(failed ? "" : message);
-                    setError(failed ? message : "");
-                  }}
-                />
-              ),
-              row: (item: { id: string; title: string; selected: boolean }) => {
-                const index = course.lessons.findIndex((entry) => entry.id === item.id);
-                const fixed = Boolean(course.lessons[index]?.tags.includes("intro"));
-                return (
-                  <button
-                    type="button"
-                    className="figmaStudioRowControl"
-                    aria-label={item.title}
-                    aria-pressed={item.selected}
-                    aria-keyshortcuts={fixed ? undefined : "Alt+ArrowUp Alt+ArrowDown"}
-                    draggable={!fixed && !working}
-                    onClick={() => choose(item.id)}
-                    onDragStart={(event) => {
-                      event.dataTransfer.setData(LESSON_DRAG, item.id);
-                      event.dataTransfer.effectAllowed = "move";
-                    }}
-                    onDragOver={(event) => {
-                      if (event.dataTransfer.types.includes(LESSON_DRAG)) event.preventDefault();
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      void drop(event.dataTransfer.getData(LESSON_DRAG), item.id);
-                    }}
-                    onKeyDown={(event) => {
-                      if (fixed || working || !event.altKey) return;
-                      const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
-                      const next = course.lessons[index + step];
-                      if (!step || !next || next.tags.includes("intro")) return;
-                      event.preventDefault();
-                      move(item.id, index + step);
-                    }}
-                  />
-                );
-              },
-              sectionTitle: (
-                <input
-                  className="figmaStudioInput"
-                  aria-label="Section title"
-                  maxLength={200}
-                  disabled={!lesson?.sectionId || working}
-                  value={sectionTitle}
-                  onChange={(event) => setSectionTitle(event.target.value)}
-                  onBlur={() => {
-                    const current = course.sections.find((s) => s.id === lesson?.sectionId);
-                    if (current && sectionTitle.trim() && sectionTitle !== current.title)
-                      void mutate({
-                        action: "rename-section",
-                        sectionId: current.id,
-                        name: sectionTitle,
-                      });
-                  }}
-                />
-              ),
-              lessonTitle: (
-                <input
-                  className="figmaStudioInput"
-                  aria-label="Lesson title"
-                  maxLength={200}
-                  disabled={!lesson || working}
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  onBlur={() => {
-                    if (lesson && title.trim() && title !== lesson.name)
-                      void mutate({ action: "rename", lessonId: lesson.id, name: title });
-                  }}
-                />
-              ),
-              period: (
-                <select
-                  className="figmaStudioSelectControl"
-                  aria-label="Period"
-                  value={days}
-                  onChange={(event) => setDays(Number(event.target.value))}
-                >
-                  {PERIODS.map(([label, value]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              ),
-              price: (
-                <input
-                  className="figmaStudioInput"
-                  aria-label="Price · USD"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  disabled={working}
-                  value={price}
-                  onChange={(event) => setPrice(event.target.value)}
-                />
-              ),
-              addButton: (label: string, kind: string | null) => (
-                <button
-                  type="button"
-                  className="figmaBoundButton figmaStudioText"
-                  disabled={!kind || working}
-                  aria-label={kind ? `Add ${label}` : `${label} is not available yet`}
-                  onClick={() => {
-                    if (kind) {
-                      setAdding(kind);
-                      setAddName("");
-                    }
-                  }}
-                >
-                  {label}
-                </button>
-              ),
-              slideText: (label, type) => {
-                const value = slide?.layout ? (slide.text[label] ?? "") : "";
-                const field = {
-                  className: "figmaStudioSlideText",
-                  "aria-label": label,
-                  placeholder: label,
-                  maxLength: 5000,
-                  style: type,
-                  value,
-                };
-                return label === "Slide title" ? (
-                  <input {...field} onChange={(event) => builder.text(label, event.target.value)} />
-                ) : (
-                  <textarea
-                    {...field}
-                    onChange={(event) => builder.text(label, event.target.value)}
-                  />
-                );
-              },
-              imagePicker: (
-                <label
-                  className="figmaStudioFileControl"
-                  aria-busy={session.upload === "started" || undefined}
-                >
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    aria-label="Add image"
-                    disabled={session.upload === "started"}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      if (file) void builder.image(file);
-                    }}
-                  />
-                </label>
-              ),
-              imageAlt: (type) => (
-                <input
-                  className="figmaStudioSlideText"
-                  aria-label="Alternative text"
-                  placeholder="Alternative text"
-                  maxLength={500}
-                  style={type}
-                  disabled={!slide?.layout || !slide.image}
-                  value={slide?.layout ? (slide.image?.alt ?? "") : ""}
-                  onChange={(event) => builder.alt(event.target.value)}
-                />
-              ),
-              inspectorField: (label) => {
-                const item = video.hotspot ?? video.chapter;
-                if (!item) return null;
-                if (label === "Label")
-                  return (
-                    <input
-                      className="figmaStudioInput"
-                      aria-label={label}
-                      value={item.label}
-                      maxLength={200}
-                      onChange={(e) =>
-                        video.hotspot
-                          ? video.updateHotspot({ label: e.target.value })
-                          : video.updateChapter({ label: e.target.value })
-                      }
-                    />
-                  );
-                if (label === "Appears" || (label === "Disappears" && video.hotspot)) {
-                  const end = label === "Disappears";
-                  return (
-                    <input
-                      key={item.key + label}
-                      className="figmaStudioInput"
-                      aria-label={label + " (minutes:seconds)"}
-                      defaultValue={formatMoment(end ? video.hotspot!.end : item.time)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") e.currentTarget.blur();
-                      }}
-                      onBlur={(e) => {
-                        const field = e.currentTarget;
-                        const match = /^(?:(\d+):([0-5]\d(?:\.\d+)?)|(\d+(?:\.\d+)?))$/.exec(
-                          field.value.trim(),
-                        );
-                        const t = match
-                          ? match[3] === undefined
-                            ? Number(match[1]) * 60 + Number(match[2])
-                            : Number(match[3])
-                          : NaN;
-                        const max =
-                          end || !video.hotspot
-                            ? (lesson?.completion_time ?? 0) * 3600
-                            : video.hotspot.end;
-                        if (!Number.isFinite(t) || t < (end ? item.time : 0) || t > max) {
-                          field.value = formatMoment(end ? video.hotspot!.end : item.time);
-                          setError("Choose a time within the selected interval.");
-                          return;
-                        }
-                        field.value = formatMoment(t);
-                        if (video.hotspot) video.updateHotspot(end ? { end: t } : { time: t });
-                        else video.updateChapter({ time: t });
-                      }}
-                    />
-                  );
-                }
-                if (label === "Detail card" && video.hotspot)
-                  return (
-                    <textarea
-                      className="figmaStudioInput"
-                      aria-label="Detail card"
-                      value={video.hotspot.detail}
-                      maxLength={2000}
-                      onChange={(e) => video.updateHotspot({ detail: e.target.value })}
-                    />
-                  );
-                if (label === "Pause video on click" && video.hotspot)
-                  return (
-                    <button
-                      className="figmaBoundButton"
-                      aria-label="Pause video"
-                      aria-pressed={video.hotspot.pause}
-                      onClick={() => video.updateHotspot({ pause: !video.hotspot?.pause })}
-                    >
-                      {video.hotspot.pause ? "On" : "Off"}
-                    </button>
-                  );
-                return null;
-              },
-              videoUpload:
-                lesson?.slide_category === "video" && !lesson.tags.includes("intro") ? (
-                  <LessonVideoUpload
-                    key={lesson.id}
-                    courseId={selected}
-                    lessonId={lesson.id}
-                    onComplete={reload}
-                    ready={Boolean(lesson.videoReady)}
-                    onMessage={setNotice}
-                  />
-                ) : null,
-              video: lesson ? (
-                <>
-                  <CourseVideo
-                    key={lesson.id}
-                    title={lesson.name}
-                    manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
-                    onTimeChange={(time) => {
-                      setVideoTime(time);
-                      // Once the player moves, the same marker can request another seek.
-                      setSeek(undefined);
-                    }}
-                    seekTo={seek}
-                  />
-                  {video.hotspots
-                    .filter((h) => videoTime >= h.time && videoTime <= h.end)
-                    .map((h) => (
-                      <HotspotMarker
-                        key={h.key}
-                        hotspot={h}
-                        selected={video.selected === h.key}
-                        select={() => video.select(h.key)}
-                        update={(fields) => video.updateHotspot(fields, h.key)}
-                      />
-                    ))}
-                </>
-              ) : null,
-              questionText: (type, placeholder) => (
-                <textarea
-                  className="figmaStudioSlideText"
-                  aria-label="Question"
-                  placeholder={placeholder}
-                  maxLength={2000}
-                  style={type}
-                  value={question?.type ? question.text : ""}
-                  onChange={(event) => edits.text(event.target.value)}
-                />
-              ),
-              answerText: (index, type) => {
-                const answer = question?.type ? question.answers[index] : undefined;
-                return (
-                  <input
-                    className="figmaStudioSlideText"
-                    aria-label={`Answer ${index + 1}`}
-                    placeholder="Answer"
-                    maxLength={2000}
-                    style={type}
-                    // True / false answers are the words True and False.
-                    readOnly={question?.type === "truefalse"}
-                    value={answer?.text ?? ""}
-                    onChange={(event) => edits.answer(index, event.target.value)}
-                  />
-                );
-              },
-              passMark: (
-                <select
-                  className="figmaStudioSelectControl"
-                  aria-label="Pass mark %"
-                  value={quiz.passMark ?? policy?.passMark ?? 70}
-                  onChange={(event) => quiz.setPassMark(Number(event.target.value))}
-                >
-                  {PERCENTS.map((value) => (
-                    <option key={value} value={value}>
-                      {value}%
-                    </option>
-                  ))}
-                </select>
-              ),
-              attempts: (
-                <select
-                  className="figmaStudioSelectControl"
-                  aria-label="Attempts"
-                  value={policy?.maxAttempts ?? 3}
-                  onChange={(event) =>
-                    lesson &&
-                    void mutate({
-                      action: "attempts",
-                      lessonId: lesson.id,
-                      attempts: Number(event.target.value),
-                    })
-                  }
-                >
-                  {PERCENTS.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              ),
-            },
-          ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      editorFrames,
-      course,
-      lesson,
-      lessonId,
-      tab,
-      working,
-      session,
-      selected,
-      slideLesson,
-      builder,
-      slide,
-      imageOpen,
-      quizLesson,
-      quiz,
-      question,
-      policy,
-      videoLesson,
-      video,
-      edits,
-      videoTime,
-      seek,
-      intro,
-      title,
-      sectionTitle,
-      price,
-      students,
-      analytics,
-      days,
-    ],
-  );
-
-  const nodes = editorFrames
-    ? (Object.fromEntries(
-        DEVICES.map((device) => [
-          device,
-          // A builder lesson's pending reviews sit below the builder, never over it.
-          studioSlot(editorFrames, device, "panel"),
-        ]),
-      ) as Partial<Record<Device, string>>)
-    : {};
-  return (
+  const resetCourse = () => {
+    setCourse(null);
+    setStudents([]);
+    setAnalytics(null);
+    setSession(idle);
+  };
+  const startAdd = (kind: string) => {
+    setAdding(kind);
+    setAddName("");
+  };
+  const footer = (
     <>
-      {editing && editorFrames ? (
-        <FigmaLayoutView
-          layouts={editorFrames}
-          bindings={editorBindings}
-          overlay={
-            live &&
-            (lessonReviews.length ||
-              videoLesson ||
-              ["document", "download"].includes(lesson?.slide_category ?? ""))
-              ? { nodes, element: live, label: lesson?.name, place: "below" }
-              : undefined
-          }
-        />
-      ) : (
-        <FigmaLayoutView layouts={homeFrames} bindings={homeBindings} />
-      )}
       {addDialog}
       {(quizLesson || videoLesson) && !error && edits.incomplete.length ? (
         // Only complete questions are saved; the page says which are waiting.
-        <p className="figmaExactStatus" role="status">
+        <p className="tv-status" role="status">
           {edits.incomplete.length === 1
             ? `Question ${edits.incomplete[0]} saves once it has its question, two answers and a correct answer.`
             : `Questions ${edits.incomplete.join(", ")} save once each has its question, two answers and a correct answer.`}
         </p>
       ) : null}
       {error && (
-        <p className="figmaExactStatus" role="alert">
+        <p className="tv-status" role="alert">
           {error}
           {session.state === "error" &&
             tab === "Lesson editor" &&
             (slideLesson || quizLesson || videoLesson) && (
               <button
                 type="button"
+                className="tv-btn-ghost"
                 onClick={() => void (slideLesson ? builder : quizLesson ? quiz : video).retry()}
               >
                 Retry save
@@ -1104,11 +449,947 @@ export default function CourseWorkspace({
         </p>
       )}
       {notice && (
-        <p className="figmaExactStatus" role="status">
+        <p className="tv-status" role="status">
           {notice}
         </p>
       )}
     </>
+  );
+
+  if (!course)
+    return (
+      <div className="tv-surface csStudio">
+        <PageHead
+          eyebrow="TNGO Academy"
+          title="Course Studio"
+          lede="Choose a course to edit its outline, lessons, pricing and students, or start a new one."
+          narrow
+        />
+        <main className="tv-container csHome">
+          <section className="tv-panel" aria-labelledby="cs-courses">
+            <h2 id="cs-courses">Courses and lessons</h2>
+            <div className="tv-form">
+              <label className="tv-field">
+                <span>Course</span>
+                <select
+                  className="tv-select"
+                  value={selected}
+                  disabled={working}
+                  onChange={(event) => {
+                    setSelected(event.target.value);
+                    resetCourse();
+                  }}
+                >
+                  <option value="" disabled>
+                    {courses.length ? "Choose a course" : "No courses yet"}
+                  </option>
+                  {courses.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="tv-actions">
+                <button
+                  type="button"
+                  className="tv-btn-lime"
+                  disabled={working}
+                  onClick={() => startAdd("course")}
+                >
+                  Create course
+                </button>
+              </div>
+            </div>
+          </section>
+          {selected && !error && <p className="tv-empty">Opening the course…</p>}
+          {footer}
+        </main>
+      </div>
+    );
+
+  const usd = (minor: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(minor / 100);
+  const share = (part: number, whole: number) =>
+    whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : "–";
+  const previewHref = lesson
+    ? `/academy/courses/${encodeURIComponent(course.channel.slug)}/preview/${encodeURIComponent(lesson.id)}`
+    : null;
+  const published = course.channel.is_published;
+  const sessionMessage =
+    session.message &&
+    ["saved", "submitted", "conflict", "revoked", "closed"].includes(session.state)
+      ? session.message
+      : "";
+
+  const lessonRow = (item: Course["lessons"][number]) => {
+    const index = course.lessons.findIndex((entry) => entry.id === item.id);
+    const fixed = item.tags.includes("intro");
+    return (
+      <li key={item.id}>
+        <button
+          type="button"
+          className="csLesson"
+          aria-pressed={item.id === lessonId}
+          aria-keyshortcuts={fixed ? undefined : "Alt+ArrowUp Alt+ArrowDown"}
+          draggable={!fixed && !working}
+          onClick={() => choose(item.id)}
+          onDragStart={(event) => {
+            event.dataTransfer.setData(LESSON_DRAG, item.id);
+            event.dataTransfer.effectAllowed = "move";
+          }}
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes(LESSON_DRAG)) event.preventDefault();
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            void drop(event.dataTransfer.getData(LESSON_DRAG), item.id);
+          }}
+          onKeyDown={(event) => {
+            if (fixed || working || !event.altKey) return;
+            const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+            const next = course.lessons[index + step];
+            if (!step || !next || next.tags.includes("intro")) return;
+            event.preventDefault();
+            move(item.id, index + step);
+          }}
+        >
+          <span className="csLessonTitle">{item.name}</span>
+          <span className="tv-mono">
+            {fixed ? "Intro · " : ""}
+            {lengthOf(item.slide_category, item.completion_time)}
+            {item.is_preview ? " · Free" : ""}
+          </span>
+        </button>
+      </li>
+    );
+  };
+  const unsectioned = course.lessons.filter(
+    (item) => !item.sectionId || !course.sections.some((s) => s.id === item.sectionId),
+  );
+  const toggle = (label: string, on: boolean, disabled: boolean, onClick: () => void) => (
+    <button
+      type="button"
+      className="csToggle"
+      role="switch"
+      aria-checked={on}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+  const outline = (
+    <aside className="tv-panel csOutline" aria-labelledby="cs-outline">
+      <h2 id="cs-outline">Course outline</h2>
+      <div className="csFree">
+        <IntroUpload
+          courseId={selected}
+          introId={intro?.id}
+          addIntro={async (name: string) => {
+            const result = await mutate({ action: "add", name, category: "video" });
+            return result?.lessons.at(-1)?.id;
+          }}
+          onComplete={reload}
+          onMessage={(message, failed) => {
+            setNotice(failed ? "" : message);
+            setError(failed ? message : "");
+          }}
+        />
+        {toggle(
+          "First lesson free",
+          Boolean(course.channel.first_lesson_free),
+          working,
+          () => void mutate({ action: "first-free", free: !course.channel.first_lesson_free }),
+        )}
+        {toggle("Selected lesson free", Boolean(lesson?.is_preview), working || !lesson, () => {
+          if (lesson)
+            void mutate({ action: "preview", lessonId: lesson.id, free: !lesson.is_preview });
+        })}
+        {toggle(
+          "Sign-in needed for free lessons",
+          Boolean(course.channel.free_requires_signin),
+          working,
+          () => void mutate({ action: "signin", required: !course.channel.free_requires_signin }),
+        )}
+      </div>
+      {course.lessons.length === 0 && course.sections.length === 0 ? (
+        <p className="tv-empty">No lessons yet. Add a section or a lesson below.</p>
+      ) : (
+        <div className="csOutlineList">
+          {unsectioned.length > 0 && <ol>{unsectioned.map(lessonRow)}</ol>}
+          {course.sections.map((group) => (
+            <section key={group.id} aria-labelledby={`cs-section-${group.id}`}>
+              <h3 id={`cs-section-${group.id}`}>{group.title}</h3>
+              <ol>{course.lessons.filter((item) => item.sectionId === group.id).map(lessonRow)}</ol>
+            </section>
+          ))}
+        </div>
+      )}
+      <div className="csAdd" role="group" aria-label="Add to the course">
+        {ADD_MENU.map(([label, kind]) => (
+          <button
+            key={kind}
+            type="button"
+            className="tv-btn-ghost"
+            disabled={working}
+            aria-label={`Add ${label}`}
+            onClick={() => startAdd(kind)}
+          >
+            + {label}
+          </button>
+        ))}
+      </div>
+    </aside>
+  );
+
+  const questionEditor = () =>
+    question?.type ? (
+      <div className="csQuestion">
+        <div className="csChips" role="group" aria-label="Question type">
+          {QUESTION_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              className="tv-chip"
+              aria-pressed={question.type === type}
+              onClick={() => edits.type(type)}
+            >
+              {TYPE_CHIPS[type]}
+            </button>
+          ))}
+        </div>
+        <label className="tv-field">
+          <span>Question</span>
+          <textarea
+            className="tv-input"
+            maxLength={2000}
+            value={question.text}
+            onChange={(event) => edits.text(event.target.value)}
+          />
+        </label>
+        <ol className="csAnswers">
+          {question.answers.map((answer, index) => (
+            <li key={index}>
+              <button
+                type="button"
+                className="csCorrect"
+                aria-pressed={answer.correct}
+                aria-label={`Answer ${index + 1} is correct`}
+                onClick={() => edits.correct(index)}
+              >
+                {answer.correct ? "Correct" : "Mark correct"}
+              </button>
+              <input
+                className="tv-input"
+                aria-label={`Answer ${index + 1}`}
+                placeholder="Answer"
+                maxLength={2000}
+                // True / false answers are the words True and False.
+                readOnly={question.type === "truefalse"}
+                value={answer.text}
+                onChange={(event) => edits.answer(index, event.target.value)}
+              />
+            </li>
+          ))}
+        </ol>
+      </div>
+    ) : question ? (
+      <p className="tv-empty">This question was made outside Course Studio and is kept as saved.</p>
+    ) : null;
+
+  const quizPanel = quizLesson && (
+    <section className="tv-panel csBuilder" aria-label="Quiz builder">
+      {!quiz.ready ? (
+        <p className="tv-empty">Loading the quiz…</p>
+      ) : (
+        <>
+          <div className="csRow">
+            <label className="tv-field">
+              <span>Pass mark</span>
+              <select
+                className="tv-select"
+                value={quiz.passMark ?? policy?.passMark ?? 70}
+                onChange={(event) => quiz.setPassMark(Number(event.target.value))}
+              >
+                {PERCENTS.map((value) => (
+                  <option key={value} value={value}>
+                    {value}%
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="tv-field">
+              <span>Attempts</span>
+              <select
+                className="tv-select"
+                value={policy?.maxAttempts ?? 3}
+                onChange={(event) =>
+                  lesson &&
+                  void mutate({
+                    action: "attempts",
+                    lessonId: lesson.id,
+                    attempts: Number(event.target.value),
+                  })
+                }
+              >
+                {PERCENTS.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="csChips" role="group" aria-label="Questions">
+            {quiz.questions.map((item, index) => (
+              <button
+                key={item.key}
+                type="button"
+                className="tv-chip"
+                aria-pressed={item.key === question?.key}
+                aria-label={`Question ${index + 1}`}
+                onClick={() => quiz.select(item.key)}
+              >
+                {index + 1}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="tv-btn-ghost"
+              disabled={quiz.questions.length >= QUESTIONS}
+              onClick={quiz.add}
+            >
+              Add question
+            </button>
+          </div>
+          {quiz.questions.length === 0 ? (
+            <p className="tv-empty">No questions yet. Add the first one.</p>
+          ) : (
+            questionEditor()
+          )}
+        </>
+      )}
+    </section>
+  );
+
+  const slidePanel = slideLesson && (
+    <section className="tv-panel csBuilder" aria-label="Slide builder">
+      {!builder.ready ? (
+        <p className="tv-empty">Loading the slides…</p>
+      ) : (
+        <>
+          <div className="csChips" role="group" aria-label="Slides">
+            {builder.slides.map((item, index) => (
+              <button
+                key={item.key}
+                type="button"
+                className="tv-chip"
+                aria-pressed={item.key === slide?.key}
+                aria-label={`Slide ${index + 1}`}
+                onClick={() => builder.select(item.key)}
+              >
+                {index + 1}
+              </button>
+            ))}
+            <button type="button" className="tv-btn-ghost" onClick={builder.add}>
+              Add slide
+            </button>
+          </div>
+          {builder.slides.length === 0 ? (
+            <p className="tv-empty">No slides yet. Add the first one.</p>
+          ) : !slide?.layout ? (
+            <p className="tv-empty">
+              This slide was made outside Course Studio and is kept as saved.
+            </p>
+          ) : (
+            <>
+              <div className="csChips" role="group" aria-label="Layout">
+                {LAYOUTS.map((layout) => (
+                  <button
+                    key={layout}
+                    type="button"
+                    className="tv-chip"
+                    aria-pressed={slide.layout === layout}
+                    onClick={() => builder.layout(layout)}
+                  >
+                    {LAYOUT_CHIPS[layout]}
+                  </button>
+                ))}
+              </div>
+              <div className="csSlide">
+                {textSlots(slide.layout).map((label) => (
+                  <label className="tv-field" key={label}>
+                    <span>{label}</span>
+                    {label === "Slide title" ? (
+                      <input
+                        className="tv-input"
+                        maxLength={5000}
+                        value={slide.text[label] ?? ""}
+                        onChange={(event) => builder.text(label, event.target.value)}
+                      />
+                    ) : (
+                      <textarea
+                        className="tv-input"
+                        maxLength={5000}
+                        value={slide.text[label] ?? ""}
+                        onChange={(event) => builder.text(label, event.target.value)}
+                      />
+                    )}
+                  </label>
+                ))}
+                {hasImage(slide.layout) && (
+                  <div className="csSlideImage">
+                    {slide.image ? (
+                      <img src={builder.imageUrl(slide.image.file.path)} alt={slide.image.alt} />
+                    ) : (
+                      <div className="tv-neutral-box" />
+                    )}
+                    <label className="tv-btn-ghost csFile" aria-busy={session.upload === "started"}>
+                      {slide.image ? "Replace image" : "Add image"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={session.upload === "started"}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          event.target.value = "";
+                          if (file) void builder.image(file);
+                        }}
+                      />
+                    </label>
+                    <label className="tv-field">
+                      <span>Alternative text</span>
+                      <input
+                        className="tv-input"
+                        maxLength={500}
+                        disabled={!slide.image}
+                        value={slide.image?.alt ?? ""}
+                        onChange={(event) => builder.alt(event.target.value)}
+                      />
+                    </label>
+                    {session.upload === "started" && (
+                      <p className="tv-status" role="status">
+                        Uploading image
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+
+  const duration = Math.round((lesson?.completion_time ?? 0) * 3600);
+  const inspector = video.hotspot ?? video.chapter;
+  const momentField = (label: string, end: boolean) =>
+    inspector && (
+      <label className="tv-field" key={inspector.key + label}>
+        <span>{label} (minutes:seconds)</span>
+        <input
+          className="tv-input"
+          defaultValue={formatMoment(end ? video.hotspot!.end : inspector.time)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          onBlur={(e) => {
+            const field = e.currentTarget;
+            const match = /^(?:(\d+):([0-5]\d(?:\.\d+)?)|(\d+(?:\.\d+)?))$/.exec(
+              field.value.trim(),
+            );
+            const t = match
+              ? match[3] === undefined
+                ? Number(match[1]) * 60 + Number(match[2])
+                : Number(match[3])
+              : NaN;
+            const max = end || !video.hotspot ? duration : video.hotspot.end;
+            if (!Number.isFinite(t) || t < (end ? inspector.time : 0) || t > max) {
+              field.value = formatMoment(end ? video.hotspot!.end : inspector.time);
+              setError("Choose a time within the selected interval.");
+              return;
+            }
+            field.value = formatMoment(t);
+            if (video.hotspot) video.updateHotspot(end ? { end: t } : { time: t });
+            else video.updateChapter({ time: t });
+          }}
+        />
+      </label>
+    );
+  const lane = (
+    label: string,
+    items: Array<{ key: string; time: number; label: string; selected: boolean; pick(): void }>,
+  ) => (
+    <div className="csLane">
+      <h4>{label}</h4>
+      {items.length === 0 ? (
+        <p className="tv-empty">None yet.</p>
+      ) : (
+        <ul>
+          {items.map((item) => (
+            <li key={item.key}>
+              <button
+                type="button"
+                className="tv-chip"
+                aria-pressed={item.selected}
+                onClick={item.pick}
+              >
+                <span className="tv-mono">{formatMoment(item.time)}</span> {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+  const videoPanel = lesson?.slide_category === "video" && !lesson.tags.includes("intro") && (
+    <section className="tv-panel csBuilder" aria-label="Interactive video builder">
+      <div className="csVideo">
+        {lesson.videoReady ? (
+          <>
+            <CourseVideo
+              key={lesson.id}
+              title={lesson.name}
+              manifestUrl={`/api/academy/h5p-video/${encodeURIComponent(lesson.id)}`}
+              onTimeChange={(time) => {
+                setVideoTime(time);
+                // Once the player moves, the same marker can request another seek.
+                setSeek(undefined);
+              }}
+              seekTo={seek}
+            />
+            {video.hotspots
+              .filter((h) => videoTime >= h.time && videoTime <= h.end)
+              .map((h) => (
+                <HotspotMarker
+                  key={h.key}
+                  hotspot={h}
+                  selected={video.selected === h.key}
+                  select={() => video.select(h.key)}
+                  update={(fields) => video.updateHotspot(fields, h.key)}
+                />
+              ))}
+          </>
+        ) : (
+          <div className="tv-neutral-box" />
+        )}
+      </div>
+      <div className="tv-actions">
+        <LessonVideoUpload
+          key={lesson.id}
+          courseId={selected}
+          lessonId={lesson.id}
+          onComplete={reload}
+          ready={Boolean(lesson.videoReady)}
+          onMessage={setNotice}
+        />
+        {lesson.videoReady && (
+          <button
+            type="button"
+            className="tv-btn-ghost"
+            disabled={working}
+            onClick={() => void mutate({ action: "intro", lessonId: lesson.id })}
+          >
+            Use as intro
+          </button>
+        )}
+      </div>
+      {videoLesson && (
+        <>
+          <div className="csRow" role="group" aria-label="Add at the playhead">
+            <span className="tv-mono">Playhead {formatMoment(videoTime)}</span>
+            <button
+              type="button"
+              className="tv-btn-ghost"
+              disabled={!video.ready}
+              onClick={() => video.add(Math.round(videoTime * 10) / 10)}
+            >
+              Add question
+            </button>
+            <button
+              type="button"
+              className="tv-btn-ghost"
+              disabled={!video.ready}
+              onClick={() => video.addHotspot(videoTime, Math.max(videoTime, duration))}
+            >
+              Add hotspot
+            </button>
+            <button
+              type="button"
+              className="tv-btn-ghost"
+              disabled={!video.ready}
+              onClick={() => video.addChapter(videoTime)}
+            >
+              Add chapter
+            </button>
+          </div>
+          <div className="csLanes">
+            {lane(
+              "Questions",
+              video.questions.map((item, index) => ({
+                key: item.key,
+                time: item.time,
+                label: `Question ${index + 1}`,
+                selected: item.key === video.current?.key,
+                pick: () => {
+                  video.select(item.key);
+                  setSeek(item.time);
+                },
+              })),
+            )}
+            {lane(
+              "Hotspots",
+              video.hotspots.map((item) => ({
+                key: item.key,
+                time: item.time,
+                label: item.label || "Hotspot",
+                selected: video.selected === item.key,
+                pick: () => {
+                  video.select(item.key);
+                  setSeek(item.time);
+                },
+              })),
+            )}
+            {lane(
+              "Chapters",
+              video.chapters.map((item) => ({
+                key: item.key,
+                time: item.time,
+                label: item.label || "Chapter",
+                selected: video.selected === item.key,
+                pick: () => {
+                  video.select(item.key);
+                  setSeek(item.time);
+                },
+              })),
+            )}
+          </div>
+          {inspector && (
+            <div className="tv-form csInspector" aria-label={video.hotspot ? "Hotspot" : "Chapter"}>
+              <h3>{video.hotspot ? "Hotspot" : "Chapter"}</h3>
+              <label className="tv-field">
+                <span>Label</span>
+                <input
+                  className="tv-input"
+                  value={inspector.label}
+                  maxLength={200}
+                  onChange={(e) =>
+                    video.hotspot
+                      ? video.updateHotspot({ label: e.target.value })
+                      : video.updateChapter({ label: e.target.value })
+                  }
+                />
+              </label>
+              {momentField("Appears", false)}
+              {video.hotspot && momentField("Disappears", true)}
+              {video.hotspot && (
+                <>
+                  <label className="tv-field">
+                    <span>Detail card</span>
+                    <textarea
+                      className="tv-input"
+                      value={video.hotspot.detail}
+                      maxLength={2000}
+                      onChange={(e) => video.updateHotspot({ detail: e.target.value })}
+                    />
+                  </label>
+                  {toggle("Pause video on click", video.hotspot.pause, false, () =>
+                    video.updateHotspot({ pause: !video.hotspot?.pause }),
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {video.current && questionEditor()}
+        </>
+      )}
+    </section>
+  );
+
+  const editorPanel = !lesson ? (
+    <p className="tv-empty">Add a lesson to start editing.</p>
+  ) : (
+    <>
+      <section className="tv-panel" aria-labelledby="cs-lesson">
+        <p className="tv-eyebrow">{KINDS[lesson.slide_category] ?? "Lesson"}</p>
+        <h2 id="cs-lesson">{lesson.name}</h2>
+        {["document", "download"].includes(lesson.slide_category) && (
+          <LessonFileUpload
+            key={lesson.id}
+            courseId={selected}
+            lessonId={lesson.id}
+            onComplete={reload}
+          />
+        )}
+        {lesson.tags.includes("intro") && (
+          <p className="tv-empty">This is the course intro. Replace it from the outline.</p>
+        )}
+      </section>
+      {slidePanel}
+      {quizPanel}
+      {videoPanel}
+      {lessonReviews.map((review) => (
+        <H5pReview key={review.id} draftId={review.id} lessonTitle={review.title} />
+      ))}
+    </>
+  );
+
+  const outlinePanel = (
+    <section className="tv-panel tv-form" aria-labelledby="cs-titles">
+      <h2 id="cs-titles">Titles</h2>
+      <label className="tv-field">
+        <span>Section title</span>
+        <input
+          className="tv-input"
+          maxLength={200}
+          disabled={!lesson?.sectionId || working}
+          value={sectionTitle}
+          onChange={(event) => setSectionTitle(event.target.value)}
+          onBlur={() => {
+            const current = course.sections.find((s) => s.id === lesson?.sectionId);
+            if (current && sectionTitle.trim() && sectionTitle !== current.title)
+              void mutate({ action: "rename-section", sectionId: current.id, name: sectionTitle });
+          }}
+        />
+      </label>
+      <label className="tv-field">
+        <span>Lesson title</span>
+        <input
+          className="tv-input"
+          maxLength={200}
+          disabled={!lesson || working}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          onBlur={() => {
+            if (lesson && title.trim() && title !== lesson.name)
+              void mutate({ action: "rename", lessonId: lesson.id, name: title });
+          }}
+        />
+      </label>
+    </section>
+  );
+
+  const pricingPanel = (
+    <section className="tv-panel tv-form" aria-labelledby="cs-pricing">
+      <h2 id="cs-pricing">Pricing</h2>
+      <label className="tv-field">
+        <span>Price · USD</span>
+        <input
+          className="tv-input"
+          type="number"
+          min={0}
+          step="0.01"
+          disabled={working}
+          value={price}
+          onChange={(event) => setPrice(event.target.value)}
+        />
+      </label>
+      <div className="tv-actions">
+        <button
+          type="button"
+          className="tv-btn-lime"
+          disabled={working}
+          onClick={() => void mutate({ action: "pricing", price: Number(price) })}
+        >
+          Save price
+        </button>
+      </div>
+    </section>
+  );
+
+  const studentsPanel = (
+    <section className="tv-panel" aria-labelledby="cs-students">
+      <h2 id="cs-students">Students</h2>
+      {students.length === 0 ? (
+        <p className="tv-empty">No students have enrolled yet.</p>
+      ) : (
+        <ul className="csStudents">
+          {students.map((learner) => {
+            const name = learner.name ?? "Name not set";
+            const percent = Math.max(0, Math.min(100, Math.round(learner.completion)));
+            return (
+              <li key={learner.id}>
+                <span className="csLessonTitle">{name}</span>
+                <meter
+                  className="tv-meter"
+                  min={0}
+                  max={100}
+                  value={percent}
+                  aria-label={`${name} progress`}
+                />
+                <span className="tv-mono">
+                  {percent}% · {learner.lessonsComplete} of {learner.lessonsTotal} lessons complete
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+
+  const lessonTable = (
+    caption: string,
+    rows: NonNullable<Analytics>["lessons"],
+    heading: string,
+    rate: (row: NonNullable<Analytics>["lessons"][number]) => string,
+  ) => (
+    <section className="tv-panel">
+      <h3>{caption}</h3>
+      {rows.length === 0 ? (
+        <p className="tv-empty">No lesson activity in this period.</p>
+      ) : (
+        <table className="csTable">
+          <thead>
+            <tr>
+              <th scope="col">Lesson</th>
+              <th scope="col">{heading}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>{row.title}</td>
+                <td className="tv-mono">{rate(row)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+  const analyticsPanel = (
+    <div className="csAnalytics">
+      <section className="tv-panel" aria-labelledby="cs-analytics">
+        <div className="csRow">
+          <h2 id="cs-analytics">Analytics</h2>
+          <label className="tv-field">
+            <span>Period</span>
+            <select
+              className="tv-select"
+              value={days}
+              onChange={(event) => setDays(Number(event.target.value))}
+            >
+              {PERIODS.map(([label, value]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {!analytics ? (
+          <p className="tv-empty">Loading the figures…</p>
+        ) : (
+          <dl className="csFigures">
+            {(
+              [
+                ["Revenue", usd(analytics.revenue)],
+                ["Refunds", usd(analytics.refunds)],
+                ["Enrolments", String(analytics.enrolments)],
+                ["Active students", String(analytics.activeStudents)],
+                [
+                  "Average rating",
+                  analytics.averageRating === null ? "–" : analytics.averageRating.toFixed(1),
+                ],
+                ["Intro views", String(analytics.introViews)],
+                ["Free lesson views", String(analytics.freeLessonViews)],
+                ["Purchases", String(analytics.purchases)],
+                ["Intro to free lesson", share(analytics.freeLessonViews, analytics.introViews)],
+                ["Free lesson to purchase", share(analytics.purchases, analytics.freeLessonViews)],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+      {analytics &&
+        lessonTable("Drop-off by lesson", analytics.lessons, "Drop-off", (row) =>
+          share(Math.max(0, row.viewed - row.completed), row.viewed),
+        )}
+      {analytics &&
+        lessonTable(
+          "Quiz pass rate",
+          analytics.lessons.filter((row) => row.passRate !== null),
+          "Pass rate",
+          (row) => `${Math.round(row.passRate ?? 0)}%`,
+        )}
+    </div>
+  );
+
+  return (
+    <div className="tv-surface csStudio">
+      <section className="tv-section csHead">
+        <div className="tv-container">
+          <button type="button" className="tv-btn-ghost csBack" onClick={leave}>
+            All courses
+          </button>
+          <p className="tv-eyebrow">Course Studio</p>
+          <div className="csTitleRow">
+            <h1 className="tv-h1">{course.channel.name}</h1>
+            <span className="tv-chip">{published ? "Published" : "Draft"}</span>
+          </div>
+          <div className="tv-actions">
+            {previewHref ? (
+              <a className="tv-btn-ghost" href={previewHref}>
+                Preview as learner
+              </a>
+            ) : null}
+            <button
+              type="button"
+              className="tv-btn-lime"
+              disabled={
+                working ||
+                session.state === "revoked" ||
+                (!published && ["conflict", "closed", "error"].includes(session.state))
+              }
+              onClick={() => void mutate({ action: published ? "unpublish" : "publish" })}
+            >
+              {published ? "Unpublish course" : "Publish course"}
+            </button>
+          </div>
+          <nav className="csTabs" aria-label="Course Studio">
+            {STUDIO_TABS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="tv-chip"
+                aria-pressed={tab === name}
+                onClick={() => setTab(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </section>
+      <div className="tv-container csBody">
+        {outline}
+        <main className="csMain">
+          {sessionMessage && (
+            <p className="tv-status" role="status">
+              {sessionMessage}
+            </p>
+          )}
+          {tab === "Outline"
+            ? outlinePanel
+            : tab === "Pricing"
+              ? pricingPanel
+              : tab === "Students"
+                ? studentsPanel
+                : tab === "Analytics"
+                  ? analyticsPanel
+                  : editorPanel}
+          {footer}
+        </main>
+      </div>
+    </div>
   );
 }
 
@@ -1150,7 +1431,7 @@ async function uploadVideo(courseId: string, lessonId: string, file: File, asInt
   return false;
 }
 
-/** The outline's "Upload intro" box: a file picker over the frame's own box and labels. */
+/** The outline's intro video picker. */
 function IntroUpload({
   courseId,
   introId,
@@ -1182,7 +1463,9 @@ function IntroUpload({
     }
   };
   return (
-    <label className="figmaStudioFileControl" aria-busy={uploading}>
+    <label className="tv-btn-ghost csFile" aria-busy={uploading}>
+      {introId ? "Replace intro video" : "Upload intro video"}
+      <span className="csHint">16:9, two minutes or less</span>
       <input
         type="file"
         accept="video/*"
@@ -1198,7 +1481,7 @@ function IntroUpload({
   );
 }
 
-/** The main video picker lives in the frame's Mux upload slot. */
+/** The lesson's own video picker (Mux). */
 function LessonVideoUpload({
   courseId,
   lessonId,
@@ -1214,11 +1497,8 @@ function LessonVideoUpload({
 }) {
   const [uploading, setUploading] = useState(false);
   return (
-    <label
-      className={ready ? "figmaStudioReplaceVideo" : "figmaStudioFileControl"}
-      aria-busy={uploading}
-    >
-      {ready && "Replace video"}
+    <label className="tv-btn-ghost csFile" aria-busy={uploading}>
+      {ready ? "Replace video" : "Upload video"}
       <input
         type="file"
         accept="video/*"
@@ -1256,31 +1536,37 @@ function LessonFileUpload({
 }) {
   const [message, setMessage] = useState("");
   return (
-    <label>
-      Upload file
-      <input
-        type="file"
-        accept=".pdf,.txt,.zip"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const body = new FormData();
-          body.set("file", file);
-          body.set("lessonId", lessonId);
-          void fetch(`/api/academy-studio/files?course=${encodeURIComponent(courseId)}`, {
-            method: "POST",
-            body,
-          })
-            .then(async (r) => {
-              if (!r.ok) throw Error("Upload failed");
-              setMessage("Saved");
-              onComplete();
+    <>
+      <label className="tv-btn-ghost csFile">
+        Upload file
+        <input
+          type="file"
+          accept=".pdf,.txt,.zip"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const body = new FormData();
+            body.set("file", file);
+            body.set("lessonId", lessonId);
+            void fetch(`/api/academy-studio/files?course=${encodeURIComponent(courseId)}`, {
+              method: "POST",
+              body,
             })
-            .catch((e) => setMessage(e.message));
-        }}
-      />
-      {message && <span role="status">{message}</span>}
-    </label>
+              .then(async (r) => {
+                if (!r.ok) throw Error("Upload failed");
+                setMessage("Saved");
+                onComplete();
+              })
+              .catch((e) => setMessage(e.message));
+          }}
+        />
+      </label>
+      {message && (
+        <p className="tv-status" role="status">
+          {message}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -1316,7 +1602,7 @@ function HotspotMarker({
   return (
     <button
       type="button"
-      className="figmaStudioHotspot"
+      className="csHotspot"
       aria-label={h.label || "Hotspot"}
       aria-pressed={selected}
       title="Drag to move. Shift-drag to resize. Arrow keys also move or resize."
@@ -1371,7 +1657,7 @@ function HotspotMarker({
       }}
     >
       {selected && (
-        <span data-resize className="figmaStudioHotspotLabel">
+        <span data-resize className="csHotspotLabel">
           {h.label || "Hotspot"} · drag to place, resize
         </span>
       )}

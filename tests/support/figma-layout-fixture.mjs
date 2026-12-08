@@ -55,17 +55,6 @@ export async function quizModel() {
 export async function slideModel() {
   return load("app/course-studio/slide-model.ts");
 }
-export async function studioFrames() {
-  const footer = await load("app/figma-layouts/footer.ts", { ...bind });
-  const slides = await load("app/course-studio/slide-model.ts");
-  const quiz = await load("app/course-studio/quiz-model.ts");
-  return load("app/course-studio/studio-frames.ts", {
-    ...bind,
-    ...slides,
-    ...quiz,
-    footerRoutes: footer.footerRoutes,
-  });
-}
 
 export function videoModel(quiz) {
   return load("app/course-studio/video-model.ts", { ...quiz, decodeHTMLStrict });
