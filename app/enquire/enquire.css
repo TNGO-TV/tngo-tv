@@ -1,157 +1,14 @@
-/* TNGO Enquire — Matte Broadcast Charcoal Redesign */
-.tngo-enq-r1 {
-  background-color: #0b0c0e;
-  color: #ffffff;
-  font-family:
-    "Plus Jakarta Sans",
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-  min-height: 100vh;
-}
-
-.tngo-enq-r1 *,
-.tngo-enq-r1 *::before,
-.tngo-enq-r1 *::after {
-  box-sizing: border-box;
-}
-
-.enq-container {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-@media (min-width: 768px) {
-  .enq-container {
-    padding: 0 32px;
-  }
-}
-
-.enq-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-}
-
-.enq-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-bottom: 1px solid #262a30;
-  background-color: rgba(11, 12, 14, 0.94);
-  backdrop-filter: blur(10px);
-}
-
-.enq-header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
-}
-
-.enq-nav-links {
-  display: none;
-  align-items: center;
-  gap: 4px;
-}
-
-@media (min-width: 1024px) {
-  .enq-nav-links {
-    display: flex;
-  }
-}
-
-.enq-nav-link {
-  padding: 8px 11px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #9ca3af;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 140ms ease;
-}
-
-.enq-nav-link:hover,
-.enq-nav-link[aria-current="page"] {
-  color: #ffffff;
-}
-
-.enq-nav-link[aria-current="page"] {
-  color: #c8e600;
-}
-
-.enq-btn-lime {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 22px;
-  background-color: #c8e600;
-  color: #0b0c0e;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  border: 1px solid #c8e600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 140ms ease;
-}
-
-.enq-btn-lime:hover:not(:disabled) {
-  background-color: #d6f51a;
-  color: #0b0c0e;
-}
-
-.enq-btn-lime:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.enq-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 16px;
-  background-color: #141619;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid #262a30;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
-}
-
-.enq-btn-ghost:hover {
-  border-color: #c8e600;
-  background-color: #1a1d22;
-  color: #ffffff;
-}
-
 .enq-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-
 .enq-label {
   font-size: 12px;
   font-weight: 600;
   color: #d1d5db;
   letter-spacing: 0.02em;
 }
-
 .enq-input,
 .enq-select,
 .enq-textarea {
@@ -164,19 +21,16 @@
   padding: 11px 14px;
   transition: border-color 140ms ease;
 }
-
 .enq-input:focus,
 .enq-select:focus,
 .enq-textarea:focus {
   outline: none;
   border-color: #c8e600;
 }
-
 .enq-textarea {
   min-height: 132px;
   resize: vertical;
 }
-
 .enq-consent {
   display: flex;
   align-items: flex-start;
@@ -186,7 +40,6 @@
   line-height: 1.5;
   cursor: pointer;
 }
-
 .enq-consent input[type="checkbox"] {
   margin-top: 3px;
   width: 16px;

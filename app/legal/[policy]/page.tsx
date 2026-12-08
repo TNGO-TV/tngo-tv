@@ -30,15 +30,15 @@ export default async function PolicyPage({ params, searchParams }: Props) {
   return (
     <main
       id="main-content"
-      className="tngo-legal-r1"
+      className="tv-surface"
       data-policy-version={document.version}
       data-policy-status={document.status}
       data-policy-sha256={document.sha256}
     >
       <div className="py-10 lg:py-14">
-        <div className="lg-container">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-4">
-            <Link href="/legal" className="lg-btn-ghost">
+        <div className="tv-container">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-4">
+            <Link href="/legal" className="tv-btn-ghost">
               ← All Policies
             </Link>
             <nav aria-label="All policies" className="flex flex-wrap gap-2">
@@ -49,8 +49,8 @@ export default async function PolicyPage({ params, searchParams }: Props) {
                   aria-current={item.key === policy ? "page" : undefined}
                   className={
                     item.key === policy
-                      ? "border border-[#C8E600] bg-[#141619] px-3 py-1.5 text-xs font-bold text-[#C8E600]"
-                      : "border border-[#262A30] bg-[#141619] px-3 py-1.5 text-xs font-semibold text-[#9CA3AF] hover:border-[#C8E600] hover:text-white"
+                      ? "border border-tv-lime bg-tv-panel px-3 py-1.5 text-xs font-bold text-tv-lime"
+                      : "border border-tv-line bg-tv-panel px-3 py-1.5 text-xs font-semibold text-tv-muted hover:border-tv-lime hover:text-white"
                   }
                 >
                   {item.title}
@@ -59,9 +59,9 @@ export default async function PolicyPage({ params, searchParams }: Props) {
             </nav>
           </div>
 
-          <article className="border border-[#262A30] bg-[#141619] p-6 sm:p-10">
-            <header className="mb-8 border-b border-[#262A30] pb-6">
-              <div className="lg-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+          <article className="border border-tv-line bg-tv-panel p-6 sm:p-10">
+            <header className="mb-8 border-b border-tv-line pb-6">
+              <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 {version}
               </div>
               <h1 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-4xl">

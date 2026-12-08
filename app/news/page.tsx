@@ -53,9 +53,9 @@ function NewsStoryCard({ story }: { story: HomeNewsStory }) {
     <Link
       prefetch={false}
       href={story.href}
-      className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+      className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
     >
-      <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+      <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
         {story.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -69,10 +69,10 @@ function NewsStoryCard({ story }: { story: HomeNewsStory }) {
         ) : null}
       </div>
       <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-        <h3 className="text-base font-bold leading-snug text-white group-hover:text-[#C8E600]">
+        <h3 className="text-base font-bold leading-snug text-white group-hover:text-tv-lime">
           {story.headline}
         </h3>
-        <time className="nw-mono text-xs text-[#9CA3AF]" dateTime={story.date}>
+        <time className="tv-mono text-xs text-tv-muted" dateTime={story.date}>
           {displayEditionDate(story.date)}
         </time>
       </div>
@@ -100,14 +100,14 @@ export default async function NewsIndexPage() {
   const sideStories = feed.side.slice(0, 4);
 
   return (
-    <main id="main-content" className="tngo-news-r1">
+    <main id="main-content" className="tv-surface">
       {/* 1. MASTHEAD & FEATURE LEAD + LATEST 4 */}
-      <section className="border-b border-[#262A30] py-10 lg:py-14">
-        <div className="nw-container">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#262A30] pb-6">
+      <section className="border-b border-tv-line py-10 lg:py-14">
+        <div className="tv-container">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-tv-line pb-6">
             <div>
-              <div className="nw-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-                <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                 <span>INDEPENDENT EDITORIAL DESK</span>
               </div>
               <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
@@ -115,10 +115,10 @@ export default async function NewsIndexPage() {
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/calendar" className="nw-btn-ghost">
+              <Link href="/calendar" className="tv-btn-ghost">
                 Sporting Calendar
               </Link>
-              <a href="/news/rss.xml" className="nw-btn-ghost">
+              <a href="/news/rss.xml" className="tv-btn-ghost">
                 RSS Feed
               </a>
             </div>
@@ -131,9 +131,9 @@ export default async function NewsIndexPage() {
                 <Link
                   prefetch={false}
                   href={lead.href}
-                  className="group flex h-full flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                  className="group flex h-full flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
                 >
-                  <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                  <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
                     {lead.image ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -149,26 +149,29 @@ export default async function NewsIndexPage() {
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-4 p-6">
                     <div>
-                      <span className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                      <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                         {seriesTitle(lead.series)}
                       </span>
-                      <h2 className="mt-2 text-2xl font-bold leading-tight text-white group-hover:text-[#C8E600] sm:text-3xl">
+                      <h2 className="mt-2 text-2xl font-bold leading-tight text-white group-hover:text-tv-lime sm:text-3xl">
                         {lead.headline}
                       </h2>
                     </div>
-                    <time className="nw-mono text-xs text-[#9CA3AF]" dateTime={lead.date}>
+                    <time className="tv-mono text-xs text-tv-muted" dateTime={lead.date}>
                       {displayEditionDate(lead.date)}
                     </time>
                   </div>
                 </Link>
               ) : (
-                <div className="nw-empty-box aspect-video w-full" aria-hidden="true" />
+                <div
+                  className="border border-tv-line bg-tv-panel aspect-video w-full"
+                  aria-hidden="true"
+                />
               )}
             </div>
 
             {/* Latest 4 Rail */}
             <div className="flex flex-col gap-3 lg:col-span-5">
-              <div className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-muted">
                 LATEST DISPATCHES
               </div>
               {sideStories.length > 0 ? (
@@ -178,9 +181,9 @@ export default async function NewsIndexPage() {
                       prefetch={false}
                       key={story.slug}
                       href={story.href}
-                      className="group flex items-center gap-4 border border-[#262A30] bg-[#141619] p-3 transition-colors hover:border-[#C8E600]"
+                      className="group flex items-center gap-4 border border-tv-line bg-tv-panel p-3 transition-colors hover:border-tv-lime"
                     >
-                      <div className="aspect-video w-28 shrink-0 overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
+                      <div className="aspect-video w-28 shrink-0 overflow-hidden border border-tv-line bg-tv-ink">
                         {story.image ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
@@ -194,14 +197,14 @@ export default async function NewsIndexPage() {
                         ) : null}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="nw-mono block text-[10px] font-semibold uppercase tracking-wider text-[#C8E600]">
+                        <span className="tv-mono block text-[10px] font-semibold uppercase tracking-wider text-tv-lime">
                           {seriesTitle(story.series)}
                         </span>
-                        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:text-tv-lime">
                           {story.headline}
                         </h3>
                         <time
-                          className="nw-mono mt-1 block text-[11px] text-[#9CA3AF]"
+                          className="tv-mono mt-1 block text-[11px] text-tv-muted"
                           dateTime={story.date}
                         >
                           {displayEditionDate(story.date)}
@@ -215,7 +218,7 @@ export default async function NewsIndexPage() {
                   {[0, 1, 2, 3].map((slot) => (
                     <div
                       key={slot}
-                      className="nw-empty-box min-h-[76px] w-full"
+                      className="border border-tv-line bg-tv-panel min-h-[76px] w-full"
                       aria-hidden="true"
                     />
                   ))}
@@ -233,8 +236,8 @@ export default async function NewsIndexPage() {
           4,
         );
         return (
-          <section key={series.id} className="border-b border-[#262A30] py-10">
-            <div className="nw-container">
+          <section key={series.id} className="border-b border-tv-line py-10">
+            <div className="tv-container">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>
                 {series.sponsor ? (
@@ -268,7 +271,7 @@ export default async function NewsIndexPage() {
                   {[0, 1, 2, 3].map((slot) => (
                     <div
                       key={slot}
-                      className="nw-empty-box aspect-video w-full"
+                      className="border border-tv-line bg-tv-panel aspect-video w-full"
                       aria-hidden="true"
                     />
                   ))}
@@ -281,17 +284,17 @@ export default async function NewsIndexPage() {
 
       {/* 3. UPCOMING SPORTING CALENDAR STRIP */}
       <section className="py-12">
-        <div className="nw-container">
+        <div className="tv-container">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+              <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 COMPETITION SCHEDULE
               </span>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
                 Sporting Calendar
               </h2>
             </div>
-            <Link href="/calendar" className="nw-btn-lime">
+            <Link href="/calendar" className="tv-btn-lime">
               View Full Calendar
             </Link>
           </div>
@@ -303,17 +306,17 @@ export default async function NewsIndexPage() {
                   prefetch={false}
                   key={event.id}
                   href={`/calendar/${encodeURIComponent(event.id)}`}
-                  className="group flex flex-col justify-between gap-3 border border-[#262A30] bg-[#141619] p-4 transition-colors hover:border-[#C8E600]"
+                  className="group flex flex-col justify-between gap-3 border border-tv-line bg-tv-panel p-4 transition-colors hover:border-tv-lime"
                 >
                   <div>
-                    <span className="nw-mono text-xs font-semibold text-[#C8E600]">
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">
                       {formatEventDate(event.date)}
                     </span>
-                    <h3 className="mt-2 text-sm font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                    <h3 className="mt-2 text-sm font-bold leading-snug text-white group-hover:text-tv-lime">
                       {event.name}
                     </h3>
                   </div>
-                  <div className="text-xs text-[#9CA3AF]">
+                  <div className="text-xs text-tv-muted">
                     {[event.discipline, event.location].filter(Boolean).join(" · ")}
                   </div>
                 </Link>
@@ -322,7 +325,11 @@ export default async function NewsIndexPage() {
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
               {[0, 1, 2, 3, 4].map((slot) => (
-                <div key={slot} className="nw-empty-box min-h-[120px] w-full" aria-hidden="true" />
+                <div
+                  key={slot}
+                  className="border border-tv-line bg-tv-panel min-h-[120px] w-full"
+                  aria-hidden="true"
+                />
               ))}
             </div>
           )}

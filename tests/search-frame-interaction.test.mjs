@@ -64,7 +64,7 @@ test("Search route uses matte broadcast charcoal", () => {
   const appSrc = read("app/search/search-app.tsx");
   const pageSrc = read("app/search/page.tsx");
 
-  assert.match(appSrc, /tngo-search-r1/);
+  assert.match(appSrc, /tv-surface/);
   assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
 });
