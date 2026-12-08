@@ -1,6 +1,5 @@
 import { requireCustomerUser } from "../customer-auth";
 import { AgeGateBoundary } from "../age-gate";
-import { SiteHeader } from "../site-header";
 import { AccountScreen } from "./account-screen";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +11,6 @@ export default async function AccountPage() {
   return (
     <div className="min-h-screen bg-[#0B0C0E] text-white">
       <AgeGateBoundary />
-      <SiteHeader />
       <AccountScreen mode="account" member={{ name: user.displayName, email: user.email }} />
     </div>
   );

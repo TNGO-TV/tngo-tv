@@ -66,6 +66,6 @@ test("Search route uses matte broadcast charcoal without FigmaLayoutView", () =>
 
   assert.match(appSrc, /tngo-search-r1/);
   assert.doesNotMatch(appSrc, /FigmaLayoutView|figma-layouts/);
-  assert.match(pageSrc, /SiteHeader/);
+  assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
 });

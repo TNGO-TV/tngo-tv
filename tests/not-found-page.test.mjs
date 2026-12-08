@@ -7,38 +7,29 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getCustomerContext, withCustomerContext } from "../lib/server/customer-context.ts";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
-import { FigmaLayoutView, bind, layout } from "./support/figma-layout-fixture.mjs";
 import { load } from "./helpers/studios-fixture.mjs";
 import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-module.mjs";
 
 const origin = "https://tngo.tv";
 const html = { accept: "text/html" };
 
-test("the page shows the copy-deck wording, one recovery link and the Foundation header home links", async () => {
-  const frames = await layout("page-not-found");
-  const bindings = bind.bindDevices(frames, (tree, set) => {
-    set(
-      tree.descendants(tree.root).find((node) => node.name === "Go home"),
-      { href: "/", label: "Go home" },
-    );
+test("the page shows the copy-deck wording and a way home on the dark TNGO system", async () => {
+  const { default: PageNotFound } = await load("app/page-not-found/page.tsx", {
+    React,
+    AgeGateBoundary: () => null,
+    NotFoundHeader: () => null,
+    Link: ({ children, prefetch: _prefetch, ...props }) =>
+      React.createElement("a", props, children),
   });
-  const markup = renderToStaticMarkup(
-    React.createElement(FigmaLayoutView, { layouts: frames, bindings }),
-  );
+  const markup = renderToStaticMarkup(React.createElement(PageNotFound));
   for (const text of ["Off target.", "This page doesn&#x27;t exist.", "Go home"])
     assert.ok(markup.includes(text), text);
-  assert.ok(!markup.includes("PAGE NOT FOUND"));
-  const homeLinks = [...markup.matchAll(/<a [^>]*href="\/"[^>]*>/g)].map(([tag]) => tag);
-  assert.equal(homeLinks.length, 3);
-  assert.equal(homeLinks.filter((tag) => tag.includes('aria-label="Go home"')).length, 1);
-  for (const node of ["I510:11247;61:96", "I510:11247;61:98", "459:8982"]) {
-    assert.ok(
-      homeLinks.some((tag) => tag.includes(`data-figma-node="${node}"`)),
-      node,
-    );
-  }
+  assert.match(markup, /<main class="wl nf"/);
+  assert.match(markup, /<a class="nf-btn" href="\/">Go home<\/a>/);
+  assert.doesNotMatch(markup, /figma|Sign in|Join TNGO/i);
   const page = await readFile("app/page-not-found/page.tsx", "utf8");
   assert.match(page, /robots: \{ index: false, follow: false \}/);
+  assert.match(page, /access-kit\/access\.css/);
 });
 
 test("only whole-page requests count as documents", async () => {

@@ -22,8 +22,8 @@ test("Calendar index and event detail use matte broadcast charcoal without Figma
   assert.match(viewSrc, /Back to Sporting Calendar/);
 });
 
-test("Calendar layout uses SiteHeader and AgeGateBoundary", () => {
+test("Calendar layout leaves the header to the root frame and keeps AgeGateBoundary", () => {
   const layoutSrc = read("app/calendar/layout.tsx");
-  assert.match(layoutSrc, /SiteHeader/);
+  assert.doesNotMatch(layoutSrc, /<SiteHeader/);
   assert.match(layoutSrc, /AgeGateBoundary/);
 });

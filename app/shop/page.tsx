@@ -3,7 +3,6 @@ import Link from "next/link";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { AgeGateBoundary } from "../age-gate";
-import { SiteHeader } from "../site-header";
 import { shopMoney } from "./shop-app";
 import "./shop-redesign.css";
 
@@ -24,7 +23,6 @@ export default async function ShopPage() {
   return (
     <div className="min-h-screen bg-[#0B0C0E] text-white">
       <AgeGateBoundary />
-      <SiteHeader />
       <main id="main-content" className="tngo-shop-r1">
         <section className="py-10 lg:py-14">
           <div className="sh-container">

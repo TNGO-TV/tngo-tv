@@ -11,7 +11,6 @@ export default function Invitation() {
         </>
       }
       lead="TNGO TV is independent firearms media: films, live broadcasts, Academy courses and verified brand channels, for a membership of real, verified shooters."
-      barAction={{ href: "/sign-in?return_to=%2Finvite%2Faccept", label: "Sign in" }}
     >
       <InviteClient />
     </AccessShell>
