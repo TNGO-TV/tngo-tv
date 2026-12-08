@@ -157,7 +157,7 @@ export async function handleCustomerAuthentication(
   const bearerPath = url.pathname.replace(/\/+$/, "");
   const reservedBearer =
     isViewerPath(bearerPath) ||
-    /^\/api\/internal\/(?:media-recovery|broadcast-capture)(?:\/|$)/.test(bearerPath) ||
+    /^\/api\/internal\/media-recovery(?:\/|$)/.test(bearerPath) ||
     ["/api/v1/watch/progress", "/api/search"].includes(bearerPath);
   const clerkSessionPresent =
     clerkCookiePresent ||

@@ -1336,7 +1336,7 @@ test("recovery and capture handlers own bearer credentials across their route tr
       },
     }),
   });
-  for (const root of ["/api/internal/media-recovery", "/api/internal/broadcast-capture"]) {
+  for (const root of ["/api/internal/media-recovery"]) {
     for (const suffix of ["", "/", "/jobs/123/complete"]) {
       for (const cookie of [false, true]) {
         const req = request(root + suffix, {

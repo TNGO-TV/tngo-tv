@@ -67,8 +67,7 @@ export async function GET(request: Request) {
       .all(),
     db
       .prepare(
-        `SELECT id,title,source_type AS sourceType,programme_id AS programmeId,scheduled_for AS scheduledFor,content_policy AS contentPolicy,status,playout_ready AS playoutReady,destination_ids_json AS destinationIdsJson,version,
-      EXISTS(SELECT 1 FROM broadcast_capture_sessions capture WHERE capture.event_id=broadcast_events.id AND capture.start_claim_key=broadcast_events.active_operation_key AND capture.status IN ('reserved','capturing','interrupted')) AS captureQueued
+        `SELECT id,title,source_type AS sourceType,programme_id AS programmeId,scheduled_for AS scheduledFor,content_policy AS contentPolicy,status,playout_ready AS playoutReady,destination_ids_json AS destinationIdsJson,version
       FROM broadcast_events WHERE organization_id='org_tngo' AND channel_id=? ORDER BY created_at DESC LIMIT 30`,
       )
       .bind(channel.id)

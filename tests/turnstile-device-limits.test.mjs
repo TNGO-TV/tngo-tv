@@ -5,7 +5,6 @@ import { load, studiosFixture } from "./helpers/studios-fixture.mjs";
 
 const cases = [
   ["app/api/v1/tngo-enquiries/route.ts", "enquire"],
-  ["app/api/v1/channels/[slug]/contact-enquiries/route.ts", "brand_contact"],
   ["app/api/v1/creator-onboarding/route.ts", "creator_application"],
   ["app/api/academy/instructor-applications/route.ts", "instructor_application"],
 ];

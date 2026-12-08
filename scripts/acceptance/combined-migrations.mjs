@@ -47,15 +47,27 @@ const requiredTables = [
   "advertising_accounting_observations",
   "instructor_booking_payment_contracts",
   "instructor_booking_payment_observations",
-  "broadcast_capture_sessions",
-  "broadcast_capture_receipts",
   "instructor_booking_operations",
   "instructor_booking_mappings",
-  "broadcast_capture_control_attempts",
   "merchandise_payment_operations",
   "merchandise_refund_operations",
   "merchandise_refund_credit_operations",
 ];
+// Tables a later migration drops on purpose (0225: Drive import and broadcast backup capture).
+const retiredTables = new Set([
+  "drive_transfer_items",
+  "drive_transfer_runs",
+  "drive_transfer_oauth_states",
+  "drive_transfer_secret_versions",
+  "drive_transfer_connections",
+  "drive_intake_events",
+  "drive_intake_items",
+  "drive_intake_runs",
+  "drive_intake_sources",
+  "broadcast_capture_control_attempts",
+  "broadcast_capture_receipts",
+  "broadcast_capture_sessions",
+]);
 const definitions = (db) =>
   db
     .prepare(
@@ -498,7 +510,8 @@ export async function rehearseCombinedInvitationMigrations() {
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
       )
       .all()
-      .map((table) => table.name);
+      .map((table) => table.name)
+      .filter((name) => !retiredTables.has(name));
     const baselineColumns = Object.fromEntries(
       existingTables.map((name) => [name, tableColumns(upgrade, name)]),
     );
@@ -522,6 +535,8 @@ export async function rehearseCombinedInvitationMigrations() {
     }
     after.channels = after.channels.filter((row) => before.channels.includes(row));
     assert.deepEqual(after, before, "Every existing table and row must be preserved by upgrade");
+    for (const name of retiredTables)
+      assert.equal(tableColumns(upgrade, name).length, 0, `${name} must be dropped by upgrade`);
     assert.deepEqual(
       definitions(upgrade),
       definitions(fresh),
@@ -558,8 +573,6 @@ export async function rehearseCombinedInvitationMigrations() {
       "advertising_accounting_observations",
       "instructor_booking_payment_contracts",
       "instructor_booking_payment_observations",
-      "broadcast_capture_sessions",
-      "broadcast_capture_receipts",
       "instructor_booking_operations",
     ]) {
       assert.equal(
