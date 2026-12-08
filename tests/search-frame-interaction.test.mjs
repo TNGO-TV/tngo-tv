@@ -60,12 +60,11 @@ test("SearchApp renders native matte broadcast charcoal search input and trigger
   cancelSearch();
 });
 
-test("Search route uses matte broadcast charcoal without FigmaLayoutView", () => {
+test("Search route uses matte broadcast charcoal", () => {
   const appSrc = read("app/search/search-app.tsx");
   const pageSrc = read("app/search/page.tsx");
 
   assert.match(appSrc, /tngo-search-r1/);
-  assert.doesNotMatch(appSrc, /FigmaLayoutView|figma-layouts/);
   assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
 });

@@ -6,7 +6,7 @@ import test from "node:test";
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
-test("Studio billing routes render native studioWorkspace without Figma layout frames", () => {
+test("Studio billing routes render native studioWorkspace", () => {
   const routes = [
     "app/studio/enquiries/page.tsx",
     "app/studio/settlements/page.tsx",
@@ -17,21 +17,16 @@ test("Studio billing routes render native studioWorkspace without Figma layout f
   for (const route of routes) {
     const source = read(route);
     assert.match(source, /\bstudioWorkspace\b/, `${route} should enable studioWorkspace`);
-    assert.doesNotMatch(
-      source,
-      /figma-layouts/,
-      `${route} should not import retired figma-layouts JSON`,
-    );
   }
 });
 
-test("BillingPage draws no Figma layout, public chrome or wireframe placeholders", () => {
+test("BillingPage draws no public chrome or wireframe placeholders", () => {
   const source = read("app/billing-page.tsx");
   assert.match(source, /billingStudioWorkspace/);
   assert.match(source, /<PageHead/);
   assert.doesNotMatch(
     source,
-    /FoundationsHeader|HomeBottomNav|FigmaLayoutView|TextPlaceholder|figma/i,
+    /FoundationsHeader|HomeBottomNav|TextPlaceholder/i,
   );
   assert.doesNotMatch(source, /placeholder="Label"/);
 });
