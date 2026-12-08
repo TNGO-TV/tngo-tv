@@ -211,7 +211,8 @@ export async function persistMuxProcessingState(
         ),
     );
   const results = await db.batch(statements);
-  if (Number(results[1].meta.changes ?? 0) !== 1) throw new Error("MUX_STATE_CONFLICT");
+  // D1 counts rows written by triggers, so a single upsert can report more than 1.
+  if (Number(results[1].meta.changes ?? 0) < 1) throw new Error("MUX_STATE_CONFLICT");
   const effective = await db
     .prepare(
       "SELECT status, last_error_code AS errorCode FROM media_processing_jobs WHERE id = ? AND organization_id = ?",

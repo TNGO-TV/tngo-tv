@@ -243,7 +243,8 @@ async function withLease<T>(row: OriginalUpload, operation: (token: string) => P
     )
     .bind(token, new Date(Date.now() + 15 * 60000).toISOString(), row.id, timestamp)
     .run();
-  if (Number(result.meta.changes) !== 1)
+  // D1 counts rows written by triggers (watch_revision_*), so one target row can report 2.
+  if (Number(result.meta.changes) < 1)
     fail("ORIGINAL_BUSY", "This original is being checked. Retry shortly.");
   try {
     return await operation(token);
@@ -358,7 +359,8 @@ async function storeOriginalPart(
       )
       .bind(id, part, length, uploaded.etag, checksum, id, token)
       .run();
-    if (Number(result.meta.changes) !== 1)
+    // D1 counts rows written by triggers (watch_revision_*), so one target row can report 2.
+    if (Number(result.meta.changes) < 1)
       fail("ORIGINAL_BUSY", "This upload changed. Retry its current part.");
     return { partNumber: part, replayed: false };
   });

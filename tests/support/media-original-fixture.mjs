@@ -82,7 +82,11 @@ export async function fixture({ sourceRoot = root } = {}) {
       return { results: raw.prepare(this.sql).all(...this.args) };
     }
     async run() {
-      return { meta: raw.prepare(this.sql).run(...this.args) };
+      // Like D1, count rows written by triggers too (watch_revision_* bumps another table).
+      const total = () => Number(raw.prepare("SELECT total_changes() AS n").get().n);
+      const before = total();
+      const meta = raw.prepare(this.sql).run(...this.args);
+      return { meta: { ...meta, changes: total() - before } };
     }
   }
   const db = {
