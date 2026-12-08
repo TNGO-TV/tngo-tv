@@ -129,6 +129,11 @@ test("Following feed, exclusive Hit/Miss, Flip and private Bunker persist", asyn
     await f.service.followProfile(c, b, true);
     await f.service.reactToFlare(b, flare.id, "flip", true);
     assert.equal((await f.service.listSocialFlares(c, { mode: "following" })).length, 1);
+    // A profile reports its published Flares, followers and following for the profile header.
+    const shown = await f.service.socialProfile(c, a);
+    assert.deepEqual([shown.flares_count, shown.followers_count, shown.following_count], [1, 1, 0]);
+    const middle = await f.service.socialProfile(a, b);
+    assert.deepEqual([middle.followers_count, middle.following_count], [1, 1]);
   } finally {
     f.raw.close();
   }

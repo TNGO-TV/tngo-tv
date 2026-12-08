@@ -64,6 +64,11 @@ export function useSocialData(path: string | null) {
   }, [path, version]);
   return { data, error, reload: () => setVersion((v) => v + 1) };
 }
+const MESSAGES: Record<string, string> = {
+  NOT_FOUND: "This isn't available. It may have been removed or made private.",
+  SOCIAL_UNAVAILABLE: "Social couldn't load. Check your connection and try again.",
+  RATE_LIMITED: "That's a lot at once. Wait a moment and try again.",
+};
 export function DataState({
   error,
   data,
@@ -74,21 +79,27 @@ export function DataState({
   retry: () => void;
 }) {
   return error ? (
-    <div role="alert">
-      <p>{error === "SIGN_IN_REQUIRED" ? "Sign in" : error.replaceAll("_", " ")}</p>
+    <div className="sx-state" role="alert">
+      <p>
+        {error === "SIGN_IN_REQUIRED"
+          ? "Sign in to see this."
+          : (MESSAGES[error] ?? error.replaceAll("_", " "))}
+      </p>
       {error === "SIGN_IN_REQUIRED" ? (
-        <SocialLink className="socialPill primary" href="/sign-in?return_to=%2Fsocial">
+        <SocialLink className="sx-stateBtn primary" href="/sign-in?return_to=%2Fsocial">
           Sign in
         </SocialLink>
       ) : (
-        <button className="socialPill" onClick={retry}>
-          Retry
+        <button type="button" className="sx-stateBtn" onClick={retry}>
+          Try again
         </button>
       )}
     </div>
   ) : !data ? (
-    <div className="socialLoading" role="status" aria-label="Loading">
-      <progress />
+    <div className="sx-state loading" role="status" aria-label="Loading">
+      <span />
+      <span />
+      <span />
     </div>
   ) : null;
 }
