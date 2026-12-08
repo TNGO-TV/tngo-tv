@@ -121,85 +121,100 @@ export function CommentsScreen({
         <div className="sx-threadFlare">
           <FlareCard flare={flare.data.flare as SocialFlare} detail />
         </div>
+      ) : type === "story" && flare.data?.story ? (
+        <Link className="sx-panel sx-threadStory" href={"/social/stories/" + targetId}>
+          {(flare.data.story as { poster?: string }).poster ? (
+            <img src={(flare.data.story as { poster: string }).poster} alt="" />
+          ) : null}
+          <span>
+            <strong>{(flare.data.story as { name: string }).name}&apos;s Story</strong>
+            <small>Watch the Story</small>
+          </span>
+        </Link>
       ) : null}
-      <section className="sx-panel sx-comments" aria-label="Comments">
-        <h2 className="sx-sectionTitle">
-          Comments{comments.length > 0 && <span>{comments.length}</span>}
-        </h2>
-        <DataState data={data} error={error} retry={reload} />
-        {data &&
-          (comments.length ? (
-            <div className="sx-commentList socialComments">
-              {comments.filter((c) => !c.parent_id || !ids.has(c.parent_id)).map((c) => row(c))}
-            </div>
-          ) : (
-            <p className="sx-quiet">No comments yet. Start the conversation.</p>
-          ))}
-        <form
-          className="sx-commentForm"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (pending.current) return;
-            pending.current = true;
-            const submittedRevision = revision.current;
-            setBusy(true);
-            setFailure("");
-            try {
-              await socialApi("comments", { targetType: type, targetId, parentId: reply, body });
-              if (revision.current === submittedRevision) {
-                setBody("");
-                setReply(null);
-              }
-              reload();
-            } catch (e) {
-              setFailure((e as Error).message);
-            } finally {
-              pending.current = false;
-              setBusy(false);
-            }
-          }}
-        >
-          {reply && (
-            <div className="sx-replying">
-              <span>Replying to {replyingTo?.name ?? "a comment"}</span>
-              <button
-                type="button"
-                className="sx-textBtn"
-                onClick={() => {
-                  revision.current++;
+      {flare.error ? (
+        // Comments only ever sit under a post: no post, no comment box.
+        <DataState data={flare.data} error={flare.error} retry={flare.reload} />
+      ) : (
+        <section className="sx-panel sx-comments" aria-label="Comments">
+          <h2 className="sx-sectionTitle">
+            Comments{comments.length > 0 && <span>{comments.length}</span>}
+          </h2>
+          <DataState data={data} error={error} retry={reload} />
+          {data &&
+            (comments.length ? (
+              <div className="sx-commentList socialComments">
+                {comments.filter((c) => !c.parent_id || !ids.has(c.parent_id)).map((c) => row(c))}
+              </div>
+            ) : (
+              <p className="sx-quiet">No comments yet. Start the conversation.</p>
+            ))}
+          <form
+            className="sx-commentForm"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (pending.current) return;
+              pending.current = true;
+              const submittedRevision = revision.current;
+              setBusy(true);
+              setFailure("");
+              try {
+                await socialApi("comments", { targetType: type, targetId, parentId: reply, body });
+                if (revision.current === submittedRevision) {
+                  setBody("");
                   setReply(null);
-                }}
-              >
-                Cancel reply
-              </button>
-            </div>
-          )}
-          <Avatar name={me.name} size="sm" />
-          <label className="sx-srOnly" htmlFor="social-comment-input">
-            {reply ? "Reply" : "Comment"}
-          </label>
-          <textarea
-            id="social-comment-input"
-            required
-            maxLength={2000}
-            rows={1}
-            placeholder={reply ? "Write a reply" : "Add a comment"}
-            value={body}
-            onChange={(e) => {
-              revision.current++;
-              setBody(e.target.value);
+                }
+                reload();
+              } catch (e) {
+                setFailure((e as Error).message);
+              } finally {
+                pending.current = false;
+                setBusy(false);
+              }
             }}
-          />
-          <button disabled={busy || !body.trim()} className="sx-btn primary sm">
-            {reply ? "Reply" : "Comment"}
-          </button>
-        </form>
-        {failure && (
-          <p className="sx-alert" role="alert">
-            {failure.replaceAll("_", " ")}
-          </p>
-        )}
-      </section>
+          >
+            {reply && (
+              <div className="sx-replying">
+                <span>Replying to {replyingTo?.name ?? "a comment"}</span>
+                <button
+                  type="button"
+                  className="sx-textBtn"
+                  onClick={() => {
+                    revision.current++;
+                    setReply(null);
+                  }}
+                >
+                  Cancel reply
+                </button>
+              </div>
+            )}
+            <Avatar name={me.name} size="sm" />
+            <label className="sx-srOnly" htmlFor="social-comment-input">
+              {reply ? "Reply" : "Comment"}
+            </label>
+            <textarea
+              id="social-comment-input"
+              required
+              maxLength={2000}
+              rows={1}
+              placeholder={reply ? "Write a reply" : "Add a comment"}
+              value={body}
+              onChange={(e) => {
+                revision.current++;
+                setBody(e.target.value);
+              }}
+            />
+            <button disabled={busy || !body.trim()} className="sx-btn primary sm">
+              {reply ? "Reply" : "Comment"}
+            </button>
+          </form>
+          {failure && (
+            <p className="sx-alert" role="alert">
+              {failure.replaceAll("_", " ")}
+            </p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

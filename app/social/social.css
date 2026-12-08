@@ -2510,3 +2510,27 @@
     flex-basis: 100%;
   }
 }
+
+.sx .sx-threadStory {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+}
+
+.sx-threadStory img {
+  width: 72px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+
+.sx-threadStory span {
+  display: grid;
+  gap: 2px;
+}
+
+.sx-threadStory small {
+  color: var(--sc-lime);
+  font-size: 13px;
+  font-weight: 700;
+}
