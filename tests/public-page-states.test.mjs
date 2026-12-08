@@ -940,3 +940,14 @@ test("Brand page header shows the whole horizontal logo and its banner never cut
   const phone = css.slice(css.indexOf("@media (max-width: 767px)"));
   assert.match(phone, /\.channelTitle \{[^}]*order: 3;[^}]*flex-basis: 100%;/);
 });
+
+test("Brand page Flares read as social posts: picture, then a three-line caption in reading type", async () => {
+  const css = await readFile(new URL("../app/channels/channel-page.css", import.meta.url), "utf8");
+  const caption = css.match(/\.channelFlareCaption \{[^}]*\}/)[0];
+  assert.match(caption, /-webkit-line-clamp: 3;/);
+  assert.match(caption, /height: calc\(3 \* 1\.45em\);/);
+  assert.match(caption, /font-weight: 400;/);
+  assert.match(caption, /font-size: 15px;/);
+  const media = await readFile(new URL("../app/channels/channel-media.tsx", import.meta.url), "utf8");
+  assert.match(media, /<p className="channelFlareCaption">\{item\.body\}<\/p>/);
+});

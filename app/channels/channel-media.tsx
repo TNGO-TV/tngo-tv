@@ -306,7 +306,7 @@ function ChannelFlaresContent({
               height={item.height}
               loading="lazy"
             />
-            <p className="channelCaption">{item.body}</p>
+            <p className="channelFlareCaption">{item.body}</p>
           </button>
         ))}
       </div>

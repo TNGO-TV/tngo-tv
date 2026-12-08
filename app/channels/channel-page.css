@@ -203,8 +203,7 @@
 .channelRow--flare .channelTile > img {
   aspect-ratio: 4/5;
 }
-.channelTile h3,
-.channelCaption {
+.channelTile h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
@@ -212,7 +211,31 @@
   overflow-wrap: anywhere;
   min-height: 2.5em;
 }
-.channelTile p:not(.channelCaption) {
+/* A Flare is a social post: the picture, then its caption in ordinary reading type,
+   cut to three lines so every card in the row is the same height. The whole caption
+   shows when the Flare is opened. */
+.channelRow--flare .channelTile {
+  gap: 10px;
+}
+.channelFlareCaption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  height: calc(3 * 1.45em);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--color-tv-muted);
+  overflow-wrap: break-word;
+}
+.channelTile:hover .channelFlareCaption,
+.channelTile:focus-visible .channelFlareCaption {
+  color: #ffffff;
+}
+.channelTile p:not(.channelFlareCaption) {
   margin: 0;
   font-size: 14px;
   font-weight: 400;
