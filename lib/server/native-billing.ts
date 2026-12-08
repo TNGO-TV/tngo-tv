@@ -1,6 +1,7 @@
 import { CommerceError, allocateGrossRevenue } from "../domain/commerce-policy";
 import { billingStripe, stripePaymentUrl } from "./billing-stripe";
 import { retrieveStripeTestObject } from "./stripe-academy";
+import { wroteRow } from "./d1-changes";
 type DB = D1Database | D1DatabaseSession;
 export type BillingOrder = {
   id: string;
@@ -148,7 +149,7 @@ async function retainBillingPayment(
     )
     .bind(providerId, url, o.id)
     .run();
-  if (saved.meta.changes === 1) return { url };
+  if (wroteRow(saved)) return { url };
   const latest = await db
     .prepare("SELECT * FROM billing_orders WHERE id=?")
     .bind(o.id)
@@ -269,7 +270,7 @@ export async function cancelBillingOrder(
       )
       .bind(o!.id)
       .run();
-    if (changed.meta.changes === 1) return { status: "cancelled" };
+    if (wroteRow(changed)) return { status: "cancelled" };
     return cancelBillingOrder(db, orderId, account, owner, kind);
   }
   if (o!.status === "open") {

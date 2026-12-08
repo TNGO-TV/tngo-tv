@@ -1,6 +1,7 @@
 import { getD1 } from "../../db";
 import { getPublicWatchFilm } from "./public-watch-film";
 import { SocialError } from "../domain/social";
+import { wroteRow } from "./d1-changes";
 export async function readWatchProgress(viewer: string, filmId?: string) {
   const db = getD1();
   if (filmId) {
@@ -114,7 +115,7 @@ export async function creditWatchTime(
     )
     .bind(viewer, session, filmId, at, at)
     .run();
-  if (Number(opened.meta.changes) === 1) return 0;
+  if (wroteRow(opened)) return 0;
   const row = await db
     .prepare(
       "SELECT film_id,last_beat_at FROM watch_time_sessions WHERE viewer_hash=? AND session_id=?",
@@ -132,5 +133,5 @@ export async function creditWatchTime(
     )
     .bind(at, credit, viewer, session, row.last_beat_at)
     .run();
-  return Number(updated.meta.changes) === 1 ? credit : 0;
+  return wroteRow(updated) ? credit : 0;
 }

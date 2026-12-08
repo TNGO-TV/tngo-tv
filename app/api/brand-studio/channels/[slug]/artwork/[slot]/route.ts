@@ -16,6 +16,7 @@ import { apiError, actorUserId } from "../../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../../lib/server/storage";
 
 import { readRetainedImage } from "../../../../../../../lib/server/retained-image";
+import { wroteRow } from "../../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ slug: string; slot: string }> };
 
@@ -232,10 +233,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         authority,
       }),
     ]);
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       throw new BrandStudioInputError(
         "ARTWORK_VERSION_CONFLICT",
         "This artwork changed. Refresh before reviewing it.",

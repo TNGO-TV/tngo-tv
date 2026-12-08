@@ -2,6 +2,7 @@ import { getD1 } from "../../../../../db";
 import { loadMediaReviewPayload } from "../../../../../lib/server/media-review";
 import { apiError, requestId } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
+import { wroteRow } from "../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ mediaId: string }> };
 
@@ -232,7 +233,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         nextVersion,
       ),
   ]);
-  if (Number(changes[0]?.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(changes[0])) {
     return apiError(
       "EDITORIAL_VERSION_CONFLICT",
       "This film changed in another session. Refresh the review desk before saving.",

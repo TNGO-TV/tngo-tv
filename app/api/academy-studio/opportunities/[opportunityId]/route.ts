@@ -8,6 +8,7 @@ import {
   requireAcademyOwner,
 } from "../../../../../lib/server/academy-studio";
 import { apiError, requestId } from "../../../../../lib/server/request";
+import { wroteRow } from "../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ opportunityId: string }> };
 
@@ -173,10 +174,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       audit,
     ]);
 
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       const raced = await findOpportunity(db, opportunity.id);
       if (
         raced?.status === "open" &&

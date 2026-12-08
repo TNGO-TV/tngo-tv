@@ -8,6 +8,7 @@ import {
   requireBrandChannel,
 } from "../../../../../../../../lib/server/brand-studio";
 import { exactPlanDestinationsReadySql } from "../../../../../../../../lib/server/distribution-readiness";
+import { wroteRow } from "../../../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ slug: string; planId: string }> };
 
@@ -147,10 +148,7 @@ export async function POST(request: Request, context: RouteContext) {
       }
       throw reason;
     }
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       throw new BrandStudioInputError(
         "PLAN_VERSION_CONFLICT",
         "This plan changed. Refresh before submitting it.",

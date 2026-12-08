@@ -5,6 +5,7 @@ import {
   homepageAssetIds,
   validateHomepage,
 } from "../domain/homepage-validation";
+import { wroteRow } from "./d1-changes";
 export type HomepageRow = {
   draft_json: string;
   published_json: string | null;
@@ -104,7 +105,7 @@ export async function mutateHomepage(input: Record<string, unknown>, actor: stri
         now,
       ),
   ]);
-  if (Number(result[0]?.meta?.changes) !== 1)
+  if (!wroteRow(result[0]))
     throw new HomepageInputError(
       "Another editor changed this draft. Your changes are still here; reload to compare before saving.",
       409,

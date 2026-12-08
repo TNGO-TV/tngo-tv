@@ -12,6 +12,7 @@ import {
   readBoundedJson,
   requireBrandChannel,
 } from "../../../../../../../lib/server/brand-studio";
+import { wroteRow } from "../../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ slug: string; linkId: string }> };
 type ReviewInput = { visibility?: string; version?: number };
@@ -109,10 +110,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         authority,
       }),
     ]);
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       throw new BrandStudioInputError(
         "SOCIAL_VERSION_CONFLICT",
         "This profile link changed or is outside the channel. Refresh before reviewing it.",

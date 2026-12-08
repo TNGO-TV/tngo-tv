@@ -2,6 +2,7 @@ import { logError } from "./log";
 import { CHANNEL_ARTWORK_SPECS } from "../domain/channel-studio";
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement, type BrandStudioRole } from "./brand-studio";
+import { wroteRow } from "./d1-changes";
 export const PUBLIC_BRAND_ARTWORK_SLOTS = [
   "channel_hero",
   "channel_hero_mobile",
@@ -377,8 +378,8 @@ export async function saveBrandPublicProfile(
     },
   });
   const [, auditResult] = await db.batch([write, audit]);
-  // The audit guard checks the direct profile write with SQLite changes(). D1 also counts trigger writes in meta.changes.
-  if (!(auditResult.meta.changes > 0))
+  // The audit guard checks the direct profile write with SQLite changes(); see lib/server/d1-changes.ts.
+  if (!wroteRow(auditResult))
     fail("PROFILE_VERSION_CONFLICT", "The profile changed. Refresh before saving.");
   return getBrandPublicProfile(channelId, kind);
 }
@@ -610,7 +611,7 @@ export async function reviewBrandPublicProfile(
       "The profile or approved assets changed. Refresh before publishing.",
     );
   }
-  if (results.slice(0, -1).some((r) => Number(r.meta.changes) !== 1))
+  if (results.slice(0, -1).some((r) => !wroteRow(r)))
     fail(
       "PROFILE_VERSION_CONFLICT",
       "The profile or approved assets changed. Refresh before publishing.",

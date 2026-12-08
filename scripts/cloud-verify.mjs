@@ -71,6 +71,8 @@ export function validationSteps(testFiles, environment = {}) {
   const tests = {
     name: shard ? `Tests (shard ${shard})` : "Tests",
     args: [
+      // Test D1 adapters count trigger-written rows in meta.changes, as Cloudflare D1 does.
+      "--import=./tests/support/d1-changes.mjs",
       "--test",
       `--test-concurrency=${testConcurrency(environment)}`,
       ...(shard ? [`--test-shard=${shard}`] : []),

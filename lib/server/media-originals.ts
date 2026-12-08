@@ -3,6 +3,7 @@ import { getMediaBucket } from "./storage";
 import { sha256Hex } from "./crypto";
 import { BrandStudioInputError } from "./brand-studio";
 import { isAcceptedVideo, safeFilename, MEDIA_UPLOAD_MAX_BYTES } from "../domain/media-intake";
+import { wroteRow } from "./d1-changes";
 
 export type OriginalScope = {
   organizationId: string;
@@ -243,9 +244,7 @@ async function withLease<T>(row: OriginalUpload, operation: (token: string) => P
     )
     .bind(token, new Date(Date.now() + 15 * 60000).toISOString(), row.id, timestamp)
     .run();
-  // D1 counts rows written by triggers (watch_revision_*), so one target row can report 2.
-  if (Number(result.meta.changes) < 1)
-    fail("ORIGINAL_BUSY", "This original is being checked. Retry shortly.");
+  if (!wroteRow(result)) fail("ORIGINAL_BUSY", "This original is being checked. Retry shortly.");
   try {
     return await operation(token);
   } finally {
@@ -359,9 +358,7 @@ async function storeOriginalPart(
       )
       .bind(id, part, length, uploaded.etag, checksum, id, token)
       .run();
-    // D1 counts rows written by triggers (watch_revision_*), so one target row can report 2.
-    if (Number(result.meta.changes) < 1)
-      fail("ORIGINAL_BUSY", "This upload changed. Retry its current part.");
+    if (!wroteRow(result)) fail("ORIGINAL_BUSY", "This upload changed. Retry its current part.");
     return { partNumber: part, replayed: false };
   });
 }

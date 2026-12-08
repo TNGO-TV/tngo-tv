@@ -23,6 +23,7 @@ import {
   storySource,
   visibleSocialStory,
 } from "./social-stories";
+import { wroteRow } from "./d1-changes";
 
 async function commentTarget(viewer: string, type: string, target: string) {
   if (type === "flare") return (await getSocialFlare(viewer, target)).profile_id;
@@ -391,11 +392,7 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
                 .bind(target, viewer.id, kind),
             );
           const results = await db.batch(stmts);
-          if (
-            input.on === true &&
-            kind !== "bunker" &&
-            results[results.length - 1].meta.changes === 1
-          )
+          if (input.on === true && kind !== "bunker" && wroteRow(results[results.length - 1]))
             await notify(story.profile_id, viewer.id, kind, target, "story");
           return { ok: true };
         }

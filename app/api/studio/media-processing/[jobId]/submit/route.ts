@@ -14,6 +14,7 @@ import { muxPlaybackConfigured } from "../../../../../../lib/server/mux-playback
 import { signedAssetSourceUrl } from "../../../../../../lib/server/media-source-signature";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ jobId: string }> };
 
@@ -210,7 +211,7 @@ export async function POST(request: Request, context: RouteContext) {
             job.updatedAt,
           )
           .run();
-        if (Number(attached.meta.changes ?? 0) !== 1)
+        if (!wroteRow(attached))
           return apiError(
             "MUX_STATE_CONFLICT",
             "This processing attempt changed. Refresh before retrying.",
@@ -314,7 +315,7 @@ export async function POST(request: Request, context: RouteContext) {
       job.archiveEtag,
     )
     .run();
-  if (Number(claim.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(claim)) {
     return apiError(
       "MUX_JOB_BUSY",
       "This processing job is already being submitted or processed.",
@@ -348,7 +349,7 @@ export async function POST(request: Request, context: RouteContext) {
         claimedAt,
       )
       .run();
-    if (Number(attached.meta.changes ?? 0) !== 1) throw new Error("MUX_STATE_CONFLICT");
+    if (!wroteRow(attached)) throw new Error("MUX_STATE_CONFLICT");
     return await record(asset, submissionAttempt, "media.mux.submitted");
   } catch (reason) {
     if (reason instanceof Error && reason.message === "MUX_STATE_CONFLICT") {

@@ -7,6 +7,7 @@ import {
   type VersionedEntitlementRow,
   type WebhookDecision,
 } from "./types";
+import { wroteRows } from "../d1-changes";
 
 export const ORGANIZATION_ID = "org_tngo";
 
@@ -107,7 +108,11 @@ export async function runExactBatch(
     results.length !== expectedChanges.length ||
     results.some(
       (result, index) =>
-        !result.success || Number(result.meta.changes ?? -1) !== expectedChanges[index],
+        !result.success ||
+        // D1 adds trigger-written rows to meta.changes: 0 stays exact, anything else is a floor.
+        (expectedChanges[index] === 0
+          ? Number(result.meta.changes ?? -1) !== 0
+          : !wroteRows(result, expectedChanges[index])),
     )
   ) {
     throw new WebhookTransientError("The Stripe event batch was not applied exactly once.");

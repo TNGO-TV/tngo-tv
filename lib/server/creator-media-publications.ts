@@ -13,6 +13,7 @@ import {
   creatorPublicationFingerprintSql,
   getCreatorPublicationCustody,
 } from "./creator-media-custody";
+import { wroteRow } from "./d1-changes";
 type Input = {
   action?: unknown;
   expectedVersion?: unknown;
@@ -267,7 +268,7 @@ export async function reviewCreatorPublication(
     .bind(...guardPin, scope.mediaId, expectedRelease + 1, scope.mediaId, token);
   try {
     const result = await db.batch([write, release, audit, sentinel]);
-    if (result.slice(0, 3).some((row) => Number(row.meta.changes) !== 1))
+    if (result.slice(0, 3).some((row) => !wroteRow(row)))
       error("CREATOR_RELEASE_CONFLICT", "The reviewed release changed. Refresh before continuing.");
   } catch {
     error(

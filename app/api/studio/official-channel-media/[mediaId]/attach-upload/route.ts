@@ -7,6 +7,7 @@ import {
 } from "../../../../../../lib/server/brand-studio";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ mediaId: string }> };
 
@@ -213,7 +214,7 @@ export async function POST(request: Request, context: RouteContext) {
         )
         .bind(record.assetId, now, mediaId, auth.organizationId)
         .run();
-      if (Number(attachment.meta.changes ?? 0) !== 1) {
+      if (!wroteRow(attachment)) {
         const current = await db
           .prepare(
             `

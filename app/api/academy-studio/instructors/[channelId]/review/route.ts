@@ -8,6 +8,7 @@ import {
 } from "../../../../../../lib/server/academy-studio";
 import { channelAuditStatement } from "../../../../../../lib/server/brand-studio";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ channelId: string }> };
 
@@ -287,10 +288,7 @@ export async function POST(request: Request, context: RouteContext) {
     statements.push(audit);
 
     const results = await db.batch(statements);
-    if (
-      results.length !== statements.length ||
-      results.some((result) => Number(result.meta.changes ?? 0) !== 1)
-    ) {
+    if (results.length !== statements.length || results.some((result) => !wroteRow(result))) {
       throw new AcademyStudioInputError(
         "ACADEMY_INSTRUCTOR_REVIEW_CONFLICT",
         "This instructor changed during review. Refresh before approving.",

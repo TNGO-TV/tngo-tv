@@ -1,6 +1,7 @@
 import { logError } from "./log";
 import { MUX_ID, type MuxApi } from "./mux-api";
 import { describeMuxAsset, muxProcessingApi, persistMuxProcessingState } from "./mux-processing";
+import { wroteRow } from "./d1-changes";
 
 export const RECOVERY_BATCH_SIZE = 5;
 export const RECOVERY_INTERVAL_MS = 5 * 60_000;
@@ -80,7 +81,7 @@ export async function recoverMediaJobs(
     processing: 0,
     deferred: 0,
     attention: 0,
-    busy: Number(claim.meta.changes) !== 1,
+    busy: !wroteRow(claim),
   };
   if (result.busy) return result;
 

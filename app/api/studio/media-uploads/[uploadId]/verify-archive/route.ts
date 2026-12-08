@@ -4,6 +4,7 @@ import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 import { requireBrandMediaUpload } from "../../../../../../lib/server/brand-studio";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -128,7 +129,7 @@ export async function POST(request: Request, context: RouteContext) {
     )
     .bind(claim, claimedAt, claimedAt, uploadId, auth.organizationId, staleBefore)
     .run();
-  if (Number(claimed.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(claimed)) {
     return apiError("ARCHIVE_VERIFICATION_BUSY", "Archive validation is already in progress.", 409);
   }
 
@@ -295,7 +296,7 @@ export async function POST(request: Request, context: RouteContext) {
           claim,
         )
         .run();
-      if (Number(recorded.meta.changes ?? 0) !== 1) {
+      if (!wroteRow(recorded)) {
         throw new Error("ARCHIVE_VERIFICATION_STATE_CONFLICT");
       }
     }
@@ -454,7 +455,7 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
     ]);
-    if (Number(finalized[0]?.meta.changes ?? 0) !== 1) {
+    if (!wroteRow(finalized[0])) {
       throw new Error("ARCHIVE_VERIFICATION_STATE_CONFLICT");
     }
 
