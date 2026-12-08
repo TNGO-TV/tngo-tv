@@ -8,7 +8,6 @@ import { publicWorker } from "./helpers/public-worker.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
-import * as figma from "./support/figma-layout-fixture.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -37,12 +36,10 @@ async function load(file, deps = {}) {
   }
 }
 
-test("/tv draws its approved frame: pairing status under Connect your television, film tiles and the 16:9 slot", async () => {
+test("/tv shows the pairing status, a switched-off Connect television and no films before approval", async () => {
   const { default: Television } = await load("app/tv/page.tsx", {
-    ...figma.bind,
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts: await figma.layout("tv"),
-    bindFooter: () => {},
+    PageHead: ({ title, lede }) =>
+      React.createElement("header", {}, React.createElement("h1", {}, title), lede),
     QRCode: {},
     useEffect: () => {},
     useRef: React.useRef,
@@ -53,17 +50,9 @@ test("/tv draws its approved frame: pairing status under Connect your television
   const html = renderToStaticMarkup(React.createElement(Television));
   assert.match(html, /Scan\. Approve\. Watch\./);
   assert.match(html, /role="status"[^>]*>Creating a private television credential…</);
-  assert.doesNotMatch(
-    html,
-    /QR code · secure device activation/,
-    "the frame note is replaced by the live pairing status",
-  );
-  assert.match(html, /<button[^>]*aria-label="Connect television"[^>]*disabled/);
-  assert.match(
-    html,
-    /Film 16:9 · 1920×1080/,
-    "the Now playing slot keeps its placeholder until a film plays",
-  );
+  assert.match(html, /<button type="button" class="tv-btn-lime" disabled="">Connect television</);
+  assert.match(html, /Films appear once this television is approved\./);
+  assert.doesNotMatch(html, /1920×1080|Film title|Channel name|data-figma/);
   assert.doesNotMatch(html, /[Tt]est\b/);
 });
 

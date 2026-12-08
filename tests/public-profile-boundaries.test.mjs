@@ -68,16 +68,10 @@ test("Personal slugs cannot render private account data", async () => {
       (error) => error.status === 404,
     );
   }
-  // The 404 shows the approved private-profile frame, which names no account.
-  const figma = await import("./support/figma-layout-fixture.mjs");
-  const layouts = JSON.parse(await readFile("app/figma-layouts/data/viewers--_slug.json", "utf8"));
-  const footer = await load("app/figma-layouts/footer.ts", { linkLine: figma.bind.linkLine });
-  const missing = await load("app/viewers/[slug]/not-found.tsx", {
-    FigmaLayoutView: figma.FigmaLayoutView,
-    bindDevices: figma.bind.bindDevices,
-    bindFooter: footer.bindFooter,
-    layouts,
-  });
+  // The 404 names no account.
+  const Link = ({ prefetch: _prefetch, ...props }) => React.createElement("a", props);
+  const { PageHead } = await load("app/ui/page-head.tsx", { Link });
+  const missing = await load("app/viewers/[slug]/not-found.tsx", { Link, PageHead });
   const html = renderToStaticMarkup(missing.default());
   assert.match(html, /Private profile/);
   assert.match(html, /Personal profiles are account-private/);

@@ -22,6 +22,15 @@ const kitAreas = [
   "/brand-studio",
   "/channel-studio",
   "/course-studio",
+  "/activate",
+  "/brand-access",
+  "/channel-access",
+  "/install",
+  "/shooting-sports",
+  "/viewers/",
+  "/tv",
+  "/sign-up",
+  "/sign-in",
 ];
 
 /** Every page except Operations Studio gets the one site header, rendered here and nowhere else. */

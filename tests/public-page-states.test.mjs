@@ -766,24 +766,19 @@ test("Creators home renders published rows and falls back to placeholder tiles p
     assert.doesNotMatch(empty, /Drafts stay private|Live payments|enquire/);
   }
 });
-test("Shooting Sports is the approved frame with valid local destinations and no media", async () => {
-  const figma = await import("./support/figma-layout-fixture.mjs");
-  const layouts = JSON.parse(
-    await readFile(
-      new URL("../app/figma-layouts/data/shooting-sports.json", import.meta.url),
-      "utf8",
-    ),
-  );
+test("Shooting Sports is a kit page with valid local destinations and no media", async () => {
+  const { PageHead } = await load("app/ui/page-head.tsx", {
+    Link: (props) => React.createElement("a", props),
+  });
   const { default: Page } = await load("app/shooting-sports/page.tsx", {
     AgeGateBoundary: () => null,
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts,
+    PageHead,
   });
   const html = renderToStaticMarkup(Page());
   await checkLocalDestinations(html);
-  assert.match(html, /data-figma-route="\/shooting-sports"/);
   assert.match(html, /Beyond the score/);
-  assert.doesNotMatch(html, /<video|<iframe/);
+  assert.match(html, /Match coverage/);
+  assert.doesNotMatch(html, /<video|<iframe|data-figma/);
 });
 
 for (const [file, path, title] of [

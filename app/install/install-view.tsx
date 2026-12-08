@@ -1,16 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
-import { bindFooter } from "../figma-layouts/footer";
-import layouts from "../figma-layouts/data/install.json";
+import { PageHead } from "../ui/page-head";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
-const frames = layouts as unknown as RouteLayouts;
 const COPY: Record<string, string> = {
   "iPhone and iPad":
     "Open this site in Safari. Tap Share, then Add to Home Screen. If shown, turn on Open as Web App, then tap Add.",
@@ -22,9 +18,9 @@ const COPY: Record<string, string> = {
     "Only a connection-help page and install icons are saved offline. We do not download videos, lessons or account pages. Failed changes are never replayed in the background.\n\nWhen an update is ready, finish playback and save your work, then close every TNGO tab and installed window. Reopen TNGO to use the update. No update button interrupts your current session.",
 };
 
-/** /install (356:1486 family): Install app uses the browser's install prompt where offered; each
- * platform section carries its own instructions. */
-export function InstallFrame() {
+/** /install: Install app uses the browser's install prompt where offered; each platform has its
+ * own steps. */
+export function InstallView() {
   const [prompt, setPrompt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [message, setMessage] = useState("");
@@ -71,32 +67,42 @@ export function InstallFrame() {
       setMessage("Use your browser menu to install, or continue in your browser.");
     }
   }
-  const bindings = bindDevices(frames, (tree, set) => {
-    bindFooter(tree, set);
-    for (const [name, text] of Object.entries(COPY)) {
-      const section = tree.section(name);
-      const copy =
-        section &&
-        tree.descendants(section).find((node) => node.text !== null && tree.base(node) !== name);
-      // The frame's single-line boxes would keep this copy on one line; the span lets it wrap.
-      set(copy, { element: <span style={{ whiteSpace: "pre-wrap" }}>{text}</span>, grow: true });
-    }
-    const card = tree.sections("Install TNGO TV").find((node) => tree.find(node, "Button").length);
-    const button = card && tree.find(card, "Button")[0];
-    set(button, {
-      onClick: () => void install(),
-      disabled: installed,
-      label: installed ? "TNGO TV is installed" : "Install app",
-    });
-    if (button && (installed || message))
-      set(tree.textIn(button), { text: installed ? "Installed" : "Install app" });
-  });
   return (
-    <>
-      <FigmaLayoutView layouts={frames} bindings={bindings} />
-      <p role="status" className="figmaVisuallyHidden">
-        {installed ? "This window is running as an installed app." : message}
-      </p>
-    </>
+    <main id="main-content" className="tv-surface">
+      <PageHead
+        narrow
+        eyebrow="TNGO TV"
+        title="Install TNGO TV"
+        lede="Add TNGO TV to your home screen or desktop and open it like an app."
+      >
+        <div className="tv-actions">
+          <button
+            type="button"
+            className="tv-btn-lime"
+            disabled={installed}
+            onClick={() => void install()}
+          >
+            {installed ? "Installed" : "Install app"}
+          </button>
+        </div>
+        <p role="status" className="mt-4 text-sm text-tv-muted">
+          {installed ? "This window is running as an installed app." : message}
+        </p>
+      </PageHead>
+      <section className="tv-section">
+        <div className="tv-container tv-container--narrow grid gap-6 md:grid-cols-2">
+          {Object.entries(COPY).map(([title, text]) => (
+            <section key={title} className="tv-panel" aria-label={title}>
+              <h2 className="mb-3 text-lg font-bold">{title}</h2>
+              {text.split("\n\n").map((paragraph) => (
+                <p key={paragraph} className="mb-3 text-tv-muted last:mb-0">
+                  {paragraph}
+                </p>
+              ))}
+            </section>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }

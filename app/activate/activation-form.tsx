@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
-import { bindFooter } from "../figma-layouts/footer";
+import { PageHead } from "../ui/page-head";
 
 function normalize(value: string) {
   return value
@@ -13,17 +11,9 @@ function normalize(value: string) {
     .slice(0, 8);
 }
 
-const FORM_ID = "activate-television";
-
-/** /activate is the approved Television code frame: the code field and Approve television post
- * to the device authorisation API; Device connected shows the approved television. */
-export default function ActivationForm({
-  initialCode,
-  layouts,
-}: {
-  initialCode: string;
-  layouts: RouteLayouts;
-}) {
+/** /activate: the television code posts to the device authorisation API; once approved, the
+ * page names the connected television. */
+export default function ActivationForm({ initialCode }: { initialCode: string }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [needsSignIn, setNeedsSignIn] = useState(false);
@@ -76,46 +66,58 @@ export default function ActivationForm({
     }
   };
 
-  const bindings = bindDevices(layouts, (tree, set) => {
-    const card = tree.section("Television code");
-    if (card) {
-      set(tree.find(card, "Input")[0], {
-        input: {
-          form: FORM_ID,
-          name: "userCode",
-          label: "Television code",
-          value: code,
-          autoComplete: "one-time-code",
-          required: true,
-        },
-      });
-      set(tree.find(card, "Button")[0], {
-        submit: FORM_ID,
-        disabled: working,
-        label: "Approve television",
-      });
-    }
-    const connected = tree.section("Device connected");
-    const detail = connected && tree.children(connected).filter((node) => node.text !== null)[1];
-    if (approved && detail)
-      set(detail, { text: `${approved.deviceName} is approved. Return to the television.` });
-    bindFooter(tree, set);
-  });
-
   return (
-    <>
-      <form id={FORM_ID} onSubmit={approve} hidden />
-      {error ? (
-        <div className="figmaExactStatus" role="alert">
-          {error}
-          {needsSignIn ? (
-            <Link href={`/sign-in?return_to=${encodeURIComponent(`/activate?code=${code}`)}`}>
-              Sign in
-            </Link>
+    <main id="main-content" className="tv-surface">
+      <PageHead
+        narrow
+        eyebrow="TNGO TV"
+        title="Connect your television."
+        lede="Enter the code shown on your television to approve it for your account."
+      />
+      <section className="tv-section">
+        <div className="tv-container tv-container--narrow grid gap-6">
+          {approved ? (
+            <div className="tv-panel" role="status">
+              <h2 className="mb-2 text-xl font-bold">Device connected</h2>
+              <p>{approved.deviceName} is approved. Return to the television.</p>
+            </div>
+          ) : (
+            <form className="tv-panel tv-form" onSubmit={approve}>
+              <label className="tv-field">
+                Television code
+                <input
+                  className="tv-input tv-mono uppercase"
+                  name="userCode"
+                  value={code}
+                  onChange={(event) => setCode(normalize(event.target.value))}
+                  autoComplete="one-time-code"
+                  inputMode="text"
+                  maxLength={8}
+                  required
+                />
+              </label>
+              <div className="tv-actions">
+                <button type="submit" className="tv-btn-lime" disabled={working}>
+                  Approve television
+                </button>
+              </div>
+            </form>
+          )}
+          {error ? (
+            <p className="tv-status flex flex-wrap items-center gap-3" role="alert">
+              {error}
+              {needsSignIn ? (
+                <Link
+                  className="tv-btn-ghost"
+                  href={`/sign-in?return_to=${encodeURIComponent(`/activate?code=${code}`)}`}
+                >
+                  Sign in
+                </Link>
+              ) : null}
+            </p>
           ) : null}
         </div>
-      ) : null}
-      <FigmaLayoutView layouts={layouts} bindings={bindings} />
-    </>
+      </section>
+    </main>
   );
 }
