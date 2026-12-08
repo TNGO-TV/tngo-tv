@@ -1,5 +1,7 @@
 # App checkpoint — Brands design and content cleanup
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Branch: `codex/app`, based on `claude/integrate-lanes-20261009` at `f9db394`.
 Owner defaults read from that commit. No website deployment, production change, or workflow edit/dispatch.
 

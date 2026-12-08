@@ -1,5 +1,5 @@
 // Read-only: full-page screenshots of live tngo.tv pages (desktop 1440 and phone 390)
-// as the factual starting point for the Figma page designs.
+// as a factual record of the pages.
 import { chromium } from "playwright";
 const SITE = "https://tngo.tv";
 const PAGES = { "brand-hardy": "/brands/hardy-rifles", "brand-pof": "/brands/pof-usa", "watch-hardy": "/watch?channel=hardy-rifles",

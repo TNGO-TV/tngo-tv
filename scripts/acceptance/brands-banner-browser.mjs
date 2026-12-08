@@ -233,7 +233,7 @@ try {
     JSON.stringify(
       {
         scope:
-          "Isolated SSR ChannelPage banner; neutral geometry probes only, never public media. Screenshots contain authentic repository logo only. No populated Figma/provider acceptance.",
+          "Isolated SSR ChannelPage banner; neutral geometry probes only, never public media. Screenshots contain authentic repository logo only. No populated provider acceptance.",
         checks: results,
       },
       null,

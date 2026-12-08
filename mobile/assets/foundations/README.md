@@ -1,5 +1,7 @@
 # Foundations phone icons
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Downloaded from the current [Homepage phone master](https://www.figma.com/design/OuJqkqHVlyF6IQvoGm5vuC/TNGO-TV?node-id=78-560) on 27 October 2026 UTC, through its Figma design context. Original SVGs are retained unchanged. PNGs are direct raster exports for React Native Image; display geometry is 24 × 24, matching the originals. Selected and muted colours use existing application tokens.
 
 | Asset | Source layer |

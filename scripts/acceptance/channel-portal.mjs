@@ -291,7 +291,6 @@ await writeFile(
     {
       scope:
         "Actual React components rendered with synthetic records and injected review/health state; not browser, hosted or provider acceptance",
-      figmaReferences: ["2008:16344", "2008:16630"],
       screenshotStatus: "Not captured; optional browser work stopped per owner instruction",
       fonts: "existing local Inter and Barlow Condensed embedded for standalone viewing",
       imagery: "existing local logo embedded; neutral private preview and control marks",
