@@ -1,26 +1,24 @@
-import { BrandFrame as FigmaLayoutView } from "../brands/brand-frame";
-import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
 import { BrandContactAction } from "../brands/brand-contact-action";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
-import layouts from "../figma-layouts/data/brands--_slug.json";
-import { channelFrameBindings } from "../channels/channel-frame-bindings";
-import { BrandFlareDialog } from "./brand-flare-dialog";
+import { ChannelView } from "../channels/channel-view";
 import { ChannelPlay } from "../channels/channel-media";
 import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
 import type { VerifiedFoundingBrandChannel } from "../../lib/server/founding-brand-channels";
 
-const frames = layouts as unknown as RouteLayouts;
 export function brandDisplayName(channel: VerifiedFoundingBrandChannel) {
   return channel.name;
 }
 
+/** A verified brand's channel: its banner, films, stories, flares, news, About and contact. */
 export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandChannel }) {
   const name = brandDisplayName(channel);
-  const data = await getBrandPresentation(channel);
+  const [data, articles] = await Promise.all([
+    getBrandPresentation(channel),
+    listNewsArticles({ brandSlug: channel.slug, limit: 4 }),
+  ]);
   const mark = channel.logo.compact.startsWith(
     `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,
   )
@@ -34,15 +32,6 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
       : []),
     ...(channel.socialLinks ?? []).map((link) => ({ label: link.label, href: link.profileUrl })),
   ];
-  const first = data.banner ?? data.films[0] ?? data.stories[0];
-  const firstFlare = data.flares[0];
-  const play = first ? (
-    <ChannelPlay item={first} stories={data.stories} />
-  ) : firstFlare ? (
-    <a className="channelButton channelButtonSecondary" href={`#flare-${firstFlare.id}`}>
-      Play
-    </a>
-  ) : undefined;
   const hero = channel.hero.image
     ? {
         id: "channel-banner",
@@ -54,12 +43,6 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
       }
     : undefined;
   const label = (tile: (typeof data.films)[number]) => ({ ...tile, label: tile.label ?? name });
-  const hasNewsRow = [frames.phone, frames.desktop, frames.tv].some((frame) =>
-    frame?.nodes?.some(
-      (node) => node.visible && node.text === null && /^(News|News row)( ·|$)/.test(node.name),
-    ),
-  );
-  const articles = hasNewsRow ? await listNewsArticles({ brandSlug: channel.slug, limit: 4 }) : [];
   const news = articles.map((article) => {
     const story = homeNewsStory(article);
     return {
@@ -70,79 +53,49 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
       label: story.date,
     };
   });
-  const bindings = channelFrameBindings(frames, {
-    name,
-    logo,
-    news,
-    banner: hero ?? data.banner,
-    // The phone banner is the portrait image, drawn at full size (phones are 2x or 3x).
-    phoneBanner:
-      hero && channel.hero.mobileImage
-        ? { ...hero, image: channel.hero.mobileImage, srcSet: undefined, width: 780, height: 1387 }
-        : (data.phoneBanner ?? (hero && { ...hero, srcSet: undefined })),
-    films: data.films.map(label),
-    stories: data.stories.map(label),
-    flares: data.flares.map((flare) => ({ ...flare, href: `#flare-${flare.id}` })),
-    about: data.about,
-    links,
-    follow: <BrandFollow slug={channel.slug} name={name} />,
-    play,
-  });
-  // Brand-only parts of the frame: the About heading names the brand, and the Contact actions
-  // are the frame's Website and Contact buttons rather than the channel pages' icon row.
-  const channelRow = new Set<string>();
-  const nameWidth = new Map<string, number>();
-  const brandBindings = bindDevices(frames, (tree, set) => {
-    // The name starts beside the mark (the frame's side) even when shorter than the frame copy.
-    const info = tree.section("Channel info");
-    const title = info ? tree.textNamed(info, "Name") : undefined;
-    if (title?.box) nameWidth.set(title.id, title.box[2]);
-    const about = tree.section("About");
-    if (about) {
-      const heading = tree.textNamed(about, "About");
-      set(heading, { text: `About ${name}` });
-      const body = tree
-        .descendants(about)
-        .find((node) => node.text !== null && node.id !== heading?.id);
-      if (body && data.about) set(body, { text: data.about });
-    }
-    const actions = tree.section("Contact actions");
-    for (const button of actions ? tree.find(actions, "Button") : []) {
-      const action = tree.textIn(button)?.text;
-      if (action !== "Website" && action !== "Contact") continue;
-      set(button, {
-        // BrandContactAction owns these links. Suppress the frame’s default destination.
-        href: "",
-        element: (
-          <BrandContactAction
-            action={action}
-            links={links}
-            owner={name}
-            panelId={`brand-contact-${button.id.replace(/[^a-z0-9]/gi, "-")}`}
+  return (
+    <ChannelView
+      data={{
+        slug: channel.slug,
+        name,
+        kind: "Brand",
+        logo,
+        banner: hero ?? data.banner,
+        phoneBanner:
+          hero && channel.hero.mobileImage
+            ? { ...hero, image: channel.hero.mobileImage, width: 780, height: 1387 }
+            : data.phoneBanner,
+        films: data.films.map(label),
+        stories: data.stories.map(label),
+        flares: data.flares,
+        news,
+        about: data.about,
+        links,
+        libraryHref: `${channel.channelPath}/library`,
+        follow: <BrandFollow slug={channel.slug} name={name} />,
+        play: (
+          <ChannelPlay
+            item={data.banner ?? data.films[0] ?? data.stories[0]}
+            stories={data.stories}
           />
         ),
-      });
-    }
-    if (actions) channelRow.add(actions.id);
-  });
-  for (const [device, extra] of Object.entries(brandBindings)) {
-    const base = { ...bindings[device as keyof typeof bindings] };
-    for (const id of channelRow) delete base[id];
-    for (const [id, width] of nameWidth)
-      if (base[id]) base[id] = { ...base[id], widen: base[id].widen ?? width };
-    for (const [id, binding] of Object.entries(extra ?? {})) base[id] = { ...base[id], ...binding };
-    bindings[device as keyof typeof bindings] = base;
-  }
-  const page = <FigmaLayoutView layouts={frames} bindings={bindings} />;
-  if (!data.flares.length) return page;
-  return (
-    <>
-      {page}
-      <BrandFlareDialog
-        slug={channel.slug}
-        name={name}
-        ids={data.flares.map((flare) => flare.id)}
-      />
-    </>
+        contact: links.length ? (
+          <div className="tv-actions">
+            <BrandContactAction
+              action="Website"
+              links={links}
+              owner={name}
+              panelId="brand-website"
+            />
+            <BrandContactAction
+              action="Contact"
+              links={links}
+              owner={name}
+              panelId="brand-contact"
+            />
+          </div>
+        ) : undefined,
+      }}
+    />
   );
 }

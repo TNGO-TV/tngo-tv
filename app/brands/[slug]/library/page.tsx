@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { RouteLayouts } from "../../../figma-layouts/figma-layout-view";
-import layouts from "../../../figma-layouts/data/brands--_slug--library.json";
-import { bindDevices } from "../../../figma-layouts/bind";
-import { bindFooter } from "../../../figma-layouts/footer";
-import { bindMediaRow, type MediaRowItem } from "../../../channels/channel-frame-bindings";
 import { brandDisplayName } from "../../../manufacturers/brand-page";
 import { getVerifiedBrandChannel } from "../../../../lib/server/founding-brand-channels";
 import { getBrandLibraryMedia } from "../../../../lib/server/brand-presentation";
-import { BrandLibraryFrame } from "./library-frame";
+import type { BrandMediaTile } from "../../../../lib/domain/brand-presentation";
+import { PageHead } from "../../../ui/page-head";
+import "../../../channels/channel-page.css";
 
 export const dynamic = "force-dynamic";
-const frames = layouts as unknown as RouteLayouts;
 type Props = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ q?: string | string[] }>;
@@ -26,62 +22,109 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** The brand's video library, drawn from its frames (356:790, 356:871, 356:979): a film search
- * (Video library), all films (Films) and all Stories. Empty panels keep the frame's placeholders. */
+function Grid({
+  items,
+  kind,
+  label,
+  empty,
+  eagerFirst = false,
+}: {
+  items: BrandMediaTile[];
+  kind: "film" | "story";
+  label: string;
+  empty: string;
+  eagerFirst?: boolean;
+}) {
+  if (!items.length) return <p className="tv-empty">{empty}</p>;
+  return (
+    <ul className={`channelGrid channelGrid--${kind}`}>
+      {items.map((item, index) => (
+        <li key={item.id}>
+          <a
+            className="channelTile"
+            href={item.href}
+            data-member-action={kind === "story" ? "story" : "film"}
+            data-tv-focus=""
+          >
+            {item.image ? (
+              <img
+                src={item.image}
+                srcSet={item.srcSet}
+                width={item.width}
+                height={item.height}
+                alt=""
+                loading={eagerFirst && index === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            ) : (
+              <span className="channelTileMedia tv-neutral-box" />
+            )}
+            <h3>{item.title}</h3>
+            <p>{item.label ?? label}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The brand's video library: a film search, all films and all Stories. */
 export default async function BrandVideoLibraryPage({ params, searchParams }: Props) {
   const channel = await getVerifiedBrandChannel((await params).slug);
   if (!channel) notFound();
   const raw = (await searchParams).q;
   const query = (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
   const name = brandDisplayName(channel);
-  const data = await getBrandLibraryMedia(channel);
-  const item = (tile: (typeof data.films)[number]): MediaRowItem => ({
-    href: tile.href,
-    image: tile.image,
-    srcSet: tile.srcSet,
-    title: tile.title,
-    label: tile.label ?? name,
-  });
-  const films = data.films.map(item);
+  const { films, stories } = await getBrandLibraryMedia(channel);
   const matches = query
     ? films.filter((film) => film.title.toLowerCase().includes(query.toLowerCase()))
     : films;
-  const panels: Array<[string, MediaRowItem[]]> = [
-    ["Video library", matches],
-    ["Films", films],
-    ["Stories", data.stories.map(item)],
-  ];
-  const bindings = bindDevices(frames, (tree, set) => {
-    const content = tree.section("Content");
-    const headline = content ? tree.textNamed(content, "Channel name") : undefined;
-    set(headline, { text: name, heading: "h1" });
-    for (const [panelName, items] of panels) {
-      const panel = tree.section(panelName);
-      if (!panel) continue;
-      const group = tree
-        .descendants(panel)
-        .find((node) => node.name === "film placeholders" || node.name === "story placeholders");
-      if (panelName === "Video library")
-        set(tree.find(panel, "Input")[0], {
-          input: {
-            name: "q",
-            type: "search",
-            label: "Search films",
-            action: `${channel.channelPath}/library`,
-            value: query,
-          },
-        });
-      bindMediaRow(tree, set, {
-        tiles: group ? tree.find(group, "Tile") : [],
-        track: group,
-        items,
-        fit: "contain",
-        memberAction: true,
-        eagerFirst: panelName === "Video library",
-        layout: { direction: "wrap", grow: true },
-      });
-    }
-    bindFooter(tree, set);
-  });
-  return <BrandLibraryFrame bindings={bindings} />;
+  return (
+    <div className="tv-surface channelView">
+      <PageHead
+        crumbs={[
+          { label: "Brands", href: "/brands" },
+          { label: name, href: channel.channelPath },
+          { label: "Library" },
+        ]}
+        eyebrow="Video library"
+        title={name}
+      >
+        <form
+          className="channelSearch"
+          action={`${channel.channelPath}/library`}
+          method="get"
+          role="search"
+        >
+          <label className="tv-field">
+            <span>Search films</span>
+            <input className="tv-input" type="search" name="q" defaultValue={query} />
+          </label>
+          <button type="submit" className="tv-btn-ghost">
+            Search
+          </button>
+        </form>
+      </PageHead>
+      <main className="tv-container channelBody">
+        <section className="channelRow" aria-label="Films">
+          <header>
+            <h2>{query ? `Films matching “${query}”` : "Films"}</h2>
+          </header>
+          <Grid
+            items={matches}
+            kind="film"
+            label={name}
+            eagerFirst
+            empty={query ? `No films from ${name} match “${query}”.` : `${name} has no films yet.`}
+          />
+        </section>
+        <section className="channelRow" aria-label="Stories">
+          <header>
+            <h2>Stories</h2>
+          </header>
+          <Grid items={stories} kind="story" label={name} empty={`${name} has no Stories yet.`} />
+        </section>
+      </main>
+    </div>
+  );
 }

@@ -73,9 +73,9 @@ test("members: Website opens the site and Contact opens the other links", () => 
   assert.doesNotMatch(contact, /href="https:\/\/pof-usa\.com"/);
 });
 
-test("without destinations each button shows its frame label and nothing to open", () => {
-  assert.equal(render(props("Website", [])), '<span class="brandContactAction">Website</span>');
-  assert.equal(render(props("Contact", [])), '<span class="brandContactAction">Contact</span>');
+test("without destinations neither button is drawn", () => {
+  assert.equal(render(props("Website", [])), "");
+  assert.equal(render(props("Contact", [])), "");
 });
 
 test("visitors see the same buttons with no outbound address", () => {

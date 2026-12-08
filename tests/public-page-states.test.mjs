@@ -94,9 +94,45 @@ test("public shell omits disabled account runtime and keeps configured children 
 });
 const brandPresentation = await load("lib/domain/brand-presentation.ts");
 const figma = await import("./support/figma-layout-fixture.mjs");
+// The brand page renders through the real ChannelView; its client rows draw plain tiles here.
+async function brandPageDeps() {
+  const anchor = ({ children, ...props }) => React.createElement("a", props, children);
+  const linkIcons = await load("app/channels/channel-link-icons.tsx");
+  const row = ({ title, items }) =>
+    items.length
+      ? React.createElement(
+          "section",
+          { "aria-label": title },
+          React.createElement("h2", null, title),
+          items.map((item) =>
+            React.createElement(
+              "a",
+              { key: item.id, href: item.href },
+              React.createElement("h3", null, item.title),
+            ),
+          ),
+        )
+      : null;
+  const { ChannelView } = await load("app/channels/channel-view.tsx", {
+    ChannelLinkIcons: linkIcons.ChannelLinkIcons,
+    ChannelRow: row,
+    ChannelFlares: ({ items }) => row({ title: "Flares", items }),
+  });
+  return {
+    ChannelView,
+    ...(await load("app/brands/brand-contact-action.tsx", {
+      PublicAnchor: anchor,
+      ChannelLinkIcons: linkIcons.ChannelLinkIcons,
+    })),
+    ChannelPlay: () => null,
+    BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
+    listNewsArticles: async () => [],
+    homeNewsStory: () => ({}),
+  };
+}
 const { BrandPage } = await load("app/manufacturers/brand-page.tsx", {
   ...brandPresentation,
-  ...(await (await import("./support/figma-layout-fixture.mjs")).brandPageDeps()),
+  ...(await brandPageDeps()),
   getBrandPresentation: async () => ({ films: [], stories: [], flares: [] }),
 });
 const domain = await load("lib/domain/homepage.ts");
@@ -540,9 +576,9 @@ test("Brand channel page and metadata resolve eligible channels through the shar
   const html = renderToStaticMarkup(await BrandPage(element.props));
   assert.ok(!html.includes(brand.description), "the page carries no legacy description");
   assert.doesNotMatch(html, /Loading the official channel|Full media library|<form/);
-  // ChannelPage frame 55:14: Films, Stories and Flares rows keep their placeholder tiles.
-  for (const row of ["Films", "Stories", "Flares"]) assert.match(html, new RegExp(`>${row}<`));
-  assert.match(html, /data-placecard="true"/);
+  // An empty channel says so in words instead of drawing placeholder tiles.
+  assert.match(html, /has not published anything yet\./);
+  assert.doesNotMatch(html, /placecard|figma/i);
   assert.ok(html.includes(brand.name));
   assert.equal((await generateMetadata(args)).alternates.canonical, brand.channelPath);
   await assert.rejects(Page({ params: Promise.resolve({ slug: "unknown" }) }), /NOT_FOUND/);
@@ -563,36 +599,18 @@ test("Brand lookup outage propagates to the error boundary instead of becoming a
   await assert.rejects(Page(args), (e) => e === failure);
   await assert.rejects(generateMetadata(args), (e) => e === failure);
 });
-test("brand pages show the Figma layout; slots without approved brand media keep their placeholders", async () => {
+test("brand pages show the brand's own banner, name, mark and Follow, and no media without approved media", async () => {
   for (const brand of launchManufacturerChannels) {
     const html = renderToStaticMarkup(await BrandPage({ channel: brand }));
     assert.doesNotMatch(html, /<video|<iframe/, "no media without approved brand media");
-    // All 14 row tiles (desktop frame 55:14) stay placecards; the banner is the brand's own hero
-    // artwork with the name, mark and Follow still showing over it.
-    assert.equal(
-      (html.match(/data-placecard="true"/g) || []).length,
-      (brand.hero.image ? 14 : 15) + (brand.logo.hero ? 0 : 1),
-    );
-    if (brand.hero.image) {
-      // The computer banner lists its smaller copies and asks for the width it is drawn at.
-      const banner = html.match(new RegExp(`<img[^>]*src="${brand.hero.image}"[^>]*>`))?.[0] ?? "";
-      assert.match(banner, /srcSet="[^"]*-1440\.webp 1440w, [^"]*\.webp 1920w"/);
-      assert.match(banner, /sizes="min\(100vw, 1919px\)"/);
-    } else {
+    if (brand.hero.image) assert.ok(html.includes(`src="${brand.hero.image}"`));
+    else {
+      assert.match(html, /class="channelBanner tv-neutral-box"/);
       assert.doesNotMatch(html, /<img[^>]+src="(?:\/hardy\/|\/brands\/(?:archon|grayboe|hardy)\/)/);
     }
-    const heading = html.indexOf("<h1");
-    assert.ok(heading > 0);
-    for (const id of ["I69:3959;68:107", "I69:3959;68:108", "I69:3959;68:111"]) {
-      const at = html.indexOf(`data-figma-node="${id}"`);
-      assert.ok(at > 0, id);
-      assert.doesNotMatch(
-        html.slice(html.lastIndexOf("<", at), at),
-        /visibility:hidden/,
-        `${id}: the channel name shows over the banner`,
-      );
-    }
+    assert.match(html, new RegExp(`<h1[^>]*>${brand.name}</h1>`));
     assert.match(html, />Follow</);
+    assert.doesNotMatch(html, />(?:Label|Title)<|1920×1080|placecard/);
   }
 });
 test("the desktop brand Contact button opens its links without an enclosing navigation link", async () => {
@@ -629,7 +647,7 @@ test("brand pages fill banner, Play and the Films row from approved brand films"
   const films = [tile("f1", "Archon"), tile("f2", "Control"), tile("f3", "Versatility")];
   const { BrandPage: Filled } = await load("app/manufacturers/brand-page.tsx", {
     ...brandPresentation,
-    ...(await (await import("./support/figma-layout-fixture.mjs")).brandPageDeps()),
+    ...(await brandPageDeps()),
     ChannelPlay: ({ item }) => React.createElement("a", { href: item.href }, "Play"),
     getBrandPresentation: async () => ({ films, stories: [], flares: [], banner: films[0] }),
   });
@@ -641,11 +659,7 @@ test("brand pages fill banner, Play and the Films row from approved brand films"
   }
   assert.ok(html.includes("brand-still/archon-firearms?item=f1"));
   assert.match(html, />Play</);
-  // "Archon Firearms" is longer than the frame's sample name: it runs left-anchored to the banner's inner edge (desktop 1440 − 64 − 152).
-  assert.match(
-    html,
-    /<h1[^>]*width:1224px[^>]*><span class="figmaExactText" style="[^"]*max-width:1224px[^"]*left:0/,
-  );
+  assert.ok(html.includes(`>${brand.name}</h1>`));
 });
 test("Brand switcher marks only the current destination and retains directory recovery with no channels", async () => {
   for (const pathname of [

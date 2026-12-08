@@ -131,7 +131,7 @@ export function ChannelPlay({
       <button
         // Films are free to watch within the daily allowance; Stories are for members.
         data-member-action={item.width < item.height ? "story" : undefined}
-        className="channelButton channelButtonSecondary"
+        className="tv-btn-ghost"
         onClick={() => setOpen(true)}
         data-tv-focus=""
       >
@@ -146,11 +146,14 @@ export function ChannelRow({
   kind,
   items,
   slug,
+  more,
 }: {
   title: string;
   kind: "film" | "story";
   items: BrandMediaTile[];
   slug: string;
+  /** Where the full list lives, linked when the row holds more than it shows. */
+  more?: string;
 }) {
   const [index, setIndex] = useState<number | null>(null),
     track = useRef<HTMLDivElement>(null);
@@ -163,7 +166,7 @@ export function ChannelRow({
     >
       <header>
         <h2>{title}</h2>
-        {items.length > 12 && <a href={`/brands/${encodeURIComponent(slug)}/library`}>More</a>}
+        {more && items.length > 12 ? <a href={more}>More</a> : null}
       </header>
       <div className="channelTrack" ref={track}>
         {items.slice(0, 12).map((item, i) => (
@@ -196,17 +199,7 @@ export function ChannelRow({
                 decoding="async"
               />
             ) : (
-              <div className="channelTileMedia">
-                <img
-                  className="channelEmptyMark"
-                  src="/branding/tngo-icon.png"
-                  srcSet="/branding/tngo-icon.png 1x"
-                  width={32}
-                  height={32}
-                  loading="lazy"
-                  alt=""
-                />
-              </div>
+              <span className="channelTileMedia tv-neutral-box" />
             )}
             <h3>{item.title}</h3>
             {item.label && <p>{item.label}</p>}

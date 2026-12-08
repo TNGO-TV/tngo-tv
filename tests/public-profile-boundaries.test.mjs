@@ -17,19 +17,15 @@ async function load(file, deps = {}) {
       "lib/server/creator-channel-presentation.ts",
       { ...media, getPublishedCreatorProfile: deps.getPublishedCreatorProfile },
     );
-    const figma = await import("./support/figma-layout-fixture.mjs");
     const { ChannelLinkIcons } = await load("app/channels/channel-link-icons.tsx");
-    const { channelFrameBindings } = await load("app/channels/channel-frame-bindings.tsx", {
-      bindDevices: figma.bind.bindDevices,
+    const { ChannelView } = await load("app/channels/channel-view.tsx", {
       ChannelLinkIcons,
+      ChannelRow: ({ title, items }) =>
+        items.length ? React.createElement("section", { "aria-label": title }) : null,
+      ChannelFlares: () => null,
     });
-    const layouts = JSON.parse(
-      await readFile("app/figma-layouts/data/creators--_slug.json", "utf8"),
-    );
     deps = {
-      FigmaLayoutView: figma.FigmaLayoutView,
-      layouts,
-      channelFrameBindings,
+      ChannelView,
       ChannelPlay: () => null,
       BrandFollow: () => React.createElement("button", null, "Follow"),
       getCreatorChannelPresentation,
@@ -135,8 +131,8 @@ test("published Creator renders only reviewed identity, links and updates withou
   });
   const props = { params: Promise.resolve({ slug: "reviewed" }) };
   const html = renderToStaticMarkup(await page.default(props));
-  // The approved Creator channel frame: reviewed name, About (escaped), mark, banner and Website.
-  assert.match(html, /<h1[^>]*>(?:<span[^>]*>)?Reviewed Creator/);
+  // The Creator channel: reviewed name, About (escaped), mark, banner and Website.
+  assert.match(html, /<h1[^>]*>Reviewed Creator/);
   assert.match(html, /Introduction &lt;script&gt;unsafe&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script/);
   assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_compact"/);
@@ -147,11 +143,9 @@ test("published Creator renders only reviewed identity, links and updates withou
     /Reviewed news|Read more|No films have been published|Merchandise|Hidden when/,
   );
   assert.doesNotMatch(html, /Published by this creator|Material relationship/);
-  // Owner order (27 Oct): nothing is hidden when empty; empty rows keep the frame's placeholders.
-  assert.ok(
-    (html.match(/data-placecard="true"/g) || []).length >= 9,
-    "film, story and flare rows keep their placeholders",
-  );
+  // An empty channel says so in words, with no placeholder tiles.
+  assert.match(html, /Reviewed Creator has not published anything yet\./);
+  assert.doesNotMatch(html, /placecard|figma/i);
   assert.doesNotMatch(html, /<video|subscribers|mailto:|storageKey|sourceUrl/i);
   assert.equal((await page.generateMetadata(props)).alternates.canonical, "/creators/reviewed");
 });

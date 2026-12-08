@@ -1,6 +1,4 @@
-import { FigmaLayoutView, type RouteLayouts } from "../../figma-layouts/figma-layout-view";
-import layouts from "../../figma-layouts/data/businesses--_slug.json";
-import { channelFrameBindings } from "../../channels/channel-frame-bindings";
+import { ChannelView } from "../../channels/channel-view";
 import { ChannelPlay } from "../../channels/channel-media";
 import { BrandFollow } from "../../brands/brand-follow";
 import { getBusinessChannelFilms } from "../../../lib/server/public-business-film";
@@ -57,26 +55,23 @@ export default async function BusinessPage({ params }: Props) {
     width: 2560,
     height: 1440,
   };
-  const frames = layouts as unknown as RouteLayouts;
-  // The approved Business channel frame with the business's published media.
   return (
-    <FigmaLayoutView
-      layouts={frames}
-      bindings={channelFrameBindings(frames, {
+    <ChannelView
+      data={{
+        slug,
         name: profile.name,
+        kind: "Business",
         logo: profile.mark.image,
         banner,
         phoneBanner: { ...banner, image: profile.hero.mobileImage, width: 1080, height: 1920 },
         films: media.films,
         stories: media.stories,
-        flares: flares
-          .filter((item) => exactMediaShape(item.width, item.height, "flare"))
-          .map((flare) => ({ ...flare, href: "/watch?tab=flares#watch-flares" })),
+        flares: flares.filter((item) => exactMediaShape(item.width, item.height, "flare")),
         about: profile.description,
         links,
         follow: <BrandFollow slug={slug} kind="businesses" />,
         play: <ChannelPlay item={media.films[0] || media.stories[0]} stories={media.stories} />,
-      })}
+      }}
     />
   );
 }
