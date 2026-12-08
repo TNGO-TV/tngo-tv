@@ -145,7 +145,7 @@ export function BrandFollow({
 
   return (
     <button
-      className="channelButton"
+      className="tv-btn-lime"
       aria-pressed={following}
       disabled={pending}
       data-member-action="follow"

@@ -9,7 +9,7 @@ export function BrandFollow({ slug, name }: { slug: string; name: string }) {
       data-tv-focus=""
       data-member-action="follow"
       type="button"
-      className="channelButton"
+      className="tv-btn-lime"
       aria-label={`Join TNGO to follow ${name}.`}
     >
       Follow

@@ -72,8 +72,8 @@ test("public Creator and Academy pages do not name the foundation", async () => 
   assert.doesNotMatch(catalogue, /academy-elearning|elearningIds|listPublishedElearningCourses/);
   assert.doesNotMatch(publicPages, /eLearning|Course record/);
   assert.match(channel, /getCreatorChannelPresentation\(/);
-  assert.match(channel, /channelFrameBindings\(frames,\{name:profile\.name/);
-  assert.match(channel, /films,stories,flares:flares\.map/);
+  assert.match(channel, /<ChannelView/);
+  assert.match(channel, /kind: "Creator"/);
   const presentation = await readFile("lib/server/creator-channel-presentation.ts", "utf8");
   assert.match(presentation, /getPublishedCreatorProfile\(slug\)/);
   assert.match(presentation, /listPublicFlares\(slug\)/);

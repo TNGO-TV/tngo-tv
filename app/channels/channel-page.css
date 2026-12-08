@@ -1,24 +1,113 @@
+/* Brand, creator and business channels (app/channels/channel-view.tsx), on the kit tokens. */
+.channelHero {
+  border-bottom: 1px solid var(--color-tv-line);
+}
 .channelBanner {
-  position: relative;
-  isolation: isolate;
-  background: var(--deep);
-  aspect-ratio: 16/9;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  overflow: hidden;
+  background: var(--color-tv-ink);
 }
-.channelButton {
-  display: inline-flex;
-  padding: 14px 24px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--page);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
+.channelBanner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.channelButtonSecondary {
-  background: var(--raised);
-  color: var(--text);
+.channelIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding-block: 24px;
+}
+.channelMark {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-panel);
+}
+.channelTitle {
+  flex: 1;
+  min-width: 0;
+}
+.channelTitle .tv-h1 {
+  overflow-wrap: anywhere;
+}
+.channelActions {
+  margin: 0;
+}
+.channelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-block: 40px 64px;
+}
+.channelAbout {
+  display: grid;
+  gap: 12px;
+}
+.channelAbout h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.channelAbout p {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--color-tv-muted);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.brandContactPanel:popover-open {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  height: fit-content;
+  margin: auto;
+  color: #ffffff;
+}
+.channelSearch {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: 480px;
+}
+.channelSearch .tv-field {
+  flex: 1;
+}
+.channelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.channelGrid--story {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.channelGrid--story .channelTile > img,
+.channelGrid--story .channelTileMedia {
+  aspect-ratio: 9 / 16;
+}
+.channelTile:hover > img {
+  outline: 1px solid var(--color-tv-lime);
+}
+@media (max-width: 767px) {
+  .channelBanner {
+    aspect-ratio: 9 / 16;
+    max-height: 80vh;
+  }
+  .channelMark {
+    width: 56px;
+    height: 56px;
+  }
 }
 .channelRow header {
   display: flex;
@@ -39,7 +128,7 @@
 }
 .channelRow header a,
 .channelMore {
-  color: var(--accent);
+  color: var(--color-tv-lime);
   font-size: 15px;
   text-decoration: none;
 }
@@ -67,7 +156,7 @@
   gap: 12px;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  color: var(--text);
+  color: #ffffff;
   text-align: left;
   text-decoration: none;
   min-width: 0;
@@ -82,7 +171,6 @@
   height: auto;
   aspect-ratio: 16/9;
   object-fit: contain;
-  border-radius: 10px;
   display: block;
 }
 .channelRow--story .channelTile > img {
@@ -104,7 +192,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 400;
-  color: var(--muted);
+  color: var(--color-tv-muted);
   line-height: 1.4;
 }
 .channelMediaDialog,
@@ -118,13 +206,13 @@
   margin: 0;
   padding: 64px 20px 20px;
   border: 0;
-  background: var(--deep);
-  color: var(--text);
+  background: var(--color-tv-ink);
+  color: #ffffff;
   z-index: 100;
 }
 .channelMediaDialog::backdrop,
 .channelFlareDialog::backdrop {
-  background: var(--deep);
+  background: var(--color-tv-ink);
 }
 .channelMediaDialog:not([open]),
 .channelFlareDialog:not([open]) {
@@ -145,9 +233,8 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--text);
+  background: var(--color-tv-panel);
+  color: #ffffff;
   font-size: 32px;
 }
 .channelPlayerStage {
@@ -178,8 +265,8 @@
   gap: 24px;
 }
 .channelMediaDialog nav button {
-  background: var(--panel);
-  color: var(--text);
+  background: var(--color-tv-panel);
+  color: #ffffff;
   border: 0;
   padding: 12px 24px;
 }
@@ -192,9 +279,6 @@
   }
 }
 @media (max-width: 767px) {
-  .channelBanner {
-    aspect-ratio: 9/16;
-  }
   .channelRow header {
     margin-bottom: 16px;
   }
@@ -220,8 +304,7 @@
 .channelTileMedia {
   width: 100%;
   aspect-ratio: 16/9;
-  border-radius: 10px;
-  background: var(--raised);
+  background: var(--color-tv-raised);
 }
 .channelRow--story .channelTileMedia {
   aspect-ratio: 9/16;
@@ -232,9 +315,4 @@
 .channelTileMedia {
   display: grid;
   place-items: center;
-}
-.channelTileMedia > .channelEmptyMark {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
 }

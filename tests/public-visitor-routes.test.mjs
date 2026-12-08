@@ -113,8 +113,9 @@ test(
       "brand entry fits a narrow desktop window",
     );
     await page.getByRole("button", { name: /^I am 18 or older/i }).click();
-    await page.locator('[data-figma-device="phone"]').waitFor();
-    assert.equal(await page.evaluate(fitsViewport), true, "the hydrated phone frame still fits");
+    await page.waitForFunction(() => !document.querySelector("dialog.age"));
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    assert.equal(await page.evaluate(fitsViewport), true, "the hydrated phone page still fits");
     await page.goto(origin + "/brands/visitor-test", { waitUntil: "networkidle" });
     const age = page.getByRole("button", { name: /^I am 18 or older/i });
     if (await age.isVisible()) await age.click();
