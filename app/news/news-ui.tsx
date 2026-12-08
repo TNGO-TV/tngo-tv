@@ -128,12 +128,9 @@ export function NewsStoryBody({
       {blocks.map((block, index) => {
         if (block.type === "h2")
           return (
-            <div key={index} className="nwSectionHead">
-              <span className="nwSectionRule" aria-hidden="true" />
-              <h2>
-                <Spans spans={block.spans} />
-              </h2>
-            </div>
+            <h2 key={index}>
+              <Spans spans={block.spans} />
+            </h2>
           );
         if (block.type === "h3" || block.type === "h4")
           return (

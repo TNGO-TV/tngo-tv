@@ -624,9 +624,6 @@ body:has(.figmaExact) {
   line-height: 1.3;
   color: inherit;
 }
-.figmaExact .figmaProse .nwSectionRule {
-  display: none;
-}
 .figmaExact .figmaProse a {
   color: inherit;
   text-decoration: underline;
