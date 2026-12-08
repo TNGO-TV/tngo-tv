@@ -1,8 +1,6 @@
 /** Routes rendered from their approved Figma frame data (FigmaLayoutView). The frame
  * supplies its own header, footer and phone bar, so the shared page frame steps aside. */
 export const exactRoutes: ReadonlySet<string> = new Set([
-  "/brand-studio",
-  "/channel-studio",
   "/brands",
   "/news",
   "/calendar",
@@ -21,18 +19,14 @@ export const exactRoutes: ReadonlySet<string> = new Set([
   "/activate",
   "/brand-access",
   "/channel-access",
-  "/brands/[slug]",
-  "/brands/[slug]/library",
   "/news/[slug]",
   "/calendar/[id]",
   "/shop/[product]",
   "/search",
-  "/creators/[slug]",
   "/legal/[policy]",
   "/install",
   "/shooting-sports",
   "/advertise",
-  "/businesses/[slug]",
   "/viewers/[slug]",
   "/course-studio",
   "/enquire",
