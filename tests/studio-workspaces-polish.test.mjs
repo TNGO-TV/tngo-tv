@@ -24,10 +24,7 @@ test("BillingPage draws no public chrome or wireframe placeholders", () => {
   const source = read("app/billing-page.tsx");
   assert.match(source, /billingStudioWorkspace/);
   assert.match(source, /<PageHead/);
-  assert.doesNotMatch(
-    source,
-    /FoundationsHeader|HomeBottomNav|TextPlaceholder/i,
-  );
+  assert.doesNotMatch(source, /FoundationsHeader|HomeBottomNav|TextPlaceholder/i);
   assert.doesNotMatch(source, /placeholder="Label"/);
 });
 
