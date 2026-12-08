@@ -1,8 +1,8 @@
 import { emailLayout, type TemplateInput } from "../layout";
 export const template = (input: TemplateInput) =>
   emailLayout(input, {
-    subject: "Welcome to TNGO",
-    heading: "Welcome to TNGO",
+    subject: "Welcome to TNGO TV",
+    heading: "Welcome to TNGO TV",
     paragraphs: [
       "Your invitation is accepted and your TNGO account is ready.",
       "Finish your membership and verification to start watching, posting and messaging.",

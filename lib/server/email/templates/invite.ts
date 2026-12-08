@@ -1,8 +1,8 @@
 import { emailLayout, type TemplateInput } from "../layout";
 export const template = (input: TemplateInput) =>
   emailLayout(input, {
-    subject: "You're invited to TNGO",
-    heading: "You're invited to TNGO",
+    subject: "You're invited to TNGO TV",
+    heading: "You're invited to TNGO TV",
     paragraphs: [
       "The TNGO team has invited you to become a member of TNGO TV: independent firearms media, Academy courses, creators and verified brand channels, built for shooters.",
       "Membership is by invitation only, and every member is verified, so you're joining real people.",
