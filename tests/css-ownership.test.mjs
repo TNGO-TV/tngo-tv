@@ -18,7 +18,8 @@ async function stylesheets() {
   return files.sort();
 }
 
-// Class names a stylesheet styles directly (the last compound of each selector).
+// The component class each rule styles: the first class of the selector's last compound.
+// Modifiers chained onto it (.studioEmpty.compact, .tab.active) belong to that component.
 export function ownedClasses(css) {
   const owned = new Set();
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -30,10 +31,10 @@ export function ownedClasses(css) {
           .split(/\s+|>|\+|~/)
           .filter(Boolean)
           .pop() ?? "";
-      for (const name of subject
+      const first = subject
         .replace(/:(?:is|where|not|has)\([^)]*\)/g, "")
-        .matchAll(/\.(-?[_a-zA-Z][\w-]*)/g))
-        owned.add(name[1]);
+        .match(/\.(-?[_a-zA-Z][\w-]*)/);
+      if (first) owned.add(first[1]);
     }
   }
   return owned;
