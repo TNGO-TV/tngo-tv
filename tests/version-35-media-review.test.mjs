@@ -191,8 +191,9 @@ test("the owner review routes and desk keep curation separate from release and s
   assert.match(css, /@media\(max-width:1050px\)/);
   assert.match(css, /\.mediaReviewEditor\{order:-1\}/);
   assert.match(css, /\.mediaReviewShell\{min-width:0;max-width:100%;overflow-x:clip\}/);
-  assert.match(css, /\.mediaReviewShell \.studioRail\{[^}]*min-width:0;[^}]*overflow:hidden/);
-  assert.match(css, /\.mediaReviewShell \.studioNav\{[^}]*min-width:0;[^}]*overflow-x:auto/);
+  // The Studio layout's sidebar is the only navigation: the page draws no rail of its own.
+  assert.doesNotMatch(page, /studioRail|studioNav/);
+  assert.doesNotMatch(css, /studioRail|studioNav/);
   assert.doesNotMatch(page, /PHOTO|autoplay|google|drive/i);
   assert.match(options, /launchManufacturerChannels/);
 });

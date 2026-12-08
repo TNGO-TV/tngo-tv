@@ -455,25 +455,6 @@ export default function MediaReviewPage() {
 
   return (
     <main className="studioShell mediaReviewShell">
-      <aside className="studioRail">
-        <Link className="studioBrand" href="/" aria-label="Return to TNGO TV">
-          <img src="/branding/tngo-white.png" alt="TNGO" />
-          <span>STUDIO</span>
-        </Link>
-        <nav className="studioNav" aria-label="Studio navigation">
-          <Link href="/studio">Control room</Link>
-          <Link className="current" href="/studio/media-review" aria-current="page">Media review</Link>
-          <Link href="/studio/intake">Media intake</Link>
-          <Link href="/studio/partners">Partner messages</Link>
-          <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link href="/studio/channel-access">Channel access</Link>
-          <Link href="/channel-studio">Channel Studio</Link>
-        </nav>
-        <div className="studioRailFoot">
-          <span className="statusDot" /> Owner operations
-          <small>No automatic publishing</small>
-        </div>
-      </aside>
 
       <div className="studioMain mediaReviewMain">
         <header className="studioHeader mediaReviewHeader">

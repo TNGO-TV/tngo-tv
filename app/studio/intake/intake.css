@@ -6,60 +6,13 @@
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  display: grid;
-  grid-template-columns: 238px 1fr;
+  display: block;
   font-family: var(--body);
-}
-.intakeRail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  background: var(--deep);
-  border-right: 1px solid var(--line);
-  padding: 30px 22px;
-  display: flex;
-  flex-direction: column;
-}
-.intakeNav {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 55px;
-}
-.intakeNav a {
-  border-left: 2px solid transparent;
-  color: var(--subdued);
-  text-decoration: none;
-  padding: 12px 13px;
-  font-size: 12px;
-  font-weight: 800;
-}
-.intakeNav a:hover,
-.intakeNav a.current {
-  color: var(--text);
-  background: var(--panel);
-  border-left-color: var(--red);
-}
-.intakeRailNote {
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-}
-.intakeRailNote b {
-  display: block;
-  color: var(--green);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-}
-.intakeRailNote span {
-  display: block;
-  color: var(--subdued);
-  font-size: 10px;
-  line-height: 1.5;
-  margin-top: 8px;
 }
 .intakeMain {
   min-width: 0;
+  max-width: 1480px;
+  margin: 0 auto;
   padding: 34px 3.5vw 80px;
 }
 .intakeHeader {
@@ -549,23 +502,6 @@
   line-height: 1.5;
 }
 @media (max-width: 1100px) {
-  .intakeShell {
-    grid-template-columns: 1fr;
-  }
-  .intakeRail {
-    position: static;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    padding: 18px;
-  }
-  .intakeNav {
-    margin: 0 0 0 auto;
-    flex-direction: row;
-  }
-  .intakeRailNote {
-    display: none;
-  }
   .intakeGrid {
     grid-template-columns: 1fr;
   }
@@ -574,14 +510,6 @@
   }
   .queuePanel {
     order: -1;
-  }
-  .intakeNav a {
-    border-left: 0;
-    border-bottom: 2px solid transparent;
-  }
-  .intakeNav a.current {
-    border-left: 0;
-    border-bottom-color: var(--red);
   }
 }
 @media (max-width: 680px) {
@@ -593,9 +521,6 @@
     gap: 18px;
   }
   .intakeHeader > a {
-    display: none;
-  }
-  .intakeNav a:not(.current) {
     display: none;
   }
   .intakeLead {
@@ -766,19 +691,6 @@
 @media (max-width: 680px) {
   .intakeHeader > a {
     display: inline-flex;
-  }
-  .intakeNav a:not(.current) {
-    display: block;
-  }
-  .intakeRail {
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .intakeNav {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    margin-left: 0;
-    width: 100%;
   }
   .intakeGrid .queuePanel {
     order: initial;

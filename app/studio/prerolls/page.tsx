@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import "../partners/partners.css";
 
@@ -120,27 +119,6 @@ export default function PrerollStudio() {
 
   return (
     <main className="partnerStudioShell">
-      <aside className="partnerStudioRail">
-        <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/branding/tngo-white.png" alt="TNGO" />
-          <span>STUDIO</span>
-        </Link>
-        <nav aria-label="Operations Room navigation">
-          <Link href="/studio">Control room</Link>
-          <Link href="/studio/partners">Partner messages</Link>
-          <Link className="current" href="/studio/prerolls">
-            Pre-rolls
-          </Link>
-          <Link href="/">Viewer experience</Link>
-        </nav>
-        <div className="partnerStudioBoundary">
-          <b>FREE VIEWERS ONLY</b>
-          <span>
-            One spot before a free full film, {limits.maxSeconds} seconds at most, Skip after{" "}
-            {limits.skipAfterSeconds}. Members never see pre-rolls. No ad network.
-          </span>
-        </div>
-      </aside>
       <div className="partnerStudioMain">
         <header className="partnerStudioHeader">
           <div>
