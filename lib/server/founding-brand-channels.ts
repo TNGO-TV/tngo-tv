@@ -17,6 +17,8 @@ export type VerifiedFoundingBrandChannel = {
   userExperienceVideoIds?: readonly string[];
   updates?: ReadonlyArray<{ title: string; description: string; url: string; kind: string }>;
   websiteUrl?: string;
+  /** Header buttons: Buy Now, Catalogue, Product Manuals, in that order. */
+  shopLinks?: ReadonlyArray<{ label: string; href: string }>;
   verificationStatus: "verified";
   publishingStatus: "active";
   officialChannelDisclosure: string;
