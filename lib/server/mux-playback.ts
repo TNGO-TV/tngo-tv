@@ -23,10 +23,37 @@ function base64Url(bytes: Uint8Array | string) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function pkcs8Bytes(base64: string) {
-  const body = base64.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+function derLength(length: number) {
+  if (length < 0x80) return [length];
+  const bytes: number[] = [];
+  for (let rest = length; rest > 0; rest >>= 8) bytes.unshift(rest & 0xff);
+  return [0x80 | bytes.length, ...bytes];
+}
+
+/**
+ * Accepts the signing key as Mux hands it out (base64 of a PEM file), as the PEM itself, or as
+ * base64 DER; PKCS#1 ("RSA PRIVATE KEY") is wrapped into the PKCS#8 that WebCrypto imports.
+ */
+function pkcs8Bytes(input: string) {
+  let text = input.trim();
+  if (!text.includes("-----BEGIN")) {
+    const compact = text.replace(/\s+/g, "");
+    if (!/^[A-Za-z0-9+/]+=*$/.test(compact)) throw new Error("MUX_SIGNING_KEY_INVALID");
+    const decoded = atob(compact);
+    if (decoded.includes("-----BEGIN")) text = decoded;
+  }
+  const body = text.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   if (!/^[A-Za-z0-9+/]+=*$/.test(body)) throw new Error("MUX_SIGNING_KEY_INVALID");
-  return Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
+  const der = Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
+  // SEQUENCE { INTEGER 0, ... }: PKCS#8 continues with the algorithm SEQUENCE (0x30), PKCS#1 with INTEGER n (0x02).
+  let offset = 1;
+  offset += der[offset] & 0x80 ? 1 + (der[offset] & 0x7f) : 1;
+  const isPkcs1 = der[0] === 0x30 && der[offset] === 0x02 && der[offset + 3] === 0x02;
+  if (!isPkcs1) return der;
+  const algorithm = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const octets = [0x04, ...derLength(der.length), ...der];
+  const inner = [0x02, 0x01, 0x00, ...algorithm, ...octets];
+  return Uint8Array.from([0x30, ...derLength(inner.length), ...inner]);
 }
 
 export function muxSigningKey(): MuxSigningKey | null {
