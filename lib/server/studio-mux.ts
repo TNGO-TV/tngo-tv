@@ -41,7 +41,18 @@ export function createStudioMux(
       signal: AbortSignal.timeout(15_000),
     });
     // Provider bodies may contain signed URLs; do not expose them in errors or logs.
-    if (!response.ok) throw new Error("MUX_UNAVAILABLE");
+    if (!response.ok) {
+      // Status and Mux's error type only: enough to tell bad keys from a bad request.
+      const type = await response
+        .json()
+        .then((value) => (value as { error?: { type?: unknown } } | null))
+        .then((value) =>
+          typeof value?.error?.type === "string" ? value.error.type.slice(0, 40) : "unknown",
+        )
+        .catch(() => "unreadable");
+      console.error(JSON.stringify({ event: "studio.mux.request_failed", status: response.status, type }));
+      throw new Error("MUX_UNAVAILABLE");
+    }
     const result = (await response.json()) as { data?: StudioMuxAsset };
     if (!result.data || !muxId.test(result.data.id)) throw new Error("MUX_RECEIPT_INVALID");
     return result.data;

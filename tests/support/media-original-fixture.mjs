@@ -139,7 +139,8 @@ export async function fixture({ sourceRoot = root } = {}) {
             bytes,
           };
           objects.set(key, obj);
-          return obj;
+          // Like R2, the completion reply carries no customMetadata.
+          return { ...obj, customMetadata: undefined };
         },
       };
     },
