@@ -1,6 +1,7 @@
-// Brand and creator channel rows, rendered in a real browser with the real stylesheet:
-// Films (1920x1080), Stories (1080x1920) and Flares (1080x1350) share one column grid, and
-// every card shows its media at the file's own shape, never cropped.
+// Brand and creator channel rows, rendered in a real browser with the real stylesheet.
+// TNGO sets the card sizes, never the file: Film 16:9, Story 9:16, Flare 4:5, on one column
+// grid. Uploads that are not exactly 1920x1080, 1080x1920 or 1080x1350 are rejected at upload;
+// here even a wrong-sized file must not change its card.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -17,8 +18,9 @@ const row = (kind, w, h, label) => `
   <section class="channelRow channelRow--${kind}"><header><h2>${kind}</h2></header>
     <div class="channelTrack">${[1, 2, 3, 4, 5]
       .map(
+        // The fifth file is off-spec: its card must still be TNGO's size.
         (n) => `<a class="channelTile" href="#">
-          <img data-media="${w}x${h}" src="${svg(w, h)}" width="${w}" height="${h}" alt="">
+          <img data-spec="${w / h}" src="${n === 5 ? svg(1000, 1000) : svg(w, h)}" width="${n === 5 ? 1000 : w}" height="${n === 5 ? 1000 : h}" alt="">
           ${kind === "flare" ? `<span class="channelFlareCaptionWrap"><span class="channelFlareCaption">Caption ${n}</span></span>` : `<h3>Title ${n}</h3><p>${label}</p>`}
         </a>`,
       )
@@ -28,30 +30,29 @@ const html = `<!doctype html><html><head><style>${css}</style></head>
   ${row("film", 1920, 1080, "KelTec")}${row("story", 1080, 1920, "KelTec")}${row("flare", 1080, 1350, "KelTec")}
   </main></body></html>`;
 
-test("Films, Stories and Flares share one column grid and keep each file's exact shape", async (t) => {
+test("Films, Stories and Flares use TNGO's fixed card sizes on one column grid", async (t) => {
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
   for (const width of [390, 1024, 1440, 1920]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.setContent(html);
-    const cards = await page.$$eval("img[data-media]", (images) =>
+    const cards = await page.$$eval("img[data-spec]", (images) =>
       images.map((image) => {
         const box = image.getBoundingClientRect();
-        const [w, h] = image.dataset.media.split("x").map(Number);
         return {
           row: image.closest("section").className,
           left: Math.round(box.left),
           width: box.width,
           height: box.height,
-          media: w / h,
+          spec: Number(image.dataset.spec),
           fit: getComputedStyle(image).objectFit,
         };
       }),
     );
     for (const card of cards) {
       assert.ok(
-        Math.abs(card.width / card.height - card.media) < 0.01,
-        `${width}px ${card.row}: card ${card.width}x${card.height} does not match media ${card.media}`,
+        Math.abs(card.width / card.height - card.spec) < 0.01,
+        `${width}px ${card.row}: card ${card.width}x${card.height} is not TNGO's ${card.spec} card`,
       );
       assert.notEqual(card.fit, "cover", `${width}px ${card.row}: media is cropped`);
     }

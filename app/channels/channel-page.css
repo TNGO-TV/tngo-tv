@@ -245,7 +245,7 @@
 .channelTrack::-webkit-scrollbar {
   display: none;
 }
-/* Films, Stories and Flares share one column grid; each card keeps its file's own shape. */
+/* Films, Stories and Flares share one column grid; TNGO fixes each card's size (16:9, 9:16, 4:5), never the file. */
 .channelTile {
   display: flex;
   flex-direction: column;
