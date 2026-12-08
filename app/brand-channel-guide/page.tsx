@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SiteHeader } from "../site-header";
 import { CHANNEL_ARTWORK_SPECS, channelArtworkTemplatePath } from "../../lib/domain/channel-studio";
 import "../manufacturers/brand-channel-standard.css";
 import "./setup-guide.css";
@@ -21,7 +20,6 @@ const artworkNames: Record<string, string> = {
 export default function BrandChannelGuide() {
   return (
     <>
-      <SiteHeader />
       <main className="brandSetupGuide">
         <header className="setupHero">
           <div className="setupHeroCopy">

@@ -676,7 +676,7 @@ test("hiding or leaving a page saves the current playable lesson and removes lis
 test("the study bar under TngoPlayer marks chapters and notes and drives ±10 s, slow motion, the A–B loop and frame step", async () => {
   const ui = await harness({
     chapters: [{ title: "Grip", seconds: 30 }],
-    frame: { notes: [12] },
+    notes: [12],
     frameRate: 25,
   });
   try {
@@ -687,10 +687,6 @@ test("the study bar under TngoPlayer marks chapters and notes and drives ±10 s,
     assert.equal(player.props.manifestUrl, "/test/lesson.m3u8");
     ui.event("onLoadedMetadata");
     ui.render();
-    assert.equal(
-      find(ui.tree, "div", (node) => node.props["data-frame-player"] === "true") !== undefined,
-      true,
-    );
     ui.press("Chapter · Grip");
     assert.equal(ui.element.currentTime, 30);
     ui.press("Note at 0:12");

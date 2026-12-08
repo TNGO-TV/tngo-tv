@@ -15,7 +15,7 @@ test("Academy navigation uses durable absolute routes", async () => {
     read("../app/academy/_ui/academy-nav.tsx"),
     read("../app/account/account-panel.tsx"),
   ]);
-  assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
+  assert.match(siteHeader, /\{ label: "Academy", href: "\/academy" \}/);
   assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
   assert.match(nav, /academyChannels\.map\(\(channel\) => \{/);
   assert.match(nav, /academyChannelPath\(channel\.slug\)/);

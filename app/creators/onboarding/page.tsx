@@ -1,7 +1,5 @@
 import { creatorStep } from "../../../lib/domain/creator-onboarding";
-import { SiteHeader } from "../../site-header";
 import { CreatorOnboarding } from "./creator-onboarding";
-import { CreatorBottomNav } from "../creator-bottom-nav";
 import "../creators.css";
 
 export const dynamic = "force-dynamic";
@@ -15,11 +13,9 @@ export default async function CreatorOnboardingPage({
   const { step } = await searchParams;
   return (
     <>
-      <SiteHeader />
       <main className="creatorOnboarding">
         <CreatorOnboarding initialStep={creatorStep(step)} />
       </main>
-      <CreatorBottomNav />
     </>
   );
 }

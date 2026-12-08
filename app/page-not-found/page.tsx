@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AgeGateBoundary } from "../age-gate";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
-import layouts from "../figma-layouts/data/page-not-found.json";
+import { NotFoundHeader } from "./studio-header";
+import "../access-kit/access.css";
+import "./not-found.css";
 
 export const metadata: Metadata = {
   title: "Page not found | TNGO TV",
@@ -10,19 +11,31 @@ export const metadata: Metadata = {
 };
 
 /**
- * Page not found (approved frames 459:8964, 459:8974 and 459:8984). The Worker renders this page,
- * with status 404, for any document request whose address is not in the route map.
+ * Page not found. The Worker renders this page, with status 404, for any document request whose
+ * address is not in the route map. The site header above it comes from the root page frame.
  */
 export default function PageNotFound() {
-  const frames = layouts as unknown as RouteLayouts;
-  const bindings = bindDevices(frames, (tree, set) => {
-    const home = tree.descendants(tree.root).find((node) => node.name === "Go home");
-    set(home, { href: "/", label: "Go home" });
-  });
   return (
     <>
       <AgeGateBoundary />
-      <FigmaLayoutView layouts={frames} bindings={bindings} />
+      <NotFoundHeader />
+      <main className="wl nf" id="main-content">
+        <div className="nf-inner">
+          <p className="nf-code" aria-hidden="true">
+            404
+          </p>
+          <h1>Off target.</h1>
+          <p className="nf-lead">This page doesn&apos;t exist.</p>
+          <div className="nf-actions">
+            <Link prefetch={false} className="nf-btn" href="/">
+              Go home
+            </Link>
+            <Link prefetch={false} className="nf-btn nf-btnGhost" href="/watch">
+              Watch
+            </Link>
+          </div>
+        </div>
+      </main>
     </>
   );
 }

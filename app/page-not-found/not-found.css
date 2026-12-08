@@ -1,0 +1,90 @@
+/* Page not found, on the dark TNGO system. Tokens come from access-kit/access.css (.wl). */
+
+.nf {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: calc(100dvh - var(--site-header-h, 64px));
+  overflow: hidden;
+}
+
+.nf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 70% at 15% 30%, rgba(200, 230, 0, 0.09), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 96px);
+}
+
+.nf-inner {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 64px 20px;
+}
+
+@media (min-width: 768px) {
+  .nf-inner {
+    padding: 96px 32px;
+  }
+}
+
+.nf-code {
+  margin: 0 0 16px;
+  color: var(--ax-lime);
+  font-family: var(--ax-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.nf h1 {
+  margin: 0 0 12px;
+  font-size: clamp(44px, 8vw, 96px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.nf-lead {
+  margin: 0 0 32px;
+  color: var(--ax-muted);
+  font-size: 18px;
+}
+
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--ax-lime);
+  background: var(--ax-lime);
+  color: var(--ax-lime-ink);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.nf-btn:hover {
+  background: var(--ax-lime-hover);
+}
+
+.nf-btnGhost {
+  border-color: var(--ax-border-strong);
+  background: transparent;
+  color: var(--ax-ink);
+}
+
+.nf-btnGhost:hover {
+  background: var(--ax-surface);
+}

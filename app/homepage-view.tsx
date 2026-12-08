@@ -8,7 +8,8 @@ import { emptyHomeNewsFeed, type HomeNewsFeed, type HomeNewsStory } from "../lib
 import type { CalendarEvent } from "../lib/domain/calendar";
 import type { HomepageContent } from "../lib/domain/homepage";
 import { FilmPlayer } from "./homepage/film-player";
-import { EditorialHeader } from "./editorial/public-shell";
+import { AgeGateBoundary } from "./age-gate";
+import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
 
 type HomeContentNode = { id: string; parent: string | null; name: string; text: string | null };
@@ -228,18 +229,6 @@ export function homeBindings(
   });
   return result;
 }
-
-const NAV_ITEMS = [
-  { label: "Home", href: "/" },
-  { label: "Watch", href: "/watch" },
-  { label: "Brands", href: "/brands" },
-  { label: "Academy", href: "/academy" },
-  { label: "Creators", href: "/creators" },
-  { label: "Social", href: "/social" },
-  { label: "News", href: "/news" },
-  { label: "Advertise", href: "/advertise" },
-  { label: "Contact", href: "/enquire" },
-] as const;
 
 const ECOSYSTEM_PILLARS = [
   {
@@ -591,7 +580,6 @@ export function HomepageView(props: {
   frames?: HomeFrames;
 }) {
   const { device } = useViewport();
-  const [menuOpen, setMenuOpen] = React.useState(false);
   const [activePillarId, setActivePillarId] = React.useState<string>(ECOSYSTEM_PILLARS[0].id);
   const [socialTab, setSocialTab] = React.useState<"posts" | "stories">("posts");
   const [activeReaction, setActiveReaction] = React.useState<"hit" | "miss" | null>(null);
@@ -657,121 +645,7 @@ export function HomepageView(props: {
 
   return (
     <div id="home-exact" className="tngo-home-r1">
-      {/* Mount live AgeGateBoundary via EditorialHeader without injecting legacy chrome */}
-      <EditorialHeader active="Home" frame={null} />
-
-      {/* Top Navigation */}
-      <header className="r1-header">
-        <div className="r1-container r1-header-inner">
-          <Link
-            prefetch={false}
-            href="/"
-            aria-label="TNGO.TV home"
-            className="flex items-center gap-2.5"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/branding/tngo-white-380.webp"
-              srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
-              sizes="96px"
-              alt="TNGO"
-              width={96}
-              height={38}
-              className="h-7 w-auto"
-            />
-            <span className="r1-mono border border-[#262A30] bg-[#141619] px-1.5 py-0.5 text-[10px] font-bold text-[#C8E600]">
-              TV
-            </span>
-          </Link>
-
-          <nav className="r1-nav-links" aria-label="Primary">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                prefetch={false}
-                href={item.href}
-                className="r1-nav-link"
-                aria-current={item.href === "/" ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              prefetch={false}
-              href="/search"
-              data-home-layer="Icon/Search"
-              aria-label="Search TNGO"
-              className="r1-btn-ghost !min-h-[38px] !px-2.5"
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path d="m16 16 4.5 4.5" />
-              </svg>
-            </Link>
-            <Link
-              prefetch={false}
-              href="/sign-in"
-              className="r1-btn-ghost r1-desktop-sm !min-h-[38px] !px-3.5"
-            >
-              Sign in
-            </Link>
-            <Link prefetch={false} href="/sign-up" className="r1-btn-lime !min-h-[38px] !px-4">
-              Join TNGO
-            </Link>
-            <button
-              type="button"
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="r1-btn-ghost r1-mobile-only !min-h-[38px] !px-3"
-            >
-              {menuOpen ? "Close" : "Menu"}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen ? (
-          <nav
-            aria-label="Mobile"
-            className="border-t border-[#262A30] bg-[#0D0F12] px-5 py-4 lg:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.href}
-                  prefetch={false}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="r1-nav-link"
-                  aria-current={item.href === "/" ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link
-                prefetch={false}
-                href="/sign-in"
-                onClick={() => setMenuOpen(false)}
-                className="r1-nav-link"
-              >
-                Sign in
-              </Link>
-            </div>
-          </nav>
-        ) : null}
-      </header>
+      <AgeGateBoundary />
 
       <main id="main-content">
         {/* 1. MONUMENTAL OPENING HERO */}

@@ -1,10 +1,6 @@
-import { env } from "cloudflare:workers";
-import { clerkConfiguration, type ClerkEnvironment } from "../../lib/server/clerk-configuration";
-import { AccountNavigation } from "../account/account-panel";
 import ageDialogUrl from "../../worker/brands-age-dialog.ts?worker&url";
 import { AgeGateBoundary } from "../age-gate";
 import { TvFocus } from "../watch/tv-focus";
-import { BrandsNavigation } from "./brands-navigation";
 import "./brands.css";
 export default function BrandsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -12,11 +8,6 @@ export default function BrandsLayout({ children }: Readonly<{ children: React.Re
       <AgeGateBoundary />
       {/* Native modality protects the first HTML, including while hydration is loading. */}
       <script async src={ageDialogUrl} />
-      <BrandsNavigation
-        accountNavigation={
-          clerkConfiguration(env as ClerkEnvironment).enabled ? <AccountNavigation /> : undefined
-        }
-      />
       {children}
       <TvFocus rootId="brands-root" />
     </div>

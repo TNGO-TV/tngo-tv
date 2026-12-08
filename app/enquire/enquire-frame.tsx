@@ -27,17 +27,6 @@ const PROCESS_STEPS = [
   },
 ] as const;
 
-const NAV_ITEMS = [
-  { label: "Home", href: "/" },
-  { label: "Watch", href: "/watch" },
-  { label: "Brands", href: "/brands" },
-  { label: "Academy", href: "/academy" },
-  { label: "Creators", href: "/creators" },
-  { label: "News", href: "/news" },
-  { label: "Advertise", href: "/advertise" },
-  { label: "Contact", href: "/enquire" },
-] as const;
-
 function fields(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -184,49 +173,6 @@ function EnquiryForm({
       <form id={FORM_ID} onSubmit={submit} hidden>
         <input name="website" tabIndex={-1} autoComplete="off" />
       </form>
-
-      <header className="enq-header">
-        <div className="enq-container enq-header-inner">
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" aria-label="TNGO.TV home" className="flex items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/branding/tngo-white-380.webp"
-              srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
-              sizes="96px"
-              alt="TNGO"
-              width={96}
-              height={38}
-              className="h-7 w-auto"
-            />
-            <span className="enq-mono border border-[#262A30] bg-[#141619] px-1.5 py-0.5 text-[10px] font-bold text-[#C8E600]">
-              TV
-            </span>
-          </a>
-
-          <nav className="enq-nav-links" aria-label="Primary">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="enq-nav-link"
-                aria-current={item.href === "/enquire" ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <a href="/sign-in" className="enq-btn-ghost !min-h-[38px] !px-3.5">
-              Sign in
-            </a>
-            <a href="/sign-up" className="enq-btn-lime !min-h-[38px] !px-4">
-              Join TNGO
-            </a>
-          </div>
-        </div>
-      </header>
 
       <main id="main-content" className="py-10 lg:py-16">
         <div className="enq-container">

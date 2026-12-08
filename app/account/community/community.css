@@ -1,167 +1,215 @@
-.communityInterests label {
+/* /account/community: profile and verification. Tokens and buttons come from access-kit/access.css (.wl). */
+
+.cm {
+  display: block;
+  min-height: 70vh;
+  padding: 40px 0 72px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.cm-head {
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+
+.cm-head h1 {
+  margin: 0 0 12px;
+  font-size: clamp(32px, 4.6vw, 56px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.cm-head > p:last-child {
+  margin: 0;
+  color: var(--ax-muted);
+}
+
+.cm-status {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--ax-border-strong);
+  border-left: 3px solid var(--ax-lime);
+  background: var(--ax-surface);
+  color: var(--ax-soft);
+}
+
+.cm-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .cm-grid {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+}
+
+.cm-card {
+  padding: 24px;
+  border: 1px solid var(--ax-border);
+  background: var(--ax-surface);
+}
+
+@media (min-width: 768px) {
+  .cm-card {
+    padding: 32px;
+  }
+}
+
+.cm-step {
+  margin: 0 0 8px;
+  color: var(--ax-lime);
+  font-family: var(--ax-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cm-card h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cm-form {
+  display: grid;
+  gap: 20px;
+}
+
+.cm-field {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cm-field small {
+  color: var(--ax-subtle);
+  font-weight: 500;
+}
+
+.cm-field input,
+.cm-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--ax-border-strong);
+  border-radius: 0;
+  background: var(--ax-field);
+  color: var(--ax-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.cm-field textarea {
+  resize: vertical;
+}
+
+.cm-field input:focus,
+.cm-field textarea:focus {
+  border-color: var(--ax-lime);
+  outline: none;
+}
+
+.cm-count {
+  justify-self: end;
+}
+
+.cm-interests {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cm-interests legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cm-interests legend span {
+  margin-left: 6px;
+  color: var(--ax-subtle);
+  font-weight: 500;
+}
+
+.cm-interests > div {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cm-interests label {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 36px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ax-border-strong);
+  background: var(--ax-field);
+  color: var(--ax-soft);
   font-size: 14px;
   cursor: pointer;
 }
-.communityInterests input {
-  appearance: auto;
-  position: static;
-  opacity: 1;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  accent-color: var(--accent);
+
+.cm-interests label[data-checked] {
+  border-color: var(--ax-lime);
+  background: rgba(200, 230, 0, 0.1);
+  color: var(--ax-ink);
 }
 
-.figmaExact .figmaBoundInput.communityFrameName {
-  color: #0b0d0c;
-}
-.figmaExact .communityFrameSummary {
+.cm-interests input {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  color: #0b0d0c;
-  font:
-    400 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
 }
-.figmaExact .figmaBoundElement > .communityFrameActions {
-  position: relative;
-  height: auto;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  width: min(640px, calc(100vw - 64px));
-  color: #0b0d0c;
-  font:
-    500 14px/1.45 "Plus Jakarta Sans",
-    sans-serif;
-}
-.communityFrameActions fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.communityFrameActions legend {
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-.communityFrameActions legend span,
-.communityFrameBio span {
-  font-weight: 400;
-  color: #545954;
-}
-.communityFrameActions .communityInterests {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-.communityFrameActions .communityInterests label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  cursor: pointer;
-}
-.communityFrameActions input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: #c5da20;
-  margin: 0;
-}
-.communityFrameBio {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-.communityFrameBio textarea {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid #d8dcd2;
-  border-radius: 6px;
-  background: #fff;
-  color: #0b0d0c;
-  font:
-    400 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
-  padding: 12px;
-  resize: vertical;
-}
-.communityFramePrivacy {
-  margin: 0;
-  color: #545954;
-}
-.communityFramePrivacy a {
-  color: #0b0d0c;
-}
-.communityFrameButton {
-  appearance: none;
-  border: 0;
-  border-radius: 999px;
-  background: #c5da20;
-  color: #0b0d0c;
-  min-height: 46px;
-  padding: 0 24px;
-  font:
-    700 15px/18px "Plus Jakarta Sans",
-    sans-serif;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-.communityFrameButton.isQuiet {
-  background: #e9ebe4;
-}
-.communityFrameButton:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.communityFrameActions :focus-visible {
-  outline: 2px solid #0b0d0c;
+
+.cm-interests label:has(input:focus-visible) {
+  outline: 2px solid var(--ax-lime);
   outline-offset: 2px;
 }
-.communityFrameBio .communityFrameCount {
-  align-self: flex-end;
-  font-size: 13px;
-  font-weight: 400;
-  color: #545954;
+
+.cm-interests label:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.communityFramePicker {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  cursor: pointer;
+.cm-note {
+  margin: 0;
+  color: var(--ax-muted);
+  font-size: 14px;
 }
-.communityFrameOptions {
-  box-sizing: border-box;
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100dvh - 48px);
-  overflow: auto;
-  padding: 24px;
-  margin: auto;
-  background: white;
-  color: #0b0d0c;
-  border: 1px solid #d8dcd2;
-  border-radius: 8px;
+
+.cm-note a {
+  color: var(--ax-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.communityFrameOptions::backdrop {
-  background: rgb(11 13 12 / 42%);
+
+.cm-reviewTitle {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
 }
-.communityFrameOptions .communityFrameActions {
-  display: grid;
-  gap: 16px;
+
+.cm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.cm-card > .cm-actions {
+  margin-top: 20px;
+}
+
+.cm .wl-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

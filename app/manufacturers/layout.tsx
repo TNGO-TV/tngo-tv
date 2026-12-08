@@ -1,5 +1,4 @@
 import { logError } from "../../lib/server/log";
-import { SiteHeader } from "../site-header";
 import { AgeGateBoundary } from "../age-gate";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import { BrandChannelSwitcher } from "./brand-channel-switcher";
@@ -23,7 +22,6 @@ export default async function ManufacturerChannelsLayout({
   return (
     <>
       <AgeGateBoundary />
-      <SiteHeader />
       <BrandChannelSwitcher
         channels={channels.map(({ slug, name, channelPath }) => ({ slug, name, channelPath }))}
       />

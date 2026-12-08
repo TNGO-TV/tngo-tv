@@ -5,7 +5,14 @@
 import { usePathname } from "next/navigation";
 import { publicBrowsingPage } from "../../lib/domain/public-browsing";
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { hasCustomerSession, subscribeCustomerSession } from "../../lib/client/customer-session";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 import { captureProductEvent } from "../../lib/client/product-analytics";
@@ -312,6 +319,164 @@ function SignedAccountNavigation() {
       <span aria-hidden="true">● </span>
       {user.firstName || "My account"}
     </a>
+  );
+}
+
+const HEADER_NAME_KEY = "tngo:header-name";
+const ACCOUNT_LINKS = [
+  { label: "My account", href: "/account" },
+  { label: "Billing & membership", href: "/account/billing" },
+  { label: "Verification", href: "/account/community" },
+  { label: "Social profile", href: "/social/profile" },
+] as const;
+
+function rememberHeaderName(name: string | null) {
+  try {
+    if (name) localStorage.setItem(HEADER_NAME_KEY, name);
+    else localStorage.removeItem(HEADER_NAME_KEY);
+  } catch {
+    // Private browsing can refuse storage; the header then shows "My account".
+  }
+}
+
+function rememberedHeaderName() {
+  try {
+    return localStorage.getItem(HEADER_NAME_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** The site header's account area: Sign in and Join TNGO, or the member's name and menu. */
+export function HeaderAccount() {
+  const enabled = useContext(CustomerSessionEnabled);
+  const publicNavigation = useContext(PublicAccountNavigationEnabled);
+  if (enabled && !publicNavigation) return <ClerkHeaderAccount />;
+  return <CookieHeaderAccount />;
+}
+
+/** Sign in comes back to the page it was pressed on. */
+export function headerSignInHref(pathname: string) {
+  if (!pathname || pathname === "/" || /^\/sign-(?:in|up)(?:\/|$)/.test(pathname))
+    return "/sign-in";
+  return `/sign-in?return_to=${encodeURIComponent(safeAccountReturnTo(pathname))}`;
+}
+
+function SignedOutHeaderAccount() {
+  const pathname = usePathname() ?? "/";
+  return (
+    <>
+      <a className="tngoHeaderGhost" href={headerSignInHref(pathname)}>
+        Sign in
+      </a>
+      <a className="tngoHeaderJoin" href="/sign-up">
+        Join TNGO
+      </a>
+    </>
+  );
+}
+
+function ClerkHeaderAccount() {
+  const { isLoaded, isSignedIn, user } = useUser();
+  const { signOut } = useClerk();
+  const name = isSignedIn ? user.firstName || user.username || null : null;
+  useEffect(() => {
+    if (!isLoaded) return;
+    rememberHeaderName(isSignedIn ? (name ?? "") || null : null);
+    // Public pages run without Clerk; their menu's "Sign out" comes here to finish.
+    if (isSignedIn && new URLSearchParams(window.location.search).get("sign_out") === "1")
+      void signOut({ redirectUrl: "/" });
+  }, [isLoaded, isSignedIn, name, signOut]);
+  if (!isLoaded) return <CookieHeaderAccount />;
+  if (!isSignedIn) return <SignedOutHeaderAccount />;
+  return <MemberHeaderAccount name={name} onSignOut={() => signOut({ redirectUrl: "/" })} />;
+}
+
+function CookieHeaderAccount() {
+  const signedIn = useSyncExternalStore(subscribeCustomerSession, hasCustomerSession, () => false);
+  const name = useSyncExternalStore(subscribeCustomerSession, rememberedHeaderName, () => null);
+  if (!signedIn) return <SignedOutHeaderAccount />;
+  return <MemberHeaderAccount name={name} />;
+}
+
+function MemberHeaderAccount({
+  name,
+  onSignOut,
+}: {
+  name: string | null;
+  onSignOut?: () => Promise<unknown>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  const label = name || "My account";
+  return (
+    <div className="tngoHeaderAccount" ref={root}>
+      <button
+        type="button"
+        className="tngoHeaderAccountButton ph-mask"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-controls="tngo-header-account-menu"
+        aria-label={`Account menu for ${label}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="tngoHeaderAvatar" aria-hidden="true">
+          {(name || "Me").slice(0, 1).toUpperCase()}
+        </span>
+        <span className="tngoHeaderAccountName">{label}</span>
+      </button>
+      <div
+        id="tngo-header-account-menu"
+        className="tngoHeaderAccountMenu"
+        role="menu"
+        hidden={!open}
+      >
+        {ACCOUNT_LINKS.map((link) => (
+          <a key={link.href} role="menuitem" href={link.href} onClick={() => setOpen(false)}>
+            {link.label}
+          </a>
+        ))}
+        <hr />
+        {onSignOut ? (
+          <button
+            type="button"
+            role="menuitem"
+            disabled={signingOut}
+            onClick={async () => {
+              setSigningOut(true);
+              try {
+                rememberHeaderName(null);
+                await onSignOut();
+              } finally {
+                setSigningOut(false);
+              }
+            }}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        ) : (
+          <a role="menuitem" href="/account?sign_out=1">
+            Sign out
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -1,6 +1,5 @@
 import { getD1 } from "../../db";
 import { requireCustomerUser } from "../customer-auth";
-import { SiteHeader } from "../site-header";
 import { welcomeState } from "../../lib/server/welcome-state";
 import { WelcomeView } from "./welcome-view";
 import "../access-kit/access.css";
@@ -21,7 +20,6 @@ export default async function WelcomePage({
   const firstName = name.includes("@") ? "" : (name.split(/\s+/)[0] ?? "");
   return (
     <>
-      <SiteHeader foundations />
       <WelcomeView
         firstName={firstName.length <= 40 ? firstName : ""}
         state={state}
