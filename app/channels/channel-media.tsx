@@ -187,11 +187,7 @@ export function ChannelRow({
               <img
                 src={item.image}
                 srcSet={item.srcSet}
-                sizes={
-                  kind === "story"
-                    ? "(max-width:767px) calc(100vw - 40px), (max-width:1199px) 30vw, 16vw"
-                    : "(max-width:767px) calc(100vw - 40px), (max-width:1199px) 45vw, 25vw"
-                }
+                sizes="(max-width:767px) calc(100vw - 40px), (max-width:1199px) 45vw, 25vw"
                 width={item.width}
                 height={item.height}
                 alt=""
