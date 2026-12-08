@@ -120,6 +120,45 @@ test("state, policy, URL, and prerecorded executor gates fail closed", () => {
     assert.throws(() => domain.validateBroadcastDestination("youtube", value), /URL_INVALID/);
 });
 
+test("simulcast accepts the RTMPS endpoints Facebook, Instagram and X issue", () => {
+  const accepted = [
+    [
+      "facebook",
+      "rtmps://live-api-s.facebook.com:443/rtmp/",
+      "rtmps://live-api-s.facebook.com:443/rtmp/",
+    ],
+    [
+      "facebook",
+      "rtmps://live-api-s.facebook.com/rtmp/",
+      "rtmps://live-api-s.facebook.com:443/rtmp/",
+    ],
+    [
+      "instagram",
+      "rtmps://edgetee-upload-ams4-1.xx.fbcdn.net:443/rtmp/",
+      "rtmps://edgetee-upload-ams4-1.xx.fbcdn.net:443/rtmp/",
+    ],
+    ["x", " rtmps://va.pscp.tv:443/x ", "rtmps://va.pscp.tv:443/x"],
+    [
+      "youtube",
+      "rtmps://b.rtmps.youtube.com:443/live2?backup=1",
+      "rtmps://b.rtmps.youtube.com:443/live2?backup=1",
+    ],
+  ];
+  for (const [provider, value, expected] of accepted)
+    assert.equal(domain.validateBroadcastDestination(provider, value), expected);
+  for (const [provider, value] of [
+    ["facebook", "rtmp://live-api-s.facebook.com:80/rtmp/"],
+    ["facebook", "rtmps://live-api-s.facebook.com:443/rtmp/FB-123?s_bl=1"],
+    ["instagram", "rtmps://edgetee-upload.evil.example:443/rtmp/"],
+    ["instagram", "rtmps://live-api-s.facebook.com:443/rtmp/"],
+    ["x", "rtmps://va.pscp.tv.evil.example:443/x"],
+    ["x", "rtmps://va.pscp.tv:443/x/streamkey"],
+    ["twitch", "rtmps://live.twitch.tv:443/app"],
+  ])
+    assert.throws(() => domain.validateBroadcastDestination(provider, value), /URL_INVALID/);
+  assert.deepEqual(domain.BROADCAST_PROVIDERS, ["youtube", "facebook", "instagram", "x"]);
+});
+
 test("social profile validation is exact and accepts the supplied Facebook profile", () => {
   assert.equal(
     domain.validateOfficialSocialProfile("youtube", "https://www.youtube.com/@TNGOTV"),

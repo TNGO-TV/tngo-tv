@@ -3,7 +3,32 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import "./broadcasts.css";
-import { formatBroadcastSchedule } from "../../../lib/domain/broadcast-control";
+import { BROADCAST_INGEST, formatBroadcastSchedule } from "../../../lib/domain/broadcast-control";
+
+const serviceHelp: Record<string, { where: string; href: string; note: string }> = {
+  youtube: {
+    where: "YouTube Studio → Create → Go live → Stream, then copy the stream key.",
+    href: "https://www.youtube.com/live_dashboard",
+    note: "YouTube does not allow live programmes that show firearm handling.",
+  },
+  facebook: {
+    where:
+      "Facebook Live Producer → choose the TNGO page → Streaming software → tick “Use a persistent stream key”, then copy the key.",
+    href: "https://www.facebook.com/live/producer",
+    note: "The persistent key keeps working for every broadcast.",
+  },
+  instagram: {
+    where:
+      "instagram.com on a computer → Create → Live video, then copy the stream URL and the stream key.",
+    href: "https://www.instagram.com/",
+    note: "Instagram issues a new key for every Live. Add it just before you go live.",
+  },
+  x: {
+    where: "X Media Studio → Producer → Sources → Create source, then copy the RTMPS URL and key.",
+    href: "https://studio.x.com/producer",
+    note: "Media Studio Producer needs a Premium or verified organisation account.",
+  },
+};
 
 type Profile = {
   id: string;
@@ -53,7 +78,7 @@ export default function BroadcastStudioPage() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [provider, setProvider] = useState("youtube");
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(BROADCAST_INGEST.youtube.defaultUrl ?? "");
   const [streamKey, setStreamKey] = useState("");
   const [title, setTitle] = useState("");
   const [sourceType, setSourceType] = useState("live_encoder");
@@ -128,7 +153,7 @@ export default function BroadcastStudioPage() {
       await post({
         action: "create_destination",
         provider,
-        name: `${provider.toUpperCase()} Live`,
+        name: `${BROADCAST_INGEST[provider]?.label ?? provider} Live`,
         url,
         streamKey,
         policyAcknowledged: ack,
@@ -285,25 +310,40 @@ export default function BroadcastStudioPage() {
       <section aria-labelledby="destinations-heading">
         <h2 id="destinations-heading">Secure destinations</h2>
         <p>
-          Credentials are encrypted server-side and never returned in lists. Instagram and X ingest
-          remain unavailable until their account-issued endpoint patterns are verified.
+          Paste each service&apos;s stream key here. Keys are encrypted server-side and never shown
+          again.
         </p>
         <form onSubmit={addDestination} aria-label="Add secure simulcast destination">
           <label>
             Service
-            <select value={provider} onChange={(event) => setProvider(event.target.value)}>
-              <option value="youtube">YouTube</option>
-              <option value="instagram" disabled>
-                Instagram · unavailable
-              </option>
-              <option value="x" disabled>
-                X · unavailable
-              </option>
+            <select
+              value={provider}
+              onChange={(event) => {
+                setProvider(event.target.value);
+                setUrl(BROADCAST_INGEST[event.target.value]?.defaultUrl ?? "");
+              }}
+            >
+              {Object.entries(BROADCAST_INGEST).map(([id, service]) => (
+                <option key={id} value={id}>
+                  {service.label}
+                </option>
+              ))}
             </select>
           </label>
+          <p className="broadcastServiceHelp">
+            <a href={serviceHelp[provider]?.href} target="_blank" rel="noreferrer">
+              Open {BROADCAST_INGEST[provider]?.label}
+            </a>{" "}
+            {serviceHelp[provider]?.where} {serviceHelp[provider]?.note}
+          </p>
           <label>
-            Verified RTMPS URL
-            <input required value={url} onChange={(event) => setUrl(event.target.value)} />
+            Server URL
+            <input
+              required
+              value={url}
+              placeholder="rtmps://…"
+              onChange={(event) => setUrl(event.target.value)}
+            />
           </label>
           <label>
             Stream key
@@ -323,7 +363,7 @@ export default function BroadcastStudioPage() {
             />{" "}
             I verified account eligibility and destination policy.
           </label>
-          <button disabled={busy || !ack}>Save disabled destination</button>
+          <button disabled={busy || !ack}>Save destination</button>
         </form>
         <ul>
           {data.destinations.map((item) => (
