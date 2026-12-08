@@ -165,22 +165,14 @@ test(
     const page = await browser.newPage();
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.
     const anchors = [
-      ["/", 'a.r1-nav-link[href="/news"]', { href: "/news", class: "r1-nav-link" }],
+      // One site header on every page (app/site-header.tsx).
+      ["/", '.tngoHeaderNav a[href="/news"]', { href: "/news" }],
       [
         "/",
-        'a[data-home-layer="Icon/Search"]',
-        {
-          href: "/search",
-          "data-home-layer": "Icon/Search",
-          "aria-label": "Search TNGO",
-          class: "r1-btn-ghost !min-h-[38px] !px-2.5",
-        },
+        '.tngoHeader a[href="/search"]',
+        { href: "/search", "aria-label": "Search TNGO", class: "tngoHeaderIcon" },
       ],
-      [
-        "/news",
-        'a.siteSearch[href="/search"]',
-        { href: "/search", class: "siteSearch", "aria-label": "Search" },
-      ],
+      ["/news", '.tngoHeaderNav a[href="/news"]', { href: "/news", "aria-current": "page" }],
       [
         "/news",
         'a[href="/news/fixture-article"]',

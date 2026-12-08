@@ -36,10 +36,9 @@ test("BillingPage studioWorkspace branch omits public chrome and wireframe place
   assert.doesNotMatch(branch, /placeholder="Label"/);
 });
 
-test("ShopShell omits public ShopHeader and bottom nav in studio mode", () => {
+test("ShopShell draws no header or bottom nav of its own; the site header is the only one", () => {
   const source = read("app/shop/shop-shell.tsx");
-  assert.match(source, /!studio\s*\?\s*<ShopHeader\s*\/>/);
-  assert.match(source, /!studio\s*\?\s*\(\s*<nav className="shopBottom"/);
+  assert.doesNotMatch(source, /ShopHeader|shopBottom|<nav/);
 });
 
 test("Operations overview reflects Mux live + VOD engine status", () => {

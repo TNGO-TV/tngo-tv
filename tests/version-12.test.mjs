@@ -27,7 +27,7 @@ test("the public review build is polished, reviewable and protected from indexin
   assert.match(robots, /allow:\s*"\/"/);
   assert.match(worker, /x-robots-tag/);
   assert.match(worker, /noindex, nofollow, noarchive, noimageindex/);
-  assert.match(header, />Watch<|>Academy<|>Brands</);
+  assert.match(header, /label: "Watch"|label: "Academy"|label: "Brands"/);
   assert.doesNotMatch(header, /FOUNDING PREVIEW|OWNER PREVIEW/);
   assert.doesNotMatch(header, /href="\/studio"/);
   assert.match(
@@ -130,7 +130,10 @@ test("Mux handoff is explicit, signed and cannot publish or syndicate", async ()
     playback,
     /try \{[\s\S]*?issueMuxPlayback[\s\S]*?logError\("public\.brands\.playback", error[\s\S]*?503/,
   );
-  assert.match(playback, /return playbackResponse\(\{ kind: "stream_hls", manifestUrl \}, access\.grant\)/);
+  assert.match(
+    playback,
+    /return playbackResponse\(\{ kind: "stream_hls", manifestUrl \}, access\.grant\)/,
+  );
   assert.match(channelApi, /playbackKind/);
   assert.match(channelApi, /stream_hls/);
   assert.match(channelApi, /ocm\.inclusion_status = 'included_public'/);
@@ -257,9 +260,15 @@ test("the official media library plays films in TngoPlayer with signed playback"
   // TngoPlayer's Video.js engine brings its own hls.js. The direct dependency serves only the
   // H5P interactive-lesson iframe, which the build copies to /tngo-h5p/hls.min.js.
   assert.match(packageJson, /"hls\.js": "1\.7\.0"/);
-  assert.match(library, /import \{ TngoPlayer, type TngoPlayerPhase \} from "\.\.\/player\/tngo-player"/);
+  assert.match(
+    library,
+    /import \{ TngoPlayer, type TngoPlayerPhase \} from "\.\.\/player\/tngo-player"/,
+  );
   assert.doesNotMatch(library, /hls\.js|Hls\.|<video/);
-  assert.match(library, /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?endpoint=\{activeVideo\.item\.playbackEndpoint \?\? undefined\}/);
+  assert.match(
+    library,
+    /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?endpoint=\{activeVideo\.item\.playbackEndpoint \?\? undefined\}/,
+  );
   assert.match(library, /onPhaseChange=\{onPlayerPhase\}/);
   assert.doesNotMatch(library, /previewPlaybackPath|static_mp4/);
   assert.match(library, /item\.playbackKind === "stream_hls"[\s\S]*?item\.playbackEndpoint/);

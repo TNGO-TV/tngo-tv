@@ -20,8 +20,8 @@ test("News index and article frame use native matte broadcast charcoal without F
   assert.doesNotMatch(articleSrc, /FigmaLayoutView|figma-layouts\/data/);
 });
 
-test("News layout uses SiteHeader and AgeGateBoundary", () => {
+test("News layout leaves the header to the root frame and keeps AgeGateBoundary", () => {
   const layoutSrc = read("app/news/layout.tsx");
-  assert.match(layoutSrc, /SiteHeader/);
+  assert.doesNotMatch(layoutSrc, /<SiteHeader/);
   assert.match(layoutSrc, /AgeGateBoundary/);
 });

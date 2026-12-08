@@ -3,8 +3,6 @@ import { useEffect, useState, useRef, useCallback, type FormEvent } from "react"
 import { useCustomerSessionEnabled } from "./account/account-panel";
 import { useAuth, useClerk } from "@clerk/react";
 import { usePathname, useRouter } from "next/navigation";
-import { FoundationsHeader } from "./foundations-header";
-import { HomeBottomNav } from "./editorial/home-bottom-nav";
 import { TvFocus } from "./watch/tv-focus";
 import { TextPlaceholder } from "./home-sections/placecard";
 import { billingSessionMatches } from "../lib/client/billing-identity";
@@ -464,29 +462,6 @@ function BillingSessionPage(
       className={"billingPage " + (p.dark ? "billingDark" : "billingLight")}
       data-figma-node={frame}
     >
-      <div className="billingHeader" data-figma-node={nodes.header}>
-        <FoundationsHeader
-          accountNavigation={
-            <>
-              <a
-                href={
-                  "/sign-in?return_to=" + encodeURIComponent(billingSignInDestination(pathname))
-                }
-              >
-                Sign in
-              </a>
-              <a
-                className="join"
-                href={
-                  "/sign-up?return_to=" + encodeURIComponent(billingSignInDestination(pathname))
-                }
-              >
-                Join TNGO
-              </a>
-            </>
-          }
-        />
-      </div>
       <div className="billingContent" data-figma-node={nodes.content}>
         <h1 data-figma-node={nodes.title}>{p.title}</h1>
         <nav className="billingNav" data-figma-node={nodes.nav} aria-label={p.title}>
@@ -644,9 +619,6 @@ function BillingSessionPage(
         {notice ? <p role="status">{notice}</p> : null}
       </div>
       <div className="billingSpace" />
-      <div className="billingBottom" data-figma-node={nodes.bottom ?? undefined}>
-        <HomeBottomNav />
-      </div>
       <TvFocus rootId="billing-surface" />
     </main>
   );
