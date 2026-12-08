@@ -1,0 +1,332 @@
+/* Academy learner page: lesson stage, tools and tabs beside the course outline. Kit: app/ui/kit.css. */
+.lnBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-height: 64px;
+  padding-block: 10px;
+}
+.lnBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lnBack:hover .lnCourseTitle {
+  color: var(--color-tv-lime);
+}
+.lnCourseTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lnProgress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  min-width: 220px;
+}
+.lnTrack {
+  flex: 1;
+  height: 4px;
+  min-width: 80px;
+  background: var(--color-tv-line);
+}
+.lnTrack span {
+  display: block;
+  height: 100%;
+  background: var(--color-tv-lime);
+}
+
+.lnGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  padding-block: 28px 64px;
+  align-items: start;
+}
+.lnMain {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lnStage {
+  background: #050605;
+  border: 1px solid var(--color-tv-line);
+}
+.lnStage[hidden] {
+  display: none;
+}
+.lnStage iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.lnArticle {
+  padding: 24px;
+  line-height: 1.7;
+}
+
+.lnResult,
+.lnNotice {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+}
+.lnNotice {
+  border-left: 3px solid var(--color-tv-lime);
+}
+.lnNotice p {
+  margin: 0;
+}
+.lnResult h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+}
+.lnResult dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+.lnResult dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.lnResult dd {
+  margin: 0;
+  color: var(--color-tv-muted);
+}
+
+.lnHead {
+  display: grid;
+  gap: 12px;
+}
+.lnHead h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.lnTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lnTabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-tv-line);
+}
+.lnTab {
+  min-height: 44px;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--color-tv-muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lnTab[aria-selected="true"] {
+  color: #fff;
+  border-bottom-color: var(--color-tv-lime);
+}
+.lnTab:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.lnTab:focus-visible {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: -2px;
+}
+.lnPanel,
+.lnReview {
+  display: grid;
+  gap: 12px;
+}
+.lnLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-tv-muted);
+}
+.lnText,
+.lnEmpty {
+  margin: 0;
+  color: var(--color-tv-muted);
+  line-height: 1.6;
+}
+.lnNotes,
+.lnTranscript,
+.lnResources {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lnNotes li,
+.lnTranscript li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+}
+.lnNotes p {
+  margin: 0;
+}
+.lnStamp,
+.lnLink {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--color-tv-lime);
+  font-size: 12px;
+  font-weight: 700;
+}
+.lnStamp[aria-current="true"] {
+  text-decoration: underline;
+}
+.lnResources a {
+  color: var(--color-tv-lime);
+}
+.lnPost {
+  padding: 12px;
+  border: 1px solid var(--color-tv-line);
+}
+.lnPost h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.lnPost p {
+  margin: 0;
+  color: var(--color-tv-muted);
+}
+.lnError {
+  margin: 0;
+  color: #f87171;
+  font-size: 13px;
+}
+
+.lnOutline {
+  position: sticky;
+  top: calc(var(--site-header-height, 88px) + 16px);
+  max-height: calc(100vh - var(--site-header-height, 88px) - 32px);
+  overflow-y: auto;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+}
+.lnOutline h2 {
+  margin: 0;
+  padding: 16px 18px;
+  font-size: 15px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--color-tv-line);
+}
+.lnModule {
+  padding: 14px 0 6px;
+  border-bottom: 1px solid var(--color-tv-line);
+}
+.lnModule h3 {
+  margin: 0 18px 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lnModule p {
+  margin: 0 18px 8px;
+}
+.lnModule ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lnLesson {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: none;
+  border: 0;
+  border-left: 3px solid transparent;
+  color: #fff;
+  text-align: left;
+  font-size: 13px;
+}
+.lnLesson:hover {
+  background: var(--color-tv-raised);
+}
+.lnLesson[aria-current="true"] {
+  background: var(--color-tv-raised);
+  border-left-color: var(--color-tv-lime);
+}
+.lnLesson:focus-visible {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: -2px;
+}
+.lnMark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--color-tv-line);
+  font-size: 11px;
+}
+.lnMark[data-done] {
+  background: var(--color-tv-lime);
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-ink);
+}
+.lnLessonTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Lesson content keeps the page's square corners. */
+.lnPage :is(.acQuiz, .acQuizResult, .acPlayerControls :is(button, select, a, input)) {
+  border-radius: 0;
+}
+
+@media (max-width: 1024px) {
+  .lnGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lnOutline {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 600px) {
+  .lnProgress {
+    margin-left: 0;
+    width: 100%;
+  }
+  .lnNotes li,
+  .lnTranscript li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

@@ -85,9 +85,6 @@ export async function quizModel() {
 export async function slideModel() {
   return load("app/course-studio/slide-model.ts");
 }
-export async function learnerFrames() {
-  return load("app/academy/learn/[courseId]/learner-frames.ts", { ...bind });
-}
 export async function studioFrames() {
   const footer = await load("app/figma-layouts/footer.ts", { ...bind });
   const slides = await load("app/course-studio/slide-model.ts");

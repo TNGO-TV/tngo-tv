@@ -60,7 +60,7 @@ test("AcademyHomeView renders all five official channels and neutral empty boxes
     assert.match(html, new RegExp(`href="/academy/${channel.slug}"`));
     assert.match(html, new RegExp(channel.name));
   }
-  assert.match(html, /ac-neutral-box/);
+  assert.match(html, /tv-neutral-box/);
   assert.doesNotMatch(
     html,
     /academy\.tngo\.tv|brands\.tngo\.tv|coming soon|No courses yet|Lorem ipsum|MEDIA SPEC/i,

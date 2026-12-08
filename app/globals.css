@@ -1,4 +1,16 @@
 @import "tailwindcss" source("./");
+/* TNGO design tokens (app/ui/kit.css). Utilities: bg-tv-ink, bg-tv-panel, border-tv-line, text-tv-lime … */
+@theme {
+  --color-tv-ink: #0b0c0e;
+  --color-tv-panel: #141619;
+  --color-tv-raised: #1a1d22;
+  --color-tv-line: #262a30;
+  --color-tv-lime: #c8e600;
+  --color-tv-lime-hover: #d6f51a;
+  --color-tv-muted: #9ca3af;
+  --color-tv-subdued: #6b7280;
+  --font-tv-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 /* Homepage hero: approved Figma TNGO colour VariableID:59:3. */
 :root{--home-hero-surface:#2A2E2B}
 /* Builder A: exact TNGO colour variables for light Shop/Account and dark Studio. */

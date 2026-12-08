@@ -9,7 +9,6 @@ import {
   FigmaLayoutView,
   frameSiteChrome,
   layout,
-  learnerFrames,
   quizModel,
   slideModel,
   studioFrames,
@@ -54,134 +53,7 @@ test("every H5P state has a check path and a local fixture", async () => {
   }
 });
 
-test("the learner frame follows the player: quiz, result, save retry and final slide", async () => {
-  const { learnerState } = await learnerFrames();
-  const idle = { save: "idle", result: null, lastSlide: false };
-  assert.equal(learnerState({ lessonType: "video", completed: false }, idle), "video");
-  assert.equal(learnerState({ lessonType: "quiz", h5p: true, completed: false }, idle), "quiz");
-  assert.equal(
-    learnerState(
-      { lessonType: "quiz", h5p: true, completed: false },
-      { ...idle, save: "saved", result: { passed: true, score: 100, assessed: true } },
-    ),
-    "quizPassed",
-  );
-  assert.equal(
-    learnerState(
-      { lessonType: "quiz", h5p: true, completed: false },
-      { ...idle, save: "saved", result: { passed: false, score: 10, assessed: true } },
-    ),
-    "quizFailed",
-  );
-  assert.equal(
-    learnerState({ lessonType: "quiz", h5p: true, completed: false }, { ...idle, save: "failed" }),
-    "resultSaveRetry",
-  );
-  assert.equal(
-    learnerState(
-      { lessonType: "slides", h5p: true, completed: false },
-      { ...idle, lastSlide: true },
-    ),
-    "slidesComplete",
-  );
-  assert.equal(
-    learnerState(
-      { lessonType: "slides", h5p: true, completed: true },
-      { ...idle, lastSlide: true },
-    ),
-    "slides",
-  );
-  assert.equal(learnerState({ lessonType: "document", completed: false }, idle), "slides");
-});
 
-test("learner frames keep every approved node once and list the whole course", async () => {
-  const { learnerBindings, learnerSlot } = await learnerFrames();
-  const layouts = await layout("academy--learn--_courseId--learner-quizPassed");
-  const lessons = Array.from({ length: 12 }, (_, index) => ({
-    id: `l${index}`,
-    title: `Lesson ${index}`,
-    length: "PDF",
-    kind: "document",
-    current: index === 3,
-    completed: index < 2,
-  }));
-  const clicks = [];
-  const actions = new Proxy(
-    {},
-    {
-      get:
-        (_, name) =>
-        (...args) =>
-          clicks.push([name, ...args]),
-    },
-  );
-  const bindings = learnerBindings(
-    layouts,
-    {
-      courseTitle: "Precision Rifle Fundamentals",
-      courseHref: "/academy/courses/precision",
-      certificateHref: null,
-      progressPercent: 40,
-      lessonsDone: 2,
-      lessonsTotal: 12,
-      lessonTitle: "Safety check",
-      lessonCompleted: false,
-      canMarkComplete: false,
-      time: "0:00",
-      hasPrevious: true,
-      hasNext: true,
-      working: false,
-      sections: [
-        { id: "s1", title: "Getting started", summary: "2 of 12 lessons · 10 min", lessons },
-      ],
-      notes: [{ id: "n1", time: "1:05", label: "Safety check", body: "Muzzle first" }],
-      tab: "Notes",
-      available: { Overview: true, Notes: true },
-      result: { passed: true, score: 90, passMark: 80, attemptsRemaining: 2, assessed: true },
-      saveMessage: "",
-      video: false,
-      looping: false,
-      slow: false,
-      forum: true,
-    },
-    actions,
-    {
-      noteInput: React.createElement("textarea", { id: "lesson-note" }),
-      panel: null,
-      edit: () => React.createElement("button", null, "Edit"),
-    },
-  );
-  const html = renderToStaticMarkup(
-    React.createElement(FigmaLayoutView, {
-      layouts,
-      bindings,
-      overlay: {
-        nodes: { desktop: learnerSlot(layouts, "desktop") },
-        element: React.createElement("iframe", { title: "TNGO interactive lesson" }),
-      },
-    }),
-  );
-  const rendered = ids(html);
-  assert.equal(new Set(rendered).size, rendered.length, "node ids are unique");
-  assert.deepEqual(
-    new Set(rendered),
-    new Set(visible(layouts.desktop)),
-    "every approved node renders",
-  );
-  for (const lesson of lessons)
-    assert.ok(html.includes(`>${lesson.title}<`), `${lesson.title} listed`);
-  assert.match(html, />Passed</);
-  assert.match(html, /Score 90%/);
-  assert.match(html, /Pass mark 80%/);
-  assert.match(html, /2 attempts remaining/);
-  assert.match(html, /role="progressbar"[^>]*aria-valuenow="40"/);
-  assert.match(html, /Muzzle first/);
-  assert.match(
-    html,
-    /figmaBoundOverlay[^>]*hidden/,
-    "the result frame has no player slot, so the live player is kept but hidden",
-  );
-});
 
 test("Course Studio frames follow the editor session and list every lesson", async () => {
   const { studioState, studioEditorBindings, studioSlot } = await studioFrames();

@@ -55,9 +55,8 @@ test("learner course page is protected and reads only the account-backed learner
     /\/api\/academy\/learner\/courses\/\$\{encodeURIComponent\(course\.course\.id\)\}/,
   );
   assert.match(player, /lesson\.progress\.status !== "completed"/);
-  // The player renders the approved learner frames; the course outline is the frame's own list.
-  assert.match(player, /<FigmaLayoutView layouts=\{layouts\}/);
-  assert.match(page, /initialFrames=\{initialFrames\}/);
+  // The player draws its own course outline beside the lesson.
+  assert.match(player, /id="course-content"/);
 });
 
 test("library cards continue into the protected learner route", async () => {

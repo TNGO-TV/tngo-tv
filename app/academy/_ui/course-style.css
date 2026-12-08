@@ -213,9 +213,6 @@ body:has(.acLight) {
 .acInteractiveVideo {
   position: relative;
 }
-.acInteractiveVideo[data-frame-player] {
-  height: 100%;
-}
 .acHotspot {
   position: absolute;
   max-width: 40%;
