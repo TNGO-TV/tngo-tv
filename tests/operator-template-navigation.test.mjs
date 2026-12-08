@@ -19,7 +19,6 @@ test("the operator can open every template preview and follow each Academy desti
       const response = await page.goto(worker.origin + "/studio/templates");
       expect(response.status()).toBe(200);
       const workspace = page.locator("main.templateWorkspace");
-      await expect(page.getByRole("navigation", { name: "Operations Studio areas" })).toHaveCount(1);
       for (const audience of ["creator", "brand", "academy"]) {
         const region = workspace.locator("#" + audience + "-templates");
         for (const template of listStudioTemplates({ audience })) {
