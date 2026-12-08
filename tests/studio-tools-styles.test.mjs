@@ -177,6 +177,6 @@ test("tools render in the frame's panel with the shared frame styles", async () 
   assert.match(shared, /border-radius: 6px/);
   assert.match(shared, /min-height: 46px/);
   const app = await read("app/brand-studio/studio-app.tsx");
-  assert.match(app, /<Placecard kind=\{isVideo \? "film" : "image"\} \/>/);
+  assert.doesNotMatch(app, /Placecard/);
   assert.doesNotMatch(app, /From private media to Studio review/);
 });
