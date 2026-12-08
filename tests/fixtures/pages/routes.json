@@ -183,7 +183,8 @@
     "/academy/upcoming/[slug]": {
       "route": "/academy/upcoming/[slug]",
       "source": "app/academy/upcoming/[slug]/page.tsx",
-      "checkPath": "/academy/upcoming/field-notes"
+      "checkPath": "/academy/upcoming/field-notes",
+      "expectStatus": 404
     },
     "/account": {
       "route": "/account",
@@ -272,20 +273,28 @@
     "/brands/[slug]": {
       "route": "/brands/[slug]",
       "source": "app/brands/[slug]/page.tsx",
-      "checkPath": "/brands/pof-usa"
+      "checkPath": "/brands/pof-usa",
+      "expectStatus": 404,
+      "fixtureGap": "A published brand needs approved artwork bytes in R2; no local fixture yet, so only the 404 page is checked."
     },
     "/brands/[slug]/library": {
       "route": "/brands/[slug]/library",
       "source": "app/brands/[slug]/library/page.tsx",
-      "checkPath": "/brands/archon-firearms/library"
+      "checkPath": "/brands/archon-firearms/library",
+      "expectStatus": 404,
+      "fixtureGap": "A published brand needs approved artwork bytes in R2; no local fixture yet, so only the 404 page is checked."
     },
     "/business-studio": {
       "route": "/business-studio",
-      "source": "app/business-studio/page.tsx"
+      "source": "app/business-studio/page.tsx",
+      "expectStatus": 404,
+      "fixtureGap": "The fixture instructor has no business/creator channel, so this correctly 404s."
     },
     "/businesses/[slug]": {
       "route": "/businesses/[slug]",
-      "source": "app/businesses/[slug]/page.tsx"
+      "source": "app/businesses/[slug]/page.tsx",
+      "checkPath": "/businesses/no-such-business",
+      "expectStatus": 404
     },
     "/calendar": {
       "route": "/calendar",
@@ -503,7 +512,9 @@
     },
     "/creator-studio": {
       "route": "/creator-studio",
-      "source": "app/creator-studio/page.tsx"
+      "source": "app/creator-studio/page.tsx",
+      "expectStatus": 404,
+      "fixtureGap": "The fixture instructor has no business/creator channel, so this correctly 404s."
     },
     "/creators": {
       "route": "/creators",
@@ -511,7 +522,9 @@
     },
     "/creators/[slug]": {
       "route": "/creators/[slug]",
-      "source": "app/creators/[slug]/page.tsx"
+      "source": "app/creators/[slug]/page.tsx",
+      "checkPath": "/creators/no-such-creator",
+      "expectStatus": 404
     },
     "/creators/onboarding": {
       "route": "/creators/onboarding",
@@ -594,7 +607,9 @@
     },
     "/shop/orders/[orderId]": {
       "route": "/shop/orders/[orderId]",
-      "source": "app/shop/orders/[orderId]/page.tsx"
+      "source": "app/shop/orders/[orderId]/page.tsx",
+      "checkPath": "/shop/orders/no-such-order",
+      "expectStatus": 200
     },
     "/sign-in": {
       "route": "/sign-in",
@@ -809,7 +824,9 @@
             }
           ]
         }
-      ]
+      ],
+      "expectStatus": 404,
+      "fixtureGap": "The Zin.Zan film fixture does not publish a playable film; only the 404 page is checked."
     },
     "/watch/short-form": {
       "route": "/watch/short-form",
@@ -960,6 +977,26 @@
       "source": "app/page-not-found/page.tsx",
       "checkPath": "/fixture-missing-page",
       "expectStatus": 404
+    },
+    "/welcome": {
+      "route": "/welcome",
+      "source": "app/welcome/page.tsx",
+      "identity": {
+        "id": "fixture_social",
+        "email": "social@tngo.test"
+      }
+    },
+    "/studio/prerolls": {
+      "route": "/studio/prerolls",
+      "source": "app/studio/prerolls/page.tsx"
+    },
+    "/embed/[key]/[video]": {
+      "route": "/embed/[key]/[video]",
+      "source": "app/embed/[key]/[video]/page.tsx",
+      "checkPath": "/embed/no-such-key/no-such-video",
+      "expectStatus": 403,
+      "fixtureGap": "No embed key fixture; only the refusal for an unknown key is checked (a bare answer, no site chrome).",
+      "bareResponse": true
     }
   }
 }

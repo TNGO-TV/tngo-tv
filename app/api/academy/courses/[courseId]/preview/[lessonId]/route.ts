@@ -10,7 +10,7 @@ export async function GET(
     const { courseId, lessonId } = await context.params;
     const access = await authorizeD1Preview(request, courseId, lessonId);
     if (access.response) return access.response;
-    return d1LessonPlayback(access.raw);
+    return await d1LessonPlayback(access.raw);
   } catch (e) {
     const failureResponse = academyLearnerError(e);
     if (

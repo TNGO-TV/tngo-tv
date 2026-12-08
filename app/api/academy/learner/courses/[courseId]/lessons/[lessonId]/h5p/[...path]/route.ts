@@ -72,7 +72,7 @@ async function handle(request: Request, context: Context) {
       }
       return json(parameters);
     }
-    if (path[0] === "libraries") return h5pAssetResponse(request, env.BUCKET, action);
+    if (path[0] === "libraries") return await h5pAssetResponse(request, env.BUCKET, action);
     if (path[0] === "content") {
       const file = path.slice(1).join("/");
       h5pFilePath(file);
