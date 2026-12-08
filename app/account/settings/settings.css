@@ -61,7 +61,7 @@
   min-height: 48px;
   padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+
   background: var(--panel);
   color: var(--text);
   font: inherit;
@@ -98,7 +98,6 @@
   display: block;
   width: 24px;
   height: 3px;
-  border-radius: 2px;
 }
 .settingsChoice button[aria-pressed="true"]:after {
   background: var(--accent);
@@ -112,7 +111,6 @@
   line-height: 18px;
   font-weight: 700;
   border: 0;
-  border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -142,7 +140,7 @@
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 6px;
+
   padding: 24px;
   width: min(480px, calc(100vw - 40px));
 }
@@ -186,56 +184,6 @@
   line-height: 1.2;
 }
 
-/* Settings frame (193:766 family): live controls over the frame's Inputs and Checkboxes; the
-   remaining settings sit in the frame's open space below. */
-.figmaExact .settingsFrameField {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font:
-    400 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
-  text-align: left;
-  padding: 12px 16px;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-radius: inherit;
-}
-.figmaExact .settingsFrameCheck {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  accent-color: #c5da20;
-  cursor: pointer;
-}
-.figmaExact .settingsFrameField:focus-visible,
-.figmaExact .settingsFrameCheck:focus-visible {
-  outline: 2px solid #c5da20;
-  outline-offset: 2px;
-}
-.figmaExact .settingsFrameExtras > .settingsExtras {
-  position: relative;
-  height: auto;
-  flex: none;
-  box-sizing: border-box;
-  padding: 0 var(--settings-gutter, 80px) 48px;
-  color: var(--text, #f4f5ef);
-  font-family: "Plus Jakarta Sans", sans-serif;
-}
-@media (max-width: 700px) {
-  .figmaExact .settingsFrameExtras > .settingsExtras {
-    --settings-gutter: 20px;
-  }
-}
 .settingsExtras .settingsSection h2,
 .settingsExtras .settingsSection h3 {
   font-size: 24px;
@@ -253,20 +201,19 @@
     700 15px/18px "Plus Jakarta Sans",
     sans-serif;
   border: 0;
-  border-radius: 999px;
-  background: var(--accent, #c5da20);
-  color: var(--on-accent, #0b0d0c);
+  background: var(--color-tv-lime);
+  color: var(--color-tv-ink);
   cursor: pointer;
 }
 .settingsExtras .settingsSecondary {
-  background: var(--raised, #232725);
-  color: var(--text, #f4f5ef);
+  background: var(--color-tv-raised);
+  color: #ffffff;
   text-decoration: none;
 }
 .settingsExtras .settingsOutline {
   background: none;
-  border: 1.5px solid var(--border, #3a3f3c);
-  color: var(--text, #f4f5ef);
+  border: 1.5px solid var(--color-tv-line);
+  color: #ffffff;
 }
 .settingsExtras .settingsChoice button {
   display: flex;
@@ -274,7 +221,7 @@
   gap: 8px;
   border: 0;
   background: none;
-  color: var(--muted, #a3a8a2);
+  color: var(--color-tv-muted);
   padding: 0;
   font:
     600 15px/18px "Plus Jakarta Sans",
@@ -283,14 +230,5 @@
   cursor: pointer;
 }
 .settingsExtras .settingsChoice button[aria-pressed="true"] {
-  color: var(--text, #f4f5ef);
-}
-
-.figmaExact .settingsFrameExtras {
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.figmaExact .settingsFrameExtras:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
+  color: #ffffff;
 }

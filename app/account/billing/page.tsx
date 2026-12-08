@@ -3,14 +3,7 @@ import CreatorSubscriptionPanel from "./subscription-panel";
 import { getD1 } from "../../../db";
 import { getCustomerBillingHistory } from "../../../lib/server/customer-billing";
 import { requireCustomerUser } from "../../customer-auth";
-import {
-  FigmaLayoutView,
-  type LayoutNode,
-  type RouteLayouts,
-} from "../../figma-layouts/figma-layout-view";
-import { bindDevices } from "../../figma-layouts/bind";
-import { bindFooter } from "../../figma-layouts/footer";
-import layouts from "../../figma-layouts/data/account--billing.json";
+import { PageHead } from "../../ui/page-head";
 import "./billing.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -43,8 +36,7 @@ const day = (value: string) => {
 };
 type Row = { key: string; text: string; href?: string };
 
-/** The approved Billing history frame (360:4777 family): one record per course order (the
- * frame's record layer repeats), then Your account and the creator subscription. */
+/** Billing history: one line per course order, then the membership and creator subscriptions. */
 export default async function BillingPage() {
   const user = await requireCustomerUser("/account/billing");
   let rows: Row[];
@@ -73,46 +65,48 @@ export default async function BillingPage() {
       { key: "error", text: "Your billing history could not load.", href: "/account/billing" },
     ];
   }
-  const frames = layouts as unknown as RouteLayouts;
-  const bindings = bindDevices(frames, (tree, set) => {
-    const table = tree
-      .descendants(tree.root)
-      .find((node: LayoutNode) => node.name === "Data table");
-    const header = table && tree.children(table).find((node) => node.text !== null);
-    const record =
-      table && tree.children(table).find((node) => node.name.startsWith("Record placeholder"));
-    const line = record && tree.children(record).find((node) => node.text !== null);
-    if (table && header && record && line)
-      set(table, {
-        listLayout: { grow: true },
-        list: [
-          { key: "header", template: header.id },
-          ...rows.map((row) => ({
-            key: row.key,
-            template: record.id,
-            bindings: {
-              [record.id]: row.href ? { href: row.href, label: row.text } : {},
-              [line.id]: { text: row.text },
-            },
-          })),
-        ],
-      });
-    const account = tree
-      .find(tree.root, "Button")
-      .find((node) => tree.textIn(node)?.text === "Your account");
-    const actions = account?.parent ? tree.byId.get(account.parent) : undefined;
-    set(actions, {
-      grow: true,
-      element: (
-        <div className="billingFrameActions">
-          <a className="billingFrameButton" href="/account">
+  return (
+    <main id="main-content" className="tv-surface">
+      <PageHead
+        narrow
+        crumbs={[{ label: "Account", href: "/account" }, { label: "Billing" }]}
+        eyebrow="Member account"
+        title="Billing"
+      >
+        <div className="tv-actions mt-6">
+          <a className="tv-btn-ghost" href="/account">
             Your account
           </a>
+          <a className="tv-btn-ghost" href="/account/invoices">
+            Invoices
+          </a>
+        </div>
+      </PageHead>
+      <section className="tv-section" aria-labelledby="billing-history">
+        <div className="tv-container tv-container--narrow">
+          <h2 id="billing-history" className="tv-h2">
+            Course orders
+          </h2>
+          <ul className="mt-6 grid gap-3">
+            {rows.map((row) => (
+              <li key={row.key} className="tv-panel text-sm text-white">
+                {row.href ? (
+                  <a href={row.href} className="hover:text-tv-lime">
+                    {row.text}
+                  </a>
+                ) : (
+                  row.text
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="tv-section">
+        <div className="tv-container tv-container--narrow">
           <CreatorSubscriptionPanel />
         </div>
-      ),
-    });
-    bindFooter(tree, set);
-  });
-  return <FigmaLayoutView layouts={frames} bindings={bindings} />;
+      </section>
+    </main>
+  );
 }

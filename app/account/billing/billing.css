@@ -1,7 +1,7 @@
 .billingNotice {
   padding: 16px 20px;
-  border: 1px solid var(--border, #353c36);
-  background: var(--panel, #151816);
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-panel);
 }
 
 .creatorBillingHeading,
@@ -13,10 +13,9 @@
   flex-wrap: wrap;
 }
 .creatorBilling button {
-  background: var(--accent, #c5da20);
-  color: #12160a;
-  border: 1px solid var(--accent, #c5da20);
-  border-radius: 7px;
+  background: var(--color-tv-lime);
+  color: var(--color-tv-ink);
+  border: 1px solid var(--color-tv-lime);
   padding: 11px 16px;
   font: inherit;
   font-weight: 700;
@@ -28,7 +27,7 @@
 }
 .creatorBilling button:focus-visible,
 .creatorBilling input:focus-visible {
-  outline: 3px solid var(--accent, #c5da20);
+  outline: 3px solid var(--color-tv-lime);
   outline-offset: 5px;
 }
 .creatorBillingConsent {
@@ -40,14 +39,13 @@
 }
 .creatorBillingConsent input {
   margin-top: 6px;
-  accent-color: var(--accent, #c5da20);
+  accent-color: var(--color-tv-lime);
 }
 .creatorBillingRecord {
   margin-top: 24px;
   padding: 24px;
-  border: 1px solid var(--border, #353c36);
-  background: var(--panel, #151816);
-  border-radius: 12px;
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-panel);
 }
 .creatorBillingRecord h3 {
   margin: 0;
@@ -55,7 +53,7 @@
 }
 .creatorBillingRecord p {
   line-height: 1.6;
-  color: var(--muted, #a5ada5);
+  color: var(--color-tv-muted);
 }
 .creatorBillingActions {
   display: flex;
@@ -76,38 +74,4 @@
   .creatorBillingActions button {
     width: 100%;
   }
-}
-
-/* Billing history frame (360:4777 family, light): Your account, then the creator subscription. */
-.figmaExact .figmaBoundElement > .billingFrameActions {
-  position: relative;
-  height: auto;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 32px;
-  width: 100%;
-  color: #0b0d0c;
-}
-.billingFrameButton {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 24px;
-  border-radius: 999px;
-  background: #c5da20;
-  color: #0b0d0c;
-  font:
-    700 15px/18px "Plus Jakarta Sans",
-    sans-serif;
-  text-decoration: none;
-}
-.billingFrameButton:focus-visible {
-  outline: 2px solid #0b0d0c;
-  outline-offset: 2px;
-}
-.billingFrameActions .creatorBilling {
-  width: 100%;
-  box-sizing: border-box;
 }

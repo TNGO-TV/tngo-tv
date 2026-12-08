@@ -5,7 +5,6 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
-import * as figma from "./support/figma-layout-fixture.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -33,6 +32,9 @@ async function load(file, deps = {}) {
     delete globalThis[key];
   }
 }
+const Link = ({ href, prefetch: _prefetch, children, ...props }) =>
+  React.createElement("a", { href, ...props }, children);
+const { PageHead } = await load("app/ui/page-head.tsx", { Link });
 const user = {
   id: "user_1",
   fullName: "Pat Shooter",
@@ -74,12 +76,9 @@ const settings = (over = {}) => ({
   ...over,
 });
 
-test("settings frame: email, password, the two checkboxes, Save changes, Sign out and the remaining settings below", async () => {
+test("settings: email, password, the two checkboxes, Save changes, Sign out and the remaining settings below", async () => {
   const { SettingsFrame } = await load("app/account/settings/settings-frame.tsx", {
-    ...figma.bind,
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts: await figma.layout("account--settings"),
-    bindFooter: () => {},
+    PageHead,
     useAccountSettings: () => settings(),
     SettingsExtras: () =>
       React.createElement(
@@ -91,20 +90,19 @@ test("settings frame: email, password, the two checkboxes, Save changes, Sign ou
   const html = renderToStaticMarkup(React.createElement(SettingsFrame, { enabled: true }));
   assert.match(html, />pat@tngo\.test</);
   assert.match(html, />Change password</);
-  assert.match(html, /aria-label="Email notifications" checked=""/);
-  assert.match(html, /aria-label="Private profile" checked=""/);
-  assert.match(html, /<button[^>]*aria-label="Save changes"/);
-  assert.match(html, /<button[^>]*aria-label="Sign out"/);
+  assert.match(html, /<input type="checkbox" checked=""\/><span>Email notifications</);
+  assert.match(html, /<input type="checkbox" checked=""\/><span>Private profile</);
+  assert.match(html, /<button[^>]*>Save changes</);
+  assert.match(html, /<button[^>]*>Sign out</);
   assert.match(html, /data-extras="true"/);
-  assert.match(html, /aria-label="Additional account settings" tabindex="0"/i);
+  assert.match(html, /aria-label="Additional account settings"/);
+  assert.match(html, /<h1 class="tv-h1">Settings<\/h1>/);
+  assert.doesNotMatch(html, /figma/i);
   const signedOut = renderToStaticMarkup(
     React.createElement(
       (
         await load("app/account/settings/settings-frame.tsx", {
-          ...figma.bind,
-          FigmaLayoutView: figma.FigmaLayoutView,
-          layouts: await figma.layout("account--settings"),
-          bindFooter: () => {},
+          PageHead,
           useAccountSettings: () => settings({ isSignedIn: false, user: null, data: null }),
           SettingsExtras: () => null,
         })
@@ -120,17 +118,14 @@ test("settings frame: email, password, the two checkboxes, Save changes, Sign ou
   );
 });
 
-test("settings keep the approved frame and disable writes when sign-in is unavailable", async () => {
+test("settings disable writes when sign-in is unavailable", async () => {
   const { SettingsFrame } = await load("app/account/settings/settings-frame.tsx", {
-    ...figma.bind,
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts: await figma.layout("account--settings"),
-    bindFooter: () => {},
+    PageHead,
     useAccountSettings: () => assert.fail("Mounted a provider-dependent hook"),
   });
   const html = renderToStaticMarkup(React.createElement(SettingsFrame, { enabled: false }));
   assert.match(html, /Account access is unavailable/);
-  assert.match(html, /aria-label="Save changes"[^>]*disabled/);
+  assert.match(html, /<button type="button" class="tv-btn-lime" disabled="">Save changes</);
   assert.match(html, /href="\/sign-in\?return_to=%2Faccount%2Fsettings"/);
 });
 
@@ -193,7 +188,7 @@ test("community page: dark profile form with display name, interests and bio, an
   );
 });
 
-test("billing frame: one record per order (the record layer repeats), Your account and the creator subscription", async () => {
+test("billing: one line per order, Your account and the creator subscription", async () => {
   const orders = Array.from({ length: 4 }, (_, i) => ({
     orderId: `o${i}`,
     title: `Course ${i}`,
@@ -205,10 +200,7 @@ test("billing frame: one record per order (the record layer repeats), Your accou
   }));
   const page = async (billing) =>
     load("app/account/billing/page.tsx", {
-      ...figma.bind,
-      FigmaLayoutView: figma.FigmaLayoutView,
-      layouts: await figma.layout("account--billing"),
-      bindFooter: () => {},
+      PageHead,
       CreatorSubscriptionPanel: () =>
         React.createElement("section", { "data-subscription": "true" }),
       requireCustomerUser: async () => ({ accountUserId: "u1" }),
@@ -223,10 +215,9 @@ test("billing frame: one record per order (the record layer repeats), Your accou
     html,
     /Course 1  ·  Payment confirmed  ·  2 Nov 2026  ·  \$49\.00 \(\$10\.00 refunded\)/,
   );
-  assert.match(html, /Course  ·  Status  ·  Date  ·  Amount/);
   assert.doesNotMatch(html, /[Tt]est order/);
   assert.match(html, /data-subscription="true"/);
-  assert.match(html, /href="\/account"[^>]*>Your account</);
+  assert.match(html, /href="\/account">Your account</);
   const empty = renderToStaticMarkup(
     await (await page(async () => ({ orders: [], hasMore: false }))).default(),
   );
@@ -241,7 +232,7 @@ test("billing frame: one record per order (the record layer repeats), Your accou
   assert.match(failed, /Your billing history could not load\./);
 });
 
-test("templates frame: one record per template or channel, Open workspace and Manage my private profile", async () => {
+test("templates: one line per template or channel, Open workspace and Manage my private profile", async () => {
   const workspaces = [
     {
       template: { kind: "personal", label: "Personal profile", visibility: "private" },
@@ -264,10 +255,7 @@ test("templates frame: one record per template or channel, Open workspace and Ma
     },
   ];
   const { default: Page } = await load("app/account/templates/page.tsx", {
-    ...figma.bind,
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts: await figma.layout("account--templates"),
-    bindFooter: () => {},
+    PageHead,
     requireCustomerUser: async () => ({ email: "a@tngo.test", accountUserId: "u1" }),
     getPageTemplateWorkspaces: async () => workspaces,
   });
@@ -276,11 +264,12 @@ test("templates frame: one record per template or channel, Open workspace and Ma
   assert.match(html, /Brand channel  ·  Shared page structure  ·  Archon Firearms \(Owner\)/);
   assert.match(
     html,
-    /href="\/channel-studio\?channel=archon"[^>]*aria-label="Open Channel Studio"/,
+    /href="\/channel-studio\?channel=archon" aria-label="Open Channel Studio: Archon Firearms"/,
   );
-  assert.match(html, /href="\/account\/community"[^>]*aria-label="Manage my private profile"/);
+  assert.match(html, /href="\/channel-studio\?channel=archon">Open Channel Studio</);
+  assert.match(html, /href="\/account\/community">Manage my private profile</);
   workspaces.length = 0;
   const empty = renderToStaticMarkup(await Page());
-  assert.match(empty, /Page template · value/);
-  assert.doesNotMatch(empty, /class="figmaBoundList"/);
+  assert.match(empty, /You have no pages yet\./);
+  assert.match(empty, /href="\/enquire\?intent=creator">Ask TNGO for a workspace</);
 });

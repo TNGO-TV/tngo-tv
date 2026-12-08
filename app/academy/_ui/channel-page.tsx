@@ -9,7 +9,8 @@ import { filterAcademyCourses, type CourseFilters } from "../../../lib/domain/ac
 import { listPublishedAcademyCourses } from "../../../lib/server/academy-source";
 import Link from "../../figma-layouts/visitor-navigation";
 import { humanize } from "../academy-components";
-import { AcademyPageHead, CourseGrid } from "./course-card";
+import { CourseGrid } from "./course-card";
+import { PageHead } from "../../ui/page-head";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -79,7 +80,7 @@ export async function AcademyChannelPage({
   );
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: channel.name }]}
         eyebrow="Academy channel"
         title={channel.name}
@@ -98,7 +99,7 @@ export async function AcademyChannelPage({
             </Link>
           ))}
         </nav>
-      </AcademyPageHead>
+      </PageHead>
       <section className="tv-section" aria-labelledby="channel-courses">
         <div className="tv-container">
           <div className="flex flex-wrap items-end justify-between gap-6">

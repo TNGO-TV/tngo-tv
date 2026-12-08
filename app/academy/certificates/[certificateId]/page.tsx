@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireCustomerUser } from "../../../customer-auth";
 import { d1Certificates } from "../../../../lib/server/academy-d1";
-import { AcademyPageHead } from "../../_ui/course-card";
+import { PageHead } from "../../../ui/page-head";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Certificate | TNGO Academy" };
@@ -23,7 +23,7 @@ export default async function CertificatePage({
   if (!certificate) notFound();
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[
           { label: "Academy", href: "/academy" },
           { label: "My learning", href: "/academy/library" },

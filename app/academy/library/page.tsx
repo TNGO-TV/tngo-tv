@@ -3,7 +3,8 @@ import Link from "next/link";
 import { d1Certificates } from "../../../lib/server/academy-d1";
 import { getLearnerAcademyLibrary } from "../../../lib/server/academy-source";
 import { requireCustomerUser } from "../../customer-auth";
-import { AcademyPageHead, CourseGrid } from "../_ui/course-card";
+import { CourseGrid } from "../_ui/course-card";
+import { PageHead } from "../../ui/page-head";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My learning | TNGO Academy" };
@@ -18,7 +19,7 @@ export default async function AcademyLibraryPage() {
   const progress = new Map(courses.map((course) => [course.id, course.progressPercent]));
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: "My learning" }]}
         eyebrow="Academy"
         title="My learning"

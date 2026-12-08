@@ -11,7 +11,7 @@ import { SiteHeader } from "./site-header";
 // The invitation and welcome screens draw their own layout under the site header.
 const ownLayoutRoutes = new Set(["/invite", "/invite/accept", "/welcome", "/account/community"]);
 // Areas rebuilt on the shared design kit (app/ui/kit.css) draw their own page layout.
-const kitAreas = ["/academy", "/instructors/"];
+const kitAreas = ["/academy", "/instructors/", "/account"];
 
 /** Every page except Operations Studio gets the one site header, rendered here and nowhere else. */
 export function FigmaPageFrame({ children }: { children: ReactNode }) {

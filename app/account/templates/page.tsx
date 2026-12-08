@@ -1,13 +1,6 @@
 import { requireCustomerUser } from "../../customer-auth";
 import { getPageTemplateWorkspaces } from "../../../lib/server/page-template-workspaces";
-import {
-  FigmaLayoutView,
-  type LayoutNode,
-  type RouteLayouts,
-} from "../../figma-layouts/figma-layout-view";
-import { bindDevices } from "../../figma-layouts/bind";
-import { bindFooter } from "../../figma-layouts/footer";
-import layouts from "../../figma-layouts/data/account--templates.json";
+import { PageHead } from "../../ui/page-head";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -16,8 +9,8 @@ export const metadata = {
 };
 type Row = { key: string; text: string; href?: string; label: string };
 
-/** The approved Your pages & workspaces frame (360:5112 family): one record per page template
- * (and per channel the account works in), Open workspace, and Manage my private profile. */
+/** Your pages & workspaces: one line per page template (and per channel the account works
+ * in), Open workspace, and Manage my private profile. */
 export default async function PageTemplatesPage() {
   const user = await requireCustomerUser("/account/templates");
   const workspaces = await getPageTemplateWorkspaces(user);
@@ -43,44 +36,53 @@ export default async function PageTemplatesPage() {
   const workspace = workspaces
     .flatMap((item) => item.channels.flatMap((channel) => channel.actions))
     .find((action) => action.mode === "read");
-  const frames = layouts as unknown as RouteLayouts;
-  const bindings = bindDevices(frames, (tree, set) => {
-    const table = tree
-      .descendants(tree.root)
-      .find((node: LayoutNode) => node.name === "Data table");
-    const header = table && tree.children(table).find((node) => node.text !== null);
-    const record =
-      table && tree.children(table).find((node) => node.name.startsWith("Record placeholder"));
-    const line = record && tree.children(record).find((node) => node.text !== null);
-    if (rows.length && table && header && record && line)
-      set(table, {
-        list: [
-          { key: "header", template: header.id },
-          ...rows.map((row) => ({
-            key: row.key,
-            template: record.id,
-            bindings: {
-              [record.id]: row.href ? { href: row.href, label: row.label } : {},
-              [line.id]: { text: row.text },
-            },
-          })),
-        ],
-      });
-    for (const button of tree.find(tree.root, "Button")) {
-      const label = tree.textIn(button)?.text;
-      if (label === "Open workspace")
-        set(
-          button,
-          workspace
-            ? { href: workspace.href, label: workspace.label }
-            : {
-                href: "/enquire?intent=creator",
-                label: "Open workspace: ask TNGO for a workspace",
-              },
-        );
-      if (label === "Manage my private profile") set(button, { href: "/account/community", label });
-    }
-    bindFooter(tree, set);
-  });
-  return <FigmaLayoutView layouts={frames} bindings={bindings} />;
+  return (
+    <main id="main-content" className="tv-surface">
+      <PageHead
+        narrow
+        crumbs={[{ label: "Account", href: "/account" }, { label: "My pages & templates" }]}
+        eyebrow="Member account"
+        title="My pages & templates"
+      >
+        <div className="tv-actions mt-6">
+          {workspace ? (
+            <a className="tv-btn-lime" href={workspace.href}>
+              {workspace.label}
+            </a>
+          ) : (
+            <a className="tv-btn-lime" href="/enquire?intent=creator">
+              Ask TNGO for a workspace
+            </a>
+          )}
+          <a className="tv-btn-ghost" href="/account/community">
+            Manage my private profile
+          </a>
+        </div>
+      </PageHead>
+      <section className="tv-section" aria-labelledby="templates-list">
+        <div className="tv-container tv-container--narrow">
+          <h2 id="templates-list" className="tv-h2">
+            Pages
+          </h2>
+          {rows.length ? (
+            <ul className="mt-6 grid gap-3">
+              {rows.map((row) => (
+                <li key={row.key} className="tv-panel text-sm text-white">
+                  {row.href ? (
+                    <a href={row.href} aria-label={row.label} className="hover:text-tv-lime">
+                      {row.text}
+                    </a>
+                  ) : (
+                    row.text
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tv-empty mt-6">You have no pages yet.</p>
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }

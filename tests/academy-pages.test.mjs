@@ -22,12 +22,15 @@ const { formatCoursePrice } = await load("app/academy/_ui/media.tsx", {
 });
 const layout = await load("lib/domain/academy-layout.ts");
 const catalogue = await load("lib/domain/academy-catalogue.ts");
-const kit = await load("app/academy/_ui/course-card.tsx", {
-  React,
-  Link,
-  ...formatters,
-  formatCoursePrice,
-});
+const kit = {
+  ...(await load("app/academy/_ui/course-card.tsx", {
+    React,
+    Link,
+    ...formatters,
+    formatCoursePrice,
+  })),
+  ...(await load("app/ui/page-head.tsx", { React, Link })),
+};
 const html = async (element) => renderToStaticMarkup(await element);
 const notFound = () => {
   throw new Error("NOT_FOUND");

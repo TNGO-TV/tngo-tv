@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AcademyPageHead } from "../_ui/course-card";
+import { PageHead } from "../../ui/page-head";
 import { TeachSignUpForm } from "./teach-sign-up-form";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ const POINTS = [
 export default function TeachOnTngoPage() {
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: "Teach on TNGO" }]}
         eyebrow="Instructor faculty"
         title="Teach on TNGO"

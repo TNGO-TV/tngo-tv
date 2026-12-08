@@ -9,7 +9,8 @@ import { getCustomerUser } from "../../../customer-auth";
 import { formatCourseDuration, formatLessonDuration, humanize } from "../../academy-components";
 import { CourseVideo } from "../../course-video";
 import { AcademyCoursePaywall } from "../../course-paywall";
-import { AcademyPageHead, CourseCover, CourseGrid } from "../../_ui/course-card";
+import { CourseCover, CourseGrid } from "../../_ui/course-card";
+import { PageHead } from "../../../ui/page-head";
 import "./detail.css";
 import { ExpandCourseSections } from "./expand-course-sections";
 
@@ -97,7 +98,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
 
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[
           { label: "Academy", href: "/academy" },
           { label: course.academyChannelName || "Channel", href: channelPath },
@@ -116,7 +117,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
             </span>
           ) : null}
         </p>
-      </AcademyPageHead>
+      </PageHead>
       <div className="tv-container py-10">
         <div className="cdGrid">
           <div>

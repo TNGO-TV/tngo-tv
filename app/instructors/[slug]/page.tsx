@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedInstructorProfile } from "../../../lib/server/instructor-public-profiles";
-import { AcademyPageHead, CourseGrid } from "../../academy/_ui/course-card";
+import { CourseGrid } from "../../academy/_ui/course-card";
+import { PageHead } from "../../ui/page-head";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -22,7 +23,7 @@ export default async function InstructorPage({ params }: Props) {
   if (!profile) notFound();
   return (
     <main id="main-content" className="tv-surface">
-      <AcademyPageHead
+      <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: profile.displayName }]}
         eyebrow="Instructor"
         title={profile.displayName}
@@ -36,7 +37,7 @@ export default async function InstructorPage({ params }: Props) {
             Book {profile.displayName}
           </Link>
         </div>
-      </AcademyPageHead>
+      </PageHead>
       <section className="tv-section" aria-labelledby="instructor-courses">
         <div className="tv-container">
           <h2 id="instructor-courses" className="tv-h2">
