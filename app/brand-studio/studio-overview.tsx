@@ -251,6 +251,8 @@ export function useStudioOverview({
             <button
               type="button"
               className="tv-btn-lime"
+              // The button keeps its name while its text reports the save state.
+              aria-label={setup ? "Set up profile" : "Save draft"}
               onClick={setup ? openProfile : () => void saveDraft()}
               disabled={
                 !setup &&
