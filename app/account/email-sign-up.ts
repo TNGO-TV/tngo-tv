@@ -19,6 +19,15 @@ class MissingDetails extends Error {
   }
 }
 
+/** The account provider explains what is wrong with a field ("That email address is taken"). */
+function providerMessage(reason: unknown) {
+  const errors = (reason as { errors?: Array<{ longMessage?: unknown; message?: unknown }> } | null)
+    ?.errors;
+  const first = Array.isArray(errors) ? errors[0] : undefined;
+  const text = first?.longMessage ?? first?.message;
+  return typeof text === "string" && text.length > 0 && text.length < 240 ? text : null;
+}
+
 /** The one account-creation flow for TNGO's own sign-up frames (/sign-up, /academy/teach):
  * the account provider creates the account and emails a code; the code completes it and signs
  * the member in. Frames own their fields and where the member goes next. Call only where
@@ -36,7 +45,9 @@ export function useEmailSignUp() {
     try {
       return await run();
     } catch (reason) {
-      setError(reason instanceof MissingDetails ? reason.message : failure);
+      setError(
+        reason instanceof MissingDetails ? reason.message : (providerMessage(reason) ?? failure),
+      );
       return false;
     } finally {
       setBusy(false);
@@ -57,6 +68,17 @@ export function useEmailSignUp() {
         setVerify(true);
         return true;
       }, "Check your account details."),
+    /** Email a fresh verification code to the address being verified. */
+    resend: () =>
+      step(async () => {
+        await signUp!.prepareEmailAddressVerification({ strategy: "email_code" });
+        return true;
+      }, "The code could not be sent. Try again in a moment."),
+    /** Go back to the details step, for example to correct the email address. */
+    restart: () => {
+      setError("");
+      setVerify(false);
+    },
     /** Check the emailed code; on success the member is signed in. */
     confirm: (code: string) =>
       step(async () => {

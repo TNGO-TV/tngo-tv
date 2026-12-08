@@ -28,6 +28,8 @@ export function nativeBrandsEntry() {
       } catch {
         /* Page-local consent still applies. */
       }
+      if (typeof document !== "undefined" && typeof location !== "undefined")
+        document.cookie = `tngo_age=1; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
       gate.close();
       document.querySelector<HTMLElement>(".siteBrand")?.focus({ preventScroll: true });
     },

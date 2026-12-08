@@ -17,7 +17,6 @@ import {
   AccountSecurityBridge,
   CommentsScreen,
   NotificationsScreen,
-  OnboardingScreen,
   SettingsScreen,
 } from "./community-screens";
 import {
@@ -27,7 +26,6 @@ import {
   FlareFrame,
   MessagesFrame,
   NotificationsFrame,
-  OnboardingFrame,
   ProfileFrame,
   SettingsFrame,
   StoryFrame,
@@ -35,6 +33,8 @@ import {
 } from "./social-frames";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { DataState, SocialLink, socialApi, useSocialData } from "./social-data";
+import { SocialChrome } from "./social-chrome";
+import { ProfileStep, SocialOnboarding, SocialStart } from "./social-start";
 export { DataState, socialApi, useSocialData } from "./social-data";
 export function SocialModal({
   title,
@@ -932,26 +932,6 @@ function AccountWarnings() {
     </>
   );
 }
-function SocialIcon({ name }: { name: string }) {
-  return (
-    <span
-      className="socialNavIcon"
-      aria-hidden="true"
-      style={{
-        maskImage:
-          "url(/social/icons/" +
-          (name === "home"
-            ? "feed"
-            : name === "notifications"
-              ? "notifications"
-              : name === "account"
-                ? "account"
-                : "search") +
-          ".svg)",
-      }}
-    />
-  );
-}
 export function SocialApp({ path }: { path: string[] }) {
   return useCustomerSessionEnabled() ? (
     <AuthenticatedSocialSession path={path} />
@@ -987,16 +967,13 @@ function SocialScreen({
         ? "Notifications"
         : page === "bunker"
           ? "Bunker"
-          : ["profiles", "settings", "messages"].includes(page)
-            ? "Profile"
-            : "Feed";
-  const links = [
-    ["Feed", "/social", "home"],
-    ["Discover", "/social/discover", "search"],
-    ["New Flare", "/social/create", "add"],
-    ["Notifications", "/social/notifications", "notifications"],
-    ["Profile", me ? "/social/profiles/" + me.id : "/social/profile", "account"],
-  ];
+          : page === "messages"
+            ? "Messages"
+            : page === "create"
+              ? "New Flare"
+              : ["profile", "profiles", "settings"].includes(page)
+                ? "Profile"
+                : "Feed";
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
       if (e.defaultPrevented || viewportWidth() < 1920) return;
@@ -1090,8 +1067,6 @@ function SocialScreen({
         <NotificationsFrame me={me} />
       ) : page === "messages" ? (
         <MessagesFrame key={target ?? "inbox"} me={me} peerId={target} />
-      ) : page === "onboarding" ? (
-        <OnboardingFrame me={me} />
       ) : page === "settings" ? (
         <SettingsFrame me={me} security={security} />
       ) : page === "create" ? (
@@ -1112,53 +1087,30 @@ function SocialScreen({
         {framed}
       </>
     );
+  const profileHref = me ? "/social/profiles/" + me.id : "/social/profile";
+  if (status)
+    return (
+      <SocialChrome active="Profile" profileHref={profileHref}>
+        <SocialStart step={0}>
+          <ProfileStep
+            reload={reload}
+            channels={data?.channels as Array<{ id: string; name: string; type: string }>}
+          />
+        </SocialStart>
+      </SocialChrome>
+    );
+  if (me && page === "onboarding" && !["banned", "deleted"].includes(me.status))
+    return (
+      <SocialChrome active="Profile" profileHref={profileHref} initial={me.name}>
+        <SocialOnboarding />
+      </SocialChrome>
+    );
   return (
-    <div className="socialShell">
-      <header className="socialHeader">
-        <SocialLink href="/" aria-label="TNGO TV">
-          <img src="/tngo-logo.png" width="80" height="60" alt="TNGO" />
-        </SocialLink>
-        <nav aria-label="Social">
-          {[
-            ["Feed", "/social"],
-            ["Discover", "/social/discover"],
-            ["Notifications", "/social/notifications"],
-            ["Bunker", "/social/bunker"],
-            ["Profile", me ? "/social/profiles/" + me.id : "/social/profile"],
-          ].map(([label, href]) => (
-            <SocialLink className={active === label ? "active" : ""} href={href} key={label}>
-              {label}
-            </SocialLink>
-          ))}
-        </nav>
-        <SocialLink className="socialPill outline tvLink" href="/">
-          TNGO TV
-        </SocialLink>
-        <SocialLink className="socialPill primary newFlareLink" href="/social/create">
-          New Flare
-        </SocialLink>
-        <SocialLink className="socialPhoneSearch" href="/search" aria-label="Search">
-          <SocialIcon name="search" />
-        </SocialLink>
-      </header>
+    <SocialChrome active={active} profileHref={profileHref} initial={me?.name}>
       <main className="socialMain">
         {me && <AccountWarnings />}
         <DataState error={error} data={data} retry={reload} />
-        {status ? (
-          <>
-            <h1>Profile</h1>
-            <ProfileSetup
-              reload={reload}
-              channels={
-                data?.channels as Array<{
-                  id: string;
-                  name: string;
-                  type: string;
-                }>
-              }
-            />
-          </>
-        ) : me && ["banned", "deleted"].includes(me.status) ? (
+        {me && ["banned", "deleted"].includes(me.status) ? (
           <p role="alert">Account unavailable</p>
         ) : me ? (
           !page ? (
@@ -1190,8 +1142,6 @@ function SocialScreen({
             <NotificationsScreen />
           ) : page === "settings" ? (
             <SettingsScreen />
-          ) : page === "onboarding" ? (
-            <OnboardingScreen />
           ) : page === "comments" && target ? (
             <CommentsScreen
               targetId={target}
@@ -1205,22 +1155,6 @@ function SocialScreen({
           )
         ) : null}
       </main>
-      <nav className="socialBottom" aria-label="Social phone navigation">
-        {links.map(([label, href, icon]) => (
-          <SocialLink
-            key={label}
-            className={
-              (page === "create" ? label === "New Flare" : label === active) ? "active" : ""
-            }
-            href={href}
-          >
-            <span aria-hidden="true" className={icon === "add" ? "socialAdd" : ""}>
-              {icon === "add" ? "+" : <SocialIcon name={icon} />}
-            </span>
-            {label}
-          </SocialLink>
-        ))}
-      </nav>
-    </div>
+    </SocialChrome>
   );
 }

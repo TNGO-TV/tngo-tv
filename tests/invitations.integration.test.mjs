@@ -134,7 +134,7 @@ test("wrong email cannot consume an invite; client role cannot alter the server 
     { code: "INVITATION_EMAIL_MISMATCH" },
   );
   const result = await f.service.acceptInvitationInvite(f.db, hash, { ...user, role: "owner" });
-  assert.deepEqual(result, { role: "viewer", next: "/social/onboarding" });
+  assert.deepEqual(result, { role: "viewer", next: "/welcome" });
   await assert.rejects(f.service.revokeInvitationInvite(f.db, invite.id));
   f.raw.close();
 });
@@ -258,7 +258,7 @@ test("waitlist rate limits IP and email and preserves requests when mail is unav
 });
 test("each accepted role lands on its real onboarding route using the stored grant", async () => {
   for (const [role, next] of [
-    ["viewer", "/social/onboarding"],
+    ["viewer", "/welcome"],
     ["brand", "/brand-studio"],
     ["creator", "/creators/onboarding"],
     ["instructor", "/academy/teach/onboarding"],
@@ -299,6 +299,6 @@ test("accept route ignores role overrides in the URL and JSON body", async () =>
     }),
   );
   assert.equal(response.status, 201);
-  assert.deepEqual(await response.json(), { role: "viewer", next: "/social/onboarding" });
+  assert.deepEqual(await response.json(), { role: "viewer", next: "/welcome" });
   f.raw.close();
 });

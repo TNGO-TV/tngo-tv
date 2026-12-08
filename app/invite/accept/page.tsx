@@ -1,14 +1,28 @@
-import { InvitationShell } from "../invite-shell";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getD1 } from "../../../db";
+import { AccessShell } from "../../access-kit/access-shell";
+import { invitationAccessStatus } from "../../../lib/server/invitations";
 import { AcceptClient } from "./accept-client";
-import "../invite.css";
-export const metadata = { title: "Join TNGO" };
-export default function Accept() {
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Accept your invitation | TNGO" };
+export default async function Accept() {
+  // Coming back here after accepting (a refresh, the back button) goes to the welcome page.
+  const pending = /(?:^|;\s*)tngo_invite=[a-f0-9]{64}(?:;|$)/.test(
+    (await headers()).get("cookie") ?? "",
+  );
+  if (!pending && (await invitationAccessStatus(getD1())).accepted) redirect("/welcome");
   return (
-    <InvitationShell>
-      <main className="invitationPage">
-        <h1>Join TNGO</h1>
-        <AcceptClient />
-      </main>
-    </InvitationShell>
+    <AccessShell
+      eyebrow="You're invited"
+      title={
+        <>
+          Almost there. <em>Welcome in.</em>
+        </>
+      }
+      lead="Your account is ready. We're accepting your invitation and setting up your TNGO membership."
+    >
+      <AcceptClient />
+    </AccessShell>
   );
 }

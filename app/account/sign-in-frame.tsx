@@ -1,34 +1,20 @@
-import {
-  FigmaLayoutView,
-  type LayoutNode,
-  type RouteLayouts,
-} from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
-import { bindFooter } from "../figma-layouts/footer";
 import { AccountPanel } from "./account-panel";
-import layouts from "../figma-layouts/data/sign-in.json";
+import { AccessCard } from "../access-kit/access-shell";
 
-/** /sign-in (frames 82:14072 family): the frame's sign-in card holds the account provider's
- * sign-in (email first, then password, a code or two-step sign-in as the account needs). */
+/** /sign-in: the account provider's sign-in (email first, then password, a code or two-step
+ * sign-in as the account needs) inside TNGO's access card. */
 export function SignInFrame({ returnTo, enabled }: { returnTo: string; enabled: boolean }) {
-  const frames = layouts as unknown as RouteLayouts;
-  const bindings = bindDevices(frames, (tree, set) => {
-    const card = tree
-      .descendants(tree.root)
-      .find((node: LayoutNode) => node.text === null && node.name === "Sign in");
-    set(card, {
-      grow: true,
-      element: (
-        <div className="signInFrameCard">
-          {enabled ? (
-            <AccountPanel mode="sign-in" returnTo={returnTo} />
-          ) : (
-            <p role="status">Account access is unavailable.</p>
-          )}
-        </div>
-      ),
-    });
-    bindFooter(tree, set);
-  });
-  return <FigmaLayoutView layouts={frames} bindings={bindings} />;
+  return (
+    <AccessCard heading="Sign in" intro={<p>Use the email address you joined with.</p>}>
+      <div className="ax-clerk signInFrameCard">
+        {enabled ? (
+          <AccountPanel mode="sign-in" returnTo={returnTo} />
+        ) : (
+          <p className="ax-alert" role="status">
+            Account access is unavailable right now. Try again shortly.
+          </p>
+        )}
+      </div>
+    </AccessCard>
+  );
 }

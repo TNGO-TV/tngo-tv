@@ -7,6 +7,9 @@ import { pageFrameForPath } from "./figma-page-registry";
 
 import { exactRoutes } from "./figma-layouts/exact-routes";
 
+// The invitation and welcome screens draw their own top bar and layout.
+const ownLayoutRoutes = new Set(["/invite", "/invite/accept", "/welcome"]);
+
 // Pages that supply a header do not need the generic header's account modules.
 const SiteHeader = lazy(() =>
   import("./site-header").then((module) => ({ default: module.SiteHeader })),
@@ -21,6 +24,7 @@ export function FigmaPageFrame({ children }: { children: ReactNode }) {
   // Social supplies its own Foundations layout and responsive navigation.
   // The generic page form rules otherwise override its 20px gutter and 36px buttons.
   if (pathname === "/social" || pathname?.startsWith("/social/")) return children;
+  if (ownLayoutRoutes.has(pathname?.replace(/\/+$/, "") ?? "")) return children;
   if (!frame || exactRoutes.has(frame.route) || exactRoutes.has(pathname ?? "")) return children;
   return (
     <MappedPageFrame frame={frame} pathname={pathname}>

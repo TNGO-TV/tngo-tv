@@ -122,9 +122,13 @@ async function expireCheckoutSession(id: string, account: string) {
 }
 
 const existingMembership = { status: 409, body: { code: "MEMBERSHIP_ALREADY_EXISTS" } };
+/** Where Stripe sends the member back to after checkout. */
+export type MembershipReturnPath = "/account/billing" | "/welcome";
+
 export async function membershipCheckout(
   accountUserId: string,
   interval: MembershipInterval = "month",
+  returnPath: MembershipReturnPath = "/account/billing",
 ) {
   if (MEMBERSHIP_PRICE_PENDING) return { status: 503, body: { message: "Membership opens soon." } };
   if (!stripeTestConfigurationStatus().checkoutConfigured)
@@ -198,7 +202,9 @@ export async function membershipCheckout(
       return { status: 409, body: { code: "MEMBERSHIP_CHECKOUT_CHANGED" } };
     Object.assign(attempt, { id, expires, session: null });
   }
-  const returnUrl = accountSiteOrigin() + "/account/billing";
+  const returnUrl =
+    accountSiteOrigin() +
+    (returnPath === "/welcome" ? "/welcome?checkout=return" : "/account/billing");
   const body = new URLSearchParams({
     mode: "subscription",
     expires_at: String(attempt.expires),
