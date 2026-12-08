@@ -1,13 +1,13 @@
 "use client";
-import "./flare-control-surfaces.css";
 import { socialResponseError } from "./access-prompts";
 
 import { flareCropRect } from "../../lib/domain/social-crop";
 import { useEffect, useRef, useState } from "react";
-import { socialApi } from "./social-app";
+import { socialApi } from "./social-data";
 import type { SocialProfile } from "../../lib/domain/social";
-import { SocialFrame } from "./social-frames";
-import { bindLabels, type Kit } from "./frame-kit";
+import { Icon, ICONS } from "./social-chrome";
+import { SocialLink } from "./social-data";
+import { PageHead, Tabs } from "./social-ui";
 type Picture = {
   key: string;
   url: string;
@@ -336,160 +336,10 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           }
         : null;
   };
-  const field = (
-    label: string,
-    value: string,
-    onChange: (value: string) => void,
-    multiline = false,
-    maxLength = 500,
-  ) =>
-    multiline ? (
-      <textarea
-        className="figmaSocialInput"
-        aria-label={label}
-        maxLength={maxLength}
-        value={value}
-        disabled={busy || mode === "view"}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    ) : (
-      <input
-        className="figmaSocialInput"
-        aria-label={label}
-        maxLength={maxLength}
-        value={value}
-        disabled={busy || mode === "view"}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    );
-  const bind = (k: Kit) => {
-    if (!k.content) return;
-    bindLabels(k, k.content, { Cancel: { href: "/social" } });
-    for (const tab of k.named(k.content, "Tab")) {
-      const label = k.textOf(tab);
-      if (label === "View" || label === "Create") {
-        const value = label === "View" ? "view" : "create";
-        k.set(tab, { label, pressed: mode === value, onClick: () => setMode(value) });
-      } else if (label === "Public" || label === "Squad") {
-        const value = label === "Public" ? "public" : "followers";
-        k.set(tab, {
-          label,
-          pressed: visibility === value,
-          disabled: busy || mode === "view",
-          onClick: () => {
-            setVisibility(value);
-            setSaved(false);
-          },
-        });
-      }
-    }
-    const tile = k.first(k.content, "Tile / Flare");
-    const media =
-      tile && (k.tree.children(tile).find((node) => k.tree.base(node) === "Media") ?? tile);
-    if (media) k.set(media, { element: SURFACE, covered: false });
-    const strip = k.first(k.content, "Picture strip");
-    if (strip) {
-      const swipe = { scroller: true, surfaceClip: "swipe" } as const;
-      k.set(strip, swipe);
-      const row = k.first(strip, "Reorder images");
-      if (row) {
-        const [addSlot, ...slots] = k.tree.children(row);
-        k.set(addSlot, {
-          label: "Add image",
-          onClick: () => picker.current?.click(),
-          disabled: busy || mode === "view" || pictures.length >= 10,
-        });
-        for (const [index, slot] of slots.entries()) {
-          const item = pictures[index];
-          const thumb = k.first(slot, "Media");
-          if (item && thumb) k.set(thumb, { element: thumbnail(item, index), covered: false });
-          for (const [name, direction] of [
-            ["left", -1],
-            ["right", 1],
-          ] as const) {
-            k.set(k.first(slot, "Move " + name), {
-              label: "Move image " + (index + 1) + " " + name,
-              onClick: () => reorder(index, direction),
-              disabled:
-                busy ||
-                mode === "view" ||
-                !item ||
-                index + direction < 0 ||
-                index + direction >= pictures.length,
-            });
-          }
-        }
-      }
-    }
-    const count = k.texts(k.content).find((node) => node.text?.startsWith("Images ·"));
-    if (count) k.set(count, { text: `Images · ${pictures.length} / 10`, cmsText: true });
-    bindLabels(k, k.content, {
-      "Drag · Pinch": {
-        onClick: () => cropSurface?.focus(),
-        disabled: !picture || mode === "view",
-        label: "Crop: drag to position, pinch or plus/minus to zoom",
-      },
-    });
-    const input = (name: string, value: string, element: React.ReactNode) => {
-      const node =
-        k.controls(k.content!).find((item) => k.tree.base(item) === "Input / " + name) ??
-        k.tree
-          .descendants(k.first(k.content, name) ?? k.content!)
-          .find((item) => k.tree.base(item) === "Input / " + name);
-      if (node) k.set(node, { element, covered: Boolean(value) });
-    };
-    input(
-      "Caption",
-      caption,
-      field(
-        "Caption",
-        caption,
-        (value) => {
-          setCaption(value);
-          setSaved(false);
-        },
-        true,
-        2200,
-      ),
-    );
-    for (const type of ["brand", "product", "people"] as const)
-      input(
-        "Tag " + type,
-        tags[type],
-        field("Tag " + type, tags[type], (value) => {
-          setTags({ ...tags, [type]: value });
-          setSaved(false);
-        }),
-      );
-    input(
-      "Alt text",
-      picture?.alt ?? "",
-      field(
-        picture ? "Alt text for image " + (selected + 1) : "Alt text",
-        picture?.alt ?? "",
-        (value) => update({ alt: value }),
-        true,
-      ),
-    );
-    const bar = k.tree
-      .children(k.tree.root)
-      .find((node) => k.tree.base(node) === "Fixed publishing bar");
-    if (bar) {
-      k.set(bar, { pin: "bottom" });
-      bindLabels(k, bar, {
-        "Save draft": { onClick: () => void save("draft"), disabled: busy },
-        "Publish Flare": {
-          onClick: () => void save("published"),
-          disabled: busy || !pictures.length,
-          label: busy ? "Saving" : "Publish Flare",
-        },
-      });
-    }
-  };
   const SURFACE = (
     <div
       ref={setCropSurface}
-      className="socialCrop"
+      className="sx-crop"
       tabIndex={0}
       role={picture ? "img" : "button"}
       aria-label={
@@ -573,9 +423,15 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
         resetGesture();
       }}
     >
+      {!picture && (
+        <span className="sx-dropHint">
+          <Icon size={30}>{ICONS.image}</Icon>
+          <strong>Add pictures</strong>
+          <small>Up to 10. Each is cropped to 4:5.</small>
+        </span>
+      )}
       {picture && (
         <img
-          data-figma-bound-media="true"
           src={picture.url}
           alt={picture.alt}
           draggable={false}
@@ -587,7 +443,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
   function thumbnail(item: Picture, index: number) {
     return (
       <div
-        className="flareThumb"
+        className="sx-thumb flareThumb"
         draggable={!busy && mode === "create"}
         onDragStart={(e) => e.dataTransfer.setData("text/plain", String(index))}
         onDragOver={(e) => e.preventDefault()}
@@ -608,18 +464,12 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           aria-pressed={selected === index}
           onClick={() => setSelected(index)}
         >
-          <img
-            data-figma-bound-media="true"
-            src={item.url}
-            alt={item.alt}
-            draggable={false}
-            style={imageStyle(item, 128)}
-          />
+          <img src={item.url} alt={item.alt} draggable={false} style={imageStyle(item, 128)} />
         </button>
         {mode === "create" && (
           <button
             type="button"
-            className="flareRemove"
+            className="sx-thumbRemove flareRemove"
             disabled={busy}
             aria-label={"Remove image " + (index + 1)}
             onClick={() => {
@@ -636,8 +486,26 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
       </div>
     );
   }
+  const locked = busy || mode === "view";
   return (
-    <SocialFrame route="/social/create" me={me} active="New Flare" bind={bind}>
+    <div className="sx-create">
+      <PageHead
+        eyebrow={draft ? "Draft" : "New Flare"}
+        title="Post a Flare"
+        lead={"Posting as " + me.name + ". Show your gear, your range day, your latest build."}
+        actions={
+          <Tabs
+            label="Mode"
+            variant="chips"
+            items={[
+              ["create", "Edit"],
+              ["view", "Preview"],
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
+        }
+      />
       <input
         type="file"
         hidden
@@ -649,16 +517,193 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
           e.target.value = "";
         }}
       />
-      {error && (
-        <p className="figmaExactStatus" role="alert">
-          {error.replaceAll("_", " ")}
-        </p>
-      )}
-      {saved && (
-        <p className="figmaExactStatus" role="status">
-          Draft saved
-        </p>
-      )}
-    </SocialFrame>
+      <div className="sx-createGrid">
+        <section className="sx-createStage" aria-label="Pictures">
+          {SURFACE}
+          {picture && mode === "create" && (
+            <p className="sx-cropHint">
+              Drag to position. Pinch, or press plus and minus, to zoom.
+            </p>
+          )}
+          <div className="sx-strip" aria-label={`Images · ${pictures.length} / 10`}>
+            {pictures.map((item, index) => (
+              <div className="sx-stripItem" key={item.key}>
+                {thumbnail(item, index)}
+                {mode === "create" && pictures.length > 1 && (
+                  <div className="sx-stripMove">
+                    {(
+                      [
+                        ["left", -1],
+                        ["right", 1],
+                      ] as const
+                    ).map(([name, direction]) => (
+                      <button
+                        key={name}
+                        type="button"
+                        className="sx-iconBtn tiny"
+                        aria-label={"Move image " + (index + 1) + " " + name}
+                        disabled={
+                          busy || index + direction < 0 || index + direction >= pictures.length
+                        }
+                        onClick={() => reorder(index, direction)}
+                      >
+                        <Icon size={14}>{ICONS.back}</Icon>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            {pictures.length < 10 && mode === "create" && (
+              <button
+                type="button"
+                className="sx-stripAdd"
+                aria-label="Add image"
+                disabled={busy}
+                onClick={() => picker.current?.click()}
+              >
+                <Icon size={22}>{ICONS.add}</Icon>
+              </button>
+            )}
+          </div>
+          <p className="sx-quiet">{pictures.length} of 10 pictures</p>
+        </section>
+        <section className="sx-panel sx-createFields" aria-label="Details">
+          <label className="sx-field">
+            <span>Caption</span>
+            <Field
+              label="Caption"
+              value={caption}
+              disabled={locked}
+              multiline
+              maxLength={2200}
+              onChange={(value) => {
+                setCaption(value);
+                setSaved(false);
+              }}
+            />
+            <small>{caption.length} / 2200</small>
+          </label>
+          <div className="sx-field">
+            <span>Who can see it</span>
+            <Tabs
+              label="Who can see it"
+              variant="chips"
+              items={[
+                ["public", "Everyone"],
+                ["followers", "Followers"],
+              ]}
+              value={visibility as "public" | "followers"}
+              onChange={(value) => {
+                if (locked) return;
+                setVisibility(value);
+                setSaved(false);
+              }}
+            />
+          </div>
+          <fieldset className="sx-tags">
+            <legend>Tags</legend>
+            {(["brand", "product", "people"] as const).map((type) => (
+              <label className="sx-field" key={type}>
+                <span>
+                  {type === "brand" ? "Brands" : type === "product" ? "Products" : "People"}
+                </span>
+                <Field
+                  label={"Tag " + type}
+                  value={tags[type]}
+                  disabled={locked}
+                  onChange={(value) => {
+                    setTags({ ...tags, [type]: value });
+                    setSaved(false);
+                  }}
+                />
+              </label>
+            ))}
+            <small>Separate several with commas.</small>
+          </fieldset>
+          <label className="sx-field">
+            <span>{picture ? "Describe picture " + (selected + 1) : "Picture description"}</span>
+            <Field
+              label={picture ? "Alt text for image " + (selected + 1) : "Alt text"}
+              value={picture?.alt ?? ""}
+              disabled={locked}
+              multiline
+              onChange={(value) => update({ alt: value })}
+            />
+            <small>Helps people who use screen readers.</small>
+          </label>
+        </section>
+      </div>
+      <div className="sx-publishBar">
+        <div className="sx-publishStatus">
+          {error && (
+            <p className="sx-alert" role="alert">
+              {error.replaceAll("_", " ")}
+            </p>
+          )}
+          {saved && (
+            <p className="sx-note" role="status">
+              Draft saved
+            </p>
+          )}
+        </div>
+        <SocialLink className="sx-btn ghost" href="/social">
+          Cancel
+        </SocialLink>
+        <button
+          type="button"
+          className="sx-btn ghost"
+          disabled={busy}
+          onClick={() => void save("draft")}
+        >
+          Save draft
+        </button>
+        <button
+          type="button"
+          className="sx-btn primary"
+          disabled={busy || !pictures.length}
+          onClick={() => void save("published")}
+        >
+          {busy ? "Saving" : "Publish Flare"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  disabled,
+  multiline = false,
+  maxLength = 500,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+  multiline?: boolean;
+  maxLength?: number;
+}) {
+  return multiline ? (
+    <textarea
+      className="sx-input"
+      aria-label={label}
+      maxLength={maxLength}
+      rows={3}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  ) : (
+    <input
+      className="sx-input"
+      aria-label={label}
+      maxLength={maxLength}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    />
   );
 }

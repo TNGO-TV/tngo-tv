@@ -1,37 +1,68 @@
-/* Social pills and the loading state, rendered by social-data.tsx (DataState) and across Social. */
-.socialPill {
+/* The loading and error state (DataState), used across Social and Studio moderation. */
+.sx-state {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 40px 20px;
+  color: #d1d5db;
+  text-align: center;
+  font-size: 15px;
+}
+.sx-state p {
+  margin: 0;
+  max-width: 40ch;
+}
+.sx-state.loading {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 48px 0;
+}
+.sx-state.loading span {
+  width: 7px;
+  height: 7px;
+  background: #c8e600;
+  animation: sx-pulse 900ms ease-in-out infinite;
+}
+.sx-state.loading span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.sx-state.loading span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes sx-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+.sx-stateBtn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--raised);
-  border: 0;
-  border-radius: 999px;
-  padding: 9px 16px;
-  color: var(--text);
-  font: 700 15px/1.2 var(--body);
-  width: fit-content;
-  text-decoration: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #363c45;
+  background: #141619;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
+  text-decoration: none;
 }
-.socialPill.primary {
-  background: var(--accent);
-  color: var(--page);
+.sx-stateBtn.primary {
+  background: #c8e600;
+  border-color: #c8e600;
+  color: #0b0c0e;
 }
-.socialPill.outline {
-  background: transparent;
-  border: 1.5px solid var(--border);
-}
-.socialPill[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--page);
-}
-.socialLoading {
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-}
-.socialLoading progress {
-  accent-color: var(--accent);
-  max-width: 100%;
+@media (prefers-reduced-motion: reduce) {
+  .sx-state.loading span {
+    animation: none;
+    opacity: 0.7;
+  }
 }

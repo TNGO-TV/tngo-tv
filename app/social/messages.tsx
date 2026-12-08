@@ -3,8 +3,17 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
-import { DataState, ReportButton, SocialEmptyTile, socialApi, useSocialData } from "./social-app";
-import { TextPlaceholder } from "../home-sections/placecard";
+import { DataState, socialApi, useSocialData } from "./social-data";
+import { Icon, ICONS } from "./social-chrome";
+import {
+  Avatar,
+  EmptyState,
+  MoreMenu,
+  ReportButton,
+  SocialEmptyTile,
+  timeAgo,
+  typeLabel,
+} from "./social-ui";
 
 type Peer = { id: string; name: string; type: string };
 type Conversation = {
@@ -38,7 +47,7 @@ export function MessagesScreen({ me, peerId }: { me: SocialProfile; peerId?: str
     />
   );
 }
-function MessageView({
+export function MessageView({
   me,
   peerId,
   initialFlare,
@@ -112,186 +121,216 @@ function MessageView({
       if (!abort.signal.aborted) setBusy(false);
     }
   };
-  const rows: Conversation[] =
-    tab === "Requests"
-      ? []
-      : newMessage
-        ? contacts.map((p) => ({ ...p, profile_id: p.id, preview: p.type, unread: 0 }))
-        : conversations;
+  const rows: Conversation[] = newMessage
+    ? contacts.map((p) => ({ ...p, profile_id: p.id, preview: p.type, unread: 0 }))
+    : conversations;
   const filtered = rows.filter(
     (p) =>
       p.name.toLowerCase().includes(search.toLowerCase()) && (tab !== "Unread" || p.unread > 0),
   );
   const list = (
-    <>
-      <label>
-        Search
+    <aside className="sx-inbox" aria-label="Conversations">
+      <div className="sx-inboxHead">
+        <h1>Messages</h1>
+        {Number(inbox.data?.unread) > 0 && (
+          <span className="sx-badge" aria-label="Unread messages">
+            {String(inbox.data?.unread)}
+          </span>
+        )}
+        <button
+          type="button"
+          className="sx-iconBtn"
+          aria-label={newMessage ? "Back to conversations" : "New message"}
+          aria-pressed={newMessage}
+          onClick={() => {
+            setNewMessage(!newMessage);
+            setTab("All");
+          }}
+        >
+          <Icon size={18}>{newMessage ? ICONS.close : ICONS.add}</Icon>
+        </button>
+      </div>
+      <label className="sx-search">
+        <Icon size={18}>{ICONS.search}</Icon>
+        <span className="sx-srOnly">Search</span>
         <input
           type="search"
-          placeholder="Search"
+          placeholder={newMessage ? "Search people you can message" : "Search conversations"}
           maxLength={100}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
       </label>
-      <div className="socialMessageContacts">
-        {filtered.length
-          ? filtered.map((p) => (
-              <article className="socialMessageContact" key={p.profile_id}>
-                <span className="socialAccountIcon" aria-hidden="true" />
-                <div>
-                  <strong>{p.name}</strong>
-                  <small>
-                    {p.preview || p.type}
-                    {p.unread > 0 && <span aria-label="Unread messages"> · {p.unread}</span>}
-                  </small>
-                </div>
-                <Link className="socialPill" href={open(p.profile_id)}>
-                  Open
-                </Link>
-                <ReportButton
-                  type={p.message_id ? "message" : "profile"}
-                  id={p.message_id ?? p.profile_id}
-                />
-              </article>
-            ))
-          : Array.from({ length: peerId ? 4 : 6 }, (_, n) => (
-              <article className="socialMessageContact" key={n} aria-label="Account slot">
-                <span className="socialAccountIcon" aria-hidden="true" />
-                <div>
-                  <strong>
-                    <TextPlaceholder as="span" text="Title" />
-                  </strong>
-                  <small>
-                    <TextPlaceholder as="span" text="Label" />
-                  </small>
-                </div>
-                <button className="socialPill" disabled>
-                  Open
-                </button>
-                <button className="socialPill outline" disabled>
-                  Report
-                </button>
-              </article>
-            ))}
-      </div>
-    </>
-  );
-  return (
-    <>
-      <div className="socialTitle socialMessagesTitle">
-        <h1>Messages</h1>
-        {peerId ? (
-          <Link className="socialPill" href="/social/messages">
-            Back
-          </Link>
-        ) : (
-          <button
-            className="socialPill primary"
-            onClick={() => {
-              setNewMessage(!newMessage);
-              setTab("All");
-            }}
-          >
-            {newMessage ? "Back" : "New message"}
-          </button>
-        )}
-        {Number(inbox.data?.unread) > 0 && (
-          <span aria-label="Unread messages">{String(inbox.data?.unread)}</span>
-        )}
-      </div>
-      {!peerId && (
-        <div className="socialTabs">
-          {["All", "Unread", "Requests"].map((name) => (
+      {!newMessage && (
+        <div className="sx-tabs chips" role="group" aria-label="Show">
+          {["All", "Unread"].map((name) => (
             <button
-              className={tab === name ? "active" : ""}
+              type="button"
+              aria-pressed={tab === name}
+              className={tab === name ? "active" : undefined}
               key={name}
-              onClick={() => {
-                setTab(name);
-                setNewMessage(name === "Requests");
-              }}
+              onClick={() => setTab(name)}
             >
               {name}
             </button>
           ))}
         </div>
       )}
+      {newMessage && <p className="sx-quiet">You can message people who follow you back.</p>}
       <DataState data={inbox.data} error={inbox.error} retry={inbox.reload} />
-      <div className={"socialMessages " + (peerId ? "conversation" : "inbox")}>
-        <aside>{list}</aside>
-        {peerId && (
-          <section className="socialConversation">
+      {inbox.data && (
+        <div className="sx-convos">
+          {filtered.length ? (
+            filtered.map((p) => (
+              <Link
+                className="sx-convo"
+                key={p.profile_id}
+                href={open(p.profile_id)}
+                aria-current={p.profile_id === peerId ? "page" : undefined}
+                data-unread={p.unread > 0 ? "true" : undefined}
+              >
+                <Avatar name={p.name} />
+                <span className="sx-whoText">
+                  <strong>{p.name}</strong>
+                  <small>{newMessage ? typeLabel(p.type) : p.preview || typeLabel(p.type)}</small>
+                </span>
+                {p.unread > 0 && (
+                  <span className="sx-badge" aria-label={p.unread + " unread"}>
+                    {p.unread}
+                  </span>
+                )}
+              </Link>
+            ))
+          ) : (
+            <p className="sx-quiet">
+              {search
+                ? "No one matches that search."
+                : newMessage
+                  ? "No one to message yet. When you and someone follow each other, you can message them."
+                  : tab === "Unread"
+                    ? "You're all caught up."
+                    : "No conversations yet."}
+            </p>
+          )}
+        </div>
+      )}
+    </aside>
+  );
+  return (
+    <div className={"sx-messages socialMessages " + (peerId ? "conversation" : "inbox")}>
+      {list}
+      <section className="sx-chat socialConversation" aria-label="Conversation">
+        {!peerId ? (
+          <EmptyState
+            icon={ICONS.messages}
+            title="Your messages"
+            text="Private conversations with people you follow, and who follow you back."
+            action={
+              <button
+                type="button"
+                className="sx-btn primary"
+                onClick={() => {
+                  setNewMessage(true);
+                  setTab("All");
+                }}
+              >
+                New message
+              </button>
+            }
+          />
+        ) : (
+          <>
             <DataState data={history.data} error={history.error} retry={history.reload} />
             {profile && (
               <>
-                <div className="socialIdentity">
-                  <span className="socialAccountIcon" aria-hidden="true" />
-                  <div>
-                    <strong>{profile.name}</strong>
-                    <small>{profile.type}</small>
-                  </div>
-                </div>
-                <div className="socialActions">
-                  <Link className="socialPill" href={"/social/profiles/" + profile.id}>
-                    Profile
+                <header className="sx-chatHead">
+                  <Link
+                    className="sx-iconBtn sx-chatBack"
+                    href="/social/messages"
+                    aria-label="Back"
+                  >
+                    <Icon size={18}>{ICONS.back}</Icon>
                   </Link>
-                  <button
-                    className="socialPill"
-                    disabled={busy}
-                    onClick={async () => {
-                      if (
-                        await mutate("messages/" + peerId + "/mute", {
-                          muted: !history.data?.muted,
-                        })
-                      )
-                        history.reload();
-                    }}
-                  >
-                    {history.data?.muted ? "Unmute" : "Mute"}
-                  </button>
-                  <button
-                    className="socialPill"
-                    disabled={busy}
-                    onClick={async () => {
-                      if (await mutate("profiles/" + peerId + "/block", { on: true }))
-                        location.assign("/social/messages");
-                    }}
-                  >
-                    Block
-                  </button>
-                </div>
-                {(history.data?.next != null || before) && (
-                  <div className="socialActions">
-                    {history.data?.next != null && (
-                      <button
-                        className="socialPill"
-                        onClick={() => setBefore(Number(history.data?.next))}
-                      >
-                        Earlier messages
-                      </button>
-                    )}
-                    {before && (
-                      <button className="socialPill" onClick={() => setBefore(undefined)}>
-                        Latest messages
-                      </button>
-                    )}
-                  </div>
-                )}
-                <div className="socialMessageHistory" aria-live="polite">
-                  {messages.length
-                    ? messages.map((message) => (
+                  <Link className="sx-who" href={"/social/profiles/" + profile.id}>
+                    <Avatar name={profile.name} />
+                    <span className="sx-whoText">
+                      <strong>{profile.name}</strong>
+                      <small>{typeLabel(profile.type)}</small>
+                    </span>
+                  </Link>
+                  <MoreMenu label="Conversation options">
+                    <Link className="sx-menuItem" href={"/social/profiles/" + profile.id}>
+                      View profile
+                    </Link>
+                    <button
+                      type="button"
+                      className="sx-menuItem"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (
+                          await mutate("messages/" + peerId + "/mute", {
+                            muted: !history.data?.muted,
+                          })
+                        )
+                          history.reload();
+                      }}
+                    >
+                      {history.data?.muted ? "Unmute" : "Mute"}
+                    </button>
+                    <ReportButton variant="menu" type="profile" id={profile.id} />
+                    <button
+                      type="button"
+                      className="sx-menuItem danger"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (await mutate("profiles/" + peerId + "/block", { on: true }))
+                          location.assign("/social/messages");
+                      }}
+                    >
+                      Block
+                    </button>
+                  </MoreMenu>
+                </header>
+                <div className="sx-chatHistory socialMessageHistory" aria-live="polite">
+                  {(history.data?.next != null || before) && (
+                    <div className="sx-chatPager">
+                      {history.data?.next != null && (
+                        <button
+                          type="button"
+                          className="sx-textBtn"
+                          onClick={() => setBefore(Number(history.data?.next))}
+                        >
+                          Earlier messages
+                        </button>
+                      )}
+                      {before && (
+                        <button
+                          type="button"
+                          className="sx-textBtn"
+                          onClick={() => setBefore(undefined)}
+                        >
+                          Latest messages
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {messages.length ? (
+                    messages.map((message) => {
+                      const sent = message.senderId === me.id;
+                      return (
                         <article
                           key={message.id}
-                          className={
-                            "socialMessage " + (message.senderId === me.id ? "sent" : "received")
-                          }
+                          className={"sx-bubbleRow socialMessage " + (sent ? "sent" : "received")}
                         >
-                          <div className="socialMessageBubble">
+                          <div className="sx-bubble socialMessageBubble">
                             {message.body && <p>{message.body}</p>}
                             {message.sharedFlare &&
                               (message.flare ? (
-                                <Link href={"/social/flares/" + message.flare.id}>
-                                  {message.flare.images[0] && (
+                                <Link
+                                  className="sx-bubbleFlare"
+                                  href={"/social/flares/" + message.flare.id}
+                                >
+                                  {message.flare.images[0] ? (
                                     <img
                                       width="108"
                                       height="135"
@@ -302,30 +341,32 @@ function MessageView({
                                       }
                                       alt={message.flare.images[0].alt}
                                     />
-                                  )}{" "}
-                                  {!message.flare.images[0] && <SocialEmptyTile shape="flare" />}
+                                  ) : (
+                                    <SocialEmptyTile shape="flare" />
+                                  )}
                                   <span>{message.flare.caption || "Flare"}</span>
                                 </Link>
                               ) : (
-                                <span>Flare unavailable</span>
+                                <span className="sx-quiet">Flare unavailable</span>
                               ))}
                           </div>
-                          <ReportButton type="message" id={message.id} />
+                          <footer>
+                            <time dateTime={message.createdAt}>{timeAgo(message.createdAt)}</time>
+                            {!sent && (
+                              <ReportButton variant="menu" type="message" id={message.id} />
+                            )}
+                          </footer>
                         </article>
-                      ))
-                    : [0, 1, 2, 3].map((n) => (
-                        <div key={n} className={"socialMessage " + (n % 2 ? "sent" : "received")}>
-                          <div className="socialMessageBubble">
-                            <TextPlaceholder as="span" text="Message · 3 lines" />
-                          </div>
-                          <button className="socialPill outline" disabled>
-                            Report
-                          </button>
-                        </div>
-                      ))}
+                      );
+                    })
+                  ) : (
+                    <p className="sx-chatStart">
+                      This is the start of your conversation with {profile.name}.
+                    </p>
+                  )}
                 </div>
                 <form
-                  className="socialMessageForm"
+                  className="sx-chatForm socialMessageForm"
                   onSubmit={async (event) => {
                     event.preventDefault();
                     const previous = pending.current;
@@ -341,37 +382,29 @@ function MessageView({
                     }
                   }}
                 >
-                  <label>
-                    Message
-                    <input
-                      value={body}
-                      placeholder="Message"
-                      maxLength={2000}
-                      onChange={(event) => setBody(event.target.value)}
-                    />
-                  </label>
-                  <div className="socialActions">
-                    <button className="socialPill" type="button" onClick={() => setAttach(!attach)}>
-                      Attach
-                    </button>
-                    {flareId && (
-                      <button
-                        className="socialPill outline"
-                        type="button"
-                        onClick={() => setFlareId(null)}
-                      >
+                  {flareId && (
+                    <div className="sx-attached">
+                      <Icon size={16}>{ICONS.image}</Icon>
+                      <span>
+                        {available.find((flare) => flare.id === flareId)?.caption || "Flare"}{" "}
+                        attached
+                      </span>
+                      <button type="button" className="sx-textBtn" onClick={() => setFlareId(null)}>
                         Remove Flare
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   {attach && (
-                    <label>
-                      Flare
+                    <label className="sx-field">
+                      <span>Attach one of your Flares</span>
                       <select
                         value={flareId ?? ""}
-                        onChange={(event) => setFlareId(event.target.value || null)}
+                        onChange={(event) => {
+                          setFlareId(event.target.value || null);
+                          setAttach(false);
+                        }}
                       >
-                        <option value="">Flare</option>
+                        <option value="">Choose a Flare</option>
                         {available.map((flare) => (
                           <option key={flare.id} value={flare.id}>
                             {flare.caption || "Flare"}
@@ -380,19 +413,46 @@ function MessageView({
                       </select>
                     </label>
                   )}
-                  <button
-                    className="socialPill primary"
-                    disabled={busy || (!body.trim() && !flareId)}
-                  >
-                    Send
-                  </button>
+                  <div className="sx-chatInput">
+                    <button
+                      className="sx-iconBtn"
+                      type="button"
+                      aria-label="Attach a Flare"
+                      aria-pressed={attach}
+                      onClick={() => setAttach(!attach)}
+                    >
+                      <Icon size={18}>{ICONS.image}</Icon>
+                    </button>
+                    <label className="sx-srOnly" htmlFor="social-message-input">
+                      Message
+                    </label>
+                    <input
+                      id="social-message-input"
+                      value={body}
+                      placeholder={"Message " + profile.name}
+                      maxLength={2000}
+                      autoComplete="off"
+                      onChange={(event) => setBody(event.target.value)}
+                    />
+                    <button
+                      className="sx-btn primary sm"
+                      aria-label="Send"
+                      disabled={busy || (!body.trim() && !flareId)}
+                    >
+                      <Icon size={18}>{ICONS.send}</Icon>
+                    </button>
+                  </div>
                 </form>
               </>
             )}
-            {error && <p role="alert">{error.replaceAll("_", " ")}</p>}
-          </section>
+          </>
         )}
-      </div>
-    </>
+        {error && (
+          <p className="sx-alert" role="alert">
+            {error.replaceAll("_", " ")}
+          </p>
+        )}
+      </section>
+    </div>
   );
 }

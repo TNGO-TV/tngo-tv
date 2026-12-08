@@ -21,6 +21,7 @@ test("Social requests the private profile only after Clerk has a signed-in user"
     "useSocialData",
     "DataState",
     "SocialLink",
+    "SignedOut",
   ]);
   const body = ast.statements
     .filter((node) => ts.isFunctionDeclaration(node) && names.has(node.name?.text))
@@ -62,6 +63,8 @@ test("Social requests the private profile only after Clerk has a signed-in user"
       SocialStart: () => null,
       ProfileStep: () => null,
       SocialOnboarding: () => null,
+      EmptyState: () => null,
+      ICONS: {},
     };
     Function("exports", ...Object.keys(dependencies), js)(exports, ...Object.values(dependencies));
     let element = React.createElement(exports.SocialApp, { path: [] });
@@ -69,9 +72,13 @@ test("Social requests the private profile only after Clerk has a signed-in user"
     assert.deepEqual(calls, requests ? ["/api/social/me"] : []);
     const children = React.Children.toArray(element.props.children);
     const main = children.find((child) => child.type === "main");
-    const state = React.Children.toArray(main.props.children).find(
-      (child) => child.type === exports.DataState,
-    );
-    assert.equal(state.props.error, !enabled || (loaded && !id) ? "SIGN_IN_REQUIRED" : "");
+    const shown = React.Children.toArray(main.props.children);
+    if (!enabled || (loaded && !id)) {
+      // A visitor gets the sign-in invitation, never a request for the private profile.
+      assert.ok(shown.some((child) => child.type?.name === "SignedOut"));
+    } else {
+      const state = shown.find((child) => child.type === exports.DataState);
+      assert.equal(state.props.error, "");
+    }
   }
 });

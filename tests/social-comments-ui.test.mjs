@@ -32,6 +32,8 @@ async function commentsHarness() {
     DataState: "data-state",
     FlareCard: "flare-card",
     ReportButton: "report-button",
+    Avatar: "avatar",
+    timeAgo: () => "now",
     document: { getElementById: () => ({ focus() {} }) },
     useState: (initial) => {
       const i = cursor++;
