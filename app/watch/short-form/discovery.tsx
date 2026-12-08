@@ -1,12 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FigmaLayoutView, type RouteLayouts } from "../../figma-layouts/figma-layout-view";
-import { bindDevices } from "../../figma-layouts/bind";
-import { bindFooter } from "../../figma-layouts/footer";
-import layouts from "../../figma-layouts/data/watch--short-form.json";
-
-const frames = layouts as unknown as RouteLayouts;
+import { PageHead } from "../../ui/page-head";
+import { Tile } from "../watch-ui";
 
 type ShortFormItem = {
   id: string;
@@ -124,53 +120,74 @@ function useStoryDiscovery(channel?: string) {
   return { visible, at, story, step, retry, loading, error, nextCursor };
 }
 
+/** Stories, one at a time: a channel filter, the current Story (opening its page), and Previous /
+ * Next through the published Stories. */
 export function ShortFormDiscovery({ channel }: { channel?: string }) {
   const { visible, story, step, retry, loading, error, nextCursor } = useStoryDiscovery(channel);
-  // The approved Stories frame: Channel filters, the tile shows the current Story (opening its
-  // page), Story details names it, and Previous / Next step through the published Stories.
-  const bindings = bindDevices(frames, (tree, set) => {
-    bindFooter(tree, set);
-    const section = tree.sections("Stories").find((node) => tree.find(node, "Tile").length);
-    if (!section) return;
-    set(tree.find(section, "Input")[0], {
-      input: { name: "channel", label: "Channel", value: channel, action: "/watch/short-form" },
-    });
-    const tile = tree.find(section, "Tile")[0];
-    if (tile && story) {
-      set(tile, { href: `/watch/films/${encodeURIComponent(story.id)}`, label: story.title });
-      set(tree.find(tile, "Media")[0], { image: { src: story.thumbnailPath!, alt: "" } });
-      set(tree.textNamed(tile, "Title"), { text: story.title });
-      set(tree.textNamed(tile, "Meta"), { text: story.channelName });
-    }
-    const details = tree.section("Story details");
-    if (details) {
-      set(tree.textNamed(details, "Story title"), {
-        text: story
-          ? `${story.title}. ${story.channelName}.`
-          : error || (loading ? "Loading Stories…" : "No Stories are published yet."),
-        grow: true,
-      });
-      for (const button of tree.find(details, "Button")) {
-        const label = tree.textIn(button)?.text;
-        if (error && label === "Next") {
-          set(button, { onClick: retry, label: "Retry" });
-          set(tree.textIn(button), { text: "Retry" });
-          continue;
-        }
-        if (label === "Previous")
-          set(button, {
-            onClick: () => void step(-1),
-            disabled: visible.length < 2 || loading,
-            label: "Previous Story",
-          });
-        if (label === "Next")
-          set(button, {
-            onClick: () => void step(1),
-            disabled: (visible.length < 2 && !nextCursor) || loading,
-            label: "Next Story",
-          });
-      }
-    }
-  });
-  return <FigmaLayoutView layouts={frames} bindings={bindings} />;
+  return (
+    <div className="tv-surface">
+      <PageHead
+        crumbs={[{ label: "Watch", href: "/watch" }, { label: "Stories" }]}
+        title="Stories"
+        lede="Short vertical films from the brands and creators on TNGO."
+      >
+        <form className="wxFilter" action="/watch/short-form" method="get" role="search">
+          <label className="tv-field">
+            <span>Channel</span>
+            <input className="tv-input" name="channel" defaultValue={channel} />
+          </label>
+          <button type="submit" className="tv-btn-ghost">
+            Show
+          </button>
+        </form>
+      </PageHead>
+      <main className="wxMain wxStories tv-container">
+        {story ? (
+          <div className="wxStoryCard">
+            <Tile
+              item={{
+                id: story.id,
+                title: story.title,
+                channelName: story.channelName,
+                href: `/watch/films/${encodeURIComponent(story.id)}`,
+                image: story.thumbnailPath!,
+                kind: "story",
+              }}
+              priority
+            />
+          </div>
+        ) : (
+          <p className="tv-empty" role="status">
+            {error || (loading ? "Loading Stories…" : "No Stories are published yet.")}
+          </p>
+        )}
+        <div className="tv-actions">
+          <button
+            type="button"
+            className="tv-btn-ghost"
+            aria-label="Previous Story"
+            disabled={visible.length < 2 || loading}
+            onClick={() => void step(-1)}
+          >
+            Previous
+          </button>
+          {error ? (
+            <button type="button" className="tv-btn-lime" onClick={retry}>
+              Retry
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="tv-btn-lime"
+              aria-label="Next Story"
+              disabled={(visible.length < 2 && !nextCursor) || loading}
+              onClick={() => void step(1)}
+            >
+              Next
+            </button>
+          )}
+        </div>
+      </main>
+    </div>
+  );
 }

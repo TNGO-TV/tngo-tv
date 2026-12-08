@@ -165,14 +165,12 @@ const listedFilm = {
   description: "",
   disclosure: "Official fixture channel",
 };
-const watchLayouts = await figma.layout("watch");
-const watchFrame = {
-  ...(await load("app/watch/watch-frame.tsx", {
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts: watchLayouts,
+const watchKit = {
+  ...(await load("app/ui/page-head.tsx", {
+    Link: ({ children, ...props }) => React.createElement("a", props, children),
   })),
-  layouts: watchLayouts,
-  ...(await figma.watchBindings()),
+  WatchShell: ({ children }) => React.createElement("div", { className: "wx" }, children),
+  Link: ({ children, prefetch: _prefetch, ...props }) => React.createElement("a", props, children),
 };
 let flareCalls = 0;
 async function watch(
@@ -184,7 +182,7 @@ async function watch(
   const { default: Page } = await load("app/watch/page.tsx", {
     AgeGateBoundary: () => null,
     ...watchRows,
-    ...watchFrame,
+    ...watchKit,
     watchFlares: async () => {
       flareCalls++;
       return flares;
@@ -217,19 +215,15 @@ const stories = [
   { ...listedFilm, id: "hardy_story", title: "Hardy story", shortForm: true },
   { ...pofFilm, id: "pof_story", title: "POF story", shortForm: true },
 ];
-// Watch is the approved frame 82:13101 (desktop): 3 Films, 5 Stories and 4 Flares tiles.
-const tileCount = 12;
-test("Watch empty catalogue keeps Figma Films|Stories|Flares placecards (not hide-empty stubs)", async () => {
+test("Watch with an empty catalogue says so in each format row", async () => {
   const html = await watch([]);
-  assert.match(html, /<h1[^>]*>(?:<span[^>]*>)?Watch</);
+  assert.match(html, /<h1[^>]*>Films, stories and flares</);
   for (const tab of ["films", "stories", "flares"])
     assert.match(html, new RegExp(`href="/watch\\?tab=${tab}#watch-${tab}"`));
-  assert.equal(
-    (html.match(/data-placecard="true"/g) || []).length,
-    tileCount,
-    "every empty slot keeps its frame placeholder",
-  );
-  assert.doesNotMatch(html, /wxBars|Carbon Hunter|<video|>Retry</);
+  assert.match(html, /No films are published yet\./);
+  assert.match(html, /No stories are published yet\./);
+  assert.match(html, /No flares are published yet\./);
+  assert.doesNotMatch(html, /figma|placecard|IMAGE|VIDEO|<video|>Retry</i);
 });
 test("Watch combines reviewed brands and creators into separate format rows", async () => {
   const html = await watch([channel, pof], undefined, false, {
@@ -241,15 +235,14 @@ test("Watch combines reviewed brands and creators into separate format rows", as
   assert.match(html, /Hardy story/);
   assert.match(html, /href="\/watch\/films\/pof_film"/);
   assert.match(html, /href="\/watch\/films\/hardy_story"/);
-  assert.equal((html.match(/data-placecard="true"/g) || []).length, tileCount - 4);
-  assert.doesNotMatch(html, /wxBars|wxMark|Carbon Hunter/);
+  assert.match(html, /No flares are published yet\./);
+  assert.doesNotMatch(html, /Carbon Hunter/);
 });
-test("Watch failed catalogue keeps Figma placecards with channel More links and no lime Retry", async () => {
+test("Watch keeps the channel in its format links when the catalogue fails", async () => {
   const html = await watch([], "hardy-rifles", true);
   assert.doesNotMatch(html, />Retry</);
-  assert.doesNotMatch(html, /Carbon Hunter/);
-  assert.equal((html.match(/data-placecard="true"/g) || []).length, tileCount);
   assert.match(html, /href="\/watch\?channel=hardy-rifles&amp;tab=films#watch-films"/);
+  assert.match(html, /No films are published yet\./);
 });
 test("Watch fills the Flares row from the flares source when the catalogue defers it", async () => {
   flareCalls = 0;
@@ -280,15 +273,9 @@ test("Watch filter and tiles use real approved titles and permanent links", asyn
   assert.match(html, /pof_story/);
   assert.match(html, /href="\/watch\/films\/pof_film"/);
   assert.match(html, />POF approved film</);
-  assert.match(html, /▶ VIDEO/);
 });
-test("Watch film and story frames request the approved thumbnail at their drawn widths", async () => {
+test("Watch film and story tiles request the thumbnail at their drawn widths", async () => {
   const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
-  const preload = markup
-    .match(/<link[^>]+as="image"[^>]*>/gi)
-    ?.find((link) => link.includes(listedFilm.thumbnailPath));
-  assert.match(preload ?? "", /imageSrcSet=/i);
-  assert.match(preload, /imageSizes=/i);
   for (const item of [listedFilm, stories[0]]) {
     const tag = markup
       .match(/<img[^>]*>/g)
@@ -300,36 +287,7 @@ test("Watch film and story frames request the approved thumbnail at their drawn 
     assert.match(tag, /sizes="[^"]+"/);
   }
 });
-test("the Watch frame prioritizes one poster and leaves lower rows lazy", async () => {
-  const { watchBindings } = await figma.watchBindings();
-  const frames = await figma.layout("watch");
-  const tile = { href: "/watch", title: "Film", channelName: "Channel" };
-  const film = { ...tile, image: listedFilm.thumbnailPath };
-  const story = { ...tile, image: stories[0].thumbnailPath + "&story=1" };
-  const flare = { ...tile, image: "/flare.webp" };
-  for (const [filmRows, storyRows, expected] of [
-    [[film], [story], film.image],
-    [[film], [], film.image],
-    [[], [story], story.image],
-    [[], [], flare.image],
-  ]) {
-    const bindings = watchBindings(
-      frames,
-      { films: filmRows, stories: storyRows, flares: [flare] },
-      "",
-      {},
-    );
-    for (const device of ["phone", "desktop", "tv"]) {
-      const high = Object.values(bindings[device]).filter((entry) => entry.image?.priority);
-      assert.deepEqual(
-        high.map((entry) => entry.image.src),
-        [expected],
-      );
-    }
-  }
-});
-
-test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VIDEO", async () => {
+test("Watch loads only the first poster eagerly and leaves lower rows lazy", async () => {
   const flare = {
     id: "flare1",
     title: "Approved flare",
@@ -339,14 +297,18 @@ test("Watch Flare tiles keep the frame IMAGE chip; film and story tiles keep VID
     kind: "flare",
     responsive: true,
   };
-  const html = await watch([pof], "pof-usa", false, {
-    films: [pofFilm],
-    stories: [stories[1]],
-    flares: [flare],
-  });
-  assert.match(html, /▶ VIDEO/);
-  assert.match(html, />IMAGE</);
-  assert.match(html, /src="\/api\/v1\/channels\/pof-usa\/flares\/flare1\/image\?v=1"/);
+  for (const [films, storyRows, expected] of [
+    [[listedFilm], [stories[0]], listedFilm.thumbnailPath],
+    [[], [stories[0]], stories[0].thumbnailPath],
+    [[], [], flare.image],
+  ]) {
+    const html = await watch([pof], "", false, { films, stories: storyRows, flares: [flare] });
+    const eager = (html.match(/<img[^>]*>/g) ?? []).filter((tag) =>
+      tag.includes('loading="eager"'),
+    );
+    assert.equal(eager.length, 1);
+    assert.ok(eager[0].includes(`src="${expected.replaceAll("&", "&amp;")}"`), expected);
+  }
 });
 test("Homepage empty database renders every redesigned broadcast section cleanly with zero legacy wireframe labels", () => {
   const html = renderToStaticMarkup(

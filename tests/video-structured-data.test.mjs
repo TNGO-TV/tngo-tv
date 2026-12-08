@@ -38,8 +38,8 @@ test("film pages describe their video to search engines without exposing the med
   );
 });
 
-test("both film page layouts carry the structured data", async () => {
+test("the film page carries the structured data", async () => {
   const page = await readFile("app/watch/films/[itemId]/page.tsx", "utf8");
-  assert.equal(page.match(/\{structuredData\}/g)?.length, 2);
+  assert.equal(page.match(/\{structuredData\}/g)?.length, 1);
   assert.match(page, /type="application\/ld\+json"/);
 });

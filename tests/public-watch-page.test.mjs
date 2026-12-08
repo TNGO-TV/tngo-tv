@@ -45,14 +45,6 @@ const film = {
 };
 const props = { params: Promise.resolve({ itemId: film.id }) };
 let moreCalls = [];
-const figma = await import("./support/figma-layout-fixture.mjs");
-const filmLayouts = JSON.parse(
-  await readFile(
-    new URL("../app/figma-layouts/data/watch--films--_itemId.json", import.meta.url),
-    "utf8",
-  ),
-);
-const footer = await load("app/figma-layouts/footer.ts", { linkLine: figma.bind.linkLine });
 const playerStub = ({ endpoint, title, src, captionsEndpoint, poster, className, details }) => {
   assert.equal(src, undefined);
   return React.createElement(
@@ -68,25 +60,19 @@ const playerStub = ({ endpoint, title, src, captionsEndpoint, poster, className,
     details,
   );
 };
-const { usePublishedShopping } = await load("app/watch/films/[itemId]/published-shopping.ts", {
-  useEffect: React.useEffect,
-  useState: React.useState,
-});
-const { FilmFrame } = await load("app/watch/films/[itemId]/film-frame.tsx", {
-  FigmaLayoutView: figma.FigmaLayoutView,
-  bindDevices: figma.bind.bindDevices,
-  bindFooter: footer.bindFooter,
+const { FilmView } = await load("app/watch/films/[itemId]/film-view.tsx", {
   FilmPlayer: playerStub,
-  usePublishedShopping,
-  useState: React.useState,
-  layouts: filmLayouts,
-  useFilmActions: () => ({
-    state: { reaction: null, bunker: false, flipped: false },
-    busy: false,
-    retry: null,
-    save: async () => {},
-    flip: async () => {},
-  }),
+  usePublishedShopping: () => undefined,
+  Link: ({ children, prefetch: _prefetch, ...attributes }) =>
+    React.createElement("a", attributes, children),
+  FilmActions: ({ title }) =>
+    React.createElement(
+      "div",
+      { "data-actions": title },
+      ["Flip", "Hit", "Miss", "Bunker"].map((label) =>
+        React.createElement("button", { key: label, type: "button" }, label),
+      ),
+    ),
 });
 const seo = await load("lib/domain/video-structured-data.ts");
 async function page(record = film, { more = [] } = {}) {
@@ -95,8 +81,7 @@ async function page(record = film, { more = [] } = {}) {
   });
   return load("app/watch/films/[itemId]/page.tsx", {
     ...seo,
-    FilmFrame,
-    filmTile: rows.filmTile,
+    FilmView,
     getPublicWatchFilm: async (id) => {
       assert.equal(id, film.id);
       return record;
@@ -107,14 +92,6 @@ async function page(record = film, { more = [] } = {}) {
     Link: ({ children, ...attributes }) => React.createElement("a", attributes, children),
     WatchShell: ({ children }) => React.createElement("div", null, children),
     AgeGateBoundary: () => null,
-    FilmActions: ({ title }) =>
-      React.createElement(
-        "div",
-        { "data-actions": title },
-        ["Flip", "Hit", "Miss", "Bunker"].map((label) =>
-          React.createElement("button", { key: label, type: "button" }, label),
-        ),
-      ),
     Rail: rows.Rail,
     Section: rows.Section,
     StoryViewer: ({ film }) =>
@@ -124,24 +101,9 @@ async function page(record = film, { more = [] } = {}) {
       moreCalls.push(options);
       return more;
     },
-    FilmPlayer: ({ endpoint, title, src, captionsEndpoint, poster, className, details }) => {
-      assert.equal(src, undefined);
-      return React.createElement(
-        React.Fragment,
-        null,
-        React.createElement("video", {
-          "data-endpoint": endpoint,
-          "data-captions": captionsEndpoint,
-          "aria-label": title,
-          poster,
-          className,
-        }),
-        details,
-      );
-    },
   });
 }
-test("permanent watch page renders one approved film in the Player frame and uses only the existing playback endpoint", async () => {
+test("permanent watch page renders one approved film and uses only the existing playback endpoint", async () => {
   const { default: Page } = await page(film, {
     more: [
       film,
@@ -163,12 +125,12 @@ test("permanent watch page renders one approved film in the Player frame and use
   assert.doesNotMatch(html, /Other brand film/, "More films never mixes brands");
   assert.deepEqual(moreCalls.at(-1), { channelSlug: "verified-brand" });
   for (const label of ["Flip", "Hit", "Miss", "Bunker"])
-    assert.match(html, new RegExp(`<button[^>]*aria-label="${label}"`));
+    assert.match(html, new RegExp(`<button[^>]*>${label}</button>`));
   assert.doesNotMatch(
     html,
     /Official channel disclosure|Published film|Captions are published|OFFICIAL FILM|Browse films/,
   );
-  assert.match(html, /data-figma-route="\/watch\/films\/\[itemId\]"/);
+  assert.doesNotMatch(html, /figma/i);
   assert.match(html, /Verified brand/);
   assert.doesNotMatch(html, /<script>unsafe/);
   assert.doesNotMatch(html, /application\/ld\+json|uploadDate|manifestUrl|provider_asset_id/);
@@ -192,14 +154,11 @@ test("watch metadata is unique, stable and contains no invented video dates or t
   assert.equal(absent.description, undefined);
   assert.doesNotMatch(JSON.stringify(absent), /Official channel disclosure/);
 });
-test("empty same-brand Films row keeps the frame placecards (not hide-empty stub)", async () => {
+test("an empty same-brand Films row says so", async () => {
   const { default: Page } = await page(film, { more: [] });
   const html = renderToStaticMarkup(await Page(props));
-  assert.ok(
-    (html.match(/data-placecard="true"/g) || []).length >= 3,
-    "desktop frame keeps its three film tiles",
-  );
-  assert.doesNotMatch(html, /wxEmptyMark/);
+  assert.match(html, /No other films from Verified brand yet\./);
+  assert.doesNotMatch(html, /placecard/);
 });
 test("private, unknown and ineligible films have no metadata or player", async () => {
   const missing = await page(null);

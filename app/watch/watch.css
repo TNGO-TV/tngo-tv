@@ -1,116 +1,48 @@
-/* Foundations 60:2; Watch 82:13101 / 82:13256 / 82:13426. */
+/* Watch: the format rows, the film page and the Stories viewer, on the TNGO kit tokens. */
 .wx {
-  --gutter: 80px;
-  --gap: 24px;
   --ring: 3px;
-  background: var(--page);
-  color: var(--text);
-  font-family: var(--body);
+  background: var(--color-tv-ink);
+  color: #ffffff;
   min-height: 100dvh;
 }
+.wxTv {
+  --ring: 4px;
+}
 .wx :is(a, button, input, [tabindex]):focus-visible {
-  outline: var(--ring) solid var(--accent);
+  outline: var(--ring) solid var(--color-tv-lime);
   outline-offset: 3px;
 }
-.wxHeader {
-  height: 88px;
-  background: var(--deep);
+.wxTabs {
   display: flex;
-  align-items: center;
-  gap: 48px;
-  padding: 0 64px;
-  position: sticky;
-  top: 0;
-  z-index: 90;
+  gap: 8px;
+  margin-top: 24px;
 }
-.wx .wxLogo {
-  min-width: 80px;
-  width: 80px;
-  height: 60px;
+.wxFilter {
   display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: 480px;
 }
-.wxLogo img {
-  object-fit: contain;
-  width: 80px;
-  height: 60px;
-}
-.wxLogo .wxIcon {
-  display: none;
-}
-.wxNavigation {
-  display: flex;
-  align-items: center;
-  gap: 32px;
+.wxFilter .tv-field {
   flex: 1;
-}
-.wxNavigation a {
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  position: relative;
-  padding-block: 8px 11px;
-}
-.wxNavigation a[aria-current] {
-  color: var(--text);
-}
-.wxNavigation a[aria-current]::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: calc(50% - 12px);
-  width: 24px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.wxHeaderActions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.wxSearch {
-  color: var(--text);
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 40px;
-}
-.wxButton {
-  padding: 9px 16px;
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
-  color: var(--text);
-  font-size: 15px;
-  line-height: 1.2;
-  font-weight: 700;
-  text-decoration: none;
-}
-.wxJoin {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--deep);
 }
 .wxMain {
   display: flex;
   flex-direction: column;
   gap: 48px;
-  padding: 48px var(--gutter);
+  padding-block: 32px 64px;
 }
-.wxMain > h1 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.5px;
+.wxFilm {
+  padding-inline: max(20px, calc((100% - 1360px) / 2));
+  gap: 24px;
 }
 .wxSection {
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  scroll-margin-top: 112px;
+  scroll-margin-top: calc(var(--site-header-h, 72px) + 24px);
 }
 .wxHead {
   display: flex;
@@ -118,15 +50,14 @@
   justify-content: space-between;
 }
 .wxHead h2 {
-  font-size: 24px;
-  line-height: 1.2;
-  font-weight: 700;
   margin: 0;
+  font-size: 22px;
+  font-weight: 700;
 }
 .wxMore {
-  color: var(--accent);
+  color: var(--color-tv-lime);
+  font-size: 14px;
   font-weight: 600;
-  font-size: 15px;
   text-decoration: none;
 }
 .wxRail {
@@ -134,9 +65,9 @@
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 48px) / 3);
   gap: 24px;
-  list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -150,22 +81,20 @@
 .wxRail > li {
   min-width: 0;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 .wxTile {
-  color: var(--text);
-  text-decoration: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
 }
 .wxMedia {
   display: block;
   width: 100%;
-  position: relative;
-  border-radius: 10px;
   overflow: hidden;
-  background: var(--panel);
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
 }
 .wxMedia-film {
   aspect-ratio: 16 / 9;
@@ -176,105 +105,90 @@
 .wxMedia-flare {
   aspect-ratio: 4 / 5;
 }
-.wxTile-placecard {
-  pointer-events: none;
-  user-select: none;
-}
-
-.wxBadge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-.wxBadge-video {
-  background: var(--accent);
-  color: var(--deep);
-}
-.wxBadge-image {
-  background: rgba(244, 245, 239, 0.92);
-  color: var(--deep);
-}
 .wxMedia img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+.wxTile:hover .wxMedia {
+  border-color: var(--color-tv-lime);
+}
 .wxTitle {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
+  display: block;
   overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
-  display: block;
-  -webkit-line-clamp: 1;
 }
 .wxMeta {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--muted);
+  color: var(--color-tv-muted);
+  font-size: 13px;
 }
 .wxRetry {
-  color: var(--accent);
   align-self: flex-start;
 }
 .wxFilmIdentity {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: -36px;
+  gap: 6px;
+  margin-top: 16px;
 }
 .wxFilmIdentity h1 {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.25;
+  font-size: 24px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .wxFilmIdentity a {
-  color: var(--muted);
+  color: var(--color-tv-muted);
   font-size: 14px;
   text-decoration: none;
 }
 .wxActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
 }
-.wxActions button {
-  background: var(--raised);
-  color: var(--text);
-  border: 0;
-  border-radius: 999px;
-  padding: 14px 24px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.2;
+.wxActions [aria-pressed="true"] {
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-lime);
 }
-.wxActions button:first-child,
-.wxActions button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--deep);
+.wxStoryCard {
+  width: min(360px, 100%);
 }
-.wxActions button:disabled {
-  opacity: 0.6;
+@media (max-width: 1199px) {
+  .wxRail {
+    grid-auto-columns: calc((100% - 24px) / 2);
+  }
+  .wxRail-story {
+    grid-auto-columns: calc((100% - 48px) / 3);
+  }
 }
-.wxBottom {
-  display: none;
+@media (max-width: 767px) {
+  .wxMain {
+    gap: 32px;
+    padding-block: 24px 48px;
+  }
+  .wxRail,
+  .wxRail-story,
+  .wxRail-flare {
+    grid-auto-columns: 85%;
+    gap: 16px;
+  }
+  .wxActions > * {
+    flex: 1;
+  }
+  .wxFilm .wxPlayer {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 .wxStory {
   position: fixed;
   inset: 0;
-  background: var(--deep);
+  background: var(--color-tv-ink);
   z-index: 91;
   display: grid;
   place-items: center;
@@ -285,10 +199,10 @@
 .wxStoryPrevious {
   position: absolute;
   z-index: 5;
-  background: var(--raised);
+  background: var(--color-tv-raised);
   border: 0;
-  color: var(--text);
-  border-radius: 999px;
+  color: #ffffff;
+  border-radius: 0;
   padding: 12px 18px;
 }
 .wxStoryClose {
@@ -303,149 +217,6 @@
 .wxStoryPrevious {
   left: 20px;
   top: 50%;
-}
-@media (max-width: 1199px) and (min-width: 768px) {
-  .wx {
-    --gutter: 40px;
-  }
-  .wxHeader {
-    padding-inline: 32px;
-    gap: 24px;
-  }
-  .wxNavigation {
-    gap: 20px;
-  }
-  .wxRail {
-    grid-auto-columns: calc((100% - 24px) / 2);
-  }
-  .wxRail-story {
-    grid-auto-columns: calc((100% - 48px) / 3);
-  }
-}
-@media (max-width: 767px) {
-  /* Figma App masters Watch Phone 390 82:13256 / Player Phone 390 82:13668 — content 350, gutter 20, bottom 76. */
-  .wx {
-    --gutter: 20px;
-    padding-bottom: 76px;
-  }
-  .wxHeader {
-    height: 125px;
-    padding: 0 20px;
-    gap: 0;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: 64px 61px;
-    box-sizing: border-box;
-  }
-  .wx .wxLogo {
-    min-width: 0;
-    width: 53px;
-    height: 40px;
-  }
-  .wxLogo .wxWordmark {
-    display: none;
-  }
-  .wxLogo .wxIcon {
-    display: block;
-    width: 40px;
-    height: 40px;
-  }
-  .wxNavigation {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    gap: 0;
-    justify-content: space-between;
-    align-items: center;
-    box-sizing: border-box;
-    height: 100%;
-    padding: 16px 0;
-  }
-  .wxHeaderActions {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .wxSignIn,
-  .wxJoin {
-    display: none;
-  }
-  .wxMain {
-    padding: 24px var(--gutter) 48px;
-    gap: 32px;
-  }
-  .wxRail {
-    grid-auto-columns: 100%;
-    gap: 24px;
-  }
-  .wxSection {
-    scroll-margin-top: 149px;
-  }
-  .wxBottom {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 76px;
-    padding: 12px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--deep);
-    z-index: 90;
-    box-sizing: border-box;
-  }
-  .wxBottom a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-size: 14px;
-    color: var(--muted);
-    text-decoration: none;
-  }
-  .wxBottom a[aria-current] {
-    color: var(--accent);
-  }
-  .wxActions {
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-  }
-  .wxActions button {
-    width: 100%;
-    height: 46px;
-    box-sizing: border-box;
-    padding: 0 16px;
-    border-radius: 8px;
-  }
-  .wxFilmIdentity {
-    margin-top: 0;
-    gap: 8px;
-  }
-  .wxFilmIdentity h1 {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .wxFilm .wxPlayer {
-    width: 100%;
-    max-width: 100%;
-  }
-}
-@media (max-width: 374px) {
-  .wxBottom a {
-    font-size: 12px;
-  }
-  .wxNavigation a {
-    font-size: 14px;
-  }
-}
-@media (min-width: 1920px) {
-  .wx {
-    --ring: 4px;
-  }
-}
-.wxTv {
-  --ring: 4px;
 }
 
 .wxStoryTapZones {
@@ -466,6 +237,6 @@
   pointer-events: none;
 }
 .wxStoryTapZones button:focus-visible {
-  outline: var(--ring) solid var(--accent);
+  outline: var(--ring) solid var(--color-tv-lime);
   outline-offset: -6px;
 }

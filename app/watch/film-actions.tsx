@@ -89,6 +89,7 @@ export function FilmActions(props: { title: string; path: string; filmId: string
     <div className="wxActions" aria-busy={busy}>
       <button
         type="button"
+        className="tv-btn-ghost"
         onClick={() => void flip()}
         aria-pressed={state.flipped}
         data-tv-focus=""
@@ -97,6 +98,7 @@ export function FilmActions(props: { title: string; path: string; filmId: string
       </button>
       <button
         type="button"
+        className="tv-btn-ghost"
         disabled={busy}
         onClick={() => void save("hit", state.reaction !== "hit")}
         aria-pressed={state.reaction === "hit"}
@@ -106,6 +108,7 @@ export function FilmActions(props: { title: string; path: string; filmId: string
       </button>
       <button
         type="button"
+        className="tv-btn-ghost"
         disabled={busy}
         onClick={() => void save("miss", state.reaction !== "miss")}
         aria-pressed={state.reaction === "miss"}
@@ -115,6 +118,7 @@ export function FilmActions(props: { title: string; path: string; filmId: string
       </button>
       <button
         type="button"
+        className="tv-btn-ghost"
         disabled={busy}
         onClick={() => void save("bunker", !state.bunker)}
         aria-pressed={state.bunker}
@@ -124,6 +128,8 @@ export function FilmActions(props: { title: string; path: string; filmId: string
       </button>
       {retry ? (
         <button
+          type="button"
+          className="tv-btn-lime"
           onClick={() => void (retry.kind === "flip" ? flip() : save(retry.kind, retry.active))}
           data-tv-focus=""
         >

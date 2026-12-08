@@ -29,9 +29,6 @@ export type FilmPlayerProps = {
   startOnMount?: boolean;
   details?: ReactNode;
   zinzan?: ZinzanExperience;
-  panelNodes?: Record<string, string>;
-  dotNodes?: string[][];
-  onZinzanView?: (view: "dots" | "detail" | "added" | "cart-error") => void;
 };
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
@@ -68,9 +65,6 @@ function Player({
   overlay,
   details,
   zinzan,
-  onZinzanView,
-  panelNodes,
-  dotNodes,
   startOnMount = false,
 }: FilmPlayerProps) {
   const openJoin = useOpenJoin();
@@ -84,16 +78,8 @@ function Player({
   }, [openJoin, membersOnly]);
   const productPins = useCallback(
     (media: HTMLVideoElement) =>
-      zinzan ? (
-        <FilmProductPins
-          media={media}
-          panelNodes={panelNodes}
-          dotNodes={dotNodes}
-          onView={onZinzanView}
-          experience={zinzan}
-        />
-      ) : null,
-    [zinzan, panelNodes, dotNodes, onZinzanView],
+      zinzan ? <FilmProductPins media={media} experience={zinzan} /> : null,
+    [zinzan],
   );
   return (
     <>

@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import type { ZinzanExperience } from "../../zinzan-overlay";
 
-type Layouts = typeof import("./shop-frames").shopFrames;
 type Confirmation = {
   lines: { product_id: string; quantity: number }[];
   cart_revision: number;
@@ -46,11 +45,7 @@ export function filmCart(call: <T>(body: Record<string, unknown>, key: string) =
 }
 
 export function usePublishedShopping(id: string, enabled: boolean) {
-  const [loaded, setLoaded] = useState<{
-    id: string;
-    layouts: Layouts;
-    experience: ZinzanExperience;
-  }>();
+  const [loaded, setLoaded] = useState<{ id: string; experience: ZinzanExperience }>();
   useEffect(() => {
     if (!enabled) return;
     const abort = new AbortController();
@@ -71,7 +66,7 @@ export function usePublishedShopping(id: string, enabled: boolean) {
     void call<{ video_id: string; moments: ZinzanExperience["moments"] }>({
       operation: "timeline.read",
     })
-      .then(async (timeline) => {
+      .then((timeline) => {
         if (
           abort.signal.aborted ||
           timeline.video_id !== id ||
@@ -79,10 +74,7 @@ export function usePublishedShopping(id: string, enabled: boolean) {
           !timeline.moments.length
         )
           return;
-        const { shopFrames } = await import("./shop-frames");
-        if (abort.signal.aborted) return;
         setLoaded({
-          layouts: shopFrames,
           id,
           experience: {
             moments: timeline.moments,
@@ -93,5 +85,5 @@ export function usePublishedShopping(id: string, enabled: boolean) {
       .catch(() => {});
     return () => abort.abort();
   }, [id, enabled]);
-  return enabled && loaded?.id === id ? loaded : undefined;
+  return enabled && loaded?.id === id ? loaded.experience : undefined;
 }

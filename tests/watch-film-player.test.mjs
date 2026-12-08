@@ -328,7 +328,7 @@ test("the player is Video.js v10 on Mux with hls.js, themed through the skin's p
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "colours come from TNGO's theme variables");
 });
 
-test("Watch frame keeps 16:9 films, 9:16 Stories and fills tiles without letterboxing", async () => {
+test("Watch keeps 16:9 films, 9:16 Stories and fills tiles without letterboxing", async () => {
   const css = (
     await Promise.all(["app/watch/watch.css", "app/watch/film-player.css"].map(read))
   ).join("\n");
@@ -336,8 +336,7 @@ test("Watch frame keeps 16:9 films, 9:16 Stories and fills tiles without letterb
   assert.match(css, /\.publishedFilm > \.tngoPlayer,[^{]*\{[^}]*--media-object-fit: contain/);
   for (const ratio of ["16 / 9", "9 / 16", "4 / 5"])
     assert.ok(css.includes(`aspect-ratio: ${ratio}`));
-  assert.match(css, /grid-auto-columns: 100%/);
-  assert.match(css, /scroll-snap-stop: always/);
+  assert.match(css, /scroll-snap-type: x mandatory/);
   assert.match(css, /\.filmPlayerSpinner/);
   assert.match(css, /@keyframes wxSpin/);
 });

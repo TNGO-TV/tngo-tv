@@ -2,11 +2,17 @@ import { logError } from "../../lib/server/log";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import { watchCatalogue, watchFlares } from "../../lib/server/watch-catalogue";
-import { filmTile, type WatchTile } from "./watch-ui";
-import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
-import layouts from "../figma-layouts/data/watch.json";
-import { WatchFrame } from "./watch-frame";
-import { watchBindings, type WatchRows } from "./watch-exact-bindings";
+import Link from "next/link";
+import { PageHead } from "../ui/page-head";
+import { filmTile, Rail, Section, type WatchTile } from "./watch-ui";
+import { WatchShell } from "./watch-shell";
+
+type WatchRows = { films: WatchTile[]; stories: WatchTile[]; flares: WatchTile[] };
+const EMPTY = {
+  Films: "No films are published yet.",
+  Stories: "No stories are published yet.",
+  Flares: "No flares are published yet.",
+} as const;
 
 export const metadata: Metadata = { title: "Watch | TNGO TV", alternates: { canonical: "/watch" } };
 
@@ -54,17 +60,59 @@ export default async function WatchPage({
     const current = active === key ? pageNumber : 1,
       offset = (current - 1) * 12;
     paged[key] = all[key].slice(offset, offset + 12);
-    // Figma 82:* keeps More on every row; it pages through the row, then returns to its first page.
+    // More pages through the row, then returns to its first page.
     more[heading] =
       paged[key].length && offset + 12 < all[key].length
         ? `/watch?${query}tab=${key}&page=${current + 1}#watch-${key}`
         : `/watch?${query}tab=${key}#watch-${key}`;
   }
-  const frames = layouts as unknown as RouteLayouts;
+  const lead = (["Films", "Stories", "Flares"] as const).find(
+    (heading) => paged[heading.toLowerCase() as keyof WatchRows].length,
+  );
   return (
-    <>
+    <WatchShell>
       <AgeGateBoundary />
-      <WatchFrame bindings={watchBindings(frames, paged, query, more)} />
-    </>
+      <div className="tv-surface">
+        <PageHead
+          eyebrow="Watch"
+          title="Films, stories and flares"
+          lede="New work from the brands and creators on TNGO."
+        >
+          <nav className="wxTabs" aria-label="Formats">
+            {(["films", "stories", "flares"] as const).map((key) => (
+              <Link
+                key={key}
+                prefetch={false}
+                className="tv-chip"
+                href={`/watch?${query}tab=${key}#watch-${key}`}
+                aria-current={active === key ? "page" : undefined}
+                data-tv-focus=""
+              >
+                {key[0].toUpperCase() + key.slice(1)}
+              </Link>
+            ))}
+          </nav>
+        </PageHead>
+        <main className="wxMain tv-container">
+          {(["Films", "Stories", "Flares"] as const).map((heading) => {
+            const key = heading.toLowerCase() as keyof WatchRows;
+            return (
+              <Section
+                key={heading}
+                heading={heading}
+                more={paged[key].length ? more[heading] : undefined}
+              >
+                <Rail
+                  items={paged[key]}
+                  kind={key === "films" ? "film" : key === "stories" ? "story" : "flare"}
+                  priority={heading === lead}
+                  empty={EMPTY[heading]}
+                />
+              </Section>
+            );
+          })}
+        </main>
+      </div>
+    </WatchShell>
   );
 }
