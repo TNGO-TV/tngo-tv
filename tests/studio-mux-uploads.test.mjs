@@ -212,3 +212,50 @@ test("provider measurements reject a browser-claimed Film with portrait media", 
     0,
   );
 });
+test("a request Mux refused is sent again under the same reservation", async (t) => {
+  const f = await fixture(t);
+  let created = 0;
+  let refuse = true;
+  const sent = [];
+  const mux = {
+    ingest: async (original, assetId) => {
+      created++;
+      sent.push(assetId);
+      if (refuse) throw Error("MUX_REFUSED");
+      return {
+        id: "muxasset0000000001",
+        status: "preparing",
+        passthrough: JSON.stringify({ assetId, originalId: original.originalId }),
+      };
+    },
+    asset: async () => ({ id: "muxasset0000000001", status: "preparing" }),
+  };
+  await assert.rejects(
+    f.startStudioMuxUpload(f.scope, f.request, f.input, mux),
+    (error) => error.code === "MUX_INGEST_UNCONFIRMED",
+  );
+  assert.equal(
+    f.raw.prepare("SELECT error_code FROM studio_mux_uploads").get().error_code,
+    "MUX_REFUSED",
+  );
+  await assert.rejects(
+    f.startStudioMuxUpload(f.scope, f.request, f.input, mux),
+    (error) => error.code === "MUX_INGEST_UNCONFIRMED",
+  );
+  refuse = false;
+  const view = await f.startStudioMuxUpload(f.scope, f.request, f.input, mux);
+  assert.equal(view.status, "processing");
+  assert.equal(created, 3);
+  assert.equal(new Set(sent).size, 1);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM studio_mux_uploads").get().n, 1);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM media_assets").get().n, 1);
+  assert.equal(
+    f.raw.prepare("SELECT status FROM media_original_deliveries").get().status,
+    "accepted",
+  );
+  assert.equal(
+    (await f.startStudioMuxUpload(f.scope, f.request, f.input, mux)).status,
+    "processing",
+  );
+  assert.equal(created, 3);
+});

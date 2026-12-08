@@ -51,7 +51,8 @@ export function createStudioMux(
         )
         .catch(() => "unreadable");
       console.error(JSON.stringify({ event: "studio.mux.request_failed", status: response.status, type }));
-      throw new Error("MUX_UNAVAILABLE");
+      // A 4xx answer means Mux refused the request and created nothing, so it is safe to send again.
+      throw new Error(response.status >= 400 && response.status < 500 ? "MUX_REFUSED" : "MUX_UNAVAILABLE");
     }
     const result = (await response.json()) as { data?: StudioMuxAsset };
     if (!result.data || !muxId.test(result.data.id)) throw new Error("MUX_RECEIPT_INVALID");
