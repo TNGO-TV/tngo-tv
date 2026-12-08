@@ -20,8 +20,7 @@ body:has(.acLight) {
 .acLight h2 {
   font-size: 32px;
 }
-.acCourseRow,
-.acCourseGrid {
+.acCourseRow {
   display: grid;
   gap: 24px;
   min-width: 0;
@@ -73,55 +72,12 @@ body:has(.acLight) {
 .acProgress::-moz-progress-bar {
   background: var(--accent);
 }
-.acFilters {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.acFilters label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 700;
-}
-.acFilters select {
-  min-height: 44px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: inherit;
-  background: var(--page);
-  max-width: 100%;
-}
 .acLight :is(a, button, select):focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-.acLight .taMeta,
-.acLight .taProse p,
-.acLight .taProse li {
+.acLight .taMeta {
   color: var(--ink);
-}
-.acSales {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
-  align-items: start;
-  gap: 32px;
-}
-.acSalesMain {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-.acSalesTitle {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.acSalesTitle p {
-  margin: 0;
 }
 .acBuyCard {
   border: 1px solid var(--border);
@@ -143,9 +99,6 @@ body:has(.acLight) {
 .acBuyCard .academyEnrollmentSecondary {
   display: none;
 }
-.acMobileBuy {
-  display: none;
-}
 .acCertificateList {
   list-style: none;
   padding: 0;
@@ -162,17 +115,11 @@ body:has(.acLight) {
   justify-content: space-between;
 }
 @media (min-width: 1700px) {
-  .acCourseGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .acCourseRow {
     --ac-visible: min(4, var(--ac-cards, 4));
   }
 }
 @media (max-width: 1000px) {
-  .acSales {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
   .acLight {
     padding-inline: 32px;
   }
@@ -188,8 +135,7 @@ body:has(.acLight) {
   .acLight h2 {
     font-size: 24px;
   }
-  .acCourseRow,
-  .acCourseGrid {
+  .acCourseRow {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: 100%;
@@ -197,78 +143,20 @@ body:has(.acLight) {
     scroll-snap-type: x mandatory;
     gap: 20px;
   }
-  .acFilters {
-    gap: 12px;
-  }
-  .acFilters label {
-    flex-direction: column;
-    align-items: flex-start;
-    flex: 1;
-    min-width: 0;
-  }
-  .acFilters select {
-    width: 100%;
-    padding: 8px;
-  }
-  .acSales {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
-  .acSalesMain {
-    display: contents;
-  }
-  .acSalesTitle {
-    order: 0;
-  }
   .acBuyCard {
     order: 1;
     position: static;
     width: 100%;
     padding: 20px;
   }
-  .acSalesMain > .taSection {
-    order: 2;
-    width: 100%;
-  }
   .acLight[data-academy="course"] {
     padding-bottom: 112px;
-  }
-  .acMobileBuy {
-    display: block;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 80;
-    background: var(--paper);
-    color: var(--ink);
-    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
-  }
-  .acMobileBuy .taBuy {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .acMobileBuy .academyEnrollmentSecondary {
-    display: none;
-  }
-  .acMobileBuy .taPrice {
-    font-size: 24px;
   }
   .acCertificateList li {
     padding: 20px;
     flex-direction: column;
     gap: 16px;
   }
-}
-
-.acCheckout {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
-  align-items: start;
 }
 .acCheckoutPanel {
   border: 1px solid var(--border);
@@ -282,142 +170,16 @@ body:has(.acLight) {
 .acCheckoutPanel h2 {
   margin: 0;
 }
-.acOrderTotals {
-  margin: 0;
-  display: grid;
-  gap: 16px;
-}
-.acOrderTotals div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.acOrderTotals dd {
-  margin: 0;
-}
 @media (max-width: 600px) {
-  .acCheckout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
   .acCheckoutPanel {
     padding: 20px;
   }
 }
-
-.acLesson button {
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-  text-decoration: none;
-}
-.acLesson {
-  padding: 32px 64px 64px;
-  color: var(--text);
-  background: var(--page);
-}
-.acLessonHeader {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-.acLessonHeader > a {
-  color: inherit;
-  font-size: 18px;
-  text-decoration: none;
-  margin-right: auto;
-}
-.acLessonHeader progress {
-  accent-color: var(--accent);
-  max-width: 180px;
-}
-.acLessonGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 32px;
-}
 .acLessonMain {
   min-width: 0;
 }
-.acLessonTitle {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  align-items: center;
-}
-.acLessonTitle h1 {
-  font-size: 32px;
-  line-height: 1.3;
-}
-.acLessonTabs {
-  display: flex;
-  overflow-x: auto;
-  gap: 8px;
-  margin: 24px 0;
-}
-.acLessonTabs [aria-selected="true"] {
-  border-bottom: 3px solid var(--accent);
-}
-.acLessonOutline {
-  border: 1px solid var(--border);
-  padding: 24px;
-  border-radius: 12px;
-}
-.acLessonOutline h2 {
-  font-size: 24px;
-}
-.acLessonOutline h3 {
-  font-size: 16px;
-}
-.acLessonOutline button {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-  text-align: left;
-  margin-bottom: 8px;
-}
-.acLessonOutline [aria-current="step"] {
-  border-color: var(--accent);
-}
-.acLessonOutline small {
-  color: var(--muted);
-}
-.acNotes {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.acNotes textarea {
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  min-height: 160px;
-  padding: 16px;
-  font-size: 16px;
-}
-.acNotes article {
-  border-block-end: 1px solid var(--border);
-  padding: 16px 0;
-}
-.acNotes article p,
 .acArticle {
   white-space: pre-wrap;
-}
-.acDocument iframe {
-  width: 100%;
-  aspect-ratio: 4/5;
-  border: 0;
-}
-.acSlides iframe {
-  width: 100%;
-  aspect-ratio: 16/9;
-  border: 0;
 }
 .acQuiz,
 .acQuizResult {
@@ -441,52 +203,11 @@ body:has(.acLight) {
   align-items: center;
   min-height: 48px;
 }
-.acLesson :is(button, a, input, textarea):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.acLesson button:disabled {
-  opacity: 0.5;
-}
 @media (max-width: 900px) {
-  .acLesson {
-    padding: 24px 20px 48px;
-  }
-  .acLessonGrid {
-    grid-template-columns: 1fr;
-  }
-  .acLessonHeader {
-    flex-wrap: wrap;
-  }
-  .acLessonTitle {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .acLessonTitle h1 {
-    font-size: 24px;
-  }
-  .acLessonOutline {
-    padding: 20px;
-  }
   .acQuiz,
   .acQuizResult {
     padding: 20px;
   }
-}
-@media (min-width: 1700px) {
-  .acLessonGrid {
-    grid-template-columns: minmax(0, 1fr) 440px;
-  }
-}
-.acTranscript input {
-  display: block;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 12px;
-  min-height: 44px;
-  width: 100%;
 }
 
 .acInteractiveVideo {
@@ -541,31 +262,8 @@ body:has(.acLight) {
     padding-inline: 20px;
   }
 }
-
-.acNotes label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.acNotes textarea {
-  width: 100%;
-}
-.acLessonTabs button {
-  white-space: nowrap;
-  flex: none;
-}
 .acLessonMain a {
   color: var(--accent);
-}
-.acLesson {
-  --page: var(--shop-light-page);
-  --deep: var(--shop-light-deep);
-  --panel: var(--shop-light-deep);
-  --raised: var(--shop-light-raised);
-  --border: var(--shop-light-border);
-  --text: var(--shop-light-text);
-  --muted: var(--shop-light-muted);
-  --subdued: var(--shop-light-subdued);
 }
 .acLessonMain a {
   color: var(--text);

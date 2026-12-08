@@ -1,4 +1,4 @@
-/* The placecard's empty-slot panel (placecard.tsx). Moved from news-placecards.css;
+/* The placecard's empty-slot panel (placecard.tsx). Moved from the old news placecard sheet;
    calendar.css held the same rule. The media frame itself is editorial/media-frame.css. */
 .edMedia.edPlacecard {
   background: color-mix(in srgb, var(--ink) 8%, var(--paper, #f4f5ef));

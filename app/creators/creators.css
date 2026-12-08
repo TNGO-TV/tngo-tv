@@ -1,46 +1,5 @@
 /* Creator home, shared Creator rows and creator onboarding. Tokens from app/globals.css. */
-.creatorHome {
-  background: var(--page);
-  color: var(--text);
-  font-family: var(--body);
-}
 /* Hero: exactly 16:9 at every width; the media slot fills it, the button sits on top. */
-.creatorHero {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--panel);
-}
-.creatorHeroMedia {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, var(--raised) 0%, var(--panel) 55%, var(--deep) 100%);
-}
-.creatorHeroMedia img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.creatorHeroCopy {
-  position: absolute;
-  left: var(--page-gutter);
-  bottom: 48px;
-  display: flex;
-  gap: 12px;
-}
-.creatorSrOnly {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 .creatorPrimary {
   display: inline-flex;
   align-items: center;
@@ -76,153 +35,10 @@
   text-decoration: none;
   cursor: pointer;
 }
-:is(.creatorHome, .creatorOnboarding, .creatorChannel)
-  :is(a, button, input, textarea):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.creatorHome .frameFoot {
-  margin: 0;
-  padding: 28px var(--page-gutter) 32px;
-}
-
-.creatorShelf {
-  padding: 32px var(--page-gutter);
-  background: var(--page);
-  overflow-x: clip;
-}
-.creatorShelf--panel {
-  background: var(--panel);
-}
-.creatorHome .creatorShelfTitle {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0;
-}
-.creatorTiles {
-  display: flex;
-  gap: 16px;
-  margin: 0;
-  padding: 0 0 4px;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: thin;
-}
-.creatorTile {
-  flex: 0 0 auto;
-  min-width: 0;
-}
 /* Laptop (701-1599px). Each tile's art holds its exact ratio; widths step per display. */
-.creatorTiles--film .creatorTile {
-  width: 384px;
-}
-.creatorTiles--story .creatorTile {
-  width: 200px;
-}
-.creatorTiles--flare .creatorTile {
-  width: 264px;
-}
-.creatorTile a {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--text);
-  text-decoration: none;
-}
-.creatorTileArt {
-  display: block;
-  overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(135deg, var(--raised), var(--panel));
-  border: 1px solid var(--border);
-}
-.creatorTileArt img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.creatorTiles--film .creatorTileArt {
-  aspect-ratio: 16 / 9;
-}
-.creatorTiles--story .creatorTileArt {
-  aspect-ratio: 9 / 16;
-}
-.creatorTiles--flare .creatorTileArt {
-  aspect-ratio: 4 / 5;
-}
-.creatorShelf--panel .creatorTileArt,
-.creatorRow--panel .creatorTileArt {
-  background: linear-gradient(135deg, var(--raised), var(--page));
-}
 /* Titles wrap; two lines of space are always reserved and nothing is cut off. */
-.creatorTileTitle {
-  display: block;
-  min-height: calc(2 * 1.3em);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: break-word;
-}
-
-@media (max-width: 700px) {
-  .creatorHeroCopy {
-    left: 20px;
-    bottom: 16px;
-  }
-  .creatorShelf {
-    padding: 24px 20px;
-  }
-  .creatorTiles {
-    gap: 12px;
-  }
-  .creatorTiles--film .creatorTile {
-    width: 300px;
-  }
-  .creatorTiles--story .creatorTile {
-    width: 132px;
-  }
-  .creatorTiles--flare .creatorTile {
-    width: 168px;
-  }
-  .creatorHome .frameFoot {
-    padding: 28px 20px 32px;
-  }
-}
-@media (min-width: 1600px) {
-  .creatorHeroCopy {
-    bottom: 72px;
-  }
-  .creatorHeroCopy .creatorPrimary {
-    min-height: 56px;
-    padding: 0 28px;
-    font-size: 20px;
-  }
-  .creatorShelf {
-    padding-block: 40px;
-  }
-  .creatorTiles {
-    gap: 20px;
-  }
-  .creatorTiles--film .creatorTile {
-    width: 448px;
-  }
-  .creatorTiles--story .creatorTile {
-    width: 240px;
-  }
-  .creatorTiles--flare .creatorTile {
-    width: 320px;
-  }
-}
 
 /* Creator sign-up: Clerk form only, without its heading or helper line. */
-.creatorSignUp .cl-header,
-.creatorSignUp .cl-footerActionText {
-  display: none;
-}
 
 /* Creator onboarding */
 .creatorOnboarding {
@@ -251,22 +67,6 @@
 }
 .creatorOnboarding h1:focus {
   outline: none;
-}
-.creatorSteps {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.creatorSteps li {
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-}
-.creatorSteps li[data-done="true"] {
-  background: var(--accent);
 }
 .creatorField {
   display: flex;
@@ -298,25 +98,6 @@
 .creatorField small {
   color: var(--red);
   font-size: 13px;
-}
-.creatorHandle {
-  display: flex;
-  align-items: stretch;
-}
-.creatorHandle b {
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-right: 0;
-  border-radius: 6px 0 0 6px;
-  background: var(--raised);
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 500;
-}
-.creatorHandle input {
-  border-radius: 0 6px 6px 0;
 }
 .creatorReview {
   display: grid;
@@ -369,15 +150,6 @@
 }
 
 /* Creator masters 191:159 / 191:302 / 191:752. */
-.creatorHome {
-  padding: 48px 80px 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 32px;
-  min-height: 100vh;
-}
-.creatorHome h1,
 .creatorOnboarding h1 {
   position: static;
   width: auto;
@@ -389,59 +161,6 @@
   line-height: 1.05;
   letter-spacing: -1.5px;
 }
-.creatorHero,
-.creatorSlot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--raised);
-}
-.creatorHero {
-  aspect-ratio: 16/9;
-}
-.creatorHero > img,
-.creatorSlot > img.creatorEmptyMark {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-}
-.creatorTools,
-.creatorFormats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  width: 100%;
-  align-items: start;
-}
-.creatorTools a {
-  color: var(--text);
-  text-decoration: none;
-}
-.creatorHome h2 {
-  font-size: 24px;
-  line-height: 1.2;
-  margin: 0 0 12px;
-  font-weight: 700;
-}
-.creatorSlot--film {
-  aspect-ratio: 16/9;
-}
-.creatorSlot--story {
-  aspect-ratio: 9/16;
-}
-.creatorSlot--flare {
-  aspect-ratio: 4/5;
-}
-.creatorSlot > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.creatorHome .creatorPrimary,
 .creatorOnboarding .creatorPrimary,
 .creatorOnboarding .creatorSecondary {
   border-radius: 999px;
@@ -509,21 +228,12 @@
   background: transparent;
 }
 @media (min-width: 1920px) {
-  .creatorHome,
   .creatorOnboarding:has(.creatorOnboarding) {
     padding-left: 96px;
     padding-right: 96px;
   }
 }
 @media (max-width: 767px) {
-  .creatorHome {
-    padding: 32px 20px 40px;
-    gap: 24px;
-  }
-  .creatorTools,
-  .creatorFormats {
-    grid-template-columns: 1fr;
-  }
   .creatorOnboarding:has(.creatorOnboarding) {
     padding: 32px 20px 40px;
   }

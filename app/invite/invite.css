@@ -132,26 +132,6 @@
     padding-right: 96px;
   }
 }
-
-.invitationForm .invitationAgreement {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 12px;
-}
-.invitationForm .invitationAgreement input {
-  min-height: 16px;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  margin: 0;
-  accent-color: var(--accent);
-}
-.invitationOutline {
-  background: transparent;
-  color: var(--text);
-  border: 1.5px solid var(--border);
-}
 /* Foundations geometry is scoped here; other threads' header styles are untouched. */
 .invitationShell .siteHeader.foundationsHeader {
   height: 88px;
@@ -235,13 +215,6 @@
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
-.invitationAccountHome h1 {
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: -0.5px;
-  font-weight: 700;
-  margin-bottom: 48px;
-}
 .invitationIdentity {
   display: flex;
   flex-direction: column;
@@ -260,16 +233,6 @@
 .invitationIdentity p {
   font-size: 14px;
   line-height: 1.4;
-}
-.invitationAccountHome .invitationActions {
-  margin-bottom: 48px;
-}
-.invitationAccountHome .invitationSecondary {
-  background: var(--raised);
-  color: var(--text);
-}
-.invitationPhoneOrder {
-  display: none;
 }
 @media (max-width: 1023px) {
   .invitationShell .foundationsMenu {
@@ -342,27 +305,11 @@
     color: var(--muted);
     text-decoration: none;
   }
-  .invitationAccountHome {
-    padding-top: 24px;
-  }
-  .invitationAccountHome h1,
-  .invitationIdentity,
-  .invitationAccountHome .invitationActions {
+  .invitationIdentity {
     margin-bottom: 32px;
-  }
-  .invitationAccountHome .invitationButton {
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .invitationAccountHome .invitationPhoneOrder {
-    display: flex;
   }
 }
 
 .invitationPage .invitationButton {
   color: var(--on-accent);
-}
-.invitationPage .invitationOutline,
-.invitationPage .invitationSecondary {
-  color: var(--text);
 }

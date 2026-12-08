@@ -410,11 +410,10 @@ test("the release omits the retired file data/official-channel-media.json", asyn
 });
 
 test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or release", async () => {
-  const [route, page, css, google, migration, secret, attachment, verification] = await Promise.all(
+  const [route, page, google, migration, secret, attachment, verification] = await Promise.all(
     [
       read("app/api/studio/drive-migration/route.ts"),
       read("app/studio/intake/page.tsx"),
-      read("app/studio/migration/migration.css"),
       read("lib/server/google-drive-transfer.ts"),
       read("lib/server/drive-migration.ts"),
       read("lib/server/drive-transfer-secret.ts"),
@@ -473,7 +472,4 @@ test("the transfer stays owner-only, cloud-to-cloud and separate from Stream or 
   assert.doesNotMatch(secret, /INSERT[\s\S]*accessToken|UPDATE[\s\S]*refreshToken/);
 
   assert.match(route, /needsReauthorization \|\|\s*!retryable \|\|/);
-  assert.match(css, /overflow-x:clip/);
-  assert.match(css, /@media\(max-width:620px\)/);
-  assert.match(css, /\.migrationItems article\{min-width:0;grid-template-columns:44px/);
 });

@@ -290,8 +290,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     homepage,
     /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/,
   );
-  assert.match(styles, /\.playerSection/);
-  assert.match(styles, /\.brandBenefits/);
   assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
   // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
   assert.match(homepage, /<EditorialHeader active="Home"/);
@@ -303,19 +301,17 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
-  assert.match(styles, /\.sitePrimaryNav > a,[\s\S]*?font-size:\s*15px/);
+  assert.match(styles, /\.sitePrimaryNav > a \{[\s\S]*?font-size:\s*15px/);
   assert.match(styles, /@media \(max-width: 1100px\)[\s\S]*?font-size:\s*14px/);
   assert.match(
     styles,
-    /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav > a,[\s\S]*?font-size:\s*14px/,
+    /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav > a \{[\s\S]*?font-size:\s*14px/,
   );
-  assert.doesNotMatch(styles, /\.sitePrimaryNav > a,[\s\S]{0,180}?font-size:\s*10px/);
+  assert.doesNotMatch(styles, /\.sitePrimaryNav > a \{[\s\S]{0,180}?font-size:\s*10px/);
   assert.match(
     styles,
     /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav \{[\s\S]*?display:\s*flex/,
   );
-  assert.match(styles, /\.academyNav\[open\][\s\S]*?display:\s*flex/);
-  assert.match(styles, /\.partnerPlacementPair \.homepagePartnerPlacement:only-child/);
   assert.doesNotMatch(homepage, /slice\(0,\s*1\)/);
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 0);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 0);

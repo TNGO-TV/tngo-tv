@@ -4,7 +4,6 @@ import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
 import "../editorial/media-frame.css";
 import "../home-sections/placecard.css";
 import "../watch/watch.css";
-import "./news-placecards.css";
 import { FilmPlayer } from "../watch/film-player";
 import { Placecard } from "../home-sections/placecard";
 import { RowHeading } from "../editorial/public-shell";

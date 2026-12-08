@@ -60,21 +60,6 @@
   border-bottom: 3px solid var(--accent);
   padding-bottom: 8px;
 }
-.shopGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  width: 100%;
-}
-.shopTile {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  color: var(--text);
-  text-decoration: none;
-}
-.shopTile h2,
 .shopRow h2 {
   margin: 0;
   font: 700 18px/1.25 var(--body);
@@ -82,43 +67,13 @@
   white-space: normal;
   min-width: 0;
 }
-.shopTile p,
 .shopRow p {
   margin: 0;
   font: 500 14px/1.4 var(--body);
   color: var(--muted);
 }
-.shopTile .edPlacecard {
-  width: 100%;
-  margin: 0;
-  min-height: 0;
-  background: var(--shop-placeholder);
-  color: var(--subdued);
-  border-radius: 10px;
-}
 .shopShell[data-studio] .edPlacecard {
   background: var(--raised);
-}
-.shopTile [data-placeholder-kind]::after {
-  font: 500 14px/1.4 var(--body);
-  letter-spacing: 0;
-}
-.shopTile [data-placeholder-kind]::before {
-  font: 700 12px/1.3 var(--body);
-  letter-spacing: 1.2px;
-  padding: 5px 10px;
-  background: var(--text);
-  color: var(--page);
-}
-.shopPhoto {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/5;
-  border-radius: 10px;
-}
-.shopDetail {
-  width: min(608px, 100%);
 }
 .shopButton {
   display: inline-flex;
@@ -163,15 +118,6 @@
   gap: 8px;
   min-width: 0;
   flex: 1;
-}
-.shopOrderSummary {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 12px 24px;
-  margin: 0;
-}
-.shopOrderSummary dd {
-  margin: 0;
 }
 .shopStatus {
   font: 400 16px/1.5 var(--body);
@@ -323,11 +269,9 @@
 .shopRefundForm input {
   max-width: 200px;
 }
-.shopTile h2.edTextPlaceholder,
 .shopRow h2.edTextPlaceholder {
   color: var(--text);
 }
-.shopTile p.edTextPlaceholder,
 .shopRow p.edTextPlaceholder {
   color: var(--muted);
 }
@@ -368,9 +312,6 @@ body:has(#shop-root) > .siteFooterHelp {
   .shopContent {
     padding-inline: 40px;
   }
-  .shopGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 767px) {
   .shopShell {
@@ -382,19 +323,6 @@ body:has(#shop-root) > .siteFooterHelp {
   .shopContent h1 {
     font: 700 32px/1.15 var(--display);
     letter-spacing: -0.5px;
-  }
-  .shopGrid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .shopGrid > .shopTile {
-    flex: 0 0 100%;
-    scroll-snap-align: start;
-  }
-  .shopDetail {
-    width: 100%;
   }
   .shopBottom {
     display: flex;
@@ -446,23 +374,10 @@ body:has(#shop-root) > .siteFooterHelp {
     display: none;
   }
 }
-
-.shopTotal {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  font: 500 14px/1.4 var(--body);
-}
-.shopTotal .edTextPlaceholder {
-  color: var(--text);
-}
-.shopTile h2,
 .shopRow h2 {
   min-height: 23px;
 }
-.shopTile p,
-.shopRow p,
-.shopTotal {
+.shopRow p {
   min-height: 20px;
 }
 @media (max-width: 767px) {
@@ -488,21 +403,6 @@ body:has(#shop-root) > .siteFooterHelp {
 }
 .shopRow p,
 .shopRow p.edTextPlaceholder {
-  color: var(--text);
-}
-
-.shopOrderSummary {
-  width: 100%;
-  grid-template-columns: 1fr auto;
-  font: 500 14px/1.4 var(--body);
-}
-.shopOrderSummary :is(dt, dd) {
-  min-height: 20px;
-}
-.shopOrderSummary dd {
-  text-align: right;
-}
-.shopOrderSummary .edTextPlaceholder {
   color: var(--text);
 }
 
@@ -604,14 +504,6 @@ body:has(#shop-root) > .siteFooterHelp {
 .shopRefundForm input::placeholder {
   color: var(--text);
   opacity: 1;
-}
-#shop-root .shopTile .edMedia.edPlacecard {
-  background: var(--shop-placeholder);
-  border: 0;
-  box-shadow: none;
-}
-#shop-root[data-studio] .shopTile .edMedia.edPlacecard {
-  background: var(--raised);
 }
 /* Match the exported Foundation H1 text-box height at Desktop and TV widths. */
 @media (min-width: 768px) {
