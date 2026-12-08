@@ -17,12 +17,6 @@ export type WatchTile = {
 
 /** Desktop Figma 82:13101 / 82:13581 visible columns. CSS still collapses on tablet/phone. */
 export const PLACECARD_COUNTS = { film: 3, story: 5, flare: 4 } as const;
-export const PLACECARD_SIZE: Record<TileKind, string> = {
-  film: "16:9 · 1920×1080",
-  story: "9:16 · 1080×1920",
-  flare: "4:5 · 1080×1350",
-};
-export const headingKind = { Films: "film", Stories: "story", Flares: "flare" } as const;
 
 function thumbnailSrcSet(image: string) {
   const separator = image.includes("?") ? "&" : "?";

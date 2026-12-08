@@ -9,13 +9,7 @@ import { FilmPlayer } from "../watch/film-player";
 import { Placecard } from "../home-sections/placecard";
 import { RowHeading } from "../editorial/public-shell";
 import type { SpotlightMedia } from "../../lib/server/news-spotlight";
-import type {
-  NewsArticleRecord,
-  NewsBlock,
-  NewsSeries,
-  NewsSpan,
-  NewsSponsor,
-} from "../../lib/domain/news";
+import type { NewsArticleRecord, NewsBlock, NewsSeries, NewsSpan } from "../../lib/domain/news";
 import {
   CANONICAL_ORIGIN,
   hasNewsPhoto,
@@ -26,8 +20,6 @@ import {
   seriesTitle,
 } from "../../lib/domain/news";
 import { heroSrcSet } from "../../lib/domain/news-image";
-
-export const NEWS_ROW_CARDS = 3;
 export const NEWS_MORE_CARDS = 3;
 export function NewsTile({
   article,
@@ -66,23 +58,6 @@ export function NewsCard({ article, sizes }: { article: NewsArticleRecord; sizes
         {displayEditionDate(article.editionDate)}
       </time>
     </PublicAnchor>
-  );
-}
-export function SponsorLockup({ sponsor }: { sponsor: NewsSponsor; className?: string }) {
-  return (
-    <span className="edSponsor">
-      <span>Sponsored by</span>
-      <PublicAnchor href={sponsor.url} rel="sponsored noopener" target="_blank">
-        <img
-          src={sponsor.logo}
-          srcSet={`${sponsor.logo} 1x`}
-          loading="lazy"
-          width={sponsor.logoWidth}
-          height={sponsor.logoHeight}
-          alt="ShotBonus"
-        />
-      </PublicAnchor>
-    </span>
   );
 }
 // ---------- article body ----------

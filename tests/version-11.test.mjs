@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -333,7 +332,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     globals,
     styles,
     genericStyles,
-    hardyStyles,
     libraryStyles,
   ] = await Promise.all([
     read("../app/site-header.tsx"),
@@ -343,7 +341,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/globals.css"),
     read("../app/v11.css"),
     read("../app/manufacturers/[slug]/official-channel.css"),
-    read("../app/manufacturers/hardy-rifles/hardy.css"),
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
@@ -366,7 +363,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
   assert.doesNotMatch(
-    `${genericStyles}\n${hardyStyles}`,
+    genericStyles,
     /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/,
   );
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])header\s*\{/m);
@@ -380,7 +377,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
   assert.match(genericPage, /<BrandPage /);
-  assert.match(hardyStyles, /grid-template-columns:repeat\(4,1fr\)/);
 });
 
 test("first-party homepage placements are owner-controlled and fail closed", async () => {

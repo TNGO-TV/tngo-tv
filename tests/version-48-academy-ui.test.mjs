@@ -42,7 +42,6 @@ const academyPages = [
   "../app/academy/learn/[courseId]/page.tsx",
   "../app/academy/course-paywall.tsx",
   "../app/academy/purchase/[courseId]/payment.tsx",
-  "../app/academy/course-preview/structure-preview.tsx",
 ];
 
 test("Academy catalogues use published inventory and the five approved channels", async () => {
@@ -157,8 +156,7 @@ test("learner library requires identity and shows only account-backed enrollment
 });
 
 test("Academy keeps marketing disclosures and imagery provenance explicit", async () => {
-  const [publicData, partnerPlacement, css, ui] = await Promise.all([
-    read("../lib/server/academy-public.ts"),
+  const [partnerPlacement, css, ui] = await Promise.all([
     read("../app/homepage-partner-slot.tsx"),
     read("../app/academy/academy.css"),
     read("../app/academy/_ui/academy-ui.css"),
@@ -167,7 +165,6 @@ test("Academy keeps marketing disclosures and imagery provenance explicit", asyn
     "\n",
   );
   assert.doesNotMatch(academySource, /href="\/channel-studio"/);
-  assert.match(publicData, /opportunity\.status = 'open'/);
   assert.match(partnerPlacement, /return "TNGO house message"/);
   assert.match(partnerPlacement, /return `Presented by \$\{message\.partnerName\}`/);
   assert.match(partnerPlacement, /return `Partner message · \$\{message\.partnerName\}`/);

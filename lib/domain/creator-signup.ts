@@ -7,7 +7,6 @@
  * Nothing is published in either mode; public pages show only reviewed, allowlisted fields.
  */
 export type CreatorSignupMode = "self-serve" | "apply";
-export const CREATOR_SIGNUP_MODES: readonly CreatorSignupMode[] = Object.freeze(["apply", "self-serve"]);
 export const DEFAULT_CREATOR_SIGNUP_MODE: CreatorSignupMode = "apply";
 
 export function creatorSignupMode(value: unknown): CreatorSignupMode {

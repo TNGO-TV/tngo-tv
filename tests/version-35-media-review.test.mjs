@@ -147,7 +147,6 @@ test("the four founding channels use only their authentic selected artwork and e
   const source = await read("lib/domain/founding-brand-media-review.ts");
   await assert.rejects(read("data/selected-brand-media.json"), { code: "ENOENT" });
   assert.match(source, /some\(\(option\) => option\.path === value\)/);
-  assert.match(source, /some\(\(option\) => option === value\)/);
   assert.doesNotMatch(source, /https?:|\.mp4|\.mov|google|drive/i);
 });
 

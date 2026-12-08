@@ -1,15 +1,5 @@
 import { env } from "cloudflare:workers";
-import {
-  LAUNCH_CURRENCY_FLAGS,
-  type CommerceCurrencyFlags,
-  applyStripeAdaptivePricing as applyAdaptive,
-  isAdaptivePricingEnabled,
-  resolveVisitorCurrency,
-  settlementCurrency,
-  launchCurrency,
-  formatMoneyMinor,
-  normalizeCurrency,
-} from "../domain/commerce-currency";
+import { LAUNCH_CURRENCY_FLAGS, type CommerceCurrencyFlags, applyStripeAdaptivePricing as applyAdaptive, formatMoneyMinor, normalizeCurrency } from "../domain/commerce-currency";
 
 function truthy(value: string | undefined): boolean | null {
   const raw = value?.trim().toLowerCase() ?? "";
@@ -29,24 +19,8 @@ export function commerceCurrencyFlags(): CommerceCurrencyFlags {
   };
 }
 
-export function visitorCurrency(countryCode?: string | null): string {
-  return resolveVisitorCurrency({ countryCode, flags: commerceCurrencyFlags() });
-}
-
-export function stripeSettlementCurrency(): string {
-  return settlementCurrency();
-}
-
-export function academyLaunchCurrency(): string {
-  return launchCurrency();
-}
-
 export function applyStripeAdaptivePricing(body: URLSearchParams): URLSearchParams {
   return applyAdaptive(body, commerceCurrencyFlags());
-}
-
-export function adaptivePricingEnabled(): boolean {
-  return isAdaptivePricingEnabled(commerceCurrencyFlags());
 }
 
 export { formatMoneyMinor, normalizeCurrency, LAUNCH_CURRENCY_FLAGS };

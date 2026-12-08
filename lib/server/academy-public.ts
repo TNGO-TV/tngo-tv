@@ -65,29 +65,6 @@ export type LearnerAcademyCourse = PublishedAcademyCourse & {
   enrolledAt: string;
 };
 
-export async function listOpenAcademyOpportunities(channelSlug?: string) {
-  const filter = channelSlug ? " AND channel.slug = ?" : "";
-  const result = await getD1()
-    .prepare(
-      `
-      SELECT opportunity.id, opportunity.title, opportunity.description,
-             opportunity.opportunity_type AS opportunityType,
-             opportunity.placement_key AS placementKey, opportunity.status
-      FROM academy_marketing_opportunities opportunity
-      LEFT JOIN channels channel
-        ON channel.id = opportunity.academy_channel_id
-       AND channel.organization_id = opportunity.organization_id
-      WHERE opportunity.organization_id = 'org_tngo'
-        AND opportunity.status = 'open'${filter}
-      ORDER BY opportunity.created_at ASC, opportunity.title ASC
-      LIMIT 20
-    `,
-    )
-    .bind(...(channelSlug ? [channelSlug] : []))
-    .all<OpenAcademyOpportunity>();
-  return result.results;
-}
-
 export {
   listPublishedAcademyCourses,
   getPublishedAcademyCourse,

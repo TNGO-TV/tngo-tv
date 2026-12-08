@@ -54,31 +54,6 @@ export function bindFooter(tree: Tree, set: Set) {
   }
 }
 
-/** Published D1 courses fill the frame's Course card slots in order. Empty slots keep the
- * frame's placeholder text and media; nothing is hidden when there are no courses. */
-export function academyHomeBindings(layouts: RouteLayouts, courses: PublishedAcademyCourse[]) {
-  return bindDevices(layouts, (tree, set) => {
-    const fill = (sectionName: string, items: PublishedAcademyCourse[]) => {
-      const section = tree.section(sectionName);
-      if (section)
-        tree.find(section, "Course card").forEach((card, index) => {
-          if (items[index]) bindCourseCard(tree, set, card, items[index]);
-        });
-    };
-    fill("Course catalogue", courses);
-    fill(
-      "Skills and training",
-      courses.filter((course) => course.academyChannelSlug === "skills-and-training"),
-    );
-    const catalogue = tree.section("Course catalogue");
-    if (catalogue)
-      set(tree.find(catalogue, "Input")[0], {
-        input: { name: "q", type: "search", label: "Search courses", action: "/search" },
-      });
-    bindFooter(tree, set);
-  });
-}
-
 const filterOptions: Record<keyof CourseFilters, Array<{ value: string; label: string }>> = {
   level: [
     { value: "", label: "All levels" },

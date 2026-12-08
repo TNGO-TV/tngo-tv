@@ -23,12 +23,6 @@ export type FoundingDriveCanonicalItem = {
 
 export const foundingDriveCanonicalItems: readonly FoundingDriveCanonicalItem[] = [];
 
-const itemById = new Map(foundingDriveCanonicalItems.map((item) => [item.id, item]));
-
-export function foundingDriveItemById(mediaId: string) {
-  return itemById.get(mediaId) ?? null;
-}
-
 export function driveTransferContentCategory(collection: string) {
   const normalized = collection.trim().toLowerCase();
   if (normalized.includes("made") || normalized.includes("class hardy")) {

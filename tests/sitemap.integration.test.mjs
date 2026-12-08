@@ -215,8 +215,6 @@ test("Creators home keeps every Figma slot as a labelled placeholder and its two
         if (state === "failed") throw Error("Unavailable");
         return { channels: [], films: [], stories: [], flares: [] };
       },
-      ...(await load("app/creators/creator-rows.tsx", { React })),
-      ...(await (await import("./support/figma-layout-fixture.mjs")).creatorsPageDeps()),
     });
     const html = renderToStaticMarkup(await page.default());
     // Figma 191:159: "Get started" under the title and again at the foot of the page.
