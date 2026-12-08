@@ -339,7 +339,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
   const SURFACE = (
     <div
       ref={setCropSurface}
-      className="sx-crop socialCrop"
+      className="sx-crop"
       tabIndex={0}
       role={picture ? "img" : "button"}
       aria-label={

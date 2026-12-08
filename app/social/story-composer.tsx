@@ -283,7 +283,7 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
   }
   const STAGE = (
     <div
-      className="sx-storyPicture sx-storyCrop socialStoryCrop"
+      className="sx-storyPicture sx-storyCrop"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
