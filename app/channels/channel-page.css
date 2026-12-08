@@ -6,7 +6,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 70vh;
+  /* Never cut into the artwork's safe area (2304 × 1152 of 2560 × 1440, a 2 : 1 band):
+     the banner may shorten to 70vh, but never below half its width. */
+  max-height: max(70vh, 50vw);
   overflow: hidden;
   background: var(--color-tv-ink);
 }
@@ -30,6 +32,13 @@
   object-fit: contain;
   border: 1px solid var(--color-tv-line);
   background: var(--color-tv-panel);
+}
+.channelLogo {
+  display: block;
+  width: auto;
+  height: 72px;
+  aspect-ratio: 3 / 1;
+  object-fit: contain;
 }
 .channelTitle {
   flex: 1;
@@ -107,6 +116,9 @@
   .channelMark {
     width: 56px;
     height: 56px;
+  }
+  .channelLogo {
+    height: 48px;
   }
 }
 .channelRow header {

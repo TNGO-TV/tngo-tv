@@ -893,3 +893,47 @@ test("Homepage uses the redesigned master section order without the superseded w
   const source = await readFile(new URL("../app/homepage-view.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /<CardWheel|<HomeFeatures|<FeaturedEvents/);
 });
+test("Brand page header shows the whole horizontal logo and its banner never cuts the artwork safe area", async () => {
+  const hero = "/api/v1/brand-artwork/keltec/logo_on_dark?v=art_dark%3A2";
+  const channel = {
+    id: "channel_manufacturer_keltec",
+    slug: "keltec",
+    name: "KelTec",
+    description: "",
+    verificationStatus: "verified",
+    publishingStatus: "active",
+    officialChannelDisclosure: "From KelTec’s official channel.",
+    relationshipDisclosure: "",
+    channelPath: "/brands/keltec",
+    hero: {
+      image: "/api/v1/brand-artwork/keltec/channel_hero",
+      mobileImage: "/api/v1/brand-artwork/keltec/channel_hero_mobile",
+      alt: "",
+      position: "center",
+    },
+    contact: { officialUrl: "", recipients: [] },
+    logo: {
+      hero,
+      card: "/api/v1/brand-artwork/keltec/logo_on_light?v=art_light%3A2",
+      compact: "/api/v1/brand-artwork/keltec/compact_mark?v=art_mark%3A2",
+      alt: "KelTec logo",
+      surface: "light",
+    },
+  };
+  const html = renderToStaticMarkup(await BrandPage({ channel }));
+  assert.match(
+    html,
+    /class="channelLogo"[^>]*src="\/api\/v1\/brand-artwork\/keltec\/logo_on_dark\?v=art_dark%3A2&amp;w=240"/,
+  );
+  assert.match(html, /class="channelLogo"[^>]*alt="KelTec logo"/);
+  assert.doesNotMatch(html, /compact_mark/);
+  assert.doesNotMatch(html, /class="channelMark"/);
+  const css = await readFile(new URL("../app/channels/channel-page.css", import.meta.url), "utf8");
+  const banner = css.match(/\.channelBanner \{[^}]*\}/)[0];
+  assert.match(banner, /aspect-ratio: 16 \/ 9/);
+  assert.match(banner, /max-height: max\(70vh, 50vw\)/);
+  assert.match(
+    css,
+    /\.channelLogo \{[^}]*height: 72px;[^}]*aspect-ratio: 3 \/ 1;[^}]*object-fit: contain;/,
+  );
+});

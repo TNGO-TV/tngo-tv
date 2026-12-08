@@ -19,12 +19,10 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     getBrandPresentation(channel),
     listNewsArticles({ brandSlug: channel.slug, limit: 4 }),
   ]);
-  const mark = channel.logo.compact.startsWith(
-    `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,
-  )
-    ? channel.logo.compact
+  // The header shows the brand's whole logo in its own shape, never a square crop of it.
+  const wideLogo = channel.logo.hero
+    ? { ...optimizedBrandLogo(channel.logo.hero), alt: channel.logo.alt || `${name} logo` }
     : undefined;
-  const logo = mark ?? (channel.logo.hero ? optimizedBrandLogo(channel.logo.hero).src : undefined);
   const links = [
     ...(channel.websiteUrl ? [{ label: "Website", href: channel.websiteUrl }] : []),
     ...(channel.contact.officialUrl
@@ -59,7 +57,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         slug: channel.slug,
         name,
         kind: "Brand",
-        logo,
+        wideLogo,
         banner: hero ?? data.banner,
         phoneBanner:
           hero && channel.hero.mobileImage

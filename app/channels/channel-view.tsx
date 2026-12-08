@@ -11,6 +11,9 @@ export type ChannelViewData = {
   /** What the channel is, shown over its name: "Brand", "Creator" or "Business". */
   kind: string;
   logo?: string;
+  /** A brand's full horizontal logo (1800 × 600 artwork), shown whole at a fixed height
+   * instead of squeezed into the square mark. */
+  wideLogo?: { src: string; srcSet?: string; alt: string };
   banner?: BrandMediaTile;
   /** Portrait banner for phones. */
   phoneBanner?: BrandMediaTile;
@@ -54,7 +57,17 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
           <div className="channelBanner tv-neutral-box" />
         )}
         <div className="tv-container channelIdentity">
-          {data.logo ? (
+          {data.wideLogo ? (
+            <img
+              className="channelLogo"
+              src={data.wideLogo.src}
+              srcSet={data.wideLogo.srcSet}
+              sizes="(max-width: 767px) 144px, 216px"
+              alt={data.wideLogo.alt}
+              width={216}
+              height={72}
+            />
+          ) : data.logo ? (
             <img className="channelMark" src={data.logo} alt="" width={96} height={96} />
           ) : (
             <span className="channelMark tv-neutral-box" />
