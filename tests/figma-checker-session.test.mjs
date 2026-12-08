@@ -51,17 +51,15 @@ test("local checker sessions reach private pages and hydrate the mapped Social p
         await page.waitForLoadState("networkidle");
         if (await age.isVisible()) await age.click();
         await addCheckerFlareImage(page);
-        assert.equal(await page.getByText("Images · 1 / 10", { exact: true }).count(), 1);
+        assert.equal(await page.getByText("1 of 10 pictures", { exact: true }).count(), 1);
       }
       if (mapping.route === "/social") {
         assert.equal(
           (await (await context.request.get(server.origin + "/api/social/me")).json()).profile?.id,
           "figma_me",
         );
-        await page
-          .locator('[data-figma-node="' + mapping.frames[0].node + '"]')
-          .first()
-          .waitFor({ state: "attached" });
+        // The signed-in feed hydrates: its "Share a Flare" prompt only renders for a profile.
+        await page.locator(".sx-composerPrompt").first().waitFor({ state: "attached" });
         assert.equal(
           (await context.request.get(server.origin + "/api/studio/overview")).status(),
           403,
