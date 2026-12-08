@@ -20,6 +20,9 @@ export type SocialProfile = {
   onboarded: number;
   mutual?: number;
   interests_json: string;
+  followers_count?: number;
+  following_count?: number;
+  flares_count?: number;
 };
 export type SocialImage = {
   id: string;
