@@ -65,3 +65,19 @@ test("navigation and redirect destinations do not reach retired routes", async (
   const creator = await readFile(new URL("app/creators/[slug]/page.tsx", root), "utf8");
   assert.match(creator, /if \(slug === "example"\) notFound\(\)/);
 });
+
+test("every page in app/ is in the rendered-page check (tests/fixtures/pages/routes.json)", async () => {
+  const map = JSON.parse(await readFile(new URL("tests/fixtures/pages/routes.json", root), "utf8"));
+  // An entry may name the page's main component instead of page.tsx; the folder identifies it.
+  const sources = new Set(
+    Object.values(map.pages).map((page) => page.source.replace(/[^/]+$/, "")),
+  );
+  const pages = (await readdir(new URL("app/", root), { recursive: true }))
+    .filter((file) => file.endsWith("/page.tsx") || file === "page.tsx")
+    .map((file) => "app/" + file);
+  assert.deepEqual(
+    pages.filter((page) => !sources.has(page.replace(/page\.tsx$/, ""))),
+    [],
+    "Add each new page to routes.json (with checkPath, identity and fixture where it needs them) so the browser check opens it",
+  );
+});

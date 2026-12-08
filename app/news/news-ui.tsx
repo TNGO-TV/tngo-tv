@@ -283,20 +283,6 @@ export function NewsArticleView({
           {related.slice(0, 3).map((a) => (
             <NewsCard key={a.slug} article={a} sizes={MORE_SIZES} />
           ))}
-          {Array.from({ length: Math.max(0, 3 - related.length) }, (_, i) => (
-            <div key={`related-empty-${i}`} className="edCard edPlacecardCard" aria-hidden="true">
-              <span className="edMedia edPlacecard" data-placeholder-kind="image" />
-              <span className="edTextPlaceholder edPlacecardText" data-placeholder="text">
-                Title
-              </span>
-              <span
-                className="edTextPlaceholder edPlacecardText edPlacecardMetaText"
-                data-placeholder="text"
-              >
-                Label
-              </span>
-            </div>
-          ))}
         </div>
       </section>
     </main>

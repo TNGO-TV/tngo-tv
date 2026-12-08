@@ -1,4 +1,3 @@
-
 import "../editorial/media-frame.css";
 import "./placecard.css";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
@@ -65,30 +64,5 @@ export function Placecard({
         </>
       )}
     </div>
-  );
-}
-
-/** Empty text block: shows its Figma placeholder word ("Headline", "Label", "Title"). */
-export function TextPlaceholder({
-  as: Tag = "p",
-  text,
-  className = "",
-  figma,
-}: {
-  as?: "h1" | "h2" | "h3" | "p" | "span";
-  text: string;
-  className?: string;
-  figma?: FigmaNodeIds;
-}) {
-  return (
-    <Tag
-      className={`edTextPlaceholder ${className}`.trim()}
-      data-placeholder="text"
-      data-figma-phone={figma?.[0]}
-      data-figma-desktop={figma?.[1]}
-      data-figma-tv={figma?.[2]}
-    >
-      {text}
-    </Tag>
   );
 }

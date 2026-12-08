@@ -90,7 +90,8 @@ test("Article renders date, body formatting and only real related cards", () => 
   assert.match(html, /<em>Published text/);
   assert.match(html, /href="https:\/\/example.org"/);
   assert.match(html, /Related stories/);
-  assert.match(html, /edPlacecard/);
+  // One real related story renders one card; no "Title"/"Label" wireframe cards fill the row.
+  assert.doesNotMatch(html, /edPlacecardCard|>Title<|>Label</);
   assert.doesNotMatch(html, /nwCardEmpty/);
 });
 test("Spotlight starts with approved review player and links to its shooting day and brand channel", () => {

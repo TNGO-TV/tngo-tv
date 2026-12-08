@@ -47,7 +47,7 @@ async function serve(request: Request, context: Context, includeBody: boolean) {
         "The verified original is unavailable or changed.",
         409,
       );
-    return serveR2Range({
+    return await serveR2Range({
       request,
       bucket,
       storageKey: row.storage_key,

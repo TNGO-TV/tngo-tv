@@ -64,3 +64,4 @@ mobile/android/
 *.pyc
 /tsconfig.tsbuildinfo
 /docs/testing/evidence/
+artifacts/
