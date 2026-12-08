@@ -129,10 +129,6 @@
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-.verificationEmpty {
-  padding: 28px;
-  border: 1px solid var(--border);
-}
 @media (max-width: 760px) {
   .verificationReviewGrid {
     grid-template-columns: 1fr;

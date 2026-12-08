@@ -11,8 +11,6 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `CLERK_WEBHOOK_SECRET`                 | Verify signed account lifecycle events                                       | Account deletion               | Required                    | Secret   |
 | `DB`                                   | Store application records in D1                                              | Core database                  | Required                    | Plain    |
 | `EMAIL`                                | Send email from no-reply@tngo.tv (Cloudflare Email Sending binding)          | Invitations, welcome, leads    | Required                    | Plain    |
-| `GOOGLE_DRIVE_OAUTH_CLIENT_ID`         | Identify the OAuth client                                                    | Drive imports                  | Required                    | Plain    |
-| `GOOGLE_DRIVE_OAUTH_CLIENT_SECRET`     | Exchange OAuth authorization codes                                           | Drive imports                  | Required                    | Secret   |
 | `IMAGES`                               | Transform uploaded and published images                                      | Image delivery                 | Required                    | Plain    |
 | `MUX_SIGNING_KEY_ID`                   | Select the playback signing key                                              | Signed Mux playback            | Required                    | Plain    |
 | `MUX_SIGNING_PRIVATE_KEY`              | Sign viewer-scoped playback tokens                                           | Signed Mux playback            | Required                    | Secret   |
@@ -32,9 +30,6 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_BACKUP_SHA256`                   | Check the backup credential digest                                           | Owner backup                   | Required                    | Secret   |
 | `TNGO_BACKUP_UNTIL`                    | Set the backup authorization expiry                                          | Owner backup                   | Required                    | Plain    |
 | `TNGO_BOOTSTRAP_OWNER_EMAIL`           | Identify the initial Studio owner                                            | Studio bootstrap               | Required                    | Secret   |
-| `TNGO_BROADCAST_CAPTURE_ENABLED`       | Enable capture coordination                                                  | Broadcast capture              | Required                    | Plain    |
-| `TNGO_BROADCAST_CAPTURE_OWNER_EMAIL`   | Bind capture to its owner                                                    | Broadcast capture              | Required                    | Secret   |
-| `TNGO_BROADCAST_CAPTURE_TOKEN`         | Authenticate the capture worker                                              | Broadcast capture              | Required                    | Secret   |
 | `TNGO_CLERK_ENABLED`                   | Enable configured Clerk identity                                             | Customer sign-in               | Required                    | Plain    |
 | `TNGO_CLERK_OWNER_USER_ID`             | List comma-separated Clerk user IDs for owners                               | Studio owner access            | Required                    | Secret   |
 | `TNGO_FREE_BLOCKED_ASNS`               | Add networks to the built-in datacenter block list                           | Free viewing                   | Optional                    | Plain    |

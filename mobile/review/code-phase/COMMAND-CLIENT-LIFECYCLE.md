@@ -1,5 +1,7 @@
 # Command App continuation — source correction, not native acceptance
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 PR #30 remains draft. This isolated continuation starts at
 `993c7746666e5cce006b80f2b14192ead968c90a`; it does not import or reimplement
 the other lanes' server changes.

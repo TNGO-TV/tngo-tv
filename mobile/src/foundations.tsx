@@ -13,7 +13,7 @@ import { colors } from "./theme.ts";
 import { matchesPublishedShape } from "./public-content.ts";
 import { mediaPlaceholder, type MediaPlaceholderKind } from '../../lib/domain/media-placeholders.ts';
 
-// 00 Foundations 60:2; dark values mirror app/globals.css, light values are its Figma mode.
+// Dark values mirror app/globals.css; light values are the light theme.
 export const palette = {
   dark: {
     page: colors.page,

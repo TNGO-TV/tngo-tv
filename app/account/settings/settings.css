@@ -1,11 +1,3 @@
-.invitationSettingsPage h1 {
-  color: var(--accent);
-}
-.accountSettingsForm {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
 .settingsColumns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -61,8 +53,7 @@
   min-width: 0;
 }
 .settingsField input,
-.settingsField textarea,
-.invitationPage .accountSettingsForm .settingsProviderField {
+.settingsField textarea {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -102,20 +93,6 @@
   gap: 24px;
   align-items: center;
 }
-.invitationPage .accountSettingsForm .settingsChoice button {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  padding: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 18px;
-  min-height: 29px;
-}
 .settingsChoice button:after {
   content: "";
   display: block;
@@ -126,10 +103,6 @@
 .settingsChoice button[aria-pressed="true"]:after {
   background: var(--accent);
 }
-.invitationPage .accountSettingsForm .settingsChoice button[aria-pressed="true"] {
-  color: var(--text);
-}
-.invitationPage .accountSettingsForm button,
 .settingsDelete button,
 .settingsSecondary {
   width: fit-content;
@@ -143,16 +116,10 @@
   background: var(--accent);
   color: var(--on-accent);
 }
-.invitationPage .accountSettingsForm .settingsSecondary,
 .settingsSecondary {
   background: var(--raised);
   color: var(--text);
   text-decoration: none;
-}
-.invitationPage .accountSettingsForm .settingsOutline {
-  background: none;
-  border: 1.5px solid var(--border);
-  color: var(--text);
 }
 .settingsActions {
   display: flex;
@@ -200,17 +167,6 @@
   }
 }
 @media (max-width: 767px) {
-  .invitationSettingsPage {
-    padding-top: 24px;
-  }
-  .invitationSettingsPage h1 {
-    font-size: 32px;
-    line-height: 1.15;
-    letter-spacing: -0.5px;
-  }
-  .invitationPage .accountSettingsForm button {
-    width: fit-content;
-  }
   .settingsColumns {
     gap: 24px;
   }
@@ -220,8 +176,7 @@
   font-weight: 500;
 }
 .settingsField input,
-.settingsField textarea,
-.invitationPage .accountSettingsForm .settingsProviderField {
+.settingsField textarea {
   font-weight: 400;
 }
 

@@ -493,7 +493,6 @@
   transform: translateY(-1px) rotate(-45deg);
 }
 
-.ax a.ax-link,
 .ax-check a,
 .ax-alt a {
   color: var(--ax-ink);
@@ -736,8 +735,7 @@
   margin: 0 -4px;
 }
 
-.ax-clerk .cl-rootBox,
-.ax-clerk .cl-cardBox {
+.ax-clerk .cl-rootBox {
   width: 100%;
   max-width: none;
   box-shadow: none;
@@ -748,30 +746,6 @@
   border: 0;
   box-shadow: none;
   padding: 0;
-}
-
-.ax-clerk .cl-header {
-  display: none;
-}
-
-.ax-clerk .cl-footer {
-  background: transparent;
-}
-
-.ax-clerk .cl-formButtonPrimary {
-  border-radius: 0;
-  min-height: 52px;
-  background: var(--ax-lime);
-  color: var(--ax-lime-ink);
-  font-weight: 800;
-  font-size: 15px;
-  box-shadow: none;
-}
-
-.ax-clerk .cl-formFieldInput,
-.ax-clerk .cl-socialButtonsBlockButton {
-  border-radius: 0;
-  min-height: 52px;
 }
 
 .ax-actionsTop {

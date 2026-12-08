@@ -64,78 +64,12 @@
   margin: 10px 0 0;
   overflow-wrap: anywhere;
 }
-.shortFormCard:focus-visible,
-.shortFormNavigation a:focus-visible {
+.shortFormCard:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.shortFormViewer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  font-family: var(--body);
-}
-.shortFormStage {
-  touch-action: pan-x;
-  width: min(100%, 390px);
-  flex-shrink: 0;
-}
 /* Short-form films are 9:16 and show their whole frame. */
-.shortFormStage .shortFormPlayer {
-  aspect-ratio: 9 / 16;
-  max-height: 72svh;
-  --media-object-fit: contain;
-}
-.shortFormNavigation {
-  max-width: 300px;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.shortFormNavigation > div {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.shortFormNavigation > div a,
-.shortFormNavigation > div span {
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--subdued);
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-}
-.shortFormNavigation a {
-  color: var(--text);
-}
-.shortFormNavigation span[aria-disabled] {
-  color: var(--muted);
-  border-color: var(--subdued);
-}
-.shortFormNavigation p {
-  color: var(--muted);
-}
-.shortFormNavigation > a {
-  display: inline-block;
-  padding: 8px 0;
-}
 @media (max-width: 650px) {
-  .shortFormViewer {
-    flex-direction: column;
-    gap: 12px;
-  }
-  .shortFormStage {
-    touch-action: pan-x;
-    width: min(100%, 340px);
-  }
-  .shortFormNavigation {
-    max-width: 100%;
-    width: 100%;
-  }
-  .shortFormNavigation > div {
-    justify-content: space-between;
-  }
   .shortFormRail {
     grid-auto-columns: minmax(145px, 42vw);
     gap: 12px;

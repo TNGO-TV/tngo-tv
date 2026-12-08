@@ -6,14 +6,12 @@ html{overflow-x:clip}
 .taSplit,
 .taCourseHero,
 .taCourseSide,
-.taForm,
-.taHeroBar{min-width:0;max-width:100%}
+.taForm{min-width:0;max-width:100%}
 .taNav{max-width:100%}
 /* TNGO Academy (Figma "TNGO TV" OuJqkqHVlyF6IQvoGm5vuC, page 03 Academy). Tokens from app/globals.css.
    Media standard: films 16:9, Stories 9:16, Flares 4:5; media fills its tile. */
 .taPage{background:var(--page);color:var(--text);display:flex;flex-direction:column;gap:clamp(36px,3.4vw,64px);margin:0 auto;max-width:1920px;padding:clamp(20px,2.4vw,40px) var(--page-gutter) clamp(48px,4vw,80px);box-sizing:border-box;width:100%}
 .taHero{display:flex;flex-direction:column;gap:clamp(20px,2vw,32px)}
-.taHeroBar{align-items:center;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between}
 .taPage h1{font-size:clamp(32px,3.4vw,64px);font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0}
 .taSection{display:flex;flex-direction:column;gap:clamp(12px,1.2vw,20px);min-width:0}
 .taHead{align-items:baseline;display:flex;gap:16px;justify-content:space-between}
@@ -21,7 +19,6 @@ html{overflow-x:clip}
 .taHead h2 a{color:inherit;text-decoration:none}
 .taMore{color:var(--muted);font-size:14px;font-weight:700;text-decoration:none}
 .taMore:hover,.taMore:focus-visible{color:var(--accent)}
-.taRow.isChannels{--n:5}.taRow.isStories{--n:6}.taRow.isFlares{--n:5}
 .taBtn.isGhost{background:transparent;box-shadow:inset 0 0 0 1px var(--border);color:var(--text)}
 .taChip input:focus-visible+span,
 .taMore:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -55,21 +52,8 @@ html{overflow-x:clip}
 .taForm label.taCheck{align-items:center;flex-direction:row;font-weight:500;gap:10px}
 .taCheck input{accent-color:var(--accent);height:20px;width:20px}
 .taError{color:var(--red);font-weight:700;margin:0}
-.taSteps{counter-reset:s;display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0}
-.taSteps a{border-top:3px solid var(--border);color:var(--muted);display:flex;flex-direction:column;font-size:14px;font-weight:700;gap:4px;padding-top:10px;text-decoration:none}
-.taSteps b{font-size:12px}
-.taSteps .isDone a{border-color:var(--text);color:var(--text)}
-.taSteps .isCurrent a{border-color:var(--accent);color:var(--text)}
-.taSteps .isCurrent b{color:var(--accent)}
-.taAccount{background:var(--panel);border-radius:8px;display:flex;flex-direction:column;gap:4px;padding:16px}
-.taAccount span{color:var(--muted)}
-.taReview{display:grid;gap:0;margin:0}
-.taReview div{border-bottom:1px solid var(--border);display:grid;gap:16px;grid-template-columns:160px 1fr;padding:12px 0}
-.taReview dt{color:var(--muted)}.taReview dd{margin:0}
-.taProgress{background:var(--border);border-radius:2px;display:block;height:4px;overflow:hidden}
-.taProgress i{background:var(--accent);display:block;height:100%}
-@media(max-width:1000px){.taRow.isChannels{--n:2.6}.taRow.isStories{--n:3.4}.taRow.isFlares{--n:2.8}.taSplit{grid-template-columns:1fr}.taSplit>.taHero{position:static}}
-@media(max-width:600px){.taUpload{grid-template-columns:1fr}.taUpload .taBtn{width:100%}.taRow.isChannels{--n:1.8}.taRow.isStories{--n:2.4}.taRow.isFlares{--n:1.9}.taPair{grid-template-columns:1fr}.taSteps{gap:4px}.taSteps a{font-size:12px}.taReview div{grid-template-columns:1fr;gap:4px}.taNav .isTeach{margin-left:0}}
+@media(max-width:1000px){.taSplit{grid-template-columns:1fr}.taSplit>.taHero{position:static}}
+@media(max-width:600px){.taUpload{grid-template-columns:1fr}.taUpload .taBtn{width:100%}.taPair{grid-template-columns:1fr}.taNav .isTeach{margin-left:0}}
 [data-academy=onboarding]>.taForm{max-width:960px}
 .taCourseHero{align-items:start;display:grid;gap:clamp(24px,3vw,56px);grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
 .taCourseSide{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -80,45 +64,15 @@ html{overflow-x:clip}
 .taBuy{display:flex;flex-direction:column;gap:14px;align-items:flex-start}.taBuy .academyEnrollment{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .taBuy .academyJoinButton,.taBuy button{align-items:center;background:var(--accent);border:0;border-radius:6px;color:var(--deep);display:inline-flex;font-size:15px;font-weight:700;min-height:44px;padding:12px 22px;text-decoration:none}
 .taBuy .academyEnrollmentSecondary{color:var(--muted);font-weight:700;text-decoration:none}
-.taProse{max-width:880px}
-.taProse p,.taProse li{color:var(--muted);font-size:16px;line-height:1.6;margin:0}
-.taProse ul{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:20px}
-.taProse h3{font-size:15px;margin:8px 0 4px}
 .taOutline{display:flex;flex-direction:column;gap:20px;list-style:none;margin:0;padding:0}
 .taOutline h3{font-size:17px;margin:0 0 8px}
 .taOutline ol{border-top:1px solid var(--border);list-style:none;margin:0;padding:0}
 .taOutline ol li{align-items:center;border-bottom:1px solid var(--border);display:grid;gap:16px;grid-template-columns:1fr auto auto;padding:12px 0}
 @media(max-width:1000px){.taCourseHero{grid-template-columns:1fr}}
 
-@media(max-width:360px){.taPage{padding-left:20px;padding-right:20px}.taHeroBar{align-items:flex-start;flex-direction:column}.taActions{width:100%}.taActions .taBtn{flex:1;justify-content:center}.taSteps{grid-template-columns:repeat(5,minmax(0,1fr))}.taNav a{padding-left:10px;padding-right:10px}}
+@media(max-width:360px){.taPage{padding-left:20px;padding-right:20px}.taActions{width:100%}.taActions .taBtn{flex:1;justify-content:center}.taNav a{padding-left:10px;padding-right:10px}}
 @media(max-width:900px){.taNav{padding-left:max(20px,var(--page-gutter));padding-right:0}}
 
 /* Owner-approved shared channel template, phase one (19 October 2026).
    Desktop: 1440 canvas, 80 gutters, 410×231 covers, 24 gap.
    Phone: 16 gutters, one complete tile at each horizontal snap. */
-body:has(.taReviewPage){background:#F4F5EF}
-.taReviewPage{--page:#F4F5EF;--panel:#E8EBE3;--raised:#DCE1D7;--border:#BCC4B7;--text:#151816;--muted:#515B50;max-width:1440px;padding:0 0 56px;gap:0}
-body:has(.taReviewPage) .taNav{background:#F4F5EF;border-color:#BCC4B7}
-body:has(.taReviewPage) .taNav a{color:#515B50}
-body:has(.taReviewPage) .taNav a:first-child,body:has(.taReviewPage) .taNav a:hover{color:#151816}
-.taReviewHero{height:640px;background:var(--panel);display:flex;align-items:flex-end;padding:56px 80px;box-sizing:border-box}
-.taReviewIdentity{display:flex;flex-direction:column;gap:24px;min-width:0;max-width:100%}
-.taReviewPage h1{font-size:72px;line-height:1.05;overflow-wrap:normal}
-.taReviewPage>.taSection{padding:56px 80px;box-sizing:border-box;gap:24px;width:100%}
-.taReviewPage .taHead h2{font-size:32px;line-height:1.15}
-.taReviewPage .taRow{grid-auto-columns:410px;gap:24px;width:100%;scroll-snap-stop:always}
-.taReviewPage .taRow>*{scroll-snap-stop:always}
-.taReviewPage .taMedia img{object-fit:contain}
-.taReviewPage .taTitle{display:block;overflow:visible;font-size:18px;line-height:1.3;-webkit-line-clamp:unset}
-.taReviewPage .taTile{gap:12px}
-@media(max-width:1000px){.taReviewHero{padding:40px 32px}.taReviewPage>.taSection{padding:40px 32px}.taReviewPage h1{font-size:56px}}
-@media(max-width:600px){
- .taReviewHero{height:520px;padding:32px 20px}
- .taReviewPage h1{font-size:36px;line-height:1.15}
- .taReviewPage>.taSection{padding:36px 20px;gap:16px}
- .taReviewPage .taHead h2{font-size:24px}
- .taReviewPage .taRow{grid-auto-columns:100%;gap:24px}
- .taReviewPage .taTitle{font-size:16px}
- .taReviewPage .taActions{gap:8px}
- .taReviewPage .taBtn{font-size:14px;padding:12px 16px}
-}

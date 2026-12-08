@@ -4,7 +4,6 @@ import { SiteHeader } from "../../site-header";
 import { AcademyNav } from "../../academy/_ui/academy-nav";
 import "../../academy/academy.css";
 import "../../academy/_ui/academy-ui.css";
-import "./instructor.css";
 export default function InstructorLayout({ children }: { children: ReactNode }) {
   return (
     <>

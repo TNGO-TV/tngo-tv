@@ -1,6 +1,5 @@
 import MemberDestination from "../../figma-layouts/member-destination";
 import type { ReactNode } from "react";
-import "./creator-films.css";
 import "../creators.css";
 import { AgeGateBoundary } from "../../age-gate";
 import { SiteHeader } from "../../site-header";

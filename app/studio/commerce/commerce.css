@@ -17,8 +17,7 @@
   font-size: clamp(1.8rem, 3vw, 2.6rem);
 }
 .commerceHeading p,
-.commerceOrders > p,
-.commerceAccounting p {
+.commerceOrders > p {
   color: var(--muted, #b6b7ac);
   line-height: 1.6;
 }
@@ -63,8 +62,7 @@
   color: var(--muted, #b6b7ac);
   line-height: 1.5;
 }
-.commerceOrders,
-.commerceAccounting {
+.commerceOrders {
   margin: 24px 0;
 }
 .commerceTableWrap {

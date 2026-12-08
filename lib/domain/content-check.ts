@@ -12,8 +12,6 @@
  */
 export type ContentCheckOutcome = "cleared" | "removed";
 
-export const CONTENT_CHECK_OUTCOMES: readonly ContentCheckOutcome[] = ["cleared", "removed"];
-
 export const isContentCheckOutcome = (value: unknown): value is ContentCheckOutcome =>
   value === "cleared" || value === "removed";
 

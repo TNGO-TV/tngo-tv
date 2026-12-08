@@ -1,6 +1,5 @@
 /* Shared display frames for every brand and the setup guide.
    Upload canvases and safe areas remain defined in CHANNEL_ARTWORK_SPECS. */
-.brandChannelArtwork,
 .setupPreviewBanner {
   width: 100%;
   height: auto;
@@ -8,27 +7,13 @@
   overflow: hidden;
 }
 
-.brandChannelArtwork picture,
-.brandChannelArtwork img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.brandChannelArtwork img {
-  object-fit: cover;
-  object-position: center;
-}
-
 @media (max-width: 900px) {
-  .brandChannelArtwork,
   .setupPreviewBanner {
     aspect-ratio: 16 / 7;
   }
 }
 
 @media (max-width: 600px) {
-  .brandChannelArtwork,
   .setupPreviewBanner {
     aspect-ratio: 4 / 3;
   }

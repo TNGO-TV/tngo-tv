@@ -20,10 +20,10 @@ const retired = [
 ];
 const root = new URL("../", import.meta.url);
 
-test("retired routes have no filesystem handlers, aliases, or page-map entries", async () => {
+test("retired routes have no filesystem handlers, aliases, or route-map entries", async () => {
   invalidateAppRouteCache();
   const routes = await appRouter(fileURLToPath(new URL("app", root)));
-  const map = JSON.parse(await readFile(new URL("docs/figma/page-map.json", root), "utf8"));
+  const map = JSON.parse(await readFile(new URL("tests/fixtures/pages/routes.json", root), "utf8"));
   for (const route of retired) {
     assert.ok(!map.pages[route], route);
     assert.ok(!routes.some((r) => r.pattern === route.replace(/\[([^\]]+)\]/g, ":$1")), route);
@@ -33,20 +33,11 @@ test("retired routes have no filesystem handlers, aliases, or page-map entries",
   assert.ok(routes.some((r) => r.pattern === "/brands/:slug/library"));
 });
 
-test("remaining route map has exactly one existing source and one frame per required width", async () => {
-  const map = JSON.parse(await readFile(new URL("docs/figma/page-map.json", root), "utf8"));
+test("remaining route map has exactly one existing source per route", async () => {
+  const map = JSON.parse(await readFile(new URL("tests/fixtures/pages/routes.json", root), "utf8"));
   for (const [route, page] of Object.entries(map.pages)) {
     await readFile(new URL(page.source, root));
     assert.equal(page.route, route);
-    assert.deepEqual(
-      page.frames.map((f) => f.width).sort((a, b) => a - b),
-      [390, 1440, 1920],
-      route,
-    );
-    for (const frame of page.frames) {
-      assert.ok(frame.file, route);
-      assert.match(frame.node, /^\d+:\d+$/, route);
-    }
   }
 });
 

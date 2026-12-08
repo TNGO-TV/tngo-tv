@@ -1,8 +1,3 @@
-import { env } from "cloudflare:workers";
-import {
-  queueBroadcastCaptureStart,
-  stopQueuedBroadcastCapture,
-} from "../../../../../lib/server/broadcast-capture-control";
 import { getD1 } from "../../../../../db";
 import {
   assertDestinationPolicy,
@@ -77,30 +72,6 @@ export async function POST(request: Request, context: Context) {
     const replay = await operationReplay(auth.actor, key, digest);
     if (replay) return Response.json(replay, { headers: { "cache-control": "private, no-store" } });
     const { event, destinations } = await loadExactEvent(eventId);
-    if (
-      event.activeKey &&
-      event.status === "starting" &&
-      action === "stop" &&
-      env.TNGO_BROADCAST_CAPTURE_ENABLED === "true"
-    ) {
-      const stopped = await stopQueuedBroadcastCapture(
-        { db: getD1(), bucket: env.BUCKET, actor: auth.actor },
-        { eventId: event.id, version: expectedVersion, key, digest },
-      );
-      await (
-        await channelAuditStatement(getD1(), {
-          actor: auth.actor,
-          actorRole: "owner",
-          channelId: event.channelId,
-          action: "broadcast.stop",
-          entityType: "broadcast_event",
-          entityId: event.id,
-          request,
-          payload: { operationKey: key, providerVerified: true },
-        })
-      ).run();
-      return Response.json(stopped, { headers: { "cache-control": "private, no-store" } });
-    }
     if (event.activeKey) throw new Error("BROADCAST_OPERATION_MANUAL_VERIFICATION_REQUIRED");
     if (event.version !== expectedVersion) throw new Error("BROADCAST_EVENT_STALE");
     validateAction(event, destinations, action);
@@ -384,12 +355,6 @@ async function start(event: EventRow, rows: DestinationRow[], key: string, actor
     expectedPurpose: "live_ingest_key",
   });
   if (!ingest.url || !ingest.streamKey) throw new Error("CHANNEL_SECRET_UNAVAILABLE");
-  if (env.TNGO_BROADCAST_CAPTURE_ENABLED === "true") {
-    if (!env.TNGO_BROADCAST_CAPTURE_TOKEN || env.TNGO_BROADCAST_CAPTURE_OWNER_EMAIL !== actor)
-      throw new Error("CAPTURE_CONFIGURATION_UNAVAILABLE");
-    await queueBroadcastCaptureStart({ db: getD1(), bucket: env.BUCKET, actor }, event.id, key);
-    return;
-  }
   await startBroadcast(
     current.uid,
     rows.map((row) => row.outputUid!),

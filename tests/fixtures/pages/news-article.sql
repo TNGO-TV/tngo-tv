@@ -1,0 +1,3 @@
+-- Checker fixture: one published article for /news/[slug] (disposable local D1 only).
+INSERT INTO news_articles (slug, series, headline, blurb, lead_story, edition_date, hero_image_url, hero_image_key, hero_width, hero_height, image_alt, image_credit, story_ids_json, flare_ids_json, section, sub_category, review_film_id, brand_slug, published_at, updated_at, body_json, source_row_id)
+VALUES ('fixture-article', 'monday-muse', 'Range day notes', 'Notes from the range.', 'Range day notes', '2026-11-23', NULL, NULL, NULL, NULL, '', '', '[]', '[]', 'feature', '', NULL, NULL, '2026-11-23T10:00:00.000Z', '2026-11-23T10:00:00.000Z', '[{"type":"p","spans":[{"t":"A short note from the range."}]}]', 'fixture-row');

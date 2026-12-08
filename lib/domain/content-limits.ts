@@ -36,8 +36,3 @@ export function limitCounter(field: ContentLimitField, value: string) {
 export function characterCount(value: string) {
   return [...value].length;
 }
-
-export function withinLimit(field: ContentLimitField, value: string) {
-  const length = characterCount(value);
-  return length >= CONTENT_LIMITS[field].min && length <= CONTENT_LIMITS[field].max;
-}

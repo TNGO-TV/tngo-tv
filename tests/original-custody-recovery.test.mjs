@@ -215,30 +215,6 @@ async function fixture({ legacy = false } = {}) {
     created_at: timestamp,
     updated_at: timestamp,
   });
-  if (!raw.prepare("SELECT 1 FROM channels WHERE id='channel_tngo_originals'").get())
-    insert(raw, "channels", {
-      id: "channel_tngo_originals",
-      organization_id: "org_tngo",
-      slug: "tngo-originals",
-      name: "TNGO Originals",
-      channel_type: "platform",
-    });
-  insert(raw, "broadcast_events", {
-    id: "fixture_stopped_live",
-    organization_id: "org_tngo",
-    channel_id: "channel_tngo_originals",
-    title: "Uncaptured fixture event",
-    source_type: "live_encoder",
-    content_policy: "general",
-    provider_input_id: "e".repeat(32),
-    status: "stopped",
-    create_idempotency_key: "fixture_broadcast_custody",
-    create_request_sha256: "f".repeat(64),
-    created_by: "custody@fixture.test",
-    updated_by: "custody@fixture.test",
-    created_at: timestamp,
-    updated_at: timestamp,
-  });
   let legacySource = null;
   if (legacy) {
     const assetId = "legacy_owned_asset",
@@ -406,7 +382,6 @@ assert good['receipts'][0]['checksum_algorithm']=='sha256_part_manifest_v1'
 assert good['receipts'][0]['checksum']!=good['receipts'][0]['restored_file_sha256']
 assert len(good['historical_gaps'])==1 and not good['full_original_coverage']
 assert good['historical_gaps'][0]['reason']=='retained_original_binding_unverified'
-assert len(good['live_capture_gaps'])==1 and good['live_capture_gaps'][0]['reason']=='independent_live_capture_missing'
 assert good['second_cloud_replication_verified'] is False
 def cell(s,table,column,value,index=0):
  t=next(t for t in s['tables'] if t['name']==table)
@@ -557,7 +532,6 @@ test("actual read-only exporter, Python capture and encrypted restore preserve i
     assert.equal(verification.original_receipts_verified, 1);
     assert.equal(verification.original_bytes_verified, f.bytes.length);
     assert.equal(verification.historical_original_gaps, 1);
-    assert.equal(verification.live_capture_gaps, 1);
     assert.equal(verification.full_original_coverage, false);
     assert.equal(verification.second_cloud_replication_verified, false);
     assert.equal(verification.encrypted_archive.restored_original_receipts_verified, 1);
@@ -782,31 +756,13 @@ assert gap['legacy_verified_originals']==0 and any(g['reason']=='legacy_archive_
 bad=copy.deepcopy(snapshot);cell(bad,'media_assets','archive_provider','cloudflare_stream','legacy_owned_asset')
 provider=m.verify_original_custody(bad,manifest,folder)
 assert provider['legacy_verified_originals']==0 and any(g['asset_id']=='legacy_owned_asset' and g['reason']=='provider_only_original_missing' for g in provider['historical_gaps'])
-drive=copy.deepcopy(snapshot)
-cell(drive,'media_uploads','intake_source','drive_cloud_migration','legacy_owned_upload')
-cell(drive,'official_channel_media','source_provider','google_drive','legacy_owned_media')
-cell(drive,'official_channel_media','source_file_id','inert-drive-source','legacy_owned_media')
-cell(drive,'official_channel_media','source_path','Video/legacy-fixture.mp4','legacy_owned_media')
-receipt=good['legacy_receipts'][0]
-row={'id':'drive-fixture','upload_id':'legacy_owned_upload','organization_id':'org_tngo','channel_id':'channel_fixture','media_id':'legacy_owned_media','source_file_id':'inert-drive-source','source_path':'Video/legacy-fixture.mp4','source_filename':'legacy-fixture.mp4','source_revision_id':'fixture-revision-1','source_snapshot_sha256':'a'*64,'source_content_sha256':receipt['restored_file_sha256'],'sha256':receipt['restored_file_sha256'],'archive_object_version':manifest[index]['metadata']['version'],'archive_manifest_sha256':receipt['checksum'],'byte_size':8388639,'mime_type':'video/mp4','hashed_bytes':8388639,'transferred_bytes':8388639,'hashed_parts':2,'status':'archived_private'}
-table=next(t for t in drive['tables'] if t['name']=='drive_transfer_items')
-names=([table['rowid']] if table['rowid'] else [])+[c['name'] for c in table['columns']]
-table['rows']=[[['null',None] if row.get(n) is None else ['integer',str(row[n])] if type(row[n])==int else ['text',row[n]] for n in names]]
-assert m.verify_original_custody(drive,manifest,folder)['legacy_receipts'][0]['drive_source_revision']=='fixture-revision-1'
-for field,value in [('organization_id','foreign'),('media_id','foreign'),('source_file_id','foreign'),('source_revision_id',''),('source_filename','foreign.mp4'),('source_content_sha256','f'*64),('archive_object_version','foreign'),('archive_manifest_sha256','f'*64),('hashed_bytes',1)]:
- bad=copy.deepcopy(drive);cell(bad,'drive_transfer_items',field,value)
- check('LEGACY_DRIVE_PROVENANCE_INVALID',s=bad);checks+=1
-bad=copy.deepcopy(drive)
-cell(bad,'drive_transfer_items','source_path','01. Strategy/legacy-fixture.mp4')
-cell(bad,'official_channel_media','source_path','01. Strategy/legacy-fixture.mp4','legacy_owned_media')
-check('LEGACY_DRIVE_SOURCE_EXCLUDED',s=bad);checks+=1
-print(json.dumps({'adversarialChecks':checks,'legacyBytes':good['legacy_verified_bytes'],'historicalAndProviderGapsPreserved':True,'exactAttachmentCompatibility':True,'driveSourceEvidenceChecked':True}))
+print(json.dumps({'adversarialChecks':checks,'legacyBytes':good['legacy_verified_bytes'],'historicalAndProviderGapsPreserved':True,'exactAttachmentCompatibility':True}))
 `,
       f.directory,
     ]);
     assert.equal(result.code, 0, result.stdout + result.stderr);
     const report = JSON.parse(result.stdout);
-    assert.equal(report.adversarialChecks, 34);
+    assert.equal(report.adversarialChecks, 24);
     assert.equal(report.legacyBytes, f.legacySource.bytes.length);
     if (process.env.TNGO_CUSTODY_EVIDENCE) {
       await mkdir(process.env.TNGO_CUSTODY_EVIDENCE, { recursive: true });

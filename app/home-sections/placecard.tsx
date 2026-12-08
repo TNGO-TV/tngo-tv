@@ -1,7 +1,6 @@
-import { FilmPlayer } from "../homepage/film-player";
+
 import "../editorial/media-frame.css";
 import "./placecard.css";
-import type { HomeMediaRecord } from "../../lib/domain/home-editorial";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
 import type { FigmaNodeIds } from "./figma-node";
 
@@ -69,49 +68,6 @@ export function Placecard({
   );
 }
 
-function PublishedMedia({ item, className = "" }: { item: HomeMediaRecord; className?: string }) {
-  return (
-    <div className={`edMedia ${className}`.trim()}>
-      {item.playbackEndpoint ? (
-        <FilmPlayer
-          title={item.title || "Film"}
-          endpoint={item.playbackEndpoint}
-          poster={item.image || undefined}
-          priorityPoster={item.slot === "hero"}
-        />
-      ) : (
-        item.image && (
-          <img
-            src={item.image}
-            srcSet={`${item.image} 1x`}
-            alt={item.alt}
-            width={item.width}
-            height={item.height}
-            loading={item.slot === "hero" ? "eager" : "lazy"}
-            fetchPriority={item.slot === "hero" ? "high" : undefined}
-          />
-        )
-      )}
-    </div>
-  );
-}
-
-/** Published media when present; otherwise a neutral placecard at the slot aspect. */
-export function SlotMedia({
-  item,
-  kind = "image",
-  className = "",
-  figma,
-}: {
-  item?: HomeMediaRecord;
-  kind?: MediaPlaceholderKind;
-  className?: string;
-  figma?: PlaceholderNodes;
-}) {
-  if (item && !item.muxPlaybackId) return <PublishedMedia item={item} className={className} />;
-  return <Placecard kind={kind} className={className} figma={figma} />;
-}
-
 /** Empty text block: shows its Figma placeholder word ("Headline", "Label", "Title"). */
 export function TextPlaceholder({
   as: Tag = "p",
@@ -136,15 +92,3 @@ export function TextPlaceholder({
     </Tag>
   );
 }
-
-export const PLACECARD_COUNTS = {
-  channels: 4,
-  formats: 3,
-  appBadges: 3,
-  newsSide: 4,
-  newsCategory: 3,
-  newsCategories: 3,
-  calendarEvents: 5,
-  opportunities: 3,
-  academy: 5,
-} as const;

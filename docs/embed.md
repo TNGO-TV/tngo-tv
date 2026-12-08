@@ -30,10 +30,6 @@ Configure these hosted settings separately from the repository.
 
 Provision shopping for a store's confirmed merchandise catalog consistent with TNGO's existing firearms and ammunition sales policy. Zin.Zan owns product confirmation. TNGO requests `GET /v1/zinzan/timeline?video=...` with the store's `X-Zinzan-Key` and verified embedding `Origin`. Successful responses must identify the requested video. The player uses half-open millisecond intervals, opens product details on demand and hands the cart action to the returned store URL. Playback continues independently of timeline failures.
 
-## Browser proof
-
-From the repository root, run `node scripts/cloud-verify.mjs`, then `python tests/embed/browser_proof.py`. The browser proof uses Python Playwright, Chromium and FFmpeg. It runs the production Worker with local Miniflare, repository D1 migrations, two channel fixtures, a fake Stream service and a fake Zin.Zan API. All media segments come from the repository's 1920×1080 Film fixture.
-
 ## Player wording
 
 The product dialog shows “Cart” for the store cart action. A refused embed shows “This video isn't available here.” for a wrong site, wrong key, private video, or another channel's video.

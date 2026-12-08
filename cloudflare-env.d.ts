@@ -12,9 +12,6 @@ declare global {
       EMAIL?: SendEmail;
       TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
       TNGO_MEDIA_RECOVERY_TOKEN?: string;
-      TNGO_BROADCAST_CAPTURE_ENABLED?: string;
-      TNGO_BROADCAST_CAPTURE_TOKEN?: string;
-      TNGO_BROADCAST_CAPTURE_OWNER_EMAIL?: string;
       /** "apply" (default) or "self-serve". See lib/domain/creator-signup.ts. */
       CREATOR_SIGNUP_MODE?: string;
       MUX_TOKEN_ID?: string;
@@ -28,8 +25,6 @@ declare global {
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;
       YOUTUBE_OAUTH_CLIENT_ID?: string;
       YOUTUBE_OAUTH_CLIENT_SECRET?: string;
-      GOOGLE_DRIVE_OAUTH_CLIENT_ID?: string;
-      GOOGLE_DRIVE_OAUTH_CLIENT_SECRET?: string;
       SOCIAL_DISPATCH_ENABLED?: string;
       STRIPE_TEST_SECRET_KEY?: string;
       STRIPE_TEST_PUBLISHABLE_KEY?: string;

@@ -1,0 +1,965 @@
+{
+  "pages": {
+    "/": {
+      "route": "/",
+      "source": "app/page.tsx"
+    },
+    "/academy": {
+      "route": "/academy",
+      "source": "app/academy/page.tsx"
+    },
+    "/academy/advanced-skills": {
+      "route": "/academy/advanced-skills",
+      "source": "app/academy/advanced-skills/page.tsx"
+    },
+    "/academy/certificates/[certificateId]": {
+      "route": "/academy/certificates/[certificateId]",
+      "source": "app/academy/certificates/[certificateId]/page.tsx",
+      "fixture": "tests/fixtures/pages/academy-route-records.sql",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "fixture_learner"
+      },
+      "checkPath": "/academy/certificates/fixture_route_certificate"
+    },
+    "/academy/courses/[slug]": {
+      "route": "/academy/courses/[slug]",
+      "source": "app/academy/courses/[slug]/page.tsx",
+      "fixture": "tests/fixtures/pages/academy-route-records.sql",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "fixture_learner"
+      },
+      "checkPath": "/academy/courses/field-notes"
+    },
+    "/academy/courses/[slug]/preview/[lessonId]": {
+      "route": "/academy/courses/[slug]/preview/[lessonId]",
+      "source": "app/academy/courses/[slug]/preview/[lessonId]/page.tsx",
+      "fixture": "tests/fixtures/pages/academy-route-records.sql",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "fixture_learner"
+      },
+      "checkPath": "/academy/courses/field-notes/preview/fixture_route_preview"
+    },
+    "/academy/firearms-101": {
+      "route": "/academy/firearms-101",
+      "source": "app/academy/firearms-101/page.tsx"
+    },
+    "/academy/gunsmith": {
+      "route": "/academy/gunsmith",
+      "source": "app/academy/gunsmith/page.tsx"
+    },
+    "/academy/learn/[courseId]": {
+      "route": "/academy/learn/[courseId]",
+      "source": "app/academy/learn/[courseId]/page.tsx",
+      "fixture": "tests/fixtures/pages/academy-learner.sql",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "fixture_learner"
+      },
+      "checkPath": "/academy/learn/fixture_course?lesson=fixture_video",
+      "states": [
+        {
+          "state": "learner.video",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_video"
+        },
+        {
+          "state": "learner.slides",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_slides"
+        },
+        {
+          "state": "learner.quiz",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_quiz"
+        },
+        {
+          "state": "learner.quizPassed",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_quiz",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "save": "saved",
+                "result": {
+                  "passed": true,
+                  "score": 100,
+                  "passMark": 80,
+                  "attemptsRemaining": 2,
+                  "assessed": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "state": "learner.quizFailed",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_quiz",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "save": "saved",
+                "result": {
+                  "passed": false,
+                  "score": 40,
+                  "passMark": 80,
+                  "attemptsRemaining": 2,
+                  "assessed": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "state": "learner.resultSaveRetry",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_quiz",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "save": "failed",
+                "message": "Result unavailable."
+              }
+            }
+          ]
+        },
+        {
+          "state": "learner.slidesComplete",
+          "checkPath": "/academy/learn/fixture_course?lesson=fixture_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO interactive lesson\"]",
+              "message": {
+                "type": "tngo-lesson-state",
+                "lastSlide": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "/academy/library": {
+      "route": "/academy/library",
+      "source": "app/academy/library/page.tsx"
+    },
+    "/academy/purchase/[courseId]": {
+      "route": "/academy/purchase/[courseId]",
+      "source": "app/academy/purchase/[courseId]/page.tsx",
+      "fixture": "tests/fixtures/pages/academy-route-records.sql",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "fixture_learner"
+      },
+      "checkPath": "/academy/purchase/fixture_route_course"
+    },
+    "/academy/skills-and-training": {
+      "route": "/academy/skills-and-training",
+      "source": "app/academy/skills-and-training/page.tsx"
+    },
+    "/academy/sport-shooting": {
+      "route": "/academy/sport-shooting",
+      "source": "app/academy/sport-shooting/page.tsx"
+    },
+    "/academy/teach": {
+      "route": "/academy/teach",
+      "source": "app/academy/teach/page.tsx"
+    },
+    "/academy/teach/onboarding": {
+      "route": "/academy/teach/onboarding",
+      "source": "app/academy/teach/onboarding/page.tsx"
+    },
+    "/academy/teach/onboarding/[step]": {
+      "route": "/academy/teach/onboarding/[step]",
+      "source": "app/academy/teach/onboarding/[step]/page.tsx",
+      "identity": {
+        "email": "learner@tngo.test",
+        "id": "fixture_learner"
+      },
+      "checkPath": "/academy/teach/onboarding/profile"
+    },
+    "/academy/upcoming/[slug]": {
+      "route": "/academy/upcoming/[slug]",
+      "source": "app/academy/upcoming/[slug]/page.tsx",
+      "checkPath": "/academy/upcoming/field-notes"
+    },
+    "/account": {
+      "route": "/account",
+      "source": "app/account/page.tsx"
+    },
+    "/account/advertising": {
+      "route": "/account/advertising",
+      "source": "app/account/advertising/page.tsx"
+    },
+    "/account/billing": {
+      "route": "/account/billing",
+      "source": "app/account/billing/page.tsx"
+    },
+    "/account/bookings": {
+      "route": "/account/bookings",
+      "source": "app/account/bookings/page.tsx"
+    },
+    "/account/community": {
+      "route": "/account/community",
+      "source": "app/account/community/page.tsx"
+    },
+    "/account/invoices": {
+      "route": "/account/invoices",
+      "source": "app/account/invoices/page.tsx"
+    },
+    "/account/orders": {
+      "route": "/account/orders",
+      "source": "app/account/orders/page.tsx"
+    },
+    "/account/settings": {
+      "route": "/account/settings",
+      "source": "app/account/settings/page.tsx"
+    },
+    "/account/templates": {
+      "route": "/account/templates",
+      "source": "app/account/templates/page.tsx"
+    },
+    "/activate": {
+      "route": "/activate",
+      "source": "app/activate/page.tsx"
+    },
+    "/advertise": {
+      "route": "/advertise",
+      "source": "app/advertise/page.tsx"
+    },
+    "/brand-access": {
+      "route": "/brand-access",
+      "source": "app/brand-access/page.tsx"
+    },
+    "/brand-channel-guide": {
+      "route": "/brand-channel-guide",
+      "source": "app/brand-channel-guide/page.tsx"
+    },
+    "/brand-studio": {
+      "route": "/brand-studio",
+      "source": "app/brand-studio/studio-app.tsx",
+      "fixture": "tests/fixtures/pages/brand-studio.sql",
+      "identity": {
+        "email": "owner@tngo.test",
+        "id": "fixture_owner"
+      },
+      "checkPath": "/brand-studio?channel=local-other-brand",
+      "states": [
+        {
+          "state": "studio.zinzanOffered",
+          "checkPath": "/brand-studio?channel=pof-usa"
+        },
+        {
+          "state": "studio.zinzanSelected",
+          "checkPath": "/brand-studio?channel=pof-usa",
+          "steps": [
+            {
+              "click": {
+                "role": "button",
+                "name": "Zin.Zan"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "/brands": {
+      "route": "/brands",
+      "source": "app/brands/page.tsx"
+    },
+    "/brands/[slug]": {
+      "route": "/brands/[slug]",
+      "source": "app/brands/[slug]/page.tsx",
+      "checkPath": "/brands/pof-usa"
+    },
+    "/brands/[slug]/library": {
+      "route": "/brands/[slug]/library",
+      "source": "app/brands/[slug]/library/page.tsx",
+      "checkPath": "/brands/archon-firearms/library"
+    },
+    "/business-studio": {
+      "route": "/business-studio",
+      "source": "app/business-studio/page.tsx"
+    },
+    "/businesses/[slug]": {
+      "route": "/businesses/[slug]",
+      "source": "app/businesses/[slug]/page.tsx"
+    },
+    "/calendar": {
+      "route": "/calendar",
+      "source": "app/calendar/page.tsx"
+    },
+    "/calendar/[id]": {
+      "route": "/calendar/[id]",
+      "source": "app/calendar/[id]/page.tsx",
+      "fixture": "tests/fixtures/pages/calendar-event.sql",
+      "checkPath": "/calendar/fixture-event"
+    },
+    "/channel-access": {
+      "route": "/channel-access",
+      "source": "app/channel-access/page.tsx"
+    },
+    "/channel-studio": {
+      "route": "/channel-studio",
+      "source": "app/channel-studio/page.tsx"
+    },
+    "/channel-studio/settlements": {
+      "route": "/channel-studio/settlements",
+      "source": "app/channel-studio/settlements/page.tsx",
+      "colorScheme": "dark"
+    },
+    "/course-studio": {
+      "route": "/course-studio",
+      "source": "app/course-studio/page.tsx",
+      "fixture": "tests/fixtures/pages/course-studio.sql",
+      "identity": {
+        "email": "instructor@tngo.test",
+        "id": "fixture_instructor"
+      },
+      "checkPath": "/course-studio?course=fixture_studio_course",
+      "states": [
+        {
+          "state": "studio.outline",
+          "checkPath": "/course-studio?course=fixture_studio_course&tab=outline"
+        },
+        {
+          "state": "studio.pricing",
+          "checkPath": "/course-studio?course=fixture_studio_course&tab=pricing"
+        },
+        {
+          "state": "studio.students",
+          "checkPath": "/course-studio?course=fixture_studio_course&tab=students"
+        },
+        {
+          "state": "studio.analytics",
+          "checkPath": "/course-studio?course=fixture_studio_course&tab=analytics"
+        },
+        {
+          "state": "studio.slides",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides"
+        },
+        {
+          "state": "studio.slidesTitle",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.slidesImageText",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Image + text layout"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.slidesSteps",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Steps layout"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.slidesCompare",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "click": {
+                "name": "Add slide"
+              }
+            },
+            {
+              "click": {
+                "name": "Compare layout"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.quiz",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_quiz"
+        },
+        {
+          "state": "studio.quizMultiple",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_quiz",
+          "steps": [
+            {
+              "click": {
+                "name": "Add question"
+              }
+            },
+            {
+              "click": {
+                "name": "Multiple choice"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.quizTrueFalse",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_quiz",
+          "steps": [
+            {
+              "click": {
+                "name": "Add question"
+              }
+            },
+            {
+              "click": {
+                "name": "True / false"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.interactiveVideo",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_video"
+        },
+        {
+          "state": "studio.imageUpload",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "upload": "started"
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.saveConflict",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "state": "conflict",
+                "message": "The saved lesson changed. Refresh before saving."
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.ownershipRevoked",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "state": "revoked",
+                "message": "Course access required."
+              }
+            }
+          ]
+        },
+        {
+          "state": "studio.sessionClosed",
+          "checkPath": "/course-studio?course=fixture_studio_course&lesson=fixture_studio_slides",
+          "steps": [
+            {
+              "frame": "iframe[title=\"TNGO lesson editor\"]",
+              "message": {
+                "type": "tngo-lesson-editor-state",
+                "state": "closed",
+                "message": "Editing session closed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "/course-studio/bookings": {
+      "route": "/course-studio/bookings",
+      "source": "app/course-studio/bookings/page.tsx",
+      "colorScheme": "dark"
+    },
+    "/creator-studio": {
+      "route": "/creator-studio",
+      "source": "app/creator-studio/page.tsx"
+    },
+    "/creators": {
+      "route": "/creators",
+      "source": "app/creators/page.tsx"
+    },
+    "/creators/[slug]": {
+      "route": "/creators/[slug]",
+      "source": "app/creators/[slug]/page.tsx"
+    },
+    "/creators/onboarding": {
+      "route": "/creators/onboarding",
+      "source": "app/creators/onboarding/page.tsx"
+    },
+    "/creators/sign-up": {
+      "route": "/creators/sign-up",
+      "source": "app/creators/sign-up/page.tsx"
+    },
+    "/enquire": {
+      "route": "/enquire",
+      "source": "app/enquire/page.tsx"
+    },
+    "/install": {
+      "route": "/install",
+      "source": "app/install/page.tsx"
+    },
+    "/instructors/[slug]": {
+      "route": "/instructors/[slug]",
+      "source": "app/instructors/[slug]/page.tsx",
+      "fixture": "tests/fixtures/pages/instructor-profile.sql",
+      "checkPath": "/instructors/fixture-review-instructor"
+    },
+    "/instructors/book": {
+      "route": "/instructors/book",
+      "source": "app/instructors/book/page.tsx"
+    },
+    "/invite": {
+      "route": "/invite",
+      "source": "app/invite/page.tsx"
+    },
+    "/invite/accept": {
+      "route": "/invite/accept",
+      "source": "app/invite/accept/page.tsx"
+    },
+    "/legal": {
+      "route": "/legal",
+      "source": "app/legal/page.tsx"
+    },
+    "/legal/[policy]": {
+      "route": "/legal/[policy]",
+      "source": "app/legal/[policy]/page.tsx",
+      "checkPath": "/legal/terms"
+    },
+    "/news": {
+      "route": "/news",
+      "source": "app/news/page.tsx"
+    },
+    "/news/[slug]": {
+      "route": "/news/[slug]",
+      "source": "app/news/[slug]/page.tsx",
+      "fixture": "tests/fixtures/pages/news-article.sql",
+      "checkPath": "/news/fixture-article"
+    },
+    "/search": {
+      "route": "/search",
+      "source": "app/search/page.tsx"
+    },
+    "/shooting-sports": {
+      "route": "/shooting-sports",
+      "source": "app/shooting-sports/page.tsx"
+    },
+    "/shop": {
+      "route": "/shop",
+      "source": "app/shop/page.tsx"
+    },
+    "/shop/[product]": {
+      "route": "/shop/[product]",
+      "source": "app/shop/[product]/page.tsx",
+      "fixture": "tests/fixtures/pages/shop-product.sql",
+      "checkPath": "/shop/fixture-product"
+    },
+    "/shop/cart": {
+      "route": "/shop/cart",
+      "source": "app/shop/cart/page.tsx"
+    },
+    "/shop/orders": {
+      "route": "/shop/orders",
+      "source": "app/shop/orders/page.tsx"
+    },
+    "/shop/orders/[orderId]": {
+      "route": "/shop/orders/[orderId]",
+      "source": "app/shop/orders/[orderId]/page.tsx"
+    },
+    "/sign-in": {
+      "route": "/sign-in",
+      "source": "app/sign-in/page.tsx"
+    },
+    "/sign-up": {
+      "route": "/sign-up",
+      "source": "app/sign-up/page.tsx"
+    },
+    "/studio": {
+      "route": "/studio",
+      "source": "app/studio/page.tsx"
+    },
+    "/studio/academy": {
+      "route": "/studio/academy",
+      "source": "app/studio/academy/page.tsx"
+    },
+    "/studio/accounts": {
+      "route": "/studio/accounts",
+      "source": "app/studio/accounts/page.tsx"
+    },
+    "/studio/advertising": {
+      "route": "/studio/advertising",
+      "source": "app/studio/advertising/page.tsx",
+      "colorScheme": "dark"
+    },
+    "/studio/brand-access": {
+      "route": "/studio/brand-access",
+      "source": "app/studio/brand-access/page.tsx"
+    },
+    "/studio/brands": {
+      "route": "/studio/brands",
+      "source": "app/studio/brands/page.tsx"
+    },
+    "/studio/brands/capacity": {
+      "route": "/studio/brands/capacity",
+      "source": "app/studio/brands/capacity/page.tsx"
+    },
+    "/studio/broadcasts": {
+      "route": "/studio/broadcasts",
+      "source": "app/studio/broadcasts/page.tsx"
+    },
+    "/studio/calendar": {
+      "route": "/studio/calendar",
+      "source": "app/studio/calendar/page.tsx"
+    },
+    "/studio/channel-access": {
+      "route": "/studio/channel-access",
+      "source": "app/studio/channel-access/page.tsx"
+    },
+    "/studio/commerce": {
+      "route": "/studio/commerce",
+      "source": "app/studio/commerce/page.tsx"
+    },
+    "/studio/community-verification": {
+      "route": "/studio/community-verification",
+      "source": "app/studio/community-verification/page.tsx"
+    },
+    "/studio/enquiries": {
+      "route": "/studio/enquiries",
+      "source": "app/studio/enquiries/page.tsx",
+      "colorScheme": "dark"
+    },
+    "/studio/homepage": {
+      "route": "/studio/homepage",
+      "source": "app/studio/homepage/page.tsx"
+    },
+    "/studio/intake": {
+      "route": "/studio/intake",
+      "source": "app/studio/intake/page.tsx"
+    },
+    "/studio/invitations": {
+      "route": "/studio/invitations",
+      "source": "app/studio/invitations/page.tsx"
+    },
+    "/studio/leads": {
+      "route": "/studio/leads",
+      "source": "app/studio/leads/page.tsx"
+    },
+    "/studio/media-review": {
+      "route": "/studio/media-review",
+      "source": "app/studio/media-review/page.tsx"
+    },
+    "/studio/merchandise": {
+      "route": "/studio/merchandise",
+      "source": "app/studio/merchandise/page.tsx",
+      "colorScheme": "dark"
+    },
+    "/studio/news": {
+      "route": "/studio/news",
+      "source": "app/(newsroom)/studio/news/page.tsx",
+      "fixture": "tests/fixtures/pages/newsroom.sql",
+      "identity": {
+        "email": "newsroom@tngo.test",
+        "id": "fixture-newsroom"
+      }
+    },
+    "/studio/partners": {
+      "route": "/studio/partners",
+      "source": "app/studio/partners/page.tsx"
+    },
+    "/studio/processing": {
+      "route": "/studio/processing",
+      "source": "app/studio/processing/page.tsx"
+    },
+    "/studio/settlements": {
+      "route": "/studio/settlements",
+      "source": "app/studio/settlements/page.tsx",
+      "colorScheme": "dark"
+    },
+    "/studio/social-moderation": {
+      "route": "/studio/social-moderation",
+      "source": "app/studio/social-moderation/page.tsx"
+    },
+    "/studio/templates": {
+      "route": "/studio/templates",
+      "source": "app/studio/templates/page.tsx"
+    },
+    "/tv": {
+      "route": "/tv",
+      "source": "app/tv/page.tsx"
+    },
+    "/viewers/[slug]": {
+      "route": "/viewers/[slug]",
+      "source": "app/viewers/[slug]/page.tsx",
+      "checkPath": "/viewers/someone",
+      "expectStatus": 404
+    },
+    "/watch": {
+      "route": "/watch",
+      "source": "app/watch/page.tsx"
+    },
+    "/watch/films/[itemId]": {
+      "route": "/watch/films/[itemId]",
+      "source": "app/watch/films/[itemId]/page.tsx",
+      "fixture": "tests/fixtures/pages/zinzan-film.sql",
+      "identity": {
+        "id": "fixture_social",
+        "email": "social@tngo.test"
+      },
+      "checkPath": "/watch/films/zinzan-isolated-fixture",
+      "states": [
+        {
+          "state": "zinzan.dots",
+          "steps": [
+            {
+              "film": "dots"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.detail",
+          "steps": [
+            {
+              "film": "detail"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.added",
+          "steps": [
+            {
+              "film": "added"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-nearest",
+          "steps": [
+            {
+              "film": "dealer-nearest"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-chosen",
+          "steps": [
+            {
+              "film": "dealer-chosen"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.dealer-sent",
+          "steps": [
+            {
+              "film": "dealer-sent"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.age",
+          "steps": [
+            {
+              "film": "age"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.state-unavailable",
+          "steps": [
+            {
+              "film": "state-unavailable"
+            }
+          ]
+        },
+        {
+          "state": "zinzan.cart-error",
+          "steps": [
+            {
+              "film": "cart-error"
+            }
+          ]
+        }
+      ]
+    },
+    "/watch/short-form": {
+      "route": "/watch/short-form",
+      "source": "app/watch/short-form/page.tsx"
+    },
+    "/social": {
+      "route": "/social",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/discover": {
+      "route": "/social/discover",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": ["tests/fixtures/pages/social.sql", "tests/fixtures/pages/social-discover.sql"],
+      "identity": {
+        "email": "discover@tngo.test",
+        "id": "fixture_discover"
+      }
+    },
+    "/social/flares/[flareId]": {
+      "route": "/social/flares/[flareId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      },
+      "checkPath": "/social/flares/fixture_flare_1"
+    },
+    "/social/stories/[storyId]": {
+      "route": "/social/stories/[storyId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      },
+      "checkPath": "/social/stories/fixture_story"
+    },
+    "/social/stories/create": {
+      "route": "/social/stories/create",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/create": {
+      "route": "/social/create",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/profiles/[profileId]": {
+      "route": "/social/profiles/[profileId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      },
+      "checkPath": "/social/profiles/fixture_peer"
+    },
+    "/social/followers": {
+      "route": "/social/followers",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/notifications": {
+      "route": "/social/notifications",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/comments/[targetId]": {
+      "route": "/social/comments/[targetId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      },
+      "checkPath": "/social/comments/fixture_flare_1"
+    },
+    "/social/bunker": {
+      "route": "/social/bunker",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/settings": {
+      "route": "/social/settings",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/onboarding": {
+      "route": "/social/onboarding",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/messages": {
+      "route": "/social/messages",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
+    "/social/messages/[profileId]": {
+      "route": "/social/messages/[profileId]",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      },
+      "checkPath": "/social/messages/fixture_peer"
+    },
+    "/page-not-found": {
+      "route": "/page-not-found",
+      "source": "app/page-not-found/page.tsx",
+      "checkPath": "/fixture-missing-page",
+      "expectStatus": 404
+    }
+  }
+}

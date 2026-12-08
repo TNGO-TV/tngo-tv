@@ -19,8 +19,6 @@ type UploadRecord = {
   status: string;
   archiveEtag: string | null;
   archiveVerificationStatus: string;
-  intakeSource: string;
-  driveArchiveVersion: string | null;
   exactLegacyAttachment: number;
   rightsConfirmed: number;
   musicRightsStatus: string;
@@ -35,7 +33,6 @@ type PartRecord = {
 };
 
 const VERIFICATION_BATCH_SIZE = 6;
-const DRIVE_MIGRATION_VERIFICATION_BATCH_SIZE = 1;
 
 export async function POST(request: Request, context: RouteContext) {
   const { uploadId } = await context.params;
@@ -56,12 +53,6 @@ export async function POST(request: Request, context: RouteContext) {
              byte_size AS byteSize, part_size AS partSize,
               total_parts AS totalParts, status, archive_etag AS archiveEtag,
               archive_verification_status AS archiveVerificationStatus,
-              intake_source AS intakeSource,
-              (
-                SELECT archive_object_version FROM drive_transfer_items
-                WHERE upload_id = media_uploads.id
-                LIMIT 1
-              ) AS driveArchiveVersion,
              CASE WHEN intake_source = 'legacy_exact_attachment'
                         AND EXISTS (
                           SELECT 1 FROM official_channel_media ocm
@@ -233,36 +224,6 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    if (upload.intakeSource === "drive_cloud_migration") {
-      if (upload.driveArchiveVersion && upload.driveArchiveVersion !== head.version) {
-        await quarantine("archive_object_generation_mismatch");
-        return apiError(
-          "ARCHIVE_INTEGRITY_QUARANTINED",
-          "The private R2 object generation changed during Drive migration verification.",
-          409,
-        );
-      }
-      const versionBound = await db
-        .prepare(
-          `
-          UPDATE drive_transfer_items
-          SET archive_object_version = COALESCE(archive_object_version, ?), updated_at = ?
-          WHERE upload_id = ? AND organization_id = ?
-            AND (archive_object_version IS NULL OR archive_object_version = ?)
-        `,
-        )
-        .bind(head.version, new Date().toISOString(), uploadId, auth.organizationId, head.version)
-        .run();
-      if (Number(versionBound.meta.changes ?? 0) !== 1) {
-        await quarantine("archive_object_generation_mismatch");
-        return apiError(
-          "ARCHIVE_INTEGRITY_QUARANTINED",
-          "The private R2 object generation could not be pinned.",
-          409,
-        );
-      }
-    }
-
     const parts = await db
       .prepare(
         `
@@ -273,12 +234,7 @@ export async function POST(request: Request, context: RouteContext) {
         LIMIT ?
       `,
       )
-      .bind(
-        uploadId,
-        upload.intakeSource === "drive_cloud_migration"
-          ? DRIVE_MIGRATION_VERIFICATION_BATCH_SIZE
-          : VERIFICATION_BATCH_SIZE,
-      )
+      .bind(uploadId, VERIFICATION_BATCH_SIZE)
       .all<PartRecord>();
     const verifiedAt = new Date().toISOString();
     for (const part of parts.results) {

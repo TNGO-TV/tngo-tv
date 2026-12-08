@@ -20,29 +20,16 @@ type AttachmentRecord = {
   releaseStatus: string;
   uploadId: string;
   targetMediaId: string | null;
-  intakeSource: string;
   assetId: string;
   uploadChannelId: string;
   uploadStatus: string;
   archiveVerificationStatus: string;
   archiveVerifiedAt: string | null;
   archiveEtag: string | null;
-  integrityManifestSha256: string | null;
   assetStatus: string;
-  assetSha256: string | null;
-  uploadSha256: string | null;
   uploadMimeType: string;
   uploadByteSize: number;
   storageKey: string;
-  transferItemId: string | null;
-  transferStatus: string | null;
-  transferSha256: string | null;
-  transferSourceSha256: string | null;
-  transferSourceRevisionId: string | null;
-  transferHashedBytes: number | null;
-  transferByteSize: number | null;
-  transferArchiveVersion: string | null;
-  transferArchiveManifestSha256: string | null;
 };
 
 export async function POST(request: Request, context: RouteContext) {
@@ -87,25 +74,14 @@ export async function POST(request: Request, context: RouteContext) {
              ocm.archive_asset_id AS archiveAssetId,
              ocm.release_status AS releaseStatus,
              mu.id AS uploadId, mu.target_media_id AS targetMediaId,
-             mu.intake_source AS intakeSource,
              mu.asset_id AS assetId,
              mu.channel_id AS uploadChannelId, mu.status AS uploadStatus,
              mu.archive_verification_status AS archiveVerificationStatus,
               mu.archive_verified_at AS archiveVerifiedAt,
               mu.archive_etag AS archiveEtag,
-              mu.integrity_manifest_sha256 AS integrityManifestSha256,
-             ma.status AS assetStatus, ma.sha256 AS assetSha256,
-             mu.client_sha256 AS uploadSha256,
+             ma.status AS assetStatus,
              mu.mime_type AS uploadMimeType,
-              mu.byte_size AS uploadByteSize, ma.storage_key AS storageKey,
-              dti.id AS transferItemId, dti.status AS transferStatus,
-              dti.sha256 AS transferSha256,
-              dti.source_content_sha256 AS transferSourceSha256,
-              dti.source_revision_id AS transferSourceRevisionId,
-              dti.hashed_bytes AS transferHashedBytes,
-              dti.byte_size AS transferByteSize,
-              dti.archive_object_version AS transferArchiveVersion,
-              dti.archive_manifest_sha256 AS transferArchiveManifestSha256
+              mu.byte_size AS uploadByteSize, ma.storage_key AS storageKey
       FROM official_channel_media ocm
       JOIN channels c
         ON c.id = ocm.channel_id AND c.organization_id = ocm.organization_id
@@ -117,9 +93,6 @@ export async function POST(request: Request, context: RouteContext) {
         ON mu.id = ? AND mu.organization_id = ocm.organization_id
       JOIN media_assets ma
         ON ma.id = mu.asset_id AND ma.organization_id = mu.organization_id
-      LEFT JOIN drive_transfer_items dti
-        ON dti.upload_id = mu.id AND dti.organization_id = mu.organization_id
-       AND dti.media_id = ocm.id AND dti.channel_id = ocm.channel_id
       WHERE ocm.id = ? AND ocm.organization_id = ?
         AND ocm.media_kind = 'video'
         AND (
@@ -177,28 +150,6 @@ export async function POST(request: Request, context: RouteContext) {
       409,
     );
   }
-  if (
-    record.intakeSource === "drive_cloud_migration" &&
-    (!record.assetSha256 ||
-      !/^[a-f0-9]{64}$/.test(record.assetSha256) ||
-      record.uploadSha256 !== record.assetSha256 ||
-      !record.transferItemId ||
-      !new Set(["verifying", "rights_hold", "archived_private"]).has(record.transferStatus ?? "") ||
-      record.transferSha256 !== record.assetSha256 ||
-      record.transferSourceSha256 !== record.assetSha256 ||
-      !record.transferSourceRevisionId ||
-      Number(record.transferHashedBytes) !== Number(record.uploadByteSize) ||
-      Number(record.transferByteSize) !== Number(record.uploadByteSize) ||
-      !record.transferArchiveVersion ||
-      !record.transferArchiveManifestSha256 ||
-      record.transferArchiveManifestSha256 !== record.integrityManifestSha256)
-  ) {
-    return apiError(
-      "ARCHIVE_FULL_HASH_REQUIRED",
-      "Complete the Drive-to-R2 full-file SHA-256 verification before attachment.",
-      409,
-    );
-  }
   if (record.archiveAssetId && record.archiveAssetId !== record.assetId) {
     return apiError(
       "OFFICIAL_MEDIA_ALREADY_ATTACHED",
@@ -230,8 +181,6 @@ export async function POST(request: Request, context: RouteContext) {
     !head ||
     head.size !== Number(record.uploadByteSize) ||
     head.etag !== record.archiveEtag ||
-    (record.intakeSource === "drive_cloud_migration" &&
-      head.version !== record.transferArchiveVersion) ||
     head.customMetadata?.organization !== auth.organizationId ||
     head.customMetadata?.channel !== record.uploadChannelId ||
     head.customMetadata?.asset !== record.assetId ||
@@ -324,19 +273,6 @@ export async function POST(request: Request, context: RouteContext) {
       `,
       )
       .bind(mediaId, now, now, mediaId, auth.organizationId, record.assetId),
-    db
-      .prepare(
-        `
-        UPDATE drive_intake_items
-        SET archive_asset_id = ?, status = 'archived_private', updated_at = ?
-        WHERE source_file_id = (
-          SELECT source_file_id FROM official_channel_media
-          WHERE id = ? AND organization_id = ? AND source_provider = 'google_drive'
-        )
-          AND (archive_asset_id IS NULL OR archive_asset_id = ?)
-      `,
-      )
-      .bind(record.assetId, now, mediaId, auth.organizationId, record.assetId),
     db
       .prepare(
         `

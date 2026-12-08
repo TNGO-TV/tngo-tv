@@ -6,7 +6,6 @@ import { NOT_FOUND_PAGE, isDocumentRequest } from "./support/page-recovery-modul
 
 test("Worker preserves both publication caches and the authentication/recovery renderer", async () => {
   const watch = await load("worker/watch-cache.ts");
-  const brand = await load("worker/brand-page-cache.ts");
   const publicPages = await load("worker/public-page-cache.ts", await load("app/viewport.ts"));
   const entries = new Map(),
     pending = [],
@@ -29,7 +28,6 @@ test("Worker preserves both publication caches and the authentication/recovery r
       ...(await load("lib/server/edge-signals.ts")),
       ...(await loadD1Module("lib/domain/access.ts")),
       ...watch,
-      ...brand,
       ...publicPages,
       applySecurityHeaders: (headers) => headers.set("x-fixture-security", "applied"),
       legacyWebsiteRedirect: () => null,

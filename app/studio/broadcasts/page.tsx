@@ -28,7 +28,6 @@ type BroadcastEvent = {
   sourceType: string;
   scheduledFor?: string | null;
   status: string;
-  captureQueued?: number;
   playoutReady: number;
   destinationIds: string[];
   version: number;
@@ -459,9 +458,9 @@ export default function BroadcastStudioPage() {
                 </span>
                 {["provisioning", "starting"].includes(item.status) && (
                   <small>
-                    {item.captureQueued
-                      ? "Waiting for protected capture. You can stop this request before streaming begins."
-                      : "Operation ownership is still active. Manually verify the Cloudflare input, lifecycle, and outputs before operator-assisted recovery; retry cannot allocate another input."}
+                    Operation ownership is still active. Manually verify the Mux live stream and its
+                    simulcast targets before operator-assisted recovery; retry cannot allocate
+                    another live stream.
                   </small>
                 )}
               </div>
@@ -491,11 +490,8 @@ export default function BroadcastStudioPage() {
                 <button
                   disabled={
                     busy ||
-                    !(
-                      ["prepared", "armed", "forwarding", "error", "stop_pending"].includes(
-                        item.status,
-                      ) ||
-                      (item.status === "starting" && Boolean(item.captureQueued))
+                    !["prepared", "armed", "forwarding", "error", "stop_pending"].includes(
+                      item.status,
                     )
                   }
                   onClick={() =>

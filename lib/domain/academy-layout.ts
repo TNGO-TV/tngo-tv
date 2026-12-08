@@ -25,7 +25,3 @@ export const academyBannerSlots = [
     height: 500,
   })),
 ];
-export const academyMediaTemplates = {
-  cover: { width: 1920, height: 1080, label: "Course cover" },
-  video: { width: 1920, height: 1080, label: "Trailer / lesson video" },
-};

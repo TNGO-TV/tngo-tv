@@ -5,7 +5,7 @@ import { d1Fixture } from "./support/academy-d1-fixture.mjs";
 
 test("concrete Academy checker paths resolve to the published records, preview and learner certificate", async (t) => {
   const { raw } = await d1Fixture(t);
-  const { pages } = JSON.parse(await readFile("docs/figma/page-map.json", "utf8"));
+  const { pages } = JSON.parse(await readFile("tests/fixtures/pages/routes.json", "utf8"));
   const page = (name) => pages["/academy/" + name];
   const path = (name) => page(name).checkPath.split("/");
   raw

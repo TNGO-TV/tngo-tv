@@ -26,8 +26,6 @@ export const defaultHomepage: HomepageContent = {schemaVersion:1,sections:[
  section('events',{title:'Events'}),
  section('news',{title:'News'}),
 ]};
-
-export function displayDate(date:string) { return date ? new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : 'Date to be announced'; }
 export function eventState(item:HomeItem, now=Date.now()): string {
  if(item.status==='cancelled')return 'Cancelled';
  if(item.status==='replay')return item.coverage==='tngo'?'Watch replay':'Event recap';
