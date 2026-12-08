@@ -8,7 +8,6 @@ import {
   type CreatorHomeRows,
 } from "../../lib/server/creator-home";
 import { AgeGateBoundary } from "../age-gate";
-import { SiteHeader } from "../site-header";
 import Link from "../figma-layouts/visitor-navigation";
 import "./creators-redesign.css";
 
@@ -169,7 +168,6 @@ export default async function CreatorsPage() {
   return (
     <>
       <AgeGateBoundary />
-      <SiteHeader foundations />
       <main id="main-content" className="tngo-creators-r1">
         {/* 1. HERO */}
         <section className="border-b border-[#262A30] py-10 lg:py-14">

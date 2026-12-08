@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import "./access.css";
 
@@ -116,41 +115,22 @@ export function invitationSteps(current: 0 | 1 | 2): AccessStep[] {
 
 /**
  * The shared screen for every way into TNGO: invitation, sign-up, sign-in and acceptance.
- * A quiet top bar, the case for TNGO on the left and the task on the right. On a phone the
+ * Under the site header: the case for TNGO on the left and the task on the right. On a phone the
  * task comes straight after a short headline, and the case for TNGO follows it.
  */
 export function AccessShell({
   eyebrow,
   title,
   lead,
-  barAction,
   children,
 }: {
   eyebrow: string;
   title: ReactNode;
   lead?: ReactNode;
-  barAction?: { href: string; label: string };
   children: ReactNode;
 }) {
   return (
     <div className="ax">
-      <header className="ax-bar">
-        <Link prefetch={false} className="ax-logo" href="/" aria-label="TNGO TV home">
-          <img
-            src="/branding/tngo-white-380.webp"
-            srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
-            sizes="104px"
-            width={380}
-            height={149}
-            alt="TNGO"
-          />
-        </Link>
-        {barAction && (
-          <a className="ax-barLink" href={barAction.href}>
-            {barAction.label}
-          </a>
-        )}
-      </header>
       <main className="ax-main">
         <section className="ax-stage" aria-label="About TNGO">
           <p className="ax-eyebrow">{eyebrow}</p>

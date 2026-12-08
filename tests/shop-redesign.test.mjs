@@ -11,7 +11,7 @@ test("Shop catalogue and ShopApp use matte broadcast charcoal without FigmaLayou
   const appSrc = read("app/shop/shop-app.tsx");
 
   assert.match(pageSrc, /tngo-shop-r1/);
-  assert.match(pageSrc, /SiteHeader/);
+  assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
   assert.doesNotMatch(pageSrc, /FigmaLayoutView|figma-layouts/);
 

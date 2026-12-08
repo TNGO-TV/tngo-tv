@@ -337,7 +337,7 @@ test("signed Mux, direct brand gating and public client privacy remain enforced"
   );
 
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
-  assert.match(manufacturerLayout, /<SiteHeader \/>/);
+  assert.doesNotMatch(manufacturerLayout, /<SiteHeader/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
   assert.match(switcher, /href="\/brands"/);
   for (const brand of ["Hardy Rifles", "POF USA", "Archon Firearms", "Grayboe Rifle Stocks"]) {
