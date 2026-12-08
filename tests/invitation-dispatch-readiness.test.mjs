@@ -121,7 +121,9 @@ for (const scenario of ["expired", "failed", "live"]) {
       if (scenario === "failed") {
         f.raw.prepare("UPDATE invitations SET status='failed' WHERE id=?").run(id);
         f.raw
-          .prepare("UPDATE invitation_delivery_queue SET state='failed',failure='Delivery unavailable' WHERE message_id='mail-1'")
+          .prepare(
+            "UPDATE invitation_delivery_queue SET state='failed',failure='Delivery unavailable' WHERE message_id='mail-1'",
+          )
           .run();
       }
       if (scenario === "live") {

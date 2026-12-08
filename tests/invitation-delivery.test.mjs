@@ -75,7 +75,9 @@ test("Cloudflare email goes from no-reply@tngo.tv and only counts with a message
       .emailTransport({
         EMAIL: {
           send: async () => {
-            throw Object.assign(new Error("a@b.invalid suppressed"), { code: "E_RECIPIENT_SUPPRESSED" });
+            throw Object.assign(new Error("a@b.invalid suppressed"), {
+              code: "E_RECIPIENT_SUPPRESSED",
+            });
           },
         },
       })
