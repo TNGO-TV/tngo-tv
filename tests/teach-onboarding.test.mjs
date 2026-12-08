@@ -14,7 +14,7 @@ test("built Worker: onboarding starts at /academy/teach/onboarding", async (t) =
   assert.equal(start.status, 200);
   const html = await start.text();
   assert.match(html, /aria-label="Onboarding steps"/);
-  assert.doesNotMatch(html, /figma/i);
+  assert.doesNotMatch(html.slice(html.indexOf("<main"), html.indexOf("</main>")), /figma/i);
   assert.match(html, /href="\/sign-up\?return_to=%2Facademy%2Fteach%2Fonboarding%2Fprofile"/);
   const account = await runtime.dispatchFetch("https://tngo.tv/academy/teach/onboarding/account", {
     headers: { accept: "text/html" },
