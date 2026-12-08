@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import "../../_ui/tiles.css";
 import { useEffect, useRef, useState } from "react";
 import {
   loadStripe,
@@ -94,7 +93,7 @@ export function EmbeddedPayment({
         if (closed || !mount.current) return;
         if (!client) throw new Error("Payment form unavailable");
         stripe.current = client;
-        const tokens = getComputedStyle(mount.current.closest(".acLight") || mount.current);
+        const tokens = getComputedStyle(mount.current);
         const init = (
           client as Stripe & { initCheckoutElementsSdk?: (opts: object) => CheckoutSdk }
         ).initCheckoutElementsSdk;
@@ -107,14 +106,14 @@ export function EmbeddedPayment({
           adaptivePricing: { allowed: Boolean(checkout.adaptivePricingAllowed) },
           elementsOptions: {
             appearance: {
-              theme: "stripe",
+              theme: "night",
               variables: {
                 spacingUnit: "3px",
-                colorPrimary: tokens.getPropertyValue("--accent").trim(),
-                colorBackground: tokens.getPropertyValue("--paper").trim(),
-                colorText: tokens.getPropertyValue("--ink").trim(),
+                colorPrimary: tokens.getPropertyValue("--color-tv-lime").trim(),
+                colorBackground: tokens.getPropertyValue("--color-tv-raised").trim(),
+                colorText: "#ffffff",
                 fontFamily: "Plus Jakarta Sans, sans-serif",
-                borderRadius: "8px",
+                borderRadius: "0px",
               },
             },
             fonts: [
@@ -253,49 +252,61 @@ export function EmbeddedPayment({
   };
   if (confirmation?.enrolled)
     return (
-      <section className="acCheckoutPanel" aria-live="polite">
-        <h2>Payment confirmed</h2>
-        <p>{confirmation.order.name}</p>
-        <strong>{money(confirmation.order.amount, confirmation.order.currency)}</strong>
-        <Link
-          className="taBtn"
-          href={`/academy/learn/${encodeURIComponent(confirmation.course.id)}`}
-        >
-          Start course
-        </Link>
-        <Link className="taMore" href="/academy/library">
-          My learning
-        </Link>
+      <section className="tv-panel grid gap-4" aria-live="polite">
+        <h2 className="tv-h2">Payment confirmed</h2>
+        <p className="text-sm text-tv-muted">{confirmation.order.name}</p>
+        <strong className="text-2xl text-white">
+          {money(confirmation.order.amount, confirmation.order.currency)}
+        </strong>
+        <div className="tv-actions">
+          <Link
+            className="tv-btn-lime"
+            href={`/academy/learn/${encodeURIComponent(confirmation.course.id)}`}
+          >
+            Start course
+          </Link>
+          <Link className="tv-btn-ghost" href="/academy/library">
+            My learning
+          </Link>
+        </div>
       </section>
     );
   return (
-    <section className="acCheckoutPanel">
-      <h2>Stripe</h2>
+    <section className="tv-panel grid gap-5" aria-labelledby="payment-title">
+      <h2 id="payment-title" className="tv-eyebrow">
+        Payment
+      </h2>
       {checkout && (
-        <label className="checkoutEmail">
+        <label className="tv-field">
           Email
-          <input type="email" readOnly value={checkout.email} />
+          <input className="tv-input" type="email" readOnly value={checkout.email} />
         </label>
       )}
       <div ref={currencyMount} />
       <div ref={mount} />
       {returnedId || submitted ? null : error && !ready ? (
-        <button className="taBtn" disabled={working} onClick={retry}>
+        <button className="tv-btn-ghost" disabled={working} onClick={retry}>
           Retry payment form
         </button>
       ) : checkout ? (
-        <button className="taBtn" disabled={!ready || working} onClick={() => void pay()}>
+        <button className="tv-btn-lime" disabled={!ready || working} onClick={() => void pay()}>
           Pay {money(checkout.order.amount, checkout.order.currency)}
         </button>
       ) : (
-        <p role="status">Loading payment form…</p>
+        <p className="tv-status" role="status">
+          Loading payment form…
+        </p>
       )}
       {(returnedId || submitted) && (
-        <button className="taBtn isGhost" disabled={working} onClick={() => void recover()}>
+        <button className="tv-btn-ghost" disabled={working} onClick={() => void recover()}>
           Check payment
         </button>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="tv-status" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

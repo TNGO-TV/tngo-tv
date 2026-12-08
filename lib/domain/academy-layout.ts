@@ -1,10 +1,35 @@
 /** The five Academy channels, in owner order (BUILD-PLAN.md, 19 Oct 2026). None is a default. */
 export const academyChannels = [
-  { slug: "firearms-101", name: "Firearms 101" },
-  { slug: "skills-and-training", name: "Skills and Training" },
-  { slug: "gunsmith", name: "Gunsmith" },
-  { slug: "sport-shooting", name: "Sport Shooting" },
-  { slug: "advanced-skills", name: "Advanced Skills" },
+  {
+    slug: "firearms-101",
+    name: "Firearms 101",
+    description:
+      "Safe handling, storage, cleaning, range etiquette, and responsible ownership foundations.",
+  },
+  {
+    slug: "skills-and-training",
+    name: "Skills and Training",
+    description:
+      "Structured live-fire benchmarks, grip mechanics, recoil management, and timed drills.",
+  },
+  {
+    slug: "gunsmith",
+    name: "Gunsmith",
+    description:
+      "Armorer maintenance, barrel fitting, optic mounting, torque specs, and bench craft.",
+  },
+  {
+    slug: "sport-shooting",
+    name: "Sport Shooting",
+    description:
+      "Precision rifle, practical pistol, 3-Gun, clay disciplines, and match stage strategy.",
+  },
+  {
+    slug: "advanced-skills",
+    name: "Advanced Skills",
+    description:
+      "Long-range wind calls, positional barricades, movement mechanics, and high-speed transitions.",
+  },
 ] as const;
 export type AcademyChannelSlug = (typeof academyChannels)[number]["slug"];
 /** Kept for existing callers (banners, studio). Same list as academyChannels. */

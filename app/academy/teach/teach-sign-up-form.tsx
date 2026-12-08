@@ -1,6 +1,5 @@
 "use client";
 import { botCheckMessage, useTurnstile, TurnstileField } from "../../turnstile-field";
-import "../_ui/tiles.css";
 import { useState } from "react";
 import Link from "next/link";
 import { academyChannels } from "../../../lib/domain/academy-layout";
@@ -49,10 +48,10 @@ export function TeachSignUpForm() {
   }
   if (state.kind === "done") {
     return (
-      <div className="taForm" role="status">
-        <h2>Application sent</h2>
-        <div className="taActions">
-          <Link className="taBtn" href="/academy/teach/onboarding">
+      <div className="tv-panel grid gap-4" role="status">
+        <h2 className="tv-h2">Application sent</h2>
+        <div className="tv-actions">
+          <Link className="tv-btn-lime" href="/academy/teach/onboarding">
             Continue
           </Link>
         </div>
@@ -61,26 +60,41 @@ export function TeachSignUpForm() {
   }
   return (
     <form
-      className="taForm"
+      className="tv-form tv-panel"
       onSubmit={submit}
       encType="multipart/form-data"
-      aria-labelledby="teach-title"
+      aria-label="Instructor application"
     >
       <fieldset disabled={state.kind === "busy"}>
-        <div className="taPair">
-          <label>
+        <div className="tv-pair">
+          <label className="tv-field">
             Name
-            <input name="name" autoComplete="name" required minLength={2} maxLength={160} />
+            <input
+              className="tv-input"
+              name="name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={160}
+            />
           </label>
-          <label>
+          <label className="tv-field">
             Email
-            <input name="email" type="email" autoComplete="email" required maxLength={320} />
+            <input
+              className="tv-input"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={320}
+            />
           </label>
         </div>
-        <div className="taPair">
-          <label>
+        <div className="tv-pair">
+          <label className="tv-field">
             Phone
             <input
+              className="tv-input"
               name="phone"
               type="tel"
               autoComplete="tel"
@@ -89,9 +103,10 @@ export function TeachSignUpForm() {
               maxLength={40}
             />
           </label>
-          <label>
+          <label className="tv-field">
             Country / region
             <input
+              className="tv-input"
               name="country"
               autoComplete="country-name"
               required
@@ -100,29 +115,39 @@ export function TeachSignUpForm() {
             />
           </label>
         </div>
-        <fieldset className="taChips">
-          <legend>Channels</legend>
-          {academyChannels.map((channel) => (
-            <label key={channel.slug} className="taChip">
-              <input type="checkbox" name="channels" value={channel.slug} />
-              <span>{channel.name}</span>
-            </label>
-          ))}
+        <fieldset>
+          <legend className="tv-field">Channels</legend>
+          <div className="flex flex-wrap gap-2">
+            {academyChannels.map((channel) => (
+              <label key={channel.slug} className="tv-check tv-chip">
+                <input type="checkbox" name="channels" value={channel.slug} />
+                <span>{channel.name}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
-        <label>
+        <label className="tv-field">
           Experience
-          <textarea name="experience" rows={5} required minLength={10} maxLength={4000} />
+          <textarea
+            className="tv-input"
+            name="experience"
+            rows={5}
+            required
+            minLength={10}
+            maxLength={4000}
+          />
         </label>
-        <label>
+        <label className="tv-field">
           Credentials
-          <textarea name="credentials" rows={4} maxLength={4000} />
+          <textarea className="tv-input" name="credentials" rows={4} maxLength={4000} />
         </label>
-        <div className="taField">
+        <div className="tv-field">
           <span>Certifications</span>
-          <div className="taUpload">
-            <label className="taBtn isGhost">
+          <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+            <label className="tv-btn-ghost">
               Upload
               <input
+                className="sr-only"
                 name="certificationFiles"
                 type="file"
                 multiple
@@ -130,6 +155,7 @@ export function TeachSignUpForm() {
               />
             </label>
             <input
+              className="tv-input"
               name="certificationLinks"
               aria-label="Certification links"
               inputMode="url"
@@ -137,25 +163,25 @@ export function TeachSignUpForm() {
             />
           </div>
         </div>
-        <label>
+        <label className="tv-field">
           Video link
-          <input name="sampleVideoUrl" type="url" required maxLength={500} />
+          <input className="tv-input" name="sampleVideoUrl" type="url" required maxLength={500} />
         </label>
-        <label>
+        <label className="tv-field">
           Social links
-          <input name="socialLinks" inputMode="url" maxLength={4000} />
+          <input className="tv-input" name="socialLinks" inputMode="url" maxLength={4000} />
         </label>
-        <label className="taCheck">
+        <label className="tv-check">
           <input type="checkbox" name="agreed" required />
           <span>I agree to the instructor terms</span>
         </label>
         {state.kind === "error" && (
-          <p className="taError" role="alert">
+          <p className="tv-status" role="alert">
             {state.message}
           </p>
         )}
-        <div className="taActions">
-          <button className="taBtn" type="submit">
+        <div className="tv-actions">
+          <button className="tv-btn-lime" type="submit">
             Apply
           </button>
         </div>

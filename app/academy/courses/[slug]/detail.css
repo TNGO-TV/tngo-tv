@@ -1,91 +1,155 @@
-.academyCourseDetail .courseModules,
-.academyCourseDetail .courseFaq,
-.academyCourseDetail .courseOutcomes,
-.academyCourseDetail .courseReviewCards {
-  font:
-    500 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
-  color: inherit;
+/* Course page: the main column and the buy card side by side from 1024px. */
+.cdGrid {
+  display: grid;
+  gap: 40px;
 }
-.courseOutcomes,
-.courseModules ul {
-  margin: 0;
-  padding-inline-start: 1.5em;
+@media (min-width: 1024px) {
+  .cdGrid {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+  }
+  .cdBuy {
+    position: sticky;
+    top: calc(var(--site-header-h, 64px) + 24px);
+  }
 }
-.courseModules details,
-.courseFaq details {
-  border-bottom: 1px solid currentColor;
+.cdTabs {
+  position: sticky;
+  top: var(--site-header-h, 64px);
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-tv-line);
+  background-color: var(--color-tv-ink);
 }
-.courseModules summary,
-.courseFaq summary {
-  padding: 12px 8px;
+.cdTabs a {
+  padding: 14px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-tv-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cdTabs a:hover {
+  color: #ffffff;
+}
+.cdBlock {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--color-tv-line);
+  scroll-margin-top: calc(var(--site-header-h, 64px) + 56px);
+}
+.cdBlock:last-child {
+  border-bottom: 0;
+}
+.cdText {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #d1d5db;
+  white-space: pre-line;
+}
+.cdOutcomes {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .cdOutcomes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cdOutcomes li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d1d5db;
+}
+.cdOutcomes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-tv-lime);
+}
+.cdModules {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.cdModules details,
+.cdFaq details {
+  border: 1px solid var(--color-tv-line);
+  background-color: var(--color-tv-panel);
+}
+.cdModules summary,
+.cdFaq summary {
+  padding: 14px 18px;
+  font-size: 15px;
   font-weight: 700;
+  color: #ffffff;
   cursor: pointer;
 }
-.courseModules li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-block: 8px;
+.cdModules ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-tv-line);
 }
-.courseModules li span {
+.cdModules li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  font-size: 14px;
+  color: #d1d5db;
+}
+.cdModules li + li {
+  border-top: 1px solid var(--color-tv-line);
+}
+.cdModules li span {
   flex: 1;
 }
-.courseReviewCards {
+.cdModules li small {
+  font-family: var(--font-tv-mono);
+  font-size: 12px;
+  color: var(--color-tv-subdued);
+}
+.cdModules li a {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-tv-lime);
+  text-decoration: none;
+}
+.cdFaq {
   display: grid;
-  gap: 16px;
+  gap: 8px;
+  margin-top: 16px;
 }
-.academyCourseDetail .acBuyCard {
-  position: static;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.academyCourseDetail .acBuyCard .taBuy,
-.academyCourseDetail .acBuyCard .academyEnrollment {
-  width: 100%;
-  height: 100%;
+.cdFaq p {
   margin: 0;
+  padding: 0 18px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #d1d5db;
 }
-.academyCourseDetail .acBuyCard .taPrice,
-.academyCourseDetail .acBuyCard .academyEnrollmentSecondary {
-  display: none;
-}
-.academyCourseDetail .acBuyCard .academyJoinButton,
-.academyCourseDetail .acBuyCard button {
+.cdReviews {
   display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  font: inherit;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+  gap: 12px;
+  margin-top: 16px;
 }
-.academyCourseDetail .courseModules summary {
-  background: #eceee7;
-  color: #0b0d0c;
-  font-size: 18px;
-  line-height: 24px;
-  min-height: 54px;
-  padding: 15px 18px;
-}
-.academyCourseDetail .courseModules li {
-  min-height: 48px;
-  padding: 12px 16px;
-  color: #0b0d0c;
-}
-.academyCourseDetail .acBuyCard .academyJoinButton,
-.academyCourseDetail .acBuyCard button {
-  font:
-    700 15px/20px "Plus Jakarta Sans",
-    sans-serif;
-  color: #0b0d0c;
-  text-transform: none;
-  letter-spacing: normal;
-  min-height: 0;
+.cdIncludes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
   padding: 0;
+  list-style: none;
+  font-family: var(--font-tv-mono);
+  font-size: 12px;
+  color: var(--color-tv-muted);
 }

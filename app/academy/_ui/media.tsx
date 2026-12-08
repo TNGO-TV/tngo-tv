@@ -85,23 +85,3 @@ export function CourseFilmRow({
     </div>
   );
 }
-
-export function MediaRow({ kind, count }: { kind: "story" | "flare"; count: number }) {
-  void kind;
-  void count;
-  return null;
-}
-
-export function TeachBand() {
-  return (
-    <section className="taTeach" aria-labelledby="teach-on-tngo">
-      <Media />
-      <div>
-        <h2 id="teach-on-tngo">Teach on TNGO</h2>
-        <Link className="taBtn" href="/academy/teach">
-          Apply
-        </Link>
-      </div>
-    </section>
-  );
-}

@@ -1,14 +1,18 @@
 "use client";
 
+/** Opens every module of the course outline. */
 export function ExpandCourseSections() {
   return (
     <button
       type="button"
+      className="tv-btn-ghost"
       onClick={(event) => {
-        const frame = event.currentTarget.closest("[data-figma-route]");
-        frame?.querySelectorAll<HTMLDetailsElement>(".courseModules details").forEach((section) => {
-          section.open = true;
-        });
+        event.currentTarget
+          .closest("section")
+          ?.querySelectorAll<HTMLDetailsElement>("details")
+          .forEach((section) => {
+            section.open = true;
+          });
       }}
     >
       Expand all

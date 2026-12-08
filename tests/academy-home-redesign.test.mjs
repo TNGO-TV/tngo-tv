@@ -42,14 +42,19 @@ const layout = await loadTsx("lib/domain/academy-layout.ts", {});
 const Link = ({ children, prefetch: _prefetch, ...props }) =>
   React.createElement("a", props, children);
 
+const cards = await loadTsx("app/academy/_ui/course-card.tsx", {
+  React,
+  Link,
+  formatCourseDuration: (minutes) => (minutes ? `${minutes} min` : ""),
+  humanize: (value) => value.charAt(0).toUpperCase() + value.slice(1),
+  formatCoursePrice: (course) => (course.accessModel === "free" ? "Free" : "$49"),
+});
 const { AcademyHomeView } = await loadTsx("app/academy/academy-home-view.tsx", {
   React,
   Link,
   academyChannels: layout.academyChannels,
   academyChannelPath: layout.academyChannelPath,
-  formatCourseDuration: (minutes) => (minutes ? `${minutes} min` : ""),
-  humanize: (value) => value.charAt(0).toUpperCase() + value.slice(1),
-  formatCoursePrice: (course) => (course.accessModel === "free" ? "Free" : "$49"),
+  CourseCard: cards.CourseCard,
 });
 
 test("AcademyHomeView renders all five official channels and neutral empty boxes when no courses exist", () => {

@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
 import { publicWorker } from "./helpers/public-worker.mjs";
 
-test("built Worker: onboarding starts at /academy/teach/onboarding from its frame", async (t) => {
+test("built Worker: onboarding starts at /academy/teach/onboarding", async (t) => {
   const runtime = await publicWorker(t);
   const start = await runtime.dispatchFetch("https://tngo.tv/academy/teach/onboarding", {
     headers: { accept: "text/html" },
@@ -13,7 +13,8 @@ test("built Worker: onboarding starts at /academy/teach/onboarding from its fram
   });
   assert.equal(start.status, 200);
   const html = await start.text();
-  assert.match(html, /Onboarding progress/);
+  assert.match(html, /aria-label="Onboarding steps"/);
+  assert.doesNotMatch(html.slice(html.indexOf("<main"), html.indexOf("</main>")), /figma/i);
   assert.match(html, /href="\/sign-up\?return_to=%2Facademy%2Fteach%2Fonboarding%2Fprofile"/);
   const account = await runtime.dispatchFetch("https://tngo.tv/academy/teach/onboarding/account", {
     headers: { accept: "text/html" },
@@ -29,10 +30,10 @@ test("built Worker: onboarding starts at /academy/teach/onboarding from its fram
     redirect: "manual",
   });
   assert.equal(profile.status, 200);
-  assert.match(await profile.text(), /Application review/);
+  assert.match(await profile.text(), /Teach on TNGO/);
 });
 
-test("each step fills the frame's form: fields, Back, Save and continue, then Submit", async (t) => {
+test("each step has its own form: fields, Back, Save and continue, then Submit", async (t) => {
   const bundle = await build({
     stdin: {
       contents: `

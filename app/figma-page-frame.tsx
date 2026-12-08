@@ -10,6 +10,8 @@ import { SiteHeader } from "./site-header";
 
 // The invitation and welcome screens draw their own layout under the site header.
 const ownLayoutRoutes = new Set(["/invite", "/invite/accept", "/welcome", "/account/community"]);
+// Areas rebuilt on the shared design kit (app/ui/kit.css) draw their own page layout.
+const kitAreas = ["/academy", "/instructors/"];
 
 /** Every page except Operations Studio gets the one site header, rendered here and nowhere else. */
 export function FigmaPageFrame({ children }: { children: ReactNode }) {
@@ -31,15 +33,13 @@ function RouteSurface({ pathname, children }: { pathname: string; children: Reac
   // The generic page form rules otherwise override its 20px gutter and 36px buttons.
   if (pathname === "/social" || pathname?.startsWith("/social/")) return children;
   if (ownLayoutRoutes.has(pathname?.replace(/\/+$/, "") ?? "")) return children;
+  if (
+    kitAreas.some(
+      (area) => pathname === area || pathname?.startsWith(area.endsWith("/") ? area : area + "/"),
+    )
+  )
+    return children;
   if (!frame || exactRoutes.has(frame.route) || exactRoutes.has(pathname ?? "")) return children;
-  return <MappedPageFrame frame={frame}>{children}</MappedPageFrame>;
-}
-
-/** A view of an exact-frame route that the frame does not draw (e.g. the instructor
- * application after /academy/teach's account step) keeps that route's mapped page frame. */
-export function RoutePageFrame({ route, children }: { route: string; children: ReactNode }) {
-  const frame = pageFrameForPath(route);
-  if (!frame) return children;
   return <MappedPageFrame frame={frame}>{children}</MappedPageFrame>;
 }
 
