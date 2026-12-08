@@ -120,6 +120,18 @@
   .channelLogo {
     height: 48px;
   }
+  /* Phones: logo and Follow share the top row; the name gets the full width below,
+     so a long name never breaks mid-word beside a wide logo. */
+  .channelTitle {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .channelTitle .tv-h1 {
+    margin-top: 4px;
+  }
+  .channelActions {
+    margin-left: auto;
+  }
 }
 .channelRow header {
   display: flex;
