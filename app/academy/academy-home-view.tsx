@@ -7,7 +7,6 @@ import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";
 import { formatCourseDuration, humanize } from "./academy-components";
 import { formatCoursePrice } from "./_ui/media";
-import "./academy-redesign.css";
 
 const CHANNEL_DESCRIPTIONS: Record<string, string> = {
   "firearms-101":
@@ -56,11 +55,11 @@ function CourseCard({ course }: { course: PublishedAcademyCourse }) {
     <Link
       prefetch={false}
       href={`/academy/courses/${encodeURIComponent(course.slug)}`}
-      className="flex flex-col justify-between border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+      className="flex flex-col justify-between border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
     >
       <div>
         {course.coverUrl ? (
-          <div className="aspect-video overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+          <div className="aspect-video overflow-hidden border-b border-tv-line bg-tv-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={course.coverUrl}
@@ -70,18 +69,18 @@ function CourseCard({ course }: { course: PublishedAcademyCourse }) {
             />
           </div>
         ) : (
-          <div className="ac-neutral-box aspect-video" aria-hidden="true" />
+          <div className="tv-neutral-box aspect-video" aria-hidden="true" />
         )}
         <div className="p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="ac-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8E600]">
+            <span className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
               {course.academyChannelName}
             </span>
-            {price ? <span className="ac-mono text-xs font-bold text-white">{price}</span> : null}
+            {price ? <span className="tv-mono text-xs font-bold text-white">{price}</span> : null}
           </div>
           <h3 className="mt-2 text-lg font-bold leading-snug text-white">{course.title}</h3>
           {course.shortDescription ? (
-            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#9CA3AF]">
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-tv-muted">
               {course.shortDescription}
             </p>
           ) : null}
@@ -90,9 +89,9 @@ function CourseCard({ course }: { course: PublishedAcademyCourse }) {
           ) : null}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-[#262A30] px-5 py-3">
-        <span className="ac-mono text-[11px] text-[#9CA3AF]">{facts || "Structured course"}</span>
-        <span className="ac-mono text-[11px] font-semibold text-[#C8E600]">Open →</span>
+      <div className="flex items-center justify-between gap-2 border-t border-tv-line px-5 py-3">
+        <span className="tv-mono text-[11px] text-tv-muted">{facts || "Structured course"}</span>
+        <span className="tv-mono text-[11px] font-semibold text-tv-lime">Open →</span>
       </div>
     </Link>
   );
@@ -102,10 +101,10 @@ function EmptyCourseSlots({ count = 3, caption }: { count?: number; caption: str
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="border border-[#262A30] bg-[#141619]">
-          <div className="ac-neutral-box aspect-video" aria-hidden="true" />
+        <div key={index} className="border border-tv-line bg-tv-panel">
+          <div className="tv-neutral-box aspect-video" aria-hidden="true" />
           <div className="p-5">
-            <p className="text-xs text-[#9CA3AF]">{caption}</p>
+            <p className="text-xs text-tv-muted">{caption}</p>
           </div>
         </div>
       ))}
@@ -140,32 +139,32 @@ export function AcademyHomeView({
   );
 
   return (
-    <main id="main-content" className="tngo-academy-r1">
+    <main id="main-content" className="tv-surface">
       {/* 1. HERO */}
-      <section className="border-b border-[#262A30] py-10 lg:py-14">
-        <div className="ac-container">
-          <div className="grid grid-cols-1 gap-8 border border-[#262A30] bg-[#141619] p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+      <section className="border-b border-tv-line py-10 lg:py-14">
+        <div className="tv-container">
+          <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <div className="ac-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-                <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                 <span>TNGO ACADEMY · STRUCTURED TRAINING</span>
               </div>
               <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
                 Train With Discipline.{" "}
-                <span className="block text-[#C8E600]">Own With Confidence.</span>
+                <span className="block text-tv-lime">Own With Confidence.</span>
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#9CA3AF]">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
                 Structured firearms education, range drills, competition fundamentals, and bench
                 gunsmithing taught by verified faculty across five dedicated channels.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link prefetch={false} href="/academy/firearms-101" className="ac-btn-lime">
+                <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">
                   Start Firearms 101
                 </Link>
-                <Link prefetch={false} href="/academy/library" className="ac-btn-ghost">
+                <Link prefetch={false} href="/academy/library" className="tv-btn-ghost">
                   My Learning
                 </Link>
-                <Link prefetch={false} href="/academy/teach" className="ac-btn-ghost">
+                <Link prefetch={false} href="/academy/teach" className="tv-btn-ghost">
                   Teach on TNGO
                 </Link>
               </div>
@@ -177,7 +176,7 @@ export function AcademyHomeView({
                   <Link
                     prefetch={false}
                     href={featureBanner.destination}
-                    className="block overflow-hidden border border-[#262A30] bg-[#0B0C0E]"
+                    className="block overflow-hidden border border-tv-line bg-tv-ink"
                   >
                     <div className="aspect-video overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -189,7 +188,7 @@ export function AcademyHomeView({
                     </div>
                   </Link>
                 ) : (
-                  <div className="aspect-video overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
+                  <div className="aspect-video overflow-hidden border border-tv-line bg-tv-ink">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={featureBanner.imageUrl}
@@ -200,7 +199,7 @@ export function AcademyHomeView({
                 )
               ) : (
                 <div
-                  className="ac-neutral-box aspect-video border border-[#262A30]"
+                  className="tv-neutral-box aspect-video border border-tv-line"
                   aria-hidden="true"
                 />
               )}
@@ -210,11 +209,11 @@ export function AcademyHomeView({
       </section>
 
       {/* 2. FIVE OFFICIAL ACADEMY CHANNELS */}
-      <section className="border-b border-[#262A30] py-12 lg:py-16">
-        <div className="ac-container">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262A30] pb-5">
+      <section className="border-b border-tv-line py-12 lg:py-16">
+        <div className="tv-container">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-tv-line pb-5">
             <div>
-              <p className="ac-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 FIVE TRAINING CHANNELS
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -235,9 +234,9 @@ export function AcademyHomeView({
                 type="search"
                 name="q"
                 placeholder="Search courses and drills"
-                className="ac-search-input"
+                className="tv-input"
               />
-              <button type="submit" className="ac-btn-ghost !min-h-[40px] !px-4">
+              <button type="submit" className="tv-btn-ghost !min-h-[40px] !px-4">
                 Search
               </button>
             </form>
@@ -252,11 +251,11 @@ export function AcademyHomeView({
                   key={channel.slug}
                   prefetch={false}
                   href={academyChannelPath(channel.slug)}
-                  className="flex flex-col justify-between border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                  className="flex flex-col justify-between border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
                 >
                   <div>
                     {channelBanner ? (
-                      <div className="aspect-video overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                      <div className="aspect-video overflow-hidden border-b border-tv-line bg-tv-ink">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={channelBanner.imageUrl}
@@ -266,27 +265,27 @@ export function AcademyHomeView({
                         />
                       </div>
                     ) : (
-                      <div className="ac-neutral-box aspect-video" aria-hidden="true" />
+                      <div className="tv-neutral-box aspect-video" aria-hidden="true" />
                     )}
                     <div className="p-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="ac-mono text-[11px] font-semibold text-[#C8E600]">
+                        <span className="tv-mono text-[11px] font-semibold text-tv-lime">
                           0{index + 1}
                         </span>
                         {count > 0 ? (
-                          <span className="ac-mono text-[11px] text-[#9CA3AF]">
+                          <span className="tv-mono text-[11px] text-tv-muted">
                             {count} {count === 1 ? "course" : "courses"}
                           </span>
                         ) : null}
                       </div>
                       <h3 className="mt-1.5 text-base font-bold text-white">{channel.name}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
                         {CHANNEL_DESCRIPTIONS[channel.slug]}
                       </p>
                     </div>
                   </div>
-                  <div className="border-t border-[#262A30] px-4 py-3">
-                    <span className="ac-mono text-[11px] font-semibold text-[#C8E600]">
+                  <div className="border-t border-tv-line px-4 py-3">
+                    <span className="tv-mono text-[11px] font-semibold text-tv-lime">
                       Explore channel →
                     </span>
                   </div>
@@ -298,11 +297,11 @@ export function AcademyHomeView({
       </section>
 
       {/* 3. PUBLISHED COURSE CATALOGUE */}
-      <section id="catalogue" className="border-b border-[#262A30] bg-[#0E1013] py-12 lg:py-16">
-        <div className="ac-container">
-          <div className="flex flex-col gap-4 border-b border-[#262A30] pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <section id="catalogue" className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
+        <div className="tv-container">
+          <div className="flex flex-col gap-4 border-b border-tv-line pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="ac-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 COURSE CATALOGUE
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -318,7 +317,7 @@ export function AcademyHomeView({
                 id="ac-level-filter"
                 value={selectedLevel}
                 onChange={(e) => setSelectedLevel(e.target.value)}
-                className="ac-select"
+                className="tv-select"
               >
                 <option value="all">All levels</option>
                 <option value="beginner">Beginner</option>
@@ -333,7 +332,7 @@ export function AcademyHomeView({
                 id="ac-access-filter"
                 value={selectedAccess}
                 onChange={(e) => setSelectedAccess(e.target.value)}
-                className="ac-select"
+                className="tv-select"
               >
                 <option value="all">All access</option>
                 <option value="free">Free</option>
@@ -351,7 +350,7 @@ export function AcademyHomeView({
               type="button"
               aria-pressed={selectedChannel === "all"}
               onClick={() => setSelectedChannel("all")}
-              className="ac-chip"
+              className="tv-chip"
             >
               All Channels
             </button>
@@ -361,7 +360,7 @@ export function AcademyHomeView({
                 type="button"
                 aria-pressed={selectedChannel === channel.slug}
                 onClick={() => setSelectedChannel(channel.slug)}
-                className="ac-chip"
+                className="tv-chip"
               >
                 {channel.name}
               </button>
@@ -386,11 +385,11 @@ export function AcademyHomeView({
       </section>
 
       {/* 4. SKILLS AND TRAINING ROW */}
-      <section className="border-b border-[#262A30] py-12 lg:py-16">
-        <div className="ac-container">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
+      <section className="border-b border-tv-line py-12 lg:py-16">
+        <div className="tv-container">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
             <div>
-              <p className="ac-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 RANGE STANDARDS
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -400,7 +399,7 @@ export function AcademyHomeView({
             <Link
               prefetch={false}
               href="/academy/skills-and-training"
-              className="ac-btn-ghost !min-h-[40px] !text-xs"
+              className="tv-btn-ghost !min-h-[40px] !text-xs"
             >
               View Skills and Training →
             </Link>
@@ -425,13 +424,13 @@ export function AcademyHomeView({
 
       {/* 5. OPTIONAL ACTIVE SPONSOR BANNER FROM /studio/academy CMS */}
       {sponsorBanner ? (
-        <section className="border-b border-[#262A30] bg-[#141619] py-10">
-          <div className="ac-container">
+        <section className="border-b border-tv-line bg-tv-panel py-10">
+          <div className="tv-container">
             {sponsorBanner.destination ? (
               <Link
                 prefetch={false}
                 href={sponsorBanner.destination}
-                className="block overflow-hidden border border-[#262A30] bg-[#0B0C0E]"
+                className="block overflow-hidden border border-tv-line bg-tv-ink"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -441,7 +440,7 @@ export function AcademyHomeView({
                 />
               </Link>
             ) : (
-              <div className="overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
+              <div className="overflow-hidden border border-tv-line bg-tv-ink">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={sponsorBanner.imageUrl}
@@ -456,35 +455,35 @@ export function AcademyHomeView({
 
       {/* 6. ACADEMY STANDARDS & INSTRUCTOR FACULTY CTA */}
       <section className="py-12 lg:py-16">
-        <div className="ac-container">
+        <div className="tv-container">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {ACADEMY_STANDARDS.map((item) => (
-              <div key={item.code} className="border border-[#262A30] bg-[#141619] p-6">
-                <span className="ac-mono text-xs font-semibold text-[#C8E600]">{item.code}</span>
+              <div key={item.code} className="border border-tv-line bg-tv-panel p-6">
+                <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
                 <h3 className="mt-2 text-xl font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{item.detail}</p>
+                <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 border border-[#262A30] bg-[#141619] p-7 lg:grid-cols-12 lg:items-center lg:p-10">
+          <div className="mt-8 grid grid-cols-1 gap-6 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
             <div className="lg:col-span-8">
-              <p className="ac-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 INSTRUCTOR FACULTY
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Publish Structured Courses on TNGO Academy
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+              <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                 Certified instructors, armorers, and competition coaches can apply to build
                 chaptered courses, host drills, and reach verified adult shooters directly.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-              <Link prefetch={false} href="/academy/teach" className="ac-btn-lime">
+              <Link prefetch={false} href="/academy/teach" className="tv-btn-lime">
                 Apply to Teach
               </Link>
-              <Link prefetch={false} href="/enquire?topic=instructors" className="ac-btn-ghost">
+              <Link prefetch={false} href="/enquire?topic=instructors" className="tv-btn-ghost">
                 Contact Academy Desk
               </Link>
             </div>

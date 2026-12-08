@@ -1,0 +1,157 @@
+/* TNGO design kit: the one set of page surface, container, type and control styles every page uses.
+   Colours are the Tailwind theme tokens in globals.css (bg-tv-panel, border-tv-line, text-tv-lime …). */
+
+.tv-surface {
+  background-color: var(--color-tv-ink);
+  color: #ffffff;
+  font-family:
+    "Plus Jakarta Sans",
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  min-height: 70vh;
+}
+.tv-surface *,
+.tv-surface *::before,
+.tv-surface *::after {
+  box-sizing: border-box;
+}
+
+.tv-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+@media (min-width: 768px) {
+  .tv-container {
+    padding: 0 32px;
+  }
+}
+.tv-container--narrow {
+  max-width: 1180px;
+}
+
+.tv-mono {
+  font-family: var(--font-tv-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-btn-lime,
+.tv-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.tv-btn-lime {
+  background-color: var(--color-tv-lime);
+  border: 1px solid var(--color-tv-lime);
+  color: var(--color-tv-ink);
+}
+.tv-btn-lime:hover:not(:disabled) {
+  background-color: var(--color-tv-lime-hover);
+}
+.tv-btn-ghost {
+  background-color: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  color: #ffffff;
+  font-weight: 600;
+}
+.tv-btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-tv-lime);
+  background-color: var(--color-tv-raised);
+}
+.tv-btn-ghost[aria-pressed="true"] {
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-lime);
+}
+.tv-btn-lime:disabled,
+.tv-btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tv-btn-lime:focus-visible,
+.tv-btn-ghost:focus-visible,
+.tv-chip:focus-visible {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: 2px;
+}
+
+/* Empty media slot: a plain panel, never size or format text. */
+.tv-neutral-box {
+  background: linear-gradient(150deg, #171a1f 0%, #101215 100%);
+  border-bottom: 1px solid var(--color-tv-line);
+}
+
+.tv-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  background-color: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  color: var(--color-tv-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    background-color 140ms ease;
+}
+.tv-chip:hover:not(:disabled) {
+  border-color: #4b5563;
+  color: #ffffff;
+}
+.tv-chip[aria-pressed="true"],
+.tv-chip[aria-selected="true"] {
+  background-color: var(--color-tv-lime);
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-ink);
+}
+.tv-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tv-input,
+.tv-select {
+  min-height: 40px;
+  padding: 0 14px;
+  background-color: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  color: #ffffff;
+  font-size: 13px;
+}
+.tv-input {
+  width: 100%;
+}
+textarea.tv-input {
+  min-height: 96px;
+  padding: 10px 14px;
+  resize: vertical;
+}
+.tv-input::placeholder {
+  color: var(--color-tv-subdued);
+}
+.tv-input:focus,
+.tv-select:focus {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: -1px;
+}

@@ -18,7 +18,7 @@ export function InteractiveLesson({
   onTimeChange,
   onSeek,
   chapters,
-  frame,
+  notes,
 }: {
   courseId: string;
   lessonId: string;
@@ -29,8 +29,8 @@ export function InteractiveLesson({
   onTimeChange: (value: number) => void;
   onSeek: (value: number) => void;
   chapters: Array<{ title: string; seconds: number }>;
-  /** Draw the approved frame's player controls (see CourseVideo `frame`). */
-  frame?: { notes: number[] };
+  /** The learner's notes (seconds), marked on the timeline. */
+  notes?: number[];
 }) {
   const [seconds, setSeconds] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -51,7 +51,7 @@ export function InteractiveLesson({
     setResume((value) => value + 1);
   };
   return (
-    <div className="acInteractiveVideo" data-frame-player={frame ? "true" : undefined}>
+    <div className="acInteractiveVideo">
       <CourseVideo
         title={title}
         endpoint={`/api/academy/learner/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/playback`}
@@ -62,7 +62,7 @@ export function InteractiveLesson({
         pauseRequested={Boolean(checkpoint)}
         resumeRequest={resume}
         chapters={chapters}
-        frame={frame}
+        notes={notes}
         onPlaybackChange={(value) => {
           setPlaying(value);
           if (value) setPlayRequest((request) => request + 1);

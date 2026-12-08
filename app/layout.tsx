@@ -13,6 +13,7 @@ import { AgeConfirmationProvider } from "./age-gate";
 import { ageConfirmedFromCookie } from "../lib/domain/age-confirmation";
 import { deviceFromRequest } from "./viewport";
 import "./globals.css";
+import "./ui/kit.css";
 import "./v11.css";
 import "./broadcast.css";
 import "./brand-typography.css";

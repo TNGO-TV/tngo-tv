@@ -12,6 +12,6 @@ test("Account hub uses matte broadcast charcoal without FigmaLayoutView", () => 
 
   assert.match(pageSrc, /SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
-  assert.match(frameSrc, /tngo-acct-r1/);
+  assert.match(frameSrc, /tv-surface/);
   assert.doesNotMatch(frameSrc, /FigmaLayoutView|figma-layouts/);
 });

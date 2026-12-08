@@ -29,9 +29,8 @@ type Props = {
   autoPlay?: boolean;
   muted?: boolean;
   onPlaybackChange?: (playing: boolean) => void;
-  /** The approved learner frame: the player fills the frame's media slot, and the study bar
-   * also marks the lesson's notes (seconds) on its timeline. */
-  frame?: { notes?: number[] };
+  /** The learner's notes (seconds), marked on the study bar's timeline. */
+  notes?: number[];
 };
 
 const INTERRUPTED = "Playback was interrupted. Reload the video to try again.";
@@ -57,7 +56,7 @@ export function CourseVideo({
   autoPlay = false,
   muted = false,
   onPlaybackChange,
-  frame,
+  notes = [],
 }: Props) {
   const media = useRef<HTMLVideoElement | null>(null);
   // Where a player that has gone stopped, and whether it was playing: its session's last save
@@ -301,14 +300,9 @@ export function CourseVideo({
     if (media.current) media.current.currentTime = seconds;
   };
   const at = (seconds: number) => `${Math.max(0, Math.min(100, (seconds / duration) * 100))}%`;
-  const notes = frame?.notes ?? [];
 
   return (
-    <div
-      className="academyCourseVideo"
-      data-frame-player={frame ? "true" : undefined}
-      data-orientation={aspectRatio}
-    >
+    <div className="academyCourseVideo" data-orientation={aspectRatio}>
       {source && !failed ? (
         <TngoPlayer
           key={`${attempt}:${source}`}

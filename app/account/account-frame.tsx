@@ -2,7 +2,6 @@
 import { useClerk } from "@clerk/react";
 import { useEffect, useState } from "react";
 import { billingAccountDestination } from "../../lib/auth/billing-return";
-import "./account-redesign.css";
 
 type Member = { name: string; email: string };
 type View = Member & { signOut?: () => void; error?: string };
@@ -48,32 +47,30 @@ const ACCOUNT_DESTINATIONS = [
 
 function AccountHub({ view }: { view: View }) {
   return (
-    <main id="main-content" className="tngo-acct-r1">
-      <section className="ac-container py-10 lg:py-14">
-        <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#262A30] pb-8">
+    <main id="main-content" className="tv-surface">
+      <section className="tv-container tv-container--narrow py-10 lg:py-14">
+        <header className="flex flex-wrap items-end justify-between gap-6 border-b border-tv-line pb-8">
           <div>
-            <div className="ac-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-              <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+            <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+              <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
               <span>MEMBER ACCOUNT</span>
             </div>
             <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl">
               {view.name || "TNGO member"}
             </h1>
-            {view.email ? (
-              <p className="ac-mono mt-2 text-sm text-[#9CA3AF]">{view.email}</p>
-            ) : null}
+            {view.email ? <p className="tv-mono mt-2 text-sm text-tv-muted">{view.email}</p> : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <span
-              className="ac-mono inline-flex min-h-[40px] items-center border border-[#262A30] bg-[#141619] px-4 text-xs font-semibold uppercase tracking-wider text-[#C8E600]"
+              className="tv-mono inline-flex min-h-[40px] items-center border border-tv-line bg-tv-panel px-4 text-xs font-semibold uppercase tracking-wider text-tv-lime"
               aria-label="Signed in"
             >
               <span className="accountSessionLabel">Signed in</span>
             </span>
             <button
               type="button"
-              className="ac-btn-ghost"
+              className="tv-btn-ghost"
               aria-label="Sign out"
               disabled={!view.signOut}
               onClick={() => view.signOut?.()}
@@ -90,42 +87,42 @@ function AccountHub({ view }: { view: View }) {
               key={item.href}
               href={item.href}
               aria-label={item.label}
-              className="group flex flex-col justify-between gap-4 border border-[#262A30] bg-[#141619] p-6 transition-colors hover:border-[#C8E600]"
+              className="group flex flex-col justify-between gap-4 border border-tv-line bg-tv-panel p-6 transition-colors hover:border-tv-lime"
             >
               <div>
-                <span className="ac-mono text-xs font-semibold text-[#C8E600]">{item.code}</span>
-                <h2 className="mt-2 text-xl font-bold text-white group-hover:text-[#C8E600]">
+                <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
+                <h2 className="mt-2 text-xl font-bold text-white group-hover:text-tv-lime">
                   {item.label}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{item.detail}</p>
+                <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>
               </div>
-              <span className="ac-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+              <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 Open →
               </span>
             </a>
           ))}
         </div>
 
-        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-6">
+        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-6">
           <div>
-            <div className="ac-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+            <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
               BILLING &amp; BOOKINGS
             </div>
-            <p className="mt-1 text-sm text-[#9CA3AF]">
+            <p className="mt-1 text-sm text-tv-muted">
               Quick access to invoices, instructor bookings, and advertising statements.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/account/invoices" className="ac-btn-ghost">
+            <a href="/account/invoices" className="tv-btn-ghost">
               Invoices
             </a>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/account/bookings" className="ac-btn-ghost">
+            <a href="/account/bookings" className="tv-btn-ghost">
               Bookings
             </a>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/account/advertising" className="ac-btn-ghost">
+            <a href="/account/advertising" className="tv-btn-ghost">
               Advertising
             </a>
           </div>
