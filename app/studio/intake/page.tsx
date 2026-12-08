@@ -3,7 +3,6 @@ import { useState } from "react";
 import { mediaProcessingMessage } from "../../../lib/client/media-processing-message";
 import { type UploadSummary, type RightsDraft, errorMessage } from "./media-intake-model";
 import Link from "next/link";
-import { IntakeNavigation } from "./intake-navigation";
 import { IntakeOverview } from "./intake-overview";
 import { IntakeUploadForm } from "./intake-upload-form";
 import { IntakeUploadQueue } from "./intake-upload-queue";
@@ -122,8 +121,6 @@ export default function MediaIntakePage() {
   };
   return (
     <main className="intakeShell">
-      <IntakeNavigation />
-
       <div className="intakeMain">
         <header className="intakeHeader">
           <div>

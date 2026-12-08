@@ -297,7 +297,7 @@ export default function StudioPage() {
                 ["Media masters", overview.stats.mediaUploads],
                 ["Processing queue", overview.stats.processingQueue],
               ].map(([label, value]) => (
-                <article key={String(label)}>
+                <article key={String(label)} className={!loading && !value ? "isZero" : undefined}>
                   <span>{label}</span>
                   <strong>{loading ? "—" : value}</strong>
                 </article>
@@ -340,7 +340,7 @@ export default function StudioPage() {
                 ) : (
                   <div className="studioEmpty">
                     <b>No programme records yet.</b>
-                    <span>Create the first real TNGO programme using the panel alongside.</span>
+                    <span>Create the first real TNGO programme with Create programme.</span>
                   </div>
                 )}
               </div>
@@ -420,6 +420,11 @@ export default function StudioPage() {
                   </div>
                 </div>
                 <div className="destinationList">
+                  {!overview.destinations.length && (
+                    <div className="studioEmpty compact">
+                      <b>No distribution destinations yet.</b>
+                    </div>
+                  )}
                   {overview.destinations.map((destination) => (
                     <article key={destination.id}>
                       <div className={`destinationMark ${destination.provider}`}>
@@ -439,37 +444,6 @@ export default function StudioPage() {
                 </p>
               </div>
 
-              <div className="studioPanel" id="channels">
-                <div className="studioPanelHead">
-                  <div>
-                    <p className="studioKicker">TENANT ISOLATION</p>
-                    <h2>Channel registry</h2>
-                  </div>
-                </div>
-                <div className="channelRegistry">
-                  {overview.channels.map((channel) => (
-                    <article key={channel.id}>
-                      <div>
-                        <b>{channel.name}</b>
-                        <span>{display(channel.channelType)}</span>
-                      </div>
-                      <i>{display(channel.verificationStatus)}</i>
-                      {channel.relationshipDisclosure && (
-                        <small>
-                          Relationship disclosure {channel.relationshipDisclosureStatus ?? "draft"}
-                        </small>
-                      )}
-                    </article>
-                  ))}
-                </div>
-                <p className="panelFoot">
-                  Creator, manufacturer, range and instructor tenants will receive scoped
-                  membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.
-                </p>
-              </div>
-            </section>
-
-            <section className="studioGrid lower">
               <div className="studioPanel readiness">
                 <div className="studioPanelHead">
                   <div>
@@ -508,7 +482,41 @@ export default function StudioPage() {
                   its SHA-256 digest for owner playback.
                 </p>
               </div>
+            </section>
 
+            <section className="studioGrid single">
+              <div className="studioPanel wide" id="channels">
+                <div className="studioPanelHead">
+                  <div>
+                    <p className="studioKicker">TENANT ISOLATION</p>
+                    <h2>Channel registry</h2>
+                  </div>
+                  <span>{overview.channels.length} channels</span>
+                </div>
+                <div className="channelRegistry">
+                  {overview.channels.map((channel) => (
+                    <article key={channel.id}>
+                      <div>
+                        <b>{channel.name}</b>
+                        <span>{display(channel.channelType)}</span>
+                      </div>
+                      <i>{display(channel.verificationStatus)}</i>
+                      {channel.relationshipDisclosure && (
+                        <small>
+                          Relationship disclosure {channel.relationshipDisclosureStatus ?? "draft"}
+                        </small>
+                      )}
+                    </article>
+                  ))}
+                </div>
+                <p className="panelFoot">
+                  Creator, manufacturer, range and instructor tenants will receive scoped
+                  membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.
+                </p>
+              </div>
+            </section>
+
+            <section className="studioGrid single">
               <div className="studioPanel" id="audit">
                 <div className="studioPanelHead">
                   <div>

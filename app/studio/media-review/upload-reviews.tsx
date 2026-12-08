@@ -59,8 +59,11 @@ export function UploadReviews({
     }
   }
   return (
-    <section aria-label={label}>
-      <h2>{label}</h2>
+    <section className="reviewQueue" aria-label={label}>
+      <header>
+        <h2>{label}</h2>
+        <span>{items.length ? `${items.length} waiting` : "Nothing waiting"}</span>
+      </header>
       {error && <p role="alert">{error}</p>}
       {items.map((item) => (
         <article key={item.id}>
@@ -79,20 +82,22 @@ export function UploadReviews({
               }
             />
           </label>
-          <button
-            type="button"
-            disabled={Boolean(busy)}
-            onClick={() => void review(item, "cleared")}
-          >
-            Clear
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(busy) || !notes[item.id]?.trim()}
-            onClick={() => void review(item, "removed")}
-          >
-            Remove as illegal
-          </button>
+          <div className="reviewQueueActions">
+            <button
+              type="button"
+              disabled={Boolean(busy)}
+              onClick={() => void review(item, "cleared")}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              disabled={Boolean(busy) || !notes[item.id]?.trim()}
+              onClick={() => void review(item, "removed")}
+            >
+              Remove as illegal
+            </button>
+          </div>
         </article>
       ))}
     </section>

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
 import { hasCustomerSession } from "../../../lib/client/customer-session";
-import { TextPlaceholder } from "../../home-sections/placecard";
 import { shopMoney } from "../../shop/shop-app";
 type Product = {
   id: string;
@@ -289,7 +288,7 @@ export function MerchandiseView({
               id="merch-title"
               data-tv-focus=""
               name="title"
-              placeholder="Label"
+              placeholder="Product name"
               required
               maxLength={200}
               value={form.title}
@@ -301,7 +300,7 @@ export function MerchandiseView({
             <input
               data-tv-focus=""
               name="slug"
-              placeholder="Label"
+              placeholder="product-name"
               required
               maxLength={120}
               pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -315,7 +314,7 @@ export function MerchandiseView({
               data-tv-focus=""
               name="price"
               inputMode="decimal"
-              placeholder="Label"
+              placeholder="25.00"
               required
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
@@ -327,7 +326,7 @@ export function MerchandiseView({
               data-tv-focus=""
               name="stock"
               inputMode="numeric"
-              placeholder="Label"
+              placeholder="10"
               required
               value={form.stock}
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
@@ -369,163 +368,159 @@ export function MerchandiseView({
         aria-labelledby={`merch-${tab}`}
         className="shopRows shopStudioRows"
       >
-        {!rows.length
-          ? Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="shopRow">
-                <div className="shopRowText">
-                  <TextPlaceholder as="h2" text="Title" />
-                  <TextPlaceholder text="Label" />
-                  <TextPlaceholder text="Price" />
-                </div>
-                <button className="shopButton shopOutline" disabled>
-                  {tab === "products" ? "Edit" : tab === "orders" ? "Refund" : "View"}
+        {!rows.length ? (
+          <p className="shopEmpty">
+            {tab === "products"
+              ? "No products yet. Add the first one above."
+              : tab === "orders"
+                ? "No orders yet."
+                : tab === "refunds"
+                  ? "No refunds."
+                  : "No credits."}
+          </p>
+        ) : tab === "products" ? (
+          data.products.map((product) => (
+            <div className="shopRow" key={product.id}>
+              <div className="shopRowText">
+                <h2>{product.title}</h2>
+                <p>{product.status}</p>
+                <p>{shopMoney(product.price_minor)}</p>
+              </div>
+              <div className="shopActions">
+                <button
+                  className="shopButton shopOutline"
+                  data-tv-focus=""
+                  disabled={busy || !data.scope}
+                  onClick={() => {
+                    setForm({
+                      id: product.id,
+                      version: product.version,
+                      title: product.title,
+                      slug: product.slug,
+                      price: (product.price_minor / 100).toFixed(2),
+                      stock: String(product.stock),
+                      status: product.status,
+                    });
+                    document.querySelector<HTMLInputElement>("#merch-title")?.focus();
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  data-tv-focus=""
+                  className="shopButton shopOutline"
+                  disabled={busy || !data.scope}
+                  onClick={() =>
+                    void status(product, product.status === "published" ? "archived" : "published")
+                  }
+                >
+                  {product.status === "published" ? "Archive" : "Publish"}
                 </button>
               </div>
-            ))
-          : tab === "products"
-            ? data.products.map((product) => (
-                <div className="shopRow" key={product.id}>
-                  <div className="shopRowText">
-                    <h2>{product.title}</h2>
-                    <p>{product.status}</p>
-                    <p>{shopMoney(product.price_minor)}</p>
-                  </div>
-                  <div className="shopActions">
-                    <button
-                      className="shopButton shopOutline"
-                      data-tv-focus=""
-                      disabled={busy || !data.scope}
-                      onClick={() => {
-                        setForm({
-                          id: product.id,
-                          version: product.version,
-                          title: product.title,
-                          slug: product.slug,
-                          price: (product.price_minor / 100).toFixed(2),
-                          stock: String(product.stock),
-                          status: product.status,
-                        });
-                        document.querySelector<HTMLInputElement>("#merch-title")?.focus();
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      data-tv-focus=""
-                      className="shopButton shopOutline"
-                      disabled={busy || !data.scope}
-                      onClick={() =>
-                        void status(
-                          product,
-                          product.status === "published" ? "archived" : "published",
-                        )
-                      }
-                    >
-                      {product.status === "published" ? "Archive" : "Publish"}
-                    </button>
-                  </div>
-                </div>
-              ))
-            : tab === "orders"
-              ? data.orders.map((order) => (
-                  <div className="shopRow" key={order.id}>
-                    <div className="shopRowText">
-                      <h2>{order.id}</h2>
-                      <p>{order.status.replaceAll("_", " ")}</p>
-                      <p>{shopMoney(order.amount_minor)}</p>
-                    </div>
-                    <details className="shopDelivery">
-                      <summary className="shopButton shopOutline" data-tv-focus="">
-                        View
-                      </summary>
-                      <div className="shopDeliveryContent">
-                        {order.items?.map((item) => (
-                          <div key={item.product_id}>
-                            <h2>{item.title}</h2>
-                            <p>{item.quantity}</p>
-                            <p>{shopMoney(item.price_minor * item.quantity)}</p>
-                          </div>
-                        ))}
-                        {order.shipping?.name && (
-                          <address>
-                            {order.shipping.name}
-                            <br />
-                            {Object.values(order.shipping.address ?? {})
-                              .filter(Boolean)
-                              .join(", ")}
-                            <br />
-                            {order.shipping.email}
-                            <br />
-                            {order.shipping.phone}
-                          </address>
-                        )}
-                      </div>
-                    </details>
-                    {["paid", "partially_refunded"].includes(order.status) && (
-                      <form
-                        className="shopRefundForm"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          void refund(order);
-                        }}
-                      >
-                        <label>
-                          Amount
-                          <input
-                            data-tv-focus=""
-                            inputMode="decimal"
-                            placeholder="Price"
-                            required
-                            value={amounts[order.id] ?? ""}
-                            onChange={(event) =>
-                              setAmounts({ ...amounts, [order.id]: event.target.value })
-                            }
-                          />
-                        </label>
-                        <button
-                          className="shopButton shopOutline"
-                          data-tv-focus=""
-                          disabled={busy || !data.scope}
-                        >
-                          Refund
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                ))
-              : tab === "refunds"
-                ? data.refunds.map((row) => (
-                    <div className="shopRow" key={row.id}>
-                      <div className="shopRowText">
-                        <h2>{row.order_id}</h2>
-                        <p>{row.status}</p>
-                        <p>{shopMoney(row.amount_minor)}</p>
-                      </div>
-                      <button
-                        data-tv-focus=""
-                        className="shopButton shopOutline"
-                        onClick={() => setTab("orders")}
-                      >
-                        View
-                      </button>
-                    </div>
-                  ))
-                : data.credits.map((row) => (
-                    <div className="shopRow" key={row.stripe_refund_id}>
-                      <div className="shopRowText">
-                        <h2>{row.order_id}</h2>
-                        <p>{row.stripe_refund_id}</p>
-                        <p>{shopMoney(row.amount_minor)}</p>
-                      </div>
-                      <button
-                        data-tv-focus=""
-                        className="shopButton shopOutline"
-                        onClick={() => setTab("orders")}
-                      >
-                        View
-                      </button>
+            </div>
+          ))
+        ) : tab === "orders" ? (
+          data.orders.map((order) => (
+            <div className="shopRow" key={order.id}>
+              <div className="shopRowText">
+                <h2>{order.id}</h2>
+                <p>{order.status.replaceAll("_", " ")}</p>
+                <p>{shopMoney(order.amount_minor)}</p>
+              </div>
+              <details className="shopDelivery">
+                <summary className="shopButton shopOutline" data-tv-focus="">
+                  View
+                </summary>
+                <div className="shopDeliveryContent">
+                  {order.items?.map((item) => (
+                    <div key={item.product_id}>
+                      <h2>{item.title}</h2>
+                      <p>{item.quantity}</p>
+                      <p>{shopMoney(item.price_minor * item.quantity)}</p>
                     </div>
                   ))}
+                  {order.shipping?.name && (
+                    <address>
+                      {order.shipping.name}
+                      <br />
+                      {Object.values(order.shipping.address ?? {})
+                        .filter(Boolean)
+                        .join(", ")}
+                      <br />
+                      {order.shipping.email}
+                      <br />
+                      {order.shipping.phone}
+                    </address>
+                  )}
+                </div>
+              </details>
+              {["paid", "partially_refunded"].includes(order.status) && (
+                <form
+                  className="shopRefundForm"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void refund(order);
+                  }}
+                >
+                  <label>
+                    Amount
+                    <input
+                      data-tv-focus=""
+                      inputMode="decimal"
+                      placeholder="Price"
+                      required
+                      value={amounts[order.id] ?? ""}
+                      onChange={(event) =>
+                        setAmounts({ ...amounts, [order.id]: event.target.value })
+                      }
+                    />
+                  </label>
+                  <button
+                    className="shopButton shopOutline"
+                    data-tv-focus=""
+                    disabled={busy || !data.scope}
+                  >
+                    Refund
+                  </button>
+                </form>
+              )}
+            </div>
+          ))
+        ) : tab === "refunds" ? (
+          data.refunds.map((row) => (
+            <div className="shopRow" key={row.id}>
+              <div className="shopRowText">
+                <h2>{row.order_id}</h2>
+                <p>{row.status}</p>
+                <p>{shopMoney(row.amount_minor)}</p>
+              </div>
+              <button
+                data-tv-focus=""
+                className="shopButton shopOutline"
+                onClick={() => setTab("orders")}
+              >
+                View
+              </button>
+            </div>
+          ))
+        ) : (
+          data.credits.map((row) => (
+            <div className="shopRow" key={row.stripe_refund_id}>
+              <div className="shopRowText">
+                <h2>{row.order_id}</h2>
+                <p>{row.stripe_refund_id}</p>
+                <p>{shopMoney(row.amount_minor)}</p>
+              </div>
+              <button
+                data-tv-focus=""
+                className="shopButton shopOutline"
+                onClick={() => setTab("orders")}
+              >
+                View
+              </button>
+            </div>
+          ))
+        )}
       </div>
       {data.next?.[tab] && (
         <button
