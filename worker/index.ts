@@ -1,5 +1,4 @@
 import { embedClient, embedRequest, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
-import { inlineBrandStyles } from "./brand-first-paint";
 import { PAYWALL_ENFORCED, routeAccess } from "../lib/domain/access";
 import {
   type PageMeasure,
@@ -226,9 +225,7 @@ const worker = {
             await response.body?.cancel();
             return designedNotFound();
           }
-          return env.ASSETS
-            ? inlineBrandStyles(renderRequest, response, env.ASSETS, build)
-            : response;
+          return response;
         }),
       );
       const stamp =
