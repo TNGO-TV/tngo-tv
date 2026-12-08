@@ -63,7 +63,7 @@ test(
     assert.ok(firstNonce);
     await first.text();
     const file = (await readdir("dist/client/assets")).find((name) =>
-      /^brands-first-paint-\d+\.json$/.test(name),
+      /^build-\d+\.json$/.test(name),
     );
     const build = file.match(/\d+/)[0] + "-nonce-v1";
     const { publicPageKey } = await load(
