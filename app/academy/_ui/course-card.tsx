@@ -7,7 +7,9 @@ import { formatCoursePrice } from "./media";
 export function courseFacts(course: PublishedAcademyCourse) {
   return [
     course.level ? humanize(course.level) : "",
-    course.lessonCount > 0 ? `${course.lessonCount} lesson${course.lessonCount === 1 ? "" : "s"}` : "",
+    course.lessonCount > 0
+      ? `${course.lessonCount} lesson${course.lessonCount === 1 ? "" : "s"}`
+      : "",
     formatCourseDuration(course.estimatedDurationMinutes),
   ]
     .filter(Boolean)
@@ -18,7 +20,12 @@ export function CourseCover({ src, alt = "" }: { src?: string | null; alt?: stri
   return src ? (
     <div className="aspect-video overflow-hidden border-b border-tv-line bg-tv-ink">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover object-center" />
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className="h-full w-full object-cover object-center"
+      />
     </div>
   ) : (
     <div className="tv-neutral-box aspect-video" aria-hidden="true" />

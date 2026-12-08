@@ -69,11 +69,25 @@ export function TeachSignUpForm() {
         <div className="tv-pair">
           <label className="tv-field">
             Name
-            <input className="tv-input" name="name" autoComplete="name" required minLength={2} maxLength={160} />
+            <input
+              className="tv-input"
+              name="name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={160}
+            />
           </label>
           <label className="tv-field">
             Email
-            <input className="tv-input" name="email" type="email" autoComplete="email" required maxLength={320} />
+            <input
+              className="tv-input"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={320}
+            />
           </label>
         </div>
         <div className="tv-pair">
@@ -104,17 +118,24 @@ export function TeachSignUpForm() {
         <fieldset>
           <legend className="tv-field">Channels</legend>
           <div className="flex flex-wrap gap-2">
-          {academyChannels.map((channel) => (
-            <label key={channel.slug} className="tv-check tv-chip">
-              <input type="checkbox" name="channels" value={channel.slug} />
-              <span>{channel.name}</span>
-            </label>
-          ))}
+            {academyChannels.map((channel) => (
+              <label key={channel.slug} className="tv-check tv-chip">
+                <input type="checkbox" name="channels" value={channel.slug} />
+                <span>{channel.name}</span>
+              </label>
+            ))}
           </div>
         </fieldset>
         <label className="tv-field">
           Experience
-          <textarea className="tv-input" name="experience" rows={5} required minLength={10} maxLength={4000} />
+          <textarea
+            className="tv-input"
+            name="experience"
+            rows={5}
+            required
+            minLength={10}
+            maxLength={4000}
+          />
         </label>
         <label className="tv-field">
           Credentials

@@ -3,10 +3,6 @@
    media-image.tsx, course-card.tsx and the Academy pages and forms using .taBtn), so they load
    wherever one renders. Page rules that compete with them (hero, review page) sit here in
    their original order. */
-.taTeach {
-  min-width: 0;
-  max-width: 100%;
-}
 .taRow {
   max-width: 100%;
   min-width: 0;
@@ -40,9 +36,6 @@
   object-fit: contain;
   position: absolute;
   width: 100%;
-}
-.taHero .taMedia {
-  border-radius: 12px;
 }
 .taRow {
   --n: 4;
@@ -97,63 +90,12 @@
   font-size: 13px;
   font-weight: 600;
 }
-.taBtn {
-  align-items: center;
-  background: var(--accent);
-  border: 0;
-  border-radius: 6px;
-  box-sizing: border-box;
-  color: var(--deep);
-  cursor: pointer;
-  display: inline-flex;
-  flex: none;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  justify-content: center;
-  min-height: 44px;
-  padding: 12px 22px;
-  text-decoration: none;
-}
-.taBtn:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-.taBtn:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.taTeach {
-  align-items: center;
-  background: var(--panel);
-  border-radius: 12px;
-  display: grid;
-  gap: clamp(20px, 3vw, 56px);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  overflow: hidden;
-  padding: clamp(16px, 1.6vw, 28px);
-}
-.taTeach > div {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: flex-start;
-}
-.taTeach h2 {
-  font-size: clamp(26px, 2.6vw, 48px);
-  font-weight: 800;
-  line-height: 1.1;
-  margin: 0;
-}
 @media (max-width: 1000px) {
   .taGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .taRow {
     --n: 2.4;
-  }
-  .taTeach {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 600px) {
@@ -191,9 +133,6 @@
   border-radius: 8px;
   width: 100%;
   box-sizing: border-box;
-}
-.acCourseCard .taBtn {
-  margin-top: auto;
 }
 
 .acVerifiedMedia {

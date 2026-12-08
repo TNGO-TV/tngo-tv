@@ -236,7 +236,9 @@ export function TeachOnboarding({
                     className="tv-chip"
                     aria-current={item.slug === step ? "step" : undefined}
                   >
-                    <span className="tv-mono mr-2 text-[11px]">{String(at + 1).padStart(2, "0")}</span>
+                    <span className="tv-mono mr-2 text-[11px]">
+                      {String(at + 1).padStart(2, "0")}
+                    </span>
                     {item.name}
                   </Link>
                 </li>

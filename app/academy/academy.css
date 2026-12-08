@@ -1,7 +1,14 @@
-.academySection{background:var(--page);color:var(--text);padding:100px 7vw}
-.academyEnrollment{align-items:center;display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.academyEnrollment .academyJoinButton{background:var(--accent);border:1px solid var(--accent);color:var(--deep);cursor:pointer;font-size:10px;font-weight:900;padding:15px 18px;text-decoration:none;text-transform:uppercase}.academyEnrollment .academyJoinButton:disabled{cursor:not-allowed;opacity:.62}.academyEnrollment .academyEnrollmentSecondary{border:1px solid var(--border);color:var(--text);font-size:10px;font-weight:900;padding:15px 18px;text-decoration:none;text-transform:uppercase}.academyEnrollment>p{color:var(--muted);font-size:10px;line-height:1.5;margin:0;width:100%}.academyEnrollmentMessage{background:#2a1410;border:1px solid #7f3f33;color:#ffd0c6;font-size:11px;line-height:1.5;padding:11px 13px;width:100%}.academyEnrollmentUnavailable>button{background:var(--raised);border:1px solid var(--border);color:var(--muted);cursor:not-allowed;font-size:10px;font-weight:900;padding:15px 18px;text-transform:uppercase}.academyEnrollmentUnavailable>a{color:var(--text);font-size:10px;font-weight:900;text-transform:uppercase}
-@media(max-width:760px){.academySection{padding-left:22px;padding-right:22px}}
-@media(max-width:760px){.academyEnrollment{align-items:stretch;flex-direction:column}.academyEnrollment .academyJoinButton,.academyEnrollment .academyEnrollmentSecondary,.academyEnrollmentUnavailable>button{text-align:center}}
+.academySection {
+  background: var(--page);
+  color: var(--text);
+  padding: 100px 7vw;
+}
+@media (max-width: 760px) {
+  .academySection {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
 
 /* The course screen leads; supporting information stays below the lesson. */
 

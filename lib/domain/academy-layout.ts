@@ -15,7 +15,8 @@ export const academyChannels = [
   {
     slug: "gunsmith",
     name: "Gunsmith",
-    description: "Armorer maintenance, barrel fitting, optic mounting, torque specs, and bench craft.",
+    description:
+      "Armorer maintenance, barrel fitting, optic mounting, torque specs, and bench craft.",
   },
   {
     slug: "sport-shooting",

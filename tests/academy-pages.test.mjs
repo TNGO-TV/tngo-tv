@@ -66,7 +66,9 @@ test("a course card shows the course's own facts, and with progress continues in
   assert.match(learning, /aria-valuenow|value="38"/);
   assert.match(learning, /href="\/academy\/learn\/a"[^>]*>Continue</);
   assert.doesNotMatch(learning, /\$49\.00/);
-  const empty = await html(React.createElement(kit.CourseGrid, { courses: [], empty: "None yet." }));
+  const empty = await html(
+    React.createElement(kit.CourseGrid, { courses: [], empty: "None yet." }),
+  );
   assert.match(empty, /class="tv-empty">None yet\.</);
 });
 
@@ -150,8 +152,23 @@ test("a certificate page belongs to its member and downloads the certificate", a
 
 test("the course page lists content, includes, reviews and more courses from its own data", async () => {
   const lessons = [
-    { id: "intro", title: "Introduction", lessonType: "video", durationMs: 600000, position: 1, previewAvailable: true, isIntro: true },
-    { id: "film", title: "Practice", lessonType: "video", durationMs: 1200000, position: 2, previewAvailable: true },
+    {
+      id: "intro",
+      title: "Introduction",
+      lessonType: "video",
+      durationMs: 600000,
+      position: 1,
+      previewAvailable: true,
+      isIntro: true,
+    },
+    {
+      id: "film",
+      title: "Practice",
+      lessonType: "video",
+      durationMs: 1200000,
+      position: 2,
+      previewAvailable: true,
+    },
     { id: "quiz", title: "Review", lessonType: "quiz", durationMs: 60000, position: 3 },
   ];
   let detail = {
@@ -196,7 +213,15 @@ test("the course page lists content, includes, reviews and more courses from its
   assert.match(page, /href="\/academy\/courses\/b"/);
   assert.doesNotMatch(page, /href="\/academy\/courses\/a" class/);
   assert.doesNotMatch(page, /figma|total_slides|nbr_quiz/i);
-  detail = { ...detail, reviews: [], faq: [], modules: [], outcomes: [], lessonCount: 0, downloadCount: 0 };
+  detail = {
+    ...detail,
+    reviews: [],
+    faq: [],
+    modules: [],
+    outcomes: [],
+    lessonCount: 0,
+    downloadCount: 0,
+  };
   const bare = await html(CoursePage({ params: Promise.resolve({ slug: "a" }) }));
   assert.match(bare, /No reviews yet\./);
   assert.match(bare, /Lessons are being added to this course\./);

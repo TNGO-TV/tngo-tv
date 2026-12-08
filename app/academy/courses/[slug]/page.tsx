@@ -199,7 +199,11 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               </section>
             ) : null}
             {course.instructorName ? (
-              <section id="course-instructor" className="cdBlock" aria-labelledby="instructor-title">
+              <section
+                id="course-instructor"
+                className="cdBlock"
+                aria-labelledby="instructor-title"
+              >
                 <h2 id="instructor-title" className="tv-h2">
                   Instructor
                 </h2>

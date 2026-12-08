@@ -1,12 +1,11 @@
 import { logError } from "../../../../lib/server/log";
 import { notFound } from "next/navigation";
-import "../../_ui/tiles.css";
 import AcademyCoursePage, {
   generateMetadata as publishedMetadata,
 } from "../../courses/[slug]/page";
 import { getPublishedAcademyCourse } from "../../courses/published-course";
 import { plannedAcademyCourses } from "../../../../lib/domain/academy-planned";
-import { Media, TeachBand } from "../../_ui/media";
+import { AcademyPageHead } from "../../_ui/course-card";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -41,32 +40,28 @@ export default async function UpcomingCoursePage({
   }
   if (published) return <AcademyCoursePage params={params} />;
   return (
-    <main className="taPage" data-academy="planned">
-      <section className="taCourseHero">
-        <Media />
-        <div className="taCourseSide">
-          <h1>{course.title}</h1>
-        </div>
-      </section>
+    <main id="main-content" className="tv-surface">
+      <AcademyPageHead
+        crumbs={[{ label: "Academy", href: "/academy" }, { label: course.title }]}
+        eyebrow="Planned course"
+        title={course.title}
+      />
       {course.topics.length > 0 && (
-        <section className="taSection" aria-labelledby="course-outline">
-          <header className="taHead">
-            <h2 id="course-outline">Course outline</h2>
-          </header>
-          <ol className="taOutline">
-            <li>
-              <ol>
-                {course.topics.map((topic) => (
-                  <li key={topic}>
-                    <span className="taTitle">{topic}</span>
-                  </li>
-                ))}
-              </ol>
-            </li>
-          </ol>
+        <section className="tv-section" aria-labelledby="course-outline">
+          <div className="tv-container">
+            <h2 id="course-outline" className="tv-h2">
+              Course outline
+            </h2>
+            <ol className="mt-6 grid gap-2">
+              {course.topics.map((topic) => (
+                <li key={topic} className="tv-panel text-sm font-semibold text-white">
+                  {topic}
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
       )}
-      <TeachBand />
     </main>
   );
 }

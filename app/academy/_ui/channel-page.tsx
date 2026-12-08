@@ -52,7 +52,11 @@ export async function AcademyChannelPage({
     const value = query[key];
     return typeof value === "string" && value ? value : undefined;
   };
-  const filters: CourseFilters = { level: pick("level"), length: pick("length"), price: pick("price") };
+  const filters: CourseFilters = {
+    level: pick("level"),
+    length: pick("length"),
+    price: pick("price"),
+  };
   const all = await listPublishedAcademyCourses(channel.slug);
   const levels = [...new Set(all.map((course) => course.level).filter(Boolean))].sort();
   const courses = filterAcademyCourses(all, filters);
@@ -104,7 +108,11 @@ export async function AcademyChannelPage({
                 {courses.length} {courses.length === 1 ? "course" : "courses"}
               </h2>
             </div>
-            <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Filter courses">
+            <form
+              method="get"
+              className="flex flex-wrap items-end gap-3"
+              aria-label="Filter courses"
+            >
               {select("level", "Level", [
                 { value: "", label: "All levels" },
                 ...levels.map((level) => ({ value: level, label: humanize(level) })),
@@ -115,7 +123,11 @@ export async function AcademyChannelPage({
                 Apply
               </button>
               {filtered ? (
-                <Link prefetch={false} href={academyChannelPath(channel.slug)} className="tv-btn-ghost">
+                <Link
+                  prefetch={false}
+                  href={academyChannelPath(channel.slug)}
+                  className="tv-btn-ghost"
+                >
                   Clear
                 </Link>
               ) : null}

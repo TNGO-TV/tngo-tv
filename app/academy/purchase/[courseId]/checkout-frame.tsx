@@ -57,14 +57,18 @@ export function CheckoutFrame({ course }: { course: PublishedAcademyCourseDetail
                   {course.instructorName ? (
                     <span className="text-xs text-tv-muted">{course.instructorName}</span>
                   ) : null}
-                  {facts ? <span className="tv-mono text-[11px] text-tv-muted">{facts}</span> : null}
+                  {facts ? (
+                    <span className="tv-mono text-[11px] text-tv-muted">{facts}</span>
+                  ) : null}
                   {average !== null ? (
                     <span className="tv-mono text-[11px] text-tv-muted">
                       {average.toFixed(1)} / 5 ({reviews.length})
                     </span>
                   ) : null}
                   {formatCoursePrice(course) ? (
-                    <strong className="tv-mono text-sm text-white">{formatCoursePrice(course)}</strong>
+                    <strong className="tv-mono text-sm text-white">
+                      {formatCoursePrice(course)}
+                    </strong>
                   ) : null}
                 </div>
               </Link>
@@ -78,7 +82,9 @@ export function CheckoutFrame({ course }: { course: PublishedAcademyCourseDetail
                       key={term}
                       className={
                         "flex justify-between gap-4 text-sm" +
-                        (term === "Total" ? " border-t border-tv-line pt-3 font-bold text-white" : "")
+                        (term === "Total"
+                          ? " border-t border-tv-line pt-3 font-bold text-white"
+                          : "")
                       }
                     >
                       <dt className="text-tv-muted">{term}</dt>
