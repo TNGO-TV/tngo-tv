@@ -327,6 +327,14 @@
 .channelTile:focus-visible .channelFlareMore {
   color: #ffffff;
 }
+
+/* A title sits directly on its channel name: no empty second line between them. */
+.channelTile h3:has(+ p) {
+  min-height: 0;
+}
+.channelTile h3 + p {
+  margin-top: -8px;
+}
 .channelTile p:not(.channelFlareCaption) {
   margin: 0;
   font-size: 14px;

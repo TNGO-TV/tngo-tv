@@ -91,13 +91,19 @@ export async function getBrandMedia(
       continue;
     const slug = typeof source === "string" ? source : item.channelSlug;
     if (!slug) continue;
-    // Deterministic first-second still, bounded by duration. Never crop or pad.
-    const time = Math.min(1, Math.max(0, (row.durationMs || 1000) / 2000));
+    // Deterministic still a quarter of the way in, past black openers and title cards.
+    // Never crop or pad.
+    const time = Math.round(Math.max(0, (row.durationMs || 4000) / 4000) * 10) / 10;
     const version = `${row.version}-${row.playbackId}-${time}`;
     stills.push({ ...row, channelSlug: slug, time, version, shortForm: item.shortForm });
     // The reviewed card artwork chosen for the film, else the film's own still.
+    // The channel banner is only a fallback poster: every film card shows its own frame instead.
     const artwork =
-      !item.shortForm && item.cardArtworkPath?.startsWith("/") ? item.cardArtworkPath : undefined;
+      !item.shortForm &&
+      item.cardArtworkPath?.startsWith("/") &&
+      !/^\/api\/v1\/brand-artwork\/[^/?]+\/channel_hero(?:\?|$)/.test(item.cardArtworkPath)
+        ? item.cardArtworkPath
+        : undefined;
     tiles.push({
       id: item.id,
       title: item.title,
