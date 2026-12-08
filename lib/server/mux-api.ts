@@ -1,5 +1,9 @@
 import { env } from "cloudflare:workers";
 
+/** Keys pasted from a .env file often keep quotes or a trailing newline; Mux then answers 401. */
+const cleanMuxCredential = (value: string | undefined) =>
+  value?.trim().replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
+
 /**
  * TNGO's one Mux Video API client: assets, live streams and simulcast targets. Mux is TNGO's
  * only video host. Credentials come from Worker secrets and never reach the browser; provider
@@ -52,7 +56,10 @@ export class MuxApiError extends Error {
 }
 
 export function muxCredentials(): MuxCredentials {
-  return { tokenId: env.MUX_TOKEN_ID, tokenSecret: env.MUX_TOKEN_SECRET };
+  return {
+    tokenId: cleanMuxCredential(env.MUX_TOKEN_ID),
+    tokenSecret: cleanMuxCredential(env.MUX_TOKEN_SECRET),
+  };
 }
 
 export type MuxApi = ReturnType<typeof createMuxApi>;

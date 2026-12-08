@@ -1,4 +1,8 @@
 import { muxSigningKey, signMuxPlaybackToken } from "./mux-playback";
+
+/** Keys pasted from a .env file often keep quotes or a trailing newline; Mux then answers 401. */
+const cleanMuxCredential = (value: string | undefined) =>
+  value?.trim().replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
 export interface StudioCaptionProvider {
   generate(assetId: string, key: string): Promise<void>;
   read(assetId: string, key: string): Promise<string | null>;
@@ -17,6 +21,10 @@ export function createStudioCaptionProvider(
   credentials: { tokenId?: string; tokenSecret?: string },
   fetcher: typeof fetch = fetch,
 ): StudioCaptionProvider {
+  credentials = {
+    tokenId: cleanMuxCredential(credentials.tokenId),
+    tokenSecret: cleanMuxCredential(credentials.tokenSecret),
+  };
   const id = (value: string) => {
     if (!/^[A-Za-z0-9]{10,80}$/.test(value)) throw Error("MUX_ID_INVALID");
     return encodeURIComponent(value);
