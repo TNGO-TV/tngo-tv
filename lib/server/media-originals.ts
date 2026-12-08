@@ -299,7 +299,39 @@ export async function uploadOriginalPart(
     bytes.set(chunk, cursor);
     cursor += chunk.byteLength;
   }
-  const checksum = await sha256Hex(bytes.buffer);
+  return storeOriginalPart(row, id, scope, part, bytes);
+}
+/** Stores one part's bytes. The byte count must equal the part's expected length. */
+export async function uploadOriginalPartBytes(
+  id: string,
+  scope: OriginalScope,
+  part: number,
+  bytes: Uint8Array,
+) {
+  const row = await requireOriginal(id, scope);
+  if (row.status !== "uploading" || !row.multipart_id || row.expires_at <= now())
+    fail("ORIGINAL_NOT_WRITABLE", "This original no longer accepts parts.");
+  const length = Math.min(row.part_size, row.byte_size - (part - 1) * row.part_size);
+  if (
+    !Number.isSafeInteger(part) ||
+    part < 1 ||
+    part > row.total_parts ||
+    bytes.byteLength !== length
+  )
+    fail("ORIGINAL_PART_LENGTH", "The original part length does not match.", 400);
+  return storeOriginalPart(row, id, scope, part, bytes);
+}
+async function storeOriginalPart(
+  row: OriginalUpload,
+  id: string,
+  scope: OriginalScope,
+  part: number,
+  bytes: Uint8Array,
+) {
+  const length = bytes.byteLength;
+  const checksum = await sha256Hex(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+  );
   return withLease(row, async (token) => {
     const current = await requireOriginal(id, scope);
     if (current.status !== "uploading")
