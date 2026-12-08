@@ -6,79 +6,13 @@
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  display: grid;
-  grid-template-columns: 230px 1fr;
+  display: block;
   font-family: var(--body);
-}
-.brandAccessRail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  padding: 30px 22px;
-  border-right: 1px solid var(--line);
-  background: var(--deep);
-  display: flex;
-  flex-direction: column;
-}
-.brandAccessLogo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--text);
-  text-decoration: none;
-}
-.brandAccessLogo img {
-  width: 116px;
-  height: auto;
-}
-.brandAccessLogo span {
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.15em;
-  background: var(--red);
-  padding: 4px 6px;
-  color: var(--deep);
-}
-.brandAccessRail nav {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-top: 55px;
-}
-.brandAccessRail nav a {
-  padding: 11px 13px;
-  border-left: 2px solid transparent;
-  color: var(--subdued);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 750;
-}
-.brandAccessRail nav a:hover,
-.brandAccessRail nav a.current {
-  color: var(--text);
-  background: var(--panel);
-  border-left-color: var(--red);
-}
-.brandAccessBoundary {
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-}
-.brandAccessBoundary b {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 0.13em;
-  color: var(--lime);
-}
-.brandAccessBoundary span {
-  display: block;
-  margin-top: 8px;
-  color: var(--subdued);
-  font-size: 10px;
-  line-height: 1.55;
 }
 .brandAccessMain {
   min-width: 0;
+  max-width: 1480px;
+  margin: 0 auto;
   padding: 34px 3.5vw 70px;
 }
 .brandAccessHeader {
@@ -355,23 +289,6 @@
   font-size: 11px;
 }
 @media (max-width: 900px) {
-  .brandAccessShell {
-    display: block;
-  }
-  .brandAccessRail {
-    position: relative;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-  }
-  .brandAccessRail nav {
-    margin-top: 24px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .brandAccessBoundary {
-    margin-top: 25px;
-  }
   .brandAccessMetrics {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -400,9 +317,6 @@
     grid-template-columns: 1fr 1fr;
   }
   .accessTable article {
-    grid-template-columns: 1fr;
-  }
-  .brandAccessRail nav {
     grid-template-columns: 1fr;
   }
   .rowActions {

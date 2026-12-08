@@ -348,28 +348,6 @@ export default function PartnerMessagesStudio() {
 
   return (
     <main className="partnerStudioShell">
-      <aside className="partnerStudioRail">
-        <Link className="studioBrand" href="/" aria-label="TNGO TV home">
-          <img src="/branding/tngo-white.png" alt="TNGO" />
-          <span>STUDIO</span>
-        </Link>
-        <nav aria-label="Operations Room navigation">
-          <Link href="/studio">Control room</Link>
-          <Link className="current" href="/studio/partners">
-            Partner messages
-          </Link>
-          <Link href="/studio/prerolls">Pre-rolls</Link>
-          <Link href="/studio/intake">Media intake</Link>
-          <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link href="/">Viewer experience</Link>
-        </nav>
-        <div className="partnerStudioBoundary">
-          <b>FIRST-PARTY ONLY</b>
-          <span>
-            No ad-network code, remote creative, arbitrary HTML, script or tracking pixel.
-          </span>
-        </div>
-      </aside>
 
       <div className="partnerStudioMain">
         <header className="partnerStudioHeader">

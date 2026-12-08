@@ -41,7 +41,7 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
     const response = await fetch(url);
     if (!response.ok || !response.headers.get("content-type")?.startsWith("image/"))
       return new Response(null, { status: 502, headers });
-    return watchImageResponse(
+    return await watchImageResponse(
       response.body!,
       response.headers.get("content-type")!,
       request,

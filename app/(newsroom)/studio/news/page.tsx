@@ -9,6 +9,7 @@ import {
 } from "../../../../lib/server/newsroom";
 import { ArticleFrame } from "../../../news/article-frame";
 import { NewsDesk } from "./news-desk";
+import { StudioNavigation } from "../../../studio/studio-navigation";
 
 export const dynamic = "force-dynamic";
 export default async function NewsroomPage({
@@ -29,12 +30,22 @@ export default async function NewsroomPage({
       </NewsLayout>
     );
   }
-  return (
+  const owner = await newsroomOwner(user.email, user.accountUserId);
+  const desk = (
     <NewsDesk
       initial={await studioArticles()}
       role={role}
-      owner={await newsroomOwner(user.email, user.accountUserId)}
+      owner={owner}
       accountId={user.accountUserId}
     />
+  );
+  // Owners reach the desk from the Studio sidebar, so they keep it here.
+  // Newsroom editors who are not owners see the desk on its own.
+  if (!owner) return desk;
+  return (
+    <div className="operationsStudio">
+      <StudioNavigation />
+      <div className="operationsStudioContent">{desk}</div>
+    </div>
   );
 }

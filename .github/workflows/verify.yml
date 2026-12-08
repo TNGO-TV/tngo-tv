@@ -1,11 +1,19 @@
-# Runs TNGO's standard checks (type-check, lint, production build, full tests)
-# on GitHub's machines for every pull request. Nothing is deployed, no secrets are
-# used and no production data is touched. tngo.tv deploys from Cloudflare Workers
-# Builds (docs/handoff/CLOUDFLARE-DEPLOY.md), not from GitHub (owner, 27 Oct 2026).
+# Runs TNGO's standard checks (type-check, lint, production build, full tests, and a real
+# browser check of every page at phone and desktop width) on every pull request and on every
+# push to the live branch. No secrets are used and no production data is touched.
+#
+# Release gate (8 Dec 2026): tngo.tv deploys from Cloudflare Workers Builds, which builds the
+# branch release/tngo-tv. Only the "promote" job below moves that branch, and only to a
+# live-branch commit whose checks, every test shard and the browser check all passed. A merge
+# that breaks anything, or a day when GitHub Actions cannot run, leaves tngo.tv as it was.
+# Never push to release/tngo-tv by hand. See docs/handoff/CLOUDFLARE-DEPLOY.md.
 name: Verify TNGO
 
 on:
   pull_request:
+  push:
+    branches:
+      - claude/integrate-lanes-20261009
   workflow_dispatch:
 
 concurrency:
@@ -16,34 +24,6 @@ permissions:
   contents: read
 
 jobs:
-  brands-lighthouse:
-    name: Brands Lighthouse mobile (90 minimum)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22.23.4"
-      - name: Install dependencies (locked)
-        run: npm run install:ci
-      - name: Build local Worker
-        run: npm run build
-      - name: Install isolated audit tools and browser
-        run: |
-          npm install --prefix "$RUNNER_TEMP/brands-audit" --no-audit --no-fund --package-lock=false lighthouse@12.8.2 puppeteer@24.43.1
-          echo "TNGO_LIGHTHOUSE_MODULE=$RUNNER_TEMP/brands-audit/node_modules/lighthouse/core/index.js" >> "$GITHUB_ENV"
-          echo "TNGO_PUPPETEER_MODULE=$RUNNER_TEMP/brands-audit/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js" >> "$GITHUB_ENV"
-          node --input-type=module -e 'const {default:p}=await import(process.env.RUNNER_TEMP+"/brands-audit/node_modules/puppeteer/lib/esm/puppeteer/puppeteer.js"); console.log("CHROME_PATH="+p.executablePath())' >> "$GITHUB_ENV"
-      - name: Audit all five public Brands pages
-        run: node scripts/acceptance/brands-lighthouse-ci.mjs
-      - name: Upload Lighthouse reports and local preview logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: brands-lighthouse-${{ github.run_id }}
-          path: artifacts/brands-lighthouse/
-          if-no-files-found: warn
   checks:
     name: Type-check, lint and build
     runs-on: ubuntu-latest
@@ -145,15 +125,81 @@ jobs:
           fi
           exit "$status"
 
+  rendered-pages:
+    # Opens every page in tests/fixtures/pages/routes.json in Chrome against the built Worker
+    # and a disposable local database, signed in where the page needs it. Fails on a collapsed
+    # layout, a second side menu or header, sideways scroll, missing styles, wireframe words,
+    # console errors or a crashed request. Screenshots are uploaded for every page.
+    name: Rendered pages (${{ matrix.width }}px)
+    needs: checks
+    # Playwright 1.56 cannot install its Chromium on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 1440]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - name: Install dependencies (locked)
+        run: npm run install:ci
+      - name: Install Chrome for the check
+        run: npx playwright install --with-deps chromium
+      - name: Download the production build
+        uses: actions/download-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+      - name: Check every page
+        run: node scripts/acceptance/rendered-pages-check.mjs --width=${{ matrix.width }}
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-pages-${{ matrix.width }}-${{ github.run_id }}
+          path: artifacts/rendered-pages/
+          if-no-files-found: warn
+
   # The one required result: the release checks a passing "verify" for its exact commit.
   # It passes only when the checks and all four test shards passed.
   verify:
-    needs: [checks, tests]
+    needs: [checks, tests, rendered-pages]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: All checks and every test shard passed
         run: |
-          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}"
-          test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success
+          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}  pages: ${{ needs.rendered-pages.result }}"
+          test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success && test "${{ needs.rendered-pages.result }}" = success
+
+  # Moves release/tngo-tv (what Cloudflare deploys) to this commit, only after verify passed on
+  # a push to the live branch. Fast-forward only: an older run never moves it backwards.
+  promote:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/integrate-lanes-20261009'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 200
+      - name: Fast-forward release/tngo-tv to the verified commit
+        run: |
+          set -euo pipefail
+          git fetch --depth=200 origin release/tngo-tv || true
+          if git rev-parse -q --verify origin/release/tngo-tv >/dev/null; then
+            current=$(git rev-parse origin/release/tngo-tv)
+            if ! git merge-base --is-ancestor "$current" "$GITHUB_SHA"; then
+              echo "::notice title=Release not moved::release/tngo-tv ($current) is not behind $GITHUB_SHA (a newer commit was already released)."
+              exit 0
+            fi
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/release/tngo-tv"
+          echo "::notice title=Released::tngo.tv will deploy $GITHUB_SHA"

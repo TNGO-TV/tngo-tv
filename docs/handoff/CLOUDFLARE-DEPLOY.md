@@ -1,21 +1,29 @@
 # Deploying tngo.tv: Cloudflare Workers Builds
 
 Owner order, 27 Oct 2026: tngo.tv deploys from **Cloudflare Workers Builds**, not GitHub Actions.
-GitHub keeps only **Verify** on pull requests. The GitHub release and Boston deploy workflows are disabled (not deleted).
+The GitHub release and Boston deploy workflows are disabled (not deleted).
+
+**Release gate (8 Dec 2026).** Workers Builds builds `release/tngo-tv`, not the live branch.
+Merges land on `claude/integrate-lanes-20261009`; the Verify workflow runs on that push
+(checks, four test shards, browser check of every page) and its `promote` job fast-forwards
+`release/tngo-tv` to the commit only when all of it passed. Until then tngo.tv keeps the
+previous release. Before this, every merge deployed whether or not tests passed, and on
+6–7 Dec 28 PRs deployed while GitHub Actions could not run at all.
 
 ## Settings for the `tngo-tv` Worker
 
-| Setting | Value |
-|---|---|
-| Git repository | `TNGO-TV/tngo-tv` |
-| Production branch | `claude/integrate-lanes-20261009` |
-| Builds for non-production branches | Off (tngo.tv is the only site; no previews) |
-| Root directory | `/` (repository root) |
-| Build command | `npm run build && node scripts/cloudflare-production-config.mjs dist` |
-| Deploy command | `npx wrangler d1 migrations apply tngo-tv --remote --config deploy/cloudflare-production/wrangler.migrations.json && npx wrangler deploy --config dist/server/wrangler.json` |
-| API token | Must allow **Workers Scripts: Edit** and **D1: Edit** on the account (D1 is needed for the migrations) |
+| Setting                            | Value                                                                                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Git repository                     | `TNGO-TV/tngo-tv`                                                                                                                                                            |
+| Production branch                  | `release/tngo-tv` (moved only by Verify's `promote` job)                                                                                                                     |
+| Builds for non-production branches | Off (tngo.tv is the only site; no previews)                                                                                                                                  |
+| Root directory                     | `/` (repository root)                                                                                                                                                        |
+| Build command                      | `npm run build && node scripts/cloudflare-production-config.mjs dist`                                                                                                        |
+| Deploy command                     | `npx wrangler d1 migrations apply tngo-tv --remote --config deploy/cloudflare-production/wrangler.migrations.json && npx wrangler deploy --config dist/server/wrangler.json` |
+| API token                          | Must allow **Workers Scripts: Edit** and **D1: Edit** on the account (D1 is needed for the migrations)                                                                       |
 
 What the commands do:
+
 - Workers Builds installs the locked dependencies (`package-lock.json`) itself before the build command.
 - `npm run build` builds the Worker into `dist/`.
 - `scripts/cloudflare-production-config.mjs dist` rewrites `dist/server/wrangler.json` for production:
@@ -29,8 +37,8 @@ What the commands do:
 
 ## Build variables (Settings → Build → Variables and secrets)
 
-| Name | Purpose |
-|---|---|
+| Name           | Purpose                                             |
+| -------------- | --------------------------------------------------- |
 | `NODE_VERSION` | Node.js for the build. Use the version in `.nvmrc`. |
 
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are provided by Workers Builds; do not add them. The build reads no other variables.
@@ -44,5 +52,6 @@ Stripe stays on test keys.
 ## If a deploy is wrong
 
 Cloudflare dashboard → Workers & Pages → **tngo-tv** → Deployments → choose the previous version → **Rollback**.
+
 - Migrations stay applied; they are additive.
 - To restore data: D1 → `tngo-tv` → Time Travel.

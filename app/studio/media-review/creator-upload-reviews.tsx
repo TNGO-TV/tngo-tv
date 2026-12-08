@@ -52,8 +52,11 @@ export function CreatorUploadReviews() {
     }
   }
   return (
-    <section aria-label="Creator uploads">
-      <h2>Creator uploads</h2>
+    <section className="reviewQueue" aria-label="Creator uploads">
+      <header>
+        <h2>Creator uploads</h2>
+        <span>{items.length ? `${items.length} waiting` : "Nothing waiting"}</span>
+      </header>
       {error && <p role="alert">{error}</p>}
       {items.map((item) => (
         <article key={item.id}>
@@ -76,20 +79,22 @@ export function CreatorUploadReviews() {
               }
             />
           </label>
-          <button
-            type="button"
-            disabled={Boolean(busy) || item.status !== "submitted"}
-            onClick={() => void review(item, "clear")}
-          >
-            Clear
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(busy) || item.status !== "submitted" || !notes[item.id]?.trim()}
-            onClick={() => void review(item, "remove")}
-          >
-            Remove as illegal
-          </button>
+          <div className="reviewQueueActions">
+            <button
+              type="button"
+              disabled={Boolean(busy) || item.status !== "submitted"}
+              onClick={() => void review(item, "clear")}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              disabled={Boolean(busy) || item.status !== "submitted" || !notes[item.id]?.trim()}
+              onClick={() => void review(item, "remove")}
+            >
+              Remove as illegal
+            </button>
+          </div>
         </article>
       ))}
     </section>
