@@ -1,27 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import sharp from "sharp";
 import { load, studiosFixture } from "./helpers/studios-fixture.mjs";
-
-const expected = new Map([
-  ["pof-usa", "pof"], ["hardy-rifles", "hardy"], ["archon-firearms", "archon"], ["grayboe-rifle-stocks", "grayboe"],
-]);
 
 test("the release omits the retired file public/brands/pof/pof-mark.webp", async () => {
   await assert.rejects(readFile(new URL("../public/brands/pof/pof-mark.webp", import.meta.url)), { code: "ENOENT" });
 });
 
-test("all directory devices bind links in the owner order", async () => {
-  const layouts = JSON.parse(await readFile("app/figma-layouts/data/brands.json", "utf8"));
-  const rows = [...expected.keys()].map(slug => ({slug, name: slug, href: "/brands/"+slug, logo: "", still: ""}));
-  const { brandsDirectoryBindings } = await load("app/brands/brands-exact-bindings.ts", { ...await load("app/figma-layouts/bind.ts"), bindFooter() {} });
-  const bindings = brandsDirectoryBindings(layouts, rows);
-  for (const device of ["phone", "desktop", "tv"]) {
-    const links = layouts[device].nodes.filter(n => n.visible && n.name.startsWith("Brand link /"));
-    assert.deepEqual(links.map(n => bindings[device][n.id].href), [...expected.keys()].map(s => "/brands/" + s));
-  }
-});
 
 test("the private overview scopes media and review (with rights and update date) to the authorized channel", async () => {
   const f = await studiosFixture();

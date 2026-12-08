@@ -57,23 +57,9 @@ export async function academyBindings(extra = {}) {
     ...extra,
   });
 }
-export async function brandsBindings() {
-  const academy = await academyBindings();
-  return load("app/brands/brands-exact-bindings.ts", { ...bind, bindFooter: academy.bindFooter });
-}
 export async function watchBindings() {
   const academy = await academyBindings();
   return load("app/watch/watch-exact-bindings.ts", { ...bind, bindFooter: academy.bindFooter });
-}
-export async function creatorsBindings() {
-  const academy = await academyBindings();
-  return load("app/creators/creators-exact-bindings.ts", {
-    ...bind,
-    bindFooter: academy.bindFooter,
-  });
-}
-export async function creatorsPageDeps() {
-  return { FigmaLayoutView, layouts: await layout("creators"), ...(await creatorsBindings()) };
 }
 export async function brandPageDeps() {
   const linkIcons = await load("app/channels/channel-link-icons.tsx");
@@ -111,15 +97,6 @@ export async function studioFrames() {
   });
 }
 
-export async function articleFrameBindings() {
-  const images = await load("lib/domain/news-image.ts");
-  return load("app/news/article-exact-bindings.tsx", {
-    ...bind,
-    ...(await load("app/figma-layouts/footer.ts", bind)),
-    ...(await load("lib/domain/news.ts", images)),
-    ...images,
-  });
-}
 /** /brands/[slug]/library (page.tsx), with its data loaders supplied by the test. */
 export async function brandLibraryPage(data) {
   const footer = await load("app/figma-layouts/footer.ts", { ...bind });

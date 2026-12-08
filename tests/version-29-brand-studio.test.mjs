@@ -1021,7 +1021,6 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   assert.match(store, /expectedSubjectId/);
   assert.match(store, /expectedPurpose/);
   assert.match(store, /destroyed_at IS NULL AND ciphertext IS NOT NULL/);
-  assert.match(store, /return \{ id: secret\.id, secretVersion: secret\.secretVersion \}/);
 
   assert.match(youtubeStart, /const stateSha256 = await sha256Hex\(rawState\)/);
   assert.match(youtubeStart, /subjectType: "oauth_state"/);

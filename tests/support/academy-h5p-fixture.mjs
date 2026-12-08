@@ -3,7 +3,6 @@ import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { createWorker, scriptManifest } from "./miniflare.mjs";
 import H5PEditorModule from "@lumieducation/h5p-server/build/src/H5PEditor.js";
-import H5PAjaxEndpointModule from "@lumieducation/h5p-server/build/src/H5PAjaxEndpoint.js";
 import H5PConfigModule from "@lumieducation/h5p-server/build/src/implementation/H5PConfig.js";
 import InstalledModule from "@lumieducation/h5p-server/build/src/InstalledLibrary.js";
 import {
@@ -13,7 +12,6 @@ import {
 import { d1Fixture, loadD1Module } from "./academy-d1-fixture.mjs";
 
 const H5PEditor = H5PEditorModule.default ?? H5PEditorModule;
-const H5PAjaxEndpoint = H5PAjaxEndpointModule.default ?? H5PAjaxEndpointModule;
 const H5PConfig = H5PConfigModule.default ?? H5PConfigModule;
 const InstalledLibrary = InstalledModule.default ?? InstalledModule;
 const content = await loadD1Module("lib/server/academy-h5p-content-storage.ts", { Readable });
@@ -102,10 +100,6 @@ export async function fixture(t) {
     ...permissions,
     ...drafts,
   });
-  const ajax = await loadD1Module("lib/server/academy-h5p-ajax.ts", {
-    H5PAjaxEndpoint,
-    AcademyStudioInputError,
-  });
   f.raw.exec("UPDATE lessons SET kind='quiz' WHERE id='lesson'");
   const draft = await drafts.createH5pDraft(principal, "course", "lesson", release.id);
   const runtime = createWorker({
@@ -116,5 +110,5 @@ export async function fixture(t) {
   const bucket = await runtime.getR2Bucket("BUCKET");
   for (const [file, body] of Object.entries(bodies))
     await bucket.put(`academy/h5p/libraries/${release.id}/H5P.QuestionSet-1.20/${file}`, body);
-  return { ...f, ...api, ...ajax, ...atomic, ...attachments, draft, bucket };
+  return { ...f, ...api, ...atomic, ...attachments, draft, bucket };
 }

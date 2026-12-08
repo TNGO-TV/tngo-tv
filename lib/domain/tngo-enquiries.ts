@@ -30,5 +30,3 @@ export const TNGO_ENQUIRY_LIMITS = Object.freeze({
   subject: 160,
   message: 2000,
 });
-
-export const TNGO_ENQUIRY_CONSENT = TNGO_ADVERTISING_ENQUIRY_ROUTE.consent;

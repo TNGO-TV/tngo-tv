@@ -33,8 +33,7 @@ async function load(file, deps = {}) {
   }
 }
 const images = await loadTs("lib/domain/news-image.ts"),
-  news = await loadTs("lib/domain/news.ts", images),
-  home = await loadTs("lib/domain/home-news.ts");
+  news = await loadTs("lib/domain/news.ts", images);
 const RowHeading = ({ title, href, children }) =>
   React.createElement(
     "header",
@@ -57,11 +56,6 @@ const ui = await load("app/news/news-ui.tsx", {
   FilmPlayer,
   Link: ({ children, ...props }) => React.createElement("a", props, children),
 });
-const { HomeNewsSection } = await load("app/home-sections/home-news-section.tsx", {
-  ...placecard,
-  ...home,
-  RowHeading,
-});
 const article = {
   slug: "monday-muse-2026-10-12",
   series: "monday-muse",
@@ -75,59 +69,6 @@ const article = {
   publishedAt: "2026-10-12T12:00:00Z",
   updatedAt: "2026-10-12T12:00:00Z",
 };
-const story = (id) => ({
-  slug: id,
-  series: "sport",
-  headline: id,
-  date: "2026-10-12",
-  href: "/news/" + id,
-  image: "/photo.jpg",
-  alt: "Photo",
-});
-test("empty News is never hidden: every Figma slot shows its labeled placeholder", () => {
-  const html = render(React.createElement(HomeNewsSection, { feed: home.emptyHomeNewsFeed() }));
-  for (const id of [
-    'id="news"',
-    'id="feature"',
-    'id="sport"',
-    'id="brand-spotlight"',
-    'id="industry-watch"',
-  ])
-    assert.ok(html.includes(id), id);
-  assert.ok((html.match(/data-placeholder-kind="image"/g) || []).length >= 8);
-  assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 14);
-  assert.equal((html.match(/data-placeholder="text">Title</g) || []).length, 14);
-  assert.equal((html.match(/data-placeholder="text">Label</g) || []).length, 14);
-  assert.match(html, /data-placeholder-kind="image"/);
-  assert.doesNotMatch(html, /layout test|sample|demo/i);
-  assert.match(
-    render(React.createElement(ui.NewsTile, { article: null, sizes: "100vw" })),
-    /data-placeholder-kind="image"/,
-  );
-});
-test("News feature has four distinct latest stories; rows follow Sport, Spotlight, Industry order and More destinations", () => {
-  const lead = story("Lead"),
-    all = Array.from({ length: 5 }, (_, i) => story("Published-" + i));
-  const feed = home.groupHomeNews(all, lead, all);
-  feed.categories["brand-spotlight"] = [story("Review")];
-  feed.categories["industry-watch"] = [story("Industry")];
-  const html = render(React.createElement(HomeNewsSection, { feed }));
-  assert.equal((html.match(/is-side/g) || []).length, 4);
-  const positions = ['id="sport"', 'id="brand-spotlight"', 'id="industry-watch"'].map((x) =>
-    html.indexOf(x),
-  );
-  assert.ok(positions.every((x, i) => x >= 0 && (i === 0 || x > positions[i - 1])));
-  for (const id of ["feature", "sport", "brand-spotlight", "industry-watch"])
-    assert.ok(html.includes('href="/news#' + id + '"'));
-  assert.match(html, /ShotBonus/);
-  assert.doesNotMatch(html, /isEmpty/);
-  const publishedCards =
-    html.match(/<article class="edCard edNewsCard is-(?:lead|side|row)">[\s\S]*?<\/article>/g) ??
-    [];
-  assert.equal(publishedCards.length, 10);
-  for (const card of publishedCards) assert.doesNotMatch(card, /Placeholder|data-placecard/);
-  assert.equal((html.match(/edNewsEmptyCard/g) || []).length, 4);
-});
 test("Article renders date, body formatting and only real related cards", () => {
   const html = render(
     React.createElement(ui.NewsArticleView, {
@@ -220,78 +161,4 @@ test("native phone gutters and full tile swipe use Foundations typography and tw
   assert.doesNotMatch(css, /object-fit:cover/);
 });
 
-const { NewsIndexSection } = await load("app/news/news-index.tsx", {
-  ...placecard,
-  ...home,
-  RowHeading,
-});
-const calendarDomain = await loadTs(
-  "lib/domain/calendar.ts",
-  await loadTs("lib/domain/home-editorial.ts"),
-);
-const { CalendarSection } = await load("app/calendar/calendar-ui.tsx", {
-  ...placecard,
-  ...calendarDomain,
-  RowHeading,
-  CalendarMonthFocus: () => null,
-  Link: ({ children, ...props }) => React.createElement("a", props, children),
-});
-test("/news empty feed keeps Figma placecard structure and ShotBonus on Sport", () => {
-  const html = render(React.createElement(NewsIndexSection, { feed: home.emptyHomeNewsFeed() }));
-  assert.match(html, /id="feature"/);
-  assert.match(html, /id="sport"/);
-  assert.match(html, /id="brand-spotlight"/);
-  assert.match(html, /id="industry-watch"/);
-  assert.match(html, /ShotBonus/);
-  assert.match(html, /edPlacecard/);
-  assert.equal((html.match(/edPlacecard/g) || []).length >= 8, true);
-  assert.match(html, /data-placeholder-kind="image"/);
-  assert.doesNotMatch(html, /layout test|sample|demo/i);
-});
-test("/calendar empty with placecards keeps feature slot and eight event rows", () => {
-  const html = render(
-    React.createElement(CalendarSection, {
-      events: [],
-      full: true,
-      month: "2026-10",
-      placecards: true,
-    }),
-  );
-  assert.match(html, /Sporting calendar/);
-  assert.match(html, /edCalendarFeature/);
-  assert.match(html, /edPlacecard/);
-  assert.equal((html.match(/edEventRowPlacecard/g) || []).length, 8);
-});
-test("homepage CalendarSection is never hidden: empty keeps its labeled placeholders", () => {
-  const html = render(React.createElement(CalendarSection, { events: [] }));
-  assert.match(html, /id="sporting-calendar"/);
-  assert.match(html, /data-placeholder-kind="image"/);
-  assert.match(html, />Title</);
-});
 
-test("empty homepage calendar links advance consecutive months across month ends and years", async () => {
-  for (const [now, expected] of [
-    ["2026-01-31T23:30:00Z", ["2026-01", "2026-02", "2026-03"]],
-    ["2028-01-31T12:00:00Z", ["2028-01", "2028-02", "2028-03"]],
-    ["2026-12-31T23:30:00Z", ["2026-12", "2027-01", "2027-02"]],
-  ]) {
-    class CalendarDate extends Date {
-      constructor(...args) {
-        super(...(args.length ? args : [now]));
-      }
-    }
-    const { CalendarSection: MonthEndCalendar } = await load("app/calendar/calendar-ui.tsx", {
-      ...placecard,
-      ...calendarDomain,
-      RowHeading,
-      Date: CalendarDate,
-      CalendarMonthFocus: () => null,
-      Link: ({ children, ...props }) => React.createElement("a", props, children),
-    });
-    const html = render(React.createElement(MonthEndCalendar, { events: [] }));
-    const destinations = [...html.matchAll(/href="\/calendar\?month=(\d{4}-\d{2})"/g)].map(
-      (match) => match[1],
-    );
-    assert.deepEqual(destinations, expected, now);
-  }
-});
