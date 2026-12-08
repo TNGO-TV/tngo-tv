@@ -58,7 +58,9 @@ export default async function AcademyLeads() {
             </tbody>
           </table>
         </div>
-      ) : null}
+      ) : (
+        <p className="studioLeadsEmpty">No one has asked about a course yet.</p>
+      )}
     </LeadsContent>
   );
 }

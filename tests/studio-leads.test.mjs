@@ -1,22 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { bind, useViewport, layout, load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/figma-layout-fixture.mjs";
 
-test("Studio leads retains the approved empty rows and renders the complete owner-only table when populated", async () => {
+test("Studio leads says when there are none and renders the complete owner-only table when populated", async () => {
   let allowed = false;
   let records = [];
-  const { LeadsContent } = await load("app/studio/leads/leads-content.tsx", {
-    ...bind,
-    useViewport,
-    layouts: await layout("studio--leads"),
-    footerRoutes: {},
-    Link: "a",
-  });
+  const { LeadsContent } = await load("app/studio/leads/leads-content.tsx");
   const { default: Page } = await load("app/studio/leads/page.tsx", {
-    ...bind,
     LeadsContent,
-    bindFooter: () => {},
     requireCustomerUser: async () => ({ email: "owner@fixture.invalid", accountUserId: "owner" }),
     ownerIdentityAllowed: () => allowed,
     notFound: () => {
@@ -31,7 +23,9 @@ test("Studio leads retains the approved empty rows and renders the complete owne
   });
   await assert.rejects(Page(), /Not found/);
   allowed = true;
-  assert.match(renderToStaticMarkup(await Page()), /Email · value/);
+  const empty = renderToStaticMarkup(await Page());
+  assert.match(empty, /No one has asked about a course yet\./);
+  assert.doesNotMatch(empty, /· value|figma/);
   records = Array.from({ length: 5 }, (_, i) => ({
     id: String(i),
     email: "inbox@fixture.invalid",

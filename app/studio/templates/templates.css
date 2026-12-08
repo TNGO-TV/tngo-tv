@@ -1,63 +1,56 @@
+/* Studio > Templates: starting points for creators, brands and Academy courses. */
 .templateWorkspace .templateSummary,
 .templateWorkspace .templateWorkspaceNote,
-.templateWorkspace .templatePreviewNote {
-  color: var(--muted);
-}
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .templateWorkspace .templateColumns {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--text);
-  white-space: pre-wrap;
-}
-.templateWorkspace .templateJumpLinks,
-.templateWorkspace .templateCardGrid {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
+.templateWorkspace .templatePreviewNote,
+.templateWorkspace .templateArea > p {
+  color: var(--color-tv-muted);
 }
 .templateWorkspace .templateJumpLinks {
   display: flex;
   flex-wrap: wrap;
-  margin-block: 16px 24px;
+  gap: 8px;
+}
+.templateWorkspace .templateJumpLinks a {
+  padding: 8px 14px;
+  border: 1px solid var(--color-tv-line);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.templateWorkspace .templateJumpLinks a:hover {
+  border-color: var(--color-tv-lime);
 }
 .templateWorkspace .templateArea {
-  border: 1px solid var(--border);
-  margin-top: 8px;
+  display: grid;
+  gap: 12px;
+  scroll-margin-top: 24px;
 }
-.templateWorkspace .templateArea > summary {
-  padding: 16px;
-  color: var(--muted);
-  min-height: 60px;
-  align-content: center;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
+.templateWorkspace .templateArea > p {
+  margin: 0;
 }
 .templateWorkspace .templateCardGrid {
-  padding: 0 16px 16px;
-}
-.templateWorkspace > [data-empty-guidance] > p {
-  color: var(--muted);
-  line-height: 1.5;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
 }
 .templateWorkspace .templateCard {
   padding: 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-ink);
   overflow-wrap: anywhere;
 }
 .templateWorkspace .templateCard h3,
 .templateWorkspace .templateCard h4 {
   margin: 0 0 8px;
-  color: var(--text);
+  color: #ffffff;
 }
 .templateWorkspace .templatePreview summary {
   display: list-item;
   width: fit-content;
   min-height: 44px;
   align-content: center;
-  color: var(--accent);
+  color: var(--color-tv-lime);
   cursor: pointer;
 }
 .templateWorkspace .templatePreviewBody {
@@ -72,20 +65,20 @@
 .templateWorkspace .templatePreviewBody h4 {
   margin-block: 16px 8px;
 }
-.templateWorkspace .templateWorkspaceNote {
-  margin-top: 24px;
+.templateWorkspace .templatePrimaryAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  background: var(--color-tv-lime);
+  color: var(--color-tv-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
 }
 .templateWorkspace :is(a, summary):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-tv-lime);
   outline-offset: 3px;
-}
-.templateWorkspace:has(
-    .templateBrowser[open] .templateArea[open] .templatePreview[open][data-has-sections]
-  )
-  > [data-empty-guidance="sections"],
-.templateWorkspace:has(.templateBrowser[open] .templateArea[open] .templatePreview[open])
-  > [data-empty-guidance="prompts"] {
-  display: none;
 }
 .templateVisuallyHidden {
   position: absolute;
@@ -94,135 +87,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.templateWorkspace {
-  position: relative;
-}
-.templateOperatorTools > summary,
-.templateBrowser > summary {
-  list-style: none;
-  cursor: pointer;
-}
-.templateOperatorTools > summary::-webkit-details-marker,
-.templateBrowser > summary::-webkit-details-marker {
-  display: none;
-}
-.templateOperatorTools > summary > span {
-  display: block;
-  min-height: 16px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 1.2px;
-}
-.templateOperatorTools > summary:hover,
-.templateBrowser > summary:hover {
-  text-decoration: underline;
-}
-.templateBrowser[open] {
-  margin-bottom: 24px;
-}
-.templateWorkspace .templateRecord {
-  margin-top: 16px;
-  padding-block: 16px;
-  border: 1px solid var(--border);
-}
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .templateWorkspace .templateRecord p {
-  width: calc(100% + 2px);
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 500;
-  white-space: pre-wrap;
-}
-
-.figmaPageFrame[data-frame-route="/studio/templates"] .operationsStudio {
-  min-height: 0;
-}
-
-/* Templates supplies the public navigation from its device frame. */
-.figmaPageFrame[data-frame-route="/studio/templates"] > :is(.siteHeader, .figmaBottomBar) {
-  display: none;
-}
-body:has(.templateWorkspace) :is(.legalFooter, .siteFooterHelp) {
-  display: none;
-}
-/* The operator can still reach policy links, app help and update status. */
-body:has(.templateOperatorTools[open]) .legalFooter {
-  display: flex;
-}
-body:has(.templateOperatorTools[open]) .siteFooterHelp,
-body:has(.templateWorkspace) .siteFooterHelp:has([role="status"]) {
-  display: block;
-}
-.templateNavigationBand {
-  position: relative;
-  padding: 0;
-  border: 0;
-  margin: 0;
-}
-.templateNavigationBand a {
-  text-decoration: none;
-}
-.templateNavigationBand a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  z-index: 1;
-}
-
-.templateNavigationBand {
-  letter-spacing: 0;
-}
-.templateWorkspace {
-  letter-spacing: 0;
-  text-rendering: geometricPrecision;
-  font-synthesis: none;
-}
-
-/* Place glyphs on the same baseline as the shared frame renderer, using the
-   bundled font's hhea ascent (1.038 em) and descent (0.222 em). Keeping the
-   line height in normal flow also lets live template names wrap. */
-:is(.templateWorkspace, .templateNavigationBand) .templateText {
-  display: block;
-  position: relative;
-  font-family: "TNGO Exact Metrics", "Plus Jakarta Sans", sans-serif;
-  top: calc(round(nearest, 0.5lh + 0.408em, 1px) - 0.5lh);
-}
-
-/* Painted glyphs share the approved navigation surface. Their live links
-   keep the original fractional layout while each glyph paints on its pixel grid. */
-.templateNavigationGlyph {
-  position: absolute;
-  top: 0;
-  height: 24px;
-  pointer-events: none;
-  background-image: image-set(
-    url("./artwork/navigation-1x.png") 1x,
-    url("./artwork/navigation-2x.png") 2x
-  );
-  background-size: 175px 24px;
-  background-repeat: no-repeat;
-}
-
-.templateControlSurface {
-  position: absolute;
-  pointer-events: none;
-  background: no-repeat
-    image-set(url("./artwork/controls-1x.png") 1x, url("./artwork/controls-2x.png") 2x);
-  background-size: 108px 80px;
-}
-.templateControlSurface[data-surface="join"] {
-  background-position-y: -40px;
-}
-.templateControlSurface[data-surface="underline"] {
-  background-position-y: -76px;
-}
-
-/* Chromium floors the half-leading for this zero-ascent font. Position the
-   live line from that baseline, using the frame's rounded line height. */
-.templateWorkspace .templateText,
-nav.templateNavigationBand .templateText {
-  top: calc(round(nearest, round(nearest, 1lh, 1px) / 2 + 0.408em, 1px) - round(down, 0.5lh, 1px));
 }

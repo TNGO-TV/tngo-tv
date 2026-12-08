@@ -78,3 +78,37 @@
   color: white;
   padding: 0.7rem;
 }
+.newsDesk .deskList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.newsDesk .deskList button {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-ink);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.newsDesk .deskList button:hover {
+  border-color: var(--color-tv-lime);
+}
+.newsDesk .deskEmpty {
+  color: var(--color-tv-muted);
+}
+.newsDesk .deskWrite {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--color-tv-lime);
+  color: var(--color-tv-ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

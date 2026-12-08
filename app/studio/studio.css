@@ -514,10 +514,3 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-
-/* The directory and leads frames end with a single inline row of footer links. */
-.operationsStudio :is(.studioDirectory, .studioLeads) > footer {
-  display: block;
-  padding: 0;
-  border: 0;
-}

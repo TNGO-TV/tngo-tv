@@ -7,41 +7,12 @@ import {
   listStudioTemplates,
 } from "../lib/domain/studio-templates/index.js";
 
-import { bind, layout, load } from "./support/figma-layout-fixture.mjs";
-const { footerRoutes } = await load("app/figma-layouts/footer.ts", bind);
+import { load } from "./support/figma-layout-fixture.mjs";
 
-async function renderHub(device = "desktop") {
-  const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
-    Link: ({ href, children, className, ...props }) =>
-      React.createElement(
-        "a",
-        { href, className, "aria-current": props["aria-current"] },
-        children,
-      ),
-    usePathname: () => "/studio/templates",
-  });
-  const { TemplatesNavigationBand } = await load(
-    "app/studio/templates/templates-navigation-band.tsx",
-    { ...bind, Link: "a" },
-  );
-  const { TemplatesFrame } = await load("app/studio/templates/templates-frame.tsx", {
-    ...bind,
-    layouts: await layout("studio--templates"),
-    useViewport: () => ({ device, width: { phone: 390, desktop: 1440, tv: 1920 }[device] }),
-    useState: React.useState,
-    useEffect: React.useEffect,
-    useRef: React.useRef,
-    StudioNavigation,
-    TemplatesNavigationBand,
-    AccountNavigation: () => null,
-    footerRoutes,
-    Link: "a",
-  });
+async function renderHub() {
   const { default: Page } = await load("app/studio/templates/page.tsx", {
-    TemplatesFrame,
     createStudioTemplateDraft,
     listStudioTemplates,
-    getCustomerContext: () => undefined,
   });
   return renderToStaticMarkup(React.createElement(Page));
 }
@@ -80,21 +51,10 @@ test("Studio tabs use client navigation and respect dirty editors", async () => 
   assert.equal(allowed.defaultPrevented, false);
 });
 
-test("the template catalogue, empty guidance panels and footer use each approved frame", async () => {
-  const frames = await layout("studio--templates");
-  for (const device of ["phone", "desktop", "tv"]) {
-    const html = await renderHub(device);
-    assert.equal((html.match(/Template · value/g) ?? []).length, 3);
-    assert.match(html, /Browse templates/);
-    assert.match(html, /Operations Studio areas/);
-    const tree = bind.frameTree(frames[device]);
-    for (const section of ["Page templates", "Starting sections", "Writing prompts", "Footer"]) {
-      assert.ok(
-        html.includes(`data-figma-node="${tree.section(section).id}"`),
-        `${device} ${section}`,
-      );
-    }
-  }
+test("the template catalogue draws its own page with no Figma frame or wireframe text", async () => {
+  const html = await renderHub();
+  assert.match(html, /<h1>Templates<\/h1>/);
+  assert.doesNotMatch(html, /· value|characters per line|figma/i);
 });
 
 test("hub renders all approved templates with keyboard-native, initially closed guidance previews", async () => {
@@ -104,7 +64,7 @@ test("hub renders all approved templates with keyboard-native, initially closed 
   );
   assert.equal(cards.length, 9);
   assert.equal((html.match(/<details class="templatePreview"/g) ?? []).length, 9);
-  assert.equal((html.match(/<details class="templateArea"/g) ?? []).length, 3);
+  assert.equal((html.match(/<section[^>]*class="templateArea"/g) ?? []).length, 3);
   assert.doesNotMatch(html, /<details\b[^>]*\bopen(?:=|\s|>)/);
   for (const template of listStudioTemplates()) {
     const card = cards.find((value) => value.includes(`id="${template.id}-title"`));

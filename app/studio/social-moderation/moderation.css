@@ -1,4 +1,4 @@
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioModeration .moderationLine {
+.operationsStudio .studioModeration .moderationLine {
   font:
     500 14px/1.4 "Plus Jakarta Sans",
     sans-serif;
@@ -22,21 +22,13 @@
 .studioModeration button.moderationRow[aria-pressed="true"] {
   border-color: #c8e600;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioModeration .moderationContext {
-  color: #9ca3af;
-  font-size: 15px;
-  line-height: 1.5;
-}
 .studioModeration .moderationActions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 24px;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route])
-  .studioModeration
-  .moderationActions
-  .moderationAction {
+.operationsStudio .studioModeration .moderationActions .moderationAction {
   display: inline-flex;
   align-items: center;
   height: 44px;
@@ -49,10 +41,7 @@
     sans-serif;
   cursor: pointer;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route])
-  .studioModeration
-  .moderationActions
-  .moderationAction:first-child {
+.operationsStudio .studioModeration .moderationActions .moderationAction:first-child {
   background: #c8e600;
   border-color: #c8e600;
   color: #0b0c0e;
