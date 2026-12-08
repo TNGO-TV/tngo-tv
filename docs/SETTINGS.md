@@ -5,15 +5,12 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | Name                                   | Purpose                                                                      | Feature                        | Requirement                 | Handling |
 | -------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------ | --------------------------- | -------- |
 | `ASSETS`                               | Serve static files                                                           | Site delivery                  | Required                    | Plain    |
-| `AWS_ACCESS_KEY_ID`                    | Identify the signing credential                                              | SES email                      | Required                    | Secret   |
-| `AWS_REGION`                           | Select the regional endpoint                                                 | SES email                      | Required                    | Plain    |
-| `AWS_SECRET_ACCESS_KEY`                | Sign outbound requests                                                       | SES email                      | Required                    | Secret   |
-| `AWS_SESSION_TOKEN`                    | Authenticate temporary AWS credentials                                       | SES email                      | Optional                    | Secret   |
 | `BUCKET`                               | Store private objects in R2                                                  | Media and course storage       | Required                    | Plain    |
 | `CLERK_PUBLISHABLE_KEY`                | Set the public client and issuer                                             | Customer sign-in               | Required, or fallback       | Plain    |
 | `CLERK_SECRET_KEY`                     | Verify sessions and manage identities                                        | Customer sign-in               | Required                    | Secret   |
 | `CLERK_WEBHOOK_SECRET`                 | Verify signed account lifecycle events                                       | Account deletion               | Required                    | Secret   |
 | `DB`                                   | Store application records in D1                                              | Core database                  | Required                    | Plain    |
+| `EMAIL`                                | Send email from no-reply@tngo.tv (Cloudflare Email Sending binding)          | Invitations, welcome, leads    | Required                    | Plain    |
 | `GOOGLE_DRIVE_OAUTH_CLIENT_ID`         | Identify the OAuth client                                                    | Drive imports                  | Required                    | Plain    |
 | `GOOGLE_DRIVE_OAUTH_CLIENT_SECRET`     | Exchange OAuth authorization codes                                           | Drive imports                  | Required                    | Secret   |
 | `IMAGES`                               | Transform uploaded and published images                                      | Image delivery                 | Required                    | Plain    |
@@ -26,10 +23,6 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Submissions, free viewing      | Optional                    | Plain    |
 | `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                    | Required                    | Secret   |
 | `POSTHOG_PROJECT_KEY`                  | Identify the event ingestion project                                         | Product analytics              | Required                    | Plain    |
-| `SES_CONFIGURATION_SET`                | Select delivery reporting configuration                                      | SES email                      | Optional                    | Plain    |
-| `SES_EVENT_TOKEN`                      | Authenticate incoming delivery events                                        | Email delivery receipts        | Required                    | Secret   |
-| `SES_FROM_EMAIL`                       | Identify the verified sender                                                 | SES email                      | Required                    | Plain    |
-| `SES_OWNER_EMAIL`                      | Address lead notifications                                                   | Academy lead email             | Required                    | Secret   |
 | `SOCIAL_DISPATCH_ENABLED`              | Enable external publishing dispatch                                          | Brand Studio dispatch          | Optional                    | Plain    |
 | `STRIPE_TEST_CHECKOUT_ENABLED`         | Enable sandbox checkout                                                      | Academy checkout               | Required                    | Plain    |
 | `STRIPE_TEST_PUBLISHABLE_KEY`          | Initialize the checkout client                                               | Academy checkout               | Required                    | Plain    |
@@ -74,7 +67,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 
 Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
 
-Invitation dispatch uses the AWS credential, region, sender and optional configuration-set rows above. SES_EVENT_TOKEN authenticates bounce and complaint notifications. The owner can pass `batchSize` (1–25, default 1) and `perSecond` (0.1–100, default 1) on POST /api/studio/invitations/dispatch. SES can impose a lower rate. Stop between batches and resume against the same queue. A failed or unacknowledged delivery is retained for review.
+Email goes out through Cloudflare Email Sending: the `EMAIL` send_email binding, added by scripts/cloudflare-production-config.mjs, sending only from no-reply@tngo.tv. It needs no keys. Academy lead notices go to `TNGO_BOOTSTRAP_OWNER_EMAIL`. The owner can pass `batchSize` (1–25, default 1) and `perSecond` (0.1–100, default 1) on POST /api/studio/invitations/dispatch. Cloudflare's daily quota can stop a batch; the rest stays queued. Stop between batches and resume against the same queue. A failed or unacknowledged delivery is retained for review.
 
 ## Membership payment methods
 

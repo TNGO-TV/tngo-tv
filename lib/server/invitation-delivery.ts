@@ -2,7 +2,7 @@ import { recordInvitationFunnel } from "./funnel";
 import { template as invitationEmail } from "./email/templates/invite";
 import { previewInvitationCsv } from "../domain/invitation-import";
 import { issueInvitationInvite } from "./invitations";
-import { sesReadiness, sesTransport, type SesEnvironment } from "./email/ses";
+import { emailConfigured, emailTransport, type EmailEnvironment } from "./email/cloudflare";
 import { BrandStudioInputError } from "./brand-studio";
 export async function importInvitationInvites(
   db: D1Database,
@@ -120,22 +120,12 @@ export async function queueInvitationResend(
 /** One provider call per dispatch; the global D1 reservation serializes all browser tabs. */
 export async function dispatchInvitationInvite(
   db: D1Database,
-  env: SesEnvironment & { POSTHOG_PROJECT_KEY?: string },
+  env: EmailEnvironment & { POSTHOG_PROJECT_KEY?: string },
   origin: string,
   perSecond = 1,
-  batchQuota?: Awaited<ReturnType<typeof sesReadiness>>,
 ) {
-  const quota = batchQuota ?? (await sesReadiness(env));
-  if (!quota.ready)
-    return {
-      blocked: true,
-      reason: !quota.production
-        ? "Request SES production access"
-        : quota.max24HourSend !== -1 && quota.max24HourSend < 1000
-          ? "Request SES production access with at least 1000 messages/day"
-          : "Verify the SES sender, sending status and remaining quota",
-      quota,
-    };
+  if (!emailConfigured(env))
+    return { blocked: true, reason: "Email sending is not set up for tngo.tv." };
   const now = Date.now(),
     at = new Date(now).toISOString();
   // Never auto-retry an ambiguous send: a provider may have accepted before a disconnect.
@@ -148,7 +138,7 @@ export async function dispatchInvitationInvite(
     )
     .bind(at, at)
     .run();
-  const delay = Math.ceil(1000 / Math.min(quota.maxSendRate, perSecond));
+  const delay = Math.ceil(1000 / perSecond);
   const reserved = await db
     .prepare(
       "UPDATE invitation_delivery_control SET next_send_at=? WHERE id=1 AND next_send_at<=? RETURNING id",
@@ -171,7 +161,7 @@ export async function dispatchInvitationInvite(
       .bind(invite.id, row.id)
       .run();
     const link = new URL(`/invite#invite=${invite.token}`, origin).href;
-    const receipt = await sesTransport(env).send(invitationEmail({ to: row.email, url: link }));
+    const receipt = await emailTransport(env).send(invitationEmail({ to: row.email, url: link }));
     await db
       .prepare(
         "UPDATE invitation_delivery_queue SET state='sent',failure=NULL,message_id=?,updated_at=? WHERE id=? AND (state='sending' OR (state='failed' AND failure='Delivery acknowledgement unavailable'))",
@@ -204,39 +194,4 @@ export async function dispatchInvitationInvite(
     ]);
     return { failed: true, retryAfterMs: delay, cause };
   }
-}
-export async function failInvitationDelivery(
-  db: D1Database,
-  messageId: string,
-  kind: "Bounce" | "Complaint",
-) {
-  const at = new Date().toISOString();
-  // Feedback can arrive between provider acknowledgement and persistence of the receipt.
-  const known = await db
-    .prepare("SELECT id FROM invitation_delivery_queue WHERE message_id=?")
-    .bind(messageId)
-    .first();
-  const pending = known
-    ? []
-    : [
-        db
-          .prepare(
-            "INSERT OR IGNORE INTO invitation_feedback_pending(message_id,kind,received_at) SELECT ?,?,? WHERE NOT EXISTS(SELECT 1 FROM invitation_delivery_queue WHERE message_id=?)",
-          )
-          .bind(messageId, kind, at, messageId),
-      ];
-  await db.batch([
-    ...pending,
-
-    db
-      .prepare(
-        "UPDATE invitations SET status='failed',updated_at=? WHERE id=(SELECT invite_id FROM invitation_delivery_queue WHERE message_id=?) AND status='invited'",
-      )
-      .bind(at, messageId),
-    db
-      .prepare(
-        "UPDATE invitation_delivery_queue SET state='failed',failure=?,updated_at=? WHERE message_id=? AND failure IS NOT 'Superseded'",
-      )
-      .bind(kind, at, messageId),
-  ]);
 }

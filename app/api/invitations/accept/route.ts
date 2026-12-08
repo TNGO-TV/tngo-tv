@@ -5,7 +5,7 @@ import {
 } from "../../../../lib/server/funnel";
 import { env } from "cloudflare:workers";
 import { sendTngoEmail } from "../../../../lib/server/email/messages";
-import type { SesEnvironment } from "../../../../lib/server/email/ses";
+import type { EmailEnvironment } from "../../../../lib/server/email/cloudflare";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import {
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       /* Grant remains committed. */
     }
     try {
-      await sendTngoEmail(env as SesEnvironment, "welcome", {
+      await sendTngoEmail(env as EmailEnvironment, "welcome", {
         to: user.email,
         accountUserId: user.accountUserId,
         url: new URL(result.next, request.url).href,

@@ -15,7 +15,6 @@ Read these in order. Where they disagree with any older doc, prompt or runbook, 
 - **Academy:** the approved frames are 132:3930, 134:4179, 134:4337, 136:4451, 138:4347, 157:* and 183:12799. Data lives on TNGO D1. H5P provides slides, quizzes and click-in-video, styled exactly as TNGO with no H5P marks. No Stories on courses. The old Academy is deleted.
 - **Brand pages:** Figma layout with placeholders only. No brand media, no filling, no brand invites until the owner says the team's walk is finished.
 - **App:** parked until the website is done. It needs the owner's Expo account first.
-- Owner step later: point the SES event destination at https://tngo.tv/api/internal/email/delivery-events.
 - Stripe test mode only. Never touch Boston, secrets or production settings outside the release workflow. No questions to the owner. No "done" with an open item.
 
 ## Who does what

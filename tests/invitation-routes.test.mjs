@@ -71,17 +71,6 @@ test("invitation/account settings returns survive sign-in safely; off-site and t
   for (const path of ["/api/invitations/accept", "/api/funnel"])
     assert.equal(clerk.isCustomerPath(path), true);
 });
-test("SES delivery event endpoint rejects missing credentials without reading body or D1", async () => {
-  const route = await load("app/api/internal/email/delivery-events/route.ts", { env: {}, getD1 });
-  assert.equal(
-    (
-      await route.POST(
-        new Request("https://tngo.tv/api/internal/email/delivery-events", { method: "POST" }),
-      )
-    ).status,
-    401,
-  );
-});
 test("deleted Clerk account is denied before downstream", async () => {
   const env = {
     TNGO_CLERK_ENABLED: "true",

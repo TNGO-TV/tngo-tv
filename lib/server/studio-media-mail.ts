@@ -7,7 +7,7 @@ export type StudioMediaMail = {
   note: string;
   mediaId: string;
 };
-/** Thread 1 supplies the SES sender. This boundary is exercised with a local sender stub. */
+/** The caller supplies the sender. This boundary is exercised with a local sender stub. */
 export type StudioMediaSender = (
   message: StudioMediaMail & { subject: string; text: string },
 ) => Promise<void>;

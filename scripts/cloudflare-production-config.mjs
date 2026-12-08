@@ -14,6 +14,8 @@ export const PRODUCTION = Object.freeze({
     database_id: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5",
   },
   r2: { binding: "BUCKET", bucket_name: "tngo-tv" },
+  // Cloudflare Email Sending (owner, 8 Dec 2026). Only the site's own sender may use it.
+  email: { name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] },
   compatibility_date: "2026-09-26",
   // Owner, 25 Nov 2026: run near D1 (WEUR). Set here because each deploy replaces dashboard settings.
   placement: { mode: "smart" },
@@ -44,6 +46,10 @@ export function toProductionConfig(config) {
     out.r2_buckets.push({ ...PRODUCTION.r2 });
   const vars = out.vars ?? {};
   out.vars = vars;
+  out.send_email = [
+    ...(out.send_email ?? []).filter((b) => b.name !== PRODUCTION.email.name),
+    structuredClone(PRODUCTION.email),
+  ];
   // tngo.tv uses Cloudflare Images for thumbnail resizing (binding IMAGES); keep it.
   if (!out.images) out.images = { binding: "IMAGES" };
   assertProduction(out);
@@ -57,6 +63,13 @@ export function assertProduction(config) {
   if (config.placement?.mode !== "smart")
     throw new Error("Production Worker must use Smart Placement");
   if (config.images?.binding !== "IMAGES") throw new Error("IMAGES binding missing");
+  const email = (config.send_email ?? []).find((b) => b.name === PRODUCTION.email.name);
+  if (
+    !email ||
+    JSON.stringify(email.allowed_sender_addresses) !==
+      JSON.stringify(PRODUCTION.email.allowed_sender_addresses)
+  )
+    throw new Error("EMAIL binding must allow only the TNGO sender");
   if (config.routes || config.route || config.custom_domains)
     throw new Error("Refusing: routes are managed on tngo.tv, not by this upload");
   const db = (config.d1_databases ?? []).find((d) => d.binding === "DB");

@@ -21,3 +21,13 @@ test("production config points at tngo.tv's own database, bucket and images, wit
   assert.throws(() => assertProduction({ ...out, placement: undefined }), /Smart Placement/);
 });
 
+
+test("production config sends email only from no-reply@tngo.tv", () => {
+  const out = toProductionConfig(built);
+  assert.deepEqual(out.send_email, [{ name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] }]);
+  assert.throws(() => assertProduction({ ...out, send_email: [] }), /EMAIL binding/);
+  assert.throws(
+    () => assertProduction({ ...out, send_email: [{ name: "EMAIL", allowed_sender_addresses: ["x@tngo.tv"] }] }),
+    /EMAIL binding/,
+  );
+});

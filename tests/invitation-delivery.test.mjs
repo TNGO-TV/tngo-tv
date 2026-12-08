@@ -40,41 +40,51 @@ test("bulk preview rejects existing invites and imports above 1000 rows", () => 
   );
 });
 class EmailUnavailable extends Error {}
-const ses = await load("lib/server/email/ses.ts", { EmailUnavailable });
+const mail = await load("lib/server/email/cloudflare.ts", { EmailUnavailable });
+const sent = [];
 const env = {
-  AWS_REGION: "us-east-1",
-  AWS_ACCESS_KEY_ID: "fixture",
-  AWS_SECRET_ACCESS_KEY: "fixture",
-  SES_FROM_EMAIL: "mail@fixture.invalid",
+  EMAIL: {
+    async send(message) {
+      sent.push(message);
+      return { messageId: "cf-1" };
+    },
+  },
 };
-test("SES requests use SigV4, never URL credentials; quota blocks sandbox and small accounts", async () => {
-  let calls = [];
-  const fetcher = async (url, options) => {
-    calls.push({ url, options });
-    return new Response(
-      url.endsWith("/account")
-        ? JSON.stringify({ ProductionAccessEnabled: false, SendingEnabled: true })
-        : "<Max24HourSend>200</Max24HourSend><SentLast24Hours>0</SentLast24Hours><MaxSendRate>1</MaxSendRate>",
-    );
-  };
-  const quota = await ses.sesReadiness(env, fetcher);
-  assert.equal(quota.ready, false);
-  assert.equal(quota.production, false);
-  assert.equal(quota.max24HourSend, 200);
-  assert.match(calls[0].options.headers.authorization, /AWS4-HMAC-SHA256/);
-  assert.ok(!calls[0].url.includes("fixture"));
-  await assert.rejects(ses.sesReadiness({}, fetcher));
-});
-test("SES only acknowledges an email with provider MessageId", async () => {
-  const transport = ses.sesTransport(env, async () => new Response("<MessageId>ses-1</MessageId>"));
+test("Cloudflare email goes from no-reply@tngo.tv and only counts with a message id", async () => {
+  assert.equal(mail.emailConfigured(env), true);
+  assert.equal(mail.emailConfigured({}), false);
   assert.deepEqual(
-    await transport.send({ to: "a@b.invalid", subject: "Join", text: "Join TNGO" }),
-    { messageId: "ses-1" },
+    await mail.emailTransport(env).send({ to: "a@b.invalid", subject: "Join", text: "Join TNGO" }),
+    { messageId: "cf-1" },
+  );
+  assert.deepEqual(sent.at(-1), {
+    from: { email: "no-reply@tngo.tv", name: "TNGO" },
+    to: "a@b.invalid",
+    subject: "Join",
+    text: "Join TNGO",
+  });
+  const message = { to: "a@b.invalid", subject: "Join", text: "Join" };
+  await assert.rejects(mail.emailTransport({}).send(message), EmailUnavailable);
+  await assert.rejects(
+    mail.emailTransport({ EMAIL: { send: async () => ({}) } }).send(message),
+    EmailUnavailable,
+  );
+  // A provider error never escapes with its own message (it can carry addresses).
+  await assert.rejects(
+    mail
+      .emailTransport({
+        EMAIL: {
+          send: async () => {
+            throw Object.assign(new Error("a@b.invalid suppressed"), { code: "E_RECIPIENT_SUPPRESSED" });
+          },
+        },
+      })
+      .send(message),
+    EmailUnavailable,
   );
   await assert.rejects(
-    ses
-      .sesTransport(env, async () => new Response("denied", { status: 403 }))
-      .send({ to: "a@b.invalid", subject: "Join", text: "Join" }),
+    mail.emailTransport(env).send({ ...message, to: "a@b.invalid\r\nBcc: x@y.invalid" }),
+    EmailUnavailable,
   );
 });
 async function deliveryFixture(extra = {}) {
@@ -116,8 +126,8 @@ async function deliveryFixture(extra = {}) {
     previewInvitationCsv,
     invitationEmail: (input) => ({ to: input.to, text: input.url }),
     BrandStudioInputError: Error,
-    sesReadiness: async () => ({ ready: true, maxSendRate: 1 }),
-    sesTransport: () => ({
+    emailConfigured: (bindings) => Boolean(bindings.EMAIL),
+    emailTransport: () => ({
       send: async () => {
         sends++;
         return { messageId: "provider-id" };
@@ -132,7 +142,7 @@ async function deliveryFixture(extra = {}) {
   });
   return { raw, db, service, sends: () => sends };
 }
-test("dispatch global reservation prevents concurrent sends beyond SES rate", async () => {
+test("dispatch global reservation prevents concurrent sends beyond the send rate", async () => {
   const f = await deliveryFixture();
   f.raw.exec(
     "INSERT INTO invitation_delivery_queue(id,email,role,actor,created_at,updated_at) VALUES('one','a@b.invalid','viewer','owner','now','now'),('two','c@b.invalid','viewer','owner','now','now');",
@@ -149,20 +159,16 @@ test("dispatch global reservation prevents concurrent sends beyond SES rate", as
   );
   f.raw.close();
 });
-test("sandbox blocks dispatch without consuming queue; bounce and complaint fail pending invite", async () => {
-  const f = await deliveryFixture({
-    sesReadiness: async () => ({ ready: false, production: false, max24HourSend: 200 }),
-  });
+test("without the EMAIL binding dispatch is blocked and the queue is untouched", async () => {
+  const f = await deliveryFixture();
+  f.raw.exec(
+    "INSERT INTO invitation_delivery_queue(id,email,role,actor,created_at,updated_at) VALUES('one','a@b.invalid','viewer','owner','now','now');",
+  );
   assert.equal(
-    (await f.service.dispatchInvitationInvite(f.db, env, "https://fixture.invalid")).blocked,
+    (await f.service.dispatchInvitationInvite(f.db, {}, "https://fixture.invalid")).blocked,
     true,
   );
   assert.equal(f.sends(), 0);
-  f.raw.exec(
-    "INSERT INTO invitations VALUES('invite','invited','now');INSERT INTO invitation_delivery_queue(id,email,role,actor,state,invite_id,message_id,created_at,updated_at) VALUES('one','a@b.invalid','viewer','owner','sent','invite','provider-id','now','now');",
-  );
-  await f.service.failInvitationDelivery(f.db, "provider-id", "Bounce");
-  assert.equal(f.raw.prepare("SELECT status FROM invitations").get().status, "failed");
-  assert.equal(f.raw.prepare("SELECT state FROM invitation_delivery_queue").get().state, "failed");
+  assert.equal(f.raw.prepare("SELECT state FROM invitation_delivery_queue").get().state, "queued");
   f.raw.close();
 });

@@ -8,6 +8,8 @@ declare global {
       TNGO_ZINZAN_ENABLED?: string;
       ZINZAN_TIMELINE_URL?: string;
       TNGO_BOOTSTRAP_OWNER_EMAIL?: string;
+      /** Cloudflare Email Sending (send_email binding), added by scripts/cloudflare-production-config.mjs. */
+      EMAIL?: SendEmail;
       TNGO_MEDIA_SOURCE_SIGNING_SECRET?: string;
       TNGO_MEDIA_RECOVERY_TOKEN?: string;
       TNGO_BROADCAST_CAPTURE_ENABLED?: string;
