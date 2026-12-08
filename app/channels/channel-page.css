@@ -212,6 +212,13 @@
   overflow-wrap: anywhere;
   min-height: 2.5em;
 }
+/* A title sits directly on its channel name: no empty second line between them. */
+.channelTile h3:has(+ p) {
+  min-height: 0;
+}
+.channelTile h3 + p:not(.channelCaption) {
+  margin-top: -8px;
+}
 .channelTile p:not(.channelCaption) {
   margin: 0;
   font-size: 14px;
