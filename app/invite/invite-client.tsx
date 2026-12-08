@@ -1,5 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AccessCard } from "../access-kit/access-shell";
+
+/** Opens the emailed invitation link: the token travels in the URL fragment, never to logs. */
 export function InviteClient() {
   const [error, setError] = useState("");
   useEffect(() => {
@@ -35,5 +39,35 @@ export function InviteClient() {
       });
     return () => controller.abort();
   }, []);
-  return error ? <p role="alert">{error}</p> : <p role="status">Opening invitation…</p>;
+  if (error)
+    return (
+      <AccessCard
+        heading="This link can't be used"
+        intro={
+          <p>
+            Invitation links work once and expire after 14 days. If you already accepted yours, sign
+            in. Otherwise ask the person who invited you to send a new one.
+          </p>
+        }
+      >
+        <p className="ax-alert" role="alert">
+          {error}
+        </p>
+        <div className="ax-actions ax-actionsTop">
+          <a className="ax-btn" href="/sign-in?return_to=%2Fwelcome">
+            Sign in
+          </a>
+          <Link prefetch={false} className="ax-btn ax-btnGhost" href="/">
+            Explore TNGO TV
+          </Link>
+        </div>
+      </AccessCard>
+    );
+  return (
+    <AccessCard heading="Opening your invitation" intro={<p>Checking your link. One moment.</p>}>
+      <div className="ax-working" role="status">
+        <div className="ax-progress" />
+      </div>
+    </AccessCard>
+  );
 }

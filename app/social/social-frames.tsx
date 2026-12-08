@@ -52,7 +52,6 @@ const FRAMES: Record<string, () => Promise<{ default: unknown }>> = {
     import("../figma-layouts/data/social--comments--_targetId.json"),
   "/social/bunker": () => import("../figma-layouts/data/social--bunker.json"),
   "/social/settings": () => import("../figma-layouts/data/social--settings.json"),
-  "/social/onboarding": () => import("../figma-layouts/data/social--onboarding.json"),
   "/social/messages": () => import("../figma-layouts/data/social--messages.json"),
   "/social/messages/[profileId]": () =>
     import("../figma-layouts/data/social--messages--_profileId.json"),
@@ -2084,106 +2083,6 @@ export function MessagesFrame({ me, peerId }: { me: SocialProfile; peerId?: stri
 }
 
 /* ---------- Pick interests ---------- */
-export function OnboardingFrame({ me }: { me: SocialProfile }) {
-  const { data, error, reload } = useSocialData("onboarding"),
-    [step, setStep] = useState(0),
-    [selected, setSelected] = useState<string[] | null>(null),
-    [busy, setBusy] = useState(false);
-  const { dialogs, setError } = useSocialDialogs();
-  const interests = (data?.interests ?? []) as Array<{ id: string; label: string }>,
-    choices = selected ?? (data?.selected as string[] | undefined) ?? [];
-  const suggested = (data?.profiles ?? []) as Array<SocialProfile & { following?: number }>;
-  const next = async () => {
-    setBusy(true);
-    try {
-      await socialApi("onboarding", { interests: choices, done: step === 1 });
-      if (step === 1) location.assign("/social");
-      else {
-        setStep(1);
-        reload();
-      }
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const bind = (k: Kit) => {
-    if (!k.content) return;
-    const title = k.texts(k.content).find((node) => node.text === "Pick interests");
-    if (title)
-      k.set(title, { text: step === 0 ? "Pick interests" : "Suggested accounts", heading: "h1" });
-    const box = k.first(k.content, "Interests");
-    if (!box) return;
-    const option = k.tree
-      .children(box)
-      .find((node) => k.tree.base(node).startsWith("Interest option"));
-    const button = k.controls(box).find((node) => node.name.startsWith("Button /"));
-    const items: ListItem[] = [];
-    if (option) {
-      const records =
-        step === 0
-          ? interests.map((i) => ({
-              id: i.id,
-              label: i.label,
-              on: choices.includes(i.id),
-              limit: !choices.includes(i.id) && choices.length >= 5,
-            }))
-          : suggested.map((p) => ({
-              id: p.id,
-              label: `${p.name} · ${p.type}`,
-              on: !!p.following,
-              limit: false,
-            }));
-      for (const record of records)
-        items.push(
-          k.copy(option, record.id, (put) => {
-            put(option, {
-              onClick: async () => {
-                if (step === 0)
-                  setSelected(
-                    record.on ? choices.filter((v) => v !== record.id) : [...choices, record.id],
-                  );
-                else {
-                  try {
-                    await socialApi("profiles/" + record.id + "/follow", { on: !record.on });
-                    reload();
-                  } catch (e) {
-                    setError((e as Error).message);
-                  }
-                }
-              },
-              pressed: record.on,
-              disabled: record.limit,
-              label: record.label,
-            });
-            const check = k.controls(option).find((node) => node.name.startsWith("Checkbox"));
-            if (check) put(check, { switch: record.on });
-            put(k.texts(option)[0], { text: record.label });
-          }),
-        );
-    }
-    if (button)
-      items.push(
-        k.copy(button, "next", (put) => {
-          put(button, {
-            onClick: () => void next(),
-            disabled: busy || !data,
-            label: step === 0 ? "Next" : "Done",
-          });
-          put(k.texts(button)[0], { text: step === 0 ? "Next" : "Done" });
-        }),
-      );
-    k.set(box, { list: items, listLayout: { fit: true } });
-  };
-  return (
-    <SocialFrame route="/social/onboarding" me={me} active="Profile" bind={bind}>
-      {dialogs}
-      <Status error={error} retry={reload} />
-    </SocialFrame>
-  );
-}
-
 export function frameNodes(layouts: RouteLayouts | null, find: (k: Kit) => string | undefined) {
   if (!layouts) return {};
   const result: Partial<Record<Device, string>> = {};

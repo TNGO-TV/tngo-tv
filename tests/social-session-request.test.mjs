@@ -21,7 +21,6 @@ test("Social requests the private profile only after Clerk has a signed-in user"
     "useSocialData",
     "DataState",
     "SocialLink",
-    "SocialIcon",
   ]);
   const body = ast.statements
     .filter((node) => ts.isFunctionDeclaration(node) && names.has(node.name?.text))
@@ -59,6 +58,10 @@ test("Social requests the private profile only after Clerk has a signed-in user"
       removeEventListener: () => {},
       SOCIAL_COMMUNITY_ENABLED: true,
       Link: "a",
+      SocialChrome: ({ children }) => React.createElement("div", null, children),
+      SocialStart: () => null,
+      ProfileStep: () => null,
+      SocialOnboarding: () => null,
     };
     Function("exports", ...Object.keys(dependencies), js)(exports, ...Object.values(dependencies));
     let element = React.createElement(exports.SocialApp, { path: [] });

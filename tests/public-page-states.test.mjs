@@ -77,6 +77,8 @@ test("public shell omits disabled account runtime and keeps configured children 
       assert.equal(device, "phone");
       return children;
     },
+    AgeConfirmationProvider: ({ children }) => children,
+    ageConfirmedFromCookie: () => false,
   });
   const render = async () =>
     renderToStaticMarkup(await Root({ children: React.createElement(Probe, { label: "page" }) }));

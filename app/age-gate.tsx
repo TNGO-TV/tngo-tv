@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AGE_COOKIE, ageConfirmedFromCookie } from "../lib/domain/age-confirmation";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 const subscribeToHydration = () => () => {};
 const clientReady = () => true;
@@ -14,23 +22,47 @@ declare global {
 }
 
 const AGE_STORAGE_KEY = "tngo-age-confirmed";
+const AgeConfirmedOnServer = createContext(false);
+/** Root layout passes the request's confirmation so hydration matches the server HTML. */
+export function AgeConfirmationProvider({
+  confirmed,
+  children,
+}: {
+  confirmed: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <AgeConfirmedOnServer.Provider value={confirmed}>{children}</AgeConfirmedOnServer.Provider>
+  );
+}
 
+const ageListeners = new Set<() => void>();
+function subscribeToAge(listener: () => void) {
+  ageListeners.add(listener);
+  return () => {
+    ageListeners.delete(listener);
+  };
+}
+function confirmedInBrowser() {
+  if (window.tngoAgeConfirmed) return true;
+  if (ageConfirmedFromCookie(document.cookie)) return true;
+  try {
+    return window.sessionStorage.getItem(AGE_STORAGE_KEY) === "yes";
+  } catch {
+    // Hardened browser storage can be unavailable; the cookie and memory still work.
+    return false;
+  }
+}
+
+/** One confirmation for the whole browser session. Every gate on every page reads the same
+ * store synchronously, so moving between pages never mounts the gate again, even for a frame. */
 export function useTngoAgeGate() {
-  const [accepted, setAccepted] = useState(false);
-  useEffect(() => {
-    let frame: number | null = null;
-    try {
-      if (window.tngoAgeConfirmed || window.sessionStorage.getItem(AGE_STORAGE_KEY) === "yes") {
-        frame = window.requestAnimationFrame(() => setAccepted(true));
-      }
-    } catch {
-      // Hardened browser storage can be unavailable; acceptance still works in memory.
-    }
-    return () => {
-      if (frame !== null) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
+  const confirmedOnServer = useContext(AgeConfirmedOnServer);
+  const accepted = useSyncExternalStore(
+    subscribeToAge,
+    confirmedInBrowser,
+    () => confirmedOnServer,
+  );
   const accept = () => {
     window.tngoAgeConfirmed = true;
     try {
@@ -38,7 +70,8 @@ export function useTngoAgeGate() {
     } catch {
       // Keep in-memory acceptance when session storage is unavailable.
     }
-    setAccepted(true);
+    document.cookie = `${AGE_COOKIE}=1; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    for (const listener of ageListeners) listener();
   };
 
   return { accepted, accept };

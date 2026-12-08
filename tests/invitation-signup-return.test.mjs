@@ -34,6 +34,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
   const navigation = Promise.withResolvers();
   const { InviteClient } = await load("app/invite/invite-client.tsx", {
     React,
+    AccessCard: () => null,
     useState: () => ["", navigation.reject],
     useEffect: (run) => run(),
     window: {
@@ -88,13 +89,19 @@ test("a signed-out invite survives sign-up and email verification and returns to
     FormData: URLSearchParams,
   };
   const { useEmailSignUp } = await load("app/account/email-sign-up.ts", hookDeps);
+  // eslint-disable-next-line no-unused-vars
+  const Link = ({ prefetch, ...props }) => React.createElement("a", props);
+  const accessKit = await load("app/access-kit/access-shell.tsx", { React, Link });
   const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
     ...hookDeps,
+    ...accessKit,
+    Link,
     useEmailSignUp,
   });
   const { AccountScreen } = await load("app/account/account-screen.tsx", {
     React,
     SignUpFrame,
+    ...accessKit,
     safeAccountReturnTo,
     env: {},
     clerkConfiguration: () => ({ enabled: true }),
@@ -107,7 +114,10 @@ test("a signed-out invite survives sign-up and email verification and returns to
   const page = await SignUpPage({
     searchParams: Promise.resolve(Object.fromEntries(signupUrl.searchParams)),
   });
-  const screen = page.type(page.props);
+  // The sign-up screen is TNGO's access shell holding the sign-up form.
+  const shell = page.type(page.props);
+  assert.equal(shell.type, accessKit.AccessShell);
+  const screen = shell.props.children;
   const frame = screen.type(screen.props);
   function render() {
     cursor = 0;

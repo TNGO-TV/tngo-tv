@@ -321,6 +321,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/instructors/book": "member_unverified",
   "/invite": "member_unverified",
   "/invite/accept": "signed_in",
+  "/welcome": "signed_in",
   "/legal": "visitor",
   "/legal/[policy]": "visitor",
   "/news": "visitor",

@@ -9,6 +9,8 @@ import { FigmaPageFrame } from "./figma-layouts/public-frame";
 import { embedRequest } from "../lib/server/embed-client";
 import { headers } from "next/headers";
 import { DeviceHintProvider } from "./device-hint";
+import { AgeConfirmationProvider } from "./age-gate";
+import { ageConfirmedFromCookie } from "../lib/domain/age-confirmation";
 import { deviceFromRequest } from "./viewport";
 import "./globals.css";
 import "./v11.css";
@@ -53,16 +55,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     );
   const config = clerkConfiguration(env as ClerkEnvironment);
   // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
-  const device = deviceFromRequest(await headers());
+  const requestHeaders = await headers();
+  const device = deviceFromRequest(requestHeaders);
   const content = (
-    <DeviceHintProvider device={device}>
-      <FigmaPageFrame>
-        {children}
-        <PolicyFooter />
-      </FigmaPageFrame>
-      <AppLifecycle />
-      <SiteAnalytics />
-    </DeviceHintProvider>
+    <AgeConfirmationProvider confirmed={ageConfirmedFromCookie(requestHeaders.get("cookie"))}>
+      <DeviceHintProvider device={device}>
+        <FigmaPageFrame>
+          {children}
+          <PolicyFooter />
+        </FigmaPageFrame>
+        <AppLifecycle />
+        <SiteAnalytics />
+      </DeviceHintProvider>
+    </AgeConfirmationProvider>
   );
   return (
     <html lang="en">

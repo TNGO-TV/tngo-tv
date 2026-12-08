@@ -273,15 +273,15 @@ export function CustomerSession({
           afterSignOutUrl="/sign-in"
           appearance={{
             variables: {
-              colorPrimary: "#C5DA20",
-              colorPrimaryForeground: "#050605",
-              colorBackground: "#151816",
-              colorInput: "#0B0D0C",
-              colorInputForeground: "#F4F5EF",
-              colorForeground: "#F4F5EF",
-              colorMutedForeground: "#A5ADA5",
-              colorNeutral: "#F4F5EF",
-              borderRadius: "0.5rem",
+              colorPrimary: "#C8E600",
+              colorPrimaryForeground: "#0B0C0E",
+              colorBackground: "#141619",
+              colorInput: "#0E1013",
+              colorInputForeground: "#FFFFFF",
+              colorForeground: "#FFFFFF",
+              colorMutedForeground: "#9CA3AF",
+              colorNeutral: "#FFFFFF",
+              borderRadius: "0rem",
               fontFamily: '"Plus Jakarta Sans", Arial, sans-serif',
             },
           }}
