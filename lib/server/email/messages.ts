@@ -1,5 +1,5 @@
 import {getD1} from '../../../db';
-import { sesTransport,type SesEnvironment } from './ses';
+import { emailTransport, type EmailEnvironment } from './cloudflare';
 import type { TemplateInput } from './layout';
 import { template as template0 } from './templates/invite';
 import { template as template1 } from './templates/welcome';
@@ -15,7 +15,7 @@ export async function emailPreferenceAllows(db:D1Database,kind:keyof typeof emai
  const category=kind==='course-receipt'?'course':kind.startsWith('upload-')?'upload':null;
  return preferences.email!==false&&(!category||preferences[category]!==false);
 }
-export async function sendTngoEmail(env:SesEnvironment,kind:keyof typeof emailTemplates,input:TemplateInput,db=getD1()){
+export async function sendTngoEmail(env:EmailEnvironment,kind:keyof typeof emailTemplates,input:TemplateInput,db=getD1()){
  if(!await emailPreferenceAllows(db,kind,input.to,input.accountUserId))return {messageId:null,skipped:true};
- return sesTransport(env).send(emailTemplates[kind](input));
+ return emailTransport(env).send(emailTemplates[kind](input));
 }

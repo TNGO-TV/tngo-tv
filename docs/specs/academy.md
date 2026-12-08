@@ -32,4 +32,4 @@ Launch prices are USD. Stripe remains TEST only. Checkout Sessions use `ui_mode=
 
 ## Leads
 
-Free-lesson sign-ins, instructor applications/onboarding and enquiries go to D1, with an SES notice to the owner and an owner-only `/studio/leads` list. Failed email does not discard a lead.
+Free-lesson sign-ins, instructor applications/onboarding and enquiries go to D1, with an email notice to the owner and an owner-only `/studio/leads` list. Failed email does not discard a lead.

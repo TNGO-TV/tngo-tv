@@ -9,7 +9,7 @@ import {
   BrandStudioInputError,
 } from "../../../../lib/server/brand-studio";
 import { env } from "cloudflare:workers";
-import { sesConfigured, type SesEnvironment } from "../../../../lib/server/email/ses";
+import { emailConfigured, type EmailEnvironment } from "../../../../lib/server/email/cloudflare";
 import { queueInvitationResend } from "../../../../lib/server/invitation-delivery";
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
       invites: invites.results,
       brands: brands.results,
       waitlist: waitlist.results,
-      mailAvailable: sesConfigured(env as SesEnvironment),
+      mailAvailable: emailConfigured(env as EmailEnvironment),
       delivery: Object.fromEntries((delivery.results ?? []).map((row) => [row.state, row.total])),
     },
     { headers: { "cache-control": "private, no-store" } },

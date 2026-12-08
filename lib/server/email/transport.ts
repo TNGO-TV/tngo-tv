@@ -4,5 +4,5 @@ export interface EmailTransport { send(message: EmailMessage): Promise<{ message
 export class EmailUnavailable extends Error {
   constructor() { super('EMAIL_TRANSPORT_UNAVAILABLE'); }
 }
-/** The base checkout has no SES sender. Production wiring is explicit, never a fake delivery. */
+/** Without the EMAIL binding nothing is sent, and nothing is ever reported as delivered. */
 export const unavailableEmailTransport: EmailTransport = { async send() { throw new EmailUnavailable(); } };

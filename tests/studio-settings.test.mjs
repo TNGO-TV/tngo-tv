@@ -60,7 +60,7 @@ test("every setting read by application code has one documented row and an owner
   }
   assert.deepEqual([...settings].sort(), documented.toSorted());
   const { GET } = await load(route, {
-    env: { DB: {}, CLERK_SECRET_KEY: "private", AWS_REGION: "  " },
+    env: { DB: {}, CLERK_SECRET_KEY: "private", TNGO_EMBED_CLIENTS: "  " },
     getCustomerContext: () => ({ user: {} }),
     requireStudioOwner: async () => ({}),
   });

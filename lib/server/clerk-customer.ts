@@ -158,9 +158,7 @@ export async function handleCustomerAuthentication(
   const reservedBearer =
     isViewerPath(bearerPath) ||
     /^\/api\/internal\/(?:media-recovery|broadcast-capture)(?:\/|$)/.test(bearerPath) ||
-    ["/api/v1/watch/progress", "/api/search", "/api/internal/email/delivery-events"].includes(
-      bearerPath,
-    );
+    ["/api/v1/watch/progress", "/api/search"].includes(bearerPath);
   const clerkSessionPresent =
     clerkCookiePresent ||
     (!reservedBearer && /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? ""));

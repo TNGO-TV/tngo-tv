@@ -3,31 +3,19 @@ import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { requireInvitationOwner as requireStudioOwner } from "../../../../../lib/server/invitations-auth";
 import { dispatchInvitationInvite } from "../../../../../lib/server/invitation-delivery";
-import {
-  sesConfigured,
-  sesReadiness,
-  type SesEnvironment,
-} from "../../../../../lib/server/email/ses";
+import { emailConfigured } from "../../../../../lib/server/email/cloudflare";
 const headers = { "cache-control": "private, no-store" };
 
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
   if (auth.response) return auth.response;
-  const bindings = env as SesEnvironment;
-  if (!sesConfigured(bindings))
-    return Response.json(
-      { configured: false, ready: false, reason: "SES configuration is incomplete." },
-      { headers },
-    );
-  try {
-    return Response.json({ configured: true, ...(await sesReadiness(bindings)) }, { headers });
-  } catch (error) {
-    logError("invitation.readiness", error, { request, status: 503 });
-    return Response.json(
-      { configured: true, ready: false, reason: "SES account readiness could not be verified." },
-      { status: 503, headers },
-    );
-  }
+  const configured = emailConfigured(env);
+  return Response.json(
+    configured
+      ? { configured, ready: true }
+      : { configured, ready: false, reason: "Email sending is not set up for tngo.tv." },
+    { headers },
+  );
 }
 
 export async function POST(request: Request) {
@@ -48,21 +36,11 @@ export async function POST(request: Request) {
   try {
     if (request.signal.aborted) return Response.json({ stopped: true, sentCount: 0 }, { headers });
     const db = getD1();
-    const quota = await sesReadiness(env as SesEnvironment);
-    const limit =
-      quota.ready && quota.max24HourSend !== -1
-        ? Math.min(size, quota.max24HourSend - quota.sentLast24Hours)
-        : size;
+    const limit = size;
     let sentCount = 0;
     for (let i = 0; i < limit; i++) {
       if (request.signal.aborted) break;
-      const result = await dispatchInvitationInvite(
-        db,
-        env as SesEnvironment,
-        url.origin,
-        rate,
-        quota,
-      );
+      const result = await dispatchInvitationInvite(db, env, url.origin, rate);
       const { cause, ...summary } = result;
       if (cause)
         logError(result.sent ? "invitation.tracking" : "invitation.delivery", cause, { request });

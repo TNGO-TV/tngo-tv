@@ -4,14 +4,33 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { toProductionConfig, assertProduction } from "../scripts/cloudflare-production-config.mjs";
 
-const built = { name: "site", main: "index.js", compatibility_flags: ["nodejs_compat"], assets: { directory: "client" },
-  d1_databases: [{ binding: "DB", database_name: "site-creator-d1", database_id: "00000000-0000-4000-8000-000000000000", migrations_dir: "drizzle" }],
-  r2_buckets: [{ binding: "BUCKET", bucket_name: "site-creator-r2" }], routes: [{ pattern: "x.example" }] };
+const built = {
+  name: "site",
+  main: "index.js",
+  compatibility_flags: ["nodejs_compat"],
+  assets: { directory: "client" },
+  d1_databases: [
+    {
+      binding: "DB",
+      database_name: "site-creator-d1",
+      database_id: "00000000-0000-4000-8000-000000000000",
+      migrations_dir: "drizzle",
+    },
+  ],
+  r2_buckets: [{ binding: "BUCKET", bucket_name: "site-creator-r2" }],
+  routes: [{ pattern: "x.example" }],
+};
 
 test("production config points at tngo.tv's own database, bucket and images, with no routes", () => {
   const out = toProductionConfig(built);
   assert.equal(out.name, "tngo-tv");
-  assert.deepEqual(out.d1_databases, [{ binding: "DB", database_name: "tngo-tv", database_id: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5" }]);
+  assert.deepEqual(out.d1_databases, [
+    {
+      binding: "DB",
+      database_name: "tngo-tv",
+      database_id: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5",
+    },
+  ]);
   assert.deepEqual(out.r2_buckets, [{ binding: "BUCKET", bucket_name: "tngo-tv" }]);
   assert.deepEqual(out.images, { binding: "IMAGES" });
   assert.equal(out.routes, undefined);
@@ -21,3 +40,18 @@ test("production config points at tngo.tv's own database, bucket and images, wit
   assert.throws(() => assertProduction({ ...out, placement: undefined }), /Smart Placement/);
 });
 
+test("production config sends email only from no-reply@tngo.tv", () => {
+  const out = toProductionConfig(built);
+  assert.deepEqual(out.send_email, [
+    { name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] },
+  ]);
+  assert.throws(() => assertProduction({ ...out, send_email: [] }), /EMAIL binding/);
+  assert.throws(
+    () =>
+      assertProduction({
+        ...out,
+        send_email: [{ name: "EMAIL", allowed_sender_addresses: ["x@tngo.tv"] }],
+      }),
+    /EMAIL binding/,
+  );
+});
