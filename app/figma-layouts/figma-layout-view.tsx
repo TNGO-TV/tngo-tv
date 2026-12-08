@@ -476,7 +476,43 @@ function drawnWidth(boxWidth: number, layout: FrameLayout, device: Device) {
   return widest ? `min(${share}, ${Math.ceil((box * widest) / frameWidth)}px)` : share;
 }
 
+/**
+ * The site header (app/site-header.tsx) is the only header on the site. A frame's own drawn
+ * header and phone bottom bar are left out, and the frame moves up by the header's height.
+ */
+export function frameSiteChrome(layout: FrameLayout) {
+  const root = layout.nodes[0];
+  const hidden = new Set<string>();
+  let top = 0;
+  let bottom = 0;
+  if (!root?.box) return { hidden, top, bottom };
+  const byId = new Map(layout.nodes.map((node) => [node.id, node]));
+  const rootTop = root.box[1];
+  const rootBottom = root.box[1] + root.box[3];
+  for (const node of layout.nodes) {
+    if (!node.visible || !node.box || node === root) continue;
+    if (node.name.startsWith("Header /")) {
+      // A same-size wrapper ("Site header", "Header") goes with it.
+      let outer = node;
+      for (let parent = byId.get(outer.parent ?? ""); parent && parent !== root;) {
+        if (!parent.box || parent.box[3] > node.box[3] + 2) break;
+        outer = parent;
+        parent = byId.get(outer.parent ?? "");
+      }
+      if (Math.abs(outer.box![1] - rootTop) > 1) continue;
+      hidden.add(outer.id);
+      top = Math.max(top, outer.box![3]);
+    } else if (node.name === "Bottom bar / Phone") {
+      hidden.add(node.id);
+      if (Math.abs(node.box[1] + node.box[3] - rootBottom) <= 1)
+        bottom = Math.max(bottom, node.box[3]);
+    }
+  }
+  return { hidden, top, bottom };
+}
+
 const FrameView = React.memo(function FrameView({
+  hiddenChrome,
   socialOutlines,
   layout,
   selected,
@@ -484,6 +520,7 @@ const FrameView = React.memo(function FrameView({
   brandFrame,
   roundLineHeight,
 }: {
+  hiddenChrome: Set<string>;
   socialOutlines: boolean;
   layout: FrameLayout;
   selected: Device;
@@ -529,7 +566,7 @@ const FrameView = React.memo(function FrameView({
     copyRoot: false | "offset" | "flow" = false,
     copyTop = 0,
   ): ReactNode {
-    if (!node.visible || !node.box) return null;
+    if (!node.visible || !node.box || hiddenChrome.has(node.id)) return null;
     const style = layout.styles[node.style];
     const parent = node.parent && !copyRoot ? byId.get(node.parent) : undefined;
     const scope = copy ?? bindings;
@@ -1590,6 +1627,14 @@ export function FigmaLayoutView({
 }) {
   const { device: selected, width: viewport } = useViewport();
   const layout = layouts[selected];
+  const chrome = React.useMemo(
+    () =>
+      // Studio keeps its own shell; Social's frames carry the Social section menu (being rebuilt).
+      layouts.route.startsWith("/studio") || layouts.route.startsWith("/social")
+        ? { hidden: new Set<string>(), top: 0, bottom: 0 }
+        : frameSiteChrome(layout),
+    [layout, layouts.route],
+  );
   const frameWidth = layout.nodes[0].box![2];
   const zoom =
     viewport === frameWidth
@@ -1632,9 +1677,14 @@ export function FigmaLayoutView({
       className="figmaExact"
       data-figma-route={layouts.route}
       data-figma-device={selected}
-      style={{ zoom }}
+      style={{
+        zoom,
+        marginTop: chrome.top ? -chrome.top : undefined,
+        marginBottom: chrome.bottom ? -chrome.bottom : undefined,
+      }}
     >
       <FrameView
+        hiddenChrome={chrome.hidden}
         key={bindings[selected]?.[layout.nodes[0].id]?.renderKey ?? selected}
         roundLineHeight={layouts.route === "/brand-studio"}
         brandFrame={layouts.route === "/brands" || layouts.route === "/brands/[slug]"}

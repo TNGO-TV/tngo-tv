@@ -12,13 +12,13 @@ test("sign-in already-signed-in view separates Continue and Switch account into 
   );
 });
 
-test("FigmaPageFrame bypasses public site header on Studio routes and wraps lazy SiteHeader in Suspense", async () => {
+test("FigmaPageFrame bypasses the public site header on Studio routes and renders it everywhere else", async () => {
   const frame = await read("../app/figma-page-frame.tsx");
   assert.match(
     frame,
     /if \(pathname === "\/studio" \|\| pathname\?\.startsWith\("\/studio\/"\)\) return children;/,
   );
-  assert.match(frame, /<Suspense fallback=\{null\}>\s*<SiteHeader foundations \/>\s*<\/Suspense>/);
+  assert.match(frame, /<SiteHeader \/>\s*<RouteSurface/);
 });
 
 test("Studio overview and brand-access loaders normalize missing arrays safely", async () => {

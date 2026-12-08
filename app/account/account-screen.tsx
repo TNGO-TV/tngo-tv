@@ -39,10 +39,6 @@ export function AccountScreen({ mode, returnTo, member }: Props) {
             ? "Someone at TNGO has invited you in. Create your account to accept it."
             : "Create your account to watch, learn and follow the brands you trust."
         }
-        barAction={{
-          href: `/sign-in?return_to=${encodeURIComponent(destination)}`,
-          label: "Sign in",
-        }}
       >
         <SignUpFrame returnTo={destination} enabled={config.enabled} />
       </AccessShell>
@@ -66,7 +62,6 @@ export function AccountScreen({ mode, returnTo, member }: Props) {
           ? "Already have a TNGO account? Sign in with the email address your invitation was sent to."
           : "Pick up where you left off: your films, courses and channels."
       }
-      barAction={{ href: "/", label: "Back to TNGO TV" }}
     >
       <SignInFrame returnTo={destination} enabled={config.enabled} />
     </AccessShell>

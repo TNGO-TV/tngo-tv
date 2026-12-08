@@ -134,19 +134,17 @@ test("settings keep the approved frame and disable writes when sign-in is unavai
   assert.match(html, /href="\/sign-in\?return_to=%2Faccount%2Fsettings"/);
 });
 
-test("community frame: display name, chosen interests, the editable interest picker and the review status", async () => {
+test("community page: dark profile form with display name, interests and bio, and the review status", async () => {
   const limits = await load("lib/domain/content-limits.ts");
   const domain = await load("lib/domain/community-profile.ts", limits);
   const deps = (member, review) => ({
-    ...figma.bind,
-    FigmaLayoutView: figma.FigmaLayoutView,
-    bindFooter: () => {},
-    Link: ({ href, children }) => React.createElement("a", { href }, children),
+    ...limits,
+    Link: ({ children, prefetch: _prefetch, ...props }) =>
+      React.createElement("a", props, children),
     COMMUNITY_INTERESTS: domain.COMMUNITY_INTERESTS,
     useCommunityProfile: () => member,
     useCommunityVerification: () => review,
   });
-  const layouts = await figma.layout("account--community");
   const member = {
     profile: { displayName: "Pat", bio: "", interests: ["hunting"], version: 1 },
     setProfile() {},
@@ -167,34 +165,28 @@ test("community frame: display name, chosen interests, the editable interest pic
     load() {},
     requestReview() {},
   };
-  const { CommunityFrame } = await load("app/account/community/community-frame.tsx", {
-    ...limits,
-    ...deps(member, review),
-    layouts,
-  });
-  const html = renderToStaticMarkup(React.createElement(CommunityFrame));
-  assert.match(html, /aria-label="Display name"[^>]*value="Pat"/);
-  assert.match(html, /class="communityFrameSummary">[^<]*[Hh]unting/);
+  const { CommunityView } = await load(
+    "app/account/community/community-view.tsx",
+    deps(member, review),
+  );
+  const html = renderToStaticMarkup(React.createElement(CommunityView));
+  assert.match(html, /<main class="wl cm"/);
+  assert.doesNotMatch(html, /figma/i);
   assert.match(
     html,
-    /<button[^>]*popover[Tt]arget="community-profile-options"[^>]*aria-label="Edit interests and bio"/,
+    /<input[^>]*autoComplete="nickname"[^>]*value="Pat"|<input[^>]*value="Pat"[^>]*/,
   );
-  assert.match(html, /<section[^>]*id="community-profile-options"[^>]*popover="auto"/);
-  assert.match(html, /popover[Tt]arget[Aa]ction="hide"[^>]*>Done</);
   assert.equal((html.match(/type="checkbox"/g) ?? []).length, domain.COMMUNITY_INTERESTS.length);
+  assert.match(html, /data-checked="true"><input type="checkbox" checked=""/);
   assert.match(html, />Save profile</);
-  assert.match(html, /Your request is with TNGO\. Your identity review is pending\./);
-  assert.match(html, /<button[^>]*aria-label="Request verification"[^>]*disabled/);
-  assert.doesNotMatch(html, /Verification status · 2 lines/);
-  const out = await load("app/account/community/community-frame.tsx", {
-    ...limits,
-    ...deps(
-      { ...member, profile: null, signedOut: true },
-      { ...review, signedOut: true, copy: null },
-    ),
-    layouts,
-  });
-  const signedOut = renderToStaticMarkup(React.createElement(out.CommunityFrame));
+  assert.match(html, /Your request is with TNGO\./);
+  assert.match(html, /Your identity review is pending\./);
+  assert.match(html, /<button[^>]*disabled=""[^>]*>Request verification</);
+  const out = await load(
+    "app/account/community/community-view.tsx",
+    deps({ ...member, profile: null, signedOut: true }, { ...review, signedOut: true, copy: null }),
+  );
+  const signedOut = renderToStaticMarkup(React.createElement(out.CommunityView));
   assert.equal(
     (signedOut.match(/href="\/sign-in\?return_to=%2Faccount%2Fcommunity"/g) ?? []).length,
     2,

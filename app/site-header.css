@@ -1,0 +1,314 @@
+/* The one TNGO site header (Antigravity r1 design: matte charcoal, lime accent, square corners). */
+
+:root {
+  --site-header-h: 56px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --site-header-h: 64px;
+  }
+}
+
+.tngoHeader {
+  --th-bg: rgba(11, 12, 14, 0.94);
+  --th-surface: #141619;
+  --th-surface-2: #1b1e23;
+  --th-border: #262a30;
+  --th-border-strong: #363c45;
+  --th-ink: #ffffff;
+  --th-muted: #9ca3af;
+  --th-lime: #c8e600;
+  --th-lime-hover: #d6f511;
+  --th-lime-ink: #0b0c0e;
+
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  background: var(--th-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--th-border);
+  color: var(--th-ink);
+  font-family:
+    "Plus Jakarta Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tngoHeader *,
+.tngoHeader *::before,
+.tngoHeader *::after {
+  box-sizing: border-box;
+}
+
+.tngoHeader a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tngoHeader :focus-visible {
+  outline: 2px solid var(--th-lime);
+  outline-offset: 2px;
+}
+
+.tngoHeaderInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1320px;
+  height: calc(var(--site-header-h) - 1px);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .tngoHeaderInner {
+    padding-inline: 32px;
+  }
+}
+
+.tngoHeaderBrand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.tngoHeaderBrand img {
+  display: block;
+  width: auto;
+  height: 26px;
+}
+
+.tngoHeaderBrand span {
+  padding: 2px 6px;
+  border: 1px solid var(--th-border);
+  background: var(--th-surface);
+  color: var(--th-lime);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tngoHeaderNav {
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.tngoHeaderNav a,
+.tngoHeaderMenu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 10px;
+  color: var(--th-muted);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.tngoHeaderNav a:hover,
+.tngoHeaderNav a[aria-current="page"],
+.tngoHeaderMenu a:hover,
+.tngoHeaderMenu a[aria-current="page"] {
+  color: var(--th-ink);
+}
+
+.tngoHeaderNav a[aria-current="page"],
+.tngoHeaderMenu a[aria-current="page"] {
+  border-bottom-color: var(--th-lime);
+}
+
+.tngoHeaderActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.tngoHeaderIcon,
+.tngoHeaderGhost,
+.tngoHeaderJoin,
+.tngoHeaderMenuToggle,
+.tngoHeaderAccountButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--th-border);
+  border-radius: 0;
+  background: var(--th-surface);
+  color: var(--th-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tngoHeaderIcon {
+  padding: 0 10px;
+}
+
+.tngoHeaderIcon:hover,
+.tngoHeaderGhost:hover,
+.tngoHeaderMenuToggle:hover,
+.tngoHeaderAccountButton:hover {
+  border-color: var(--th-border-strong);
+  background: var(--th-surface-2);
+}
+
+.tngoHeaderJoin {
+  border-color: var(--th-lime);
+  background: var(--th-lime);
+  color: var(--th-lime-ink);
+  font-weight: 700;
+}
+
+.tngoHeader a.tngoHeaderJoin {
+  color: var(--th-lime-ink);
+}
+
+.tngoHeaderJoin:hover {
+  background: var(--th-lime-hover);
+}
+
+.tngoHeaderAccount {
+  position: relative;
+}
+
+.tngoHeaderAvatar {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--th-lime);
+  color: var(--th-lime-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tngoHeaderAccountName {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tngoHeaderAccountMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--th-border);
+  background: #0d0f12;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.tngoHeaderAccountMenu[hidden] {
+  display: none;
+}
+
+.tngoHeaderAccountMenu a,
+.tngoHeaderAccountMenu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--th-muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tngoHeaderAccountMenu a:hover,
+.tngoHeaderAccountMenu button:hover {
+  background: var(--th-surface);
+  color: var(--th-ink);
+}
+
+.tngoHeaderAccountMenu hr {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--th-border);
+}
+
+.tngoHeaderMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100dvh - var(--site-header-h));
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--th-border);
+  background: #0d0f12;
+}
+
+.tngoHeaderMenu[hidden] {
+  display: none;
+}
+
+.tngoHeaderMenu a {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+/* Phones: logo, search, account and Menu. Sign in moves into the account area as one button. */
+@media (max-width: 639px) {
+  .tngoHeaderGhost {
+    display: none;
+  }
+
+  .tngoHeaderAccountName {
+    display: none;
+  }
+
+  .tngoHeaderAccountButton {
+    padding: 0 8px;
+  }
+
+  .tngoHeaderActions {
+    gap: 6px;
+  }
+
+  .tngoHeaderJoin {
+    padding: 0 12px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .tngoHeaderNav {
+    display: flex;
+  }
+
+  .tngoHeaderMenuToggle,
+  .tngoHeaderMenu {
+    display: none !important;
+  }
+}
+
+.tngoHeaderMenu a.tngoHeaderMenuSignIn {
+  margin-top: 8px;
+  border-top: 1px solid var(--th-border);
+  color: var(--th-ink);
+}

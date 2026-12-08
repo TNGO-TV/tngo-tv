@@ -36,11 +36,14 @@ export async function load(file, deps = {}) {
 }
 // Static rendering draws the desktop frame, as the server does for a computer.
 export const useViewport = () => ({ device: "desktop", width: 1440 });
-export const { FigmaLayoutView } = await load("app/figma-layouts/figma-layout-view.tsx", {
-  Link,
-  PublicAnchor: Link,
-  useViewport,
-});
+export const { FigmaLayoutView, frameSiteChrome } = await load(
+  "app/figma-layouts/figma-layout-view.tsx",
+  {
+    Link,
+    PublicAnchor: Link,
+    useViewport,
+  },
+);
 export const bind = await load("app/figma-layouts/bind.ts");
 export const layout = async (slug) =>
   JSON.parse(

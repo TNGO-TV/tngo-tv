@@ -20,6 +20,6 @@ test("Legal index and policy detail use matte broadcast charcoal without FigmaLa
   assert.match(policySrc, /data-policy-sha256/);
   assert.doesNotMatch(policySrc, /FigmaLayoutView|figma-layouts\/data/);
 
-  assert.match(layoutSrc, /SiteHeader/);
+  assert.doesNotMatch(layoutSrc, /<SiteHeader/);
   assert.match(layoutSrc, /AgeGateBoundary/);
 });

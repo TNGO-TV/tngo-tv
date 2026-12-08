@@ -1,7 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
-import { SiteHeader } from "../site-header";
 import Link from "../figma-layouts/visitor-navigation";
 import "./advertise-redesign.css";
 
@@ -71,7 +70,6 @@ export default function AdvertisePage() {
   return (
     <>
       <AgeGateBoundary />
-      <SiteHeader foundations />
       <main id="main-content" className="tngo-adv-r1">
         {/* 1. HERO */}
         <section className="border-b border-[#262A30] py-10 lg:py-16">

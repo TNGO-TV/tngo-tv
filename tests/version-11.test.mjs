@@ -270,23 +270,26 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
       read("../contracts/tngo-platform.openapi.yaml"),
     ]);
 
+  // One site header (8 Dec): the homepage redesign's nine destinations, no Community or Explore.
   const expectedNavigation = [
+    "Home",
     "Watch",
-    "Academy",
-    "Community",
-    "Creators",
     "Brands",
-    "Shooting Sports",
-    "Events",
+    "Academy",
+    "Creators",
+    "Social",
+    "News",
+    "Advertise",
+    "Contact",
   ];
   let previous = -1;
   for (const label of expectedNavigation) {
-    const position = siteHeader.indexOf(`>${label}<`);
+    const position = siteHeader.indexOf(`label: "${label}"`);
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(siteHeader, /href="\/academy"[^>]*>Academy<\/a>/);
-  assert.doesNotMatch(siteHeader, /My library|<summary>Academy/);
+  assert.match(siteHeader, /\{ label: "Academy", href: "\/academy" \}/);
+  assert.doesNotMatch(siteHeader, /Community|Explore|My library|<summary>/);
   assert.doesNotMatch(
     homepage,
     /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/,
@@ -295,7 +298,8 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(styles, /\.brandBenefits/);
   assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
   // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
-  assert.match(homepage, /<EditorialHeader active="Home"/);
+  assert.match(homepage, /<AgeGateBoundary \/>/);
+  assert.doesNotMatch(homepage, /<header className="r1-header"/);
   assert.doesNotMatch(homepage, /<CardWheel /);
   assert.doesNotMatch(homepage, /carbon-hunter|HomepagePartnerSlot/);
   assert.match(homepage, /visibleHomeMedia/);
@@ -304,17 +308,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
-  assert.match(styles, /\.sitePrimaryNav > a,[\s\S]*?font-size:\s*15px/);
-  assert.match(styles, /@media \(max-width: 1100px\)[\s\S]*?font-size:\s*14px/);
-  assert.match(
-    styles,
-    /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav > a,[\s\S]*?font-size:\s*14px/,
-  );
-  assert.doesNotMatch(styles, /\.sitePrimaryNav > a,[\s\S]{0,180}?font-size:\s*10px/);
-  assert.match(
-    styles,
-    /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav \{[\s\S]*?display:\s*flex/,
-  );
   assert.match(styles, /\.academyNav\[open\][\s\S]*?display:\s*flex/);
   assert.match(styles, /\.partnerPlacementPair \.homepagePartnerPlacement:only-child/);
   assert.doesNotMatch(homepage, /slice\(0,\s*1\)/);
@@ -347,18 +340,9 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
-  assert.match(siteHeader, /href="\/watch"/);
-  for (const target of ["creators", "shooting-sports"]) {
-    assert.ok(
-      siteHeader.includes(`href="/${target}"`),
-      `${target} must have a dedicated public destination`,
-    );
-  }
-  assert.ok(siteHeader.includes('destination("events")'));
-  assert.match(siteHeader, /home \? "" : "\/"/);
-  assert.match(siteHeader, /const brandsDestination = "\/brands"/);
-  assert.match(siteHeader, /href=\{brandsDestination\}[^>]*>Brands/);
-  assert.match(manufacturerLayout, /<SiteHeader \/>/);
+  for (const target of ["/watch", "/brands", "/creators"])
+    assert.ok(siteHeader.includes(`href: "${target}"`), `${target} must be in the site header`);
+  assert.doesNotMatch(manufacturerLayout, /<SiteHeader/);
   assert.match(manufacturerLayout, /<AgeGateBoundary \/>/);
   assert.match(manufacturerLayout, /<BrandChannelSwitcher/);
   assert.doesNotMatch(genericPage, /contact\.recipients/);
@@ -371,11 +355,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   );
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])header\s*\{/m);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])nav\s*\{/m);
-  assert.match(
-    styles,
-    /@media \(max-width: 900px\)[\s\S]*?\.sitePrimaryNav \{[\s\S]*?overflow-x:\s*auto/,
-  );
-  assert.match(globals, /\.siteHeader a:focus-visible/);
   assert.match(globals, /min-height:44px/);
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);

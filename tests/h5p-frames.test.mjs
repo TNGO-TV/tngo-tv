@@ -7,6 +7,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   FigmaLayoutView,
+  frameSiteChrome,
   layout,
   learnerFrames,
   quizModel,
@@ -17,10 +18,17 @@ import {
 const map = JSON.parse(await readFile("docs/figma/page-map.json", "utf8"));
 const pageFor = (route) => Object.values(map.pages).find((page) => page.route === route);
 const ids = (html) => [...html.matchAll(/data-figma-node="([^"]+)"/g)].map((match) => match[1]);
+// The site header replaces each frame's drawn header and phone bar (frameSiteChrome).
 const visible = (frame) => {
-  const hidden = new Set();
+  const hidden = new Set(frameSiteChrome(frame).hidden);
   for (const node of frame.nodes)
-    if (!node.visible || !node.box || (node.parent && hidden.has(node.parent))) hidden.add(node.id);
+    if (
+      hidden.has(node.id) ||
+      !node.visible ||
+      !node.box ||
+      (node.parent && hidden.has(node.parent))
+    )
+      hidden.add(node.id);
   return frame.nodes.filter((node) => !hidden.has(node.id)).map((node) => node.id);
 };
 

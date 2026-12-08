@@ -68,46 +68,6 @@
 }
 
 /* Top bar */
-.ax-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 72px;
-  padding: 0 clamp(20px, 4vw, 56px);
-  border-bottom: 1px solid var(--ax-border);
-  background: rgba(11, 12, 14, 0.82);
-  backdrop-filter: blur(12px);
-}
-
-.ax-logo {
-  display: inline-flex;
-}
-
-.ax-logo img {
-  display: block;
-  width: 104px;
-  height: auto;
-}
-
-.ax-barLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--ax-border);
-  background: var(--ax-surface);
-  color: var(--ax-ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color 140ms ease;
-}
-
-.ax-barLink:hover {
-  border-color: var(--ax-lime);
-}
-
 /* Two columns from 1024px: the case for TNGO, then the task. */
 .ax-main {
   flex: 1;
