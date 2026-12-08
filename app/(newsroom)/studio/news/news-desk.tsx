@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { FigmaLayoutView, type RouteLayouts } from "../../../figma-layouts/figma-layout-view";
-import frames from "../../../figma-layouts/data/studio--news.json";
-import { bindDevices } from "../../../figma-layouts/bind";
 import { NEWS_SERIES, NEWS_SECTIONS, parseBody } from "../../../../lib/domain/news";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import type { StudioArticle, NewsRole } from "../../../../lib/server/newsroom";
+import "../../../studio/studio-navigation.css";
+import "../../../studio/directory.css";
 import "./newsroom.css";
 
 type Block = {
@@ -145,59 +144,6 @@ export function NewsDesk({
       await refresh();
     });
   }
-  const layout = frames as unknown as RouteLayouts;
-  const bindings = bindDevices(layout, (tree, set) => {
-    const table = tree.section("Data table"),
-      room = tree.section("Newsroom");
-    const items =
-      table && tree.children(table).filter((n) => n.name.startsWith("Record placeholder"));
-    const section = tree.section("Published articles");
-    if (section && articles.some((article) => article.state !== "Published")) {
-      set(tree.textNamed(section, "Published articles"), { text: "Articles" });
-    }
-    if (items?.[0] && articles.length) {
-      const row = items[0],
-        label = tree.textIn(row),
-        header = tree.children(table!)[0];
-      if (label)
-        set(table, {
-          list: [
-            { key: "columns", template: header.id },
-            ...articles.map((a) => ({
-              key: a.slug,
-              template: row.id,
-              bindings: {
-                [row.id]: {
-                  onClick: () => void open(a.slug),
-                  label: a.headline,
-                },
-                [label.id]: {
-                  text: [
-                    a.headline,
-                    NEWS_SERIES.find((s) => s.id === a.series)?.heading,
-                    a.state === "Published" ? a.editionDate : null,
-                    a.state,
-                  ]
-                    .filter(Boolean)
-                    .join(" · "),
-                },
-              },
-            })),
-            ...items.slice(articles.length).map((slot) => ({
-              key: slot.id,
-              template: slot.id,
-            })),
-          ],
-        });
-    }
-    if (room) {
-      const button = tree.find(room, "Button")[0];
-      if (button) {
-        set(button, { onClick: () => edit(null), label: "Write article" });
-        set(tree.textIn(button), { text: "Write article" });
-      }
-    }
-  });
   const next: Record<string, string[]> = {
     Draft: ["In review"],
     "In review": role === "editor" ? ["Draft", "Approved"] : ["Draft"],
@@ -214,7 +160,47 @@ export function NewsDesk({
   };
   return (
     <>
-      <FigmaLayoutView layouts={layout} bindings={bindings} />
+      <div className="operationsStudio">
+        <main className="studioDirectory newsDesk">
+          <p>TNGO Studio</p>
+          <h1>News</h1>
+          <section aria-labelledby="desk-articles">
+            <h2 id="desk-articles">
+              {articles.some((article) => article.state !== "Published")
+                ? "Articles"
+                : "Published articles"}
+            </h2>
+            {articles.length ? (
+              <ul className="deskList">
+                {articles.map((a) => (
+                  <li key={a.slug}>
+                    <button type="button" onClick={() => void open(a.slug)}>
+                      {[
+                        a.headline,
+                        NEWS_SERIES.find((s) => s.id === a.series)?.heading,
+                        a.state === "Published" ? a.editionDate : null,
+                        a.state,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="deskEmpty">No articles yet.</p>
+            )}
+          </section>
+          <section aria-labelledby="desk-room">
+            <h2 id="desk-room">Newsroom</h2>
+            <div>
+              <button type="button" className="deskWrite" onClick={() => edit(null)}>
+                Write article
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
       {message && !opened && <output className="deskNotice">{message}</output>}
       <dialog className="deskDialog" ref={dialog} onClose={() => setOpened(false)}>
         <div className="deskActions">

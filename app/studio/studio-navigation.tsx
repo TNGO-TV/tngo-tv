@@ -78,49 +78,13 @@ function isItemActive(pathname: string, item: StudioNavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export function StudioNavigation({ inTemplates = false }: { inTemplates?: boolean } = {}) {
+export function StudioNavigation() {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const pathname = usePathname() ?? "/";
-  if (pathname === "/studio/templates" && !inTemplates) return null;
 
   const activeItem =
     PILLAR_GROUPS.flatMap((group) => group.items).find((item) => isItemActive(pathname, item)) ??
     PILLAR_GROUPS[0].items[0];
-
-  if (inTemplates) {
-    return (
-      <header className="operationsNavigation operationsNavigationCompact">
-        <div className="operationsIdentity">
-          <Link
-            onNavigate={guardStudioNavigation}
-            prefetch={false}
-            href={"/studio"}
-            className="operationsBrand"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/tngo-white.png" alt="TNGO" />
-            <span>Operations Studio</span>
-          </Link>
-          <Link onNavigate={guardStudioNavigation} prefetch={false} href="/">
-            View website ↗
-          </Link>
-        </div>
-        <nav className="operationsTabs" aria-label="Operations Studio areas">
-          {PILLAR_GROUPS.flatMap((group) => group.items).map((item) => (
-            <Link
-              prefetch={false}
-              onNavigate={guardStudioNavigation}
-              key={item.href}
-              href={item.href}
-              aria-current={isItemActive(pathname, item) ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-    );
-  }
 
   return (
     <>

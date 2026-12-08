@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { useViewport } from "../../device-hint";
-import { frameTree, linkLine } from "../../figma-layouts/bind";
-import { footerRoutes } from "../../figma-layouts/footer";
-import type { RouteLayouts } from "../../figma-layouts/figma-layout-view";
-import layouts from "../../figma-layouts/data/studio--accounts.json";
 import "../directory.css";
 import "./accounts.css";
 
@@ -72,42 +67,26 @@ export default function AccountsPage() {
       });
     return () => controller.abort();
   }, [refresh]);
-  const { device } = useViewport();
-  const tree = frameTree((layouts as unknown as RouteLayouts)[device]);
-  const content = tree.section("Content")!;
-  const [eyebrow, title, access, guidance, footer] = tree.children(content);
-  const [heading, table] = tree.children(access);
-  const [columns, ...slots] = tree.children(table);
-  const [guidanceHeading, guidanceText] = tree.children(guidance);
-  const footerLine = tree.textIn(footer)!;
   return (
-    <main className="studioDirectory studioAccounts" data-figma-node={content.id}>
-      <p data-figma-node={eyebrow.id}>{eyebrow.text}</p>
-      <h1 data-figma-node={title.id}>{title.text}</h1>
-      <section aria-labelledby="account-access-title" data-figma-node={access.id}>
-        <h2 id="account-access-title" data-figma-node={heading.id}>
-          {heading.text}
-        </h2>
-        <div data-figma-node={table.id}>
-          <p className="inventoryLabel" data-figma-node={columns.id}>
-            Account access counts
-          </p>
-          {metricGroups.map((group, index) => {
-            const slot = slots[index];
-            const line = tree.textIn(slot)!;
-            return (
-              <div className="inventoryRow" key={group[0][0]} data-figma-node={slot.id}>
-                <dl data-figma-node={line.id}>
-                  {group.map(([key, label]) => (
-                    <div key={key}>
-                      <dt>{label}</dt>
-                      <dd>{inventory?.counts[key] ?? "—"}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            );
-          })}
+    <main className="studioDirectory studioAccounts">
+      <p>TNGO Studio</p>
+      <h1>Accounts &amp; access</h1>
+      <section aria-labelledby="account-access-title">
+        <h2 id="account-access-title">Account access</h2>
+        <div>
+          <p className="inventoryLabel">Account access counts</p>
+          {metricGroups.map((group) => (
+            <div className="inventoryRow" key={group[0][0]}>
+              <dl>
+                {group.map(([key, label]) => (
+                  <div key={key}>
+                    <dt>{label}</dt>
+                    <dd>{inventory?.counts[key] ?? "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
         </div>
         <div className="inventoryActions">
           <button
@@ -135,9 +114,9 @@ export default function AccountsPage() {
           </p>
         )}
       </section>
-      <section data-figma-node={guidance.id}>
-        <h2 data-figma-node={guidanceHeading.id}>{guidanceHeading.text}</h2>
-        <div className="inventoryGuidance" data-figma-node={guidanceText.id}>
+      <section>
+        <h2>What these counts mean</h2>
+        <div className="inventoryGuidance">
           <p>Review the access grants and viewing records held by TNGO.</p>
           <p>
             These are access grants and records, not a count of people. One person can have several
@@ -150,19 +129,6 @@ export default function AccountsPage() {
         </div>
         <Link href="/studio/channel-access">Manage channel access →</Link>
       </section>
-      <footer data-figma-node={footer.id}>
-        <p data-figma-node={footerLine.id}>
-          {linkLine(footerLine.text ?? "", footerRoutes).map((part, index) =>
-            part.href ? (
-              <Link key={index} href={part.href}>
-                {part.text}
-              </Link>
-            ) : (
-              part.text
-            ),
-          )}
-        </p>
-      </footer>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory {
+.operationsStudio .studioDirectory {
   display: grid;
   gap: 24px;
   width: min(1200px, calc(100% - 40px));
@@ -6,10 +6,10 @@
   padding: 36px 0 56px;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory :is(p, h1, h2) {
+.operationsStudio .studioDirectory :is(p, h1, h2) {
   margin: 0;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory > p {
+.operationsStudio .studioDirectory > p {
   color: #c8e600;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
@@ -19,7 +19,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory > h1 {
+.operationsStudio .studioDirectory > h1 {
   color: #ffffff;
   font-size: 36px;
   font-weight: 700;
@@ -31,7 +31,7 @@
   background: #141619;
   border: 1px solid #262a30;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory h2 {
+.operationsStudio .studioDirectory h2 {
   margin: 0 0 20px;
   color: #ffffff;
   font-size: 20px;
@@ -54,20 +54,8 @@
 .studioDirectory section a:hover {
   background: #d6f51a;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory footer p {
-  color: #9ca3af;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  min-height: 20px;
-  white-space: pre-wrap;
-}
-.studioDirectory footer a {
-  color: inherit;
-}
-
 @media (max-width: 900px) {
-  :is(.operationsStudio, .figmaPageFrame[data-frame-route]) .studioDirectory > h1 {
+  .operationsStudio .studioDirectory > h1 {
     font-size: 28px;
     font-weight: 700;
     line-height: 1.15;

@@ -233,8 +233,7 @@
 
 .operationsSidebar a:focus-visible,
 .operationsMobileBar a:focus-visible,
-.operationsMobileBar button:focus-visible,
-.operationsNavigation a:focus-visible {
+.operationsMobileBar button:focus-visible {
   outline: 2px solid #c8e600;
   outline-offset: 2px;
 }
@@ -263,49 +262,6 @@
 }
 
 /* Compact header variant kept for /studio/templates embedded frame */
-.operationsNavigation {
-  background: #141619;
-  border-bottom: 1px solid #262a30;
-  font: 14px/1.5 var(--body);
-  padding: 18px 24px 0;
-}
-
-.operationsIdentity {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.operationsIdentity a {
-  color: #9ca3af;
-  text-decoration: none;
-}
-
-.operationsTabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.operationsTabs a {
-  padding: 10px 14px;
-  color: #9ca3af;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-  font-weight: 600;
-  font-size: 13px;
-}
-
-.operationsTabs a:hover,
-.operationsTabs a[aria-current] {
-  color: #ffffff;
-}
-
-.operationsTabs a[aria-current] {
-  border-bottom-color: #c8e600;
-}
 
 /* Replace each older Studio page's duplicated inner side rail with the unified sidebar. */
 

@@ -3,7 +3,6 @@ import {
   listStudioTemplates,
   type StudioTemplateDescriptor,
 } from "../../../lib/domain/studio-templates/index.js";
-import { TemplatesFrame } from "./templates-frame";
 import "../directory.css";
 import "./templates.css";
 
@@ -96,14 +95,9 @@ function TemplateCard({ template }: { template: StudioTemplateDescriptor }) {
 
 export default function StudioTemplatesPage() {
   return (
-    <TemplatesFrame
-      audiences={areas.map((area) => ({
-        ...area,
-        templates: listStudioTemplates({ audience: area.audience }).map((template) => {
-          return <TemplateCard key={template.id} template={template} />;
-        }),
-      }))}
-    >
+    <main className="studioDirectory templateWorkspace">
+      <p>TNGO Studio</p>
+      <h1>Templates</h1>
       <nav className="templateJumpLinks" aria-label="Template categories">
         {areas.map((area) => (
           <a href={`#${area.audience}-templates`} key={area.audience}>
@@ -111,7 +105,6 @@ export default function StudioTemplatesPage() {
           </a>
         ))}
       </nav>
-
       <aside className="templateWorkspaceNote" aria-label="Working with templates">
         <p>
           <strong>Make the starting point your own.</strong> Replace prompts with confirmed details
@@ -119,6 +112,22 @@ export default function StudioTemplatesPage() {
           existing review process.
         </p>
       </aside>
-    </TemplatesFrame>
+      {areas.map((area) => (
+        <section
+          key={area.audience}
+          id={`${area.audience}-templates`}
+          className="templateArea"
+          aria-labelledby={`${area.audience}-heading`}
+        >
+          <h2 id={`${area.audience}-heading`}>{area.label}</h2>
+          <p>{area.description}</p>
+          <div className="templateCardGrid">
+            {listStudioTemplates({ audience: area.audience }).map((template) => (
+              <TemplateCard key={template.id} template={template} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
   );
 }

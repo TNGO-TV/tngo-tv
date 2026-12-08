@@ -1,4 +1,4 @@
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .calendarStudio .calendarLine,
+.operationsStudio .calendarStudio .calendarLine,
 .calendarStudio .calendarField > span {
   font:
     500 14px/1.4 "Plus Jakarta Sans",
@@ -67,7 +67,7 @@
   flex-wrap: wrap;
   gap: 12px;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route]) .calendarStudio .calendarActions button {
+.operationsStudio .calendarStudio .calendarActions button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -80,10 +80,7 @@
     sans-serif;
   cursor: pointer;
 }
-:is(.operationsStudio, .figmaPageFrame[data-frame-route])
-  .calendarStudio
-  .calendarActions
-  button:first-child {
+.operationsStudio .calendarStudio .calendarActions button:first-child {
   background: #c8e600;
   border-color: #c8e600;
   color: #0b0c0e;
