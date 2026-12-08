@@ -1,5 +1,6 @@
 import { logError } from "./log";
 import { actorUserId } from "./request";
+import { wroteRow } from "./d1-changes";
 import { getD1 } from "../../db";
 import {
   BrandStudioInputError,
@@ -234,7 +235,11 @@ export async function startStudioMuxUpload(
     .first<Row>();
   if (prior) {
     if (prior.request_sha256 !== hash) fail("UPLOAD_CHANGED", "This upload changed. Refresh.");
-    if (prior.status === "uncertain" && prior.error_code === "MUX_REFUSED" && !prior.provider_asset_id)
+    if (
+      prior.status === "uncertain" &&
+      prior.error_code === "MUX_REFUSED" &&
+      !prior.provider_asset_id
+    )
       return retryUnconfirmedIngest(scope, request, input, prior, mux);
     return studioMuxUploadView(await acceptReady(prior, mux));
   }
@@ -512,7 +517,9 @@ async function ingestReservation(
         )
         .bind(
           // Only a refusal Mux answered is known to have created nothing; anything else stays for inspection.
-          error instanceof Error && error.message === "MUX_REFUSED" ? "MUX_REFUSED" : "MUX_INGEST_UNCONFIRMED",
+          error instanceof Error && error.message === "MUX_REFUSED"
+            ? "MUX_REFUSED"
+            : "MUX_INGEST_UNCONFIRMED",
           new Date().toISOString(),
           ids.id,
         ),
@@ -572,8 +579,7 @@ async function retryUnconfirmedIngest(
       )
       .bind(now, delivery!.id),
   ]);
-  // D1 counts trigger writes in meta.changes, so "at least one" is the claim test.
-  if (Number(claimed.meta.changes ?? 0) < 1)
+  if (!wroteRow(claimed))
     fail("UPLOAD_BUSY", "This upload is already being sent. Refresh in a minute.");
   const source = await signedOriginalSourceUrl(original.original_id, new URL(request.url).origin);
   return ingestReservation(
