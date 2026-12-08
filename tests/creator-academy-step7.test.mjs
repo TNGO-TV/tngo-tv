@@ -8,7 +8,6 @@ test("academy course page matches the published-course design", async () => {
     readFile("app/academy/course-paywall.tsx", "utf8"),
     readFile("app/academy/enrollment-action.tsx", "utf8"),
   ]);
-  assert.match(page, /data-academy="course"/);
   assert.match(page, /getPublishedAcademyCourse\(slug\)/);
   assert.match(page, /if \(!course\) notFound\(\)/);
   assert.match(page, /"Open"/);

@@ -17,14 +17,13 @@ export function AcademyCoursePaywall({
 }) {
   const price = formatCoursePrice(course);
   return (
-    <div className="taBuy" id={anchorId}>
-      {price && !hasAccess && <strong className="taPrice">{price}</strong>}
+    <div className="grid gap-4" id={anchorId}>
+      {price && !hasAccess && <strong className="text-3xl font-bold text-white">{price}</strong>}
       <AcademyEnrollmentAction
         accessModel={course.accessModel}
         courseId={course.id}
         signedIn={signedIn}
         hasAccess={hasAccess}
-        testCheckoutAvailable={course.testCheckoutAvailable}
         signInHref={customerSignInPath(
           `/academy/courses/${encodeURIComponent(course.slug)}#course-access`,
         )}

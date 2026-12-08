@@ -5,20 +5,7 @@ import Link from "../figma-layouts/visitor-navigation";
 import { academyChannels, academyChannelPath } from "../../lib/domain/academy-layout";
 import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";
-import { formatCourseDuration, humanize } from "./academy-components";
-import { formatCoursePrice } from "./_ui/media";
-
-const CHANNEL_DESCRIPTIONS: Record<string, string> = {
-  "firearms-101":
-    "Safe handling, storage, cleaning, range etiquette, and responsible ownership foundations.",
-  "skills-and-training":
-    "Structured live-fire benchmarks, grip mechanics, recoil management, and timed drills.",
-  gunsmith: "Armorer maintenance, barrel fitting, optic mounting, torque specs, and bench craft.",
-  "sport-shooting":
-    "Precision rifle, practical pistol, 3-Gun, clay disciplines, and match stage strategy.",
-  "advanced-skills":
-    "Long-range wind calls, positional barricades, movement mechanics, and high-speed transitions.",
-};
+import { CourseCard } from "./_ui/course-card";
 
 const ACADEMY_STANDARDS = [
   {
@@ -40,62 +27,6 @@ const ACADEMY_STANDARDS = [
       "Enrolled courses stay linked to your verified TNGO account so you can revisit lessons anytime.",
   },
 ] as const;
-
-function CourseCard({ course }: { course: PublishedAcademyCourse }) {
-  const facts = [
-    course.level ? humanize(course.level) : "",
-    course.lessonCount > 0 ? `${course.lessonCount} lessons` : "",
-    formatCourseDuration(course.estimatedDurationMinutes),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const price = formatCoursePrice(course);
-
-  return (
-    <Link
-      prefetch={false}
-      href={`/academy/courses/${encodeURIComponent(course.slug)}`}
-      className="flex flex-col justify-between border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-    >
-      <div>
-        {course.coverUrl ? (
-          <div className="aspect-video overflow-hidden border-b border-tv-line bg-tv-ink">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={course.coverUrl}
-              alt={course.title}
-              loading="lazy"
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
-        ) : (
-          <div className="tv-neutral-box aspect-video" aria-hidden="true" />
-        )}
-        <div className="p-5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
-              {course.academyChannelName}
-            </span>
-            {price ? <span className="tv-mono text-xs font-bold text-white">{price}</span> : null}
-          </div>
-          <h3 className="mt-2 text-lg font-bold leading-snug text-white">{course.title}</h3>
-          {course.shortDescription ? (
-            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-tv-muted">
-              {course.shortDescription}
-            </p>
-          ) : null}
-          {course.instructorName ? (
-            <p className="mt-3 text-xs font-medium text-[#D1D5DB]">{course.instructorName}</p>
-          ) : null}
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-2 border-t border-tv-line px-5 py-3">
-        <span className="tv-mono text-[11px] text-tv-muted">{facts || "Structured course"}</span>
-        <span className="tv-mono text-[11px] font-semibold text-tv-lime">Open →</span>
-      </div>
-    </Link>
-  );
-}
 
 function EmptyCourseSlots({ count = 3, caption }: { count?: number; caption: string }) {
   return (
@@ -280,7 +211,7 @@ export function AcademyHomeView({
                       </div>
                       <h3 className="mt-1.5 text-base font-bold text-white">{channel.name}</h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
-                        {CHANNEL_DESCRIPTIONS[channel.slug]}
+                        {channel.description}
                       </p>
                     </div>
                   </div>

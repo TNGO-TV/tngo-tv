@@ -1,16 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { bindDevices } from "../../../figma-layouts/bind";
-import {
-  FigmaLayoutView,
-  type LayoutNode,
-  type NodeBinding,
-  type RouteLayouts,
-} from "../../../figma-layouts/figma-layout-view";
-import { bindFooter } from "../../../figma-layouts/footer";
-import startData from "../../../figma-layouts/data/academy--teach--onboarding.json";
-import stepData from "../../../figma-layouts/data/academy--teach--onboarding--_step.json";
 import { academyChannels } from "../../../../lib/domain/academy-layout";
 import { hasCustomerSession } from "../../../../lib/client/customer-session";
 import {
@@ -18,9 +9,6 @@ import {
   type InstructorOnboardingStep,
 } from "../../../../lib/domain/academy-instructor-application";
 
-const startFrames = startData as unknown as RouteLayouts;
-const stepFrames = stepData as unknown as RouteLayouts;
-const FORM_ID = "tngo-teach-onboarding";
 const START = "/academy/teach/onboarding";
 const storageKey = "tngo.teach.onboarding";
 const leadTokenKey = "tngo.teach.leadToken";
@@ -53,8 +41,7 @@ type Status = { kind: "idle" | "busy" | "done" } | { kind: "error"; message: str
 export const stepPath = (slug: InstructorOnboardingStep) =>
   slug === "account" ? START : `${START}/${slug}`;
 
-/** One field of a step: the frame's label above the frame's input (single line or the taller
- * box), or a live control drawn over the input. */
+/** One field of a step: a text input, a text area, or a control of its own. */
 type Field = {
   label: string;
   name?: keyof Draft;
@@ -66,7 +53,7 @@ type Field = {
 function fieldsFor(step: InstructorOnboardingStep, draft: Draft, account: Account): Field[] {
   const readOnly = (label: string, value: string): Field => ({
     label,
-    element: <input className="figmaBoundInput" aria-label={label} value={value} readOnly />,
+    element: <input className="tv-input" aria-label={label} value={value} readOnly />,
   });
   switch (step) {
     case "profile":
@@ -81,8 +68,7 @@ function fieldsFor(step: InstructorOnboardingStep, draft: Draft, account: Accoun
           label: "Channel",
           element: (
             <select
-              className="figmaBoundSelect"
-              form={FORM_ID}
+              className="tv-select w-full"
               name="channel"
               aria-label="Channel"
               defaultValue={draft.channel}
@@ -119,7 +105,8 @@ function fieldsFor(step: InstructorOnboardingStep, draft: Draft, account: Accoun
   }
 }
 
-/** /academy/teach/onboarding (frames 360:4064 family) and its steps (360:4221 family). */
+/** /academy/teach/onboarding (the member's account) and its Profile, Channel, Payouts and
+ * Review steps. The draft is kept in session storage until the application is submitted. */
 export function TeachOnboarding({
   step,
   account,
@@ -224,9 +211,7 @@ export function TeachOnboarding({
     else void submit(current);
   }
 
-  if (step === "account") return <StartView account={account} />;
-
-  const fields = fieldsFor(step, draft, account);
+  const fields = step === "account" ? [] : fieldsFor(step, draft, account);
   const message =
     status.kind === "done"
       ? "Application submitted."
@@ -236,141 +221,111 @@ export function TeachOnboarding({
           ? "Saving…"
           : application;
   const name = instructorOnboardingSteps[index]?.name ?? "";
-  const bindings = bindDevices(stepFrames, (tree, set) => {
-    const panel = tree.section("Profile");
-    if (panel) {
-      const items = tree.children(panel);
-      const title = items[0];
-      const labels = items.filter((node) => node.text !== null && node !== title);
-      const inputs = items.filter((node) => tree.base(node) === "Input");
-      const single = inputs.find((node) => (node.box?.[3] ?? 0) < 60) ?? inputs[0];
-      const multi = inputs.find((node) => (node.box?.[3] ?? 0) >= 60) ?? single;
-      const actions = items.find((node) => tree.base(node) === "Actions");
-      const buttons = actions ? tree.find(actions, "Button") : [];
-      const back = buttons.find((node) => tree.textIn(node)?.text === "Back");
-      const forward = buttons.find((node) => tree.textIn(node)?.text === "Save and continue");
-      const list: NonNullable<NodeBinding["list"]> = [];
-      if (title)
-        list.push({
-          key: "title",
-          template: title.id,
-          bindings: { [title.id]: { text: name, heading: "h2" } },
-        });
-      fields.forEach((field, at) => {
-        const label = labels[0];
-        if (label)
-          list.push({
-            key: "label" + at,
-            template: label.id,
-            bindings: { [label.id]: { text: field.label } },
-          });
-        const input = field.multiline ? multi : single;
-        if (input)
-          list.push({
-            key: "input" + at,
-            template: input.id,
-            bindings: {
-              [input.id]: field.element
-                ? { element: field.element }
-                : {
-                    input: {
-                      form: FORM_ID,
-                      name: field.name!,
-                      label: field.label,
-                      value: draft[field.name!],
-                      required: field.required,
-                      multiline: field.multiline,
-                    },
-                  },
-            },
-          });
-      });
-      if (actions && status.kind !== "done") {
-        const actionBindings: Record<string, NodeBinding> = {};
-        if (back)
-          actionBindings[back.id] = previous
-            ? { href: stepPath(previous.slug), label: "Back" }
-            : { onClick: () => undefined, disabled: true, label: "Back" };
-        if (forward) {
-          const text = nextStep ? "Save and continue" : "Submit";
-          actionBindings[forward.id] = {
-            submit: FORM_ID,
-            disabled: status.kind === "busy",
-            label: text,
-            flow: true,
-          };
-          const label = tree.textIn(forward);
-          if (label) actionBindings[label.id] = { text };
-        }
-        list.push({ key: "actions", template: actions.id, bindings: actionBindings });
-      }
-      set(panel, { list, listLayout: { grow: true } });
-    }
-    const review = tree.section("Application review");
-    if (review && message) {
-      const line = tree.children(review)[1];
-      set(line, { text: message });
-    }
-    bindFooter(tree, set);
-  });
   return (
-    <>
-      <form id={FORM_ID} onSubmit={onSubmit} hidden />
-      <FigmaLayoutView
-        key={restored ? "draft" : "empty"}
-        layouts={stepFrames}
-        bindings={bindings}
-      />
-    </>
+    <main id="main-content" className="tv-surface">
+      <section className="tv-section">
+        <div className="tv-container tv-container--narrow">
+          <p className="tv-eyebrow">Instructor onboarding</p>
+          <h1 className="tv-h1">Teach on TNGO</h1>
+          <nav aria-label="Onboarding steps" className="mt-8">
+            <ol className="flex flex-wrap gap-2">
+              {instructorOnboardingSteps.map((item, at) => (
+                <li key={item.slug}>
+                  <Link
+                    href={stepPath(item.slug)}
+                    className="tv-chip"
+                    aria-current={item.slug === step ? "step" : undefined}
+                  >
+                    <span className="tv-mono mr-2 text-[11px]">{String(at + 1).padStart(2, "0")}</span>
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </section>
+      <section className="tv-section">
+        <div className="tv-container tv-container--narrow">
+          {step === "account" ? (
+            <div className="tv-panel tv-form">
+              <h2 className="tv-h2">Account</h2>
+              <div className="tv-pair">
+                <label className="tv-field">
+                  Name
+                  <input className="tv-input" value={account?.name ?? ""} readOnly />
+                </label>
+                <label className="tv-field">
+                  Email
+                  <input className="tv-input" value={account?.email ?? ""} readOnly />
+                </label>
+              </div>
+              <div className="tv-actions">
+                <Link
+                  className="tv-btn-lime"
+                  href={
+                    account
+                      ? stepPath("profile")
+                      : `/sign-up?return_to=${encodeURIComponent(stepPath("profile"))}`
+                  }
+                >
+                  Continue
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form
+              key={restored ? "draft" : "empty"}
+              className="tv-panel tv-form"
+              onSubmit={onSubmit}
+              aria-labelledby="onboarding-step"
+            >
+              <h2 id="onboarding-step" className="tv-h2">
+                {name}
+              </h2>
+              {fields.map((field) => (
+                <label key={field.label} className="tv-field">
+                  {field.label}
+                  {field.element ??
+                    (field.multiline ? (
+                      <textarea
+                        className="tv-input"
+                        name={field.name}
+                        defaultValue={draft[field.name!]}
+                        required={field.required}
+                        rows={5}
+                      />
+                    ) : (
+                      <input
+                        className="tv-input"
+                        name={field.name}
+                        defaultValue={draft[field.name!]}
+                        required={field.required}
+                      />
+                    ))}
+                </label>
+              ))}
+              {message ? (
+                <p className="tv-status" role={status.kind === "error" ? "alert" : "status"}>
+                  {message}
+                </p>
+              ) : null}
+              {status.kind !== "done" ? (
+                <div className="tv-actions">
+                  {previous ? (
+                    <Link className="tv-btn-ghost" href={stepPath(previous.slug)}>
+                      Back
+                    </Link>
+                  ) : null}
+                  <button className="tv-btn-lime" type="submit" disabled={status.kind === "busy"}>
+                    {nextStep ? "Save and continue" : "Submit"}
+                  </button>
+                </div>
+              ) : null}
+            </form>
+          )}
+        </div>
+      </section>
+    </main>
   );
-}
-
-/** The first step: the member's own account, then Continue to the profile. A visitor creates
- * an account first and comes back to the profile. */
-function StartView({ account }: { account: Account }) {
-  const bindings = bindDevices(startFrames, (tree, set) => {
-    const panel = tree.section("Account");
-    if (panel) {
-      const items = tree.children(panel);
-      const field = (label: string) => {
-        const at = items.findIndex((node: LayoutNode) => node.text === label);
-        const input = items[at + 1];
-        return at >= 0 && input && tree.base(input) === "Input" ? input : undefined;
-      };
-      for (const [label, value] of [
-        ["Name", account?.name ?? ""],
-        ["Email", account?.email ?? ""],
-      ] as const)
-        set(field(label), {
-          element: (
-            <input
-              className="figmaBoundInput"
-              aria-label={label}
-              value={value}
-              readOnly
-              disabled={!account}
-            />
-          ),
-        });
-      for (const button of tree.find(panel, "Button"))
-        if (tree.textIn(button)?.text === "Continue")
-          set(button, {
-            href: account
-              ? stepPath("profile")
-              : `/sign-up?return_to=${encodeURIComponent(stepPath("profile"))}`,
-            label: "Continue",
-          });
-    }
-    const progress = tree.section("Onboarding progress");
-    const line = progress && tree.children(progress)[1];
-    if (line?.text)
-      set(line, {
-        links: line.text.split(/(\s*·\s*)/).map((part) => {
-          const found = instructorOnboardingSteps.find((s) => s.name === part.trim());
-          return { text: part, href: found ? stepPath(found.slug) : undefined };
-        }),
-      });
-    bindFooter(tree, set);
-  });
-  return <FigmaLayoutView layouts={startFrames} bindings={bindings} />;
 }

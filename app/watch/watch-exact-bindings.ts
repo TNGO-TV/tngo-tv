@@ -1,6 +1,6 @@
 import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { bindDevices } from "../figma-layouts/bind";
-import { bindFooter } from "../academy/academy-exact-bindings";
+import { bindFooter } from "../figma-layouts/footer";
 import type { WatchTile } from "./watch-ui";
 
 export type WatchRows = { films: WatchTile[]; stories: WatchTile[]; flares: WatchTile[] };

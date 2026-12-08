@@ -1,94 +1,97 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import type { PublishedAcademyCourseDetail } from "../../../../lib/server/academy-public";
-import { bindDevices, linkLine } from "../../../figma-layouts/bind";
-import {
-  FigmaLayoutView,
-  type Device,
-  type RouteLayouts,
-} from "../../../figma-layouts/figma-layout-view";
-import data from "../../../figma-layouts/data/academy--purchase--_courseId.json";
-import { formatCourseDuration, humanize } from "../../academy-components";
 import { formatCoursePrice } from "../../_ui/media";
+import { CourseCover, courseFacts } from "../../_ui/course-card";
 import { EmbeddedPayment, money, type Order } from "./payment";
-import "./checkout.css";
 
+/** Paid course checkout: the course, the order summary (filled in once Stripe prices the
+ * order) and the embedded Stripe Payment Element. */
 export function CheckoutFrame({ course }: { course: PublishedAcademyCourseDetail }) {
   const [order, setOrder] = useState<Order | null>(null);
-  const layouts = data as unknown as RouteLayouts;
-  const panels: Partial<Record<Device, string>> = {};
-  const bindings = bindDevices(layouts, (tree, set, device) => {
-    const card = tree.section("Course card")!;
-    set(card, { href: "/academy/courses/" + encodeURIComponent(course.slug), label: course.title });
-    const title = tree.textNamed(card, "Course title");
-    set(title, { text: course.title, cmsText: true });
-    set(tree.textNamed(card, "Instructor"), { text: course.instructorName ?? "" });
-    set(tree.textNamed(card, "Price"), { text: formatCoursePrice(course) ?? "" });
-    set(tree.textNamed(card, "Level / Lessons / Hours"), {
-      text: [
-        course.level && humanize(course.level),
-        course.lessonCount > 0 &&
-          course.lessonCount + (course.lessonCount === 1 ? " lesson" : " lessons"),
-        formatCourseDuration(course.estimatedDurationMinutes),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    });
-    const media = tree.find(card, "Media")[0];
-    if (course.coverUrl) set(media, { image: { src: course.coverUrl, alt: "" } });
-    const rating = tree.find(card, "Rating").find((n) => n.text === null);
-    if (rating) {
-      const reviews = course.reviews ?? [];
-      const average = reviews.length
-        ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-        : null;
-      for (const n of tree.children(rating)) {
-        if (n.text === "Rating") set(n, { text: average?.toFixed(1) ?? "" });
-        if (n.text === "(Reviews)")
-          set(n, { text: reviews.length ? "(" + reviews.length + ")" : "" });
-        if (!reviews.length && n.text === null) set(n, { covered: true });
-      }
-    }
-    set(tree.textNamed(tree.root, "Checkout"), { heading: "h1" });
-    const summary = tree.section("Order summary")!;
-    for (const row of tree.children(summary)) {
-      const value = tree.children(row).filter((n) => n.text !== null)[1];
-      const name = tree.base(row);
-      if (!value) continue;
-      if (name === "Product") set(value, { text: order?.name ?? course.title, cmsText: true });
-      else if (name === "Subtotal" || name === "Tax" || name === "Total") {
-        const key = name === "Subtotal" ? "subtotal" : name === "Tax" ? "tax" : "amount";
-        set(value, { text: order ? money(order[key], order.currency) : "—" });
-      }
-    }
-    const panel = tree.section("Stripe payment")!;
-    panels[device] = panel.id;
-    set(panel, { covered: true });
-    const footer = tree.section("Footer")!;
-    const line = tree.textIn(footer);
-    if (line?.text)
-      set(line, {
-        links: linkLine(line.text, {
-          Terms: "/legal/terms",
-          Privacy: "/legal/privacy",
-          Community: "/legal/community",
-          Copyright: "/legal/copyright",
-        }),
-      });
-  });
+  const reviews = course.reviews ?? [];
+  const average = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : null;
+  const facts = courseFacts(course);
+  const rows: Array<[string, string]> = [
+    ["Product", order?.name ?? course.title],
+    ["Subtotal", order ? money(order.subtotal, order.currency) : "—"],
+    ["Tax", order ? money(order.tax, order.currency) : "—"],
+    ["Total", order ? money(order.amount, order.currency) : "—"],
+  ];
   return (
-    <FigmaLayoutView
-      layouts={layouts}
-      bindings={bindings}
-      overlay={{
-        nodes: panels,
-        label: "Stripe payment",
-        element: (
-          <div className="acLight courseCheckout">
+    <main id="main-content" className="tv-surface">
+      <section className="tv-section">
+        <div className="tv-container">
+          <nav aria-label="Breadcrumb">
+            <ol className="tv-crumbs">
+              <li>
+                <Link href="/academy">Academy</Link>
+              </li>
+              <li>
+                <Link href={`/academy/courses/${encodeURIComponent(course.slug)}`}>
+                  {course.title}
+                </Link>
+              </li>
+              <li>
+                <span aria-current="page">Checkout</span>
+              </li>
+            </ol>
+          </nav>
+          <h1 className="tv-h1">Checkout</h1>
+          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
+            <div className="grid content-start gap-6">
+              <Link
+                href={`/academy/courses/${encodeURIComponent(course.slug)}`}
+                className="grid border border-tv-line bg-tv-panel hover:border-tv-lime sm:grid-cols-[240px_minmax(0,1fr)]"
+                aria-label={course.title}
+              >
+                <CourseCover src={course.coverUrl} />
+                <div className="grid content-start gap-2 p-5">
+                  <span className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
+                    {course.academyChannelName}
+                  </span>
+                  <strong className="text-lg text-white">{course.title}</strong>
+                  {course.instructorName ? (
+                    <span className="text-xs text-tv-muted">{course.instructorName}</span>
+                  ) : null}
+                  {facts ? <span className="tv-mono text-[11px] text-tv-muted">{facts}</span> : null}
+                  {average !== null ? (
+                    <span className="tv-mono text-[11px] text-tv-muted">
+                      {average.toFixed(1)} / 5 ({reviews.length})
+                    </span>
+                  ) : null}
+                  {formatCoursePrice(course) ? (
+                    <strong className="tv-mono text-sm text-white">{formatCoursePrice(course)}</strong>
+                  ) : null}
+                </div>
+              </Link>
+              <section className="tv-panel" aria-labelledby="order-summary">
+                <h2 id="order-summary" className="tv-eyebrow">
+                  Order summary
+                </h2>
+                <dl className="mt-4 grid gap-3">
+                  {rows.map(([term, value]) => (
+                    <div
+                      key={term}
+                      className={
+                        "flex justify-between gap-4 text-sm" +
+                        (term === "Total" ? " border-t border-tv-line pt-3 font-bold text-white" : "")
+                      }
+                    >
+                      <dt className="text-tv-muted">{term}</dt>
+                      <dd className="text-white">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            </div>
             <EmbeddedPayment courseId={course.id} onOrder={setOrder} />
           </div>
-        ),
-      }}
-    />
+        </div>
+      </section>
+    </main>
   );
 }

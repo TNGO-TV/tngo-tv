@@ -5,111 +5,94 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type EnrollmentActionProps = {
-  accessModel: string;
+  accessModel: "free" | "paid";
   courseId: string;
   signInHref: string;
   signedIn: boolean;
-  testCheckoutAvailable: boolean;
   hasAccess?: boolean;
 };
 
-type ApiMessage = {
-  error?: string;
-  message?: string;
-};
+const library = (
+  <Link className="tv-btn-ghost" href="/academy/library">
+    My learning
+  </Link>
+);
 
+/** The course's one action: continue, buy (Stripe Payment Element only, embedded on
+ * /academy/purchase), sign in, or join a free course. */
 export function AcademyEnrollmentAction({
   accessModel,
   courseId,
   signInHref,
   signedIn,
-  testCheckoutAvailable,
   hasAccess = false,
 }: EnrollmentActionProps) {
   const router = useRouter();
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
+  const learn = `/academy/learn/${encodeURIComponent(courseId)}`;
 
-  if (signedIn && hasAccess) {
-    return <div className="academyEnrollment">
-      <Link className="academyJoinButton" href={`/academy/learn/${encodeURIComponent(courseId)}`}>Continue learning</Link>
-      <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
-    </div>;
-  }
-
-  // Paid Academy checkout is Stripe Payment Element only (docs/specs/academy.md).
-  // D1 courses use the embedded checkout on /academy/purchase.
-  if (accessModel === "paid") {
+  if (signedIn && hasAccess)
     return (
-      <div className="academyEnrollment">
-        <Link className="academyJoinButton" href={signedIn ? `/academy/purchase/${encodeURIComponent(courseId)}` : signInHref}>
+      <div className="tv-actions">
+        <Link className="tv-btn-lime" href={learn}>
+          Continue learning
+        </Link>
+        {library}
+      </div>
+    );
+  if (accessModel === "paid")
+    return (
+      <div className="tv-actions">
+        <Link
+          className="tv-btn-lime"
+          href={signedIn ? `/academy/purchase/${encodeURIComponent(courseId)}` : signInHref}
+        >
           Buy course
         </Link>
-        <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
+        {library}
       </div>
     );
-  }
-  if (accessModel !== "free") {
-    void testCheckoutAvailable;
+  if (!signedIn)
     return (
-      <div className="academyEnrollment academyEnrollmentUnavailable">
-        <button type="button" disabled>
-          Unavailable
-        </button>
-        <Link href="/academy/library">My learning</Link>
+      <div className="tv-actions">
+        <Link className="tv-btn-lime" href={signInHref}>
+          Sign in
+        </Link>
+        {library}
       </div>
     );
-  }
-
-  if (!signedIn) {
-    return (
-      <div className="academyEnrollment">
-        <Link className="academyJoinButton" href={signInHref}>Sign in</Link>
-        <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
-      </div>
-    );
-  }
 
   const join = async () => {
     setWorking(true);
     setMessage("");
     try {
-      const response = await fetch(
-        `/api/academy/courses/${encodeURIComponent(courseId)}/enroll`,
-        {
-          method: "POST",
-          cache: "no-store",
-          headers: { accept: "application/json" },
-        },
-      );
-      const result = await response.json().catch(() => null) as ApiMessage | null;
-      if (!response.ok) {
-        throw new Error(result?.message || "The course could not be joined.");
-      }
+      const response = await fetch(`/api/academy/courses/${encodeURIComponent(courseId)}/enroll`, {
+        method: "POST",
+        cache: "no-store",
+        headers: { accept: "application/json" },
+      });
+      const result = (await response.json().catch(() => null)) as { message?: string } | null;
+      if (!response.ok) throw new Error(result?.message || "The course could not be joined.");
       router.push(`/academy/learn/${encodeURIComponent(courseId)}`);
       router.refresh();
     } catch (reason) {
-      setMessage(
-        reason instanceof Error
-          ? reason.message
-          : "The course could not be joined.",
-      );
+      setMessage(reason instanceof Error ? reason.message : "The course could not be joined.");
       setWorking(false);
     }
   };
 
   return (
-    <div className="academyEnrollment">
-      <button
-        className="academyJoinButton"
-        type="button"
-        disabled={working}
-        onClick={() => void join()}
-      >
+    <div className="tv-actions">
+      <button className="tv-btn-lime" type="button" disabled={working} onClick={() => void join()}>
         {working ? "Joining…" : "Join free"}
       </button>
-      <Link className="academyEnrollmentSecondary" href="/academy/library">My learning</Link>
-      {message && <div className="academyEnrollmentMessage" role="alert">{message}</div>}
+      {library}
+      {message && (
+        <p className="tv-status w-full" role="alert">
+          {message}
+        </p>
+      )}
     </div>
   );
 }

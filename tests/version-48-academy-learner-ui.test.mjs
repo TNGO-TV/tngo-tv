@@ -16,25 +16,22 @@ test("published course detail offers free enrollment and explicit Stripe test ch
   assert.match(detail, /<AcademyCoursePaywall/);
   assert.match(paywall, /<AcademyEnrollmentAction/);
   assert.match(paywall, /courseId=\{course\.id\}/);
-  assert.match(paywall, /testCheckoutAvailable=\{course\.testCheckoutAvailable\}/);
   assert.match(enrollment, /accessModel === "paid"/);
   assert.match(enrollment, /Buy course/);
   assert.match(enrollment, /\/academy\/purchase\//);
-  assert.match(enrollment, />Sign in</);
+  assert.match(enrollment, />\s*Sign in\s*</);
   assert.match(enrollment, /Join free/);
   assert.match(enrollment, /\/api\/academy\/courses\/\$\{encodeURIComponent\(courseId\)\}\/enroll/);
   assert.match(
     enrollment,
     /router\.push\(\`\/academy\/learn\/\$\{encodeURIComponent\(courseId\)\}\`\)/,
   );
-  assert.match(enrollment, /<button type="button" disabled>/);
   assert.doesNotMatch(enrollment, /"Checkout"/);
   assert.doesNotMatch(enrollment, /checkout\.stripe\.com/);
   assert.match(enrollment, /Payment Element only/);
   assert.doesNotMatch(enrollment, /test checkout/i);
   assert.doesNotMatch(enrollment, /TEST MODE/);
   assert.doesNotMatch(enrollment, /no real charge/i);
-  assert.match(enrollment, /Unavailable/);
   assert.doesNotMatch(enrollment, /paymentIntent|simulate|mock checkout/i);
 });
 

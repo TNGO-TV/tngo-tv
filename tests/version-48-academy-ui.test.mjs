@@ -54,27 +54,13 @@ test("Academy catalogues use published inventory and the five approved channels"
   ];
   const home = await read("../app/academy/page.tsx");
   const channel = await read("../app/academy/_ui/channel-page.tsx");
-  // The catalogue is the approved Course catalogue frame; app/academy/academy-exact-bindings.ts fills it.
-  const catalogue = await read("../app/academy/academy-exact-bindings.ts");
-  const media = await read("../app/academy/_ui/media.tsx");
   for (const slug of routes)
     assert.match(await read(`../app/academy/${slug}/page.tsx`), new RegExp(`slug="${slug}"`));
   assert.match(home + channel, /listPublishedAcademyCourses/);
-  assert.doesNotMatch(home + channel, /MediaRow/);
-  assert.match(catalogue, /academyChannels\.find/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
-  assert.doesNotMatch(home, /CoursePlaceholder/);
-  assert.doesNotMatch(channel, /CoursePlaceholder/);
-  assert.doesNotMatch(catalogue, /CoursePlaceholder/);
-  // Empty catalogue must stay walkable: channel chips + the frame's card slots, never collapse to a blank stub.
-  assert.match(catalogue, /set\(chip, \{ href: academyChannelPath\(channel\.slug\) \}\)/);
-  assert.match(catalogue, /if \(courses\[index\]\) bindCourseCard/);
-  assert.doesNotMatch(catalogue, /return null/);
-  assert.match(media, /acPlacecard/);
-  assert.match(media, /className=\{\`taMedia\$\{ratio\}\`\}/);
-  assert.match(media, /acPlacecard/);
-  assert.match(await read("../lib/domain/academy-catalogue.ts"), /ACADEMY_HOME_PLACECARDS = 3/);
-  assert.match(await read("../lib/domain/academy-catalogue.ts"), /ACADEMY_CHANNEL_PLACECARDS = 9/);
+  // Every channel stays reachable from every channel page, with or without courses.
+  assert.match(channel, /academyChannels\.map/);
+  assert.match(channel, /<CourseGrid/);
 });
 
 test("Academy media tiles use the TNGO sizes and fill their frame", async () => {
@@ -124,10 +110,7 @@ test("Academy pages carry no old explanatory or empty-state copy", async () => {
     assert.doesNotMatch(source, new RegExp(fabricated, "i"));
   }
   assert.doesNotMatch(source, /const\s+(?:courses|instructors|ratings)\s*=\s*\[/);
-  assert.match(
-    await read("../app/academy/courses/[slug]/page.tsx"),
-    /course\.reviews && course\.reviews\.length > 0/,
-  );
+  assert.match(await read("../app/academy/courses/[slug]/page.tsx"), /reviews\.length \?/);
 });
 
 test("course detail is published-data-driven and exposes locked lesson state honestly", async () => {
@@ -141,7 +124,7 @@ test("course detail is published-data-driven and exposes locked lesson state hon
   assert.match(detail, /\[\.\.\.module\.lessons\]\.sort/);
   assert.match(detail, /access \? "Open" : course\.accessModel === "free" \? "Join" : "Unlock"/);
   assert.match(detail, /: "#course-access"/);
-  assert.match(detail, /className="acBuyCard"/);
+  assert.match(detail, /<AcademyCoursePaywall/);
   assert.doesNotMatch(detail, /<video|<audio|autoPlay|autoplay|youtube|vimeo/i);
 });
 
@@ -151,7 +134,7 @@ test("learner library requires identity and shows only account-backed enrollment
   assert.match(library, /requireCustomerUser\("\/academy\/library"\)/);
   assert.match(library, /getLearnerAcademyLibrary\(user\.accountUserId, user\.email\)/);
   assert.match(library, /course\.progressPercent/);
-  assert.match(library, /progress=\{course\.progressPercent\}/);
+  assert.match(library, /progress=\{\(course\) => progress\.get\(course\.id\)/);
   assert.doesNotMatch(library, /EmptyTiles/);
 });
 

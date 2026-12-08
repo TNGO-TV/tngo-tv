@@ -46,20 +46,9 @@ export const layout = async (slug) =>
   JSON.parse(
     await readFile(new URL(`../../app/figma-layouts/data/${slug}.json`, import.meta.url), "utf8"),
   );
-export async function academyBindings(extra = {}) {
-  return load("app/academy/academy-exact-bindings.ts", {
-    ...bind,
-    formatCourseDuration: () => null,
-    humanize: (value) => value,
-    formatCoursePrice: () => null,
-    academyChannels: [],
-    academyChannelPath: (slug) => `/academy/${slug}`,
-    ...extra,
-  });
-}
 export async function watchBindings() {
-  const academy = await academyBindings();
-  return load("app/watch/watch-exact-bindings.ts", { ...bind, bindFooter: academy.bindFooter });
+  const footer = await load("app/figma-layouts/footer.ts", { ...bind });
+  return load("app/watch/watch-exact-bindings.ts", { ...bind, bindFooter: footer.bindFooter });
 }
 export async function brandPageDeps() {
   const linkIcons = await load("app/channels/channel-link-icons.tsx");
