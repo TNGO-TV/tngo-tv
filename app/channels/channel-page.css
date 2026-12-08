@@ -50,6 +50,60 @@
 .channelActions {
   margin: 0;
 }
+.channelNameHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A brand's header: the whole logo, then one tight group of actions beside it (Follow, Buy Now,
+   Catalogue, Product Manuals, then the brand's social icons), set off by a hairline. */
+.channelActions--brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: 12px;
+  padding-left: 32px;
+  border-left: 1px solid var(--color-tv-line);
+  min-height: 56px;
+}
+.brandShopLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.brandSocialLinks {
+  display: flex;
+  gap: 8px;
+  margin-left: 14px;
+}
+.brandSocialLinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.brandSocialLinks a:hover,
+.brandSocialLinks a:focus-visible {
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-lime);
+}
+.brandSocialLinks a:focus-visible {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: 2px;
+}
 .channelBody {
   display: flex;
   flex-direction: column;
@@ -132,6 +186,30 @@
   .channelActions {
     margin-left: auto;
   }
+  /* Phones: logo and Follow on the top row, the three buttons as an even row beneath,
+     then the social icons. */
+  .channelActions--brand {
+    display: contents;
+  }
+  .channelActions--brand > :first-child {
+    margin-left: auto;
+  }
+  .brandShopLinks {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .brandShopLinks a {
+    padding-inline: 6px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .brandSocialLinks {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
 }
 .channelRow header {
   display: flex;
@@ -211,28 +289,42 @@
   overflow-wrap: anywhere;
   min-height: 2.5em;
 }
-/* A Flare is a social post: the picture, then its caption in ordinary reading type,
-   cut to three lines so every card in the row is the same height. The whole caption
-   shows when the Flare is opened. */
+/* A Flare is a social post: the picture, then its caption in ordinary reading type, cut to
+   two lines with "… more" so every card in the row is the same height. Pressing the card
+   opens the whole post. */
 .channelRow--flare .channelTile {
   gap: 10px;
+}
+.channelFlareCaptionWrap {
+  position: relative;
+  display: block;
 }
 .channelFlareCaption {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   margin: 0;
-  height: calc(3 * 1.45em);
+  height: calc(2 * 1.45em);
   font-size: 15px;
   font-weight: 400;
   line-height: 1.45;
-  color: var(--color-tv-muted);
+  color: #e5e7eb;
   overflow-wrap: break-word;
 }
-.channelTile:hover .channelFlareCaption,
-.channelTile:focus-visible .channelFlareCaption {
+.channelFlareMore {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding-left: 36px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-tv-muted);
+  background: linear-gradient(90deg, transparent, var(--color-tv-ink) 32px);
+}
+.channelTile:hover .channelFlareMore,
+.channelTile:focus-visible .channelFlareMore {
   color: #ffffff;
 }
 .channelTile p:not(.channelFlareCaption) {

@@ -25,6 +25,8 @@ export type ChannelViewData = {
   links: { label: string; href: string }[];
   follow?: ReactNode;
   play?: ReactNode;
+  /** More header actions after Follow, e.g. a brand's Buy Now, Catalogue, Manuals and socials. */
+  headerLinks?: ReactNode;
   /** The channel's full video library, linked from a full row. */
   libraryHref?: string;
   /** Replaces the plain link icons, e.g. a brand's Website and Contact buttons. */
@@ -72,13 +74,21 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
           ) : (
             <span className="channelMark tv-neutral-box" />
           )}
-          <div className="channelTitle">
-            <p className="tv-eyebrow">{data.kind}</p>
-            <h1 className="tv-h1">{data.name}</h1>
-          </div>
-          <div className="tv-actions channelActions">
+          {data.wideLogo ? (
+            // The whole logo already names the channel; the name stays for screen readers and search.
+            <h1 className="channelNameHidden">{data.name}</h1>
+          ) : (
+            <div className="channelTitle">
+              <p className="tv-eyebrow">{data.kind}</p>
+              <h1 className="tv-h1">{data.name}</h1>
+            </div>
+          )}
+          <div
+            className={`channelActions${data.wideLogo ? " channelActions--brand" : " tv-actions"}`}
+          >
             {data.follow}
             {data.play}
+            {data.headerLinks}
           </div>
         </div>
       </section>

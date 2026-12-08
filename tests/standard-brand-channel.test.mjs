@@ -81,7 +81,7 @@ test("verified catalogue binds thirty configured brands and excludes unverified/
 test("every configured brand routes through the same channel component and unknown brands fail closed", async () => {
   const ChannelView = () => null;
   const { BrandPage } = await load("app/manufacturers/brand-page.tsx", {
-    ChannelPlay: () => null,
+    BrandHeaderLinks: () => null,
     ChannelView,
     listNewsArticles: async () => [],
     homeNewsStory: () => ({}),

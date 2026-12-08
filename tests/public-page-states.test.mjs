@@ -124,7 +124,10 @@ async function brandPageDeps() {
       PublicAnchor: anchor,
       ChannelLinkIcons: linkIcons.ChannelLinkIcons,
     })),
-    ChannelPlay: () => null,
+    ...(await load("app/brands/brand-header-links.tsx", {
+      PublicAnchor: anchor,
+      ChannelLinkIcon: linkIcons.ChannelLinkIcon,
+    })),
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
     listNewsArticles: async () => [],
     homeNewsStory: () => ({}),
@@ -634,7 +637,7 @@ test("the desktop brand Contact button opens its links without an enclosing navi
   }
 });
 
-test("brand pages fill banner, Play and the Films row from approved brand films", async () => {
+test("brand pages fill banner and the Films row from approved brand films", async () => {
   const tile = (id, title) => ({
     id,
     title,
@@ -648,7 +651,6 @@ test("brand pages fill banner, Play and the Films row from approved brand films"
   const { BrandPage: Filled } = await load("app/manufacturers/brand-page.tsx", {
     ...brandPresentation,
     ...(await brandPageDeps()),
-    ChannelPlay: ({ item }) => React.createElement("a", { href: item.href }, "Play"),
     getBrandPresentation: async () => ({ films, stories: [], flares: [], banner: films[0] }),
   });
   const brand = launchManufacturerChannels.find((c) => c.slug === "archon-firearms");
@@ -658,7 +660,8 @@ test("brand pages fill banner, Play and the Films row from approved brand films"
     assert.ok(html.includes(`>${film.title}<`), film.title);
   }
   assert.ok(html.includes("brand-still/archon-firearms?item=f1"));
-  assert.match(html, />Play</);
+  // The films row plays each film; the header has no separate Play button.
+  assert.doesNotMatch(html, />Play</);
   assert.ok(html.includes(`>${brand.name}</h1>`));
 });
 test("Brand switcher marks only the current destination and retains directory recovery with no channels", async () => {
@@ -920,11 +923,33 @@ test("Brand page header shows the whole horizontal logo and its banner never cut
       surface: "light",
     },
   };
-  const html = renderToStaticMarkup(await BrandPage({ channel }));
+  const html = renderToStaticMarkup(
+    await BrandPage({
+      channel: {
+        ...channel,
+        shopLinks: [
+          { label: "Buy Now", href: "https://www.keltecweapons.com/shop/" },
+          { label: "Catalogue", href: "https://www.keltecweapons.com/catalog/" },
+          { label: "Product Manuals", href: "https://www.keltecweapons.com/manuals/" },
+        ],
+        socialLinks: [
+          { provider: "instagram", label: "Instagram", profileUrl: "https://www.instagram.com/keltecweapons/", handle: "" },
+          { provider: "youtube", label: "YouTube", profileUrl: "https://www.youtube.com/@KelTecWeapons", handle: "" },
+        ],
+      },
+    }),
+  );
   assert.match(
     html,
     /class="channelLogo"[^>]*src="\/api\/v1\/brand-artwork\/keltec\/logo_on_dark\?v=art_dark%3A2&amp;w=240"/,
   );
+  // The logo names the brand: the name is kept for screen readers only, with no Play button.
+  assert.match(html, /<h1 class="channelNameHidden">KelTec<\/h1>/);
+  assert.doesNotMatch(html, /class="tv-h1"/);
+  assert.doesNotMatch(html, />Play</);
+  const actions = html.slice(html.indexOf('class="channelActions channelActions--brand"'));
+  const order = ["Follow", "Buy Now", "Catalogue", "Product Manuals", "KelTec on Instagram", "KelTec on YouTube"].map((label) => actions.indexOf(label));
+  assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), String(order));
   assert.match(html, /class="channelLogo"[^>]*alt="KelTec logo"/);
   assert.doesNotMatch(html, /compact_mark/);
   assert.doesNotMatch(html, /class="channelMark"/);
@@ -941,13 +966,14 @@ test("Brand page header shows the whole horizontal logo and its banner never cut
   assert.match(phone, /\.channelTitle \{[^}]*order: 3;[^}]*flex-basis: 100%;/);
 });
 
-test("Brand page Flares read as social posts: picture, then a three-line caption in reading type", async () => {
+test("Brand page Flares read as social posts: picture, then a two-line caption in reading type with more", async () => {
   const css = await readFile(new URL("../app/channels/channel-page.css", import.meta.url), "utf8");
   const caption = css.match(/\.channelFlareCaption \{[^}]*\}/)[0];
-  assert.match(caption, /-webkit-line-clamp: 3;/);
-  assert.match(caption, /height: calc\(3 \* 1\.45em\);/);
+  assert.match(caption, /-webkit-line-clamp: 2;/);
+  assert.match(caption, /height: calc\(2 \* 1\.45em\);/);
   assert.match(caption, /font-weight: 400;/);
   assert.match(caption, /font-size: 15px;/);
   const media = await readFile(new URL("../app/channels/channel-media.tsx", import.meta.url), "utf8");
-  assert.match(media, /<p className="channelFlareCaption">\{item\.body\}<\/p>/);
+  assert.match(media, /<FlareCaption text=\{item\.body\} \/>/);
+  assert.match(media, /… more/);
 });

@@ -2,7 +2,7 @@ import { BrandContactAction } from "../brands/brand-contact-action";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
 import { ChannelView } from "../channels/channel-view";
-import { ChannelPlay } from "../channels/channel-media";
+import { BrandHeaderLinks } from "../brands/brand-header-links";
 import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
@@ -28,7 +28,6 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     ...(channel.contact.officialUrl
       ? [{ label: "Contact", href: channel.contact.officialUrl }]
       : []),
-    ...(channel.socialLinks ?? []).map((link) => ({ label: link.label, href: link.profileUrl })),
   ];
   const hero = channel.hero.image
     ? {
@@ -71,10 +70,14 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         links,
         libraryHref: `${channel.channelPath}/library`,
         follow: <BrandFollow slug={channel.slug} name={name} />,
-        play: (
-          <ChannelPlay
-            item={data.banner ?? data.films[0] ?? data.stories[0]}
-            stories={data.stories}
+        headerLinks: (
+          <BrandHeaderLinks
+            shop={channel.shopLinks ?? []}
+            social={(channel.socialLinks ?? []).map((link) => ({
+              label: link.label,
+              href: link.profileUrl,
+            }))}
+            owner={name}
           />
         ),
         contact: links.length ? (

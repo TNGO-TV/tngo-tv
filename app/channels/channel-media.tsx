@@ -211,6 +211,34 @@ export function ChannelRow({
   );
 }
 /** Build the third row only when it approaches the viewport, preserving its space. */
+/** A Flare's caption as a social feed shows it: two lines, then "… more" when there is more
+ * to read. Pressing the card opens the whole post. */
+function FlareCaption({ text }: { text: string }) {
+  const caption = useRef<HTMLSpanElement>(null),
+    [more, setMore] = useState(false);
+  useEffect(() => {
+    const element = caption.current;
+    if (!element) return;
+    const measure = () => setMore(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text]);
+  return (
+    <span className="channelFlareCaptionWrap">
+      <span className="channelFlareCaption" ref={caption}>
+        {text}
+      </span>
+      {more ? (
+        <span className="channelFlareMore" aria-hidden="true">
+          … more
+        </span>
+      ) : null}
+    </span>
+  );
+}
 export function ChannelFlares(props: { items: PublicFlare[]; slug: string; name: string }) {
   const section = useRef<HTMLElement>(null),
     [visible, setVisible] = useState(false);
@@ -306,7 +334,7 @@ function ChannelFlaresContent({
               height={item.height}
               loading="lazy"
             />
-            <p className="channelFlareCaption">{item.body}</p>
+            <FlareCaption text={item.body} />
           </button>
         ))}
       </div>

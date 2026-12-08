@@ -474,3 +474,25 @@ test('suspending a Creator workspace during draft save prevents the draft and it
   assert.equal(f.raw.prepare("SELECT count(*) n FROM channel_audit_events WHERE action='channel_public_profile.saved'").get().n,0);
  }finally{f.close();}
 });
+
+test('brand header links: Buy Now, Catalogue, Manuals and four social networks, HTTPS on the right hosts', async () => {
+    const deps = { getD1: () => null, apiError: () => null, requestId: () => 'r', ...await load('lib/server/crypto.ts') };
+    Object.assign(deps, await load('lib/server/brand-studio.ts', deps), await load('lib/domain/channel-studio.ts'));
+    const { validateBrandProfileDraft } = await load('lib/server/brand-public-profiles.ts', deps);
+    const base = { description: 'Rifles.', officialContactUrl: 'https://brand.example/contact', recipients: [{ id: 'sales', label: 'Sales', email: 'sales@brand.example' }] };
+    const draft = validateBrandProfileDraft({
+        ...base,
+        buyUrl: 'https://brand.example/shop',
+        catalogueUrl: 'https://brand.example/catalogue.pdf',
+        manualsUrl: '',
+        social: { instagram: 'https://www.instagram.com/brand/', youtube: 'https://youtube.com/@brand', x: '', facebook: 'https://m.facebook.com/brand' },
+    });
+    assert.equal(draft.buyUrl, 'https://brand.example/shop');
+    assert.equal(draft.catalogueUrl, 'https://brand.example/catalogue.pdf');
+    assert.equal('manualsUrl' in draft, false);
+    assert.deepEqual(Object.keys(draft.social), ['instagram', 'youtube', 'facebook']);
+    assert.throws(() => validateBrandProfileDraft({ ...base, buyUrl: 'http://brand.example/shop' }), e => e.code === 'PROFILE_URL_INVALID');
+    assert.throws(() => validateBrandProfileDraft({ ...base, social: { instagram: 'https://evil.example/brand' } }), e => e.code === 'PROFILE_SOCIAL_INVALID');
+    assert.throws(() => validateBrandProfileDraft({ ...base, social: { tiktok: 'https://tiktok.com/@brand' } }), e => e.code === 'PROFILE_SOCIAL_INVALID');
+    assert.throws(() => validateBrandProfileDraft({ description: 'Me.', buyUrl: 'https://me.example' }, 'creator'), e => e.code === 'PROFILE_SHOP_INVALID');
+});

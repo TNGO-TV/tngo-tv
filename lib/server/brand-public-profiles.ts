@@ -19,9 +19,27 @@ type Recipient = {
   label: string;
   email: string;
 };
+export const BRAND_SOCIAL_NETWORKS = [
+  { key: "instagram", label: "Instagram", hosts: ["instagram.com"] },
+  { key: "youtube", label: "YouTube", hosts: ["youtube.com", "youtu.be"] },
+  { key: "x", label: "X", hosts: ["x.com", "twitter.com"] },
+  { key: "facebook", label: "Facebook", hosts: ["facebook.com", "fb.com"] },
+] as const;
+export type BrandSocialKey = (typeof BRAND_SOCIAL_NETWORKS)[number]["key"];
+/** A brand's header buttons: where to buy, its catalogue and its product manuals. */
+export const BRAND_SHOP_LINKS = [
+  { key: "buyUrl", label: "Buy Now" },
+  { key: "catalogueUrl", label: "Catalogue" },
+  { key: "manualsUrl", label: "Product Manuals" },
+] as const;
+export type BrandShopKey = (typeof BRAND_SHOP_LINKS)[number]["key"];
 type Draft = {
   description: string;
   websiteUrl?: string;
+  buyUrl?: string;
+  catalogueUrl?: string;
+  manualsUrl?: string;
+  social?: Partial<Record<BrandSocialKey, string>>;
   updates?: Array<{ title: string; description: string; url: string; kind: string }>;
   userExperienceVideoIds?: string[];
   services?: Array<{ title: string; description: string; url: string }>;
@@ -146,6 +164,35 @@ export function validateBrandProfileDraft(
     return result;
   };
   const websiteUrl = body.websiteUrl ? secureUrl(body.websiteUrl) : undefined;
+  const shop: Partial<Record<BrandShopKey, string>> = {};
+  for (const { key } of BRAND_SHOP_LINKS) {
+    if (!body[key]) continue;
+    if (kind !== "manufacturer")
+      fail(
+        "PROFILE_SHOP_INVALID",
+        "Buy, catalogue and manual links belong to Brand profiles.",
+        400,
+      );
+    shop[key] = secureUrl(body[key]);
+  }
+  if (
+    body.social !== undefined &&
+    (!body.social || typeof body.social !== "object" || Array.isArray(body.social))
+  )
+    fail("PROFILE_SOCIAL_INVALID", "Enter valid social links.", 400);
+  const socialInput = (body.social ?? {}) as Record<string, unknown>;
+  if (Object.keys(socialInput).some((key) => !BRAND_SOCIAL_NETWORKS.some((n) => n.key === key)))
+    fail("PROFILE_SOCIAL_INVALID", "Use Instagram, YouTube, X and Facebook links.", 400);
+  const social: Partial<Record<BrandSocialKey, string>> = {};
+  for (const network of BRAND_SOCIAL_NETWORKS) {
+    const value = socialInput[network.key];
+    if (!value) continue;
+    const href = secureUrl(value);
+    const host = new URL(href).hostname.replace(/^(www\.|m\.)/, "");
+    if (!network.hosts.some((allowed) => host === allowed || host.endsWith(`.${allowed}`)))
+      fail("PROFILE_SOCIAL_INVALID", `Enter a ${network.label} address.`, 400);
+    social[network.key] = href;
+  }
   if (
     body.services !== undefined &&
     (kind !== "business" || !Array.isArray(body.services) || body.services.length > 12)
@@ -202,6 +249,8 @@ export function validateBrandProfileDraft(
     officialContactUrl,
     recipients,
     ...(websiteUrl ? { websiteUrl } : {}),
+    ...shop,
+    ...(Object.keys(social).length ? { social } : {}),
     ...(updates ? { updates } : {}),
     ...(services ? { services } : {}),
     ...(body.userExperienceVideoIds
@@ -702,6 +751,13 @@ function projectPublishedBrand(
     name: snapshot.name,
     description: snapshot.draft.description,
     websiteUrl: snapshot.draft.websiteUrl,
+    shopLinks: BRAND_SHOP_LINKS.flatMap(({ key, label }) =>
+      snapshot.draft[key] ? [{ label, href: snapshot.draft[key]! }] : [],
+    ),
+    socialLinks: BRAND_SOCIAL_NETWORKS.flatMap(({ key, label }) => {
+      const profileUrl = snapshot.draft.social?.[key];
+      return profileUrl ? [{ provider: key, label, profileUrl, handle: "" }] : [];
+    }),
     updates: snapshot.draft.updates,
     ...(kind === "business" ? { services: snapshot.draft.services ?? [] } : {}),
     userExperienceVideoIds: snapshot.draft.userExperienceVideoIds,
