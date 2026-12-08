@@ -5,8 +5,7 @@ Read these in order. Where they disagree with any older doc, prompt or runbook, 
 > **Figma is retired (owner, 6 Dec 2026).** TNGO no longer uses Figma. Do not match, compare against, export from or check pages with Figma, and do not add Figma tooling. Any older note, prompt, evidence file or runbook that says otherwise is void. Pages are being redesigned in code, page by page.
 
 1. This file.
-2. [Owner orders, 27 Oct](owner-orders-2026-10-27.md): every PR and where it went, the News finding, the prompts.
-3. [Decisions log](decisions.md): the owner's standing decisions.
+2. [Decisions log](decisions.md): the owner's standing decisions.
 
 ## The owner's rules (27 Oct)
 - **tngo.tv is the only site.** No test site, no old test domain, no tngo-tv-test, no previews. Never send the owner an old link.

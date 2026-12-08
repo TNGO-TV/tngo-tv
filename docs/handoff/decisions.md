@@ -24,7 +24,7 @@ Direct owner instruction verified in independent review chat `01a1a2dc-5354-7792
 ## 3 November 2026 (owner, reaffirmed in Command)
 
 **Academy acceptance**
-- Exact H5P release binding is resolved. The implemented fix is `b08d1713`, with migration journal registration `87c193bd`; the combined source at `87c193bd` passed the complete 1,855-test verification. Evidence: `docs/testing/evidence/HOME-H5P-RELEASE-BINDING-20261103/verification.json`.
+- Exact H5P release binding is resolved. The implemented fix is `b08d1713`, with migration journal registration `87c193bd`; the combined source at `87c193bd` passed the complete 1,855-test verification.
 - Feature, integration and deployment acceptance requirements remain in force.
 - No questions are required for these directions. Command forwarded them to the Academy implementation chat and the independent reviewer.
 

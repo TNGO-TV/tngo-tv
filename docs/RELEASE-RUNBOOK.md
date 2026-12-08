@@ -7,7 +7,7 @@ Owner orders, 27 Oct 2026. These replace every earlier release instruction. Wher
 - **The only site:** https://tngo.tv. There is no test site and no preview site.
 - **Repo:** `TNGO-TV/tngo-tv`. Integration branch: `claude/integrate-lanes-20261009`.
 - **Figma is retired (owner, 6 Dec 2026).** Pages are not checked against Figma.
-- **Rules:** docs/handoff/HANDOVER.md, docs/handoff/owner-orders-2026-10-27.md and docs/handoff/decisions.md.
+- **Rules:** docs/handoff/HANDOVER.md and docs/handoff/decisions.md.
 
 ---
 
