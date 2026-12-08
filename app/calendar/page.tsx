@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "../figma-layouts/visitor-navigation";
+import Link from "../visitor-navigation";
 import type { Metadata } from "next";
 import { logError } from "../../lib/server/log";
 import { listCalendarEvents } from "../../lib/server/calendar";

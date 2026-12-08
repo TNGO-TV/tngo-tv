@@ -21,8 +21,7 @@ async function load(file, deps = {}) {
   const key = "__public_page_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = {
     React,
-    pageFrameForPath: () => undefined,
-    FigmaPageFrame: ({ children }) => children,
+    SiteFrame: ({ children }) => children,
     ...deps,
   };
   const js = transpileFixture(
@@ -93,7 +92,6 @@ test("public shell omits disabled account runtime and keeps configured children 
   assert.equal(calls, 1);
 });
 const brandPresentation = await load("lib/domain/brand-presentation.ts");
-const figma = await import("./support/figma-layout-fixture.mjs");
 // The brand page renders through the real ChannelView; its client rows draw plain tiles here.
 async function brandPageDeps() {
   const anchor = ({ children, ...props }) => React.createElement("a", props, children);
@@ -152,9 +150,6 @@ const placecard = await load("app/home-sections/placecard.tsx", {
   ...(await load("lib/domain/media-placeholders.ts")),
 });
 const academyLayout = await load("lib/domain/academy-layout.ts");
-const homeDesktopFrame = JSON.parse(
-  await readFile(new URL("../app/homepage/frames/desktop.json", import.meta.url), "utf8"),
-);
 const loadHomeView = (viewport) =>
   load("app/homepage-view.tsx", {
     ...hooks,
@@ -167,7 +162,6 @@ const loadHomeView = (viewport) =>
     EditorialTvNavigation: () => null,
     HomeBottomNav: () => null,
     AgeGateBoundary: () => null,
-    EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
     FilmPlayer: ({ endpoint }) =>
       React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
     emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
@@ -176,9 +170,7 @@ const loadHomeView = (viewport) =>
     TngoAgeGate: () => null,
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
   });
-const { HomepageView: HomepageFrameView } = await loadHomeView({ device: "desktop", width: 1440 });
-const HomepageView = (props) =>
-  React.createElement(HomepageFrameView, { frames: { desktop: homeDesktopFrame }, ...props });
+const { HomepageView } = await loadHomeView({ device: "desktop", width: 1440 });
 const channel = {
   slug: "hardy-rifles",
   name: "Hardy Rifles",
@@ -483,20 +475,6 @@ test("Homepage download slots retain their identity when optional icon or store 
       name,
     );
   }
-  const css = await readFile(
-    new URL("../app/home-sections/home-approved.css", import.meta.url),
-    "utf8",
-  );
-  assert.doesNotMatch(
-    css,
-    /\.edAppBadges[^{}]*:first-child/,
-    "optional media must never inherit geometry from DOM position",
-  );
-  assert.match(css, /\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s*\{\s*width:\s*64px/);
-  assert.match(
-    css,
-    /\.edAppBadges\s*>\s*a\[data-slot="app-icon"\]\s+\.edMedia\s*\{\s*aspect-ratio:\s*1\s*;/,
-  );
 });
 
 test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and omits demo handles", () => {

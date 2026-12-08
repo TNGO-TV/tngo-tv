@@ -17,7 +17,7 @@ export function Media({ kind = "film", src }: { kind?: MediaKind; src?: string |
   );
 }
 
-/** Empty catalogue slots keep Figma tile geometry, with their Figma label. No invented copy. */
+/** Empty catalogue slots keep their tile shape as neutral boxes. No invented copy. */
 export function EmptyTiles({ count, kind = "film" }: { kind?: MediaKind; count: number }) {
   if (count <= 0) return null;
   const ratio = kind === "story" ? " isStory" : kind === "flare" ? " isFlare" : "";

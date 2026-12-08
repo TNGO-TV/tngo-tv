@@ -207,9 +207,7 @@ test(
             return (
               el &&
               Object.fromEntries(
-                [...el.attributes]
-                  .filter((a) => !["style", "data-figma-node"].includes(a.name))
-                  .map((a) => [a.name, a.value]),
+                [...el.attributes].filter((a) => a.name !== "style").map((a) => [a.name, a.value]),
               )
             );
           },

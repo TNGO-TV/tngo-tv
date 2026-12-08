@@ -1,6 +1,6 @@
 /* Studio tools, drawn inside the Studio tool panel (studio-frame.tsx). */
 .studioTool {
-  --studio-placeholder: var(--placeholder);
+  --studio-placeholder: var(--color-tv-raised);
   color: var(--text);
   display: grid;
   font:

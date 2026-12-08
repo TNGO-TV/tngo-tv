@@ -8,7 +8,7 @@ import {
   type CreatorHomeRows,
 } from "../../lib/server/creator-home";
 import { AgeGateBoundary } from "../age-gate";
-import Link from "../figma-layouts/visitor-navigation";
+import Link from "../visitor-navigation";
 import "./creators-redesign.css";
 
 export const metadata: Metadata = {

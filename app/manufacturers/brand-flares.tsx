@@ -89,7 +89,7 @@ export function BrandFlares({
     captureProductEvent("flare_viewed", { brand_slug: slug });
   }, [visible.length, rollout, slug]);
 
-  // Nothing is hidden when empty (owner, 27 Oct): an empty Flares row shows its Figma placeholders.
+  // Nothing is hidden when empty: an empty Flares row shows neutral tiles.
   const placeholderRow = visible.length === 0;
   if (placeholderRow) {
     return (

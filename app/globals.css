@@ -11,11 +11,11 @@
   --color-tv-subdued: #6b7280;
   --font-tv-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
-/* Homepage hero: approved Figma TNGO colour VariableID:59:3. */
+/* Homepage hero colour. */
 :root{--home-hero-surface:#2A2E2B}
 /* Builder A: exact TNGO colour variables for light Shop/Account and dark Studio. */
 :root{--shop-light-page:#F5F6F1;--shop-light-deep:#FFFFFF;--shop-light-raised:#ECEEE7;--shop-light-border:#D8DCD2;--shop-light-text:#0B0D0C;--shop-light-muted:#4B534C;--shop-light-subdued:#7A837B;--shop-placeholder:#E2E5DD;--shop-dark-page:#0B0D0C;--shop-dark-deep:#050605;--shop-dark-panel:#151816;--shop-dark-raised:#1E221F;--shop-dark-border:#303630;--shop-dark-text:#F4F5EF;--shop-dark-muted:#A5ADA5;--shop-dark-subdued:#707A72}
-/* Approved TNGo design: Figma 14:7688, 7 October 2026. Shared integration surface. */
+/* Shared integration surface. */
 /* Plus Jakarta Sans is bundled on this site. No remote font requests. */
 /* Latin text and the symbols the pages use load the 34 KB LatinSymbols file. The full file loads only for the other characters it draws. */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans-LatinSymbols.woff2") format("woff2"),url("/fonts/PlusJakartaSans-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA-02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2190-2199,U+2212-2215,U+2264-2265,U+25A0-25CF,U+2605-2606,U+FEFF,U+FFFD}
@@ -64,29 +64,8 @@ dialog.age .ageCard h1:focus{outline:none}
 @media(max-height:640px){dialog.age .ageCard h1{font-size:30px;margin:14px 0}}
 footer .brand img{width:40px;height:40px;object-fit:contain}
 
-/* Placeholders (owner, 27 Oct 2026): every empty media slot shows its Figma shape and label to everyone.
-   Labels are kept equal to lib/domain/media-placeholders.ts by tests/media-placeholders.test.mjs. */
-[data-placeholder-kind]{position:relative;display:grid;place-items:center;overflow:hidden}
-[data-placeholder-kind]::after{font-size:clamp(11px,1vw,14px);font-weight:600;letter-spacing:.02em;color:currentColor;padding:0 12px;text-align:center;line-height:1.3}
-[data-placeholder-kind="film"]::after{content:"Film 16:9 · 1920×1080"}
-[data-placeholder-kind="image"]::after{content:"Image 16:9 · 1920×1080"}
-[data-placeholder-kind="portrait"]::after{content:"Image 4:5 · 1080×1350"}
-[data-placeholder-kind="story"]::after{content:"Story 9:16 · 1080×1920"}
-[data-placeholder-kind="flare"]::after{content:"Flare 4:5 · 1080×1350"}
-[data-placeholder-kind="banner"]::after{content:"Banner 2560×1440"}
-[data-placeholder-kind="logo"]::after{content:"Logo 1800×600"}
-[data-placeholder-kind="mark"]::after{content:"Mark 1200×1200"}
-[data-placeholder-kind="phone"]::after{content:"App screen 390×844"}
-[data-placeholder-kind="appIcon"]::after{content:"App icon 1:1"}
-[data-placeholder-kind="storeBadge"]::after{content:"Store badge 3:1"}
-.edTextPlaceholder{color:var(--subdued)}
-/* Figma media chip on every empty slot: VIDEO for films and stories, IMAGE for stills. */
-[data-placeholder-kind]::before{position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:999px;background:#0B0D0C;color:#F4F5EF;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.4}
-[data-placeholder-kind="film"]::before,[data-placeholder-kind="story"]::before{content:"● VIDEO"}
-[data-placeholder-kind="image"]::before,[data-placeholder-kind="portrait"]::before,[data-placeholder-kind="banner"]::before{content:"IMAGE"}
-[data-placeholder-kind="flare"]::before{content:"FLARE"}
-[data-placeholder-kind="phone"]::before{content:"APP SCREEN"}
-.edPlacecardText{display:block}
+/* An empty media slot is a plain neutral box at its shape: no size, format or chip text. */
+[data-placeholder-kind]{position:relative;overflow:hidden;background:var(--color-tv-raised)}
 /* Builder B: bindings matching the existing TNGO colour Light/Dark modes. */
 :root{--billing-light-page:#F5F6F1;--billing-light-panel:#FFF;--billing-light-raised:#ECEEE7;--billing-light-border:#D8DCD2;--billing-light-muted:#4B534C;--billing-dark-muted:var(--muted);--billing-dark-border:var(--border)}
 

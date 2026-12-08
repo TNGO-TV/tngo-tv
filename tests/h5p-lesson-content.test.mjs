@@ -1,9 +1,9 @@
-import { videoModel } from "./support/figma-layout-fixture.mjs";
+import { videoModel } from "./support/page-fixture.mjs";
 // H5P lesson states and the Course Studio builders' saved H5P content.
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import test from "node:test";
-import { quizModel, slideModel } from "./support/figma-layout-fixture.mjs";
+import { quizModel, slideModel } from "./support/page-fixture.mjs";
 
 const map = JSON.parse(await readFile("tests/fixtures/pages/routes.json", "utf8"));
 const pageFor = (route) => Object.values(map.pages).find((page) => page.route === route);

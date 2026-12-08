@@ -15,7 +15,7 @@ import {
 export { SocialError };
 export const now = () => new Date().toISOString();
 export const id = () => crypto.randomUUID();
-/** Local development and the Figma checker sign in with the trusted-ingress identity headers;
+/** Local development and the local page checker sign in with the trusted-ingress identity headers;
  * only on a loopback host and only when no Clerk session context exists. */
 function localUser(request: Request): CustomerUser | null {
   if (getCustomerContext() || !["localhost", "127.0.0.1"].includes(new URL(request.url).hostname))

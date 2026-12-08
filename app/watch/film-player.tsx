@@ -1,5 +1,5 @@
 "use client";
-import { useOpenJoin } from "../figma-layouts/visitor-navigation";
+import { useOpenJoin } from "../visitor-navigation";
 import { routeAccess } from "../../lib/domain/access";
 import "./film-player.css";
 import { ZinzanOverlay, type ZinzanExperience } from "./zinzan-overlay";

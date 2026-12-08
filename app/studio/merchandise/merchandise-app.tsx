@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
 import { hasCustomerSession } from "../../../lib/client/customer-session";
-import { TextPlaceholder } from "../../home-sections/placecard";
 import { shopMoney } from "../../shop/shop-app";
 type Product = {
   id: string;
@@ -370,18 +369,7 @@ export function MerchandiseView({
         className="shopRows shopStudioRows"
       >
         {!rows.length
-          ? Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="shopRow">
-                <div className="shopRowText">
-                  <TextPlaceholder as="h2" text="Title" />
-                  <TextPlaceholder text="Label" />
-                  <TextPlaceholder text="Price" />
-                </div>
-                <button className="shopButton shopOutline" disabled>
-                  {tab === "products" ? "Edit" : tab === "orders" ? "Refund" : "View"}
-                </button>
-              </div>
-            ))
+          ? <p className="tv-empty">{`No ${tab} yet.`}</p>
           : tab === "products"
             ? data.products.map((product) => (
                 <div className="shopRow" key={product.id}>

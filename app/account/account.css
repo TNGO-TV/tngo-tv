@@ -225,17 +225,7 @@
   }
 }
 
-/* Sign in / Sign up frames (82:14072, 193:411 families, dark). */
-.figmaExact .figmaBoundElement > .signInFrameCard {
-  position: relative;
-  height: auto;
-  flex: none;
-  width: min(640px, 100%);
-  color: #f4f5ef;
-  font:
-    400 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
-}
+/* Sign in and sign up. */
 .signInFrameCard .cl-rootBox {
   width: 100%;
   max-width: 100%;
@@ -249,12 +239,4 @@
   bottom: 80px;
   transform: translateX(-50%);
   z-index: 30;
-}
-
-.figmaExact .figmaBoundElement > .accountSessionLabel {
-  width: max-content;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
 }

@@ -1,6 +1,6 @@
 "use client";
 import { ChannelLinkIcons as MemberLinks, type ChannelLink } from "./channel-link-icons";
-import { useVisitor } from "../figma-layouts/visitor-navigation";
+import { useVisitor } from "../visitor-navigation";
 export function ChannelLinkIcons({ links, owner }: { links: ChannelLink[]; owner: string }) {
   if (!useVisitor()) return <MemberLinks links={links} owner={owner} />;
   return (

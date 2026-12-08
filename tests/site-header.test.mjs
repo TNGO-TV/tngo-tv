@@ -111,8 +111,8 @@ test("Menu opens and closes the phone menu; a link or Escape closes it and focus
   assert.equal(fixture.focused, true);
 });
 
-test("only the root page frame renders the header, and the old headers are gone", async () => {
-  const frame = await readFile(new URL("../app/figma-page-frame.tsx", import.meta.url), "utf8");
+test("only the site chrome renders the header, and the old headers are gone", async () => {
+  const frame = await readFile(new URL("../app/site-chrome.tsx", import.meta.url), "utf8");
   assert.match(frame, /<SiteHeader \/>/);
   const offenders = [];
   async function walk(dir) {
@@ -125,7 +125,7 @@ test("only the root page frame renders the header, and the old headers are gone"
         const source = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
         if (
           /<SiteHeader\b/.test(source) &&
-          !["app/figma-page-frame.tsx", "app/page-not-found/studio-header.tsx"].includes(path)
+          !["app/site-chrome.tsx", "app/page-not-found/studio-header.tsx"].includes(path)
         )
           offenders.push(path);
         if (/FoundationsHeader|EditorialHeader|BrandsNavigation|ShopHeader|r1-header/.test(source))
@@ -135,41 +135,4 @@ test("only the root page frame renders the header, and the old headers are gone"
   }
   await walk("app");
   assert.deepEqual(offenders, []);
-});
-
-test("drawn frame headers and phone bars are left out and the frame moves up by the header", async () => {
-  const { frameSiteChrome } = await load("app/figma-layouts/figma-layout-view.tsx", {
-    React,
-    useViewport: () => ({ device: "desktop", width: 1440 }),
-  });
-  const source = await readFile(
-    new URL("../app/figma-layouts/figma-layout-view.tsx", import.meta.url),
-    "utf8",
-  );
-  assert.match(source, /export function frameSiteChrome/);
-  const layout = {
-    nodes: [
-      { id: "root", parent: null, visible: true, box: [0, 0, 1440, 2000], name: "Page" },
-      { id: "wrap", parent: "root", visible: true, box: [0, 0, 1440, 88], name: "Site header" },
-      {
-        id: "head",
-        parent: "wrap",
-        visible: true,
-        box: [0, 0, 1440, 88],
-        name: "Header / Desktop",
-      },
-      { id: "body", parent: "root", visible: true, box: [0, 88, 1440, 1832], name: "Body" },
-      {
-        id: "bar",
-        parent: "root",
-        visible: true,
-        box: [0, 1920, 1440, 80],
-        name: "Bottom bar / Phone",
-      },
-    ],
-  };
-  const chrome = frameSiteChrome(layout);
-  assert.deepEqual([...chrome.hidden].sort(), ["bar", "wrap"]);
-  assert.equal(chrome.top, 88);
-  assert.equal(chrome.bottom, 80);
 });
