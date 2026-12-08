@@ -19,7 +19,7 @@ const row = (kind, w, h, label) => `
       .map(
         (n) => `<a class="channelTile" href="#">
           <img data-media="${w}x${h}" src="${svg(w, h)}" width="${w}" height="${h}" alt="">
-          ${kind === "flare" ? `<p class="channelCaption">Caption ${n}</p>` : `<h3>Title ${n}</h3><p>${label}</p>`}
+          ${kind === "flare" ? `<span class="channelFlareCaptionWrap"><span class="channelFlareCaption">Caption ${n}</span></span>` : `<h3>Title ${n}</h3><p>${label}</p>`}
         </a>`,
       )
       .join("")}</div></section>`;
