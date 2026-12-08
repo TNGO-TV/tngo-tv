@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { StoryPlayback } from "./story-playback";
 import type { SocialProfile } from "../../lib/domain/social";
-import { DataState, SocialEmptyTile, ReportButton, SocialModal, useSocialData } from "./social-app";
+import { parseStoryEdit, storyPlacement } from "../../lib/domain/story-edit";
+import { DataState, useSocialData } from "./social-data";
+import { Icon, ICONS } from "./social-chrome";
+import { Avatar, ReportButton, SocialEmptyTile, SocialModal, timeAgo } from "./social-ui";
 
 type Story = {
   id: string;
@@ -20,6 +23,8 @@ type Story = {
   mine: string | null;
   flipped: number;
   saved: number;
+  created_at?: string;
+  edit?: unknown;
 };
 async function storyApi<T>(path: string, body: unknown = {}): Promise<T> {
   const r = await fetch("/api/social/stories/" + path, {
@@ -31,35 +36,50 @@ async function storyApi<T>(path: string, body: unknown = {}): Promise<T> {
   if (!r.ok) throw socialResponseError(r, value.error, "STORY_UNAVAILABLE");
   return value;
 }
-export function StoriesRow({ mode = "discover" }: { mode?: string }) {
+/** The Stories strip: your own "add" tile first, then everyone's Stories as tall tiles. */
+export function StoriesRow({
+  mode = "discover",
+  saved = false,
+}: {
+  mode?: string;
+  saved?: boolean;
+}) {
   const { data, error, reload } = useSocialData("stories?mode=" + mode);
   const items = data?.stories as Story[] | undefined;
+  if (saved && !items?.length && !error) return null;
   return (
-    <section>
-      <div className="socialTitle">
-        <h2>Stories</h2>
-        <Link className="socialPill" href="/social/stories/create">
-          New Story
-        </Link>
-      </div>
-      <DataState data={data} error={error} retry={reload} />
-      <div className="socialStories">
-        {items?.length
-          ? items.map((s) => (
-              <div className="socialStoryTile" key={s.id}>
-                <Link href={"/social/stories/" + s.id}>
-                  <img src={s.poster} width={1080} height={1920} alt="" />
-                  <span>{s.name}</span>
-                </Link>
-                <ReportButton type="story" id={s.id} />
-              </div>
-            ))
-          : [0, 1, 2, 3, 4, 5].map((n) => (
-              <div className="socialStoryTile socialEmptyStory" key={n}>
+    <section className="sx-stories" aria-label={saved ? "Saved Stories" : "Stories"}>
+      {saved && <h2 className="sx-sectionTitle">Saved Stories</h2>}
+      <div className="sx-storyTrack socialStories">
+        {!saved && (
+          <Link className="sx-story add" href="/social/stories/create">
+            <span className="sx-storyArt">
+              <Icon size={26}>{ICONS.add}</Icon>
+            </span>
+            <span className="sx-storyName">Your Story</span>
+          </Link>
+        )}
+        {items?.map((s) => (
+          <Link className="sx-story" key={s.id} href={"/social/stories/" + s.id}>
+            <span className="sx-storyArt">
+              {s.poster ? (
+                <img src={s.poster} alt="" loading="lazy" />
+              ) : (
                 <SocialEmptyTile shape="story" />
-              </div>
-            ))}
+              )}
+              <Avatar name={s.name} size="sm" />
+            </span>
+            <span className="sx-storyName">{s.name}</span>
+          </Link>
+        ))}
+        {!items && !error && (
+          <span className="sx-storyLoading" role="status" aria-label="Loading Stories" />
+        )}
+        {!saved && items && !items.length && (
+          <p className="sx-storyHint">No Stories today. Short vertical videos, gone in 24 hours.</p>
+        )}
       </div>
+      {error && <DataState data={data} error={error} retry={reload} />}
     </section>
   );
 }
@@ -111,25 +131,51 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
       setFailure((e as Error).message);
     }
   };
+  const edit = parseStoryEdit(playing?.edit ?? story?.edit),
+    place = storyPlacement(edit);
+  // A Story shows only its chosen 9:16 window, the poster as well as the video.
+  const windowStyle = edit
+    ? {
+        position: "absolute" as const,
+        left: `${place.left * 100}%`,
+        top: `${place.top * 100}%`,
+        width: `${place.width * 100}%`,
+        height: `${place.height * 100}%`,
+        objectFit: "fill" as const,
+      }
+    : undefined;
+  const pressed = (kind: string) =>
+    actions[kind] ??
+    (kind === "bunker"
+      ? !!story?.saved
+      : kind === "flip"
+        ? !!story?.flipped
+        : story?.mine === kind);
   return (
-    <>
-      <div className="socialTitle">
-        <h1>Stories</h1>
-        <Link className="socialPill" href="/social/stories/create">
-          New Story
-        </Link>
-      </div>
+    <div className="sx-storyView">
       <DataState data={data} error={error} retry={reload} />
       {story && (
         <>
-          <div className="socialStoryViewer">
-            <div className="socialStoryProgress" aria-label="Story progress">
+          <div className="sx-storyStage socialStoryViewer">
+            <div className="sx-storyBars" aria-label="Story progress">
               {(items?.length ? items : [story]).map((s, i) => (
                 <progress key={s.id} max={1} value={i < index ? 1 : s.id === id ? progress : 0} />
               ))}
             </div>
+            <header className="sx-storyTop">
+              <Link className="sx-who" href={"/social/profiles/" + story.profile_id}>
+                <Avatar name={story.name} size="sm" />
+                <span className="sx-whoText">
+                  <strong>{story.name}</strong>
+                  {story.created_at && <small>{timeAgo(story.created_at)}</small>}
+                </span>
+              </Link>
+              <Link className="sx-iconBtn" href="/social" aria-label="Close Story">
+                <Icon size={18}>{ICONS.close}</Icon>
+              </Link>
+            </header>
             <div
-              className="socialStoryPicture"
+              className="sx-storyPicture socialStoryPicture"
               onTouchStart={(e) => {
                 const point = e.touches[0];
                 touch.current =
@@ -156,19 +202,26 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                   title={playing.caption || playing.name}
                   manifestUrl={playing.url}
                   poster={playing.poster}
-                  edit={null}
+                  edit={edit}
                   onProgress={setProgress}
                   onEnded={() => move(1)}
                 />
               ) : (
                 <>
                   {story.poster && !posterFailed ? (
-                    <img src={story.poster} alt="" onError={() => setPosterFailed(true)} />
+                    <img
+                      src={story.poster}
+                      alt=""
+                      style={windowStyle}
+                      onError={() => setPosterFailed(true)}
+                    />
                   ) : (
                     <SocialEmptyTile shape="story" />
                   )}
                   <button
-                    className="socialPill primary socialStoryPlay"
+                    type="button"
+                    className="sx-play"
+                    aria-label="Play Story"
                     onClick={async () => {
                       try {
                         const value = await storyApi<{ story: Story }>(id + "/play");
@@ -178,84 +231,112 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                       }
                     }}
                   >
-                    Play
+                    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                      <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+                    </svg>
                   </button>
                 </>
               )}
               <button
-                className="socialStoryZone left"
+                type="button"
+                className="sx-storyZone left"
                 aria-label="Previous Story"
                 onClick={() => move(-1)}
               />
               <button
-                className="socialStoryZone right"
+                type="button"
+                className="sx-storyZone right"
                 aria-label="Next Story"
                 onClick={() => move(1)}
               />
             </div>
-            <Link href={"/social/profiles/" + story.profile_id}>{story.name}</Link>
-            {story.caption && <p>{story.caption}</p>}
-            <div className="socialActions">
-              {["hit", "miss"].map((kind) => (
-                <button
-                  className="socialPill"
-                  aria-pressed={actions[kind] ?? story.mine === kind}
-                  key={kind}
-                  onClick={() => react(kind)}
-                >
-                  {kind === "hit" ? "Hit" : "Miss"}
-                </button>
-              ))}
-              <button className="socialPill" onClick={() => setFlip(true)}>
-                Flip
-              </button>
+            {story.caption && <p className="sx-storyCaption">{story.caption}</p>}
+          </div>
+          <div className="sx-storyActions socialActions">
+            {(["hit", "miss"] as const).map((kind) => (
               <button
-                className="socialPill"
-                aria-pressed={actions.bunker ?? !!story.saved}
-                onClick={() => react("bunker")}
+                type="button"
+                className={"sx-act " + kind}
+                aria-pressed={pressed(kind)}
+                key={kind}
+                onClick={() => react(kind)}
               >
-                Bunker
+                <Icon size={20}>{ICONS[kind]}</Icon>
+                <span>{kind === "hit" ? "Hit" : "Miss"}</span>
               </button>
-              <Link className="socialPill" href={"/social/comments/" + id + "/story"}>
-                Comments
-              </Link>
+            ))}
+            <Link className="sx-act" href={"/social/comments/" + id + "/story"}>
+              <Icon size={20}>{ICONS.reply}</Icon>
+              <span>Comments</span>
+            </Link>
+            <button
+              type="button"
+              className="sx-act"
+              aria-pressed={pressed("flip")}
+              onClick={() => setFlip(true)}
+            >
+              <Icon size={20}>{ICONS.flip}</Icon>
+              <span>Flip</span>
+            </button>
+            <button
+              type="button"
+              className="sx-act"
+              aria-label="Save to Bunker"
+              aria-pressed={pressed("bunker")}
+              onClick={() => react("bunker")}
+            >
+              <Icon size={20}>{ICONS.save}</Icon>
+              <span>Bunker</span>
+            </button>
+            {story.profile_id === me.id ? (
+              <button
+                type="button"
+                className="sx-act"
+                onClick={async () => {
+                  try {
+                    const r = await fetch("/api/social/stories/" + id + "/views", {
+                        cache: "no-store",
+                      }),
+                      v = (await r.json()) as {
+                        error?: string;
+                        views: Array<{ id: string; name: string }>;
+                        next?: { before: string; beforeId: string } | null;
+                      };
+                    if (!r.ok) throw socialResponseError(r, v.error);
+                    setViews(v.views);
+                    setViewsNext(v.next ?? null);
+                  } catch (e) {
+                    setFailure((e as Error).message);
+                  }
+                }}
+              >
+                <Icon size={20}>{ICONS.profile}</Icon>
+                <span>Viewed by</span>
+              </button>
+            ) : (
               <ReportButton type="story" id={id} />
-              {story.profile_id === me.id && (
-                <button
-                  className="socialPill"
-                  onClick={async () => {
-                    try {
-                      const r = await fetch("/api/social/stories/" + id + "/views", {
-                          cache: "no-store",
-                        }),
-                        v = (await r.json()) as {
-                          error?: string;
-                          views: Array<{ id: string; name: string }>;
-                          next?: { before: string; beforeId: string } | null;
-                        };
-                      if (!r.ok) throw socialResponseError(r, v.error);
-                      setViews(v.views);
-                      setViewsNext(v.next ?? null);
-                    } catch (e) {
-                      setFailure((e as Error).message);
-                    }
-                  }}
-                >
-                  Viewed by
-                </button>
-              )}
-            </div>
+            )}
           </div>
           {views && (
             <SocialModal title="Viewed by" close={() => setViews(null)}>
-              {views.map((v) => (
-                <Link key={v.id} href={"/social/profiles/" + v.id}>
-                  {v.name}
-                </Link>
-              ))}
+              {views.length ? (
+                <div className="sx-people compact">
+                  {views.map((v) => (
+                    <Link className="sx-who" key={v.id} href={"/social/profiles/" + v.id}>
+                      <Avatar name={v.name} size="sm" />
+                      <span className="sx-whoText">
+                        <strong>{v.name}</strong>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="sx-quiet">No one has watched this Story yet.</p>
+              )}
               {viewsNext && (
                 <button
-                  className="socialPill"
+                  type="button"
+                  className="sx-btn ghost"
                   onClick={async () => {
                     try {
                       const r = await fetch(
@@ -285,34 +366,42 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                     }
                   }}
                 >
-                  More
+                  Load more
                 </button>
               )}
             </SocialModal>
           )}
           {flip && (
-            <SocialModal title="Flip" close={() => setFlip(false)}>
-              <button className="socialPill" onClick={() => react("flip")}>
-                Flip to my feed
-              </button>
-              <button
-                className="socialPill"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(location.href);
-                    setFlip(false);
-                  } catch {
-                    setFailure("COPY_LINK_UNAVAILABLE");
-                  }
-                }}
-              >
-                Copy link
-              </button>
+            <SocialModal title="Flip this Story" close={() => setFlip(false)}>
+              <div className="sx-stack">
+                <button type="button" className="sx-btn primary" onClick={() => react("flip")}>
+                  <Icon size={18}>{ICONS.flip}</Icon>
+                  {pressed("flip") ? "Remove Flip" : "Flip to my followers"}
+                </button>
+                <button
+                  type="button"
+                  className="sx-btn ghost"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(location.href);
+                      setFlip(false);
+                    } catch {
+                      setFailure("COPY_LINK_UNAVAILABLE");
+                    }
+                  }}
+                >
+                  Copy link
+                </button>
+              </div>
             </SocialModal>
           )}
         </>
       )}
-      {failure && <p role="alert">{failure}</p>}
-    </>
+      {failure && (
+        <p className="sx-alert" role="alert">
+          {failure.replaceAll("_", " ")}
+        </p>
+      )}
+    </div>
   );
 }

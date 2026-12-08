@@ -2,8 +2,9 @@
 import { socialResponseError } from "./access-prompts";
 
 import type { SocialProfile } from "../../lib/domain/social";
-import { SocialFrame } from "./social-frames";
-import { bindLabels, type Kit } from "./frame-kit";
+import { Icon, ICONS } from "./social-chrome";
+import { SocialLink } from "./social-data";
+import { PageHead, Tabs } from "./social-ui";
 import { useEffect, useRef, useState } from "react";
 
 export function StoryComposer({ me }: { me: SocialProfile }) {
@@ -250,166 +251,39 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
   }
   const mmss = (seconds: number) =>
     `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
-  const primary =
+  // What the main button does now. The handler is looked up on click, never during render.
+  const primary: {
+    kind: "check" | "stop" | "create" | "publish";
+    label: string;
+    disabled: boolean;
+  } =
     draft?.status === "processing"
-      ? { label: "Check processing", run: check, disabled: busy }
+      ? { kind: "check", label: "Check processing", disabled: busy }
       : camera && isRecording
-        ? {
-            label: "Stop recording",
-            run: async () => {
-              finishRequested.current = true;
-            },
-            disabled: false,
-          }
+        ? { kind: "stop", label: "Stop recording", disabled: false }
         : !draft
           ? {
+              kind: "create",
               label: camera ? "Record" : source ? "Save draft" : "Publish Story",
-              run: create,
               disabled: busy || !shapeValid || (!source && !camera),
             }
-          : { label: "Publish Story", run: publish, disabled: busy || draft.status !== "draft" };
-  const range = (
-    label: string,
-    value: number,
-    min: number,
-    max: number,
-    step: number,
-    onChange: (n: number) => void,
-    text: string,
-  ) => (
-    <label className="figmaSocialRange">
-      <span>{label}</span>
-      <input
-        aria-label={label}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        disabled={busy || max <= min}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-      <output>{text}</output>
-    </label>
-  );
-  const bind = (k: Kit) => {
-    if (!k.content) return;
-    bindLabels(k, k.content, {
-      View: { href: "/social" },
-      Create: { onClick: () => undefined, pressed: true },
-      "Crop 9:16": {
-        onClick: () => setPanel("crop"),
-        pressed: panel === "crop",
-        disabled: !source && !camera,
-      },
-      Trim: {
-        onClick: () => setPanel("trim"),
-        pressed: panel === "trim",
-        disabled: camera || !source,
-      },
-      "Record in app": { onClick: () => void cameraOn(), pressed: camera, disabled: busy },
-      Upload: { onClick: () => fileInput.current?.click(), disabled: busy },
-      Public: { onClick: () => setVisibility("public"), pressed: visibility === "public" },
-      Followers: { onClick: () => setVisibility("followers"), pressed: visibility === "followers" },
-      Cancel: { href: "/social" },
-      Preview: {
-        onClick: () => {
-          void video.current?.play().catch(() => {});
-        },
-        disabled: !source || busy,
-      },
-      "Publish Story": {
-        onClick: () => void primary.run(),
-        disabled: primary.disabled,
-        label: primary.label,
-      },
-    });
-    const publishButton = k.controls(k.content).find((node) => k.textOf(node) === "Publish Story");
-    if (publishButton) k.set(k.texts(publishButton)[0], { text: primary.label });
-    const tile = k.first(k.content, "Tile / Story");
-    const media =
-      tile && (k.tree.children(tile).find((node) => k.tree.base(node) === "Media") ?? tile);
-    // Until there is a video or a camera, the frame's own Story placeholder shows.
-    if (media && (source || camera || draft)) k.set(media, { element: STAGE });
-    const input = (name: string, element: React.ReactNode) => {
-      for (const node of k
-        .controls(k.content!)
-        .filter((item) => k.tree.base(item) === "Input / " + name))
-        k.set(node, { element });
-    };
-    k.set(k.first(k.content, "Trim range"), {
-      meter: { value: duration ? ((end - start) / duration) * 100 : 0, label: "Trimmed length" },
-    });
-    input(
-      "Start · mm:ss",
-      range(
-        "Start",
-        start,
-        0,
-        Math.max(0, duration - 0.1),
-        0.1,
-        (n) => {
-          setStart(n);
-          setEnd(Math.min(duration, n + 60));
-        },
-        mmss(start),
-      ),
-    );
-    input(
-      "End · mm:ss",
-      range("End", end, start + 0.1, Math.min(duration, start + 60), 0.1, setEnd, mmss(end)),
-    );
-    input(
-      "Position X",
-      range(
-        "Position X",
-        offset.x,
-        0,
-        1,
-        0.01,
-        (x) => setOffset((old) => ({ ...old, x })),
-        Math.round(offset.x * 100) + "%",
-      ),
-    );
-    input(
-      "Position Y",
-      range(
-        "Position Y",
-        offset.y,
-        0,
-        1,
-        0.01,
-        (y) => setOffset((old) => ({ ...old, y })),
-        Math.round(offset.y * 100) + "%",
-      ),
-    );
-    input("Zoom", range("Zoom", zoom, 1, 3, 0.01, setZoom, zoom.toFixed(2) + "×"));
-    input(
-      "Position",
-      <input className="figmaSocialInput" aria-label="Position" placeholder="Position" disabled />,
-    );
-    const captionLayer = k.first(k.content, "Caption");
-    const captionInput =
-      captionLayer &&
-      k.tree.descendants(captionLayer).find((node) => k.tree.base(node).startsWith("Input /"));
-    if (captionInput)
-      k.set(captionInput, {
-        element: (
-          <textarea
-            className="figmaSocialInput"
-            aria-label="Caption"
-            placeholder="Caption"
-            rows={2}
-            maxLength={2200}
-            value={caption}
-            onChange={(e) => setCaption(e.target.value)}
-          />
-        ),
-      });
-  };
+          : {
+              kind: "publish",
+              label: "Publish Story",
+              disabled: busy || draft.status !== "draft",
+            };
+  function runPrimary() {
+    if (primary.kind === "check") return check();
+    if (primary.kind === "stop") {
+      finishRequested.current = true;
+      return;
+    }
+    if (primary.kind === "create") return create();
+    return publish();
+  }
   const STAGE = (
     <div
-      className="socialStoryPicture socialStoryCrop"
+      className="sx-storyPicture sx-storyCrop"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
@@ -467,8 +341,14 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
       />
     </div>
   );
+  const hasVideo = Boolean(source || camera || draft);
   return (
-    <SocialFrame route="/social/stories/create" me={me} active="New Flare" bind={bind}>
+    <div className="sx-create story">
+      <PageHead
+        eyebrow="New Story"
+        title="Post a Story"
+        lead={"Posting as " + me.name + ". A short vertical video, up to 60 seconds."}
+      />
       <input
         ref={fileInput}
         hidden
@@ -492,25 +372,230 @@ export function StoryComposer({ me }: { me: SocialProfile }) {
         }}
       />
       <canvas ref={canvas} hidden />
-      {busy && (
-        <p className="figmaExactStatus" role="status">
-          {elapsed.toFixed(0)} s
-        </p>
-      )}
-      {error && (
-        <p className="figmaExactStatus" role="alert">
-          {error.replaceAll("_", " ")}
-        </p>
-      )}
-      {draft && !busy && (
-        <p className="figmaExactStatus" role="status">
-          {draft.status === "processing"
-            ? "Processing"
-            : draft.status === "draft"
-              ? "Draft saved · ready to publish"
-              : "Error"}
-        </p>
-      )}
-    </SocialFrame>
+      <div className="sx-createGrid">
+        <section className="sx-createStage story" aria-label="Video">
+          {hasVideo ? (
+            STAGE
+          ) : (
+            <div className="sx-storyPicture sx-storyEmpty">
+              <span className="sx-dropHint">
+                <Icon size={30}>{ICONS.video}</Icon>
+                <strong>Add a video</strong>
+                <small>Upload one, or record it here.</small>
+              </span>
+            </div>
+          )}
+          <div className="sx-sourceButtons">
+            <button
+              type="button"
+              className="sx-btn ghost"
+              disabled={busy}
+              onClick={() => fileInput.current?.click()}
+            >
+              <Icon size={18}>{ICONS.image}</Icon>
+              Upload
+            </button>
+            <button
+              type="button"
+              className="sx-btn ghost"
+              aria-pressed={camera}
+              disabled={busy}
+              onClick={() => void cameraOn()}
+            >
+              <Icon size={18}>{ICONS.video}</Icon>
+              Record
+            </button>
+            <button
+              type="button"
+              className="sx-btn ghost"
+              disabled={!source || busy}
+              onClick={() => {
+                void video.current?.play().catch(() => {});
+              }}
+            >
+              Preview
+            </button>
+          </div>
+        </section>
+        <section className="sx-panel sx-createFields" aria-label="Details">
+          <Tabs
+            label="Adjust"
+            items={[
+              ["crop", "Crop 9:16"],
+              ["trim", "Trim"],
+            ]}
+            value={panel}
+            onChange={(value) => {
+              if (value === "trim" && (camera || !source)) return;
+              setPanel(value);
+            }}
+          />
+          {panel === "crop" ? (
+            <div className="sx-ranges">
+              <Range
+                label="Position X"
+                value={offset.x}
+                min={0}
+                max={1}
+                step={0.01}
+                disabled={busy}
+                onChange={(x) => setOffset((old) => ({ ...old, x }))}
+                text={Math.round(offset.x * 100) + "%"}
+              />
+              <Range
+                label="Position Y"
+                value={offset.y}
+                min={0}
+                max={1}
+                step={0.01}
+                disabled={busy}
+                onChange={(y) => setOffset((old) => ({ ...old, y }))}
+                text={Math.round(offset.y * 100) + "%"}
+              />
+              <Range
+                label="Zoom"
+                value={zoom}
+                min={1}
+                max={3}
+                step={0.01}
+                disabled={busy}
+                onChange={setZoom}
+                text={zoom.toFixed(2) + "×"}
+              />
+              <small className="sx-quiet">You can also drag the video to position it.</small>
+            </div>
+          ) : (
+            <div className="sx-ranges">
+              <meter
+                className="sx-meter"
+                aria-label="Trimmed length"
+                min={0}
+                max={100}
+                value={duration ? ((end - start) / duration) * 100 : 0}
+              />
+              <Range
+                label="Start"
+                value={start}
+                min={0}
+                max={Math.max(0, duration - 0.1)}
+                step={0.1}
+                disabled={busy}
+                onChange={(n) => {
+                  setStart(n);
+                  setEnd(Math.min(duration, n + 60));
+                }}
+                text={mmss(start)}
+              />
+              <Range
+                label="End"
+                value={end}
+                min={start + 0.1}
+                max={Math.min(duration, start + 60)}
+                step={0.1}
+                disabled={busy}
+                onChange={setEnd}
+                text={mmss(end)}
+              />
+            </div>
+          )}
+          <label className="sx-field">
+            <span>Caption</span>
+            <textarea
+              className="sx-input"
+              aria-label="Caption"
+              placeholder="Say something about it"
+              rows={3}
+              maxLength={2200}
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+            />
+          </label>
+          <div className="sx-field">
+            <span>Who can see it</span>
+            <Tabs
+              label="Who can see it"
+              variant="chips"
+              items={[
+                ["public", "Everyone"],
+                ["followers", "Followers"],
+              ]}
+              value={visibility as "public" | "followers"}
+              onChange={setVisibility}
+            />
+          </div>
+        </section>
+      </div>
+      <div className="sx-publishBar">
+        <div className="sx-publishStatus">
+          {busy && (
+            <p className="sx-note" role="status">
+              Working · {elapsed.toFixed(0)} s
+            </p>
+          )}
+          {error && (
+            <p className="sx-alert" role="alert">
+              {error.replaceAll("_", " ")}
+            </p>
+          )}
+          {draft && !busy && (
+            <p className="sx-note" role="status">
+              {draft.status === "processing"
+                ? "Processing your video"
+                : draft.status === "draft"
+                  ? "Draft saved · ready to publish"
+                  : "Something went wrong with this video"}
+            </p>
+          )}
+        </div>
+        <SocialLink className="sx-btn ghost" href="/social">
+          Cancel
+        </SocialLink>
+        <button
+          type="button"
+          className="sx-btn primary"
+          disabled={primary.disabled}
+          onClick={() => void runPrimary()}
+        >
+          {primary.label}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Range({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  text,
+  disabled,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (n: number) => void;
+  text: string;
+  disabled: boolean;
+}) {
+  return (
+    <label className="sx-range">
+      <span>{label}</span>
+      <input
+        aria-label={label}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled || max <= min}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+      <output>{text}</output>
+    </label>
   );
 }

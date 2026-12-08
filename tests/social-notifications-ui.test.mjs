@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-const source = () =>
-  readFile(new URL("../app/social/community-screens.tsx", import.meta.url), "utf8");
+// Compare code, not formatting: whitespace dropped and double quotes read as single quotes.
+const source = async () =>
+  (await readFile(new URL("../app/social/community-screens.tsx", import.meta.url), "utf8"))
+    .replace(/\s+/g, "")
+    .replaceAll('"', "'");
 
 test("Settings and Notifications expose Miss alongside Hit and Flip", async () => {
   const text = await source();
@@ -18,8 +21,8 @@ test("Settings and Notifications expose Miss alongside Hit and Flip", async () =
 
 test("Story comment notifications open the Story comments route; Story reactions open the Story", async () => {
   const text = await source();
-  const start = text.indexOf("export function NotificationsScreen");
-  const end = text.indexOf("function ClerkSecurity", start);
+  const start = text.indexOf("exportfunctionNotificationsScreen");
+  const end = text.indexOf("functionClerkSecurity", start);
   const body = text.slice(start, end);
   assert.match(
     body,

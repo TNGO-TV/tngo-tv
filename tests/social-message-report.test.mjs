@@ -4,14 +4,14 @@ import { build } from "esbuild";
 import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
 
-test("a thread keeps the frame's Report pill under your own messages, switched off", async (t) => {
+test("in a conversation only the other person's messages can be reported", async (t) => {
   const bundle = await build({
     stdin: {
       contents: `
         import {createRoot} from "react-dom/client";
-        import {MessagesFrame} from "./app/social/social-frames";
+        import {MessageView} from "./app/social/messages";
         createRoot(document.querySelector("main")).render(
-          <MessagesFrame me={{id:"me", displayName:"Me"}} peerId="peer"/>);
+          <MessageView me={{id:"me", name:"Me"}} peerId="peer" initialFlare={null}/>);
       `,
       loader: "tsx",
       resolveDir: process.cwd(),
@@ -45,7 +45,7 @@ test("a thread keeps the frame's Report pill under your own messages, switched o
     if (path === "/api/social/messages/peer")
       return r.fulfill({
         json: {
-          profile: { id: "peer", displayName: "Peer", kind: "creator" },
+          profile: { id: "peer", name: "Peer", type: "creator" },
           items: [message("m1", 1, "peer", "From them"), message("m2", 2, "me", "From me")],
         },
       });
@@ -55,11 +55,12 @@ test("a thread keeps the frame's Report pill under your own messages, switched o
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.getByText("From me", { exact: true }).waitFor();
 
-  const reports = page.getByRole("button", { name: "Report message" });
-  assert.equal(await reports.count(), 2);
-  // Theirs can be reported; yours shows the same pill with its word, switched off.
-  assert.equal(await reports.nth(0).isEnabled(), true);
-  assert.equal(await reports.nth(1).isDisabled(), true);
-  assert.equal((await reports.nth(1).innerText()).trim(), "Report");
+  const theirs = page.locator("article.received"),
+    mine = page.locator("article.sent");
+  assert.equal(await theirs.getByRole("button", { name: "Report" }).count(), 1);
+  // You can't report yourself, so your own messages carry no Report control.
+  assert.equal(await mine.getByRole("button", { name: "Report" }).count(), 0);
+  await theirs.getByRole("button", { name: "Report" }).click();
+  await page.getByRole("dialog", { name: "Report this message" }).waitFor();
   assert.deepEqual(pageErrors, []);
 });
