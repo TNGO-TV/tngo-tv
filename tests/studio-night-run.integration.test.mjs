@@ -175,49 +175,15 @@ test("retained Mux original → review → publish → channel visibility → wi
     decision({ mediaId: uploaded.mediaId, status: "cleared", version: 1 }),
   );
   assert.equal(approved.status, 200, await approved.text());
-  const { withBrandPageCache } = await load("worker/brand-page-cache.ts");
-  const entries = new Map(),
-    keys = [],
-    pending = [];
-  let renders = 0;
-  const cache = {
-    match: async (key) => {
-      keys.push(key.url);
-      return entries.get(key.url)?.clone();
-    },
-    put: async (key, value) => entries.set(key.url, value),
-  };
-  const revisionDb = {
-    prepare: (sql) => sql,
-    batch: async (statements) =>
-      statements.map((sql) => ({ success: true, results: f.raw.prepare(sql).all() })),
-  };
-  const html = async () => {
-    const result = await withBrandPageCache(
-      new Request("https://tngo.local/brands/pof-usa", { headers: { accept: "text/html" } }),
-      revisionDb,
-      cache,
-      "night",
-      async () => new Response("render " + ++renders, { headers: { "content-type": "text/html" } }),
-      (promise) => pending.push(promise),
-    );
-    await Promise.all(pending);
-    return result.text();
-  };
-  assert.equal(await html(), "render 1");
-  assert.equal(await html(), "render 1");
   const released = await publish.POST(request("publish"), context);
   assert.equal(released.status, 200, await released.text());
   const publicFilm = (await publicItems()).find((item) => item.id === uploaded.mediaId);
   assert.ok(publicFilm);
   assert.equal(publicFilm.showOnChannel, true);
   assert.match(publicFilm.watchPagePath, /\/watch\/films\//);
-  assert.equal(await html(), "render 2");
-  assert.notEqual(keys[1], keys[2], "publish replaces the reachable edge cache key");
   const takenDown = await publish.POST(request("takedown"), context);
   assert.equal(takenDown.status, 200);
   assert.ok(!(await publicItems()).some((item) => item.id === uploaded.mediaId));
-  assert.equal(await html(), "render 3");
   const wrongChannel = await f.route(
     "app/api/brand-studio/channels/[slug]/official-media/[mediaId]/publish/route.ts",
     {

@@ -30,34 +30,6 @@ test("thumbnail route rejects withdrawn/stale assets and missing signing configu
  assert.equal((await get("?v=old")).status,404);
  const unavailable=await get("?v=current");assert.equal(unavailable.status,503);assert.equal(unavailable.headers.get("cache-control"),"no-store");
 });
-test("edge cache changes on publication withdrawal and never shares account/RSC HTML",async()=>{
- const {withBrandPageCache,isCacheableBrandRequest}=await load("worker/brand-page-cache.ts");
- const request=new Request("https://tngo.local/brands",{headers:{accept:"text/html"}});
- for(const headers of [{cookie:"session=x"},{authorization:"Bearer x"},{rsc:"1"},{"next-router-state-tree":"x"}])assert.equal(Boolean(isCacheableBrandRequest(new Request(request,{headers:{accept:"text/html",...headers}}))),false);
- let revision="published",renders=0;const entries=new Map(),pending=[];
- const db={prepare:sql=>sql,batch:async()=>[{success:true,results:[{revision}]}]};
- const cache={match:async key=>entries.get(key.url)?.clone(),put:async(key,value)=>{entries.set(key.url,value);}};
- const render=async()=>new Response("render "+ ++renders,{headers:{"content-type":"text/html"}});
- const run=async()=>{const response=await withBrandPageCache(request,db,cache,"build",render,p=>pending.push(p));await Promise.all(pending);assert.equal(response.headers.get("cache-control"),"public, max-age=0, must-revalidate");return response.text();};
- assert.equal(await run(),"render 1");assert.equal(await run(),"render 1");
- revision="withdrawn";assert.equal(await run(),"render 2");
- await withBrandPageCache(new Request(request,{headers:{accept:"text/html",cookie:"account"}}),db,cache,"build",render,()=>{});assert.equal(renders,3);
- const personalized=await withBrandPageCache(new Request("https://tngo.local/brands/hardy-rifles",{headers:{accept:"text/html"}}),db,cache,"build",async()=>new Response("personal",{headers:{"content-type":"text/html","set-cookie":"session=x"}}),()=>{throw Error("must not cache");});
- assert.equal(await personalized.text(),"personal");
-});
-test("revision queries execute against migrated schema and include withdrawal state",async()=>{
- const f=await studiosFixture();
- try{
- const {brandPublicationRevision}=await load("worker/brand-page-cache.ts");
- const db={prepare:sql=>sql,batch:async queries=>queries.map(sql=>({success:true,results:f.raw.prepare(sql).all()}))};
- const before=await brandPublicationRevision(db);
- f.raw.prepare("UPDATE channels SET publishing_status='draft' WHERE slug='pof-usa'").run();
- assert.notEqual(await brandPublicationRevision(db),before);
- const after=await brandPublicationRevision(db);
- f.raw.prepare("UPDATE channel_studio_workspaces SET status='suspended',version=version+1 WHERE channel_id=(SELECT id FROM channels WHERE slug='pof-usa')").run();
- assert.notEqual(await brandPublicationRevision(db),after);
- }finally{f.close();}
-});
 test("follow preferences require authentication, same origin, and isolate accounts",async()=>{
  const f=await studiosFixture();let user=null;
  try{

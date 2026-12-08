@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium, expect } from "playwright/test";
-import { startCheckerWorker } from "../scripts/figma-worker.mjs";
+import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
 test("late profile save responses preserve newer edits", async (t) => {

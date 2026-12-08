@@ -1,13 +1,13 @@
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright/test";
-import { startCheckerWorker } from "../scripts/figma-worker.mjs";
+import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { editStudioOverview } from "./support/studio-overview-comparison.mjs";
 
 test("selected channel and unsaved Description determine the Overview comparison state", async (t) => {
   const map = JSON.parse(
-    await readFile(new URL("../docs/figma/page-map.json", import.meta.url), "utf8"),
+    await readFile(new URL("../tests/fixtures/pages/routes.json", import.meta.url), "utf8"),
   );
   const owner = map.pages["/brand-studio"];
   const worker = await startCheckerWorker(process.cwd(), [owner]);

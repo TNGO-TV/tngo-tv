@@ -22,15 +22,6 @@ export function foundingBrandMediaReviewBySlug(slug: string) {
   return foundingBrandMediaReviewChannels.find((channel) => channel.slug === slug) ?? null;
 }
 
-export function foundingBrandMediaReviewById(id: string) {
-  return foundingBrandMediaReviewChannels.find((channel) => channel.id === id) ?? null;
-}
-
-export function isAllowedFoundingBrandSection(slug: string, value: string) {
-  const channel = foundingBrandMediaReviewBySlug(slug);
-  return Boolean(channel?.sectionOptions.some((option) => option === value));
-}
-
 export function isAllowedFoundingBrandArtwork(slug: string, value: string) {
   const channel = foundingBrandMediaReviewBySlug(slug);
   return Boolean(channel?.artworkOptions.some((option) => option.path === value));

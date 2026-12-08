@@ -87,7 +87,7 @@ export async function startVisitorWorker(t, enforced = true) {
   await mkdir(d1, { recursive: true });
   await exec(
     process.execPath,
-    ["scripts/figma-local-d1.mjs", d1, id, settings.compatibility_date],
+    ["scripts/local-d1.mjs", d1, id, settings.compatibility_date],
     { ...options, cwd: repository },
   );
   const folder = join(d1, "miniflare-D1DatabaseObject");
@@ -96,7 +96,7 @@ export async function startVisitorWorker(t, enforced = true) {
   );
   const db = new DatabaseSync(join(folder, dbfile));
   try {
-    db.exec("DROP TABLE figma_check_local_identity;PRAGMA foreign_keys=ON");
+    db.exec("DROP TABLE fixture_check_local_identity;PRAGMA foreign_keys=ON");
     for (const file of (await readdir(join(repository, "drizzle")))
       .filter((f) => /^\d.*\.sql$/.test(f))
       .sort()) {
@@ -112,7 +112,7 @@ export async function startVisitorWorker(t, enforced = true) {
     db.prepare("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')").run(channel.id, channel.slug, channel.name);
     db.prepare("INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,recorded_by,effective_from) VALUES('visitor-disclosure','org_tngo',?,'official_channel_authorship',?,'fixture',CURRENT_TIMESTAMP)").run(channel.id, channel.officialChannelDisclosure);
     const map = JSON.parse(
-      await readFile(join(repository, "docs/figma/page-map.json"), "utf8"),
+      await readFile(join(repository, "tests/fixtures/pages/routes.json"), "utf8"),
     ).pages;
     for (const route of ["/news/[slug]", "/calendar/[id]"])
       db.exec(await readFile(join(repository, map[route].fixture), "utf8"));

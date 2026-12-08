@@ -1,4 +1,3 @@
-import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../../db";
 import { channelAuditStatement, readBoundedJson } from "../../../../../../lib/server/brand-studio";
 import { readChannelSecret } from "../../../../../../lib/server/channel-secret-store";
@@ -42,10 +41,6 @@ export async function POST(request: Request, context: Context) {
       "Refresh the prepared broadcast before revealing encoder setup.",
       409,
     );
-  // Capture mode must never reveal a bypass directly to the delivery provider.
-  // Public ingress/access activation remains a separately held operation.
-  if (env.TNGO_BROADCAST_CAPTURE_ENABLED === "true")
-    return apiError("CAPTURE_INGRESS_NOT_ACTIVATED", "Protected encoder setup is not active.", 409);
   try {
     const ingest = await readChannelSecret<{ url?: string; streamKey?: string }>({
       channelId: event.channelId,

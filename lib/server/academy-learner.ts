@@ -57,11 +57,6 @@ export async function requireAcademyLearner(
   };
 }
 
-export function academyLearnerId(value: string) {
-  const normalized = value.trim();
-  return normalized.length > 0 && normalized.length <= 200 ? normalized : null;
-}
-
 export function academyLearnerError(reason: unknown) {
   if (reason instanceof BrandStudioInputError) {
     return apiError(reason.code, reason.message, reason.status);

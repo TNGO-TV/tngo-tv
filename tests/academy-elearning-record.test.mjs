@@ -42,8 +42,6 @@ test("Creator is a channel page and does not list Academy classes", async () => 
     FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: "/creators/sign-up",
     getCreatorHomeRows: async () => ({ channels: [], films: [], stories: [], flares: [] }),
-    ...(await load("app/creators/creator-rows.tsx", {})),
-    ...(await (await import("./support/figma-layout-fixture.mjs")).creatorsPageDeps()),
   });
   const html = renderToStaticMarkup(await Page());
   assert.doesNotMatch(html, /id="classes"|PUBLISHED CLASSES|No published class is listed yet/);
@@ -55,16 +53,15 @@ test("Creator is a channel page and does not list Academy classes", async () => 
 });
 
 test("public Creator and Academy pages do not name the foundation", async () => {
-  const [page, catalogue, discovery, cards, creators, channel, films] = await Promise.all([
+  const [page, catalogue, discovery, cards, creators, channel] = await Promise.all([
     readFile("app/academy/courses/[slug]/page.tsx", "utf8"),
     readFile("app/academy/page.tsx", "utf8"),
     readFile("app/academy/_ui/channel-page.tsx", "utf8"),
     readFile("app/academy/_ui/media.tsx", "utf8"),
     readFile("app/creators/page.tsx", "utf8"),
     readFile("app/creators/[slug]/page.tsx", "utf8"),
-    readFile("app/creators/[slug]/creator-films.tsx", "utf8"),
   ]);
-  const publicPages = [page, catalogue, discovery, cards, creators, channel, films].join("\n");
+  const publicPages = [page, catalogue, discovery, cards, creators, channel].join("\n");
   assert.match(page, /getPublishedAcademyCourse\(slug\)/);
   assert.doesNotMatch(page, /readPublishedElearningCourse|academy\.tngo\.tv|<video/i);
   assert.doesNotMatch(
@@ -85,8 +82,5 @@ test("public Creator and Academy pages do not name the foundation", async () => 
     channel,
     /href="#creator-stories"|creatorSectionNav|id="creator-classes"|No Flares have been published|Hidden when|not a brand billboard/,
   );
-  assert.match(films, /id="creator-stories"/);
-  assert.match(films, /creatorFilmCard--story/);
-  assert.doesNotMatch(films, /creatorFilmCard--flare|>Flares</);
   await assert.rejects(readFile("lib/server/academy-classes.ts", "utf8"), { code: "ENOENT" });
 });

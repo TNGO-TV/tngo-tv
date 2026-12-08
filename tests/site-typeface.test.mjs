@@ -49,7 +49,6 @@ test("Latin text loads only the LatinSymbols file; the full file is fetched only
   for (const [file, family] of [
     ["../app/globals.css", "Plus Jakarta Sans"],
     ["../app/figma-layouts/figma-layout.css", "TNGO Exact Metrics"],
-    ["../app/homepage/approved-homepage.css", "TNGO Homepage Metrics"],
   ]) {
     const css = (await read(file)).toString("utf8").replace(/@media print\s*\{[\s\S]*?\}\s*\}/, "");
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]

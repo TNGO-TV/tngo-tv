@@ -2,15 +2,10 @@ import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
-import { tmpdir } from "node:os";
-import { Readable } from "node:stream";
-import { timingSafeEqual } from "node:crypto";
 import { load } from "./helpers/studios-fixture.mjs";
-import { createBroadcastCaptureClient } from "../scripts/lib/broadcast-capture-client.mjs";
-import { executeSupervisedBroadcastCapture } from "../scripts/lib/broadcast-capture-executor.mjs";
 import ts from "typescript";
 
 const OWNER = "broadcast-owner@tngo.tv";
@@ -113,7 +108,7 @@ async function loadRoute(name, dependencies) {
   source = source.replace(/^import .*;\r?\n/gm, "");
   const key = `__tngoRouteDeps_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
-  const injected = `const { env = {}, queueBroadcastCaptureStart, stopQueuedBroadcastCapture, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { env = {}, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
   const code = transpileFixture(injected + source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
@@ -491,775 +486,679 @@ test("audit exception is limited to listed Broadcast actions and leaves generic 
   db.raw.close();
 });
 
-for (const captureEnabled of [false, true])
-  for (const destinationCount of [1, 2])
-    test(`owner broadcast routes execute ${destinationCount}-destination lifecycle (capture=${captureEnabled}) against isolated SQLite with provider and secret fakes`, async (t) => {
-      const db = await migratedDatabase();
-      const audits = [];
-      const secrets = new Map();
-      const providerCalls = [];
-      const providerInputs = new Map();
-      const providerOutputs = new Map();
-      let failProvisionAfterAllocation = false;
-      let failStopVerification = false;
-      let outputSequence = 0;
+for (const destinationCount of [1, 2])
+  test(`owner broadcast routes execute ${destinationCount}-destination lifecycle against isolated SQLite with provider and secret fakes`, async (t) => {
+    const db = await migratedDatabase();
+    const audits = [];
+    const secrets = new Map();
+    const providerCalls = [];
+    const providerInputs = new Map();
+    const providerOutputs = new Map();
+    let failProvisionAfterAllocation = false;
+    let failStopVerification = false;
+    let outputSequence = 0;
 
-      const domain = await (async () => {
-        const source = await readFile(
-          new URL("../lib/domain/broadcast-control.ts", import.meta.url),
-          "utf8",
-        );
-        const code = transpileFixture(source, {
-          compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-        }).outputText;
-        return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
-      })();
+    const domain = await (async () => {
+      const source = await readFile(
+        new URL("../lib/domain/broadcast-control.ts", import.meta.url),
+        "utf8",
+      );
+      const code = transpileFixture(source, {
+        compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+      }).outputText;
+      return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
+    })();
 
-      const dependencies = {
-        getD1: () => db,
-        validateBroadcastDestination: domain.validateBroadcastDestination,
-        assertDestinationPolicy: domain.assertDestinationPolicy,
-        validateOfficialSocialProfile: domain.validateOfficialSocialProfile,
-        nextBroadcastStatus: domain.nextBroadcastStatus,
-        requireStudioOwner: async (request, options = {}) => {
-          if (request.headers.get("x-test-owner") !== OWNER)
-            return { response: Response.json({ message: "Owner required." }, { status: 401 }) };
-          if (options.sameOrigin && request.headers.get("origin") !== new URL(request.url).origin)
-            return {
-              response: Response.json({ message: "Same origin required." }, { status: 403 }),
-            };
-          return { actor: OWNER };
-        },
-        readBoundedJson: async (request) => {
-          if (request.headers.get("content-type") !== "application/json")
-            throw new Error("REQUEST_CONTENT_TYPE_INVALID");
-          const text = await request.text();
-          if (new TextEncoder().encode(text).byteLength > 65_536)
-            throw new Error("REQUEST_BODY_TOO_LARGE");
-          const value = JSON.parse(text);
-          if (!value || Array.isArray(value) || typeof value !== "object")
-            throw new Error("REQUEST_BODY_INVALID");
-          return value;
-        },
-        apiError: (code, message, status) =>
-          Response.json(
-            { code, message },
-            { status, headers: { "cache-control": "private, no-store" } },
-          ),
-        sha256Hex: async (value) => createHash("sha256").update(value).digest("hex"),
-        channelAuditStatement: async (database, entry) => {
-          audits.push(entry);
-          return database.prepare("SELECT 1");
-        },
-        prepareChannelSecret: async (input) => {
-          const secret = {
-            ...input,
-            id: `secret_${crypto.randomUUID()}`,
-            secretVersion: 1,
-            algorithm: "AES-256-GCM",
-            kdf: "HKDF-SHA-256",
-            keyVersion: 1,
-            kdfSalt: "test-salt",
-            iv: "test-iv",
-            aadSha256: "e".repeat(64),
-            ciphertext: "test-ciphertext",
+    const dependencies = {
+      getD1: () => db,
+      validateBroadcastDestination: domain.validateBroadcastDestination,
+      assertDestinationPolicy: domain.assertDestinationPolicy,
+      validateOfficialSocialProfile: domain.validateOfficialSocialProfile,
+      nextBroadcastStatus: domain.nextBroadcastStatus,
+      requireStudioOwner: async (request, options = {}) => {
+        if (request.headers.get("x-test-owner") !== OWNER)
+          return { response: Response.json({ message: "Owner required." }, { status: 401 }) };
+        if (options.sameOrigin && request.headers.get("origin") !== new URL(request.url).origin)
+          return {
+            response: Response.json({ message: "Same origin required." }, { status: 403 }),
           };
-          // The real envelope binds the provider into its AAD, so a mismatch cannot decrypt.
-          secrets.set(secret.id, { value: input.value, provider: input.provider });
-          return secret;
-        },
-        channelSecretInsertStatement: (database, secret) =>
-          database
-            .prepare(
-              "INSERT INTO channel_secret_versions (id,organization_id,channel_id,subject_type,subject_id,purpose,secret_version,algorithm,kdf,key_version,kdf_salt,iv,aad_sha256,ciphertext,created_by,created_at) VALUES (?,'org_tngo',?,?,?,?,?,?,?,?,?,?,?,?,?,'now')",
-            )
-            .bind(
-              secret.id,
-              secret.channelId,
-              secret.subjectType,
-              secret.subjectId,
-              secret.purpose,
-              secret.secretVersion,
-              secret.algorithm,
-              secret.kdf,
-              secret.keyVersion,
-              secret.kdfSalt,
-              secret.iv,
-              secret.aadSha256,
-              secret.ciphertext,
-              secret.actor,
-            ),
-        readChannelSecret: async (input) => {
-          const row = await db
-            .prepare(
-              "SELECT subject_type AS subjectType,subject_id AS subjectId,purpose,destroyed_at AS destroyedAt FROM channel_secret_versions WHERE id=? AND organization_id='org_tngo' AND channel_id=?",
-            )
-            .bind(input.secretId, input.channelId)
-            .first();
-          if (
-            !row ||
-            row.destroyedAt ||
-            row.subjectType !== input.expectedSubjectType ||
-            row.subjectId !== input.expectedSubjectId ||
-            row.purpose !== input.expectedPurpose ||
-            !secrets.has(input.secretId) ||
-            secrets.get(input.secretId).provider !== input.provider
-          )
-            throw new Error("CHANNEL_SECRET_UNAVAILABLE");
-          return secrets.get(input.secretId).value;
-        },
-        provisionBroadcast: async (operationKey, destinations, hooks) => {
-          providerCalls.push(["prepare", operationKey]);
-          providerInputs.set(INPUT_UID, { uid: INPUT_UID, enabled: false, meta: { operationKey } });
-          if (failProvisionAfterAllocation) throw new Error("STREAM_LIVE_REQUEST_FAILED");
-          await hooks.inputCreated(INPUT_UID, {
-            url: "rtmps://global-live.mux.com:443/app",
-            streamKey: "private-ingest",
-          });
-          for (const destination of destinations) {
-            const uid = `output_${String(++outputSequence).padStart(8, "0")}`;
-            providerOutputs.set(uid, { uid, enabled: false, destinationId: destination.id });
-            await hooks.outputCreated(destination.id, uid);
-          }
-        },
-        startBroadcast: async (uid, outputs) => {
-          providerCalls.push(["start", uid, ...outputs]);
-          for (const output of outputs)
-            providerOutputs.set(output, {
-              ...providerOutputs.get(output),
-              uid: output,
-              enabled: true,
-            });
-          providerInputs.set(uid, { ...providerInputs.get(uid), uid, enabled: true });
-        },
-        stopAndVerifyBroadcast: async (uid) => {
-          providerCalls.push(["stop", uid]);
-          if (failStopVerification) throw new Error("BROADCAST_STOP_NOT_VERIFIED");
-          providerInputs.set(uid, { ...providerInputs.get(uid), uid, enabled: false });
-        },
-        recoverBroadcastInput: async (operationKey) =>
-          [...providerInputs.values()].find((input) => input.meta.operationKey === operationKey)
-            ?.uid ?? null,
-        removeBroadcastTarget: async (inputUid, outputUid) => {
-          if (providerInputs.get(inputUid)?.enabled) throw new Error("BROADCAST_TARGET_LIVE");
-          providerCalls.push(["delete", outputUid]);
-          providerOutputs.delete(outputUid);
-        },
-      };
-
-      let captureRoute, control, spoolRoot;
-      if (captureEnabled) {
-        const objects = new Map();
-        const bucket = {
-          put: async (key, bytes) => {
-            if (!objects.has(key)) objects.set(key, Buffer.from(bytes));
-            return { key };
-          },
-          get: async (key) => {
-            const bytes = objects.get(key);
-            return bytes
-              ? { size: bytes.length, arrayBuffer: async () => Uint8Array.from(bytes).buffer }
-              : null;
-          },
-        };
-        dependencies.env = {
-          BUCKET: bucket,
-          TNGO_BROADCAST_CAPTURE_ENABLED: "true",
-          TNGO_BROADCAST_CAPTURE_TOKEN: "a".repeat(64),
-          TNGO_BROADCAST_CAPTURE_OWNER_EMAIL: OWNER,
-        };
-        const cryptoHelpers = await load("lib/server/crypto.ts");
-        const coordinator = await load("lib/server/broadcast-original-capture.ts", cryptoHelpers);
-        const storage = await load("lib/server/broadcast-capture-storage.ts", cryptoHelpers);
-        const bridge = await load("lib/server/broadcast-capture-bridge.ts", {
-          ...coordinator,
-          ...storage,
-          ...cryptoHelpers,
-        });
-        control = await load("lib/server/broadcast-capture-control.ts", {
-          ...bridge,
-          ...cryptoHelpers,
-          startBroadcast: dependencies.startBroadcast,
-          stopAndVerifyBroadcast: dependencies.stopAndVerifyBroadcast,
-        });
-        Object.assign(dependencies, control);
-        captureRoute = await load("app/api/internal/broadcast-capture/route.ts", {
-          ...dependencies,
-          ...bridge,
-          ...control,
-          ...(await load("lib/server/json-body.ts")),
-          ...(await load("lib/server/media-recovery-auth.ts", { timingSafeEqual })),
-        });
-        spoolRoot = await mkdtemp(path.join(tmpdir(), "tngo-route-capture-"));
-        t.after(() => rm(spoolRoot, { recursive: true, force: true }));
-      }
-      const collection = await loadRoute("app/api/studio/broadcasts/route.ts", dependencies);
-      const action = await loadRoute("app/api/studio/broadcasts/[eventId]/route.ts", dependencies);
-      const reveal = await loadRoute(
-        "app/api/studio/broadcasts/[eventId]/ingest/route.ts",
-        dependencies,
-      );
-      const revoke = await loadRoute(
-        "app/api/studio/broadcasts/destinations/[destinationId]/route.ts",
-        dependencies,
-      );
-      const publicProfiles = await loadRoute("app/api/v1/tngo-socials/route.ts", dependencies);
-
-      const unauthenticated = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { owner: false }),
-      );
-      assert.equal(unauthenticated.status, 401);
-      const unauthenticatedList = await collection.GET(
-        new Request("https://tngo.tv/api/studio/broadcasts"),
-      );
-      assert.equal(unauthenticatedList.status, 401);
-      const crossOrigin = await collection.POST(
-        jsonRequest(
-          "/api/studio/broadcasts",
-          { action: "initialize_profiles" },
-          { origin: "https://example.com" },
+        return { actor: OWNER };
+      },
+      readBoundedJson: async (request) => {
+        if (request.headers.get("content-type") !== "application/json")
+          throw new Error("REQUEST_CONTENT_TYPE_INVALID");
+        const text = await request.text();
+        if (new TextEncoder().encode(text).byteLength > 65_536)
+          throw new Error("REQUEST_BODY_TOO_LARGE");
+        const value = JSON.parse(text);
+        if (!value || Array.isArray(value) || typeof value !== "object")
+          throw new Error("REQUEST_BODY_INVALID");
+        return value;
+      },
+      apiError: (code, message, status) =>
+        Response.json(
+          { code, message },
+          { status, headers: { "cache-control": "private, no-store" } },
         ),
-      );
-      assert.equal(crossOrigin.status, 403);
-      const overBound = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "initialize_profiles",
-          padding: "x".repeat(66_000),
-        }),
-      );
-      assert.equal(overBound.status, 400);
-      const unknownField = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles", unexpected: true }),
-      );
-      assert.equal(unknownField.status, 400);
-
-      let response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }),
-      );
-      assert.equal(response.status, 200);
-      let profiles = (
-        await db
+      sha256Hex: async (value) => createHash("sha256").update(value).digest("hex"),
+      channelAuditStatement: async (database, entry) => {
+        audits.push(entry);
+        return database.prepare("SELECT 1");
+      },
+      prepareChannelSecret: async (input) => {
+        const secret = {
+          ...input,
+          id: `secret_${crypto.randomUUID()}`,
+          secretVersion: 1,
+          algorithm: "AES-256-GCM",
+          kdf: "HKDF-SHA-256",
+          keyVersion: 1,
+          kdfSalt: "test-salt",
+          iv: "test-iv",
+          aadSha256: "e".repeat(64),
+          ciphertext: "test-ciphertext",
+        };
+        // The real envelope binds the provider into its AAD, so a mismatch cannot decrypt.
+        secrets.set(secret.id, { value: input.value, provider: input.provider });
+        return secret;
+      },
+      channelSecretInsertStatement: (database, secret) =>
+        database
           .prepare(
-            "SELECT id,provider,profile_url AS profileUrl,visibility,version FROM channel_social_links ORDER BY provider",
+            "INSERT INTO channel_secret_versions (id,organization_id,channel_id,subject_type,subject_id,purpose,secret_version,algorithm,kdf,key_version,kdf_salt,iv,aad_sha256,ciphertext,created_by,created_at) VALUES (?,'org_tngo',?,?,?,?,?,?,?,?,?,?,?,?,?,'now')",
           )
-          .all()
-      ).results;
-      assert.deepEqual(
-        profiles.map((profile) => profile.provider),
-        ["facebook", "instagram", "x", "youtube"],
-      );
-      const youtube = profiles.find((profile) => profile.provider === "youtube");
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "update_profile",
-          profileId: youtube.id,
-          profileUrl: "https://www.youtube.com/@tngotv-edited",
-          visibility: "hidden",
-          version: youtube.version,
-        }),
-      );
-      assert.equal(response.status, 200);
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }),
-      );
-      assert.equal(response.status, 200);
-      const preserved = await db
-        .prepare(
-          "SELECT profile_url AS profileUrl,visibility,version FROM channel_social_links WHERE id=?",
+          .bind(
+            secret.id,
+            secret.channelId,
+            secret.subjectType,
+            secret.subjectId,
+            secret.purpose,
+            secret.secretVersion,
+            secret.algorithm,
+            secret.kdf,
+            secret.keyVersion,
+            secret.kdfSalt,
+            secret.iv,
+            secret.aadSha256,
+            secret.ciphertext,
+            secret.actor,
+          ),
+      readChannelSecret: async (input) => {
+        const row = await db
+          .prepare(
+            "SELECT subject_type AS subjectType,subject_id AS subjectId,purpose,destroyed_at AS destroyedAt FROM channel_secret_versions WHERE id=? AND organization_id='org_tngo' AND channel_id=?",
+          )
+          .bind(input.secretId, input.channelId)
+          .first();
+        if (
+          !row ||
+          row.destroyedAt ||
+          row.subjectType !== input.expectedSubjectType ||
+          row.subjectId !== input.expectedSubjectId ||
+          row.purpose !== input.expectedPurpose ||
+          !secrets.has(input.secretId) ||
+          secrets.get(input.secretId).provider !== input.provider
         )
-        .bind(youtube.id)
-        .first();
-      assert.deepEqual(
-        { ...preserved },
-        { profileUrl: "https://www.youtube.com/@tngotv-edited", visibility: "hidden", version: 2 },
-      );
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "update_profile",
-          profileId: youtube.id,
-          profileUrl: "https://www.youtube.com/@tngotv",
-          visibility: "public",
-          version: 2,
-        }),
-      );
-      assert.equal(response.status, 200);
-      const publicProjection = await body(await publicProfiles.GET());
-      assert.deepEqual(
-        publicProjection.profiles.map((profile) => profile.profileUrl),
-        [
-          "https://www.youtube.com/@tngotv",
-          "https://www.instagram.com/tngo.tv",
-          "https://x.com/officialtngo",
-          "https://www.facebook.com/tngotv",
-        ],
-      );
-
-      const unavailable = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "create_destination",
-          provider: "instagram",
-          name: "Instagram",
-          url: "rtmps://live-upload.instagram.com:443/live2",
-          streamKey: "private-key",
-          policyAcknowledged: true,
-        }),
-      );
-      assert.equal(unavailable.status, 400);
-      assert.equal((await body(unavailable)).code, "BROADCAST_PROVIDER_ENDPOINT_UNAVAILABLE");
-
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "create_destination",
-          provider: "youtube",
-          name: "YouTube",
-          url: "rtmps://a.rtmps.youtube.com:443/live2",
-          streamKey: "private-key",
-          policyAcknowledged: true,
-        }),
-      );
-      assert.equal(response.status, 201);
-      const destination = (await body(response)).destination;
-      const publicDestination = await db
-        .prepare(
-          "SELECT rtmps_url_redacted AS endpoint,status FROM broadcast_destinations WHERE id=?",
-        )
-        .bind(destination.id)
-        .first();
-      assert.deepEqual(
-        { ...publicDestination },
-        { endpoint: "rtmps://a.rtmps.youtube.com/…", status: "disabled" },
-      );
-      const ownerList = await collection.GET(
-        new Request("https://tngo.tv/api/studio/broadcasts", {
-          headers: { "x-test-owner": OWNER },
-        }),
-      );
-      assert.equal(ownerList.status, 200);
-      assert.doesNotMatch(
-        JSON.stringify(await body(ownerList)),
-        /private-key|private-ingest|ciphertext/i,
-      );
-
-      const destinationIds = [destination.id];
-      // Schema-valid synthetic X destination; endpoint provisioning stays disabled.
-      // This exercises route cardinality with fake provider/secret adapters only.
-      if (destinationCount > 1) {
-        const id = `broadcast_destination_${crypto.randomUUID()}`;
-        const secret = await dependencies.prepareChannelSecret({
-          actor: OWNER,
-          channelId: "channel_tngo_originals",
-          subjectType: "distribution_destination",
-          subjectId: id,
-          purpose: "rtmp_stream_key",
-          provider: "x",
-          value: { url: "rtmps://fixture.invalid/live", streamKey: "synthetic-only" },
-        });
-        await db.batch([
-          db
-            .prepare(
-              "INSERT INTO broadcast_secret_subjects (id,organization_id,channel_id,subject_type,purpose,created_by,created_at) VALUES (?,'org_tngo','channel_tngo_originals','distribution_destination','rtmp_stream_key',?,'now')",
-            )
-            .bind(id, OWNER),
-          dependencies.channelSecretInsertStatement(db, secret),
-          db
-            .prepare(
-              "INSERT INTO broadcast_destinations (id,organization_id,channel_id,provider,name,rtmps_url_redacted,secret_id,secret_version,status,policy_acknowledged,created_by,updated_by,created_at,updated_at) VALUES (?,'org_tngo','channel_tngo_originals','x','Synthetic second provider','rtmps://fixture.invalid',?,1,'disabled',1,?,?,'now','now')",
-            )
-            .bind(id, secret.id, OWNER, OWNER),
-        ]);
-        destinationIds.push(id);
-      }
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "create_event",
-          title: "Private rehearsal",
-          sourceType: "live_encoder",
-          contentPolicy: "general",
-          destinationIds,
-          policyAcknowledged: true,
-          idempotencyKey: "create_rehearsal_0001",
-        }),
-      );
-      assert.equal(response.status, 201);
-      const eventId = (await body(response)).event.id;
-      const context = { params: Promise.resolve({ eventId }) };
-
-      const invalidVersion = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "prepare",
-          version: "1",
-          idempotencyKey: "prepare_rehearsal_01",
-        }),
-        context,
-      );
-      assert.equal(invalidVersion.status, 400);
-      const invalidActionShape = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "prepare",
-          version: 1,
-          idempotencyKey: "prepare_rehearsal_01",
-          unexpected: true,
-        }),
-        context,
-      );
-      assert.equal(invalidActionShape.status, 400);
-      assert.equal(providerCalls.length, 0);
-
-      const prepareRequest = () =>
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "prepare",
-          version: 1,
-          idempotencyKey: "prepare_rehearsal_01",
-        });
-      const [firstPrepare, racingPrepare] = await Promise.all([
-        action.POST(prepareRequest(), context),
-        action.POST(
-          jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-            action: "prepare",
-            version: 1,
-            idempotencyKey: "prepare_rehearsal_02",
-          }),
-          context,
-        ),
-      ]);
-      assert.deepEqual([firstPrepare.status, racingPrepare.status].sort(), [200, 400]);
-      assert.equal(
-        providerCalls.filter((call) => call[0] === "prepare").length,
-        1,
-        "the losing handler never reaches the provider",
-      );
-      let event = await db
-        .prepare(
-          "SELECT status,version,ingest_secret_id AS ingestSecretId FROM broadcast_events WHERE id=?",
-        )
-        .bind(eventId)
-        .first();
-      assert.equal(event.status, "prepared");
-      assert.ok(event.ingestSecretId);
-
-      response = await reveal.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}/ingest`, {
-          confirm: true,
-          version: event.version,
-        }),
-        context,
-      );
-      assert.equal(response.status, captureEnabled ? 409 : 200);
-      assert.equal(response.headers.get("cache-control"), "private, no-store");
-      if (!captureEnabled)
-        assert.deepEqual((await body(response)).ingest, {
+          throw new Error("CHANNEL_SECRET_UNAVAILABLE");
+        return secrets.get(input.secretId).value;
+      },
+      provisionBroadcast: async (operationKey, destinations, hooks) => {
+        providerCalls.push(["prepare", operationKey]);
+        providerInputs.set(INPUT_UID, { uid: INPUT_UID, enabled: false, meta: { operationKey } });
+        if (failProvisionAfterAllocation) throw new Error("STREAM_LIVE_REQUEST_FAILED");
+        await hooks.inputCreated(INPUT_UID, {
           url: "rtmps://global-live.mux.com:443/app",
           streamKey: "private-ingest",
         });
-      const rejectedReveal = await reveal.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}/ingest`, {
-          confirm: false,
-          version: event.version,
-        }),
-        context,
-      );
-      assert.equal(rejectedReveal.status, 400);
+        for (const destination of destinations) {
+          const uid = `output_${String(++outputSequence).padStart(8, "0")}`;
+          providerOutputs.set(uid, { uid, enabled: false, destinationId: destination.id });
+          await hooks.outputCreated(destination.id, uid);
+        }
+      },
+      startBroadcast: async (uid, outputs) => {
+        providerCalls.push(["start", uid, ...outputs]);
+        for (const output of outputs)
+          providerOutputs.set(output, {
+            ...providerOutputs.get(output),
+            uid: output,
+            enabled: true,
+          });
+        providerInputs.set(uid, { ...providerInputs.get(uid), uid, enabled: true });
+      },
+      stopAndVerifyBroadcast: async (uid) => {
+        providerCalls.push(["stop", uid]);
+        if (failStopVerification) throw new Error("BROADCAST_STOP_NOT_VERIFIED");
+        providerInputs.set(uid, { ...providerInputs.get(uid), uid, enabled: false });
+      },
+      recoverBroadcastInput: async (operationKey) =>
+        [...providerInputs.values()].find((input) => input.meta.operationKey === operationKey)
+          ?.uid ?? null,
+      removeBroadcastTarget: async (inputUid, outputUid) => {
+        if (providerInputs.get(inputUid)?.enabled) throw new Error("BROADCAST_TARGET_LIVE");
+        providerCalls.push(["delete", outputUid]);
+        providerOutputs.delete(outputUid);
+      },
+    };
 
-      response = await action.POST(
+    const collection = await loadRoute("app/api/studio/broadcasts/route.ts", dependencies);
+    const action = await loadRoute("app/api/studio/broadcasts/[eventId]/route.ts", dependencies);
+    const reveal = await loadRoute(
+      "app/api/studio/broadcasts/[eventId]/ingest/route.ts",
+      dependencies,
+    );
+    const revoke = await loadRoute(
+      "app/api/studio/broadcasts/destinations/[destinationId]/route.ts",
+      dependencies,
+    );
+    const publicProfiles = await loadRoute("app/api/v1/tngo-socials/route.ts", dependencies);
+
+    const unauthenticated = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }, { owner: false }),
+    );
+    assert.equal(unauthenticated.status, 401);
+    const unauthenticatedList = await collection.GET(
+      new Request("https://tngo.tv/api/studio/broadcasts"),
+    );
+    assert.equal(unauthenticatedList.status, 401);
+    const crossOrigin = await collection.POST(
+      jsonRequest(
+        "/api/studio/broadcasts",
+        { action: "initialize_profiles" },
+        { origin: "https://example.com" },
+      ),
+    );
+    assert.equal(crossOrigin.status, 403);
+    const overBound = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "initialize_profiles",
+        padding: "x".repeat(66_000),
+      }),
+    );
+    assert.equal(overBound.status, 400);
+    const unknownField = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles", unexpected: true }),
+    );
+    assert.equal(unknownField.status, 400);
+
+    let response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }),
+    );
+    assert.equal(response.status, 200);
+    let profiles = (
+      await db
+        .prepare(
+          "SELECT id,provider,profile_url AS profileUrl,visibility,version FROM channel_social_links ORDER BY provider",
+        )
+        .all()
+    ).results;
+    assert.deepEqual(
+      profiles.map((profile) => profile.provider),
+      ["facebook", "instagram", "x", "youtube"],
+    );
+    const youtube = profiles.find((profile) => profile.provider === "youtube");
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "update_profile",
+        profileId: youtube.id,
+        profileUrl: "https://www.youtube.com/@tngotv-edited",
+        visibility: "hidden",
+        version: youtube.version,
+      }),
+    );
+    assert.equal(response.status, 200);
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", { action: "initialize_profiles" }),
+    );
+    assert.equal(response.status, 200);
+    const preserved = await db
+      .prepare(
+        "SELECT profile_url AS profileUrl,visibility,version FROM channel_social_links WHERE id=?",
+      )
+      .bind(youtube.id)
+      .first();
+    assert.deepEqual(
+      { ...preserved },
+      { profileUrl: "https://www.youtube.com/@tngotv-edited", visibility: "hidden", version: 2 },
+    );
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "update_profile",
+        profileId: youtube.id,
+        profileUrl: "https://www.youtube.com/@tngotv",
+        visibility: "public",
+        version: 2,
+      }),
+    );
+    assert.equal(response.status, 200);
+    const publicProjection = await body(await publicProfiles.GET());
+    assert.deepEqual(
+      publicProjection.profiles.map((profile) => profile.profileUrl),
+      [
+        "https://www.youtube.com/@tngotv",
+        "https://www.instagram.com/tngo.tv",
+        "https://x.com/officialtngo",
+        "https://www.facebook.com/tngotv",
+      ],
+    );
+
+    const unavailable = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "create_destination",
+        provider: "instagram",
+        name: "Instagram",
+        url: "rtmps://live-upload.instagram.com:443/live2",
+        streamKey: "private-key",
+        policyAcknowledged: true,
+      }),
+    );
+    assert.equal(unavailable.status, 400);
+    assert.equal((await body(unavailable)).code, "BROADCAST_PROVIDER_ENDPOINT_UNAVAILABLE");
+
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "create_destination",
+        provider: "youtube",
+        name: "YouTube",
+        url: "rtmps://a.rtmps.youtube.com:443/live2",
+        streamKey: "private-key",
+        policyAcknowledged: true,
+      }),
+    );
+    assert.equal(response.status, 201);
+    const destination = (await body(response)).destination;
+    const publicDestination = await db
+      .prepare(
+        "SELECT rtmps_url_redacted AS endpoint,status FROM broadcast_destinations WHERE id=?",
+      )
+      .bind(destination.id)
+      .first();
+    assert.deepEqual(
+      { ...publicDestination },
+      { endpoint: "rtmps://a.rtmps.youtube.com/…", status: "disabled" },
+    );
+    const ownerList = await collection.GET(
+      new Request("https://tngo.tv/api/studio/broadcasts", {
+        headers: { "x-test-owner": OWNER },
+      }),
+    );
+    assert.equal(ownerList.status, 200);
+    assert.doesNotMatch(
+      JSON.stringify(await body(ownerList)),
+      /private-key|private-ingest|ciphertext/i,
+    );
+
+    const destinationIds = [destination.id];
+    // Schema-valid synthetic X destination; endpoint provisioning stays disabled.
+    // This exercises route cardinality with fake provider/secret adapters only.
+    if (destinationCount > 1) {
+      const id = `broadcast_destination_${crypto.randomUUID()}`;
+      const secret = await dependencies.prepareChannelSecret({
+        actor: OWNER,
+        channelId: "channel_tngo_originals",
+        subjectType: "distribution_destination",
+        subjectId: id,
+        purpose: "rtmp_stream_key",
+        provider: "x",
+        value: { url: "rtmps://fixture.invalid/live", streamKey: "synthetic-only" },
+      });
+      await db.batch([
+        db
+          .prepare(
+            "INSERT INTO broadcast_secret_subjects (id,organization_id,channel_id,subject_type,purpose,created_by,created_at) VALUES (?,'org_tngo','channel_tngo_originals','distribution_destination','rtmp_stream_key',?,'now')",
+          )
+          .bind(id, OWNER),
+        dependencies.channelSecretInsertStatement(db, secret),
+        db
+          .prepare(
+            "INSERT INTO broadcast_destinations (id,organization_id,channel_id,provider,name,rtmps_url_redacted,secret_id,secret_version,status,policy_acknowledged,created_by,updated_by,created_at,updated_at) VALUES (?,'org_tngo','channel_tngo_originals','x','Synthetic second provider','rtmps://fixture.invalid',?,1,'disabled',1,?,?,'now','now')",
+          )
+          .bind(id, secret.id, OWNER, OWNER),
+      ]);
+      destinationIds.push(id);
+    }
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "create_event",
+        title: "Private rehearsal",
+        sourceType: "live_encoder",
+        contentPolicy: "general",
+        destinationIds,
+        policyAcknowledged: true,
+        idempotencyKey: "create_rehearsal_0001",
+      }),
+    );
+    assert.equal(response.status, 201);
+    const eventId = (await body(response)).event.id;
+    const context = { params: Promise.resolve({ eventId }) };
+
+    const invalidVersion = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "prepare",
+        version: "1",
+        idempotencyKey: "prepare_rehearsal_01",
+      }),
+      context,
+    );
+    assert.equal(invalidVersion.status, 400);
+    const invalidActionShape = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "prepare",
+        version: 1,
+        idempotencyKey: "prepare_rehearsal_01",
+        unexpected: true,
+      }),
+      context,
+    );
+    assert.equal(invalidActionShape.status, 400);
+    assert.equal(providerCalls.length, 0);
+
+    const prepareRequest = () =>
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "prepare",
+        version: 1,
+        idempotencyKey: "prepare_rehearsal_01",
+      });
+    const [firstPrepare, racingPrepare] = await Promise.all([
+      action.POST(prepareRequest(), context),
+      action.POST(
         jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "arm",
-          version: event.version,
-          idempotencyKey: "arm_rehearsal_000001",
-        }),
-        context,
-      );
-      assert.equal(response.status, 200);
-      event = await db
-        .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
-        .bind(eventId)
-        .first();
-      response = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "start",
-          version: event.version,
-          idempotencyKey: "start_rehearsal_0001",
-        }),
-        context,
-      );
-      assert.equal(response.status, 200);
-      event = await db
-        .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
-        .bind(eventId)
-        .first();
-      if (captureEnabled) {
-        assert.equal(event.status, "starting");
-        assert.equal(
-          providerCalls.some((call) => call[0] === "start"),
-          false,
-          "no provider start before custody",
-        );
-        const { reservation: claim } = await control.pendingBroadcastCapture({
-          db,
-          bucket: dependencies.env.BUCKET,
-          actor: OWNER,
-        });
-        assert.ok(claim);
-        const client = createBroadcastCaptureClient({
-          claim,
-          token: dependencies.env.TNGO_BROADCAST_CAPTURE_TOKEN,
-          spoolRoot,
-          startOnFirstSegment: true,
-          fetcher: (url, init) => captureRoute.POST(new Request(url, init)),
-        });
-        const result = await executeSupervisedBroadcastCapture({
-          coordinator: client,
-          claim,
-          spoolRoot,
-          source: Readable.from([Buffer.alloc(1024 * 1024 + 9, 5)]),
-          openSink: async () => ({
-            write: async (bytes) => {
-              assert.ok(bytes.length);
-              assert.ok(providerCalls.some((call) => call[0] === "start"));
-            },
-            close: async () => {},
-            abort: async () => {},
-          }),
-        });
-        assert.equal(result.status, "source_eof");
-        event = await db
-          .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
-          .bind(eventId)
-          .first();
-      }
-      assert.equal(event.status, "forwarding");
-
-      const reservedRevoke = await revoke.DELETE(
-        new Request(
-          `https://tngo.tv/api/studio/broadcasts/destinations/${destination.id}?version=${destination.version}`,
-          {
-            method: "DELETE",
-            headers: {
-              origin: "https://tngo.tv",
-              "x-test-owner": OWNER,
-              "idempotency-key": "revoke_reserved_0001",
-            },
-          },
-        ),
-        { params: Promise.resolve({ destinationId: destination.id }) },
-      );
-      assert.equal(reservedRevoke.status, 409);
-
-      failStopVerification = true;
-      response = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "stop",
-          version: event.version,
-          idempotencyKey: "stop_rehearsal_00001",
-        }),
-        context,
-      );
-      assert.equal(response.status, 400);
-      event = await db
-        .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
-        .bind(eventId)
-        .first();
-      assert.equal(event.status, "stop_pending");
-      assert.ok(
-        (
-          await db
-            .prepare(
-              "SELECT active_event_id AS activeEventId FROM broadcast_destinations WHERE id=?",
-            )
-            .bind(destination.id)
-            .first()
-        ).activeEventId,
-        "failed stop retains the destination reservation",
-      );
-
-      failStopVerification = false;
-      response = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "reconcile",
-          version: event.version,
-          idempotencyKey: "reconcile_stop_0001",
-        }),
-        context,
-      );
-      assert.equal(response.status, 200);
-      event = await db
-        .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
-        .bind(eventId)
-        .first();
-      assert.equal(event.status, "stopped");
-      assert.equal(
-        (
-          await db
-            .prepare(
-              "SELECT active_event_id AS activeEventId FROM broadcast_destinations WHERE id=?",
-            )
-            .bind(destination.id)
-            .first()
-        ).activeEventId,
-        null,
-      );
-
-      assert.equal(
-        (
-          await db
-            .prepare(
-              "SELECT COUNT(*) AS n FROM broadcast_destinations WHERE active_event_id=? OR active_operation_key IS NOT NULL",
-            )
-            .bind(eventId)
-            .first()
-        ).n,
-        0,
-      );
-      for (const id of destinationIds.slice(1)) {
-        const { version } = await db
-          .prepare("SELECT version FROM broadcast_destinations WHERE id=?")
-          .bind(id)
-          .first();
-        const removed = await revoke.DELETE(
-          new Request(
-            `https://tngo.tv/api/studio/broadcasts/destinations/${id}?version=${version}`,
-            {
-              method: "DELETE",
-              headers: {
-                origin: "https://tngo.tv",
-                "x-test-owner": OWNER,
-                "idempotency-key": "revoke_extra_destination",
-              },
-            },
-          ),
-          { params: Promise.resolve({ destinationId: id }) },
-        );
-        assert.equal(removed.status, 200);
-      }
-      const providerCount = providerCalls.length;
-      const replay = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "reconcile",
-          version: event.version - 2,
-          idempotencyKey: "reconcile_stop_0001",
-        }),
-        context,
-      );
-      assert.equal(replay.status, 200);
-      assert.equal((await body(replay)).replayed, true);
-      assert.equal(providerCalls.length, providerCount);
-      const mismatch = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${eventId}`, {
-          action: "stop",
-          version: event.version,
-          idempotencyKey: "reconcile_stop_0001",
-        }),
-        context,
-      );
-      assert.equal(mismatch.status, 409);
-
-      const destinationVersion = (
-        await db
-          .prepare("SELECT version FROM broadcast_destinations WHERE id=?")
-          .bind(destination.id)
-          .first()
-      ).version;
-      response = await revoke.DELETE(
-        new Request(
-          `https://tngo.tv/api/studio/broadcasts/destinations/${destination.id}?version=${destinationVersion}`,
-          {
-            method: "DELETE",
-            headers: {
-              origin: "https://tngo.tv",
-              "x-test-owner": OWNER,
-              "idempotency-key": "revoke_destination_01",
-            },
-          },
-        ),
-        { params: Promise.resolve({ destinationId: destination.id }) },
-      );
-      assert.equal(response.status, 200);
-      assert.equal(
-        (
-          await db
-            .prepare("SELECT status FROM broadcast_destinations WHERE id=?")
-            .bind(destination.id)
-            .first()
-        ).status,
-        "revoked",
-      );
-      assert.ok(
-        (
-          await db
-            .prepare(
-              "SELECT destroyed_at AS destroyedAt FROM channel_secret_versions WHERE id=(SELECT secret_id FROM broadcast_destinations WHERE id=?)",
-            )
-            .bind(destination.id)
-            .first()
-        ).destroyedAt,
-      );
-
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "create_destination",
-          provider: "youtube",
-          name: "YouTube recovery",
-          url: "rtmps://b.rtmps.youtube.com:443/live2?backup=1",
-          streamKey: "private-key-two",
-          policyAcknowledged: true,
-        }),
-      );
-      const recoveryDestination = (await body(response)).destination;
-      response = await collection.POST(
-        jsonRequest("/api/studio/broadcasts", {
-          action: "create_event",
-          title: "Ambiguous provider recovery",
-          sourceType: "live_encoder",
-          contentPolicy: "general",
-          destinationIds: [recoveryDestination.id],
-          policyAcknowledged: true,
-          idempotencyKey: "create_recovery_00001",
-        }),
-      );
-      const recoveryEventId = (await body(response)).event.id;
-      const recoveryContext = { params: Promise.resolve({ eventId: recoveryEventId }) };
-      failProvisionAfterAllocation = true;
-      response = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${recoveryEventId}`, {
           action: "prepare",
           version: 1,
-          idempotencyKey: "recover_allocation_01",
+          idempotencyKey: "prepare_rehearsal_02",
         }),
-        recoveryContext,
-      );
-      assert.equal(response.status, 400);
-      let recoveryEvent = await db
-        .prepare(
-          "SELECT status,version,provider_input_id AS inputUid FROM broadcast_events WHERE id=?",
-        )
-        .bind(recoveryEventId)
-        .first();
-      assert.deepEqual(
-        { status: recoveryEvent.status, inputUid: recoveryEvent.inputUid },
-        { status: "error", inputUid: null },
-      );
-      failProvisionAfterAllocation = false;
-      response = await action.POST(
-        jsonRequest(`/api/studio/broadcasts/${recoveryEventId}`, {
-          action: "reconcile",
-          version: recoveryEvent.version,
-          idempotencyKey: "reconcile_provider_01",
-        }),
-        recoveryContext,
-      );
-      assert.equal(response.status, 200);
-      recoveryEvent = await db
-        .prepare("SELECT status,provider_input_id AS inputUid FROM broadcast_events WHERE id=?")
-        .bind(recoveryEventId)
-        .first();
-      assert.deepEqual({ ...recoveryEvent }, { status: "stopped", inputUid: INPUT_UID });
+        context,
+      ),
+    ]);
+    assert.deepEqual([firstPrepare.status, racingPrepare.status].sort(), [200, 400]);
+    assert.equal(
+      providerCalls.filter((call) => call[0] === "prepare").length,
+      1,
+      "the losing handler never reaches the provider",
+    );
+    let event = await db
+      .prepare(
+        "SELECT status,version,ingest_secret_id AS ingestSecretId FROM broadcast_events WHERE id=?",
+      )
+      .bind(eventId)
+      .first();
+    assert.equal(event.status, "prepared");
+    assert.ok(event.ingestSecretId);
 
-      assert.ok(audits.some((entry) => entry.action === "broadcast.profiles_initialized"));
-      assert.ok(audits.some((entry) => entry.action === "broadcast.profile_updated"));
-      if (!captureEnabled)
-        assert.ok(audits.some((entry) => entry.action === "broadcast.ingest_revealed"));
-      assert.ok(audits.some((entry) => entry.action === "broadcast.destination_revoked"));
-      assert.ok(audits.some((entry) => entry.action === "broadcast.start"));
-      assert.ok(providerCalls.some((call) => call[0] === "start"));
-      assert.ok(providerCalls.some((call) => call[0] === "stop"));
-      db.raw.close();
+    response = await reveal.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}/ingest`, {
+        confirm: true,
+        version: event.version,
+      }),
+      context,
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    assert.deepEqual((await body(response)).ingest, {
+      url: "rtmps://global-live.mux.com:443/app",
+      streamKey: "private-ingest",
     });
+    const rejectedReveal = await reveal.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}/ingest`, {
+        confirm: false,
+        version: event.version,
+      }),
+      context,
+    );
+    assert.equal(rejectedReveal.status, 400);
+
+    response = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "arm",
+        version: event.version,
+        idempotencyKey: "arm_rehearsal_000001",
+      }),
+      context,
+    );
+    assert.equal(response.status, 200);
+    event = await db
+      .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
+      .bind(eventId)
+      .first();
+    response = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "start",
+        version: event.version,
+        idempotencyKey: "start_rehearsal_0001",
+      }),
+      context,
+    );
+    assert.equal(response.status, 200);
+    event = await db
+      .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
+      .bind(eventId)
+      .first();
+    assert.equal(event.status, "forwarding");
+
+    const reservedRevoke = await revoke.DELETE(
+      new Request(
+        `https://tngo.tv/api/studio/broadcasts/destinations/${destination.id}?version=${destination.version}`,
+        {
+          method: "DELETE",
+          headers: {
+            origin: "https://tngo.tv",
+            "x-test-owner": OWNER,
+            "idempotency-key": "revoke_reserved_0001",
+          },
+        },
+      ),
+      { params: Promise.resolve({ destinationId: destination.id }) },
+    );
+    assert.equal(reservedRevoke.status, 409);
+
+    failStopVerification = true;
+    response = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "stop",
+        version: event.version,
+        idempotencyKey: "stop_rehearsal_00001",
+      }),
+      context,
+    );
+    assert.equal(response.status, 400);
+    event = await db
+      .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
+      .bind(eventId)
+      .first();
+    assert.equal(event.status, "stop_pending");
+    assert.ok(
+      (
+        await db
+          .prepare("SELECT active_event_id AS activeEventId FROM broadcast_destinations WHERE id=?")
+          .bind(destination.id)
+          .first()
+      ).activeEventId,
+      "failed stop retains the destination reservation",
+    );
+
+    failStopVerification = false;
+    response = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "reconcile",
+        version: event.version,
+        idempotencyKey: "reconcile_stop_0001",
+      }),
+      context,
+    );
+    assert.equal(response.status, 200);
+    event = await db
+      .prepare("SELECT status,version FROM broadcast_events WHERE id=?")
+      .bind(eventId)
+      .first();
+    assert.equal(event.status, "stopped");
+    assert.equal(
+      (
+        await db
+          .prepare("SELECT active_event_id AS activeEventId FROM broadcast_destinations WHERE id=?")
+          .bind(destination.id)
+          .first()
+      ).activeEventId,
+      null,
+    );
+
+    assert.equal(
+      (
+        await db
+          .prepare(
+            "SELECT COUNT(*) AS n FROM broadcast_destinations WHERE active_event_id=? OR active_operation_key IS NOT NULL",
+          )
+          .bind(eventId)
+          .first()
+      ).n,
+      0,
+    );
+    for (const id of destinationIds.slice(1)) {
+      const { version } = await db
+        .prepare("SELECT version FROM broadcast_destinations WHERE id=?")
+        .bind(id)
+        .first();
+      const removed = await revoke.DELETE(
+        new Request(`https://tngo.tv/api/studio/broadcasts/destinations/${id}?version=${version}`, {
+          method: "DELETE",
+          headers: {
+            origin: "https://tngo.tv",
+            "x-test-owner": OWNER,
+            "idempotency-key": "revoke_extra_destination",
+          },
+        }),
+        { params: Promise.resolve({ destinationId: id }) },
+      );
+      assert.equal(removed.status, 200);
+    }
+    const providerCount = providerCalls.length;
+    const replay = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "reconcile",
+        version: event.version - 2,
+        idempotencyKey: "reconcile_stop_0001",
+      }),
+      context,
+    );
+    assert.equal(replay.status, 200);
+    assert.equal((await body(replay)).replayed, true);
+    assert.equal(providerCalls.length, providerCount);
+    const mismatch = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${eventId}`, {
+        action: "stop",
+        version: event.version,
+        idempotencyKey: "reconcile_stop_0001",
+      }),
+      context,
+    );
+    assert.equal(mismatch.status, 409);
+
+    const destinationVersion = (
+      await db
+        .prepare("SELECT version FROM broadcast_destinations WHERE id=?")
+        .bind(destination.id)
+        .first()
+    ).version;
+    response = await revoke.DELETE(
+      new Request(
+        `https://tngo.tv/api/studio/broadcasts/destinations/${destination.id}?version=${destinationVersion}`,
+        {
+          method: "DELETE",
+          headers: {
+            origin: "https://tngo.tv",
+            "x-test-owner": OWNER,
+            "idempotency-key": "revoke_destination_01",
+          },
+        },
+      ),
+      { params: Promise.resolve({ destinationId: destination.id }) },
+    );
+    assert.equal(response.status, 200);
+    assert.equal(
+      (
+        await db
+          .prepare("SELECT status FROM broadcast_destinations WHERE id=?")
+          .bind(destination.id)
+          .first()
+      ).status,
+      "revoked",
+    );
+    assert.ok(
+      (
+        await db
+          .prepare(
+            "SELECT destroyed_at AS destroyedAt FROM channel_secret_versions WHERE id=(SELECT secret_id FROM broadcast_destinations WHERE id=?)",
+          )
+          .bind(destination.id)
+          .first()
+      ).destroyedAt,
+    );
+
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "create_destination",
+        provider: "youtube",
+        name: "YouTube recovery",
+        url: "rtmps://b.rtmps.youtube.com:443/live2?backup=1",
+        streamKey: "private-key-two",
+        policyAcknowledged: true,
+      }),
+    );
+    const recoveryDestination = (await body(response)).destination;
+    response = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "create_event",
+        title: "Ambiguous provider recovery",
+        sourceType: "live_encoder",
+        contentPolicy: "general",
+        destinationIds: [recoveryDestination.id],
+        policyAcknowledged: true,
+        idempotencyKey: "create_recovery_00001",
+      }),
+    );
+    const recoveryEventId = (await body(response)).event.id;
+    const recoveryContext = { params: Promise.resolve({ eventId: recoveryEventId }) };
+    failProvisionAfterAllocation = true;
+    response = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${recoveryEventId}`, {
+        action: "prepare",
+        version: 1,
+        idempotencyKey: "recover_allocation_01",
+      }),
+      recoveryContext,
+    );
+    assert.equal(response.status, 400);
+    let recoveryEvent = await db
+      .prepare(
+        "SELECT status,version,provider_input_id AS inputUid FROM broadcast_events WHERE id=?",
+      )
+      .bind(recoveryEventId)
+      .first();
+    assert.deepEqual(
+      { status: recoveryEvent.status, inputUid: recoveryEvent.inputUid },
+      { status: "error", inputUid: null },
+    );
+    failProvisionAfterAllocation = false;
+    response = await action.POST(
+      jsonRequest(`/api/studio/broadcasts/${recoveryEventId}`, {
+        action: "reconcile",
+        version: recoveryEvent.version,
+        idempotencyKey: "reconcile_provider_01",
+      }),
+      recoveryContext,
+    );
+    assert.equal(response.status, 200);
+    recoveryEvent = await db
+      .prepare("SELECT status,provider_input_id AS inputUid FROM broadcast_events WHERE id=?")
+      .bind(recoveryEventId)
+      .first();
+    assert.deepEqual({ ...recoveryEvent }, { status: "stopped", inputUid: INPUT_UID });
+
+    assert.ok(audits.some((entry) => entry.action === "broadcast.profiles_initialized"));
+    assert.ok(audits.some((entry) => entry.action === "broadcast.profile_updated"));
+    assert.ok(audits.some((entry) => entry.action === "broadcast.ingest_revealed"));
+    assert.ok(audits.some((entry) => entry.action === "broadcast.destination_revoked"));
+    assert.ok(audits.some((entry) => entry.action === "broadcast.start"));
+    assert.ok(providerCalls.some((call) => call[0] === "start"));
+    assert.ok(providerCalls.some((call) => call[0] === "stop"));
+    db.raw.close();
+  });

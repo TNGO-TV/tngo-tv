@@ -16,7 +16,6 @@
 /soak-reports/
 /playwright-report/
 /test-results/
-/artifacts/figma-check/
 e2e/customer-journeys/.soak/
 
 # next.js

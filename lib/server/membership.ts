@@ -12,7 +12,7 @@ import {
   stripeTestConfigurationStatus,
 } from "./stripe-academy";
 
-export { MEMBERSHIP_PAST_DUE_GRACE_MS, MEMBERSHIP_RENEWAL_GRACE_MS } from "./membership-state";
+export { MEMBERSHIP_PAST_DUE_GRACE_MS, } from "./membership-state";
 
 export const MEMBERSHIP_PRICE_PENDING = false;
 export const membershipPlan = "tngo_membership";

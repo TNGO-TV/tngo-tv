@@ -1,7 +1,6 @@
 import { getD1 } from "../../db";
 import { studioScope } from "./academy-d1-studio";
 import { AcademyStudioInputError, type AcademyStudioPrincipal } from "./academy-studio";
-import { H5pR2ContentStorage } from "./academy-h5p-content-storage";
 import { H5pR2TemporaryStorage } from "./academy-h5p-temporary-storage";
 
 const formats: Record<string, string> = {
@@ -118,22 +117,6 @@ export async function authorizeH5pDraft(
     lessonTitle: lesson.title,
     muxReady: Boolean(lesson.mux_asset_id && lesson.mux_playback_id),
   };
-}
-
-export async function h5pDraftStorage(
-  bucket: R2Bucket,
-  principal: AcademyStudioPrincipal,
-  revisionId: string,
-) {
-  const draft = await authorizeH5pDraft(principal, revisionId);
-  return new H5pR2ContentStorage(bucket, {
-    organizationId: draft.organization_id,
-    courseId: draft.course_id,
-    lessonId: draft.lesson_id,
-    revisionId: draft.id,
-    userId: principal.accountUserId,
-    mainLibrary: draft.main_library,
-  });
 }
 
 export async function h5pDraftTemporaryStorage(

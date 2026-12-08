@@ -1,68 +1,8 @@
-.channelPage {
-  color: var(--text);
-  background: var(--page);
-}
 .channelBanner {
   position: relative;
   isolation: isolate;
   background: var(--deep);
   aspect-ratio: 16/9;
-}
-.channelBanner > .channelBannerPicture {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 16/9;
-}
-.channelBannerPicture > source {
-  display: none;
-}
-.channelBannerImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-@media (min-width: 768px) {
-  .channelBannerImage.desktopLogo {
-    width: 240px;
-    height: 80px;
-  }
-  .channelBannerImage.desktopLogo.withoutLogo {
-    visibility: hidden;
-  }
-}
-.channelIdentity {
-  position: absolute;
-  left: 64px;
-  right: 64px;
-  bottom: 64px;
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 16px;
-}
-.channelIdentityName {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.channelMark {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  flex: none;
-}
-.channelIdentity h1 {
-  margin: 0;
-  font: 800 48px/1.05 var(--display);
-  letter-spacing: -1.5px;
-  overflow-wrap: anywhere;
-}
-.channelActions {
-  display: flex;
-  gap: 12px;
 }
 .channelButton {
   display: inline-flex;
@@ -80,20 +20,13 @@
   background: var(--raised);
   color: var(--text);
 }
-.channelContent {
-  padding: 32px 80px 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-}
 .channelRow header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
 }
-.channelRow h2,
-.channelAbout h2 {
+.channelRow h2 {
   font-size: 24px;
   line-height: 1.2;
   font-weight: 700;
@@ -174,45 +107,6 @@
   color: var(--muted);
   line-height: 1.4;
 }
-.channelAbout {
-  padding: 24px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 144px;
-}
-.channelAbout p {
-  margin: 16px 0 0;
-  font-size: 16px;
-  line-height: 1.5;
-  white-space: pre-line;
-}
-.channelLinks {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 140px;
-}
-.channelLinks h2 {
-  font-size: 32px;
-  line-height: 1.15;
-  font-weight: 700;
-  margin: 0 0 24px;
-}
-.channelLinks > div {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-}
-.channelLinks a {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  min-height: 80px;
-  color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--border);
-  text-decoration: none;
-  font-size: 14px;
-}
 .channelMediaDialog,
 .channelFlareDialog {
   position: fixed;
@@ -275,43 +169,6 @@
   height: 100%;
   object-fit: contain;
 }
-.channelPlayer .filmPlayerIdle {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.channelPlayer .filmPlayerStart {
-  border: 0;
-  padding: 14px 24px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--page);
-}
-.channelPlayer .filmPlayerControls {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--deep);
-  padding: 12px;
-}
-.channelPlayer .filmPlayerScrubber {
-  width: 100%;
-}
-.channelPlayer .filmPlayerBar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.channelPlayer .filmPlayerBar button {
-  border: 0;
-  background: var(--panel);
-  color: var(--text);
-}
-.channelPlayer .filmPlayerSpacer {
-  flex: 1;
-}
 .channelMediaDialog h2 {
   font-size: 18px;
   line-height: 1.25;
@@ -326,61 +183,17 @@
   border: 0;
   padding: 12px 24px;
 }
-@media (min-width: 1920px) {
-  .channelIdentity {
-    left: 96px;
-    right: 96px;
-    bottom: 64px;
-  }
-  .channelIdentity h1 {
-    font-size: 72px;
-  }
-}
 @media (min-width: 768px) and (max-width: 1199px) {
-  .channelContent {
-    padding-inline: 40px;
-  }
   .channelTrack {
     grid-auto-columns: calc((100% - 24px) / 2);
   }
   .channelRow--story .channelTrack {
     grid-auto-columns: calc((100% - 48px) / 3);
   }
-  .channelLinks > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 767px) {
-  .channelBanner,
-  .channelBanner > .channelBannerPicture {
+  .channelBanner {
     aspect-ratio: 9/16;
-  }
-  .channelBanner > .channelBannerPicture {
-    height: auto;
-  }
-  .channelBannerImage.phoneLogo {
-    width: 120px;
-    height: 40px;
-  }
-  .channelBannerImage.phoneLogo.withoutLogo {
-    visibility: hidden;
-  }
-  .channelIdentity {
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
-  }
-  .channelIdentity h1 {
-    font-size: 32px;
-    line-height: 1.15;
-    letter-spacing: -0.5px;
-  }
-  .channelMark {
-    width: 48px;
-    height: 48px;
-  }
-  .channelContent {
-    padding: 32px 20px 48px;
   }
   .channelRow header {
     margin-bottom: 16px;
@@ -388,10 +201,6 @@
   .channelTrack,
   .channelRow--story .channelTrack {
     grid-auto-columns: 100%;
-  }
-  .channelLinks > div {
-    grid-template-columns: 1fr;
-    gap: 20px;
   }
 }
 
@@ -407,10 +216,6 @@
   .channelDeferredFlares:not(.isVisible) {
     min-height: calc((100vw - 40px) * 1.25 + 110px);
   }
-}
-
-.channelTile--placeholder {
-  pointer-events: none;
 }
 .channelTileMedia {
   width: 100%;

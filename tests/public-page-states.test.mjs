@@ -92,42 +92,16 @@ test("public shell omits disabled account runtime and keeps configured children 
   assert.doesNotMatch(framed, /footer:/);
   assert.equal(calls, 1);
 });
-const { groupBrandFilms } = await load("lib/domain/brand-film-groups.ts");
-const videoLibrary = await load("lib/domain/brand-video-library.ts");
-const { selectPublicGalleryImages } = await load("lib/domain/public-image-gallery.ts");
-const { ShortFormRail } = await load("app/manufacturers/short-form-rail.tsx");
 const brandPresentation = await load("lib/domain/brand-presentation.ts");
 const figma = await import("./support/figma-layout-fixture.mjs");
-const brandsFrame = {
-  FigmaLayoutView: figma.FigmaLayoutView,
-  layouts: await figma.layout("brands"),
-  ...(await figma.brandsBindings()),
-};
-const { ChannelPage } = await load("app/channels/channel-page.tsx", {
-  ChannelRow: () => null,
-  ChannelFlares: () => null,
-  ChannelPlay: () => null,
-  BrandFollow: () => React.createElement("button", null, "Follow"),
-});
 const { BrandPage } = await load("app/manufacturers/brand-page.tsx", {
   ...brandPresentation,
-  ChannelPage,
   ...(await (await import("./support/figma-layout-fixture.mjs")).brandPageDeps()),
   getBrandPresentation: async () => ({ films: [], stories: [], flares: [] }),
 });
-const { OfficialMediaLibrary } = await load("app/manufacturers/official-media-library.tsx", {
-  ...hooks,
-  ShortFormRail,
-  BrandFlares: () => null,
-  groupBrandFilms,
-  selectPublicGalleryImages,
-  ...videoLibrary,
-});
 const domain = await load("lib/domain/homepage.ts");
-const homeMedia = await load("lib/domain/home-media.ts");
 const homeNews = await load("lib/domain/home-news.ts");
 const NextLink = ({ children, ...props }) => React.createElement("a", props, children);
-const { MediaRow } = await load("app/home-sections/media-rows.tsx", { ...homeMedia });
 const homeEditorial = await load("lib/domain/home-editorial.ts");
 const RowHeading = ({ title, href, children }) =>
   React.createElement(
@@ -141,24 +115,6 @@ const placecard = await load("app/home-sections/placecard.tsx", {
   FilmPlayer: () => null,
   ...(await load("lib/domain/media-placeholders.ts")),
 });
-const { HomeNewsSection } = await load("app/home-sections/home-news-section.tsx", {
-  ...homeNews,
-  ...placecard,
-  Link: NextLink,
-  RowHeading,
-});
-const calendarDomain = await load("lib/domain/calendar.ts");
-const { CalendarSection } = await load("app/calendar/calendar-ui.tsx", {
-  ...placecard,
-  ...calendarDomain,
-  Link: NextLink,
-  RowHeading,
-  CalendarMonthFocus: () => null,
-});
-const { useHomeCatalog } = await load("app/home-sections/use-home-catalog.ts", {
-  ...hooks,
-  ...homeMedia,
-});
 const academyLayout = await load("lib/domain/academy-layout.ts");
 const homeDesktopFrame = JSON.parse(
   await readFile(new URL("../app/homepage/frames/desktop.json", import.meta.url), "utf8"),
@@ -168,7 +124,6 @@ const loadHomeView = (viewport) =>
     ...hooks,
     useViewport: () => viewport,
     Link: NextLink,
-    ...homeMedia,
     ...homeEditorial,
     ...placecard,
     ...academyLayout,
@@ -177,13 +132,9 @@ const loadHomeView = (viewport) =>
     HomeBottomNav: () => null,
     AgeGateBoundary: () => null,
     EditorialFooter: () => React.createElement("footer", null, "© TNGO"),
-    CalendarSection,
     FilmPlayer: ({ endpoint }) =>
       React.createElement("button", { "data-playback-endpoint": endpoint }, "Play"),
     emptyHomeNewsFeed: homeNews.emptyHomeNewsFeed,
-    MediaRow,
-    HomeNewsSection,
-    useHomeCatalog,
     HomepagePartnerSlot: () => null,
     SiteHeader: () => null,
     TngoAgeGate: () => null,
@@ -192,13 +143,6 @@ const loadHomeView = (viewport) =>
 const { HomepageView: HomepageFrameView } = await loadHomeView({ device: "desktop", width: 1440 });
 const HomepageView = (props) =>
   React.createElement(HomepageFrameView, { frames: { desktop: homeDesktopFrame }, ...props });
-const homeServer = {
-  ...homeNews,
-  articleImage: () => ({ src: "", alt: "" }),
-  articlePath: (a) => `/news/${a.slug}`,
-  listNewsArticles: async () => [],
-  getLatestHeadlineArticle: async () => null,
-};
 const channel = {
   slug: "hardy-rifles",
   name: "Hardy Rifles",
@@ -209,7 +153,6 @@ const channel = {
 const watchRows = await load("app/watch/watch-ui.tsx", {
   Link: ({ children, ...props }) => React.createElement("a", props, children),
 });
-const { FilmPlayer } = await load("app/watch/film-player.tsx", hooks);
 const watchCalls = [];
 const listedFilm = {
   id: "official_film_1",
@@ -262,7 +205,6 @@ async function watch(
     await Page({ searchParams: Promise.resolve(query ? { channel: query } : {}) }),
   );
 }
-const visible = (html) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
 const pof = { slug: "pof-usa", name: "POF USA" };
 const pofFilm = {
   ...listedFilm,
@@ -586,13 +528,11 @@ test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and om
 });
 
 const Link = ({ children, ...props }) => React.createElement("a", props, children);
-const { DiscoveryFilter } = await load("app/discovery-filter.tsx", hooks);
 const launchManufacturerChannels = ["archon-firearms", "example-channel"].map(brandChannelFixture);
 const launchManufacturerById = (id) => launchManufacturerChannels.find((c) => c.id === id);
 async function directory(channels, failed = false) {
   const { default: Page } = await load("app/brands/page.tsx", {
     ...brandPresentation,
-    ...brandsFrame,
     getBrandMedia: async () => ({ tiles: [], stills: [] }),
     getVerifiedFoundingBrandChannels: async () => {
       if (failed) throw Error("Isolated outage");
@@ -775,10 +715,6 @@ async function creators(rows, failed = false) {
     AgeGateBoundary: () => null,
     FrameFooter: () => null,
     CREATOR_SIGN_UP_PATH: "/creators/sign-up",
-    ...(await load("app/creators/creator-rows.tsx")),
-    FigmaLayoutView: figma.FigmaLayoutView,
-    layouts: await figma.layout("creators"),
-    ...(await figma.creatorsBindings()),
     getCreatorHomeRows: async () => {
       if (failed) throw Error("Isolated catalogue outage");
       return rows;

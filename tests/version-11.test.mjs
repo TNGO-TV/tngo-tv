@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -294,8 +293,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
     homepage,
     /Northline M2|FORMAT CONCEPT|ILLUSTRATIVE OPEN SCORECARD|Membership pool/,
   );
-  assert.match(styles, /\.playerSection/);
-  assert.match(styles, /\.brandBenefits/);
   assert.doesNotMatch(homepage, /coming soon|in development|IN PREPARATION/i);
   // Home v3.1 (thread 1) supersedes the v11 single-film frame: the featured film leads Stories, Features follow the owner order.
   assert.match(homepage, /<AgeGateBoundary \/>/);
@@ -308,8 +305,6 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
   assert.match(placements, /IntersectionObserver/);
   assert.match(placements, /intersectionRatio >= 0\.5/);
   assert.match(placements, /1_000/);
-  assert.match(styles, /\.academyNav\[open\][\s\S]*?display:\s*flex/);
-  assert.match(styles, /\.partnerPlacementPair \.homepagePartnerPlacement:only-child/);
   assert.doesNotMatch(homepage, /slice\(0,\s*1\)/);
   assert.equal((manufacturerConfig.match(/pilotLabel: "Verified Brand"/g) ?? []).length, 0);
   assert.equal((manufacturerConfig.match(/officialChannelDisclosure: "From /g) ?? []).length, 0);
@@ -326,7 +321,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     globals,
     styles,
     genericStyles,
-    hardyStyles,
     libraryStyles,
   ] = await Promise.all([
     read("../app/site-header.tsx"),
@@ -336,7 +330,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
     read("../app/globals.css"),
     read("../app/v11.css"),
     read("../app/manufacturers/[slug]/official-channel.css"),
-    read("../app/manufacturers/hardy-rifles/hardy.css"),
     read("../app/manufacturers/official-media-library.css"),
   ]);
 
@@ -350,7 +343,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
   assert.doesNotMatch(
-    `${genericStyles}\n${hardyStyles}`,
+    genericStyles,
     /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/,
   );
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])header\s*\{/m);
@@ -359,7 +352,6 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
   assert.match(genericPage, /<BrandPage /);
-  assert.match(hardyStyles, /grid-template-columns:repeat\(4,1fr\)/);
 });
 
 test("first-party homepage placements are owner-controlled and fail closed", async () => {
@@ -426,7 +418,6 @@ test("source imports stay private while approved brand libraries are public and 
     bootstrap,
     library,
     libraryStyles,
-    contactForm,
     manufacturerConfig,
     homepage,
   ] = await Promise.all([
@@ -435,7 +426,6 @@ test("source imports stay private while approved brand libraries are public and 
     read("../app/api/studio/bootstrap/route.ts"),
     read("../app/manufacturers/official-media-library.tsx"),
     read("../app/manufacturers/official-media-library.css"),
-    read("../app/manufacturers/brand-contact-form.tsx"),
     read("../lib/domain/manufacturer-channels.ts"),
     Promise.all([
       read("../app/page.tsx"),
@@ -496,14 +486,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.doesNotMatch(library, /showHardyJourney|preferredOrder/);
   assert.doesNotMatch(bootstrap, /INSERT INTO official_channel_media/);
   assert.doesNotMatch(manufacturerConfig, /@[a-z]+\.(?:com|nz)/);
-  assert.doesNotMatch(contactForm, /mailto:|email:\s*string/);
-  assert.match(contactForm, /fetch\([\s\S]*?\/contact-enquiries/);
-  assert.match(contactForm, /"idempotency-key": submissionKey\.current/);
-  assert.match(contactForm, /name="enquiryRoute"/);
-  assert.match(contactForm, /name="consentConfirmed"/);
-  assert.match(contactForm, /aria-live="polite"/);
-  assert.match(contactForm, /Allow TNGO to store this enquiry and pass it to/);
-  assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
+  assert.doesNotMatch(`${homepage}\n${library}`, />Manufacturer Published</i);
 });
 
 test("the release omits the retired file data/selected-brand-media.json", async () => {

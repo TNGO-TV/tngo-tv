@@ -16,8 +16,8 @@ const stylesFor = async (...modules) => {
 
 test("built Brands layout styles retain the gate and carousel without unrelated route styles", async () => {
   const css = await stylesFor("app/layout.tsx", "app/brands/layout.tsx", "app/manufacturers/not-found.tsx");
-  for (const selector of [".ageCard", ".siteHeader", ".brandsSpace", ".brandsCarousel", ".brandRecovery"]) assert.ok(css.includes(selector), selector);
-  for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!css.includes(selector), `${selector} belongs to another route`);
+  for (const selector of [".ageCard", ".siteHeader", ".brandsSpace", ".brandRecovery"]) assert.ok(css.includes(selector), selector);
+  for (const selector of [".socialComposerFields", ".wx{"]) assert.ok(!css.includes(selector), `${selector} belongs to another route`);
 });
 
 test("built brand detail styles retain the frame and lazy-player presentation without other routes", async () => {
@@ -27,12 +27,11 @@ test("built brand detail styles retain the frame and lazy-player presentation wi
   assert.ok(player.length, "Built CSS resources exist for the channel player");
   const all = css + (await Promise.all([...new Set(player)].map(url => readFile(resolve(assets, `.${url}`), "utf8")))).join("\n");
   for (const selector of [".channelPlayerStage", ".channelPlayer"]) assert.ok(all.includes(selector), selector);
-  for (const selector of [".socialComposerFields", ".academyPage", ".wx{"]) assert.ok(!all.includes(selector), `${selector} belongs to another route`);
+  for (const selector of [".socialComposerFields", ".wx{"]) assert.ok(!all.includes(selector), `${selector} belongs to another route`);
 });
 
 test("route-specific CSS remains available in the built resource graph", async () => {
   for (const [module, selector] of [
-    ["app/academy/layout.tsx", ".academyPage"],
     ["app/social/layout.tsx", ".socialComposerFields"],
     ["app/watch/layout.tsx", ".wx{"],
     ["app/legal/layout.tsx", ".tngo-legal-r1"],

@@ -1,5 +1,7 @@
 # Academy command centre — 19 October 2026
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 Academy is the entire learning platform, never a channel. Its channels, in order:
 
 1. Firearms 101 (`firearms-101`)

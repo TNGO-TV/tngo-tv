@@ -8,17 +8,6 @@
   font-family: var(--body);
   min-height: 100dvh;
 }
-.srOnly {
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
 .wx :is(a, button, input, [tabindex]):focus-visible {
   outline: var(--ring) solid var(--accent);
   outline-offset: 3px;
@@ -54,8 +43,7 @@
   gap: 32px;
   flex: 1;
 }
-.wxNavigation a,
-.wxTabs a {
+.wxNavigation a {
   color: var(--muted);
   font-size: 15px;
   font-weight: 600;
@@ -64,12 +52,10 @@
   position: relative;
   padding-block: 8px 11px;
 }
-.wxNavigation a[aria-current],
-.wxTabs a[aria-current] {
+.wxNavigation a[aria-current] {
   color: var(--text);
 }
-.wxNavigation a[aria-current]::after,
-.wxTabs a[aria-current]::after {
+.wxNavigation a[aria-current]::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -119,21 +105,12 @@
   line-height: 1.15;
   letter-spacing: -0.5px;
 }
-.wxTabs {
-  display: flex;
-  gap: 24px;
-}
 .wxSection {
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
   scroll-margin-top: 112px;
-}
-.wxDeferredRow {
-  min-width: 0;
-  min-height: 1px;
-  scroll-margin-top: 149px;
 }
 .wxHead {
   display: flex;
@@ -198,22 +175,6 @@
 }
 .wxMedia-flare {
   aspect-ratio: 4 / 5;
-}
-
-.wxPlaceSize {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  pointer-events: none;
-  z-index: 1;
-  text-align: center;
-  padding: 12px;
 }
 .wxTile-placecard {
   pointer-events: none;
@@ -306,11 +267,6 @@
 }
 .wxActions button:disabled {
   opacity: 0.6;
-}
-.wxPlayerGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
 }
 .wxBottom {
   display: none;
@@ -470,9 +426,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .wxPlayerGroup {
-    gap: 32px;
-  }
   .wxFilm .wxPlayer {
     width: 100%;
     max-width: 100%;
@@ -515,14 +468,4 @@
 .wxStoryTapZones button:focus-visible {
   outline: var(--ring) solid var(--accent);
   outline-offset: -6px;
-}
-
-.wxMedia .wxEmptyMark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 32px;
-  height: 32px;
-  transform: translate(-50%, -50%);
-  object-fit: contain;
 }

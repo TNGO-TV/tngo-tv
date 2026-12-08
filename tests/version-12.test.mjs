@@ -71,11 +71,6 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
   assert.match(playbackTest, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
 });
 
-test("the Hardy Drive manifest is not imported into a public client component", async () => {
-  const client = await read("../app/studio/intake/page.tsx");
-  assert.doesNotMatch(client, /hardy-drive-manifest/);
-  await assert.rejects(read("../lib/server/hardy-drive-intake.ts"), { code: "ENOENT" });
-});
 
 test("Mux handoff is explicit, signed and cannot publish or syndicate", async () => {
   const [muxApi, processing, source, attach, submit, webhook, playback, channelApi] =
@@ -279,37 +274,6 @@ test("the official media library plays films in TngoPlayer with signed playback"
   assert.match(library, /item\.playbackKind === "stream_hls"[\s\S]*?item\.playbackEndpoint/);
 });
 
-test("brand contact forms are bounded, first-party and keep recipient emails server-side", async () => {
-  const [contact, route, genericPage, hardyPage] = await Promise.all([
-    read("../app/manufacturers/brand-contact-form.tsx"),
-    read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
-    read("../app/brands/[slug]/page.tsx"),
-    read("../app/brands/[slug]/page.tsx"),
-  ]);
-  assert.doesNotMatch(contact, /mailto:|email:\s*string/);
-  assert.match(contact, /fetch\([\s\S]*?\/contact-enquiries/);
-  assert.match(contact, /"idempotency-key": submissionKey\.current/);
-  for (const limit of [120, 254, 100, 160, 2000]) {
-    assert.match(contact, new RegExp(`maxLength=\\{${limit}\\}`));
-  }
-  assert.match(contact, /name="consentConfirmed"/);
-  assert.match(contact, /Keep this reference/);
-  assert.match(route, /requireSameOrigin\(request\)/);
-  assert.match(route, /readCappedBody\(request, 12 \* 1024\)/);
-  assert.doesNotMatch(route, /await request\.text\(\)/);
-  assert.match(route, /cf-connecting-ip/);
-  assert.match(route, /public-contact\+\$\{clientFingerprint\.slice\(0, 32\)\}/);
-  assert.match(route, /channelCount[\s\S]*?< 30/);
-  assert.match(route, /totalCount[\s\S]*?< 100/);
-  assert.match(route, /configured\.contact\.recipients\.find/);
-  assert.match(route, /verification_status = 'verified'/);
-  assert.doesNotMatch(
-    genericPage,
-    /contact\.recipients|BrandContactForm/,
-    "the rebuilt brand page carries no contact form or recipients",
-  );
-  assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
-});
 
 test("owner Mux submission is one explicit Studio action without a second browser dialog", async () => {
   const intake = await read("../app/studio/intake/page.tsx");

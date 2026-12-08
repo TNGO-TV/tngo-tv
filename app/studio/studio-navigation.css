@@ -308,29 +308,6 @@
 }
 
 /* Replace each older Studio page's duplicated inner side rail with the unified sidebar. */
-.operationsStudio
-  :is(
-    .studioRail,
-    .hardyStudioRail,
-    .partnerStudioRail,
-    .enquiryStudioRail,
-    .brandAccessRail,
-    .intakeRail
-  ) {
-  display: none;
-}
-
-.operationsStudio
-  :is(
-    .studioShell,
-    .hardyStudioShell,
-    .partnerStudioShell,
-    .enquiryStudioShell,
-    .brandAccessShell,
-    .intakeShell
-  ) {
-  grid-template-columns: minmax(0, 1fr);
-}
 
 .operationsStudio .studioHeaderActions {
   flex-wrap: wrap;
@@ -372,49 +349,9 @@
   color: #9ca3af;
 }
 
-.operationsWorkspaceLinks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 28px;
-}
-
-.operationsWorkspaceLinks a {
-  display: block;
-  border: 1px solid #262a30;
-  background: #141619;
-  padding: 24px;
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.operationsWorkspaceLinks a:hover {
-  border-color: #c8e600;
-}
-
-.operationsWorkspaceLinks h2 {
-  font-size: 20px;
-  margin: 0 0 10px;
-}
-
-.operationsWorkspaceLinks p {
-  color: #9ca3af;
-  margin: 0;
-}
-
-.operationsWorkspaceLinks span {
-  display: block;
-  margin-top: 18px;
-  color: #c8e600;
-  font-weight: 700;
-}
-
 @media (max-width: 720px) {
   .operationsWorkspace {
     padding: 24px 16px;
-  }
-  .operationsWorkspaceLinks {
-    grid-template-columns: 1fr;
   }
   .operationsWorkspace h1 {
     font-size: 28px;

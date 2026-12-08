@@ -307,7 +307,7 @@ test("exact upload binding, range rehash and explicit release are fail-closed", 
 });
 
 test("signed Mux, direct brand gating and public client privacy remain enforced", async () => {
-  const [muxApi, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, contact, contactRoute, genericPage, hardyPage, library, homepage] = await Promise.all([
+  const [muxApi, playback, channelApi, uploadsApi, intake, manufacturerLayout, switcher, genericPage, hardyPage, library, homepage] = await Promise.all([
     read("../lib/server/mux-api.ts"),
     read("../app/api/v1/official-channel-media/[itemId]/playback/route.ts"),
     read("../app/api/v1/channels/[slug]/official-media/route.ts"),
@@ -315,8 +315,6 @@ test("signed Mux, direct brand gating and public client privacy remain enforced"
     read("../app/studio/intake/page.tsx"),
     read("../app/manufacturers/layout.tsx"),
     read("../app/manufacturers/brand-channel-switcher.tsx"),
-    read("../app/manufacturers/brand-contact-form.tsx"),
-    read("../app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
     read("../app/brands/[slug]/page.tsx"),
     read("../app/brands/[slug]/page.tsx"),
     read("../app/manufacturers/official-media-library.tsx"),
@@ -347,13 +345,7 @@ test("signed Mux, direct brand gating and public client privacy remain enforced"
     assert.ok(brand.length > 0);
   }
 
-  assert.doesNotMatch(contact, /mailto:|email:\s*string/);
-  assert.match(contactRoute, /readCappedBody\(request, 12 \* 1024\)/);
-  assert.doesNotMatch(contactRoute, /await request\.text\(\)/);
-  assert.match(contactRoute, /actor_email = \?/);
-  assert.match(contactRoute, /created_at >= \?\) < 100/);
-  assert.match(contactRoute, /created_at >= \?\) < 30/);
-  assert.doesNotMatch(genericPage, /contact\.recipients|BrandContactForm/);
+  assert.doesNotMatch(genericPage, /contact\.recipients/);
   assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
   assert.match(library, /const artwork = item\.cardArtworkPath/);
   assert.doesNotMatch(library, /fallbackArtwork|Made to stop the scroll|Founding brand preview|This preview did not load/);

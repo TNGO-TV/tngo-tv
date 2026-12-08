@@ -96,12 +96,6 @@ export function channelSecretInsertStatement(
     );
 }
 
-export async function storeChannelSecret(input: StoreSecretInput) {
-  const secret = await prepareChannelSecret(input);
-  await channelSecretInsertStatement(getD1(), secret).run();
-  return { id: secret.id, secretVersion: secret.secretVersion };
-}
-
 export async function readChannelSecret<T extends Record<string, unknown>>(input: {
   channelId: string;
   secretId: string;

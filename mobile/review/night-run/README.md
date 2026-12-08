@@ -1,5 +1,7 @@
 # T4-A: App phone alignment
 
+> Historical record. Figma was retired on 6 Dec 2026 (see docs/handoff/decisions.md). Every Figma instruction, frame reference or Figma check in this file is void.
+
 PR #30 remains draft. This night-run pass integrated the current base into the published `codex/app` history without force-pushing. An attempted local rebase hit historical modify/delete conflicts; it was aborted cleanly, then a normal merge reconciled the branch without conflicts. No workflow files were authored or modified against the integration base.
 
 Implemented: D1 course/lesson/enrolment/section identities and exact owned-resource/progress contracts from THREAD 3; Foundations phone icon exports; branded empty media with no dimensional labels or fake records; Home sections including five calendar row slots retained when empty; News rows retained; brand banner reserved at 9:16; empty Films, Stories and Flares rails retain their respective geometry.

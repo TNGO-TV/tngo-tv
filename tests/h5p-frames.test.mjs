@@ -1,5 +1,5 @@
 import { videoModel } from "./support/figma-layout-fixture.mjs";
-// H5P learner and Course Studio pages render their approved interaction-state frames.
+// H5P learner and Course Studio pages render their interaction-state layouts.
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import test from "node:test";
@@ -15,7 +15,7 @@ import {
   studioFrames,
 } from "./support/figma-layout-fixture.mjs";
 
-const map = JSON.parse(await readFile("docs/figma/page-map.json", "utf8"));
+const map = JSON.parse(await readFile("tests/fixtures/pages/routes.json", "utf8"));
 const pageFor = (route) => Object.values(map.pages).find((page) => page.route === route);
 const ids = (html) => [...html.matchAll(/data-figma-node="([^"]+)"/g)].map((match) => match[1]);
 // The site header replaces each frame's drawn header and phone bar (frameSiteChrome).
@@ -32,33 +32,21 @@ const visible = (frame) => {
   return frame.nodes.filter((node) => !hidden.has(node.id)).map((node) => node.id);
 };
 
-test("every H5P state has its three approved frames, a checker path and a local fixture", async () => {
-  for (const [route, slug, states] of [
-    ["/academy/learn/[courseId]", "academy--learn--_courseId", 7],
-    ["/course-studio", "course-studio", 17],
+test("every H5P state has a check path and a local fixture", async () => {
+  for (const [route, states] of [
+    ["/academy/learn/[courseId]", 7],
+    ["/course-studio", 17],
   ]) {
     const page = pageFor(route);
-    assert.match(page.fixture, /^docs\/figma\/fixtures\/[\w-]+\.sql$/);
+    assert.match(page.fixture, /^tests\/fixtures\/pages\/[\w-]+\.sql$/);
     await access(page.fixture);
     assert.match(page.identity.email, /@tngo\.test$/);
-    assert.equal(page.h5pStates.length, states);
-    for (const state of page.h5pStates) {
+    assert.equal(page.states.length, states);
+    for (const state of page.states) {
       assert.match(
         state.checkPath,
         new RegExp(`^${route.replace("[courseId]", "[\\w-]+").replace(/\//g, "\\/")}\\?`),
       );
-      const same = JSON.stringify(state.frames) === JSON.stringify(page.frames);
-      const data = await layout(same ? slug : `${slug}--${state.state.replace(/\W+/g, "-")}`);
-      for (const [width, device] of [
-        [390, "phone"],
-        [1440, "desktop"],
-        [1920, "tv"],
-      ])
-        assert.equal(
-          data[device].id,
-          state.frames.find((frame) => frame.width === width).node,
-          `${state.state} ${device}`,
-        );
       for (const step of state.steps ?? [])
         if (step.click) assert.equal(typeof step.click.name, "string");
         else assert.match(step.message.type, /^tngo-lesson-(state|editor-state)$/);

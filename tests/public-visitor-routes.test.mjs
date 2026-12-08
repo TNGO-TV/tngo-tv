@@ -44,14 +44,14 @@ test(
       "/",
       "/news",
       "/news/latest",
-      "/news/figma-check-article",
+      "/news/fixture-article",
       "/brands",
       "/brands/visitor-test",
       "/brands/visitor-test/library",
       "/academy",
       "/creators",
       "/calendar",
-      "/calendar/figma-check-event",
+      "/calendar/fixture-event",
       "/advertise",
       "/enquire",
       "/install",
@@ -175,9 +175,9 @@ test(
       ["/news", '.tngoHeaderNav a[href="/news"]', { href: "/news", "aria-current": "page" }],
       [
         "/news",
-        'a[href="/news/figma-check-article"]',
+        'a[href="/news/fixture-article"]',
         {
-          href: "/news/figma-check-article",
+          href: "/news/fixture-article",
           class:
             "group flex h-full flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]",
         },

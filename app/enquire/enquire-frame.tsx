@@ -33,7 +33,7 @@ function fields(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-type EnquireProps = { layouts?: unknown; initialIntent: TngoEnquiryIntent };
+type EnquireProps = { initialIntent: TngoEnquiryIntent };
 
 export function EnquireFrame(props: EnquireProps) {
   return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (

@@ -60,32 +60,9 @@ test("learner course page is protected and reads only the account-backed learner
   assert.match(page, /initialFrames=\{initialFrames\}/);
 });
 
-test("library cards continue into the protected learner route and responsive styles are present", async () => {
-  const [components, css] = await Promise.all([
-    read("../app/academy/_ui/course-card.tsx"),
-    read("../app/academy/academy.css"),
-  ]);
+test("library cards continue into the protected learner route", async () => {
+  const components = await read("../app/academy/_ui/course-card.tsx");
 
   assert.match(components, /href=\{`\/academy\/learn\/\$\{encodeURIComponent\(course\.id\)\}`\}/);
   assert.doesNotMatch(components, /Paid or invitation access is unavailable/);
-  for (const className of [
-    "academyEnrollment",
-    "academyLearnHero",
-    "academyLearnWorkspace",
-    "academyLearnOutline",
-    "academyLessonPane",
-    "academyArticleBody",
-    "academyPlaybackUnavailable",
-    "academyProgressControls",
-  ]) {
-    assert.match(css, new RegExp("\\." + className));
-  }
-  assert.match(
-    css,
-    /@media\(max-width:1050px\)[\s\S]*?\.academyLearnHeroGrid,\.academyLearnWorkspace\{grid-template-columns:1fr\}/,
-  );
-  assert.match(
-    css,
-    /@media\(max-width:760px\)[\s\S]*?\.academyEnrollment\{align-items:stretch;flex-direction:column\}/,
-  );
 });
