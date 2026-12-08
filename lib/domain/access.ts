@@ -158,7 +158,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/brand-studio/session": "studio",
   "/api/funnel": "member_unverified",
   "/api/internal/broadcast-capture": "machine",
-  "/api/internal/email/delivery-events": "machine",
   "/api/internal/media-recovery": "machine",
   "/api/internal/original-source/[originalId]": "machine",
   "/api/internal/owner-backup": "machine",
