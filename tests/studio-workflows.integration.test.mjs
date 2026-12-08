@@ -1,4 +1,3 @@
-import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -108,103 +107,6 @@ const request = (method, body, headers = {}) =>
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 const context = (params) => ({ params: Promise.resolve(params) });
-
-async function enquiryFixture(t) {
-  const f = await fixture(t);
-  const brand = brandChannelFixture("test-channel");
-  const brands = { launchManufacturerChannels: [brand] };
-  f.raw
-    .prepare(
-      "INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')",
-    )
-    .run(brand.id, brand.slug, brand.name);
-  f.raw
-    .prepare(
-      "INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,status,version,recorded_by,effective_from) VALUES('enquiry_disclosure','org_tngo',?,'official_channel_authorship',?,'active',1,'owner@tngo.test','2026-10-01')",
-    )
-    .run(brand.id, brand.officialChannelDisclosure);
-  const domain = await load("lib/domain/channel-studio.ts");
-  const profiles = await load("lib/server/brand-public-profiles.ts", {
-    ...f.dependencies,
-    ...domain,
-  });
-  const publicBrands = await load("lib/server/founding-brand-channels.ts", {
-    ...f.dependencies,
-    ...brands,
-    ...profiles,
-  });
-  const create = await f.route(
-    "app/api/v1/channels/[slug]/contact-enquiries/route.ts",
-    publicBrands,
-  );
-  const update = await f.route("app/api/studio/brand-enquiries/[enquiryId]/route.ts");
-  const payload = {
-    routeId: brand.contact.recipients[0].id,
-    name: "Fixture visitor",
-    replyEmail: "visitor@tngo.test",
-    subject: "Fixture enquiry",
-    message: "Isolated enquiry test only.",
-    consentConfirmed: true,
-  };
-  const submit = (body) =>
-    create.POST(
-      request("POST", body, { "idempotency-key": "cp4-enquiry-fixture-key" }),
-      context({ slug: brand.slug }),
-    );
-  return { ...f, update, submit, payload };
-}
-
-test("enquiries validate consent, replay safely, isolate organizations and reject stale owner updates", async (t) => {
-  const f = await enquiryFixture(t);
-  assert.equal((await f.submit({ ...f.payload, consentConfirmed: false })).status, 400);
-  const created = await f.submit(f.payload);
-  assert.equal(created.status, 201);
-  assert.equal((await f.submit(f.payload)).status, 200);
-  assert.equal((await f.submit({ ...f.payload, message: "A different message here" })).status, 409);
-  const row = f.raw.prepare("SELECT id,version FROM brand_enquiries").get();
-  const ctx = context({ enquiryId: row.id });
-  f.auth.organizationId = "other_org";
-  assert.equal(
-    (await f.update.PATCH(request("PATCH", { status: "reviewed", expectedVersion: 1 }), ctx))
-      .status,
-    404,
-  );
-  f.auth.organizationId = "org_tngo";
-  assert.equal(
-    (await f.update.PATCH(request("PATCH", { status: "reviewed", expectedVersion: 1 }), ctx))
-      .status,
-    200,
-  );
-  assert.equal(
-    (await f.update.PATCH(request("PATCH", { status: "closed", expectedVersion: 1 }), ctx)).status,
-    409,
-  );
-  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events").get().n, 2);
-  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM outbox_events").get().n, 0);
-});
-
-test("enquiry audit failure rolls back the status and permits retry with the same version", async (t) => {
-  const f = await enquiryFixture(t);
-  await f.submit(f.payload);
-  const row = f.raw.prepare("SELECT id FROM brand_enquiries").get();
-  const ctx = context({ enquiryId: row.id });
-  f.raw.exec(
-    "CREATE TRIGGER cp4_fail_audit BEFORE INSERT ON audit_events BEGIN SELECT RAISE(ABORT,'fixture audit failure'); END",
-  );
-  const response = await f.update.PATCH(
-    request("PATCH", { status: "reviewed", expectedVersion: 1 }),
-    ctx,
-  );
-  assert.equal(response.status, 503);
-  assert.equal(f.raw.prepare("SELECT status FROM brand_enquiries").get().status, "new");
-  assert.equal(f.raw.prepare("SELECT version FROM brand_enquiries").get().version, 1);
-  f.raw.exec("DROP TRIGGER cp4_fail_audit");
-  assert.equal(
-    (await f.update.PATCH(request("PATCH", { status: "reviewed", expectedVersion: 1 }), ctx))
-      .status,
-    200,
-  );
-});
 
 test("TV activation hashes codes, throttles polls, approves once and denies expired or revoked device credentials", async (t) => {
   const f = await fixture(t);
@@ -323,39 +225,11 @@ test("partner draft, explicit placement, pause and delete keep public projection
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events").get().n, 4);
 });
 
-test("enquiry competing update creates no false audit and update failure rolls back its audit", async (t) => {
-  const f = await enquiryFixture(t);
-  await f.submit(f.payload);
-  const ctx = context({ enquiryId: f.raw.prepare("SELECT id FROM brand_enquiries").get().id });
-  f.raw.exec(
-    "CREATE TRIGGER cp4_fail_update BEFORE UPDATE ON brand_enquiries BEGIN SELECT RAISE(ABORT,'fixture update failure'); END",
-  );
-  assert.equal(
-    (await f.update.PATCH(request("PATCH", { status: "reviewed", expectedVersion: 1 }), ctx))
-      .status,
-    503,
-  );
-  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events").get().n, 1);
-  f.raw.exec("DROP TRIGGER cp4_fail_update");
-  const batch = f.db.batch;
-  f.db.batch = async (statements) => {
-    f.raw.exec("UPDATE brand_enquiries SET status='closed',version=version+1");
-    return batch(statements);
-  };
-  assert.equal(
-    (await f.update.PATCH(request("PATCH", { status: "reviewed", expectedVersion: 1 }), ctx))
-      .status,
-    409,
-  );
-  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events").get().n, 1);
-  assert.equal(f.raw.prepare("SELECT status FROM brand_enquiries").get().status, "closed");
-});
 
-test("owner denial stops enquiry, partner and device approval handlers before writes", async (t) => {
+test("owner denial stops partner and device approval handlers before writes", async (t) => {
   const f = await fixture(t);
   f.auth.response = new Response("Denied", { status: 403 });
   for (const [file, method, params] of [
-    ["app/api/studio/brand-enquiries/[enquiryId]/route.ts", "PATCH", { enquiryId: "guessed" }],
     ["app/api/studio/partner-messages/route.ts", "POST", {}],
     [
       "app/api/studio/partner-messages/[messageId]/route.ts",

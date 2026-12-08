@@ -173,9 +173,6 @@ export async function studiosFixture() {
   const route = (file, extra = {}) => load(file, { ...deps, ...extra });
   const routes = {
     home: await route("app/api/studio/homepage/route.ts"),
-    enquiries: await route("app/api/studio/brand-enquiries/route.ts"),
-    enquiry: await route("app/api/studio/brand-enquiries/[enquiryId]/route.ts"),
-    createEnquiry: await route("app/api/v1/channels/[slug]/contact-enquiries/route.ts"),
     partners: await route("app/api/studio/partner-messages/route.ts"),
     partner: await route("app/api/studio/partner-messages/[messageId]/route.ts"),
     workspaces: await route(
@@ -245,26 +242,5 @@ export async function studiosFixture() {
         : { response: deps.apiError("FORBIDDEN", "Channel access required.", 403) };
     },
   });
-  const brand = deps.launchManufacturerChannels[0];
-  const createRequest = new Request("http://fixture.test/api/enquiry", {
-    method: "POST",
-    headers: {
-      origin: "http://fixture.test",
-      "content-type": "application/json",
-      "idempotency-key": "studios-finish-enquiry",
-    },
-    body: JSON.stringify({
-      routeId: brand.contact.recipients[0].id,
-      name: "Fixture visitor",
-      replyEmail: "visitor@fixture.test",
-      subject: "Fixture product enquiry",
-      message: "Private local acceptance enquiry.",
-      consentConfirmed: true,
-    }),
-  });
-  const created = await routes.createEnquiry.POST(createRequest, {
-    params: Promise.resolve({ slug: brand.slug }),
-  });
-  if (created.status !== 201) throw Error("Fixture enquiry failed: " + (await created.text()));
   return { raw, db, auth, deps, routes, route, close: () => raw.close() };
 }

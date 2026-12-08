@@ -15,7 +15,6 @@ test("build emits the Worker with the expected local resource bindings", async (
   ]);
 
   assert.match(worker, /cloudflare:workers/);
-  assert.match(worker, /hardy-rifles/);
   assert.match(viteConfig, /sites\(\)/);
   assert.match(viteConfig, /cloudflare\(/);
   const config = JSON.parse(runtimeConfig);

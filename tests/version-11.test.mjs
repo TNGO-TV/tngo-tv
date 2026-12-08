@@ -439,7 +439,6 @@ test("source imports stay private while approved brand libraries are public and 
     bootstrap,
     library,
     libraryStyles,
-    contactForm,
     manufacturerConfig,
     homepage,
   ] = await Promise.all([
@@ -448,7 +447,6 @@ test("source imports stay private while approved brand libraries are public and 
     read("../app/api/studio/bootstrap/route.ts"),
     read("../app/manufacturers/official-media-library.tsx"),
     read("../app/manufacturers/official-media-library.css"),
-    read("../app/manufacturers/brand-contact-form.tsx"),
     read("../lib/domain/manufacturer-channels.ts"),
     Promise.all([
       read("../app/page.tsx"),
@@ -509,14 +507,7 @@ test("source imports stay private while approved brand libraries are public and 
   assert.doesNotMatch(library, /showHardyJourney|preferredOrder/);
   assert.doesNotMatch(bootstrap, /INSERT INTO official_channel_media/);
   assert.doesNotMatch(manufacturerConfig, /@[a-z]+\.(?:com|nz)/);
-  assert.doesNotMatch(contactForm, /mailto:|email:\s*string/);
-  assert.match(contactForm, /fetch\([\s\S]*?\/contact-enquiries/);
-  assert.match(contactForm, /"idempotency-key": submissionKey\.current/);
-  assert.match(contactForm, /name="enquiryRoute"/);
-  assert.match(contactForm, /name="consentConfirmed"/);
-  assert.match(contactForm, /aria-live="polite"/);
-  assert.match(contactForm, /Allow TNGO to store this enquiry and pass it to/);
-  assert.doesNotMatch(`${homepage}\n${library}\n${contactForm}`, />Manufacturer Published</i);
+  assert.doesNotMatch(`${homepage}\n${library}`, />Manufacturer Published</i);
 });
 
 test("the release omits the retired file data/selected-brand-media.json", async () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Capture TNGO's read-only backup API; verify SQLite and every R2 byte offline."""
-import argparse,collections,datetime,hashlib,importlib.util,json,os,re,sqlite3,subprocess,tempfile,time,urllib.request,urllib.error
+import argparse,collections,datetime,hashlib,json,os,re,sqlite3,subprocess,tempfile,time,urllib.request,urllib.error
 from pathlib import Path
 
 def digest(path):
@@ -85,7 +85,7 @@ def verify_legacy_originals(tables,objects,source):
       or media.get('archive_asset_id')!=asset['id'] or media.get('media_kind')!='video'):
    fail('TARGET_IDENTITY_MISMATCH')
   provenance=upload.get('intake_source')
-  if provenance not in ('owner_assisted','legacy_exact_attachment','tngo_portal','drive_cloud_migration'):fail('PROVENANCE_INVALID')
+  if provenance not in ('owner_assisted','legacy_exact_attachment','tngo_portal'):fail('PROVENANCE_INVALID')
   captured=objects.get(asset['storage_key'])
   if not captured:fail('CAPTURE_MISSING')
   metadata=captured['metadata'];custom=metadata.get('customMetadata',{})
@@ -131,33 +131,11 @@ def verify_legacy_originals(tables,objects,source):
     if stream.read(1):fail('CAPTURE_SIZE_MISMATCH')
    if hashlib.sha256(json.dumps(rebuilt,separators=(',',':')).encode()).hexdigest()!=manifest_sha:fail('CAPTURE_MANIFEST_MISMATCH')
   elif not full_evidence:fail('INTEGRITY_EVIDENCE_MISSING')
-  drive=None
-  if provenance=='drive_cloud_migration':
-   candidates=[d for d in tables.get('drive_transfer_items',[]) if d.get('upload_id')==upload['id']]
-   if len(candidates)!=1:fail('DRIVE_PROVENANCE_INVALID')
-   drive=candidates[0]
-   if (drive.get('organization_id')!=asset['organization_id'] or drive.get('channel_id')!=upload['channel_id'] or drive.get('media_id')!=media['id']
-       or media.get('source_provider')!='google_drive' or drive.get('source_file_id')!=media.get('source_file_id') or not drive.get('source_file_id')
-       or drive.get('source_path')!=media.get('source_path') or not isinstance(drive.get('source_filename'),str) or not drive['source_filename']
-       or not isinstance(drive.get('source_path'),str) or not (drive['source_path']==drive['source_filename'] or drive['source_path'].endswith('/'+drive['source_filename']))
-       or not sha(manifest_sha) or not parts
-       or not isinstance(drive.get('source_revision_id'),str) or not drive['source_revision_id']
-       or not sha(drive.get('source_snapshot_sha256')) or drive.get('source_content_sha256')!=full_sha or drive.get('sha256')!=full_sha
-       or drive.get('archive_object_version')!=metadata['version'] or drive.get('archive_manifest_sha256')!=manifest_sha
-       or drive.get('byte_size')!=asset['byte_size'] or drive.get('mime_type')!=asset['mime_type']
-       or drive.get('hashed_bytes')!=asset['byte_size'] or drive.get('transferred_bytes')!=asset['byte_size'] or drive.get('hashed_parts')!=len(parts)
-       or drive.get('status') not in ('archived_private','rights_hold')):
-    fail('DRIVE_PROVENANCE_INVALID')
-   path='/'+str(drive['source_path']).replace('\\','/').lower()+'/'
-   if ('/01. strategy/' in path or 'letter of demand edco services (pty) ltd' in str(drive['source_filename']).lower()
-       or drive['source_file_id'] in ('1lL8t21SdfkrcWqjxiF4b_uCkjvWYOnPg','1P1t548M8ASIHRFt36XA9TXbQ4MLfES-z')):
-    fail('DRIVE_SOURCE_EXCLUDED')
   checked.append({'asset_id':asset['id'],'upload_id':upload['id'],'organization_id':asset['organization_id'],
    'channel_id':upload['channel_id'],'target_media_id':media['id'],'actor':upload['initiated_by'],'storage_key':asset['storage_key'],
    'source_object_etag':upload['archive_etag'],'captured_object_version':metadata['version'],'file':str(relative),'byte_size':asset['byte_size'],
    'checksum_algorithm':'legacy_part_sha256_manifest_v1' if manifest_sha else 'sha256','checksum':manifest_sha or full_sha,
-   'restored_file_sha256':full_sha,'verified_parts':len(parts),'source_provenance':provenance,'source_verified_at':upload['archive_verified_at'],
-   **({'drive_source_revision':drive['source_revision_id'],'drive_source_snapshot_sha256':drive['source_snapshot_sha256']} if drive else {})})
+   'restored_file_sha256':full_sha,'verified_parts':len(parts),'source_provenance':provenance,'source_verified_at':upload['archive_verified_at']})
  return checked,gaps
 
 def verify_original_custody(snapshot,manifest,source):
@@ -270,17 +248,12 @@ def verify_original_custody(snapshot,manifest,source):
        for a in assets if a.get('archive_provider')=='cloudflare_stream' and (a['organization_id'],a['id']) not in matched]
  legacy,legacy_gaps=verify_legacy_originals(tables,objects,source)
  gaps.extend(legacy_gaps)
- spec=importlib.util.spec_from_file_location('broadcast_custody',Path(__file__).with_name('broadcast-backup-custody.py'))
- module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
- try:broadcast_receipts,broadcasts=module.verify_broadcast_custody(tables,objects,source)
- except module.BroadcastCustodyError as error:raise OriginalCustodyError(str(error)) from None
  return {'format':'tngo-original-custody-v1','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-  'broadcast_verified_sessions':len(broadcast_receipts),'broadcast_verified_bytes':sum(r['byte_size'] for r in broadcast_receipts),'broadcast_receipts':broadcast_receipts,
   'verified_originals':len(checked),'verified_bytes':sum(r['byte_size'] for r in checked),'receipts':checked,
   'legacy_verified_originals':len(legacy),'legacy_verified_bytes':sum(r['byte_size'] for r in legacy),'legacy_receipts':legacy,
   'pending_originals':sum(r['status']!='verified' for r in originals),
-  'historical_gaps':gaps,'live_capture_gaps':broadcasts,
-  'full_original_coverage':not gaps and not broadcasts and bool(checked or legacy) and all(r['status']=='verified' for r in originals),
+  'historical_gaps':gaps,
+  'full_original_coverage':not gaps and bool(checked or legacy) and all(r['status']=='verified' for r in originals),
   'second_cloud_replication_verified':False,
   'scope':'Offline owner-captured objects verified against the same captured database; not live provider or regional acceptance.'}
 
@@ -369,7 +342,7 @@ def capture(args):
  verification=restore_database(snapshot,source/'restored.sqlite')
  custody=verify_original_custody(snapshot,manifest,source)
  save('ORIGINAL-CUSTODY-VERIFICATION.json',custody)
- verification.update(broadcast_sessions_verified=custody['broadcast_verified_sessions'],broadcast_bytes_verified=custody['broadcast_verified_bytes'],legacy_originals_verified=custody['legacy_verified_originals'],legacy_original_bytes_verified=custody['legacy_verified_bytes'],original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),live_capture_gaps=len(custody['live_capture_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
+ verification.update(legacy_originals_verified=custody['legacy_verified_originals'],legacy_original_bytes_verified=custody['legacy_verified_bytes'],original_receipts_verified=custody['verified_originals'],original_bytes_verified=custody['verified_bytes'],historical_original_gaps=len(custody['historical_gaps']),full_original_coverage=custody['full_original_coverage'],second_cloud_replication_verified=False)
  by_key={o['metadata']['key']:o for o in manifest};references=[];missing=[];hash_mismatches=[]
  for table in snapshot['tables']:
   if table['name']!='media_assets':continue
