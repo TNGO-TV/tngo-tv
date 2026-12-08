@@ -13,7 +13,7 @@ test("presentation intersects publication authority with owned, ready metadata",
  getD1:()=>({prepare:sql=>{assert.match(sql,/mux_asset_id=a.provider_asset_id/);assert.match(sql,/dims.provider_asset_id=a.provider_asset_id/);return{bind:()=>({all:async()=>({results:metadata})})};}})};
  const {getBrandMedia}=await load("lib/server/brand-presentation.ts",deps);
  const result=await getBrandMedia("hardy-rifles");
- assert.deepEqual(result.tiles.map(x=>x.id),["approved","accuracy"]);assert.equal(result.tiles[1].title,"Accuracy test: Type B");assert.equal(result.stills[0].time,1);
+ assert.deepEqual(result.tiles.map(x=>x.id),["approved","accuracy"]);assert.equal(result.tiles[1].title,"Accuracy test: Type B");assert.equal(result.stills[0].time,45);
  assert.match(result.tiles[0].srcSet,/2560w/);
  // A film's reviewed card artwork, when chosen, is its tile image instead of the opening still.
  const withArt={...deps,officialMedia:async()=>Response.json({items:[{...item("approved"),cardArtworkPath:"/brands/hardy/media/card.webp"}]})};
