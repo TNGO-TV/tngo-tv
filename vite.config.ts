@@ -1,6 +1,5 @@
 import { studioSsr } from "./build/studio-ssr";
 import vinext from "vinext";
-import { brandsFirstPaint } from "./build/brands-first-paint";
 import { defineConfig } from "vite";
 import { localBindings } from "./build/local-bindings";
 import { sites } from "./build/sites-vite-plugin";
@@ -105,7 +104,15 @@ export default defineConfig(async () => {
       vinext(),
       styles.plugin,
       sites(),
-      brandsFirstPaint(build),
+      {
+        // The build stamp keys the public page cache; tests read it from this asset name.
+        name: "tngo-build-stamp",
+        apply: "build",
+        generateBundle() {
+          if (this.environment.name === "client")
+            this.emitFile({ type: "asset", fileName: `assets/build-${build}.json`, source: "{}" });
+        },
+      },
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
