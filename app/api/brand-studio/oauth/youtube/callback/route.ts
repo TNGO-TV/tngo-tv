@@ -17,6 +17,7 @@ import {
   youtubeGrantedCapabilities,
   YoutubeIntegrationError,
 } from "../../../../../../lib/server/youtube";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type OauthStateRow = {
   id: string;
@@ -87,7 +88,7 @@ export async function GET(request: Request) {
     )
     .bind(now, state.id, state.channelId, now, actor)
     .run();
-  if (Number(consumed.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(consumed)) {
     return redirectResult(state.returnTo, "youtube", "state_used");
   }
 

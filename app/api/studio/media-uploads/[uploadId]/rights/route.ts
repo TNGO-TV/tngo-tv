@@ -7,6 +7,7 @@ import {
 } from "../../../../../../lib/server/brand-studio";
 import { sha256Hex } from "../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../lib/server/request";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -387,11 +388,7 @@ export async function POST(request: Request, context: RouteContext) {
           record.uploadId,
         ),
     ]);
-    if (
-      Number(changes[0]?.meta.changes ?? 0) !== 1 ||
-      Number(changes[1]?.meta.changes ?? 0) !== 1 ||
-      Number(changes[4]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(changes[0]) || !wroteRow(changes[1]) || !wroteRow(changes[4])) {
       return apiError(
         "RIGHTS_DECLARATION_CONFLICT",
         "The private film or rights declaration changed while it was being saved. Refresh and try again.",

@@ -23,7 +23,12 @@ test("cloud checks run build before tests, without deploying or migrating", () =
     steps.map((step) => step.name),
     ["Type-check", "Lint", "Production build", "Tests"],
   );
-  assert.deepEqual(steps.at(-1).args, ["--test", "--test-concurrency=2", "tests/example.test.mjs"]);
+  assert.deepEqual(steps.at(-1).args, [
+    "--import=./tests/support/d1-changes.mjs",
+    "--test",
+    "--test-concurrency=2",
+    "tests/example.test.mjs",
+  ]);
   assert.ok(steps.every((step) => step.timeout > 0 && step.timeout <= 600_000));
   assert.equal(steps.at(-1).timeout, 600_000);
   assert.doesNotMatch(JSON.stringify(steps), /deploy|migrat|https?:|powershell/i);
@@ -35,7 +40,12 @@ test("CI may raise test concurrency and deadline within fixed bounds", () => {
     TNGO_TEST_CONCURRENCY: "4",
     TNGO_TEST_TIMEOUT_MS: "2100000",
   });
-  assert.deepEqual(steps.at(-1).args, ["--test", "--test-concurrency=4", "tests/example.test.mjs"]);
+  assert.deepEqual(steps.at(-1).args, [
+    "--import=./tests/support/d1-changes.mjs",
+    "--test",
+    "--test-concurrency=4",
+    "tests/example.test.mjs",
+  ]);
   assert.equal(steps.at(-1).timeout, 2_100_000);
   for (const bad of ["0", "17", "2.5", "x"])
     assert.equal(testConcurrency({ TNGO_TEST_CONCURRENCY: bad }), 2);
@@ -55,7 +65,13 @@ test("CI runs the checks once and the tests in shards that cover every file", ()
     TNGO_TEST_CONCURRENCY: "4",
   });
   assert.equal(shard.name, "Tests (shard 2/4)");
-  assert.deepEqual(shard.args, ["--test", "--test-concurrency=4", "--test-shard=2/4", ...files]);
+  assert.deepEqual(shard.args, [
+    "--import=./tests/support/d1-changes.mjs",
+    "--test",
+    "--test-concurrency=4",
+    "--test-shard=2/4",
+    ...files,
+  ]);
   assert.equal(testShard({}), null);
   for (const bad of ["0/4", "5/4", "1/17", "1-4", "x"])
     assert.throws(() => testShard({ TNGO_TEST_SHARD: bad }), /Invalid TNGO_TEST_SHARD/);

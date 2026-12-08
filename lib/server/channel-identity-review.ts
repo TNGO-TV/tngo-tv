@@ -1,6 +1,7 @@
 
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement } from "./brand-studio";
+import { wroteRow } from "./d1-changes";
 function fail(code: string, message: string, status=409): never { throw new BrandStudioInputError(code,message,status); }
 function bounded(value: unknown,min: number,max: number) {
  if(typeof value!=="string" || /[\x00-\x1f\x7f]/.test(value) || value.trim().length<min || value.trim().length>max)
@@ -31,7 +32,7 @@ export async function reviewChannelIdentity(slug: string,actor: string,request: 
  const assertion=db.prepare("SELECT json(CASE WHEN EXISTS(SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id JOIN organization_memberships m ON m.organization_id=c.organization_id WHERE c.organization_id='org_tngo' AND c.id=? AND c.version=? AND c.verification_status=? AND c.updated_at=? AND w.status='active' AND m.user_email=? AND m.status='active' AND m.role IN ('owner','platform_owner')) AND EXISTS(SELECT 1 FROM channel_audit_events WHERE organization_id='org_tngo' AND channel_id=? AND entity_type='channel_identity' AND entity_id=? AND actor_email=? AND action=? AND json_extract(payload_json,'$.auditToken')=? AND json_extract(payload_json,'$.version')=?) THEN '{}' ELSE 'identity review conflict' END)").bind(current.id,version,nextStatus,now,actor,current.id,current.id,actor,auditAction,auditToken,version);
  try {
   const result=await db.batch([write,audit,assertion]);
-  if(Number(result[0].meta.changes)!==1||Number(result[1].meta.changes)!==1)fail("IDENTITY_REVIEW_CONFLICT","Channel identity or owner access changed. Refresh before reviewing.");
+  if(!wroteRow(result[0])||!wroteRow(result[1]))fail("IDENTITY_REVIEW_CONFLICT","Channel identity or owner access changed. Refresh before reviewing.");
  }catch(error){
   if(error instanceof BrandStudioInputError)throw error;
   if(error instanceof Error && /malformed JSON|identity review conflict/i.test(error.message))fail("IDENTITY_REVIEW_CONFLICT","Channel identity or owner access changed. Refresh before reviewing.");

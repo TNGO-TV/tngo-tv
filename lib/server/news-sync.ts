@@ -21,6 +21,7 @@ import {
   type NotionBlock,
   type NotionRow,
 } from "../domain/news";
+import { wroteRow } from "./d1-changes";
 
 type D1Like = {
   prepare(sql: string): {
@@ -300,7 +301,7 @@ async function claim(db: D1Like, now: Date, minIntervalSeconds: number) {
     )
     .bind(now.toISOString(), SOURCE, threshold)
     .run();
-  return (result.meta?.changes ?? 0) === 1;
+  return wroteRow(result);
 }
 
 export async function syncNewsFromNotion(options: NewsSyncOptions): Promise<NewsSyncResult> {

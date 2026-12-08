@@ -12,6 +12,7 @@ import {
 import { apiError } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { sha256Hex } from "../../../../lib/server/crypto";
+import { wroteRow } from "../../../../lib/server/d1-changes";
 
 type Input = {
   action?: "initialize_profiles" | "update_profile" | "create_destination" | "create_event";
@@ -243,7 +244,7 @@ async function updateProfile(request: Request, actor: string, channelId: string,
       payload: { provider: current.provider, visibility: input.visibility },
     }),
   ]);
-  if (Number(results[0].meta.changes) !== 1) throw new Error("TNGO_SOCIAL_STALE");
+  if (!wroteRow(results[0])) throw new Error("TNGO_SOCIAL_STALE");
   return Response.json(
     {
       profile: {

@@ -1,6 +1,7 @@
 import { getD1 } from "../../db";
 import { sha256Hex } from "./crypto";
 import { CommunityProfileError, validateCommunityProfile, type CommunityProfile } from "../domain/community-profile";
+import { wroteRow } from "./d1-changes";
 
 // The scope binds an open edit to the account that loaded it. It is not an
 // authentication credential; every request still requires the verified session.
@@ -28,6 +29,6 @@ export async function saveCommunityProfile(accountUserId: string, input: unknown
     : await getD1().prepare(`UPDATE community_member_profiles SET display_name=?,bio=?,interests_json=?,version=version+1,updated_at=?
       WHERE account_user_id=? AND version=?`)
       .bind(profile.displayName, profile.bio, JSON.stringify(profile.interests), now, accountUserId, profile.version).run();
-  if (result.meta.changes !== 1) throw new CommunityProfileError("PROFILE_CONFLICT", "Your profile changed in another window. Reload the saved profile before trying again.", 409);
+  if (!wroteRow(result)) throw new CommunityProfileError("PROFILE_CONFLICT", "Your profile changed in another window. Reload the saved profile before trying again.", 409);
   return { ...profile, version: profile.version + 1 };
 }

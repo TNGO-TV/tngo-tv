@@ -2,6 +2,7 @@ import { CommerceError } from "../domain/commerce-policy";
 import { billingStripe, stripePaymentUrl } from "./billing-stripe";
 import { billingAccount } from "./native-billing";
 import { retrieveStripeTestObject } from "./stripe-academy";
+import { wroteRow } from "./d1-changes";
 type DB = D1Database | D1DatabaseSession;
 export async function connectBillingAccount(db: DB, account: string, email: string) {
   billingAccount(account);
@@ -106,8 +107,7 @@ export async function payBillingSettlement(db: DB, settlementId: string) {
     )
     .bind(s.id, s.order_id)
     .run();
-  if (s.status === "prepared" && claim.meta.changes !== 1)
-    throw new CommerceError("PAYOUT_HELD", 409);
+  if (s.status === "prepared" && !wroteRow(claim)) throw new CommerceError("PAYOUT_HELD", 409);
   const ready = await db
     .prepare(
       "SELECT 1 FROM billing_settlements s JOIN billing_orders o ON o.id=s.order_id WHERE s.id=? AND s.status='transferring' AND o.status='paid'",

@@ -1,6 +1,7 @@
 import { getD1 } from "../../../../../../db";
 import { apiError, requestId } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ mediaId: string }> };
 type ReleaseRequest = {
@@ -329,7 +330,7 @@ export async function POST(request: Request, context: RouteContext) {
         now,
       ),
   ]);
-  if (Number(changes[0]?.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(changes[0])) {
     return apiError(
       "RELEASE_VERSION_CONFLICT",
       "This film changed. Refresh before trying again.",

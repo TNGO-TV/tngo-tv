@@ -1,5 +1,6 @@
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement } from "./brand-studio";
+import { wroteRow } from "./d1-changes";
 
 export type BrandCapabilities = {
   channelId: string;
@@ -128,7 +129,7 @@ export async function setBrandCapabilities(
     },
   });
   const result = await db.batch([write, audit]);
-  if (Number(result[0].meta.changes) !== 1)
+  if (!wroteRow(result[0]))
     fail(
       "BRAND_CAPABILITY_VERSION_CONFLICT",
       "Brand capacity or owner access changed. Refresh before saving.",

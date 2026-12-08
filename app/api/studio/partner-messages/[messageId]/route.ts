@@ -8,6 +8,7 @@ import {
 } from "../../../../../lib/server/partner-messages";
 import { apiError, requestId } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
+import { wroteRow } from "../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ messageId: string }> };
 
@@ -235,7 +236,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         now,
       ),
   ]);
-  if (Number(results[0].meta.changes ?? 0) !== 1) {
+  if (!wroteRow(results[0])) {
     const currentAuth = await requireStudioOwner(request);
     if (currentAuth.response) return currentAuth.response;
     return apiError(
@@ -358,7 +359,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         now,
       ),
   ]);
-  if (Number(results[0].meta.changes ?? 0) !== 1) {
+  if (!wroteRow(results[0])) {
     const currentAuth = await requireStudioOwner(request);
     if (currentAuth.response) return currentAuth.response;
     return apiError(
