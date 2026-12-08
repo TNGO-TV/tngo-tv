@@ -411,6 +411,8 @@ export async function verifyOriginal(id: string, scope: OriginalScope) {
       head = await bucket
         .resumeMultipartUpload(row.storage_key, row.multipart_id!)
         .complete(parts.map((p) => ({ partNumber: p.part_number, etag: p.etag })));
+      // R2's complete() reply omits customMetadata, so read the stored object back before matching.
+      head = (await bucket.head(row.storage_key)) ?? head;
     }
     if (!objectMatches(row, head, row.object_etag))
       fail(
