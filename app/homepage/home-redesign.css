@@ -1,10 +1,5 @@
 /* The homepage on the shared kit (app/ui/kit.css): its own backdrops, tabs and app badges. */
 
-body:has(#home-exact) .legalFooter,
-body:has(#home-exact) .siteFooterHelp {
-  display: none;
-}
-
 #home-exact {
   position: relative;
   font-size: 16px;

@@ -162,10 +162,9 @@ export default async function NewsIndexPage() {
                   </div>
                 </Link>
               ) : (
-                <div
-                  className="border border-tv-line bg-tv-panel aspect-video w-full"
-                  aria-hidden="true"
-                />
+                <p className="border border-tv-line bg-tv-panel p-6 text-sm text-tv-muted">
+                  No articles are published yet.
+                </p>
               )}
             </div>
 
@@ -214,27 +213,20 @@ export default async function NewsIndexPage() {
                   ))}
                 </div>
               ) : (
-                <div className="grid flex-1 grid-cols-1 gap-3">
-                  {[0, 1, 2, 3].map((slot) => (
-                    <div
-                      key={slot}
-                      className="border border-tv-line bg-tv-panel min-h-[76px] w-full"
-                      aria-hidden="true"
-                    />
-                  ))}
-                </div>
+                <p className="text-sm text-tv-muted">More articles appear as they are published.</p>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. EDITORIAL SERIES ROWS (ALWAYS VISIBLE) */}
+      {/* 2. EDITORIAL SERIES ROWS (a series with no published articles is not drawn) */}
       {NEWS_SERIES.map((series) => {
         const items = (feed.categories[series.id as keyof typeof feed.categories] ?? []).slice(
           0,
           4,
         );
+        if (items.length === 0) return null;
         return (
           <section key={series.id} className="border-b border-tv-line py-10">
             <div className="tv-container">
@@ -260,23 +252,11 @@ export default async function NewsIndexPage() {
                 ) : null}
               </div>
 
-              {items.length > 0 ? (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {items.map((story) => (
-                    <NewsStoryCard key={story.slug} story={story} />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {[0, 1, 2, 3].map((slot) => (
-                    <div
-                      key={slot}
-                      className="border border-tv-line bg-tv-panel aspect-video w-full"
-                      aria-hidden="true"
-                    />
-                  ))}
-                </div>
-              )}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {items.map((story) => (
+                  <NewsStoryCard key={story.slug} story={story} />
+                ))}
+              </div>
             </div>
           </section>
         );
@@ -323,15 +303,9 @@ export default async function NewsIndexPage() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-              {[0, 1, 2, 3, 4].map((slot) => (
-                <div
-                  key={slot}
-                  className="border border-tv-line bg-tv-panel min-h-[120px] w-full"
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
+            <p className="border border-tv-line bg-tv-panel p-6 text-sm text-tv-muted">
+              No upcoming events are published yet.
+            </p>
           )}
         </div>
       </section>

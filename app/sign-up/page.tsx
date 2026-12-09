@@ -17,7 +17,7 @@ export const metadata = PAYWALL_ENFORCED
   ? { title: "Join TNGO", referrer: "same-origin" as const }
   : { title: "Create an account | TNGO TV" };
 const subline =
-  "A paid membership for verified shooters. Follow brands, Bunker films and post your Flares.";
+  "A membership for verified shooters. Follow brands, Bunker films and post your Flares.";
 
 export default async function SignUpPage({
   searchParams,

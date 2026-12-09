@@ -4,7 +4,7 @@ import { PageHead } from "../../ui/page-head";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "My pages & templates | TNGO",
+  title: "My pages & templates | TNGO TV",
   robots: { index: false, follow: false },
 };
 type Row = { key: string; text: string; href?: string; label: string };

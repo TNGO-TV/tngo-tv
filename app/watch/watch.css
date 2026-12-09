@@ -23,6 +23,20 @@
   padding-inline: max(20px, calc((100% - 1360px) / 2));
   gap: 24px;
 }
+/* On a laptop the whole film, its Play button and its title fit the first screen: the player's
+   width follows from the window height (16:9), and the title and actions line up under it. */
+@media (min-width: 768px) {
+  .wxFilm {
+    --wx-film-width: min(
+      100%,
+      max(480px, calc((100dvh - var(--site-header-h, 64px) - 200px) * 16 / 9))
+    );
+  }
+  .wxFilm > :is(.wxFilmIdentity, .wxActions) {
+    width: var(--wx-film-width);
+    margin-inline: auto;
+  }
+}
 
 /* Watch home: a featured film across the top, then rows of 16:9 films. */
 .wxHero {

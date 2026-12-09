@@ -9,6 +9,7 @@ import type { CalendarEvent } from "../lib/domain/calendar";
 import type { HomepageContent } from "../lib/domain/homepage";
 import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
+import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
 
@@ -21,13 +22,13 @@ const ECOSYSTEM_PILLARS = [
     tagline: "Structured marksmanship courses, Firearms 101, and interactive training",
     headline: "Structured Training That Raises the Standard of Ownership",
     description:
-      "Unlock permanent, searchable courses built with certified range faculty—from Firearms 101 fundamentals to positional precision rifle, pistol mechanics, and gunsmithing.",
+      "Structured courses from Firearms 101 fundamentals to positional precision rifle, pistol mechanics, and gunsmithing.",
     ctaLabel: "Explore TNGO Academy",
     ctaHref: "/academy",
     highlights: [
       { label: "Firearms 101", detail: "Safe handling, storage, cleaning & familiarisation" },
       { label: "Range Drills", detail: "Interactive timed standards & measurable progress" },
-      { label: "Verified Faculty", detail: "Chaptered lessons with searchable transcripts" },
+      { label: "Course Certificates", detail: "Earn a certificate when you finish a course" },
     ],
   },
   {
@@ -52,7 +53,7 @@ const ECOSYSTEM_PILLARS = [
     code: "03",
     slot: "flares",
     name: "TNGO Social Platform",
-    tagline: "Verified shooter community with photo Flares, Video Stories & Squads",
+    tagline: "Verified shooter community with photo Flares and Video Stories",
     headline: "The Best of Social & Video—Without Fake Accounts or Censorship",
     description:
       "Share Flares photo posts, vertical Video Stories, and full-length video inside a verified human community. React with Hit, Miss, Flip, and Bunker across Member and Brand feeds.",
@@ -64,8 +65,8 @@ const ECOSYSTEM_PILLARS = [
         detail: "Dedicated Flares photo posts and vertical Video Stories",
       },
       {
-        label: "Scout · Track · Squad",
-        detail: "Verified discovery, chronological feeds & range crews",
+        label: "Member & Brand Feeds",
+        detail: "Follow members and official brand channels in one feed",
       },
       {
         label: "Hit · Miss · Flip · Bunker",
@@ -78,16 +79,16 @@ const ECOSYSTEM_PILLARS = [
     code: "04",
     slot: "channel-brands",
     name: "For Brands",
-    tagline: "Official manufacturer channels, embeddable TNGO Player & Zin.Zan retail reach",
-    headline: "End the YouTube Black Screen and Connect Every Film to Retail",
+    tagline: "Official manufacturer channels and the embeddable TNGO Player",
+    headline: "End the YouTube Black Screen for Firearms Brands",
     description:
-      "Host your official brand channel without takedown risk, embed the TNGO Player directly onto your own website, and connect viewers to nationwide dealers through Zin.Zan.",
+      "Host your official brand channel without takedown risk and embed the TNGO Player directly onto your own website.",
     ctaLabel: "Explore For Brands",
     ctaHref: "/brands",
     highlights: [
       { label: "Embeddable Player", detail: "Drop TNGO playback onto your product pages" },
       { label: "Verified Human Views", detail: "Real audience analytics with zero bot inflation" },
-      { label: "Zin.Zan Commerce", detail: "In-video gear discovery" },
+      { label: "Brand Studio", detail: "Publish films, artwork and Flares yourself" },
     ],
   },
 ] as const;
@@ -137,7 +138,7 @@ const OPPORTUNITIES = [
     slot: "opportunity-brands",
     code: "01",
     title: "For Brands",
-    body: "Official verified manufacturer channels, embeddable player hosting, and Zin.Zan in-video shopping.",
+    body: "Official verified manufacturer channels and embeddable player hosting.",
     href: "/brands",
     cta: "Open Brands",
   },
@@ -359,6 +360,12 @@ export function HomepageView(props: {
   preview?: boolean;
 }) {
   const { device } = useViewport();
+  // Members never see "Join TNGO": the session cookie is read after hydration.
+  const signedIn = React.useSyncExternalStore(
+    subscribeCustomerSession,
+    hasCustomerSession,
+    () => false,
+  );
   const [activePillarId, setActivePillarId] = React.useState<string>(ECOSYSTEM_PILLARS[0].id);
   const [socialTab, setSocialTab] = React.useState<"posts" | "stories">("posts");
   const [activeReaction, setActiveReaction] = React.useState<"hit" | "miss" | null>(null);
@@ -512,10 +519,16 @@ export function HomepageView(props: {
                   </p>
 
                   <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <Link prefetch={false} href="/sign-up" className="tv-btn-lime">
-                      Join TNGO
-                    </Link>
-                    <Link prefetch={false} href="/watch" className="tv-btn-ghost">
+                    {signedIn ? null : (
+                      <Link prefetch={false} href="/sign-up" className="tv-btn-lime">
+                        Join TNGO
+                      </Link>
+                    )}
+                    <Link
+                      prefetch={false}
+                      href="/watch"
+                      className={signedIn ? "tv-btn-lime" : "tv-btn-ghost"}
+                    >
                       Watch Now
                     </Link>
                     <Link prefetch={false} href="/brands" className="tv-btn-ghost">
@@ -590,7 +603,7 @@ export function HomepageView(props: {
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                       {brandsSection?.text?.trim() ||
-                        "Explore firearms, optics, and field gear directly from official verified brand channels—connected to Zin.Zan retail availability."}
+                        "Explore firearms, optics, and field gear directly from official verified brand channels."}
                     </p>
                   </div>
                 </div>
@@ -749,9 +762,10 @@ export function HomepageView(props: {
               </div>
             )}
 
-            {/* Category Rows (Never Hidden When Empty) */}
+            {/* Category rows: a row with no published articles is not drawn. */}
             {categoryRows.map((row) => {
               const rowStories = (feed.categories[row.id] ?? []).slice(0, 3);
+              if (rowStories.length === 0) return null;
               return (
                 <div key={row.id} className="mt-12 border-t border-tv-line pt-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -779,29 +793,11 @@ export function HomepageView(props: {
                       More →
                     </Link>
                   </div>
-                  {rowStories.length > 0 ? (
-                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-                      {rowStories.map((story) => (
-                        <NewsStoryCard key={story.slug} story={story} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-                      {[0, 1, 2].map((slotIdx) => (
-                        <div
-                          key={`${row.id}-empty-${slotIdx}`}
-                          className="border border-tv-line bg-tv-panel"
-                        >
-                          <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
-                          <div className="p-4">
-                            <p className="text-xs text-tv-muted">
-                              Published {row.title} articles appear here.
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                    {rowStories.map((story) => (
+                      <NewsStoryCard key={story.slug} story={story} />
+                    ))}
+                  </div>
                 </div>
               );
             })}
@@ -1052,8 +1048,7 @@ export function HomepageView(props: {
                 <p className="mt-3 text-base leading-relaxed text-tv-muted">
                   Post rifle builds, target groups, and range days in a verified shooter community
                   split cleanly into <strong className="text-white">Posts (Flares)</strong> and{" "}
-                  <strong className="text-white">Stories (Video)</strong>—powered by Scout, Track,
-                  and Squad.
+                  <strong className="text-white">Stories (Video)</strong>.
                 </p>
 
                 <div className="mt-6 grid grid-cols-2 gap-3">
@@ -1158,9 +1153,6 @@ export function HomepageView(props: {
                           ? "FLARES · PHOTO POSTS"
                           : "STORIES · VERTICAL VIDEO"}
                       </span>
-                      <span className="tv-mono text-[11px] text-tv-muted">
-                        SCOUT · TRACK · SQUAD
-                      </span>
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
                       {socialTab === "posts"
@@ -1227,7 +1219,7 @@ export function HomepageView(props: {
             <div className="grid grid-cols-1 gap-8 border-b border-tv-line pb-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
                 <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  VERIFIED HUMAN COMMUNITY · PAID MEMBERSHIP
+                  VERIFIED HUMAN COMMUNITY
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Real Shooters. Real Views. Clear Creator &amp; Brand Performance.
@@ -1353,8 +1345,8 @@ export function HomepageView(props: {
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-tv-muted">
                   TNGO rules on verification exist simply to protect the community from troll farms,
-                  fake accounts, and bad-faith actors. Verification is performed by certified
-                  external contractors that erase all data immediately.
+                  fake accounts, and bad-faith actors. Membership is by invitation, and the TNGO
+                  team checks every new member by hand.
                 </p>
                 <p className="mt-4 border-l-2 border-tv-lime pl-4 text-sm font-semibold text-white">
                   NO personal information is stored, sold, leased or provided to any external actors
@@ -1362,9 +1354,11 @@ export function HomepageView(props: {
                 </p>
               </div>
               <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
-                <Link prefetch={false} href="/sign-up" className="tv-btn-lime w-full sm:w-auto">
-                  Join TNGO Now
-                </Link>
+                {signedIn ? null : (
+                  <Link prefetch={false} href="/sign-up" className="tv-btn-lime w-full sm:w-auto">
+                    Join TNGO Now
+                  </Link>
+                )}
                 <Link prefetch={false} href="/enquire" className="tv-btn-ghost w-full sm:w-auto">
                   Contact TNGO Team
                 </Link>
@@ -1373,55 +1367,6 @@ export function HomepageView(props: {
           </div>
         </section>
       </main>
-
-      {/* Clean Dark Footer */}
-      <footer className="border-t border-tv-line bg-tv-ink py-10">
-        <div className="tv-container flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/branding/tngo-white-160.webp"
-              alt="TNGO"
-              width={72}
-              height={28}
-              className="h-6 w-auto"
-            />
-            <span className="tv-mono text-xs text-tv-muted">© 2026 TNGO.TV</span>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-            <Link prefetch={false} href="/legal/terms" className="text-tv-muted hover:text-white">
-              Terms
-            </Link>
-            <Link prefetch={false} href="/legal/privacy" className="text-tv-muted hover:text-white">
-              Privacy
-            </Link>
-            <Link
-              prefetch={false}
-              href="/legal/community"
-              className="text-tv-muted hover:text-white"
-            >
-              Community
-            </Link>
-            <Link
-              prefetch={false}
-              href="/legal/copyright"
-              className="text-tv-muted hover:text-white"
-            >
-              Copyright
-            </Link>
-            <Link
-              prefetch={false}
-              href="/legal/creators"
-              className="text-tv-muted hover:text-white"
-            >
-              Creators Agreement
-            </Link>
-            <Link prefetch={false} href="/enquire" className="text-tv-muted hover:text-white">
-              Contact
-            </Link>
-          </nav>
-        </div>
-      </footer>
     </div>
   );
 }

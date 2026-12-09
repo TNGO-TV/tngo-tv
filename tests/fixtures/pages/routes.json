@@ -287,12 +287,6 @@
       "expectStatus": 404,
       "fixtureGap": "A published brand needs approved artwork bytes in R2; no local fixture yet, so only the 404 page is checked."
     },
-    "/business-studio": {
-      "route": "/business-studio",
-      "source": "app/business-studio/page.tsx",
-      "expectStatus": 404,
-      "fixtureGap": "The fixture instructor has no business/creator channel, so this correctly 404s."
-    },
     "/businesses/[slug]": {
       "route": "/businesses/[slug]",
       "source": "app/businesses/[slug]/page.tsx",
@@ -337,12 +331,6 @@
       "route": "/course-studio/bookings",
       "source": "app/course-studio/bookings/page.tsx",
       "colorScheme": "dark"
-    },
-    "/creator-studio": {
-      "route": "/creator-studio",
-      "source": "app/creator-studio/page.tsx",
-      "expectStatus": 404,
-      "fixtureGap": "The fixture instructor has no business/creator channel, so this correctly 404s."
     },
     "/creators": {
       "route": "/creators",
