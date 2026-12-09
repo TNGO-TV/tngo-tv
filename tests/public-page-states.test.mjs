@@ -949,3 +949,22 @@ test("Brand page Stories and films carry a play mark and running time; Flares do
   assert.match(css, /\.channelVideoBadge \{[^}]*position: absolute;[^}]*top: 10px;[^}]*left: 10px;/);
   assert.match(css, /\.channelVideoBadge svg \{\s*color: var\(--color-tv-lime\);/);
 });
+
+test("Phones are told to swipe: next card peeks, rows say Swipe for more, Stories show bars and a hint", async () => {
+  const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+  const [media, css] = await Promise.all([
+    read("../app/channels/channel-media.tsx"),
+    read("../app/channels/channel-page.css"),
+  ]);
+  const phone = css.slice(css.lastIndexOf("@media (max-width: 767px) {\n  .channelRow header"));
+  assert.match(phone, /\.channelTrack \{\s*grid-auto-columns: 84%;/);
+  assert.match(phone, /\.channelSwipeMore \{\s*display: inline-flex;/);
+  assert.match(css, /\.channelSwipeMore \{\s*display: none;/);
+  assert.equal(media.match(/<SwipeForMore \/>/g).length, 2);
+  assert.match(media, /Swipe for more <span>→<\/span>/);
+  assert.match(media, /className="channelStoryProgress"/);
+  assert.match(media, /Swipe up for the next Story/);
+  assert.match(media, /matchMedia\?\.\("\(pointer: coarse\)"\)\.matches/);
+  assert.match(media, />Next Story ↓<\/button>/);
+  assert.match(media, />↑ Previous Story<\/button>/);
+});
