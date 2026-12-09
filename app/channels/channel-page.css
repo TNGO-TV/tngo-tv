@@ -152,9 +152,6 @@
   padding: 0;
   list-style: none;
 }
-.channelGrid--story {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-}
 .channelGrid--story .channelTile > img,
 .channelGrid--story .channelTileMedia {
   aspect-ratio: 9 / 16;
@@ -248,9 +245,7 @@
 .channelTrack::-webkit-scrollbar {
   display: none;
 }
-.channelRow--story .channelTrack {
-  grid-auto-columns: calc((100% - 120px) / 6);
-}
+/* Films, Stories and Flares share one column grid; TNGO fixes each card's size (16:9, 9:16, 4:5), never the file. */
 .channelTile {
   display: flex;
   flex-direction: column;
@@ -421,16 +416,12 @@
   .channelTrack {
     grid-auto-columns: calc((100% - 24px) / 2);
   }
-  .channelRow--story .channelTrack {
-    grid-auto-columns: calc((100% - 48px) / 3);
-  }
 }
 @media (max-width: 767px) {
   .channelRow header {
     margin-bottom: 16px;
   }
-  .channelTrack,
-  .channelRow--story .channelTrack {
+  .channelTrack {
     grid-auto-columns: 100%;
   }
 }
