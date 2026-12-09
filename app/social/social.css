@@ -1005,6 +1005,29 @@
   object-fit: cover;
 }
 
+/* A channel's Flare: its own 4:5 picture, read-only in the feed. */
+.sx-brandFlareImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.sx-brandFlare .sx-caption {
+  padding-block: 14px 12px;
+}
+
+.sx-brandFlareFoot {
+  display: flex;
+  padding: 0 18px 18px;
+}
+
+/* Channel Stories get a lime frame so they read as official. */
+.sx-story.channel .sx-storyArt {
+  border-color: var(--sc-lime);
+}
+
 .sx-count {
   position: absolute;
   top: 12px;

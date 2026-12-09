@@ -29,13 +29,16 @@ export async function GET(request: Request, context: { params: Promise<{ itemId:
       .first<{ assetId: string; provider: string }>();
     if (!asset) return new Response(null, { status: 404, headers });
     const requested = Number(new URL(request.url).searchParams.get("width") ?? 1280);
-    const width = [400, 640, 800, 1280].includes(requested) ? requested : 1280;
+    const width = [400, 640, 800, 1280, 1920].includes(requested) ? requested : 1280;
     const playbackId = asset.provider === "mux" ? await muxPlaybackIdFor(db, asset.assetId) : null,
       key = muxSigningKey();
     if (!playbackId || !key) return new Response(null, { status: 404, headers });
+    // A quarter of the way in, like the brand-page cards: skips black openers and title cards.
+    const time = film.durationMs ? Math.round(film.durationMs / 400) / 10 : undefined;
     const token = await signMuxPlaybackToken(playbackId, key, "t", Date.now(), {
       width,
       fit_mode: "preserve",
+      ...(time ? { time } : {}),
     });
     const url = `https://image.mux.com/${playbackId}/thumbnail.webp?token=${encodeURIComponent(token)}`;
     const response = await fetch(url);

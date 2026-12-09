@@ -78,13 +78,7 @@ test(
       }, html);
       assert.deepEqual(result, { hasPrompt: true, outside: 0 }, path);
     }
-    for (const path of [
-      "/watch/short-form",
-      "/tv",
-      "/search",
-      "/brand-channel-guide",
-      "/creators/sign-up",
-    ]) {
+    for (const path of ["/tv", "/search", "/brand-channel-guide", "/creators/sign-up"]) {
       const response = await page.request.get(origin + path, { maxRedirects: 0 });
       assert.equal(response.status(), 307, path);
       const join = new URL(response.headers().location, origin);

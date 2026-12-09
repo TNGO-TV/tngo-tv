@@ -55,19 +55,17 @@ test("invalid cursors, client errors and cancelled catalogue requests stay quiet
 test("watch catalogue preserves available rows and logs the rejected source once", async () => {
   const error = new TypeError("brand catalogue unavailable");
   const creator = { id: "creator-film", thumbnailPath: "/cover" };
-  const story = { id: "story", thumbnailPath: "/image" };
   const { watchCatalogue } = await load("lib/server/watch-catalogue.ts", {
     listPublicWatchFilms: async () => {
       throw error;
     },
     listPublicCreatorWatchFilms: async () => [creator],
-    getPublicFlaresPage: async () => ({ items: [story] }),
   });
   const before = calls.length;
   const result = await watchCatalogue(null);
   assert.equal(result.failed, true);
   assert.deepEqual(result.films, [creator]);
-  assert.deepEqual(result.stories, [story]);
+  assert.equal("stories" in result || "flares" in result, false, "Watch lists films only");
   const entries = calls.slice(before);
   assert.equal(entries.length, 1);
   assert.equal(entries[0].scope, "public.watch.brand-films");

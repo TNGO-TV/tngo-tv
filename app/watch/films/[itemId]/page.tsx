@@ -106,8 +106,12 @@ export default async function PublicFilmPage({ params, searchParams }: FilmPageP
               poster: film.thumbnailPath,
             }}
           />
-          <Section heading="Films" more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}>
-            <Rail films={more} kind="film" empty={`No other films from ${film.channelName} yet.`} />
+          <Section
+            heading={`More from ${film.channelName}`}
+            id="more-films"
+            more={`/watch?channel=${encodeURIComponent(film.channelSlug)}`}
+          >
+            <Rail films={more} empty={`No other films from ${film.channelName} yet.`} />
           </Section>
         </main>
       )}

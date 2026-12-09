@@ -140,7 +140,7 @@ async function projectPublicWatchFilm(
         (Number(row.shortForm) === 1 ? 9 / 16 : 16 / 9),
     ) < 0.005
       ? {
-          thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId))}`,
+          thumbnailPath: `/api/v1/watch/${encodeURIComponent(String(row.id))}/thumbnail?v=${encodeURIComponent(String(row.muxPlaybackId))}&f=q`,
         }
       : {}),
     ...(Number.isSafeInteger(durationMs) && durationMs > 0 ? { durationMs } : {}),
