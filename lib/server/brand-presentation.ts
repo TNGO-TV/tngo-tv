@@ -114,6 +114,7 @@ export async function getBrandMedia(
       href: item.watchPagePath!,
       playbackEndpoint: item.playbackEndpoint ?? undefined,
       captionsEndpoint: `/api/v1/watch/${encodeURIComponent(item.id)}/captions`,
+      durationMs: row.durationMs || undefined,
     });
   }
   return { tiles, stills };

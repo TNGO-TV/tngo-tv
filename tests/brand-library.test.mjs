@@ -25,9 +25,14 @@ async function libraryPage(data) {
     Link: ({ children, prefetch: _prefetch, ...props }) =>
       React.createElement("a", props, children),
   });
+  const videoBadge = await load("app/channels/video-badge.tsx", {
+    React,
+    ...(await load("lib/domain/brand-presentation.ts")),
+  });
   return load("app/brands/[slug]/library/page.tsx", {
     React,
     ...pageHead,
+    ...videoBadge,
     brandDisplayName: (channel) => channel.name,
     getVerifiedBrandChannel: async () => data.channel,
     getBrandLibraryMedia: async () => data.presentation,

@@ -7,6 +7,10 @@ test("only exact media shapes reach public presentation",()=>{
  for(const [w,h,shape] of [[1350,1688,"flare"],[960,540,"film"],[1921,1080,"film"]])assert.equal(domain.exactMediaShape(w,h,shape),false);
  for(const [w,h,shape] of [[676,1280,"story"],[1080,1080,"flare"],[0,0,"film"],[NaN,1080,"film"]])assert.equal(domain.exactMediaShape(w,h,shape),false);
 });
+test("video cards show their running time so a Story never reads as a photo",()=>{
+ assert.equal(domain.videoDuration(17600),"0:18");assert.equal(domain.videoDuration(125000),"2:05");assert.equal(domain.videoDuration(3729000),"1:02:09");assert.equal(domain.videoDuration(400),"0:01");
+ for(const v of [0,undefined,null,NaN,-5])assert.equal(domain.videoDuration(v),null);
+});
 test("presentation intersects publication authority with owned, ready metadata",async()=>{
  const item=id=>({id,title:"Carbon Hunter",showOnChannel:true,shortForm:false,playbackStatus:"ready",watchPagePath:"/watch/"+id,playbackEndpoint:"/play/"+id});
  const metadata=[{id:"approved",playbackId:"valid",width:1920,height:1080,durationMs:180000,version:"1"},{id:"wrong-shape",playbackId:"bad",width:1080,height:1080},{id:"hidden",width:1920,height:1080},{id:"accuracy",width:1920,height:1080}];
@@ -15,7 +19,7 @@ test("presentation intersects publication authority with owned, ready metadata",
  const {getBrandMedia}=await load("lib/server/brand-presentation.ts",deps);
  const result=await getBrandMedia("hardy-rifles");
  assert.deepEqual(result.tiles.map(x=>x.id),["approved","accuracy"]);assert.equal(result.tiles[1].title,"Accuracy test: Type B");assert.equal(result.stills[0].time,45);
- assert.match(result.tiles[0].srcSet,/2560w/);
+ assert.match(result.tiles[0].srcSet,/2560w/);assert.equal(result.tiles[0].durationMs,180000);
  // A film's reviewed card artwork, when chosen, is its tile image instead of the opening still.
  const withArt={...deps,officialMedia:async()=>Response.json({items:[{...item("approved"),cardArtworkPath:"/brands/hardy/media/card.webp"}]})};
  const art=await (await load("lib/server/brand-presentation.ts",withArt)).getBrandMedia("hardy-rifles");

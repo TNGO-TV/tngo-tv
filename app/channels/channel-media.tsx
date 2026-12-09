@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
 import { BRAND_IMAGE_WIDTHS } from "../../lib/domain/brand-presentation";
 import type { PublicFlare } from "../../lib/server/brand-flares";
+import { VideoBadge } from "./video-badge";
 import "./channel-page.css";
 const FilmPlayer = lazy(() =>
   import("../watch/film-player").then((module) => ({ default: module.FilmPlayer })),
@@ -197,6 +198,7 @@ export function ChannelRow({
             ) : (
               <span className="channelTileMedia tv-neutral-box" />
             )}
+            <VideoBadge durationMs={item.durationMs} />
             <h3>{item.title}</h3>
             {item.label && <p>{item.label}</p>}
           </a>
