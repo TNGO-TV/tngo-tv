@@ -24,7 +24,22 @@ const only = (process.argv.find((a) => a.startsWith("--only=")) ?? "")
 const widthArg = process.argv.find((a) => a.startsWith("--width="));
 const widths = widthArg ? [Number(widthArg.slice("--width=".length))] : WIDTHS;
 const map = JSON.parse(await readFile(path.join(root, "tests/fixtures/pages/routes.json"), "utf8"));
-const pages = Object.values(map.pages).filter((page) => !only.length || only.includes(page.route));
+// Public pages marked alsoSignedIn are opened a second time as a signed-in member: the
+// header, account menu and member-only parts render differently (owner's homepage, 8 Dec).
+const pages = Object.values(map.pages)
+  .flatMap((page) =>
+    page.alsoSignedIn
+      ? [
+          page,
+          {
+            ...page,
+            identity: { id: "fixture_social", email: "social@tngo.test" },
+            signedInPass: true,
+          },
+        ]
+      : [page],
+  )
+  .filter((page) => !only.length || only.includes(page.route));
 assert.ok(pages.length, "No pages to check");
 
 await mkdir(out, { recursive: true });
@@ -36,7 +51,12 @@ try {
   for (const width of widths) {
     for (const entry of pages) {
       const target = entry.checkPath ?? entry.route;
-      const result = { route: entry.route, path: target, width, problems: [] };
+      const result = {
+        route: entry.route,
+        path: target + (entry.signedInPass ? " (signed in)" : ""),
+        width,
+        problems: [],
+      };
       report.push(result);
       if (target.includes("[")) {
         result.problems.push("dynamic route has no checkPath and fixture in routes.json");
@@ -86,7 +106,23 @@ try {
           consoleErrors,
           failedRequests,
         });
-        const file = (entry.route.replace(/[^\w]+/g, "_") || "home") + "_" + width + ".png";
+        // Client-side navigation from the header (how the owner hit the error on 8 Dec).
+        if (entry.signedInPass && width >= 1024 && !result.problems.length) {
+          await page
+            .locator("header.tngoHeader a", { hasText: /^Home$/ })
+            .first()
+            .click();
+          await page.waitForURL(worker.origin + "/", { timeout: 15000 }).catch(() => {});
+          await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+          if (await page.getByText(/This page could not load\./).count())
+            result.problems.push("header Home link opens the error screen");
+        }
+        const file =
+          (entry.route.replace(/[^\w]+/g, "_") || "home") +
+          (entry.signedInPass ? "_signed-in" : "") +
+          "_" +
+          width +
+          ".png";
         await page.screenshot({ path: path.join(out, file), fullPage: false });
         result.screenshot = file;
       } catch (error) {
@@ -96,7 +132,7 @@ try {
       }
       if (result.problems.length) failed++;
       console.log(
-        (result.problems.length ? "FAIL " : "ok   ") + width + " " + target,
+        (result.problems.length ? "FAIL " : "ok   ") + width + " " + result.path,
         ...result.problems.map((p) => "\n     - " + p),
       );
     }

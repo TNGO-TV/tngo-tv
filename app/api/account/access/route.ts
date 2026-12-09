@@ -16,7 +16,7 @@ export async function GET(request: Request) {
       academyStudioAccessForIdentity(user.email, user.accountUserId),
     ]);
     const workspaces: Array<{ label: string; href: string }> = [];
-    if (!owner.response) workspaces.push({ label: "Studio & operations", href: "/studio" });
+    if (!owner.response) workspaces.push({ label: "TNGO Studio", href: "/studio" });
     if (brand) workspaces.push({ label: "Channel Studio", href: "/channel-studio" });
     if (academy) workspaces.push({ label: "Course Studio", href: "/course-studio" });
     return Response.json(

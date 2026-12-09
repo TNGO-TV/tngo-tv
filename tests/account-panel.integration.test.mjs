@@ -345,7 +345,7 @@ test("TV pairing is offered only after server-confirmed owner access and removed
     assert.match(textOf(ui.tree), /Checking TV pairing access/);
     await ui.response(0, {
       accountType: "Platform owner",
-      workspaces: [{ label: "Studio & operations", href: "/studio" }],
+      workspaces: [{ label: "TNGO Studio", href: "/studio" }],
     });
     assert.ok(links(ui.tree).includes("/activate"));
     ui.setIdentity({ user: makeUser("user_instructor") });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { AgeGateBoundary } from "../age-gate";
-import { shopMoney } from "./shop-app";
+import { shopMoney } from "../../lib/domain/shop-money";
 import "./shop-redesign.css";
 
 export const metadata = {
