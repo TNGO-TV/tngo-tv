@@ -254,8 +254,8 @@ export default async function CreatorsPage() {
           kind="story"
           aspectClass="aspect-[9/16]"
           items={rows.stories}
-          moreHref="/watch/short-form"
-          moreLabel="Watch Stories →"
+          moreHref="/social/stories"
+          moreLabel="Stories on Social →"
         />
 
         <CreatorMediaRow
@@ -266,8 +266,8 @@ export default async function CreatorsPage() {
           kind="flare"
           aspectClass="aspect-[4/5]"
           items={rows.flares}
-          moreHref="/watch?tab=flares#watch-flares"
-          moreLabel="Browse Flares →"
+          moreHref="/social"
+          moreLabel="Flares on Social →"
         />
 
         {/* 4. THREE-STEP CATALOG WORKFLOW */}

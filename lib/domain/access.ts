@@ -285,7 +285,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/watch/[itemId]/actions": "member_unverified",
   "/api/v1/watch/[itemId]/captions": "visitor",
   "/api/v1/watch/[itemId]/thumbnail": publicRead,
-  "/api/v1/watch/flares": "member_unverified",
   "/api/v1/watch/progress": "member_unverified",
   "/api/webhooks/mux": "machine",
   "/api/webhooks/social-account": "machine",
@@ -371,7 +370,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/embed/[key]/[video]": "visitor",
   "/watch": "visitor",
   "/watch/films/[itemId]": "visitor",
-  "/watch/short-form": "member_unverified",
 };
 
 // Match literal routes first (including static siblings such as /creators/onboarding).

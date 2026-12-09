@@ -52,6 +52,24 @@ export type SocialFlare = {
   saved: number;
   flipped: number;
 };
+/** A Flare posted by a verified brand or creator channel, shown in the Social feed. */
+export type BrandFeedFlare = {
+  id: string;
+  source: "brand";
+  created_at: string;
+  caption: string;
+  channel: { slug: string; name: string; type: "brand" | "creator"; href: string };
+  image: { src: string; alt: string };
+  href: string;
+};
+/** An official short-form (9:16) clip from a verified channel, shown in Social's Stories row. */
+export type BrandStory = {
+  id: string;
+  name: string;
+  caption: string;
+  poster: string;
+  href: string;
+};
 export class SocialError extends Error {
   constructor(
     public code: string,

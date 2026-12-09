@@ -836,10 +836,6 @@
       "expectStatus": 404,
       "fixtureGap": "The Zin.Zan film fixture does not publish a playable film; only the 404 page is checked."
     },
-    "/watch/short-form": {
-      "route": "/watch/short-form",
-      "source": "app/watch/short-form/page.tsx"
-    },
     "/social": {
       "route": "/social",
       "source": "app/social/[[...path]]/page.tsx",

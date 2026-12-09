@@ -158,11 +158,7 @@ test("empty homepage Explore and News More controls keep their actual destinatio
     );
     assert.equal(actions.length, 4, `${device}: four Flare actions`);
     for (const action of actions)
-      assert.equal(
-        bound.get(action.id)?.href,
-        "/watch?tab=flares#watch-flares",
-        `${device}: ${action.name}`,
-      );
+      assert.equal(bound.get(action.id)?.href, "/social", `${device}: ${action.name}`);
     const section = layout.nodes.find((node) => node.name === "6 · News");
     const headings = layout.nodes.filter(
       (node) => node.parent === section.id && node.name === "Row header",

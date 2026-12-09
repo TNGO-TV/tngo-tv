@@ -1,4 +1,5 @@
-/* Watch: the format rows, the film page and the Stories viewer, on the TNGO kit tokens. */
+/* Watch: films only. The featured film, rows of 16:9 films, the film page and the official
+   short-form viewer, on the TNGO kit tokens. */
 .wx {
   --ring: 3px;
   background: var(--color-tv-ink);
@@ -12,30 +13,134 @@
   outline: var(--ring) solid var(--color-tv-lime);
   outline-offset: 3px;
 }
-.wxTabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 24px;
-}
-.wxFilter {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  margin-top: 24px;
-  max-width: 480px;
-}
-.wxFilter .tv-field {
-  flex: 1;
-}
 .wxMain {
   display: flex;
   flex-direction: column;
   gap: 48px;
-  padding-block: 32px 64px;
+  padding-block: 32px 72px;
 }
 .wxFilm {
   padding-inline: max(20px, calc((100% - 1360px) / 2));
   gap: 24px;
+}
+
+/* Watch home: a featured film across the top, then rows of 16:9 films. */
+.wxHero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(460px, 74vh, 760px);
+  overflow: hidden;
+  background: var(--color-tv-ink);
+}
+.wxHeroArt {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.wxHeroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(11 12 14 / 0.94) 0%, rgb(11 12 14 / 0.7) 38%, rgb(11 12 14 / 0) 72%),
+    linear-gradient(0deg, var(--color-tv-ink) 0%, rgb(11 12 14 / 0) 42%);
+}
+.wxHeroBody {
+  width: 100%;
+  padding-block: 0 56px;
+}
+.wxEmptyHead {
+  padding-block: 72px 8px;
+}
+.wxHeroEyebrow {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--color-tv-lime);
+  font-family: var(--font-tv-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.wxHeroEyebrow span:nth-child(n + 2) {
+  color: #ffffff;
+}
+.wxHeroTitle {
+  max-width: 14ch;
+  margin: 0;
+  font-size: clamp(40px, 6vw, 84px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+.wxHeroLede {
+  display: -webkit-box;
+  max-width: 52ch;
+  margin: 20px 0 0;
+  overflow: hidden;
+  color: #d4d6da;
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.wxHeroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.wxHeroPlay,
+.wxHeroChannel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wxHeroPlay {
+  background: var(--color-tv-lime);
+  color: var(--color-tv-ink);
+}
+.wxHeroPlay:hover {
+  background: var(--color-tv-lime-hover);
+}
+.wxHeroPlayIcon {
+  width: 0;
+  height: 0;
+  border-block: 8px solid transparent;
+  border-left: 13px solid currentColor;
+}
+.wxHeroChannel {
+  border: 1px solid rgb(255 255 255 / 0.32);
+  background: rgb(11 12 14 / 0.5);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+}
+.wxHeroChannel:hover {
+  border-color: #ffffff;
+}
+.wxHeroTime {
+  color: var(--color-tv-muted);
+  font-family: var(--font-tv-mono);
+  font-size: 13px;
+}
+.wxBack {
+  align-self: flex-start;
+  color: var(--color-tv-lime);
+  font-weight: 600;
+  text-decoration: none;
 }
 .wxSection {
   display: flex;
@@ -46,37 +151,41 @@
 }
 .wxHead {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 16px;
 }
 .wxHead h2 {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .wxMore {
+  flex: none;
   color: var(--color-tv-lime);
-  font-size: 14px;
-  font-weight: 600;
+  font-family: var(--font-tv-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
   text-decoration: none;
+  text-transform: uppercase;
 }
+/* A row shows four films and a sliver of the fifth, so it reads as scrollable. */
 .wxRail {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 48px) / 3);
-  gap: 24px;
+  grid-auto-columns: calc((100% - 4 * 16px) / 4.25);
+  gap: 16px;
   margin: 0;
-  padding: 0;
+  padding: 0 0 4px;
   list-style: none;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
-.wxRail-story {
-  grid-auto-columns: calc((100% - 96px) / 5);
-}
-.wxRail-flare {
-  grid-auto-columns: calc((100% - 72px) / 4);
+.wxRail::-webkit-scrollbar {
+  display: none;
 }
 .wxRail > li {
   min-width: 0;
@@ -90,29 +199,64 @@
   text-decoration: none;
 }
 .wxMedia {
+  position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--color-tv-panel);
-  border: 1px solid var(--color-tv-line);
-}
-.wxMedia-film {
-  aspect-ratio: 16 / 9;
-}
-.wxMedia-story {
-  aspect-ratio: 9 / 16;
-}
-.wxMedia-flare {
-  aspect-ratio: 4 / 5;
+  outline: 1px solid var(--color-tv-line);
+  outline-offset: -1px;
 }
 .wxMedia img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 240ms ease;
 }
-.wxTile:hover .wxMedia {
-  border-color: var(--color-tv-lime);
+.wxPlayGlyph {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--color-tv-lime);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.wxPlayGlyph::before {
+  content: "";
+  margin-left: 3px;
+  border-block: 7px solid transparent;
+  border-left: 11px solid var(--color-tv-ink);
+}
+.wxTime {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 7px;
+  background: rgb(11 12 14 / 0.82);
+  color: #ffffff;
+  font-family: var(--font-tv-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.wxTile:is(:hover, :focus-visible) .wxMedia {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: -2px;
+}
+.wxTile:is(:hover, :focus-visible) .wxMedia img {
+  transform: scale(1.04);
+}
+.wxTile:is(:hover, :focus-visible) .wxPlayGlyph {
+  opacity: 1;
+  transform: none;
 }
 .wxTitle {
   display: block;
@@ -123,6 +267,7 @@
   white-space: nowrap;
 }
 .wxMeta {
+  margin-top: -6px;
   color: var(--color-tv-muted);
   font-size: 13px;
 }
@@ -155,27 +300,57 @@
   border-color: var(--color-tv-lime);
   color: var(--color-tv-lime);
 }
-.wxStoryCard {
-  width: min(360px, 100%);
-}
 @media (max-width: 1199px) {
   .wxRail {
-    grid-auto-columns: calc((100% - 24px) / 2);
-  }
-  .wxRail-story {
-    grid-auto-columns: calc((100% - 48px) / 3);
+    grid-auto-columns: calc((100% - 2 * 16px) / 2.3);
   }
 }
 @media (max-width: 767px) {
   .wxMain {
-    gap: 32px;
-    padding-block: 24px 48px;
+    gap: 36px;
+    padding-block: 24px 56px;
   }
-  .wxRail,
-  .wxRail-story,
-  .wxRail-flare {
-    grid-auto-columns: 85%;
-    gap: 16px;
+  .wxHero {
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wxHeroArt {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .wxHeroShade {
+    inset: auto 0 auto 0;
+    top: 0;
+    z-index: 1;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(0deg, var(--color-tv-ink) 0%, rgb(11 12 14 / 0) 55%);
+  }
+  .wxHeroBody {
+    position: relative;
+    z-index: 2;
+    margin-top: -40px;
+    padding-block: 0 8px;
+  }
+  .wxHeroTitle {
+    font-size: 40px;
+  }
+  .wxHeroLede {
+    font-size: 15px;
+  }
+  .wxHeroPlay {
+    flex: 1;
+    justify-content: center;
+  }
+  .wxHeroTime {
+    display: none;
+  }
+  .wxRail {
+    grid-auto-columns: 78%;
+    gap: 12px;
   }
   .wxActions > * {
     flex: 1;

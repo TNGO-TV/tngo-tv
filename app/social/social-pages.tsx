@@ -495,7 +495,7 @@ function ProfileEditor({
   );
 }
 
-type ProfileTab = "flares" | "films" | "stories" | "followers" | "following";
+type ProfileTab = "flares" | "stories" | "followers" | "following";
 
 export function ProfilePage({ id, me }: { id: string; me: SocialProfile }) {
   const { data, error, reload } = useSocialData("profiles/" + id),
@@ -601,7 +601,6 @@ export function ProfilePage({ id, me }: { id: string; me: SocialProfile }) {
             label="Profile"
             items={[
               ["flares", "Flares"],
-              ["films", "Films"],
               ["stories", "Stories"],
               ["followers", "Followers"],
               ["following", "Following"],
@@ -628,8 +627,8 @@ export function ProfilePage({ id, me }: { id: string; me: SocialProfile }) {
                 </section>
               )}
             </>
-          ) : tab === "films" || tab === "stories" ? (
-            <ProfileMedia key={p.id + tab} id={p.id} kind={tab} />
+          ) : tab === "stories" ? (
+            <ProfileStories key={p.id + tab} id={p.id} />
           ) : (
             <ProfileConnections key={p.id + tab} id={p.id} mode={tab} />
           )}
@@ -716,50 +715,35 @@ function ProfileFlares({
   );
 }
 
-function ProfileMedia({ id, kind }: { id: string; kind: "films" | "stories" }) {
-  const { data, error, reload } = useSocialData("profiles/" + id + "/media?kind=" + kind);
-  const media = (data?.items ?? []) as Array<{
-      id: string;
-      title: string;
-      image: string;
-      href: string;
-    }>,
-    stories = (data?.stories ?? []) as Array<{ id: string; caption: string; poster: string }>;
-  const items = [
-    ...media,
-    ...stories.map((story) => ({
-      id: story.id,
-      title: story.caption,
-      image: story.poster,
-      href: "/social/stories/" + story.id,
-    })),
-  ];
+function ProfileStories({ id }: { id: string }) {
+  const { data, error, reload } = useSocialData("profiles/" + id + "/media?kind=stories");
+  const stories = (data?.stories ?? []) as Array<{ id: string; caption: string; poster: string }>;
   return (
     <>
       <DataState data={data} error={error} retry={reload} />
       {data &&
-        (items.length ? (
-          <div className={"sx-media " + kind}>
-            {items.map((item) => (
-              <SocialLink key={item.id} href={item.href} className="sx-mediaItem">
-                {item.image ? (
-                  <img src={item.image} alt="" loading="lazy" />
+        (stories.length ? (
+          <div className="sx-media stories">
+            {stories.map((story) => (
+              <SocialLink
+                key={story.id}
+                href={"/social/stories/" + story.id}
+                className="sx-mediaItem"
+              >
+                {story.poster ? (
+                  <img src={story.poster} alt="" loading="lazy" />
                 ) : (
-                  <SocialEmptyTile shape={kind === "films" ? "film" : "story"} />
+                  <SocialEmptyTile shape="story" />
                 )}
-                {item.title && <strong>{item.title}</strong>}
+                {story.caption && <strong>{story.caption}</strong>}
               </SocialLink>
             ))}
           </div>
         ) : (
           <EmptyState
             icon={ICONS.video}
-            title={kind === "films" ? "No films yet" : "No Stories yet"}
-            text={
-              kind === "films"
-                ? "Films published on TNGO TV by this channel show up here."
-                : "Stories are short vertical videos. They show up here once posted."
-            }
+            title="No Stories yet"
+            text="Stories are short vertical videos, gone in 24 hours. They show up here once posted."
           />
         ))}
     </>

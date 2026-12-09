@@ -4,7 +4,7 @@ import { socialResponseError } from "./access-prompts";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { StoryPlayback } from "./story-playback";
-import type { SocialProfile } from "../../lib/domain/social";
+import type { BrandStory, SocialProfile } from "../../lib/domain/social";
 import { parseStoryEdit, storyPlacement } from "../../lib/domain/story-edit";
 import { DataState, useSocialData } from "./social-data";
 import { Icon, ICONS } from "./social-chrome";
@@ -45,7 +45,8 @@ export function StoriesRow({
   saved?: boolean;
 }) {
   const { data, error, reload } = useSocialData("stories?mode=" + mode);
-  const items = data?.stories as Story[] | undefined;
+  const items = data?.stories as Story[] | undefined,
+    channels = (data?.brandStories ?? []) as BrandStory[];
   if (saved && !items?.length && !error) return null;
   return (
     <section className="sx-stories" aria-label={saved ? "Saved Stories" : "Stories"}>
@@ -72,10 +73,28 @@ export function StoriesRow({
             <span className="sx-storyName">{s.name}</span>
           </Link>
         ))}
+        {channels.map((s) => (
+          <Link
+            className="sx-story channel"
+            key={"channel-" + s.id}
+            href={s.href}
+            aria-label={s.name + ": " + s.caption}
+          >
+            <span className="sx-storyArt">
+              <img
+                src={s.poster + (s.poster.includes("?") ? "&" : "?") + "width=400"}
+                alt=""
+                loading="lazy"
+              />
+              <Avatar name={s.name} size="sm" verified />
+            </span>
+            <span className="sx-storyName">{s.name}</span>
+          </Link>
+        ))}
         {!items && !error && (
           <span className="sx-storyLoading" role="status" aria-label="Loading Stories" />
         )}
-        {!saved && items && !items.length && (
+        {!saved && items && !items.length && !channels.length && (
           <p className="sx-storyHint">No Stories today. Short vertical videos, gone in 24 hours.</p>
         )}
       </div>

@@ -44,7 +44,7 @@ export function StoryViewer({ film }: { film: PublicWatchFilm }) {
   };
   const close = () => {
     if (returnToHistory.current && window.history.length > 1) window.history.back();
-    else window.location.assign("/watch?tab=stories");
+    else window.location.assign("/social/stories");
   };
   return (
     <section
@@ -108,7 +108,7 @@ export function StoryViewer({ film }: { film: PublicWatchFilm }) {
       <Link
         prefetch={false}
         className="wxStoryClose"
-        href="/watch?tab=stories"
+        href="/social/stories"
         aria-label="Close Story"
         onClick={(event) => {
           event.preventDefault();
