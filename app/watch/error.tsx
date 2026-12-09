@@ -1,6 +1,8 @@
 "use client";
 import { WatchShell } from "./watch-shell";
-export default function Error({ reset }: { reset: () => void }) {
+import { useReloadOnceAfterError } from "../error-recovery";
+export default function Error({ error, reset }: { error?: Error; reset: () => void }) {
+  useReloadOnceAfterError(error);
   return (
     <WatchShell>
       <main className="wxMain">

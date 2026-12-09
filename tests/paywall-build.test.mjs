@@ -25,7 +25,7 @@ test(
     const navigation = chunks.find((chunk) => chunk.name === "visitor-navigation");
     assert.ok(navigation, "visitor-navigation chunk missing");
     const code = await readFile(join(client, navigation.file), "utf8");
-    for (const route of ["/watch/short-form", "/account/billing", "/sign-up"])
+    for (const route of ["/creators/onboarding", "/account/billing", "/sign-up"])
       assert.ok(code.includes(route), "navigation route map missing " + route);
 
     const byURL = new Map(chunks.map((chunk) => ["/" + chunk.file, chunk]));

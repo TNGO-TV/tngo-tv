@@ -2,7 +2,7 @@
 // The parts every Social page is built from: identity (avatar, name, badge), page heads, tabs,
 // empty states, the dialog, Report, the Flare card and the person card.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
+import type { BrandFeedFlare, SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { REPORT_REASONS } from "../../lib/domain/social";
 import { Icon, ICONS } from "./social-chrome";
 import { SocialLink, socialApi } from "./social-data";
@@ -585,12 +585,65 @@ export function FlareCard({
   );
 }
 
-export function FlareList({ items }: { items: SocialFlare[] }) {
+/**
+ * A Flare posted by a verified brand or creator channel. It is the channel's own 4:5 picture and
+ * words; Hit, Miss, Reply and Flip belong to member Flares, so the card leads to the channel.
+ */
+export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
+  return (
+    <article className="sx-flare socialFlare sx-brandFlare">
+      <header className="sx-flareHead">
+        <SocialLink className="sx-who" href={flare.channel.href}>
+          <Avatar name={flare.channel.name} verified />
+          <span className="sx-whoText">
+            <strong>
+              {flare.channel.name}
+              <VerifiedBadge />
+            </strong>
+            <small>
+              {flare.channel.type === "creator" ? "Creator channel" : "Brand channel"} ·{" "}
+              <time dateTime={flare.created_at}>{timeAgo(flare.created_at)}</time>
+            </small>
+          </span>
+        </SocialLink>
+      </header>
+      <div className="sx-flareMedia">
+        <SocialLink href={flare.href} aria-label={"Open " + flare.channel.name + "'s Flare"}>
+          <img
+            className="sx-brandFlareImage"
+            src={flare.image.src}
+            alt={flare.image.alt}
+            width={1080}
+            height={1350}
+            loading="lazy"
+            decoding="async"
+          />
+        </SocialLink>
+      </div>
+      {flare.caption && (
+        <p className="sx-caption socialCaption">
+          <SocialLink href={flare.channel.href}>{flare.channel.name}</SocialLink> {flare.caption}
+        </p>
+      )}
+      <div className="sx-brandFlareFoot">
+        <SocialLink className="sx-btn ghost sm" href={flare.channel.href}>
+          Visit {flare.channel.name}
+        </SocialLink>
+      </div>
+    </article>
+  );
+}
+
+export function FlareList({ items }: { items: Array<SocialFlare | BrandFeedFlare> }) {
   return (
     <div className="sx-feed socialFeed">
-      {items.map((f) => (
-        <FlareCard key={f.id + f.version} flare={f} />
-      ))}
+      {items.map((f) =>
+        "source" in f && f.source === "brand" ? (
+          <BrandFlareCard key={"brand-" + f.id} flare={f} />
+        ) : (
+          <FlareCard key={f.id + (f as SocialFlare).version} flare={f as SocialFlare} />
+        ),
+      )}
     </div>
   );
 }

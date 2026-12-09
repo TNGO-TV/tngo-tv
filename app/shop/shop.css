@@ -269,12 +269,6 @@
 .shopRefundForm input {
   max-width: 200px;
 }
-.shopRow h2.edTextPlaceholder {
-  color: var(--text);
-}
-.shopRow p.edTextPlaceholder {
-  color: var(--muted);
-}
 .shopShell {
   display: flex;
   flex-direction: column;
@@ -401,8 +395,7 @@ body:has(#shop-root) > .siteFooterHelp {
   box-shadow: none;
   padding: 9px 16px;
 }
-.shopRow p,
-.shopRow p.edTextPlaceholder {
+.shopRow p {
   color: var(--text);
 }
 
@@ -514,4 +507,82 @@ body:has(#shop-root) > .siteFooterHelp {
 /* An identity filter keeps Chromium text on the grayscale compositor used by the frame exports. */
 .shopShell {
   filter: opacity(1);
+}
+
+/* Studio > Merchandise: the Studio's square dark panels, not the storefront pills. */
+.shopShell[data-studio] .shopContent {
+  align-items: stretch;
+  gap: 0;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 3vw, 48px) 80px;
+}
+.shopShell[data-studio] .shopContent > h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.shopShell[data-studio] .shopTabs {
+  gap: 4px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--color-tv-line);
+}
+.shopShell[data-studio] .shopButton {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.shopShell[data-studio] .shopProductForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-items: end;
+  gap: 16px;
+  width: auto;
+  max-width: none;
+  margin: 0 0 16px;
+  padding: 24px;
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-panel);
+}
+.shopShell[data-studio] .shopProductForm label {
+  margin: 0;
+}
+.shopShell[data-studio] .shopProductForm :is(input, select),
+.shopShell[data-studio] .shopImagePicker {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--color-tv-line);
+  border-radius: 0;
+  background: var(--color-tv-ink);
+  color: #fff;
+}
+.shopShell[data-studio] .shopProductForm > button {
+  min-height: 44px;
+}
+.shopShell[data-studio] .shopStudioRows {
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-panel);
+  padding: 0 24px;
+}
+.shopShell[data-studio] .shopStudioRows .shopRow {
+  border-bottom: 1px solid var(--color-tv-line);
+}
+.shopShell[data-studio] .shopStudioRows .shopRow:last-child {
+  border-bottom: 0;
+}
+.shopEmpty {
+  margin: 0;
+  padding: 40px 0;
+  color: var(--color-tv-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.shopShell[data-studio] .shopProductForm input::placeholder {
+  color: var(--color-tv-subdued);
+}
+.shopShell[data-studio] .shopTabs button {
+  padding: 14px 12px 12px;
 }

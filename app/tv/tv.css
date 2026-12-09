@@ -69,7 +69,7 @@
   font-size: 17px;
   font-weight: 700;
 }
-.tvFilm .tv-mono {
+.tvFilm .tvFilmMeta {
   font-size: 12px;
   color: var(--color-tv-muted);
 }

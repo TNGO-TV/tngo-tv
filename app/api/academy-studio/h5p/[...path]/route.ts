@@ -68,7 +68,7 @@ async function handle(request: Request, context: Context) {
     }
     if (path.length < 2) return new Response(null, { status: 404 });
     if (action === "review-preview" && ["GET", "HEAD"].includes(request.method))
-      return h5pReviewPreview(request, bucket, principal, id, path.slice(2));
+      return await h5pReviewPreview(request, bucket, principal, id, path.slice(2));
     if (action === "review" && path.length === 2 && request.method === "POST") {
       const { outcome = "cleared" } = await readAcademyStudioJson<{ outcome?: string }>(
         request,
@@ -108,17 +108,20 @@ async function handle(request: Request, context: Context) {
           );
         return privateJson({ submitted: true });
       }
-      if (action === "save") return saveAcademyH5pDraft(request, bucket, principal, id, release);
+      if (action === "save")
+        return await saveAcademyH5pDraft(request, bucket, principal, id, release);
       if (action === "close") {
         await closeH5pDraft(bucket, principal, id, release.id);
         return privateJson({ closed: true });
       }
-      if (action === "image") return uploadAcademyH5pImage(request, bucket, principal, id, release);
+      if (action === "image")
+        return await uploadAcademyH5pImage(request, bucket, principal, id, release);
     }
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
-    if (action === "params") return readAcademyH5pDraft(request, bucket, principal, id, release);
+    if (action === "params")
+      return await readAcademyH5pDraft(request, bucket, principal, id, release);
     if (["temp-files", "content"].includes(action))
-      return academyH5pImageResponse(request, bucket, principal, id, release);
+      return await academyH5pImageResponse(request, bucket, principal, id, release);
     return new Response(null, { status: 404 });
   } catch (error) {
     const failureResponse = academyStudioError(

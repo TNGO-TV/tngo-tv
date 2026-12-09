@@ -8,6 +8,7 @@ import {
   readBoundedJson,
 } from "../../../../../../lib/server/brand-studio";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ invitationId: string }> };
 
@@ -147,10 +148,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           auth.actor,
         ),
     ]);
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       throw new BrandStudioInputError(
         "INVITATION_VERSION_CONFLICT",
         "This invitation changed. Refresh and try again.",

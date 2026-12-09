@@ -1,42 +1,96 @@
 .studioOwners {
-  margin-top: 10px;
+  margin-top: 16px;
+}
+.studioOwners h3 {
+  margin: 20px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.studioOwners p {
+  margin: 0 0 8px;
+  color: var(--studio-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.studioOwners p[role="alert"] {
+  color: #ffc4ba;
+}
+.studioOwners p[role="status"] {
+  color: #e3f57a;
 }
 .studioOwners ul {
-  list-style: none;
+  margin: 12px 0 0;
   padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--studio-line);
 }
 .studioOwners li,
 .studioOwners form,
 .studioOwners .ownerActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
+  gap: 10px;
 }
 .studioOwners li {
-  border-bottom: 1px solid var(--studio-line);
   justify-content: space-between;
-  padding: 12px 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--studio-line);
 }
 .studioOwners li strong {
   display: block;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .studioOwners li span {
-  color: var(--studio-muted);
+  display: block;
+  margin-top: 4px;
+  color: var(--studio-subdued);
+  font-size: 12px;
 }
 .studioOwners form {
-  margin: 18px 0;
+  margin: 20px 0 12px;
 }
-.studioOwners input,
+.studioOwners label {
+  flex: 1 0 100%;
+  color: var(--studio-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.studioOwners input {
+  flex: 1 1 280px;
+  max-width: 420px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-bg);
+  color: #fff;
+  font: 400 14px/1.4 "Plus Jakarta Sans", var(--body);
+  outline: none;
+}
+.studioOwners input:focus {
+  border-color: var(--studio-green);
+}
 .studioOwners button {
-  max-width: 100%;
-  padding: 8px 12px;
-  font: inherit;
-  color: var(--text);
-  border: 1px solid var(--border);
-  background: var(--deep);
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-panel);
+  color: #fff;
+  font: 600 13px/1 "Plus Jakarta Sans", var(--body);
+  cursor: pointer;
+}
+.studioOwners button:hover:not(:disabled) {
+  border-color: var(--studio-green);
+  color: var(--studio-green);
+}
+.studioOwners form button[type="submit"] {
+  background: var(--studio-green);
+  border-color: var(--studio-green);
+  color: var(--studio-bg);
+  font-weight: 700;
 }
 .studioOwners button:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
+  cursor: not-allowed;
 }

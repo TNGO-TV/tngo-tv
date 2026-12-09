@@ -1,3 +1,4 @@
+import { logError } from "../../../../lib/server/log";
 import {
   socialProfileMedia,
   socialConnections,
@@ -13,6 +14,7 @@ import { getPublishedInstructorProfile } from "../../../../lib/server/instructor
 import { renderSocialImage } from "../../../../lib/server/social-images";
 import { communityReport, handleSocialCommunity } from "../../../../lib/server/social-community";
 import { getD1 } from "../../../../db";
+import { listBrandFeedFlares, mergeFeed } from "../../../../lib/server/brand-social";
 import { getMediaBucket } from "../../../../lib/server/storage";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { boundedBody, socialJson, socialReply } from "../../../../lib/server/social-http";
@@ -163,14 +165,19 @@ async function route(request: Request, context: Context): Promise<Response> {
         return socialWarnings(viewer.id);
       if (area === "warnings" && request.method === "POST" && target)
         return acknowledgeSocialWarning(viewer.id, target);
-      if (area === "feed" && request.method === "GET")
-        return {
-          items: await listSocialFlares(viewer.id, {
-            mode: url.searchParams.get("mode") ?? "discover",
-            before: url.searchParams.get("before") ?? undefined,
-            beforeId: url.searchParams.get("beforeId") ?? undefined,
-          }),
-        };
+      if (area === "feed" && request.method === "GET") {
+        const mode = url.searchParams.get("mode") ?? "discover",
+          before = url.searchParams.get("before") ?? undefined,
+          beforeId = url.searchParams.get("beforeId") ?? undefined;
+        const members = await listSocialFlares(viewer.id, { mode, before, beforeId });
+        // "For you" also carries the Flares that brand and creator channels post.
+        if (mode !== "discover") return { items: members };
+        const brands = await listBrandFeedFlares({ before, beforeId }).catch((error) => {
+          logError("social.feed.brand-flares", error, { request });
+          return [];
+        });
+        return { items: mergeFeed<{ id: string; created_at: string }>(members, brands) };
+      }
       if (area === "bunker" && request.method === "GET")
         return { items: await listSocialFlares(viewer.id, { mode: "bunker" }) };
       if (area === "profiles" && request.method === "GET") {
@@ -185,7 +192,11 @@ async function route(request: Request, context: Context): Promise<Response> {
           };
         const profile = await socialProfile(viewer.id, opaqueId(target));
         if (operation === "media")
-          return socialProfileMedia(viewer.id, profile.id, url.searchParams.get("kind") ?? "films");
+          return socialProfileMedia(
+            viewer.id,
+            profile.id,
+            url.searchParams.get("kind") ?? "stories",
+          );
         if (operation === "connections")
           return socialConnections(
             viewer.id,

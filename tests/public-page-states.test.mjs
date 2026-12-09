@@ -122,7 +122,10 @@ async function brandPageDeps() {
       PublicAnchor: anchor,
       ChannelLinkIcons: linkIcons.ChannelLinkIcons,
     })),
-    ChannelPlay: () => null,
+    ...(await load("app/brands/brand-header-links.tsx", {
+      PublicAnchor: anchor,
+      ChannelLinkIcon: linkIcons.ChannelLinkIcon,
+    })),
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
     listNewsArticles: async () => [],
     homeNewsStory: () => ({}),
@@ -200,28 +203,15 @@ const watchKit = {
   WatchShell: ({ children }) => React.createElement("div", { className: "wx" }, children),
   Link: ({ children, prefetch: _prefetch, ...props }) => React.createElement("a", props, children),
 };
-let flareCalls = 0;
-async function watch(
-  channels,
-  query,
-  failed = false,
-  { films = [], stories = [], filmsFailed = false, flares = [], deferFlares = false } = {},
-) {
+async function watch(channels, query, failed = false, { films = [], filmsFailed = false } = {}) {
   const { default: Page } = await load("app/watch/page.tsx", {
     AgeGateBoundary: () => null,
     ...watchRows,
     ...watchKit,
-    watchFlares: async () => {
-      flareCalls++;
-      return flares;
-    },
     watchCatalogue: async (slug) => {
       watchCalls.push({ channelSlug: slug });
       return {
-        films: films.filter((f) => !slug || f.channelSlug === slug),
-        stories: stories.filter((f) => !slug || f.channelSlug === slug),
-        flares: deferFlares ? [] : flares,
-        deferFlares,
+        films: films.filter((f) => !f.shortForm && (!slug || f.channelSlug === slug)),
         channelSlug: slug,
         failed: failed || filmsFailed,
       };
@@ -238,105 +228,67 @@ const pofFilm = {
   title: "POF approved film",
   channelSlug: "pof-usa",
   channelName: "POF USA",
+  channelPath: "/brands/pof-usa",
 };
-const stories = [
-  { ...listedFilm, id: "hardy_story", title: "Hardy story", shortForm: true },
-  { ...pofFilm, id: "pof_story", title: "POF story", shortForm: true },
-];
-test("Watch with an empty catalogue says so in each format row", async () => {
+test("Watch with an empty catalogue shows a films heading and says no films are published", async () => {
   const html = await watch([]);
-  assert.match(html, /<h1[^>]*>Films, stories and flares</);
-  for (const tab of ["films", "stories", "flares"])
-    assert.match(html, new RegExp(`href="/watch\\?tab=${tab}#watch-${tab}"`));
+  assert.match(html, /<h1[^>]*>Films</);
   assert.match(html, /No films are published yet\./);
-  assert.match(html, /No stories are published yet\./);
-  assert.match(html, /No flares are published yet\./);
+  assert.doesNotMatch(html, /Stories|Flares|tab=/);
   assert.doesNotMatch(html, /figma|placecard|IMAGE|VIDEO|<video|>Retry</i);
 });
-test("Watch combines reviewed brands and creators into separate format rows", async () => {
+test("Watch features the newest film and lists only 16:9 films, one row per channel", async () => {
   const html = await watch([channel, pof], undefined, false, {
-    films: [pofFilm, listedFilm],
-    stories,
+    films: [
+      pofFilm,
+      { ...pofFilm, id: "pof_film_2", title: "Second POF film" },
+      listedFilm,
+      { ...listedFilm, id: "hardy_story", title: "Hardy story", shortForm: true },
+    ],
   });
-  assert.match(html, /POF approved film/);
-  assert.match(html, /Approved landscape film/);
-  assert.match(html, /Hardy story/);
-  assert.match(html, /href="\/watch\/films\/pof_film"/);
-  assert.match(html, /href="\/watch\/films\/hardy_story"/);
-  assert.match(html, /No flares are published yet\./);
-  assert.doesNotMatch(html, /Carbon Hunter/);
+  assert.match(html, /class="wxHero"/);
+  assert.match(html, /<h1[^>]*>POF approved film</);
+  assert.match(html, /href="\/watch\/films\/pof_film"[^>]*>.*Play/);
+  assert.match(html, /New on TNGO/);
+  assert.match(html, /From POF USA/);
+  assert.match(html, /aria-label="All films from POF USA"/);
+  // A channel with a single film has no row of its own.
+  assert.doesNotMatch(html, /From Hardy Rifles/);
+  assert.match(html, /href="\/watch\?channel=pof-usa"/);
+  assert.doesNotMatch(html, /Hardy story|Stories|Flares|aspect|wxRail-story|wxRail-flare/);
 });
-test("Watch keeps the channel in its format links when the catalogue fails", async () => {
+test("Watch says so when the catalogue fails and keeps no format links", async () => {
   const html = await watch([], "hardy-rifles", true);
   assert.doesNotMatch(html, />Retry</);
-  assert.match(html, /href="\/watch\?channel=hardy-rifles&amp;tab=films#watch-films"/);
-  assert.match(html, /No films are published yet\./);
-});
-test("Watch fills the Flares row from the flares source when the catalogue defers it", async () => {
-  flareCalls = 0;
-  const flare = {
-    id: "flare_1",
-    title: "Approved flare",
-    channelName: "POF USA",
-    href: "/social/flares/flare_1",
-    image: "/flare.webp",
-    kind: "flare",
-  };
-  const html = await watch([channel], undefined, false, {
-    films: [listedFilm],
-    stories,
-    deferFlares: true,
-    flares: [flare],
-  });
-  assert.equal(flareCalls, 1);
-  assert.match(html, /Approved flare/);
-  assert.match(html, /href="\/social\/flares\/flare_1"/);
+  assert.doesNotMatch(html, /tab=/);
+  assert.match(html, /No films are published on this channel yet\./);
+  assert.match(html, /href="\/watch"/);
 });
 test("Watch filter and tiles use real approved titles and permanent links", async () => {
-  const html = await watch([channel, pof], "pof-usa", false, {
-    films: [pofFilm, listedFilm],
-    stories,
-  });
-  assert.doesNotMatch(html, /href="\/watch\/films\/(?:hardy_story|official_film_1)"/);
-  assert.match(html, /pof_story/);
+  const html = await watch([channel, pof], "pof-usa", false, { films: [pofFilm, listedFilm] });
+  assert.doesNotMatch(html, /href="\/watch\/films\/official_film_1"/);
   assert.match(html, /href="\/watch\/films\/pof_film"/);
   assert.match(html, />POF approved film</);
+  assert.match(html, /Films from POF USA/);
 });
-test("Watch film and story tiles request the thumbnail at their drawn widths", async () => {
-  const markup = await watch([channel], "", false, { films: [listedFilm], stories: [stories[0]] });
-  for (const item of [listedFilm, stories[0]]) {
-    const tag = markup
-      .match(/<img[^>]*>/g)
-      .find((image) => image.includes(`src="${item.thumbnailPath}"`));
-    assert.ok(tag);
-    for (const width of [400, 640, 800, 1280]) {
-      assert.ok(tag.includes(`${item.thumbnailPath}&amp;width=${width} ${width}w`));
-    }
-    assert.match(tag, /sizes="[^"]+"/);
-  }
+test("Watch film tiles request the thumbnail at their drawn widths", async () => {
+  const markup = await watch([channel], "", false, { films: [listedFilm] });
+  const tag = markup
+    .match(/<img[^>]*>/g)
+    .find((image) => image.includes(`src="${listedFilm.thumbnailPath}"`) && image.includes("400w"));
+  assert.ok(tag);
+  for (const width of [400, 640, 800, 1280])
+    assert.ok(tag.includes(`${listedFilm.thumbnailPath}&amp;width=${width} ${width}w`));
+  assert.match(tag, /sizes="[^"]+"/);
 });
-test("Watch loads only the first poster eagerly and leaves lower rows lazy", async () => {
-  const flare = {
-    id: "flare1",
-    title: "Approved flare",
-    channelName: "POF USA",
-    href: "/brands/pof-usa#flare-flare1",
-    image: "/api/v1/channels/pof-usa/flares/flare1/image?v=1",
-    kind: "flare",
-    responsive: true,
-  };
-  for (const [films, storyRows, expected] of [
-    [[listedFilm], [stories[0]], listedFilm.thumbnailPath],
-    [[], [stories[0]], stories[0].thumbnailPath],
-    [[], [], flare.image],
-  ]) {
-    const html = await watch([pof], "", false, { films, stories: storyRows, flares: [flare] });
-    const eager = (html.match(/<img[^>]*>/g) ?? []).filter((tag) =>
-      tag.includes('loading="eager"'),
-    );
-    assert.equal(eager.length, 1);
-    assert.ok(eager[0].includes(`src="${expected.replaceAll("&", "&amp;")}"`), expected);
-  }
+test("Watch loads only the featured still first and leaves every tile lazy", async () => {
+  const html = await watch([pof], "", false, { films: [pofFilm, listedFilm] });
+  const images = html.match(/<img[^>]*>/g) ?? [];
+  assert.match(images[0], /class="wxHeroArt"/);
+  assert.match(images[0], /fetchPriority="high"/i);
+  const tiles = images.slice(1);
+  assert.ok(tiles.length >= 2);
+  assert.ok(tiles.every((tag) => tag.includes('loading="lazy"')));
 });
 test("Homepage empty database renders every redesigned broadcast section cleanly with zero legacy wireframe labels", () => {
   const html = renderToStaticMarkup(
@@ -612,7 +564,7 @@ test("the desktop brand Contact button opens its links without an enclosing navi
   }
 });
 
-test("brand pages fill banner, Play and the Films row from approved brand films", async () => {
+test("brand pages fill banner and the Films row from approved brand films", async () => {
   const tile = (id, title) => ({
     id,
     title,
@@ -626,7 +578,6 @@ test("brand pages fill banner, Play and the Films row from approved brand films"
   const { BrandPage: Filled } = await load("app/manufacturers/brand-page.tsx", {
     ...brandPresentation,
     ...(await brandPageDeps()),
-    ChannelPlay: ({ item }) => React.createElement("a", { href: item.href }, "Play"),
     getBrandPresentation: async () => ({ films, stories: [], flares: [], banner: films[0] }),
   });
   const brand = launchManufacturerChannels.find((c) => c.slug === "archon-firearms");
@@ -636,7 +587,8 @@ test("brand pages fill banner, Play and the Films row from approved brand films"
     assert.ok(html.includes(`>${film.title}<`), film.title);
   }
   assert.ok(html.includes("brand-still/archon-firearms?item=f1"));
-  assert.match(html, />Play</);
+  // The films row plays each film; the header has no separate Play button.
+  assert.doesNotMatch(html, />Play</);
   assert.ok(html.includes(`>${brand.name}</h1>`));
 });
 test("Brand switcher marks only the current destination and retains directory recovery with no channels", async () => {
@@ -691,6 +643,9 @@ async function checkLocalDestinations(html) {
     } catch (error) {
       if (launchManufacturerChannels.some((c) => c.channelPath === pathname)) {
         await access(new URL("../app/brands/[slug]/page.tsx", import.meta.url));
+      } else if (pathname === "/social" || pathname.startsWith("/social/")) {
+        // Social is one client app: every /social path renders from its catch-all page.
+        await access(new URL("../app/social/[[...path]]/page.tsx", import.meta.url));
       } else if (pathname === "/academy/upcoming/get-prs-ready") {
         await access(new URL("../app/academy/upcoming/[slug]/page.tsx", import.meta.url));
       } else throw error;
@@ -815,7 +770,10 @@ test("Brand recovery distinguishes a temporary failure from an unavailable chann
     ["error", "Brand page could not load.", true],
     ["not-found", "Channel not found.", false],
   ]) {
-    const { default: Page } = await load(`app/manufacturers/${file}.tsx`);
+    // The reload-once effect only runs in a browser; static markup never runs effects.
+    const { default: Page } = await load(`app/manufacturers/${file}.tsx`, {
+      useReloadOnceAfterError: () => {},
+    });
     const html = renderToStaticMarkup(
       React.createElement(Page, { error: Error("private fixture detail"), reset: () => {} }),
     );
@@ -865,4 +823,108 @@ test("Homepage uses the redesigned master section order without the superseded w
   );
   const source = await readFile(new URL("../app/homepage-view.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /<CardWheel|<HomeFeatures|<FeaturedEvents/);
+});
+test("Brand page header shows the whole horizontal logo and its banner never cuts the artwork safe area", async () => {
+  const hero = "/api/v1/brand-artwork/keltec/logo_on_dark?v=art_dark%3A2";
+  const channel = {
+    id: "channel_manufacturer_keltec",
+    slug: "keltec",
+    name: "KelTec",
+    description: "",
+    verificationStatus: "verified",
+    publishingStatus: "active",
+    officialChannelDisclosure: "From KelTec’s official channel.",
+    relationshipDisclosure: "",
+    channelPath: "/brands/keltec",
+    hero: {
+      image: "/api/v1/brand-artwork/keltec/channel_hero",
+      mobileImage: "/api/v1/brand-artwork/keltec/channel_hero_mobile",
+      alt: "",
+      position: "center",
+    },
+    contact: { officialUrl: "", recipients: [] },
+    logo: {
+      hero,
+      card: "/api/v1/brand-artwork/keltec/logo_on_light?v=art_light%3A2",
+      compact: "/api/v1/brand-artwork/keltec/compact_mark?v=art_mark%3A2",
+      alt: "KelTec logo",
+      surface: "light",
+    },
+  };
+  const html = renderToStaticMarkup(
+    await BrandPage({
+      channel: {
+        ...channel,
+        shopLinks: [
+          { label: "Buy Now", href: "https://www.keltecweapons.com/shop/" },
+          { label: "Catalogue", href: "https://www.keltecweapons.com/catalog/" },
+          { label: "Product Manuals", href: "https://www.keltecweapons.com/manuals/" },
+        ],
+        socialLinks: [
+          {
+            provider: "instagram",
+            label: "Instagram",
+            profileUrl: "https://www.instagram.com/keltecweapons/",
+            handle: "",
+          },
+          {
+            provider: "youtube",
+            label: "YouTube",
+            profileUrl: "https://www.youtube.com/@KelTecWeapons",
+            handle: "",
+          },
+        ],
+      },
+    }),
+  );
+  assert.match(
+    html,
+    /class="channelLogo"[^>]*src="\/api\/v1\/brand-artwork\/keltec\/logo_on_dark\?v=art_dark%3A2&amp;w=240"/,
+  );
+  // The logo names the brand: the name is kept for screen readers only, with no Play button.
+  assert.match(html, /<h1 class="channelNameHidden">KelTec<\/h1>/);
+  assert.doesNotMatch(html, /class="tv-h1"/);
+  assert.doesNotMatch(html, />Play</);
+  const actions = html.slice(html.indexOf('class="channelActions channelActions--brand"'));
+  const order = [
+    "Follow",
+    "Buy Now",
+    "Catalogue",
+    "Product Manuals",
+    "KelTec on Instagram",
+    "KelTec on YouTube",
+  ].map((label) => actions.indexOf(label));
+  assert.ok(
+    order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])),
+    String(order),
+  );
+  assert.match(html, /class="channelLogo"[^>]*alt="KelTec logo"/);
+  assert.doesNotMatch(html, /compact_mark/);
+  assert.doesNotMatch(html, /class="channelMark"/);
+  const css = await readFile(new URL("../app/channels/channel-page.css", import.meta.url), "utf8");
+  const banner = css.match(/\.channelBanner \{[^}]*\}/)[0];
+  assert.match(banner, /aspect-ratio: 16 \/ 9/);
+  assert.match(banner, /max-height: max\(70vh, 50vw\)/);
+  assert.match(
+    css,
+    /\.channelLogo \{[^}]*height: 72px;[^}]*aspect-ratio: 3 \/ 1;[^}]*object-fit: contain;/,
+  );
+  // On phones the name takes its own full-width row, so it never breaks mid-word beside the logo.
+  const phone = css.slice(css.indexOf("@media (max-width: 767px)"));
+  assert.match(phone, /\.channelTitle \{[^}]*order: 3;[^}]*flex-basis: 100%;/);
+});
+
+test("Brand page Flares read as social posts: picture, then a two-line caption in reading type with more", async () => {
+  const css = await readFile(new URL("../app/channels/channel-page.css", import.meta.url), "utf8");
+  const caption = css.match(/\.channelFlareCaption \{[^}]*\}/)[0];
+  assert.match(caption, /-webkit-line-clamp: 2;/);
+  assert.match(caption, /height: calc\(2 \* 1\.45em\);/);
+  assert.match(caption, /font-weight: 400;/);
+  assert.match(caption, /font-size: 15px;/);
+  const media = await readFile(
+    new URL("../app/channels/channel-media.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(media, /<FlareCaption text=\{item\.body\} \/>/);
+  assert.match(media, /… more/);
 });

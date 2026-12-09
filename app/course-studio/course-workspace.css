@@ -112,7 +112,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.csLesson .tv-mono {
+.csLesson .csMeta {
   flex: none;
   color: var(--color-tv-muted);
   font-size: 12px;
@@ -176,7 +176,7 @@
   gap: 16px;
 }
 .csSlideImage img,
-.csSlideImage .tv-neutral-box {
+.csSlideImage .csBlank {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: contain;
@@ -207,7 +207,7 @@
   aspect-ratio: 16 / 9;
   background: var(--color-tv-raised);
 }
-.csVideo .tv-neutral-box {
+.csVideo .csBlank {
   height: 100%;
 }
 .csLanes {
@@ -256,7 +256,7 @@
   padding: 12px 0;
   border-bottom: 1px solid var(--color-tv-line);
 }
-.csStudents .tv-mono {
+.csStudents .csMeta {
   font-size: 12px;
   color: var(--color-tv-muted);
 }

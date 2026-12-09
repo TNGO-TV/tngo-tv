@@ -1,34 +1,12 @@
 import { getD1 } from "../../db";
 import { socialProfile, visibleProfile } from "./social";
 import { textValue, opaqueId, SocialError } from "../domain/social";
-import { listPublicWatchFilms } from "./public-watch-film";
-import { listPublicCreatorWatchFilms } from "./public-creator-film";
-import { getPublicFlaresPage } from "./public-flares";
 import { listSocialStories } from "./social-stories";
+/** A profile's Stories. Films are never listed in Social: they live in Watch and on channel pages. */
 export async function socialProfileMedia(viewer: string, target: string, kind: string) {
   const profile = await socialProfile(viewer, target);
-  if (!["films", "stories"].includes(kind)) throw new SocialError("INVALID_MEDIA");
-  const films = profile.channel_slug
-    ? kind === "stories"
-      ? (await getPublicFlaresPage(profile.channel_slug, null)).items
-      : profile.type === "creator"
-        ? await listPublicCreatorWatchFilms(profile.channel_slug)
-        : profile.type === "brand"
-          ? await listPublicWatchFilms({ channelSlug: profile.channel_slug })
-          : []
-    : [];
-  const stories = kind === "stories" ? await listSocialStories(viewer, "discover", profile.id) : [];
-  return {
-    items: films
-      .filter((item) => item.thumbnailPath)
-      .map((item) => ({
-        id: item.id,
-        title: item.title,
-        image: item.thumbnailPath,
-        href: "/watch/films/" + encodeURIComponent(item.id),
-      })),
-    stories,
-  };
+  if (kind !== "stories") throw new SocialError("INVALID_MEDIA");
+  return { items: [], stories: await listSocialStories(viewer, "discover", profile.id) };
 }
 export async function socialConnections(
   viewer: string,

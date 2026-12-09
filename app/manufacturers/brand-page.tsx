@@ -2,7 +2,7 @@ import { BrandContactAction } from "../brands/brand-contact-action";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
 import { ChannelView } from "../channels/channel-view";
-import { ChannelPlay } from "../channels/channel-media";
+import { BrandHeaderLinks } from "../brands/brand-header-links";
 import { BrandFollow } from "../brands/visitor-brand-follow";
 import { getBrandPresentation } from "../../lib/server/brand-presentation";
 import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
@@ -19,18 +19,15 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     getBrandPresentation(channel),
     listNewsArticles({ brandSlug: channel.slug, limit: 4 }),
   ]);
-  const mark = channel.logo.compact.startsWith(
-    `/api/v1/brand-artwork/${channel.slug}/compact_mark?`,
-  )
-    ? channel.logo.compact
+  // The header shows the brand's whole logo in its own shape, never a square crop of it.
+  const wideLogo = channel.logo.hero
+    ? { ...optimizedBrandLogo(channel.logo.hero), alt: channel.logo.alt || `${name} logo` }
     : undefined;
-  const logo = mark ?? (channel.logo.hero ? optimizedBrandLogo(channel.logo.hero).src : undefined);
   const links = [
     ...(channel.websiteUrl ? [{ label: "Website", href: channel.websiteUrl }] : []),
     ...(channel.contact.officialUrl
       ? [{ label: "Contact", href: channel.contact.officialUrl }]
       : []),
-    ...(channel.socialLinks ?? []).map((link) => ({ label: link.label, href: link.profileUrl })),
   ];
   const hero = channel.hero.image
     ? {
@@ -59,7 +56,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         slug: channel.slug,
         name,
         kind: "Brand",
-        logo,
+        wideLogo,
         banner: hero ?? data.banner,
         phoneBanner:
           hero && channel.hero.mobileImage
@@ -73,10 +70,14 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         links,
         libraryHref: `${channel.channelPath}/library`,
         follow: <BrandFollow slug={channel.slug} name={name} />,
-        play: (
-          <ChannelPlay
-            item={data.banner ?? data.films[0] ?? data.stories[0]}
-            stories={data.stories}
+        headerLinks: (
+          <BrandHeaderLinks
+            shop={channel.shopLinks ?? []}
+            social={(channel.socialLinks ?? []).map((link) => ({
+              label: link.label,
+              href: link.profileUrl,
+            }))}
+            owner={name}
           />
         ),
         contact: links.length ? (

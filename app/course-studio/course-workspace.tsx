@@ -555,7 +555,7 @@ export default function CourseWorkspace({
           }}
         >
           <span className="csLessonTitle">{item.name}</span>
-          <span className="tv-mono">
+          <span className="tv-mono csMeta">
             {fixed ? "Intro · " : ""}
             {lengthOf(item.slide_category, item.completion_time)}
             {item.is_preview ? " · Free" : ""}
@@ -843,7 +843,7 @@ export default function CourseWorkspace({
                     {slide.image ? (
                       <img src={builder.imageUrl(slide.image.file.path)} alt={slide.image.alt} />
                     ) : (
-                      <div className="tv-neutral-box" />
+                      <div className="tv-neutral-box csBlank" />
                     )}
                     <label className="tv-btn-ghost csFile" aria-busy={session.upload === "started"}>
                       {slide.image ? "Replace image" : "Add image"}
@@ -936,7 +936,7 @@ export default function CourseWorkspace({
                 aria-pressed={item.selected}
                 onClick={item.pick}
               >
-                <span className="tv-mono">{formatMoment(item.time)}</span> {item.label}
+                <span className="tv-mono csMeta">{formatMoment(item.time)}</span> {item.label}
               </button>
             </li>
           ))}
@@ -973,7 +973,7 @@ export default function CourseWorkspace({
               ))}
           </>
         ) : (
-          <div className="tv-neutral-box" />
+          <div className="tv-neutral-box csBlank" />
         )}
       </div>
       <div className="tv-actions">
@@ -999,7 +999,7 @@ export default function CourseWorkspace({
       {videoLesson && (
         <>
           <div className="csRow" role="group" aria-label="Add at the playhead">
-            <span className="tv-mono">Playhead {formatMoment(videoTime)}</span>
+            <span className="tv-mono csMeta">Playhead {formatMoment(videoTime)}</span>
             <button
               type="button"
               className="tv-btn-ghost"
@@ -1219,7 +1219,7 @@ export default function CourseWorkspace({
                   value={percent}
                   aria-label={`${name} progress`}
                 />
-                <span className="tv-mono">
+                <span className="tv-mono csMeta">
                   {percent}% · {learner.lessonsComplete} of {learner.lessonsTotal} lessons complete
                 </span>
               </li>
@@ -1252,7 +1252,7 @@ export default function CourseWorkspace({
             {rows.map((row) => (
               <tr key={row.id}>
                 <td>{row.title}</td>
-                <td className="tv-mono">{rate(row)}</td>
+                <td className="tv-mono csMeta">{rate(row)}</td>
               </tr>
             ))}
           </tbody>

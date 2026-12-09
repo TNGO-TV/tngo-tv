@@ -1,5 +1,6 @@
 import { logError } from "./log";
 import { actorUserId } from "./request";
+import { wroteRow } from "./d1-changes";
 import { getD1 } from "../../db";
 import {
   BrandStudioInputError,
@@ -234,6 +235,12 @@ export async function startStudioMuxUpload(
     .first<Row>();
   if (prior) {
     if (prior.request_sha256 !== hash) fail("UPLOAD_CHANGED", "This upload changed. Refresh.");
+    if (
+      prior.status === "uncertain" &&
+      prior.error_code === "MUX_REFUSED" &&
+      !prior.provider_asset_id
+    )
+      return retryUnconfirmedIngest(scope, request, input, prior, mux);
     return studioMuxUploadView(await acceptReady(prior, mux));
   }
   const original = await requireOriginalReceipt(
@@ -435,6 +442,23 @@ export async function startStudioMuxUpload(
       payload: { originalId: original.original_id, assetId: ids.asset, automaticPublish: false },
     }),
   ]);
+  return ingestReservation(scope, request, mux, ids, original, source);
+}
+
+/**
+ * Hands a reserved upload to Mux. Any failure leaves the row 'uncertain' with no provider asset;
+ * a refused one is handed over again by the same request key (see retryUnconfirmedIngest).
+ */
+async function ingestReservation(
+  scope: Scope,
+  request: Request,
+  mux: StudioMux,
+  ids: { id: string; asset: string; delivery: string },
+  original: OriginalReceipt,
+  source: URL | string,
+) {
+  const db = getD1();
+  const now = new Date().toISOString();
   try {
     const provider = await mux.ingest(
       {
@@ -489,9 +513,16 @@ export async function startStudioMuxUpload(
     await db.batch([
       db
         .prepare(
-          "UPDATE studio_mux_uploads SET status='uncertain',error_code='MUX_INGEST_UNCONFIRMED',updated_at=? WHERE id=? AND status='reserved'",
+          "UPDATE studio_mux_uploads SET status='uncertain',error_code=?,updated_at=? WHERE id=? AND status='reserved'",
         )
-        .bind(new Date().toISOString(), ids.id),
+        .bind(
+          // Only a refusal Mux answered is known to have created nothing; anything else stays for inspection.
+          error instanceof Error && error.message === "MUX_REFUSED"
+            ? "MUX_REFUSED"
+            : "MUX_INGEST_UNCONFIRMED",
+          new Date().toISOString(),
+          ids.id,
+        ),
       db
         .prepare(
           "UPDATE media_original_deliveries SET status='unconfirmed',updated_at=? WHERE id=? AND status='submitting'",
@@ -500,4 +531,63 @@ export async function startStudioMuxUpload(
     ]);
     fail("MUX_INGEST_UNCONFIRMED", "Your original is retained. Upload needs inspection.", 503);
   }
+}
+
+/**
+ * A handoff that Mux refused outright (4xx, nothing created) is tried again under the same ids,
+ * so the reservation (media, asset, rights declaration) is reused instead of piling up new rows.
+ * Timeouts and 5xx stay 'uncertain': Mux may have created an asset.
+ */
+async function retryUnconfirmedIngest(
+  scope: Scope,
+  request: Request,
+  input: Record<string, unknown>,
+  prior: Row,
+  mux: StudioMux,
+) {
+  const original = await requireOriginalReceipt(
+    prior.original_id,
+    {
+      organizationId: scope.principal.organizationId,
+      kind: "channel",
+      id: scope.channel.id,
+      actor: scope.principal.actor,
+    },
+    {
+      byteSize: Number(input.byteSize),
+      filename: typeof input.filename === "string" ? input.filename : "",
+    },
+  );
+  const db = getD1();
+  const delivery = await db
+    .prepare(
+      "SELECT id FROM media_original_deliveries WHERE asset_id=? AND organization_id='org_tngo' AND provider='mux' AND status='unconfirmed' AND provider_asset_id IS NULL ORDER BY created_at DESC LIMIT 1",
+    )
+    .bind(prior.asset_id)
+    .first<{ id: string }>();
+  if (!delivery) fail("UPLOAD_NEEDS_INSPECTION", "Upload needs inspection.");
+  const now = new Date().toISOString();
+  const [claimed] = await db.batch([
+    db
+      .prepare(
+        "UPDATE studio_mux_uploads SET status='reserved',error_code=NULL,updated_at=? WHERE id=? AND status='uncertain' AND provider_asset_id IS NULL",
+      )
+      .bind(now, prior.id),
+    db
+      .prepare(
+        "UPDATE media_original_deliveries SET status='submitting',updated_at=? WHERE id=? AND status='unconfirmed' AND provider_asset_id IS NULL",
+      )
+      .bind(now, delivery!.id),
+  ]);
+  if (!wroteRow(claimed))
+    fail("UPLOAD_BUSY", "This upload is already being sent. Refresh in a minute.");
+  const source = await signedOriginalSourceUrl(original.original_id, new URL(request.url).origin);
+  return ingestReservation(
+    scope,
+    request,
+    mux,
+    { id: prior.id, asset: prior.asset_id, delivery: delivery!.id },
+    original,
+    source,
+  );
 }

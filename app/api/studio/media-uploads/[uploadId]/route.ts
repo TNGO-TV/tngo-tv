@@ -2,6 +2,7 @@ import { getD1 } from "../../../../../db";
 import { requireBrandMediaUpload } from "../../../../../lib/server/brand-studio";
 import { apiError, requestId } from "../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../lib/server/storage";
+import { wroteRow } from "../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -128,7 +129,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     )
     .bind(abortClaim, now, now, uploadId, auth.organizationId, staleBefore)
     .run();
-  if (Number(claimed.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(claimed)) {
     return apiError(
       "UPLOAD_ABORT_BUSY",
       "The upload is currently accepting or completing media. Retry cancellation shortly.",
@@ -168,7 +169,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     )
     .bind(renewedAt, renewedAt, uploadId, auth.organizationId, abortClaim)
     .run();
-  if (Number(renewed.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(renewed)) {
     return apiError(
       "UPLOAD_ABORT_BUSY",
       "The cancellation lease changed. Retry cancellation shortly.",
@@ -263,7 +264,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       )
       .bind(now, ...abortBindings),
   ]);
-  if (Number(results.at(-1)?.meta.changes ?? 0) !== 1) {
+  if (!wroteRow(results.at(-1))) {
     return apiError(
       "UPLOAD_ABORT_BUSY",
       "The cancellation lease changed. Retry cancellation shortly.",

@@ -1,4 +1,5 @@
 import { createMuxApi, muxCredentials, MUX_ID, type MuxAsset } from "./mux-api";
+import { wroteRow } from "./d1-changes";
 
 /**
  * Studio processing on Mux: a verified R2 master is ingested by Mux from a short-lived signed
@@ -211,7 +212,7 @@ export async function persistMuxProcessingState(
         ),
     );
   const results = await db.batch(statements);
-  if (Number(results[1].meta.changes ?? 0) !== 1) throw new Error("MUX_STATE_CONFLICT");
+  if (!wroteRow(results[1])) throw new Error("MUX_STATE_CONFLICT");
   const effective = await db
     .prepare(
       "SELECT status, last_error_code AS errorCode FROM media_processing_jobs WHERE id = ? AND organization_id = ?",

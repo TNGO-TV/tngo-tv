@@ -14,7 +14,7 @@ export async function GET(
   try {
     const { courseId, lessonId } = await context.params;
     const { lesson } = await authorizeD1Lesson(courseId, lessonId, auth.principal.accountUserId);
-    return d1LessonPlayback(lesson);
+    return await d1LessonPlayback(lesson);
   } catch (e) {
     const failureResponse = academyLearnerError(e);
     if (

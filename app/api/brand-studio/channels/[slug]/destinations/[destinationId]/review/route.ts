@@ -7,6 +7,7 @@ import {
   readBoundedJson,
   requireBrandChannel,
 } from "../../../../../../../../lib/server/brand-studio";
+import { wroteRow } from "../../../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ slug: string; destinationId: string }> };
 
@@ -133,11 +134,7 @@ export async function POST(request: Request, context: RouteContext) {
       reviewAudit,
     ]);
 
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1 ||
-      Number(results[2]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1]) || !wroteRow(results[2])) {
       throw new BrandStudioInputError(
         "DESTINATION_REVIEW_CONFLICT",
         "This connected account changed. Refresh before reviewing it.",

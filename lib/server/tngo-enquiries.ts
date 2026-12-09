@@ -3,6 +3,7 @@ import { getD1 } from "../../db";
 import { resolveTngoEnquiryRoute, TNGO_ENQUIRY_LIMITS } from "../domain/tngo-enquiries";
 import { sha256Hex } from "./crypto";
 import { apiError } from "./request";
+import { wroteRow } from "./d1-changes";
 
 const CHANNEL_ID = "channel_tngo_originals";
 const CHANNEL_SLUG = "tngo-originals";
@@ -339,7 +340,7 @@ export async function submitTngoEnquiry(request: Request) {
       throw error;
     }
     if (!results.every((result) => result.success)) throw new Error("enquiry transaction failed");
-    if (Number(results[0]?.meta?.changes ?? 0) !== 1) {
+    if (!wroteRow(results[0])) {
       const winner = await replay(getD1().withSession("first-primary"), key, requestHash, routeId);
       if (winner) return winner;
       throw new InputError(

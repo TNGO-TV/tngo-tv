@@ -10,6 +10,7 @@ import {
 } from "../../../../../../lib/server/r2-multipart";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 import { requireBrandMediaUpload } from "../../../../../../lib/server/brand-studio";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ uploadId: string }> };
 
@@ -211,7 +212,7 @@ export async function POST(request: Request, context: RouteContext) {
       )
       .bind(renewedAt, renewedAt, uploadId, auth.organizationId, completionClaim)
       .run();
-    return Number(renewed.meta.changes ?? 0) === 1;
+    return wroteRow(renewed);
   };
 
   const bucket = getMediaBucket();
@@ -269,7 +270,7 @@ export async function POST(request: Request, context: RouteContext) {
             failedAt,
           ),
       ]);
-      if (Number(failedResults[0]?.meta.changes ?? 0) !== 1) {
+      if (!wroteRow(failedResults[0])) {
         return apiError(
           "UPLOAD_COMPLETION_BUSY",
           "The completion lease changed. Retry verification shortly.",
@@ -335,7 +336,7 @@ export async function POST(request: Request, context: RouteContext) {
             quarantinedAt,
           ),
       ]);
-      if (Number(quarantineResults[0]?.meta.changes ?? 0) !== 1) {
+      if (!wroteRow(quarantineResults[0])) {
         return apiError(
           "UPLOAD_COMPLETION_BUSY",
           "The completion lease changed. Retry verification shortly.",
@@ -511,7 +512,7 @@ export async function POST(request: Request, context: RouteContext) {
           now,
         ),
     ]);
-    if (Number(results[0]?.meta.changes ?? 0) !== 1) {
+    if (!wroteRow(results[0])) {
       throw new Error("The media completion claim was lost before finalisation.");
     }
 

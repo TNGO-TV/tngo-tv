@@ -109,7 +109,10 @@ export function OwnersPanel() {
       aria-labelledby="studio-settings-title"
     >
       <div className="studioPanelHead">
-        <h2 id="studio-settings-title">Studio settings</h2>
+        <div>
+          <p className="studioKicker">ACCESS</p>
+          <h2 id="studio-settings-title">Studio settings</h2>
+        </div>
       </div>
       <h3>Owners</h3>
       {error && <p role="alert">{error}</p>}

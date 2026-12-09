@@ -161,5 +161,3 @@ test("native phone gutters and full tile swipe use Foundations typography and tw
   assert.match(css, /-webkit-line-clamp:2/);
   assert.doesNotMatch(css, /object-fit:cover/);
 });
-
-

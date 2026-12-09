@@ -4,6 +4,7 @@ import { channelAuditStatement } from "../../../../../../lib/server/brand-studio
 import { removeBroadcastTarget } from "../../../../../../lib/server/broadcast-control";
 import { apiError } from "../../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../../lib/server/studio";
+import { wroteRow } from "../../../../../../lib/server/d1-changes";
 
 type Context = { params: Promise<{ destinationId: string }> };
 type Destination = {
@@ -56,7 +57,7 @@ export async function DELETE(request: Request, context: Context) {
       )
       .bind(key, auth.actor, new Date().toISOString(), destinationId, version)
       .run();
-    if (Number(result.meta.changes) !== 1)
+    if (!wroteRow(result))
       return apiError(
         "BROADCAST_DESTINATION_BUSY",
         "Another operation acquired this destination.",
@@ -121,7 +122,7 @@ export async function DELETE(request: Request, context: Context) {
       payload: { outputsDisabled: outputs.results.length },
     }),
   ]);
-  if (Number(results[0].meta.changes) !== 1)
+  if (!wroteRow(results[0]))
     return apiError(
       "BROADCAST_DESTINATION_BUSY",
       "Destination ownership changed before revocation completed.",

@@ -25,28 +25,6 @@ test("unpublished instructor and business profiles return no metadata and no pag
   }
 });
 
-test("short-form discovery retains the age gate and passes only a valid channel slug", async () => {
-  const route = await load("app/watch/short-form/page.tsx", {
-    AgeGateBoundary: () => React.createElement("dialog"),
-    WatchShell: ({ children }) => React.createElement(React.Fragment, null, children),
-    ShortFormDiscovery: ({ channel }) => React.createElement("main", { "data-channel": channel }),
-  });
-  for (const [input, expected] of [
-    ["pof-usa", "pof-usa"],
-    [["multiple", "brands"], null],
-    ["invalid/path", null],
-    ["a".repeat(101), null],
-    [undefined, null],
-  ]) {
-    const html = renderToStaticMarkup(
-      await route.default({ searchParams: Promise.resolve({ channel: input }) }),
-    );
-    assert.match(html, /<dialog><\/dialog><main/);
-    if (expected) assert.ok(html.includes(`data-channel="${expected}"`));
-    else assert.doesNotMatch(html, /data-channel/);
-  }
-});
-
 test("the newsroom checks editorial access before loading any draft or preview", async () => {
   let role = null,
     reads = 0;

@@ -82,6 +82,25 @@ const ICONS: Record<Kind, React.ReactNode> = {
   ),
 };
 
+/** One link's icon, drawn the same way as the icon row. */
+export function ChannelLinkIcon({ link, size = 22 }: { link: ChannelLink; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {ICONS[kindOf(link)]}
+    </svg>
+  );
+}
+
 /**
  * A channel's links as a row of icons, with each address behind its icon. A
  * long company name or URL never shows as text, so the page never stops or

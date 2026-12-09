@@ -9,6 +9,10 @@ type Recipient = { id: string; label: string; email: string };
 type Draft = {
   services?: Array<{ title: string; description: string; url: string }>;
   websiteUrl?: string;
+  buyUrl?: string;
+  catalogueUrl?: string;
+  manualsUrl?: string;
+  social?: Partial<Record<"instagram" | "youtube" | "x" | "facebook", string>>;
   updates?: Array<{ title: string; description: string; url: string; kind: string }>;
   userExperienceVideoIds?: string[];
   description: string;
@@ -348,7 +352,7 @@ export default function BrandPublicProfile({
                 />
               </label>
               <label>
-                {isIndependent ? "Website (optional)" : "Shop Now destination"}
+                {isIndependent ? "Website (optional)" : "Website"}
                 <input
                   type="url"
                   pattern="https://.*"
@@ -360,6 +364,63 @@ export default function BrandPublicProfile({
                   }
                 />
               </label>
+              {!isIndependent && (
+                <fieldset>
+                  <legend>Header buttons</legend>
+                  <p>
+                    Shown beside Follow on the brand page. Leave a link empty to hide its button.
+                  </p>
+                  {(
+                    [
+                      ["buyUrl", "Buy Now", "https://brand-website.com/shop"],
+                      ["catalogueUrl", "Catalogue", "https://brand-website.com/catalogue.pdf"],
+                      ["manualsUrl", "Product Manuals", "https://brand-website.com/manuals"],
+                    ] as const
+                  ).map(([key, label, placeholder]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        type="url"
+                        pattern="https://.*"
+                        maxLength={2000}
+                        value={draft[key] ?? ""}
+                        onChange={(event) => change({ ...draft, [key]: event.target.value })}
+                        placeholder={placeholder}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              {!isIndependent && (
+                <fieldset>
+                  <legend>Social links</legend>
+                  {(
+                    [
+                      ["instagram", "Instagram", "https://www.instagram.com/yourname"],
+                      ["youtube", "YouTube", "https://www.youtube.com/@yourname"],
+                      ["x", "X", "https://x.com/yourname"],
+                      ["facebook", "Facebook", "https://www.facebook.com/yourname"],
+                    ] as const
+                  ).map(([key, label, placeholder]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        type="url"
+                        pattern="https://.*"
+                        maxLength={2000}
+                        value={draft.social?.[key] ?? ""}
+                        onChange={(event) =>
+                          change({
+                            ...draft,
+                            social: { ...draft.social, [key]: event.target.value },
+                          })
+                        }
+                        placeholder={placeholder}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               {!isIndependent && (
                 <fieldset>
                   <legend>User Experiences</legend>

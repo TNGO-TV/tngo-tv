@@ -110,8 +110,8 @@ const FORMATS = [
     title: "Stories",
     meta: "Vertical Video",
     body: "Rapid full-screen vertical video dispatches straight from the range bay, match stage, or workshop.",
-    href: "/watch/short-form",
-    cta: "Watch Stories",
+    href: "/social/stories",
+    cta: "Stories on Social",
   },
   {
     key: "flares",

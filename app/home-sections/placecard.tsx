@@ -1,3 +1,4 @@
+import "../editorial/media-frame.css";
 import "./placecard.css";
 import { mediaPlaceholder, type MediaPlaceholderKind } from "../../lib/domain/media-placeholders";
 

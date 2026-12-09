@@ -7,6 +7,7 @@ import {
   readAcademyStudioJson,
   requireAcademyCourse,
 } from "../../../../../lib/server/academy-studio";
+import { wroteRow } from "../../../../../lib/server/d1-changes";
 
 type Context = { params: Promise<{ lessonId: string }> };
 type Input = {
@@ -164,7 +165,7 @@ export async function PATCH(request: Request, context: Context) {
           mutationId,
         ),
     ]);
-    if (results.some((result) => Number(result.meta.changes ?? 0) !== 1))
+    if (results.some((result) => !wroteRow(result)))
       throw new AcademyStudioInputError(
         "ACADEMY_LESSON_VERSION_CONFLICT",
         "This lesson changed. Refresh before saving again.",

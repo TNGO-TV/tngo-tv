@@ -113,6 +113,7 @@ test("private originals and unpublished newsroom images never resolve for an abs
   for (const [route, methods] of [
     ["studio/originals/[originalId]", ["GET", "POST"]],
     ["studio/originals/[originalId]/parts/[partNumber]", ["PUT"]],
+    ["studio/originals/[originalId]/parts/[partNumber]/from-drive", ["POST"]],
   ]) {
     const handler = await load(route);
     for (const method of methods)

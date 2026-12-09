@@ -3,6 +3,7 @@ import { getMediaBucket } from "./storage";
 import { sha256Hex } from "./crypto";
 import { BrandStudioInputError } from "./brand-studio";
 import { isAcceptedVideo, safeFilename, MEDIA_UPLOAD_MAX_BYTES } from "../domain/media-intake";
+import { wroteRow } from "./d1-changes";
 
 export type OriginalScope = {
   organizationId: string;
@@ -243,8 +244,7 @@ async function withLease<T>(row: OriginalUpload, operation: (token: string) => P
     )
     .bind(token, new Date(Date.now() + 15 * 60000).toISOString(), row.id, timestamp)
     .run();
-  if (Number(result.meta.changes) !== 1)
-    fail("ORIGINAL_BUSY", "This original is being checked. Retry shortly.");
+  if (!wroteRow(result)) fail("ORIGINAL_BUSY", "This original is being checked. Retry shortly.");
   try {
     return await operation(token);
   } finally {
@@ -299,7 +299,39 @@ export async function uploadOriginalPart(
     bytes.set(chunk, cursor);
     cursor += chunk.byteLength;
   }
-  const checksum = await sha256Hex(bytes.buffer);
+  return storeOriginalPart(row, id, scope, part, bytes);
+}
+/** Stores one part's bytes. The byte count must equal the part's expected length. */
+export async function uploadOriginalPartBytes(
+  id: string,
+  scope: OriginalScope,
+  part: number,
+  bytes: Uint8Array,
+) {
+  const row = await requireOriginal(id, scope);
+  if (row.status !== "uploading" || !row.multipart_id || row.expires_at <= now())
+    fail("ORIGINAL_NOT_WRITABLE", "This original no longer accepts parts.");
+  const length = Math.min(row.part_size, row.byte_size - (part - 1) * row.part_size);
+  if (
+    !Number.isSafeInteger(part) ||
+    part < 1 ||
+    part > row.total_parts ||
+    bytes.byteLength !== length
+  )
+    fail("ORIGINAL_PART_LENGTH", "The original part length does not match.", 400);
+  return storeOriginalPart(row, id, scope, part, bytes);
+}
+async function storeOriginalPart(
+  row: OriginalUpload,
+  id: string,
+  scope: OriginalScope,
+  part: number,
+  bytes: Uint8Array,
+) {
+  const length = bytes.byteLength;
+  const checksum = await sha256Hex(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+  );
   return withLease(row, async (token) => {
     const current = await requireOriginal(id, scope);
     if (current.status !== "uploading")
@@ -326,8 +358,7 @@ export async function uploadOriginalPart(
       )
       .bind(id, part, length, uploaded.etag, checksum, id, token)
       .run();
-    if (Number(result.meta.changes) !== 1)
-      fail("ORIGINAL_BUSY", "This upload changed. Retry its current part.");
+    if (!wroteRow(result)) fail("ORIGINAL_BUSY", "This upload changed. Retry its current part.");
     return { partNumber: part, replayed: false };
   });
 }
@@ -377,6 +408,8 @@ export async function verifyOriginal(id: string, scope: OriginalScope) {
       head = await bucket
         .resumeMultipartUpload(row.storage_key, row.multipart_id!)
         .complete(parts.map((p) => ({ partNumber: p.part_number, etag: p.etag })));
+      // R2's complete() reply omits customMetadata, so read the stored object back before matching.
+      head = (await bucket.head(row.storage_key)) ?? head;
     }
     if (!objectMatches(row, head, row.object_etag))
       fail(

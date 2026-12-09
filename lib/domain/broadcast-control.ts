@@ -49,28 +49,65 @@ export function nextBroadcastStatus(input: {
   return next;
 }
 
-const hosts: Record<string, RegExp[]> = {
-  youtube: [/^[ab]\.rtmps\.youtube\.com$/],
+/**
+ * Account-issued RTMPS ingest endpoints for each simulcast service. The stream key is always
+ * entered separately; Instagram issues a fresh key (and sometimes host) for every Live Producer
+ * session, X issues one per Media Studio Producer source.
+ */
+export const BROADCAST_INGEST: Record<
+  string,
+  { label: string; hosts: RegExp[]; paths: string[]; defaultUrl: string | null }
+> = {
+  youtube: {
+    label: "YouTube",
+    hosts: [/^[ab]\.rtmps\.youtube\.com$/],
+    paths: ["/live2"],
+    defaultUrl: "rtmps://a.rtmps.youtube.com:443/live2",
+  },
+  facebook: {
+    label: "Facebook",
+    hosts: [/^live-api-s\.facebook\.com$/],
+    paths: ["/rtmp/", "/rtmp"],
+    defaultUrl: "rtmps://live-api-s.facebook.com:443/rtmp/",
+  },
+  instagram: {
+    label: "Instagram",
+    hosts: [/^edgetee-upload-[a-z0-9-]{2,40}\.xx\.fbcdn\.net$/, /^live-upload\.instagram\.com$/],
+    paths: ["/rtmp/", "/rtmp"],
+    defaultUrl: null,
+  },
+  x: {
+    label: "X",
+    hosts: [/^[a-z]{2,4}\.pscp\.tv$/],
+    paths: ["/x", "/x/"],
+    defaultUrl: null,
+  },
 };
+
+export const BROADCAST_PROVIDERS = Object.keys(BROADCAST_INGEST);
 
 export function validateBroadcastDestination(provider: string, raw: string) {
   let url: URL;
   try {
-    url = new URL(raw);
+    url = new URL(raw.trim());
   } catch {
     throw new Error("BROADCAST_DESTINATION_URL_INVALID");
   }
+  const ingest = BROADCAST_INGEST[provider];
   const hostname = url.hostname.toLowerCase();
   const youtubeBackup = provider === "youtube" && url.search === "?backup=1";
+  // Services print RTMPS URLs with and without the explicit :443; both mean the same endpoint.
+  if (url.protocol === "rtmps:" && url.port === "") url.port = "443";
   if (
+    !ingest ||
     url.protocol !== "rtmps:" ||
     url.port !== "443" ||
     url.username ||
     url.password ||
     (url.search && !youtubeBackup) ||
     url.hash ||
-    !hosts[provider]?.some((pattern) => pattern.test(hostname)) ||
-    url.pathname !== "/live2"
+    !ingest.hosts.some((pattern) => pattern.test(hostname)) ||
+    !ingest.paths.includes(url.pathname)
   ) {
     throw new Error("BROADCAST_DESTINATION_URL_INVALID");
   }

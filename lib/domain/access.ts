@@ -136,6 +136,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/brand-studio/channels/[slug]/view-totals": "studio",
   "/api/brand-studio/channels/[slug]/media-reviews": "studio",
   "/api/brand-studio/channels/[slug]/mux-uploads": "studio",
+  "/api/brand-studio/channels/[slug]/drive-video": "studio",
   "/api/brand-studio/channels/[slug]/official-media/[mediaId]/library": "studio",
   "/api/brand-studio/channels/[slug]/official-media/[mediaId]/playback": "studio",
   "/api/brand-studio/channels/[slug]/official-media/[mediaId]/publish": "studio",
@@ -225,6 +226,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/originals": "studio",
   "/api/studio/originals/[originalId]": "studio",
   "/api/studio/originals/[originalId]/parts/[partNumber]": "studio",
+  "/api/studio/originals/[originalId]/parts/[partNumber]/from-drive": "studio",
   "/api/studio/overview": "studio",
   "/api/studio/owners": "studio",
   "/api/studio/partner-assets": "studio",
@@ -283,7 +285,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/watch/[itemId]/actions": "member_unverified",
   "/api/v1/watch/[itemId]/captions": "visitor",
   "/api/v1/watch/[itemId]/thumbnail": publicRead,
-  "/api/v1/watch/flares": "member_unverified",
   "/api/v1/watch/progress": "member_unverified",
   "/api/webhooks/mux": "machine",
   "/api/webhooks/social-account": "machine",
@@ -369,7 +370,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/embed/[key]/[video]": "visitor",
   "/watch": "visitor",
   "/watch/films/[itemId]": "visitor",
-  "/watch/short-form": "member_unverified",
 };
 
 // Match literal routes first (including static siblings such as /creators/onboarding).

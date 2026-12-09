@@ -10,7 +10,16 @@ Follow the current owner order and your thread's slice queue. Read `docs/handoff
 - Use Node.js 22.23.4 or later. Install with `npm run install:ci`. Format changed files with `npm run format -- <files>`.
 - Run `node scripts/cloud-verify.mjs` before each push. Keep every check, test and threshold. Cover new behavior under `tests/*.test.mjs` and use actual migrations for D1 tests.
 - The PR body includes the slice summary, the last 15 verification lines, affected routes, findings, other-lane work and owner actions.
-- Push only your feature branch. Claude reviews and merges. Each merge deploys to [tngo.tv](https://tngo.tv), the sole site. Leave Cloudflare configuration, secrets, workflows and deployment to the release owner.
+- Push only your feature branch. Claude reviews and merges. Leave Cloudflare configuration, secrets, workflows and deployment to the release owner.
+
+## What keeps tngo.tv from breaking (8 Dec 2026)
+
+- **Release gate.** Cloudflare deploys only `release/tngo-tv`. The Verify workflow moves it, and only to a live-branch commit whose checks, all test shards and the browser check passed. Never push to `release/tngo-tv` yourself.
+- **Merge only on a green Verify run for the PR's head commit.** If GitHub Actions cannot run (startup_failure, billing), do not merge: no CI means no merge.
+- **Browser check.** `node scripts/acceptance/rendered-pages-check.mjs` (after `npm run build`) opens every page in `tests/fixtures/pages/routes.json` at 390 and 1440, signed in where needed. It fails on a collapsed column, a second side menu or header, sideways scroll, unstyled pages, wireframe words, console errors and crashed requests. Every new page goes in `routes.json` with the `checkPath`, `identity` and `fixture` it needs; a test enforces this.
+- **Stylesheets are global.** A class name may be styled in one stylesheet only (`tests/css-ownership.test.mjs`). Prefix new classes with the component's own name. Never delete CSS by static analysis alone: run the browser check.
+- **Database tests count like D1.** Production D1 counts trigger writes in `meta.changes`. Never compare `meta.changes` to an exact number; use `wroteRow`/`wroteRows` from `lib/server/d1-changes.ts`. Only `0` may be compared exactly; `tests/d1-changes-guard.test.mjs` fails on any other exact comparison in `app/`, `lib/` or `worker/`, and `tests/support/d1-changes.mjs` (preloaded for every test) makes node:sqlite adapters count trigger writes like D1.
+- **Return await inside try/catch** in server code (lint enforced), or the error skips the catch and becomes a bare 500.
 - After merge, check affected pages at 390, 1440 and 1920 pixels for HTTP 200, asset failures, console errors and horizontal overflow.
 
 ## Data and access

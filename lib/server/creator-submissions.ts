@@ -21,6 +21,7 @@ import {
   validateSponsorReads,
   type SponsorRead,
 } from "../domain/sponsor-reads";
+import { wroteRow } from "./d1-changes";
 
 export type CreatorSubmissionInput = {
   mediaId?: unknown;
@@ -598,7 +599,7 @@ export async function createCreatorSubmission(
       ),
       audit,
     ]);
-    if (results.some((result) => Number(result.meta.changes) !== 1))
+    if (results.some((result) => !wroteRow(result)))
       throw new BrandStudioInputError(
         "SUBMISSION_ACCESS_CHANGED",
         "Channel access changed before the draft could be created.",
@@ -839,7 +840,7 @@ export async function mutateCreatorSubmission(
     }),
   );
   const results = await db.batch(statements);
-  if (results.some((result) => Number(result.meta.changes) !== 1))
+  if (results.some((result) => !wroteRow(result)))
     throw new BrandStudioInputError(
       "SUBMISSION_VERSION_CONFLICT",
       "The submission, channel access or media readiness changed. Refresh before trying again.",

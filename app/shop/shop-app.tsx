@@ -1,4 +1,5 @@
 "use client";
+import { shopMoney } from "../../lib/domain/shop-money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
@@ -51,8 +52,7 @@ type Props = {
   viewer?: string;
 };
 
-export const shopMoney = (minor: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency }).format(minor / 100);
+export { shopMoney };
 
 class ShopRequestError extends Error {
   constructor(readonly status: number) {

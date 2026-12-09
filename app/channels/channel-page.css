@@ -6,7 +6,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 70vh;
+  /* Never cut into the artwork's safe area (2304 × 1152 of 2560 × 1440, a 2 : 1 band):
+     the banner may shorten to 70vh, but never below half its width. */
+  max-height: max(70vh, 50vw);
   overflow: hidden;
   background: var(--color-tv-ink);
 }
@@ -31,6 +33,13 @@
   border: 1px solid var(--color-tv-line);
   background: var(--color-tv-panel);
 }
+.channelLogo {
+  display: block;
+  width: auto;
+  height: 72px;
+  aspect-ratio: 3 / 1;
+  object-fit: contain;
+}
 .channelTitle {
   flex: 1;
   min-width: 0;
@@ -40,6 +49,60 @@
 }
 .channelActions {
   margin: 0;
+}
+.channelNameHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A brand's header: the whole logo, then one tight group of actions beside it (Follow, Buy Now,
+   Catalogue, Product Manuals, then the brand's social icons), set off by a hairline. */
+.channelActions--brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: 12px;
+  padding-left: 32px;
+  border-left: 1px solid var(--color-tv-line);
+  min-height: 56px;
+}
+.brandShopLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.brandSocialLinks {
+  display: flex;
+  gap: 8px;
+  margin-left: 14px;
+}
+.brandSocialLinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.brandSocialLinks a:hover,
+.brandSocialLinks a:focus-visible {
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-lime);
+}
+.brandSocialLinks a:focus-visible {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: 2px;
 }
 .channelBody {
   display: flex;
@@ -89,9 +152,6 @@
   padding: 0;
   list-style: none;
 }
-.channelGrid--story {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-}
 .channelGrid--story .channelTile > img,
 .channelGrid--story .channelTileMedia {
   aspect-ratio: 9 / 16;
@@ -107,6 +167,45 @@
   .channelMark {
     width: 56px;
     height: 56px;
+  }
+  .channelLogo {
+    height: 48px;
+  }
+  /* Phones: logo and Follow share the top row; the name gets the full width below,
+     so a long name never breaks mid-word beside a wide logo. */
+  .channelTitle {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .channelTitle .tv-h1 {
+    margin-top: 4px;
+  }
+  .channelActions {
+    margin-left: auto;
+  }
+  /* Phones: logo and Follow on the top row, the three buttons as an even row beneath,
+     then the social icons. */
+  .channelActions--brand {
+    display: contents;
+  }
+  .channelActions--brand > :first-child {
+    margin-left: auto;
+  }
+  .brandShopLinks {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .brandShopLinks a {
+    padding-inline: 6px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .brandSocialLinks {
+    flex-basis: 100%;
+    margin-left: 0;
   }
 }
 .channelRow header {
@@ -146,9 +245,7 @@
 .channelTrack::-webkit-scrollbar {
   display: none;
 }
-.channelRow--story .channelTrack {
-  grid-auto-columns: calc((100% - 120px) / 6);
-}
+/* Films, Stories and Flares share one column grid; TNGO fixes each card's size (16:9, 9:16, 4:5), never the file. */
 .channelTile {
   display: flex;
   flex-direction: column;
@@ -179,8 +276,7 @@
 .channelRow--flare .channelTile > img {
   aspect-ratio: 4/5;
 }
-.channelTile h3,
-.channelCaption {
+.channelTile h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
@@ -188,7 +284,53 @@
   overflow-wrap: anywhere;
   min-height: 2.5em;
 }
-.channelTile p:not(.channelCaption) {
+/* A Flare is a social post: the picture, then its caption in ordinary reading type, cut to
+   two lines with "… more" so every card in the row is the same height. Pressing the card
+   opens the whole post. */
+.channelRow--flare .channelTile {
+  gap: 10px;
+}
+.channelFlareCaptionWrap {
+  position: relative;
+  display: block;
+}
+.channelFlareCaption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  height: calc(2 * 1.45em);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #e5e7eb;
+  overflow-wrap: break-word;
+}
+.channelFlareMore {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding-left: 36px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-tv-muted);
+  background: linear-gradient(90deg, transparent, var(--color-tv-ink) 32px);
+}
+.channelTile:hover .channelFlareMore,
+.channelTile:focus-visible .channelFlareMore {
+  color: #ffffff;
+}
+
+/* A title sits directly on its channel name: no empty second line between them. */
+.channelTile h3:has(+ p) {
+  min-height: 0;
+}
+.channelTile h3 + p {
+  margin-top: -8px;
+}
+.channelTile p:not(.channelFlareCaption) {
   margin: 0;
   font-size: 14px;
   font-weight: 400;
@@ -274,16 +416,12 @@
   .channelTrack {
     grid-auto-columns: calc((100% - 24px) / 2);
   }
-  .channelRow--story .channelTrack {
-    grid-auto-columns: calc((100% - 48px) / 3);
-  }
 }
 @media (max-width: 767px) {
   .channelRow header {
     margin-bottom: 16px;
   }
-  .channelTrack,
-  .channelRow--story .channelTrack {
+  .channelTrack {
     grid-auto-columns: 100%;
   }
 }

@@ -79,7 +79,7 @@ export function StudioFrame({
       </section>
       <main className="tv-container studioBody">
         {tool ? (
-          <section className="tv-panel studioPanel" aria-labelledby="studio-tool">
+          <section className="tv-panel stoPanel" aria-labelledby="studio-tool">
             <h2 id="studio-tool">{tool.heading ?? labelForArea.get(tabs.area)}</h2>
             <div className="studioTool">{tool.body}</div>
           </section>

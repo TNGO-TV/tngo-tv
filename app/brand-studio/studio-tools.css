@@ -258,12 +258,12 @@
   gap: 24px;
   padding-block: 32px 64px;
 }
-.studioPanel {
+.stoPanel {
   display: grid;
   gap: 16px;
   min-width: 0;
 }
-.studioPanel > h2 {
+.stoPanel > h2 {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
@@ -297,18 +297,18 @@
   color: var(--color-tv-muted);
   font-size: 13px;
 }
-.studioTable {
+.stoTable {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
-.studioTable :is(th, td) {
+.stoTable :is(th, td) {
   padding: 10px 12px;
   border-bottom: 1px solid var(--color-tv-line);
   text-align: start;
   overflow-wrap: anywhere;
 }
-.studioTable th {
+.stoTable th {
   color: var(--color-tv-muted);
   font-weight: 600;
 }

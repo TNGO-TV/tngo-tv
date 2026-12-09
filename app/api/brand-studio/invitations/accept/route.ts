@@ -13,6 +13,7 @@ import {
   brandStudioError,
   readBoundedJson,
 } from "../../../../../lib/server/brand-studio";
+import { wroteRow } from "../../../../../lib/server/d1-changes";
 
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
@@ -195,11 +196,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1 ||
-      Number(results[2]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1]) || !wroteRow(results[2])) {
       return apiError(
         "INVITATION_NOT_AVAILABLE",
         "This invitation is invalid, expired, revoked or already used.",

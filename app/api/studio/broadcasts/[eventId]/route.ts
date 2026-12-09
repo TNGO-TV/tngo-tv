@@ -20,6 +20,7 @@ import {
 import { sha256Hex } from "../../../../../lib/server/crypto";
 import { apiError } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
+import { wroteRow, wroteRows } from "../../../../../lib/server/d1-changes";
 
 type Context = { params: Promise<{ eventId: string }> };
 type Input = { action?: BroadcastAction; version?: number; idempotencyKey?: string };
@@ -264,9 +265,9 @@ async function reserveOperation(
       ),
   ]);
   if (
-    Number(results[0].meta.changes) !== 1 ||
-    results.slice(1, 1 + rows.length).some((result) => Number(result.meta.changes) !== 1) ||
-    Number(results.at(-1)?.meta.changes) !== 1
+    !wroteRow(results[0]) ||
+    results.slice(1, 1 + rows.length).some((result) => !wroteRow(result)) ||
+    !wroteRow(results.at(-1))
   )
     throw new Error("BROADCAST_OPERATION_BUSY");
 }
@@ -320,7 +321,7 @@ async function prepare(event: EventRow, rows: DestinationRow[], key: string, act
         )
         .bind(uid, key, new Date().toISOString(), event.id, destinationId)
         .run();
-      if (Number(result.meta.changes) !== 1) throw new Error("BROADCAST_OUTPUT_PERSIST_FAILED");
+      if (!wroteRow(result)) throw new Error("BROADCAST_OUTPUT_PERSIST_FAILED");
     },
   });
   await getD1()
@@ -409,7 +410,7 @@ async function reconcile(event: EventRow, rows: DestinationRow[], key: string, a
       )
       .bind(uid, actor, new Date().toISOString(), event.id, key)
       .run();
-    if (Number(persisted.meta.changes) !== 1) throw new Error("BROADCAST_INPUT_PERSIST_FAILED");
+    if (!wroteRow(persisted)) throw new Error("BROADCAST_INPUT_PERSIST_FAILED");
   }
   if (event.status === "stop_pending" || event.status === "error") {
     await stopAndVerifyBroadcast(uid);
@@ -458,11 +459,7 @@ async function finish(
       )
       .bind(now, eventId, key),
   ]);
-  if (
-    Number(results[0].meta.changes) !== 1 ||
-    Number(results[1].meta.changes) !== destinationCount ||
-    Number(results[2].meta.changes) !== 1
-  )
+  if (!wroteRow(results[0]) || !wroteRows(results[1], destinationCount) || !wroteRow(results[2]))
     throw new Error("BROADCAST_OPERATION_OWNERSHIP_LOST");
 }
 

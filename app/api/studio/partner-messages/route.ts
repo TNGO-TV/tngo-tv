@@ -8,6 +8,7 @@ import {
 } from "../../../../lib/server/partner-messages";
 import { apiError, requestId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
+import { wroteRow } from "../../../../lib/server/d1-changes";
 
 export async function GET(request: Request) {
   const auth = await requireStudioOwner(request);
@@ -248,7 +249,7 @@ export async function POST(request: Request) {
       409,
     );
   }
-  const createdNow = Number(results[0].meta.changes ?? 0) === 1 && winner.id === id;
+  const createdNow = wroteRow(results[0]) && winner.id === id;
   const created = await db
     .prepare(`${ownerPartnerMessageSelect} WHERE pm.id = ? AND pm.organization_id = ? LIMIT 1`)
     .bind(winner.id, auth.organizationId)

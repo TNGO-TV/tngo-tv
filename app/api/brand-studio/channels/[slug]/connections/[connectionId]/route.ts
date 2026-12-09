@@ -8,6 +8,7 @@ import {
 } from "../../../../../../../lib/server/brand-studio";
 import { sha256Hex } from "../../../../../../../lib/server/crypto";
 import { apiError, requestId } from "../../../../../../../lib/server/request";
+import { wroteRow } from "../../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ slug: string; connectionId: string }> };
 type ConnectionMutationInput = {
@@ -433,10 +434,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         ),
     ]);
 
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       throw new BrandStudioInputError(
         "CONNECTION_REVOCATION_CONFLICT",
         "This connection changed. Refresh and try again.",

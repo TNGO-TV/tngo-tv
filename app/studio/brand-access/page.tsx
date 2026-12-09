@@ -262,27 +262,6 @@ export default function BrandAccessAdminPage() {
 
   return (
     <main className="brandAccessShell">
-      <aside className="brandAccessRail">
-        <Link className="brandAccessLogo" href="/" aria-label="TNGO TV home">
-          <img src="/branding/tngo-white.png" alt="TNGO" />
-          <span>ACCESS</span>
-        </Link>
-        <nav aria-label="Operations Room navigation">
-          <Link href="/studio">Control room</Link>
-          <Link href="/studio/intake">Media intake</Link>
-          <Link href="/studio/enquiries">Brand enquiries</Link>
-          <Link className="current" href="/studio/channel-access">
-            Channel access
-          </Link>
-        </nav>
-        <div className="brandAccessBoundary">
-          <b>OWNER CONTROLLED</b>
-          <span>
-            Channel access never grants TNGO organization membership, Site ownership or newsroom
-            access.
-          </span>
-        </div>
-      </aside>
 
       <div className="brandAccessMain">
         <header className="brandAccessHeader">

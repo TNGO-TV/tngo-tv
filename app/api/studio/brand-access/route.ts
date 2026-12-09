@@ -8,6 +8,7 @@ import {
   readBoundedJson,
 } from "../../../../lib/server/brand-studio";
 import { requireStudioOwner } from "../../../../lib/server/studio";
+import { wroteRow } from "../../../../lib/server/d1-changes";
 
 const invitationRoles = new Set(["brand_admin", "brand_editor", "brand_viewer"]);
 
@@ -300,10 +301,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      Number(results[1]?.meta.changes ?? 0) !== 1 ||
-      Number(results[2]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[1]) || !wroteRow(results[2])) {
       throw new BrandStudioInputError(
         "INVITATION_NOT_CREATED",
         "The invitation could not be recorded atomically.",

@@ -69,7 +69,6 @@ const uncachedPublicPages = new Set([
   "/sign-in",
   "/sign-up",
   "/tv",
-  "/watch/short-form",
   "/academy/teach/onboarding",
 ]);
 

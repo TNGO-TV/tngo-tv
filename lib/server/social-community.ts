@@ -1,3 +1,4 @@
+import { logError } from "./log";
 import { socialDeletionConfigured } from "./social-account-deletion";
 import { getD1 } from "../../db";
 import { COMMUNITY_INTERESTS } from "../domain/community-profile";
@@ -23,6 +24,8 @@ import {
   storySource,
   visibleSocialStory,
 } from "./social-stories";
+import { wroteRow } from "./d1-changes";
+import { listBrandStories } from "./brand-social";
 
 async function commentTarget(viewer: string, type: string, target: string) {
   if (type === "flare") return (await getSocialFlare(viewer, target)).profile_id;
@@ -320,10 +323,20 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
       const viewer = await currentSocialProfile(request),
         db = getD1();
       if (area === "stories") {
-        if (!write && !target)
+        if (!write && !target) {
+          const mode = url.searchParams.get("mode") ?? "discover";
           return {
-            stories: await listSocialStories(viewer.id, url.searchParams.get("mode") ?? "discover"),
+            stories: await listSocialStories(viewer.id, mode),
+            // Official short-form clips from verified channels sit after members' Stories.
+            brandStories:
+              mode === "discover"
+                ? await listBrandStories().catch((error) => {
+                    logError("social.stories.brand", error, { request });
+                    return [];
+                  })
+                : [],
           };
+        }
         if (write && target && operation === "status")
           return reconcileStory(viewer.id, opaqueId(target));
         if (!write && target && operation === "views") {
@@ -391,11 +404,7 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
                 .bind(target, viewer.id, kind),
             );
           const results = await db.batch(stmts);
-          if (
-            input.on === true &&
-            kind !== "bunker" &&
-            results[results.length - 1].meta.changes === 1
-          )
+          if (input.on === true && kind !== "bunker" && wroteRow(results[results.length - 1]))
             await notify(story.profile_id, viewer.id, kind, target, "story");
           return { ok: true };
         }

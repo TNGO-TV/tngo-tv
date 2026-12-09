@@ -210,7 +210,7 @@ test("public watch returns only approved metadata and no private delivery fields
       captionsEndpoint: "/api/v1/watch/film/captions",
       id: "film",
       shortForm: false,
-      thumbnailPath: "/api/v1/watch/film/thumbnail?v=MuxPlaybackId123",
+      thumbnailPath: "/api/v1/watch/film/thumbnail?v=MuxPlaybackId123&f=q",
       title: "Approved film",
       description: "Approved synopsis",
       publishedAt: "2026-09-01",

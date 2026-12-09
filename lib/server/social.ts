@@ -1,4 +1,5 @@
 import { getD1 } from "../../db";
+import { wroteRow } from "./d1-changes";
 import { getCustomerContext } from "./customer-context";
 import { actorEmail, actorUserId, requireSameOrigin } from "./request";
 import type { CustomerUser } from "../auth/customer";
@@ -393,15 +394,14 @@ export async function reactToFlare(viewer: string, target: string, action: strin
   let inserted = false;
   if (action === "hit" || action === "miss") {
     if (on)
-      inserted =
-        (
-          await db
-            .prepare(
-              "INSERT INTO social_reactions(flare_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(flare_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at WHERE social_reactions.kind<>excluded.kind",
-            )
-            .bind(target, viewer, action, now())
-            .run()
-        ).meta.changes === 1;
+      inserted = wroteRow(
+        await db
+          .prepare(
+            "INSERT INTO social_reactions(flare_id,profile_id,kind,created_at) VALUES(?,?,?,?) ON CONFLICT(flare_id,profile_id) DO UPDATE SET kind=excluded.kind,created_at=excluded.created_at WHERE social_reactions.kind<>excluded.kind",
+          )
+          .bind(target, viewer, action, now())
+          .run(),
+      );
     else
       await db
         .prepare("DELETE FROM social_reactions WHERE flare_id=? AND profile_id=? AND kind=?")
@@ -410,15 +410,14 @@ export async function reactToFlare(viewer: string, target: string, action: strin
   } else if (action === "flip" || action === "bunker") {
     const table = action === "flip" ? "social_flips" : "social_bunker";
     if (on)
-      inserted =
-        (
-          await db
-            .prepare(
-              `INSERT INTO ${table}(flare_id,profile_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING`,
-            )
-            .bind(target, viewer, now())
-            .run()
-        ).meta.changes === 1;
+      inserted = wroteRow(
+        await db
+          .prepare(
+            `INSERT INTO ${table}(flare_id,profile_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING`,
+          )
+          .bind(target, viewer, now())
+          .run(),
+      );
     else
       await db
         .prepare(`DELETE FROM ${table} WHERE flare_id=? AND profile_id=?`)

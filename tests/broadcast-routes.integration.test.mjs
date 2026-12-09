@@ -108,7 +108,7 @@ async function loadRoute(name, dependencies) {
   source = source.replace(/^import .*;\r?\n/gm, "");
   const key = `__tngoRouteDeps_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
-  const injected = `const { env = {}, getD1, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { env = {}, getD1, BROADCAST_PROVIDERS, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
   const code = transpileFixture(injected + source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
@@ -511,6 +511,7 @@ for (const destinationCount of [1, 2])
 
     const dependencies = {
       getD1: () => db,
+      BROADCAST_PROVIDERS: domain.BROADCAST_PROVIDERS,
       validateBroadcastDestination: domain.validateBroadcastDestination,
       assertDestinationPolicy: domain.assertDestinationPolicy,
       validateOfficialSocialProfile: domain.validateOfficialSocialProfile,
@@ -742,7 +743,7 @@ for (const destinationCount of [1, 2])
       ],
     );
 
-    const unavailable = await collection.POST(
+    const wrongEndpoint = await collection.POST(
       jsonRequest("/api/studio/broadcasts", {
         action: "create_destination",
         provider: "instagram",
@@ -752,8 +753,20 @@ for (const destinationCount of [1, 2])
         policyAcknowledged: true,
       }),
     );
-    assert.equal(unavailable.status, 400);
-    assert.equal((await body(unavailable)).code, "BROADCAST_PROVIDER_ENDPOINT_UNAVAILABLE");
+    assert.equal(wrongEndpoint.status, 400);
+    assert.equal((await body(wrongEndpoint)).code, "BROADCAST_DESTINATION_URL_INVALID");
+    const unknownService = await collection.POST(
+      jsonRequest("/api/studio/broadcasts", {
+        action: "create_destination",
+        provider: "twitch",
+        name: "Twitch",
+        url: "rtmps://live.twitch.tv:443/app",
+        streamKey: "private-key",
+        policyAcknowledged: true,
+      }),
+    );
+    assert.equal(unknownService.status, 400);
+    assert.equal((await body(unknownService)).code, "BROADCAST_PROVIDER_INVALID");
 
     response = await collection.POST(
       jsonRequest("/api/studio/broadcasts", {

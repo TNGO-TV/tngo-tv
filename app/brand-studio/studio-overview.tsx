@@ -161,7 +161,7 @@ export function useStudioOverview({
             : "Save draft";
   return (
     <>
-      <section className="tv-panel studioPanel" aria-labelledby="studio-your-channel">
+      <section className="tv-panel stoPanel" aria-labelledby="studio-your-channel">
         <h2 id="studio-your-channel">Your channel</h2>
         <div className="studioChannelBar">
           <label className="tv-field">
@@ -192,7 +192,7 @@ export function useStudioOverview({
           </button>
         </div>
       </section>
-      <section className="tv-panel studioPanel" aria-labelledby="studio-library">
+      <section className="tv-panel stoPanel" aria-labelledby="studio-library">
         <h2 id="studio-library">Channel library</h2>
         {media.length ? (
           <ul className="studioLibrary">
@@ -219,7 +219,7 @@ export function useStudioOverview({
           </p>
         )}
       </section>
-      <section className="tv-panel studioPanel" aria-labelledby="studio-identity">
+      <section className="tv-panel stoPanel" aria-labelledby="studio-identity">
         <h2 id="studio-identity">{review ? "Public identity" : "Appearance"}</h2>
         <div className="tv-form">
           {/* The name and website come from the verified profile; they change through identity review. */}
@@ -270,10 +270,10 @@ export function useStudioOverview({
         </div>
       </section>
       {review ? (
-        <section className="tv-panel studioPanel" aria-labelledby="studio-review">
+        <section className="tv-panel stoPanel" aria-labelledby="studio-review">
           <h2 id="studio-review">Submission review</h2>
           {media.length ? (
-            <table className="studioTable">
+            <table className="stoTable">
               <thead>
                 <tr>
                   <th>Title</th>

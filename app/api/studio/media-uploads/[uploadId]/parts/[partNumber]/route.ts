@@ -5,6 +5,7 @@ import { sha256Hex } from "../../../../../../../lib/server/crypto";
 import { apiError } from "../../../../../../../lib/server/request";
 import { getMediaBucket } from "../../../../../../../lib/server/storage";
 import { requireBrandMediaUpload } from "../../../../../../../lib/server/brand-studio";
+import { wroteRow } from "../../../../../../../lib/server/d1-changes";
 
 type RouteContext = { params: Promise<{ uploadId: string; partNumber: string }> };
 
@@ -159,7 +160,7 @@ export async function PUT(request: Request, context: RouteContext) {
       )
       .bind(now, now, uploadId, auth.organizationId, claim, partNumber)
       .run();
-    if (Number(renewed.meta.changes ?? 0) !== 1) {
+    if (!wroteRow(renewed)) {
       return apiError(
         "UPLOAD_PART_BUSY",
         "The part lease changed during transfer. Retry this part shortly.",
@@ -214,10 +215,7 @@ export async function PUT(request: Request, context: RouteContext) {
         )
         .bind(uploadId, now, uploadId, auth.organizationId, claim, partNumber),
     ]);
-    if (
-      Number(results[0]?.meta.changes ?? 0) !== 1 ||
-      Number(results[1]?.meta.changes ?? 0) !== 1
-    ) {
+    if (!wroteRow(results[0]) || !wroteRow(results[1])) {
       return apiError(
         "UPLOAD_PART_BUSY",
         "The part lease changed during transfer. Retry this part shortly.",

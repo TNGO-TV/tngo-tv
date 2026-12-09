@@ -137,3 +137,21 @@ test("short Story lifetimes coexist with thumbnail claims and retain the existin
     }
   }
 });
+
+test("the signing key is accepted as Mux hands it out: base64 of a PKCS#1 PEM", async () => {
+  const pkcs1Pem = privateKey.export({ type: "pkcs1", format: "pem" });
+  for (const value of [
+    Buffer.from(pkcs1Pem).toString("base64"),
+    pkcs1Pem,
+    privateKey.export({ type: "pkcs8", format: "pem" }),
+  ]) {
+    const keyed = await load("lib/server/mux-playback.ts", {
+      env: { MUX_SIGNING_KEY_ID: "SigningKey0123456789", MUX_SIGNING_PRIVATE_KEY: value },
+    });
+    const token = await keyed.signMuxPlaybackToken(playbackId, keyed.muxSigningKey(), "v");
+    const [header, payload, signature] = token.split(".");
+    const verify = createVerify("RSA-SHA256");
+    verify.update(`${header}.${payload}`);
+    assert.ok(verify.verify(publicKey, Buffer.from(signature, "base64url")));
+  }
+});

@@ -74,7 +74,7 @@ function project(
         (row.videoFormat === "short_form" ? 9 / 16 : 16 / 9),
     ) < 0.005
       ? {
-          thumbnailPath: `/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId)}`,
+          thumbnailPath: `/api/v1/watch/${encodeURIComponent(row.id)}/thumbnail?v=${encodeURIComponent(row.muxPlaybackId)}&f=q`,
         }
       : {}),
     artworkPath: profile.hero.image,

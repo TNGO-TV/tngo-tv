@@ -76,7 +76,7 @@ test("a tool replaces the overview with one panel titled with its area", () => {
     tool: { body: "Team body" },
   });
   assert.doesNotMatch(markup, /Overview body/);
-  assert.match(markup, /<section class="tv-panel studioPanel" aria-labelledby="studio-tool">/);
+  assert.match(markup, /<section class="tv-panel stoPanel" aria-labelledby="studio-tool">/);
   assert.match(markup, /<h2 id="studio-tool">Team<\/h2><div class="studioTool">Team body<\/div>/);
   assert.match(
     html({ kind: "brand", tabs: tabs("team"), tool: { heading: "Members", body: "x" } }),

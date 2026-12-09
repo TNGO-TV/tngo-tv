@@ -1,5 +1,6 @@
 import { getD1 } from "../../../../db";
 import {
+  BROADCAST_PROVIDERS,
   validateBroadcastDestination,
   assertDestinationPolicy,
   validateOfficialSocialProfile,
@@ -12,6 +13,7 @@ import {
 import { apiError } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 import { sha256Hex } from "../../../../lib/server/crypto";
+import { wroteRow } from "../../../../lib/server/d1-changes";
 
 type Input = {
   action?: "initialize_profiles" | "update_profile" | "create_destination" | "create_event";
@@ -243,7 +245,7 @@ async function updateProfile(request: Request, actor: string, channelId: string,
       payload: { provider: current.provider, visibility: input.visibility },
     }),
   ]);
-  if (Number(results[0].meta.changes) !== 1) throw new Error("TNGO_SOCIAL_STALE");
+  if (!wroteRow(results[0])) throw new Error("TNGO_SOCIAL_STALE");
   return Response.json(
     {
       profile: {
@@ -260,9 +262,7 @@ async function updateProfile(request: Request, actor: string, channelId: string,
 
 async function createDestination(request: Request, actor: string, channelId: string, input: Input) {
   const provider = input.provider?.toLowerCase() ?? "";
-  if (!new Set(["youtube", "instagram", "x"]).has(provider))
-    throw new Error("BROADCAST_PROVIDER_INVALID");
-  if (provider !== "youtube") throw new Error("BROADCAST_PROVIDER_ENDPOINT_UNAVAILABLE");
+  if (!BROADCAST_PROVIDERS.includes(provider)) throw new Error("BROADCAST_PROVIDER_INVALID");
   const url = validateBroadcastDestination(provider, input.url ?? "");
   assertDestinationPolicy(provider, "general", input.policyAcknowledged === true);
   const streamKey = input.streamKey?.trim() ?? "";
@@ -464,10 +464,10 @@ function broadcastMessage(code: string) {
       "YouTube cannot be selected for a live programme showing firearm handling.",
     BROADCAST_PLAYOUT_EXECUTOR_REQUIRED:
       "Scheduled programmes require an approved cloud real-time playout executor.",
-    BROADCAST_PROVIDER_ENDPOINT_UNAVAILABLE:
-      "Instagram and X ingest remain unavailable until their account-issued endpoint patterns are verified.",
+    BROADCAST_PROVIDER_INVALID: "Choose YouTube, Facebook, Instagram or X.",
     BROADCAST_DESTINATION_URL_INVALID:
-      "Use the provider's verified RTMPS ingest host without credentials or query tokens.",
+      "Paste the RTMPS server URL exactly as the service shows it, without the stream key.",
+    BROADCAST_STREAM_KEY_INVALID: "Paste the stream key exactly as the service shows it.",
     BROADCAST_POLICY_ACKNOWLEDGEMENT_REQUIRED: "Acknowledge the selected destination policies.",
   };
   return messages[code] ?? "Broadcast Studio could not complete that request.";

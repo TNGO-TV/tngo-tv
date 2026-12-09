@@ -410,7 +410,7 @@ export default function TelevisionPage() {
                         onClick={() => void play(item)}
                       >
                         <span className="tvFilmTitle">{item.title}</span>
-                        <span className="tv-mono">
+                        <span className="tv-mono tvFilmMeta">
                           {item.channelName} · {duration(item.durationSeconds)}
                         </span>
                       </button>

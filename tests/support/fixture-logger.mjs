@@ -48,9 +48,27 @@ export function withFixtureLogger(source) {
       }
     }
   }
-  return missing.size
-    ? `import { ${[...missing].join(", ")} } from ${JSON.stringify(stub.href)};\n${result}`
-    : result;
+  return withD1Changes(
+    missing.size
+      ? `import { ${[...missing].join(", ")} } from ${JSON.stringify(stub.href)};\n${result}`
+      : result,
+  );
+}
+
+const d1Changes = new URL("../../lib/server/d1-changes.ts", import.meta.url).href;
+
+// Fixtures that strip imports also lose the shared D1 change-count helpers. Restore
+// them unless the fixture kept the import or injected its own binding.
+function withD1Changes(source) {
+  const missing = ["wroteRow", "wroteRows"].filter(
+    (name) =>
+      new RegExp(`\\b${name}\\(`).test(source) &&
+      !new RegExp(`(?:import|const|let|var)\\s*\\{[^}]*\\b${name}\\b[^}]*\\}`).test(source) &&
+      !new RegExp(`function\\s+${name}\\b`).test(source),
+  );
+  return missing.length
+    ? `import { ${missing.join(", ")} } from ${JSON.stringify(d1Changes)};\n${source}`
+    : source;
 }
 
 export function transpileFixture(source, options) {
