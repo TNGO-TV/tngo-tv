@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/page-fixture.mjs";
 
 const notFound = () => {
   throw Error("NOT_FOUND");

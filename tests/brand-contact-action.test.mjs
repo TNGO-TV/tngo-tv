@@ -9,7 +9,7 @@ const output = await build({
       import React from "react";
       import { renderToStaticMarkup } from "react-dom/server";
       import { BrandContactAction } from "./app/brands/brand-contact-action";
-      import { VisitorView } from "./app/figma-layouts/visitor-navigation";
+      import { VisitorView } from "./app/visitor-navigation";
       export function render(props, visitor) {
         const action = React.createElement(BrandContactAction, props);
         return renderToStaticMarkup(visitor ? React.createElement(VisitorView, null, action) : action);

@@ -1,6 +1,6 @@
 "use client";
 import { BrandFollow as MemberFollow } from "./brand-follow";
-import { joinCommand, useVisitor } from "../figma-layouts/visitor-navigation";
+import { joinCommand, useVisitor } from "../visitor-navigation";
 export function BrandFollow({ slug, name }: { slug: string; name: string }) {
   if (!useVisitor()) return <MemberFollow slug={slug} />;
   return (

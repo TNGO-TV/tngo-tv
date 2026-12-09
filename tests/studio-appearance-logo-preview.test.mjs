@@ -66,6 +66,9 @@ test("Appearance shows whole logos with a separate status and a square optional 
   await page.route(artworkRoute, (route) => route.fulfill({ json: { artwork } }));
   for (const width of [390, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
+    // A fresh document, so the new artwork response is fetched (the same URL with a hash would
+    // only scroll the current page).
+    await page.goto("about:blank");
     await page.goto(worker.origin + "/brand-studio?channel=pof-usa#appearance");
     for (const fixture of slots) {
       await t.test(fixture.slot + " at " + width + " px", async () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/page-fixture.mjs";
 
 test("Studio calendar renders an empty event list and the form's own publication actions", async () => {
   const { default: Calendar } = await load("app/studio/calendar/page.tsx", {

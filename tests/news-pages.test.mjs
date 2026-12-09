@@ -90,8 +90,7 @@ test("Article renders date, body formatting and only real related cards", () => 
   assert.match(html, /<em>Published text/);
   assert.match(html, /href="https:\/\/example.org"/);
   assert.match(html, /Related stories/);
-  // One real related story renders one card; no "Title"/"Label" wireframe cards fill the row.
-  assert.doesNotMatch(html, /edPlacecardCard|>Title<|>Label</);
+  assert.doesNotMatch(html, /edPlacecard|>Title<|>Label</);
   assert.doesNotMatch(html, /nwCardEmpty/);
 });
 test("Spotlight starts with approved review player and links to its shooting day and brand channel", () => {
@@ -144,7 +143,8 @@ test("nonconforming published photos stay out of tiles and structured data", () 
     React.createElement(ui.NewsTile, { article: original, sizes: "100vw", className: "newsLead" }),
   );
   assert.match(tile, /data-placeholder-kind="image"/);
-  assert.match(tile, /aria-label="Image 16:9 · 1920×1080"/);
+  assert.match(tile, /aria-hidden="true"/);
+  assert.doesNotMatch(tile, /1920×1080/);
   assert.match(tile, /aspect-ratio:16 \/ 9/);
   assert.match(tile, /newsLead/);
   assert.doesNotMatch(tile, /<img|src=/);
@@ -161,5 +161,3 @@ test("native phone gutters and full tile swipe use Foundations typography and tw
   assert.match(css, /-webkit-line-clamp:2/);
   assert.doesNotMatch(css, /object-fit:cover/);
 });
-
-

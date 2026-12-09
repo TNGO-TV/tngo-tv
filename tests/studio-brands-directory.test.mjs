@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/page-fixture.mjs";
 
 test("the Studio directories keep every operator destination", async () => {
   const { StudioDirectory } = await load("app/studio/studio-directory.tsx", {

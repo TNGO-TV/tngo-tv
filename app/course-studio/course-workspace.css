@@ -1,67 +1,155 @@
-.osPanel {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  min-width: 0;
+/* Course Studio on the shared kit (app/ui/kit.css). */
+.csHome {
+  display: grid;
+  gap: 24px;
+  padding-bottom: 64px;
+  max-width: 720px;
 }
-.osPanel h2 {
-  font-size: 24px;
-  margin-top: 0;
+.csHome h2,
+.csStudio .tv-panel h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
 }
-.osPanel h3 {
-  font-size: 18px;
+.csHead .csBack {
+  margin-bottom: 20px;
 }
-@media (max-width: 900px) {
-  .osPanel {
-    padding: 20px;
+.csTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.csTabs,
+.csChips,
+.csAdd,
+.csRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.csTabs {
+  margin-top: 24px;
+}
+.csRow {
+  gap: 16px;
+  justify-content: space-between;
+}
+.csBody {
+  display: grid;
+  gap: 24px;
+  padding-bottom: 64px;
+}
+@media (min-width: 1024px) {
+  .csBody {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
   }
 }
-
-/* Keep the owner's review controls in the flow above the editable draft. */
-.figmaExact .figmaStudioLive > .osPanel {
-  flex: none;
+.csMain,
+.csAnalytics {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
 }
-.figmaExact .figmaStudioLive > .osPanel > iframe.osH5pEditor {
-  height: clamp(240px, 45vh, 560px);
-  min-height: 0;
+.csOutline {
+  display: grid;
+  gap: 20px;
 }
-/* Outline rows: the live control lies under the frame's row texts, which pass clicks through. */
-*:has(> .figmaBoundElement > .figmaStudioRowControl) {
-  isolation: isolate;
+.csFree {
+  display: grid;
+  gap: 8px;
 }
-.figmaExact .figmaBoundElement:has(> .figmaStudioRowControl) {
-  z-index: -1;
+.csOutlineList h3 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-tv-muted);
 }
-*:has(> .figmaBoundElement > .figmaStudioRowControl) > :not(.figmaBoundElement) {
-  pointer-events: none;
+.csOutlineList ol,
+.csStudents,
+.csAnswers,
+.csLane ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
 }
-.figmaStudioRowControl {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  border-radius: 10px;
+.csLesson {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
   background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.figmaStudioRowControl[aria-pressed="true"] {
-  background: #1e221f;
-}
-.figmaStudioRowControl:focus-visible {
-  outline: 3px solid var(--accent, #c8f169);
-  outline-offset: 2px;
-}
-.figmaStudioRowControl[draggable="true"] {
+.csLesson[draggable="true"] {
   cursor: grab;
 }
-
-/* The intro box: the picker covers the frame's dashed box; its labels stay visible. */
-.figmaStudioFileControl {
-  position: absolute;
-  inset: 0;
-  border-radius: 12px;
+.csLesson:hover {
+  background: var(--color-tv-raised);
+}
+.csLesson[aria-pressed="true"] {
+  border-color: var(--color-tv-lime);
+  background: var(--color-tv-raised);
+}
+.csLesson:focus-visible,
+.csToggle:focus-visible,
+.csCorrect:focus-visible,
+.csFile:focus-within {
+  outline: 2px solid var(--color-tv-lime);
+  outline-offset: 2px;
+}
+.csLessonTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.csLesson .csMeta {
+  flex: none;
+  color: var(--color-tv-muted);
+  font-size: 12px;
+}
+.csToggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-tv-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.figmaStudioFileControl input {
+.csToggle::after {
+  content: "Off";
+  font-family: var(--font-tv-mono);
+  font-size: 12px;
+  color: var(--color-tv-muted);
+}
+.csToggle[aria-checked="true"]::after {
+  content: "On";
+  color: var(--color-tv-lime);
+}
+.csToggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.csFile {
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+}
+.csFile input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -69,99 +157,159 @@
   opacity: 0;
   cursor: pointer;
 }
-.figmaStudioFileControl:focus-within {
-  outline: 3px solid var(--accent, #c8f169);
-  outline-offset: 2px;
-}
-.figmaStudioFileControl[aria-busy="true"] {
+.csFile[aria-busy="true"] {
   cursor: progress;
 }
-
-/* The Analytics period chooser lies over the frame's own "Period" button and label. */
-.figmaStudioSelectControl {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+.csHint {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-tv-muted);
 }
-.figmaBoundElement:has(> .figmaStudioSelectControl:focus-visible) {
-  outline: 3px solid var(--accent, #c8f169);
-  outline-offset: 2px;
-  border-radius: 999px;
+.csBuilder {
+  display: grid;
+  gap: 20px;
 }
-
-/* Slide builder: a text field fills its slot in the slot's own type; the frame's slot label is
- * its placeholder. */
-.figmaStudioSlideText {
-  position: absolute;
-  inset: 0;
+.csSlide,
+.csQuestion,
+.csSlideImage {
+  display: grid;
+  gap: 16px;
+}
+.csSlideImage img,
+.csSlideImage .csBlank {
   width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  border: 0;
-  border-radius: inherit;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--color-tv-raised);
+}
+.csAnswers li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.csCorrect {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-tv-line);
   background: transparent;
-  color: #f4f5ef;
-  font-family: inherit;
-  resize: none;
-  overflow: auto;
-}
-.figmaStudioSlideText::placeholder {
-  color: var(--placeholder);
-  opacity: 1;
-}
-.figmaStudioSlideText:focus-visible {
-  outline: 3px solid var(--accent, #c8f169);
-  outline-offset: -3px;
-}
-
-.figmaStudioReplaceVideo {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 4px 12px;
-  background: var(--shop-dark-page, #101210);
-  color: white;
-  border-radius: 999px;
+  color: var(--color-tv-muted);
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
-.figmaStudioReplaceVideo input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  cursor: pointer;
+.csCorrect[aria-pressed="true"] {
+  border-color: var(--color-tv-lime);
+  color: var(--color-tv-lime);
 }
-.figmaStudioReplaceVideo:focus-within {
-  outline: 2px solid var(--accent);
+.csVideo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--color-tv-raised);
 }
-
-.figmaStudioHotspot {
+.csVideo .csBlank {
+  height: 100%;
+}
+.csLanes {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .csLanes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.csLane h4,
+.csInspector h3,
+.csAnalytics h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.csHotspot {
   position: absolute;
   touch-action: none;
   cursor: move;
   overflow: visible;
-  border: 3px dashed var(--accent, #c8d400);
+  border: 3px dashed var(--color-tv-lime);
   border-radius: 50%;
-  background: rgba(198, 215, 32, 0.25);
+  background: rgb(200 230 0 / 0.2);
 }
-.figmaStudioHotspotLabel {
+.csHotspotLabel {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translateX(-20%);
   white-space: nowrap;
-  border-radius: 999px;
   padding: 6px 12px;
-  background: #050605;
-  color: #f4f5ef;
+  background: var(--color-tv-ink);
+  color: #ffffff;
   font: inherit;
   cursor: nwse-resize;
 }
-.figmaStudioHotspot:focus-visible {
-  outline: 2px solid white;
+.csHotspot:focus-visible {
+  outline: 2px solid #ffffff;
   outline-offset: 2px;
+}
+.csStudents li {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-tv-line);
+}
+.csStudents .csMeta {
+  font-size: 12px;
+  color: var(--color-tv-muted);
+}
+.csFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.csFigures dt {
+  font-size: 12px;
+  color: var(--color-tv-muted);
+}
+.csFigures dd {
+  margin: 4px 0 0;
+  font-family: var(--font-tv-mono);
+  font-size: 20px;
+}
+.csTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.csTable th,
+.csTable td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-tv-line);
+  text-align: left;
+}
+.csTable th {
+  font-size: 12px;
+  color: var(--color-tv-muted);
+}
+.csDialog {
+  position: fixed;
+  z-index: 50;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100vw - 32px));
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
+}
+.csDialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.csDialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.osH5pEditor {
+  width: 100%;
+  height: clamp(240px, 45vh, 560px);
+  border: 0;
+  background: #ffffff;
 }

@@ -7,7 +7,7 @@ import {
 } from "../../../lib/domain/academy-layout";
 import { filterAcademyCourses, type CourseFilters } from "../../../lib/domain/academy-catalogue";
 import { listPublishedAcademyCourses } from "../../../lib/server/academy-source";
-import Link from "../../figma-layouts/visitor-navigation";
+import Link from "../../visitor-navigation";
 import { humanize } from "../academy-components";
 import { CourseGrid } from "./course-card";
 import { PageHead } from "../../ui/page-head";

@@ -1,6 +1,4 @@
 import CourseWorkspace from "./course-workspace";
-import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
-import homeFrames from "../figma-layouts/data/course-studio.json";
 export default async function CourseStudioPage({
   searchParams,
 }: {
@@ -33,7 +31,6 @@ export default async function CourseStudioPage({
       initialCourseId={initialCourseId}
       initialLessonId={initialLessonId}
       initialTab={initialTab}
-      homeFrames={homeFrames as unknown as RouteLayouts}
     />
   );
 }
