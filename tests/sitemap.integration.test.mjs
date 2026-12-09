@@ -201,7 +201,7 @@ test("brand sitemap eligibility excludes inactive, unverified and incorrectly di
   }
 });
 
-test("Creators home keeps every Figma slot as a labelled placeholder and its two sign-up actions, including a catalogue outage", async () => {
+test("Creators home hides empty format rows and keeps its two sign-up actions, including a catalogue outage", async () => {
   for (const state of ["empty", "failed"]) {
     const page = await load("app/creators/page.tsx", {
       React,
@@ -219,9 +219,11 @@ test("Creators home keeps every Figma slot as a labelled placeholder and its two
     const html = renderToStaticMarkup(await page.default());
     // Figma 191:159: "Get started" under the title and again at the foot of the page.
     assert.equal((html.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);
-    // Owner order (27 Oct): nothing hidden when empty; each slot shows its labelled placeholder.
-    for (const kind of ["banner", "film", "story", "flare"])
-      assert.match(html, new RegExp(`data-placeholder-kind="${kind}"`));
+    // Audit fix (9 Dec): a format row with nothing published is not drawn at all; no rows of
+    // empty placeholder boxes. The hero banner keeps its neutral box.
+    assert.match(html, /data-placeholder-kind="banner"/);
+    for (const kind of ["film", "story", "flare"])
+      assert.doesNotMatch(html, new RegExp(`data-placeholder-kind="${kind}"`));
     assert.doesNotMatch(html, /tngo-icon/);
     assert.doesNotMatch(html, /Hardy|Carbon Hunter|enquire/);
   }

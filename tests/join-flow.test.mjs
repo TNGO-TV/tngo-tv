@@ -88,7 +88,7 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   };
   const resume = join.joinPath(destination);
   const params = Object.fromEntries(new URL(resume, site).searchParams);
-  assert.match(await page({}), /A paid membership for verified shooters/);
+  assert.match(await page({}), /A membership for verified shooters/);
   assert.ok((await page({})).includes(resume));
   let checkouts = 0;
   const intervals = [];

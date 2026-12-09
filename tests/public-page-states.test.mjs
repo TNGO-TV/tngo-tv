@@ -178,6 +178,8 @@ const loadHomeView = (viewport) =>
     SiteHeader: () => null,
     TngoAgeGate: () => null,
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
+    hasCustomerSession: () => false,
+    subscribeCustomerSession: () => () => {},
   });
 const { HomepageView: HomepageFrameView } = await loadHomeView({ device: "desktop", width: 1440 });
 const HomepageView = (props) =>
@@ -842,8 +844,9 @@ test("Homepage uses the redesigned master section order without the superseded w
     'id="opportunities"',
     'id="academy"',
     "edJoin",
-    "<footer",
   ].map((marker) => html.indexOf(marker));
+  // The site footer comes from the root layout; the homepage draws none of its own.
+  assert.doesNotMatch(html, /<footer/);
   assert.ok(
     order.every((at, i) => at >= 0 && (!i || at > order[i - 1])),
     order.join(),
