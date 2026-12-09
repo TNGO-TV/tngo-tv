@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
 import { hasCustomerSession } from "../../../lib/client/customer-session";
-import { shopMoney } from "../../shop/shop-app";
+import { shopMoney } from "../../../lib/domain/shop-money";
 type Product = {
   id: string;
   slug: string;

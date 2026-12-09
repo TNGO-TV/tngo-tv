@@ -2,11 +2,13 @@
   "pages": {
     "/": {
       "route": "/",
-      "source": "app/page.tsx"
+      "source": "app/page.tsx",
+      "alsoSignedIn": true
     },
     "/academy": {
       "route": "/academy",
-      "source": "app/academy/page.tsx"
+      "source": "app/academy/page.tsx",
+      "alsoSignedIn": true
     },
     "/academy/advanced-skills": {
       "route": "/academy/advanced-skills",
@@ -268,7 +270,8 @@
     },
     "/brands": {
       "route": "/brands",
-      "source": "app/brands/page.tsx"
+      "source": "app/brands/page.tsx",
+      "alsoSignedIn": true
     },
     "/brands/[slug]": {
       "route": "/brands/[slug]",
@@ -298,7 +301,8 @@
     },
     "/calendar": {
       "route": "/calendar",
-      "source": "app/calendar/page.tsx"
+      "source": "app/calendar/page.tsx",
+      "alsoSignedIn": true
     },
     "/calendar/[id]": {
       "route": "/calendar/[id]",
@@ -518,7 +522,8 @@
     },
     "/creators": {
       "route": "/creators",
-      "source": "app/creators/page.tsx"
+      "source": "app/creators/page.tsx",
+      "alsoSignedIn": true
     },
     "/creators/[slug]": {
       "route": "/creators/[slug]",
@@ -571,7 +576,8 @@
     },
     "/news": {
       "route": "/news",
-      "source": "app/news/page.tsx"
+      "source": "app/news/page.tsx",
+      "alsoSignedIn": true
     },
     "/news/[slug]": {
       "route": "/news/[slug]",
@@ -581,7 +587,8 @@
     },
     "/search": {
       "route": "/search",
-      "source": "app/search/page.tsx"
+      "source": "app/search/page.tsx",
+      "alsoSignedIn": true
     },
     "/shooting-sports": {
       "route": "/shooting-sports",
@@ -740,7 +747,8 @@
     },
     "/watch": {
       "route": "/watch",
-      "source": "app/watch/page.tsx"
+      "source": "app/watch/page.tsx",
+      "alsoSignedIn": true
     },
     "/watch/films/[itemId]": {
       "route": "/watch/films/[itemId]",

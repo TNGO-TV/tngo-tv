@@ -845,7 +845,10 @@ test("Brand recovery distinguishes a temporary failure from an unavailable chann
     ["error", "Brand page could not load.", true],
     ["not-found", "Channel not found.", false],
   ]) {
-    const { default: Page } = await load(`app/manufacturers/${file}.tsx`);
+    // The reload-once effect only runs in a browser; static markup never runs effects.
+    const { default: Page } = await load(`app/manufacturers/${file}.tsx`, {
+      useReloadOnceAfterError: () => {},
+    });
     const html = renderToStaticMarkup(
       React.createElement(Page, { error: Error("private fixture detail"), reset: () => {} }),
     );

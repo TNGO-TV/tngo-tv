@@ -1,8 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- Recovery uses full document navigation after a route failure. */
 import "./brand-recovery.css";
+import { useReloadOnceAfterError } from "../error-recovery";
 
-export default function BrandPageError() {
+export default function BrandPageError({ error }: { error?: Error }) {
+  useReloadOnceAfterError(error);
   return (
     <main className="brandRecovery" aria-labelledby="brand-recovery-heading">
       <p className="brandRecoveryKicker">THE BRANDS CHANNEL</p>
