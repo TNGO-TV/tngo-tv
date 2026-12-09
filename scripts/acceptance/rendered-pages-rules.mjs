@@ -108,7 +108,12 @@ export function inspectPage() {
       (el) =>
         el.tagName.toLowerCase() + (el.className ? "." + String(el.className).split(" ")[0] : ""),
     );
+  // The app's own error screens (app/error.tsx, app/global-error.tsx).
+  const errorPage = /This page could not load\.|TNGO could not load this page\./.test(
+    document.body.innerText,
+  );
   return {
+    errorPage,
     innerWidth,
     scrollWidth: doc.scrollWidth,
     bodyFont: body.fontFamily,
@@ -146,6 +151,7 @@ export function problemsFor({
   if (status !== expectedStatus) problems.push(`HTTP ${status}, expected ${expectedStatus}`);
   // A bare answer (an embed refusal) has no site chrome to check.
   if (!facts || bareResponse) return problems;
+  if (facts.errorPage) problems.push('page shows the "could not load" error screen');
   if (facts.scrollWidth > facts.innerWidth + 1)
     problems.push(
       `page is ${facts.scrollWidth}px wide at ${facts.innerWidth}px (sideways scroll): ${facts.wide.join(", ")}`,
