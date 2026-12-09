@@ -164,6 +164,10 @@
     aspect-ratio: 9 / 16;
     max-height: 80vh;
   }
+  /* No portrait picture: phones show the landscape hero whole, never a 9:16 crop of it. */
+  .channelBanner--wide {
+    aspect-ratio: 16 / 9;
+  }
   .channelMark {
     width: 56px;
     height: 56px;
