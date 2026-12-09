@@ -296,6 +296,10 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
+/* The play mark is TNGO green; the running time stays white. */
+.channelVideoBadge svg {
+  color: var(--color-tv-lime);
+}
 .channelVideoBadgeText {
   position: absolute;
   width: 1px;

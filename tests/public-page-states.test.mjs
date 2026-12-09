@@ -947,4 +947,5 @@ test("Brand page Stories and films carry a play mark and running time; Flares do
   assert.match(badge, /<path d="M3 1\.5v9l7\.5-4\.5z"/);
   assert.match(badge, /videoDuration\(durationMs\)/);
   assert.match(css, /\.channelVideoBadge \{[^}]*position: absolute;[^}]*top: 10px;[^}]*left: 10px;/);
+  assert.match(css, /\.channelVideoBadge svg \{\s*color: var\(--color-tv-lime\);/);
 });
