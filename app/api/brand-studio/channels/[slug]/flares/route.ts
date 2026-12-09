@@ -10,7 +10,8 @@ import {
 import { getD1 } from "../../../../../../db";
 import { getMediaBucket } from "../../../../../../lib/server/storage";
 
-const maxBytes = 8 * 1024 * 1024;
+// A full-quality PNG at twice TNGO's Flare size (2160x2700) runs to about 11 MB.
+const maxBytes = 25 * 1024 * 1024;
 
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
   try {
@@ -61,7 +62,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     if (!(file instanceof File) || file.size <= 0 || file.size > maxBytes) {
       throw new BrandStudioInputError(
         "FLARE_PHOTO_REQUIRED",
-        "Choose one JPG, PNG or WebP photo under 8 MB.",
+        "Choose one JPG, PNG or WebP photo under 25 MB.",
         413,
       );
     }

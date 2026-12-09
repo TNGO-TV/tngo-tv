@@ -28,8 +28,8 @@ export function BrandFlareComposer({
     setMessage("");
     try {
       const file = form.get("file");
-      if (!(file instanceof File) || file.size <= 0 || file.size > 8 * 1024 * 1024) {
-        throw new Error("Choose a JPG or PNG under 8 MB.");
+      if (!(file instanceof File) || file.size <= 0 || file.size > 25 * 1024 * 1024) {
+        throw new Error("Choose a JPG or PNG under 25 MB.");
       }
       const info = readImageInfo(new Uint8Array(await file.arrayBuffer()));
       const problem = uploadStandardProblem("flare", info?.width ?? null, info?.height ?? null);

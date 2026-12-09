@@ -80,3 +80,40 @@ test("untrusted Flares stay private until owner approval; notes and stale versio
     403,
   );
 });
+
+test("a full-quality Flare PNG at twice TNGO size is accepted; one over 25 MB is refused", async (t) => {
+  const f = await studiosFixture();
+  t.after(() => f.close());
+  const channel = f.raw.prepare("SELECT id,slug FROM channels WHERE slug='pof-usa'").get();
+  const png = (size, width, height) => {
+    const bytes = new Uint8Array(size);
+    bytes.set([0x89, 0x50, 0x4e, 0x47]);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(16, width);
+    view.setUint32(20, height);
+    return bytes;
+  };
+  const upload = await f.route("app/api/brand-studio/channels/[slug]/flares/route.ts", {
+    ...(await load("lib/domain/upload-standard.ts")),
+    ...(await load("lib/domain/news-image.ts")),
+    ...(await f.route("lib/server/brand-studio.ts")),
+    vettedFlareChannel: () => true,
+    getMediaBucket: () => ({ put: async () => {} }),
+    requireBrandChannel: async () => ({
+      channel,
+      principal: { organizationId: "org_tngo", actor: "owner@fixture.test" },
+    }),
+  });
+  const submit = (bytes) => {
+    const body = new FormData();
+    body.set("body", "Range day");
+    body.set("alt", "Range equipment");
+    body.set("rightsConfirmed", "on");
+    body.set("file", new File([bytes], "range.png", { type: "image/png" }));
+    return upload.POST(new Request("https://fixture.test/upload", { method: "POST", body }), {
+      params: Promise.resolve({ slug: channel.slug }),
+    });
+  };
+  assert.equal((await submit(png(11 * 1024 * 1024, 2160, 2700))).status, 201);
+  assert.equal((await submit(png(26 * 1024 * 1024, 2160, 2700))).status, 413);
+});
