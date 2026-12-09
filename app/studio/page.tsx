@@ -331,7 +331,7 @@ export default function StudioPage() {
                 {overview.titles.length + overview.programmes.length ? (
                   <div className="studioTable" role="table" aria-label="Content pipeline">
                     <div className="studioTableRow studioTableHead" role="row">
-                      <span>Title</span>
+                      <span>Name</span>
                       <span>Type</span>
                       <span>Status</span>
                       <span>Rights</span>
