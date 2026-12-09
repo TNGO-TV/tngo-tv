@@ -312,3 +312,14 @@
   border-top: 1px solid var(--th-border);
   color: var(--th-ink);
 }
+
+/* Studio workspaces the member may open, first in the account menu and the phone menu. */
+.tngoHeaderAccountMenu a.tngoHeaderWorkspace,
+.tngoHeaderMenu a.tngoHeaderMenuWorkspace {
+  color: #c8e600;
+  font-weight: 700;
+}
+.tngoHeaderMenu a.tngoHeaderMenuWorkspace.isFirst {
+  margin-top: 8px;
+  border-top: 1px solid var(--th-border);
+}
