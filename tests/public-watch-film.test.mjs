@@ -49,6 +49,7 @@ const {
   getPublicShortFormPage,
   getPublicBrandShortFormCandidates,
   listPublicWatchFilms,
+  listPlayableBrandTitleIds,
 } = await import(
   "data:text/javascript;base64," + Buffer.from(helper.outputFiles[0].text).toString("base64")
 );
@@ -577,3 +578,37 @@ for (const [table, key, value] of gates)
       db.close();
     }
   });
+
+test("Studio playable counts use the same public gates: a film, a Story, or nothing", async () => {
+  let db = fixture();
+  try {
+    assert.deepEqual(await listPlayableBrandTitleIds(), { films: ["film"], stories: [] });
+  } finally {
+    db.close();
+  }
+  db = fixture({ official_channel_video_details: { video_format: "short_form" } });
+  try {
+    assert.deepEqual(await listPlayableBrandTitleIds(), { films: [], stories: ["film"] });
+  } finally {
+    db.close();
+  }
+  for (const [table, key, value] of [
+    ["official_channel_media", "inclusion_status", "included_private"],
+    ["official_channel_media_playback", "playback_status", "stream_error"],
+    ["media_uploads", "rights_confirmed", 0],
+  ]) {
+    db = fixture({ [table]: { [key]: value } });
+    try {
+      assert.deepEqual(await listPlayableBrandTitleIds(), { films: [], stories: [] });
+    } finally {
+      db.close();
+    }
+  }
+  db = fixture();
+  try {
+    globalThis.__watchFixture.signing = false;
+    assert.deepEqual(await listPlayableBrandTitleIds(), { films: [], stories: [] });
+  } finally {
+    db.close();
+  }
+});
