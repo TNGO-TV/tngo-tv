@@ -11,12 +11,12 @@ test("Calendar index and event detail use matte broadcast charcoal", () => {
   const detailSrc = read("app/calendar/[id]/page.tsx");
   const viewSrc = read("app/calendar/[id]/calendar-event-view.tsx");
 
-  assert.match(indexSrc, /tngo-cal-r1/);
+  assert.match(indexSrc, /tv-surface/);
   assert.match(indexSrc, /listCalendarEvents/);
 
   assert.match(detailSrc, /CalendarEventView/);
 
-  assert.match(viewSrc, /tngo-cal-r1/);
+  assert.match(viewSrc, /tv-surface/);
   assert.match(viewSrc, /Back to Sporting Calendar/);
 });
 

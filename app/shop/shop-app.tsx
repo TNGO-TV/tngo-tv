@@ -6,7 +6,6 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { hasCustomerSession } from "../../lib/client/customer-session";
-import "./shop-redesign.css";
 
 type Product = {
   id: string;
@@ -304,13 +303,13 @@ function ShopView({
     lines.some((line) => line.status !== "published" || (line.stock ?? 0) < line.quantity);
 
   return (
-    <main id="main-content" className="tngo-shop-r1" aria-busy={busy}>
+    <main id="main-content" className="tv-surface" aria-busy={busy}>
       <section className="py-10 lg:py-14">
-        <div className="sh-container">
-          <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#262A30] pb-6">
+        <div className="tv-container">
+          <header className="flex flex-wrap items-end justify-between gap-6 border-b border-tv-line pb-6">
             <div>
-              <div className="sh-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-                <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                 <span>{inAccount ? "MEMBER ACCOUNT" : "OFFICIAL TNGO MERCHANDISE"}</span>
               </div>
               <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl">
@@ -321,7 +320,7 @@ function ShopView({
               <Link
                 prefetch={false}
                 href="/shop"
-                className={mode === "catalogue" ? "sh-btn-lime" : "sh-btn-ghost"}
+                className={mode === "catalogue" ? "tv-btn-lime" : "tv-btn-ghost"}
                 data-tv-focus=""
               >
                 Catalogue
@@ -329,7 +328,7 @@ function ShopView({
               <Link
                 prefetch={false}
                 href="/shop/cart"
-                className={mode === "cart" ? "sh-btn-lime" : "sh-btn-ghost"}
+                className={mode === "cart" ? "tv-btn-lime" : "tv-btn-ghost"}
                 data-tv-focus=""
               >
                 Cart
@@ -337,7 +336,7 @@ function ShopView({
               <Link
                 prefetch={false}
                 href={inAccount ? "/account/orders" : "/shop/orders"}
-                className={mode === "orders" || mode === "order" ? "sh-btn-lime" : "sh-btn-ghost"}
+                className={mode === "orders" || mode === "order" ? "tv-btn-lime" : "tv-btn-ghost"}
                 data-tv-focus=""
               >
                 Orders
@@ -353,7 +352,7 @@ function ShopView({
               <span>{error}</span>
               <button
                 type="button"
-                className="sh-btn-ghost"
+                className="tv-btn-ghost"
                 data-tv-focus=""
                 onClick={() => {
                   setError("");
@@ -366,14 +365,14 @@ function ShopView({
           ) : null}
 
           {privatePage && !signedIn ? (
-            <div className="mt-8 border border-[#262A30] bg-[#141619] p-8 text-center">
+            <div className="mt-8 border border-tv-line bg-tv-panel p-8 text-center">
               <p className="text-base text-[#D1D5DB]">
                 Sign in to view your cart and order history.
               </p>
               <div className="mt-5">
                 <Link
                   href={`/sign-in?return_to=${encodeURIComponent(inAccount ? "/account/orders" : `/shop/${mode}`)}`}
-                  className="sh-btn-lime"
+                  className="tv-btn-lime"
                 >
                   Sign in
                 </Link>
@@ -390,10 +389,10 @@ function ShopView({
                       key={product.id}
                       prefetch={false}
                       href={`/shop/${encodeURIComponent(product.slug)}`}
-                      className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                      className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
                       data-tv-focus=""
                     >
-                      <div className="aspect-[4/5] w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                      <div className="aspect-[4/5] w-full overflow-hidden border-b border-tv-line bg-tv-ink">
                         {product.image ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
@@ -405,10 +404,10 @@ function ShopView({
                         ) : null}
                       </div>
                       <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                        <h2 className="text-base font-bold text-white group-hover:text-[#C8E600]">
+                        <h2 className="text-base font-bold text-white group-hover:text-tv-lime">
                           {product.title}
                         </h2>
-                        <p className="sh-mono text-sm font-semibold text-[#C8E600]">
+                        <p className="tv-mono text-sm font-semibold text-tv-lime">
                           {shopMoney(product.price_minor, product.currency)}
                         </p>
                       </div>
@@ -420,7 +419,7 @@ function ShopView({
                   {[0, 1, 2, 3].map((slot) => (
                     <div
                       key={slot}
-                      className="sh-empty-box aspect-[4/5] w-full"
+                      className="border border-tv-line bg-tv-panel aspect-[4/5] w-full"
                       aria-hidden="true"
                     />
                   ))}
@@ -431,7 +430,7 @@ function ShopView({
                 <div className="mt-8">
                   <button
                     type="button"
-                    className="sh-btn-ghost"
+                    className="tv-btn-ghost"
                     data-tv-focus=""
                     onClick={async () => {
                       try {
@@ -455,9 +454,9 @@ function ShopView({
           ) : null}
 
           {mode === "product" ? (
-            <div className="mt-8 grid grid-cols-1 gap-8 border border-[#262A30] bg-[#141619] p-6 sm:p-10 lg:grid-cols-12">
+            <div className="mt-8 grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12">
               <div className="lg:col-span-5">
-                <div className="aspect-[4/5] w-full overflow-hidden border border-[#262A30] bg-[#0B0C0E]">
+                <div className="aspect-[4/5] w-full overflow-hidden border border-tv-line bg-tv-ink">
                   {data.product?.image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -474,31 +473,31 @@ function ShopView({
                 {data.product ? (
                   <>
                     <div>
-                      <div className="sh-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                      <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                         {data.product.stock > 0 ? "IN STOCK" : "OUT OF STOCK"}
                       </div>
                       <h2 className="mt-2 text-3xl font-bold text-white">{data.product.title}</h2>
-                      <p className="sh-mono mt-3 text-2xl font-bold text-[#C8E600]">
+                      <p className="tv-mono mt-3 text-2xl font-bold text-tv-lime">
                         {shopMoney(data.product.price_minor, data.product.currency)}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
-                        className="sh-btn-lime"
+                        className="tv-btn-lime"
                         disabled={busy || data.product.stock <= 0}
                         onClick={() => data.product && void mutate(data.product.id, 1)}
                         data-tv-focus=""
                       >
                         {busy ? "Adding…" : "Add to Cart"}
                       </button>
-                      <Link href="/shop" className="sh-btn-ghost">
+                      <Link href="/shop" className="tv-btn-ghost">
                         Continue Shopping
                       </Link>
                     </div>
                   </>
                 ) : (
-                  <p className="text-sm text-[#9CA3AF]">Product not available.</p>
+                  <p className="text-sm text-tv-muted">Product not available.</p>
                 )}
               </div>
             </div>
@@ -511,17 +510,17 @@ function ShopView({
                   {lines.map((line) => (
                     <article
                       key={line.product_id}
-                      className="flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-5"
+                      className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
                     >
                       <div>
                         <h2 className="text-base font-bold text-white">{line.title}</h2>
-                        <p className="sh-mono mt-1 text-xs text-[#9CA3AF]">
+                        <p className="tv-mono mt-1 text-xs text-tv-muted">
                           Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
                         </p>
                       </div>
                       <button
                         type="button"
-                        className="sh-btn-ghost"
+                        className="tv-btn-ghost"
                         disabled={busy}
                         onClick={() => void mutate(line.product_id, 0)}
                         data-tv-focus=""
@@ -532,18 +531,18 @@ function ShopView({
                   ))}
                 </div>
               ) : (
-                <div className="border border-[#262A30] bg-[#141619] p-8 text-center text-sm text-[#9CA3AF]">
+                <div className="border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
                   Your cart is currently empty.
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#262A30] pt-6">
-                <div className="sh-mono text-lg font-bold text-white">
-                  Total: <span className="text-[#C8E600]">{shopMoney(total)}</span>
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-tv-line pt-6">
+                <div className="tv-mono text-lg font-bold text-white">
+                  Total: <span className="text-tv-lime">{shopMoney(total)}</span>
                 </div>
                 <button
                   type="button"
-                  className="sh-btn-lime"
+                  className="tv-btn-lime"
                   disabled={
                     busy ||
                     !signedIn ||
@@ -567,11 +566,11 @@ function ShopView({
                 orders.map((order) => (
                   <article
                     key={order.id}
-                    className="flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-5"
+                    className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
                   >
                     <div>
                       <h2 className="text-base font-bold text-white">Order {order.id}</h2>
-                      <p className="sh-mono mt-1 text-xs text-[#9CA3AF]">
+                      <p className="tv-mono mt-1 text-xs text-tv-muted">
                         {order.status.replaceAll("_", " ")} ·{" "}
                         {shopMoney(order.amount_minor, order.currency)}
                       </p>
@@ -579,7 +578,7 @@ function ShopView({
                     <Link
                       prefetch={false}
                       href={`/shop/orders/${encodeURIComponent(order.id)}`}
-                      className="sh-btn-ghost"
+                      className="tv-btn-ghost"
                       data-tv-focus=""
                     >
                       View Order
@@ -587,7 +586,7 @@ function ShopView({
                   </article>
                 ))
               ) : (
-                <div className="border border-[#262A30] bg-[#141619] p-8 text-center text-sm text-[#9CA3AF]">
+                <div className="border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
                   No orders yet.
                 </div>
               )}
@@ -601,15 +600,15 @@ function ShopView({
                   {lines.map((line) => (
                     <article
                       key={line.product_id}
-                      className="flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#141619] p-5"
+                      className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
                     >
                       <div>
                         <h2 className="text-base font-bold text-white">{line.title}</h2>
-                        <p className="sh-mono mt-1 text-xs text-[#9CA3AF]">
+                        <p className="tv-mono mt-1 text-xs text-tv-muted">
                           Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
                         </p>
                       </div>
-                      <Link prefetch={false} href="/shop" className="sh-btn-ghost" data-tv-focus="">
+                      <Link prefetch={false} href="/shop" className="tv-btn-ghost" data-tv-focus="">
                         Shop
                       </Link>
                     </article>
@@ -618,9 +617,9 @@ function ShopView({
               ) : null}
 
               {data.order ? (
-                <dl className="grid grid-cols-1 gap-4 border border-[#262A30] bg-[#141619] p-6 sm:grid-cols-3">
+                <dl className="grid grid-cols-1 gap-4 border border-tv-line bg-tv-panel p-6 sm:grid-cols-3">
                   <div>
-                    <dt className="sh-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                    <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
                       STATUS
                     </dt>
                     <dd className="mt-1 text-base font-bold text-white">
@@ -628,18 +627,18 @@ function ShopView({
                     </dd>
                   </div>
                   <div>
-                    <dt className="sh-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                    <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
                       TOTAL
                     </dt>
-                    <dd className="sh-mono mt-1 text-base font-bold text-[#C8E600]">
+                    <dd className="tv-mono mt-1 text-base font-bold text-tv-lime">
                       {shopMoney(data.order.amount_minor, data.order.currency)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="sh-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                    <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
                       REFUNDED
                     </dt>
-                    <dd className="sh-mono mt-1 text-base font-bold text-white">
+                    <dd className="tv-mono mt-1 text-base font-bold text-white">
                       {shopMoney(data.order.refunded_minor, data.order.currency)}
                     </dd>
                   </div>
@@ -650,7 +649,7 @@ function ShopView({
                 {data.order?.checkout_key ? (
                   <button
                     type="button"
-                    className="sh-btn-lime"
+                    className="tv-btn-lime"
                     data-tv-focus=""
                     disabled={busy || !signedIn || !data.scope}
                     onClick={() => void checkout()}
@@ -658,7 +657,7 @@ function ShopView({
                     Complete Checkout
                   </button>
                 ) : (
-                  <Link prefetch={false} href="/shop" className="sh-btn-lime" data-tv-focus="">
+                  <Link prefetch={false} href="/shop" className="tv-btn-lime" data-tv-focus="">
                     Back to Shop
                   </Link>
                 )}

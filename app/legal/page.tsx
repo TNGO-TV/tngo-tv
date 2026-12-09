@@ -17,18 +17,18 @@ const POLICY_SUMMARIES: Record<string, string> = {
 
 export default function LegalIndex() {
   return (
-    <main id="main-content" className="tngo-legal-r1">
+    <main id="main-content" className="tv-surface">
       <section className="py-10 lg:py-14">
-        <div className="lg-container">
-          <header className="border-b border-[#262A30] pb-8">
-            <div className="lg-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-              <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+        <div className="tv-container">
+          <header className="border-b border-tv-line pb-8">
+            <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+              <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
               <span>THE TACTICAL NATION, INC.</span>
             </div>
             <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
               Legal &amp; Policies
             </h1>
-            <p className="mt-3 max-w-2xl text-base text-[#9CA3AF]">
+            <p className="mt-3 max-w-2xl text-base text-tv-muted">
               Governing policies for TNGO.TV viewing, TNGO Academy, Social, and Studio workspaces.
             </p>
           </header>
@@ -38,34 +38,34 @@ export default function LegalIndex() {
               <Link
                 key={policy.key}
                 href={`/legal/${policy.key}`}
-                className="group flex flex-col justify-between gap-4 border border-[#262A30] bg-[#141619] p-6 transition-colors hover:border-[#C8E600]"
+                className="group flex flex-col justify-between gap-4 border border-tv-line bg-tv-panel p-6 transition-colors hover:border-tv-lime"
               >
                 <div>
-                  <span className="lg-mono text-xs font-semibold text-[#C8E600]">0{idx + 1}</span>
-                  <h2 className="mt-2 text-xl font-bold text-white group-hover:text-[#C8E600]">
+                  <span className="tv-mono text-xs font-semibold text-tv-lime">0{idx + 1}</span>
+                  <h2 className="mt-2 text-xl font-bold text-white group-hover:text-tv-lime">
                     {policy.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                  <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                     {POLICY_SUMMARIES[policy.key] ?? "Read the full TNGO policy document."}
                   </p>
                 </div>
-                <span className="lg-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                   Read Policy →
                 </span>
               </Link>
             ))}
           </div>
 
-          <section className="mt-10 border border-[#262A30] bg-[#141619] p-6">
-            <div className="lg-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+          <section className="mt-10 border border-tv-line bg-tv-panel p-6">
+            <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
               COMPLIANCE &amp; REPORTING DESKS
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-4 text-sm text-[#9CA3AF] sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 text-sm text-tv-muted sm:grid-cols-3">
               <div>
                 <div className="font-semibold text-white">General &amp; Reviews</div>
                 <PublicAnchor
                   href="mailto:content@tngo.tv"
-                  className="mt-1 inline-block text-[#C8E600]"
+                  className="mt-1 inline-block text-tv-lime"
                 >
                   content@tngo.tv
                 </PublicAnchor>
@@ -74,7 +74,7 @@ export default function LegalIndex() {
                 <div className="font-semibold text-white">Privacy Requests</div>
                 <PublicAnchor
                   href="mailto:privacy@tngo.tv"
-                  className="mt-1 inline-block text-[#C8E600]"
+                  className="mt-1 inline-block text-tv-lime"
                 >
                   privacy@tngo.tv
                 </PublicAnchor>
@@ -83,7 +83,7 @@ export default function LegalIndex() {
                 <div className="font-semibold text-white">Copyright &amp; Violations</div>
                 <PublicAnchor
                   href="mailto:copyright@tngo.tv"
-                  className="mt-1 inline-block text-[#C8E600]"
+                  className="mt-1 inline-block text-tv-lime"
                 >
                   copyright@tngo.tv
                 </PublicAnchor>

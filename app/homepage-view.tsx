@@ -219,7 +219,7 @@ function SlotVisual({
 }) {
   if (record?.playbackEndpoint) {
     return (
-      <div className={`relative ${aspectClass} overflow-hidden bg-[#0B0C0E]`}>
+      <div className={`relative ${aspectClass} overflow-hidden bg-tv-ink`}>
         <FilmPlayer
           title={record.title || fallbackLabel}
           endpoint={record.playbackEndpoint}
@@ -231,7 +231,7 @@ function SlotVisual({
   }
   if (record?.image) {
     return (
-      <div className={`relative ${aspectClass} overflow-hidden bg-[#0B0C0E]`}>
+      <div className={`relative ${aspectClass} overflow-hidden bg-tv-ink`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={record.image}
@@ -246,7 +246,7 @@ function SlotVisual({
   }
   return (
     <div
-      className={`r1-card-backdrop relative ${aspectClass} overflow-hidden`}
+      className={`homeCardBackdrop relative ${aspectClass} overflow-hidden`}
       aria-hidden="true"
     />
   );
@@ -259,7 +259,7 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
         <Link
           prefetch={false}
           href={story.href}
-          className="block overflow-hidden border border-[#262A30] bg-[#141619]"
+          className="block overflow-hidden border border-tv-line bg-tv-panel"
         >
           {story.image ? (
             <div className="aspect-video overflow-hidden">
@@ -273,18 +273,18 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
               />
             </div>
           ) : (
-            <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+            <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
           )}
         </Link>
         <div className="min-w-0">
           <Link
             prefetch={false}
             href={story.href}
-            className="text-base font-bold leading-snug text-white transition-colors hover:text-[#C8E600]"
+            className="text-base font-bold leading-snug text-white transition-colors hover:text-tv-lime"
           >
             {story.headline}
           </Link>
-          <p className="r1-mono mt-1.5 text-[11px] font-semibold text-[#C8E600]">
+          <p className="tv-mono mt-1.5 text-[11px] font-semibold text-tv-lime">
             {formatDate(story.date)}
           </p>
         </div>
@@ -292,10 +292,10 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
     );
   }
   return (
-    <article className="flex flex-col border border-[#262A30] bg-[#141619]">
+    <article className="flex flex-col border border-tv-line bg-tv-panel">
       <Link prefetch={false} href={story.href} className="block overflow-hidden">
         {story.image ? (
-          <div className="aspect-video overflow-hidden bg-[#0B0C0E]">
+          <div className="aspect-video overflow-hidden bg-tv-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={story.image}
@@ -306,15 +306,15 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
             />
           </div>
         ) : (
-          <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+          <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
         )}
       </Link>
       <div className="p-4">
-        <p className="r1-mono text-[11px] font-semibold text-[#C8E600]">{formatDate(story.date)}</p>
+        <p className="tv-mono text-[11px] font-semibold text-tv-lime">{formatDate(story.date)}</p>
         <Link
           prefetch={false}
           href={story.href}
-          className="mt-1.5 block text-base font-bold leading-snug text-white transition-colors hover:text-[#C8E600]"
+          className="mt-1.5 block text-base font-bold leading-snug text-white transition-colors hover:text-tv-lime"
         >
           {story.headline}
         </Link>
@@ -423,14 +423,14 @@ export function HomepageView(props: {
   ];
 
   return (
-    <div id="home-exact" className="tngo-home-r1">
+    <div id="home-exact" className="tv-surface">
       <AgeGateBoundary />
 
       <main id="main-content">
         {/* 1. MONUMENTAL OPENING HERO */}
         <section className="edHomeHero py-8 lg:py-10">
-          <div className="r1-container">
-            <div className="r1-stage-backdrop relative overflow-hidden border border-[#262A30]">
+          <div className="tv-container">
+            <div className="homeStageBackdrop relative overflow-hidden border border-tv-line">
               <div className="relative flex min-h-[500px] flex-col justify-end p-6 sm:min-h-[560px] sm:p-10 lg:min-h-[600px] lg:p-14">
                 {heroRecord?.playbackEndpoint ? (
                   <div className="absolute inset-0 z-0">
@@ -470,17 +470,17 @@ export function HomepageView(props: {
                 )}
 
                 <div
-                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#0B0C0E]/95 via-[#0B0C0E]/75 to-[#0B0C0E]/20"
+                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-tv-ink/95 via-tv-ink/75 to-tv-ink/20"
                   aria-hidden="true"
                 />
                 <div
-                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#0B0C0E]/90 via-transparent to-[#0B0C0E]/30"
+                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-tv-ink/90 via-transparent to-tv-ink/30"
                   aria-hidden="true"
                 />
 
                 <div className="relative z-10 max-w-4xl">
-                  <div className="r1-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-                    <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+                  <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+                    <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                     <span>{heroKicker}</span>
                   </div>
 
@@ -491,7 +491,7 @@ export function HomepageView(props: {
                           key={`${line}-${idx}`}
                           className={
                             idx === all.length - 1 && all.length > 1
-                              ? "block text-[#C8E600]"
+                              ? "block text-tv-lime"
                               : "block"
                           }
                         >
@@ -502,7 +502,7 @@ export function HomepageView(props: {
                       <>
                         <span className="block">Built for Independence.</span>
                         <span className="block">Built For Freedom,</span>
-                        <span className="block text-[#C8E600]">Built for Shooters.</span>
+                        <span className="block text-tv-lime">Built for Shooters.</span>
                       </>
                     )}
                   </h1>
@@ -512,13 +512,13 @@ export function HomepageView(props: {
                   </p>
 
                   <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <Link prefetch={false} href="/sign-up" className="r1-btn-lime">
+                    <Link prefetch={false} href="/sign-up" className="tv-btn-lime">
                       Join TNGO
                     </Link>
-                    <Link prefetch={false} href="/watch" className="r1-btn-ghost">
+                    <Link prefetch={false} href="/watch" className="tv-btn-ghost">
                       Watch Now
                     </Link>
-                    <Link prefetch={false} href="/brands" className="r1-btn-ghost">
+                    <Link prefetch={false} href="/brands" className="tv-btn-ghost">
                       Official Brands
                     </Link>
                   </div>
@@ -529,10 +529,10 @@ export function HomepageView(props: {
         </section>
 
         {/* 2. FEATURED SHOOTER & PRODUCT SPOTLIGHT */}
-        <section id="about" className="border-t border-[#262A30] bg-[#0B0C0E] py-14 lg:py-16">
-          <div className="r1-container">
-            <div className="border-b border-[#262A30] pb-5">
-              <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+        <section id="about" className="border-t border-tv-line bg-tv-ink py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="border-b border-tv-line pb-5">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 WEEKLY SPOTLIGHTS
               </p>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -542,34 +542,34 @@ export function HomepageView(props: {
 
             <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Featured Shooter */}
-              <article className="flex flex-col justify-between border border-[#262A30] bg-[#141619]">
+              <article className="flex flex-col justify-between border border-tv-line bg-tv-panel">
                 <div>
                   <SlotVisual record={introRecord} fallbackLabel="FEATURED SHOOTER" />
                   <div className="p-6">
-                    <span className="r1-mono text-xs font-semibold text-[#C8E600]">
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">
                       FEATURED SHOOTER
                     </span>
                     <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
                       Competitors, Builders &amp; Field Marksmen
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                    <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                       Follow real shooters across precision rifle, practical pistol, 3-Gun, and
                       backcountry expeditions—with zero algorithmic throttling.
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 border-t border-[#262A30] px-6 py-4">
+                <div className="grid grid-cols-2 gap-3 border-t border-tv-line px-6 py-4">
                   <Link
                     prefetch={false}
                     href="/social"
-                    className="r1-btn-lime !min-h-[40px] !text-xs"
+                    className="tv-btn-lime !min-h-[40px] !text-xs"
                   >
                     Follow on Social
                   </Link>
                   <Link
                     prefetch={false}
                     href="/calendar"
-                    className="r1-btn-ghost !min-h-[40px] !text-xs"
+                    className="tv-btn-ghost !min-h-[40px] !text-xs"
                   >
                     Match Schedule
                   </Link>
@@ -577,35 +577,35 @@ export function HomepageView(props: {
               </article>
 
               {/* Product Spotlight */}
-              <article className="flex flex-col justify-between border border-[#262A30] bg-[#141619]">
+              <article className="flex flex-col justify-between border border-tv-line bg-tv-panel">
                 <div>
                   <SlotVisual record={brandSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
                   <div className="p-6">
-                    <span className="r1-mono text-xs font-semibold text-[#C8E600]">
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">
                       {brandsSection?.label?.trim() || "PRODUCT SPOTLIGHT"}
                     </span>
                     <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
                       {customSectionTitle(brandsSection, "Brands") ||
                         "Official Manufacturer Hardware & Gear"}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                    <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                       {brandsSection?.text?.trim() ||
                         "Explore firearms, optics, and field gear directly from official verified brand channels—connected to Zin.Zan retail availability."}
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 border-t border-[#262A30] px-6 py-4">
+                <div className="grid grid-cols-2 gap-3 border-t border-tv-line px-6 py-4">
                   <Link
                     prefetch={false}
                     href="/brands"
-                    className="r1-btn-lime !min-h-[40px] !text-xs"
+                    className="tv-btn-lime !min-h-[40px] !text-xs"
                   >
                     Explore Brands
                   </Link>
                   <Link
                     prefetch={false}
                     href="/watch"
-                    className="r1-btn-ghost !min-h-[40px] !text-xs"
+                    className="tv-btn-ghost !min-h-[40px] !text-xs"
                   >
                     Watch Brand Films
                   </Link>
@@ -616,18 +616,18 @@ export function HomepageView(props: {
         </section>
 
         {/* 3. LATEST NEWS (BKFC-Structured 2-Column Broadcast Newsroom Wired to D1) */}
-        <section id="news" className="border-t border-[#262A30] bg-[#0B0C0E] py-14 lg:py-16">
-          <div className="r1-container">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
+        <section id="news" className="border-t border-tv-line bg-tv-ink py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
               <div>
-                <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   {newsSection?.label?.trim() || "TNGO NEWSROOM"}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {customSectionTitle(newsSection, "News") || "LATEST NEWS"}
                 </h2>
               </div>
-              <Link prefetch={false} href="/news" className="r1-btn-ghost !min-h-[40px] !text-xs">
+              <Link prefetch={false} href="/news" className="tv-btn-ghost !min-h-[40px] !text-xs">
                 VIEW ALL NEWS
               </Link>
             </div>
@@ -639,7 +639,7 @@ export function HomepageView(props: {
                   <Link
                     prefetch={false}
                     href={feed.lead.href}
-                    className="block overflow-hidden border border-[#262A30] bg-[#141619]"
+                    className="block overflow-hidden border border-tv-line bg-tv-panel"
                   >
                     {feed.lead.image ? (
                       <div className="aspect-video overflow-hidden">
@@ -652,26 +652,26 @@ export function HomepageView(props: {
                         />
                       </div>
                     ) : (
-                      <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+                      <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
                     )}
                   </Link>
                   <h3 className="mt-5 text-xl font-bold leading-snug text-white sm:text-2xl">
                     <Link
                       prefetch={false}
                       href={feed.lead.href}
-                      className="text-white transition-colors hover:text-[#C8E600]"
+                      className="text-white transition-colors hover:text-tv-lime"
                     >
                       {feed.lead.headline}
                     </Link>
                   </h3>
-                  <p className="r1-mono mt-2 text-xs font-semibold text-[#C8E600]">
+                  <p className="tv-mono mt-2 text-xs font-semibold text-tv-lime">
                     {formatDate(feed.lead.date)}
                   </p>
                   <div className="mt-4">
                     <Link
                       prefetch={false}
                       href={feed.lead.href}
-                      className="r1-btn-lime !min-h-[40px] !text-xs"
+                      className="tv-btn-lime !min-h-[40px] !text-xs"
                     >
                       READ ARTICLE
                     </Link>
@@ -681,7 +681,7 @@ export function HomepageView(props: {
                 {/* Right: Compact Side-Rail Articles */}
                 <div className="flex flex-col lg:col-span-6">
                   {feed.side.slice(0, 4).map((story) => (
-                    <div key={story.slug} className="border-t border-[#262A30] first:border-t-0">
+                    <div key={story.slug} className="border-t border-tv-line first:border-t-0">
                       <NewsStoryCard story={story} compact />
                     </div>
                   ))}
@@ -689,18 +689,18 @@ export function HomepageView(props: {
               </div>
             ) : (
               <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="border border-[#262A30] bg-[#141619] p-6 lg:col-span-6">
+                <div className="border border-tv-line bg-tv-panel p-6 lg:col-span-6">
                   <div
-                    className="r1-card-backdrop aspect-video border border-[#262A30]"
+                    className="homeCardBackdrop aspect-video border border-tv-line"
                     aria-hidden="true"
                   />
-                  <p className="r1-mono mt-4 text-xs font-semibold text-[#C8E600]">
+                  <p className="tv-mono mt-4 text-xs font-semibold text-tv-lime">
                     INDEPENDENT REPORTING
                   </p>
                   <h3 className="mt-1.5 text-xl font-bold text-white">
                     Daily Shooting Sports, Competition &amp; Industry Coverage
                   </h3>
-                  <p className="mt-2 text-sm text-[#9CA3AF]">
+                  <p className="mt-2 text-sm text-tv-muted">
                     Articles approved in the TNGO Newsroom publish here automatically alongside the
                     Monday MUSE lead feature.
                   </p>
@@ -708,7 +708,7 @@ export function HomepageView(props: {
                     <Link
                       prefetch={false}
                       href="/news"
-                      className="r1-btn-lime !min-h-[40px] !text-xs"
+                      className="tv-btn-lime !min-h-[40px] !text-xs"
                     >
                       OPEN NEWSROOM
                     </Link>
@@ -736,13 +736,13 @@ export function HomepageView(props: {
                       key={title}
                       prefetch={false}
                       href={href}
-                      className="flex flex-col justify-center border border-[#262A30] bg-[#141619] p-5 transition-colors hover:border-[#C8E600]"
+                      className="flex flex-col justify-center border border-tv-line bg-tv-panel p-5 transition-colors hover:border-tv-lime"
                     >
-                      <span className="r1-mono text-xs font-semibold text-[#C8E600]">
+                      <span className="tv-mono text-xs font-semibold text-tv-lime">
                         {title.toUpperCase()}
                       </span>
                       <span className="mt-1 text-base font-bold text-white">{title}</span>
-                      <span className="mt-1 text-xs text-[#9CA3AF]">{desc}</span>
+                      <span className="mt-1 text-xs text-tv-muted">{desc}</span>
                     </Link>
                   ))}
                 </div>
@@ -753,12 +753,12 @@ export function HomepageView(props: {
             {categoryRows.map((row) => {
               const rowStories = (feed.categories[row.id] ?? []).slice(0, 3);
               return (
-                <div key={row.id} className="mt-12 border-t border-[#262A30] pt-8">
+                <div key={row.id} className="mt-12 border-t border-tv-line pt-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-3">
                       <h3 className="text-xl font-bold text-white">{row.title}</h3>
                       {row.sponsored ? (
-                        <span className="inline-flex items-center gap-2 border border-[#262A30] bg-[#141619] px-2.5 py-1 text-[11px] text-[#9CA3AF]">
+                        <span className="inline-flex items-center gap-2 border border-tv-line bg-tv-panel px-2.5 py-1 text-[11px] text-tv-muted">
                           <span>Sponsored by</span>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -774,7 +774,7 @@ export function HomepageView(props: {
                     <Link
                       prefetch={false}
                       href={`/news#${row.id}`}
-                      className="r1-mono text-xs font-semibold text-[#C8E600] hover:text-white"
+                      className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                     >
                       More →
                     </Link>
@@ -790,11 +790,11 @@ export function HomepageView(props: {
                       {[0, 1, 2].map((slotIdx) => (
                         <div
                           key={`${row.id}-empty-${slotIdx}`}
-                          className="border border-[#262A30] bg-[#141619]"
+                          className="border border-tv-line bg-tv-panel"
                         >
-                          <div className="r1-card-backdrop aspect-video" aria-hidden="true" />
+                          <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
                           <div className="p-4">
-                            <p className="text-xs text-[#9CA3AF]">
+                            <p className="text-xs text-tv-muted">
                               Published {row.title} articles appear here.
                             </p>
                           </div>
@@ -811,16 +811,16 @@ export function HomepageView(props: {
         {/* 4. UPCOMING EVENTS (Wired to Live D1 Calendar) */}
         <section
           id="sporting-calendar"
-          className="border-t border-[#262A30] bg-[#141619] py-14 lg:py-16"
+          className="border-t border-tv-line bg-tv-panel py-14 lg:py-16"
         >
-          <div className="r1-container">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
+          <div className="tv-container">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
               <div className="flex items-center gap-3">
                 <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {customSectionTitle(eventsSection, "Events") || "UPCOMING EVENTS"}
                 </h2>
                 {events.length > 0 ? (
-                  <span className="r1-mono border border-[#C8E600]/50 bg-[#0B0C0E] px-2.5 py-0.5 text-xs font-bold text-[#C8E600]">
+                  <span className="tv-mono border border-tv-lime/50 bg-tv-ink px-2.5 py-0.5 text-xs font-bold text-tv-lime">
                     {events.length}
                   </span>
                 ) : null}
@@ -828,7 +828,7 @@ export function HomepageView(props: {
               <Link
                 prefetch={false}
                 href="/calendar"
-                className="r1-btn-ghost !min-h-[40px] !text-xs"
+                className="tv-btn-ghost !min-h-[40px] !text-xs"
               >
                 FULL CALENDAR
               </Link>
@@ -839,10 +839,10 @@ export function HomepageView(props: {
                 {events.slice(0, 3).map((ev) => (
                   <article
                     key={ev.id}
-                    className="flex flex-col justify-between border border-[#262A30] bg-[#0B0C0E]"
+                    className="flex flex-col justify-between border border-tv-line bg-tv-ink"
                   >
                     <div>
-                      <div className="relative aspect-video overflow-hidden border-b border-[#262A30] bg-[#141619]">
+                      <div className="relative aspect-video overflow-hidden border-b border-tv-line bg-tv-panel">
                         {ev.image ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
@@ -851,11 +851,11 @@ export function HomepageView(props: {
                             className="h-full w-full object-cover object-center"
                           />
                         ) : (
-                          <div className="r1-card-backdrop h-full w-full" aria-hidden="true" />
+                          <div className="homeCardBackdrop h-full w-full" aria-hidden="true" />
                         )}
                       </div>
                       <div className="p-5">
-                        <p className="r1-mono text-xs font-semibold text-[#C8E600]">
+                        <p className="tv-mono text-xs font-semibold text-tv-lime">
                           {formatDate(ev.date)}
                           {ev.discipline ? ` · ${ev.discipline.toUpperCase()}` : ""}
                         </p>
@@ -863,15 +863,15 @@ export function HomepageView(props: {
                           {ev.name}
                         </h3>
                         {ev.location ? (
-                          <p className="mt-1.5 text-xs text-[#9CA3AF]">{ev.location}</p>
+                          <p className="mt-1.5 text-xs text-tv-muted">{ev.location}</p>
                         ) : null}
                       </div>
                     </div>
-                    <div className="border-t border-[#262A30] px-5 py-4">
+                    <div className="border-t border-tv-line px-5 py-4">
                       <Link
                         prefetch={false}
                         href={ev.link || `/calendar/${ev.id}`}
-                        className="r1-btn-lime w-full !min-h-[40px] !text-xs"
+                        className="tv-btn-lime w-full !min-h-[40px] !text-xs"
                       >
                         VIEW EVENT
                       </Link>
@@ -880,12 +880,12 @@ export function HomepageView(props: {
                 ))}
               </div>
             ) : (
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border border-[#262A30] bg-[#0B0C0E] p-6">
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-ink p-6">
                 <div>
-                  <p className="r1-mono text-xs font-semibold text-[#C8E600]">
+                  <p className="tv-mono text-xs font-semibold text-tv-lime">
                     {eventsSection?.label?.trim() || "MATCH & TRADE SHOW SCHEDULE"}
                   </p>
-                  <p className="mt-1 text-sm text-[#9CA3AF]">
+                  <p className="mt-1 text-sm text-tv-muted">
                     {eventsSection?.text?.trim() ||
                       "Upcoming PRS, NRL, 3-Gun, IPSC, Clay Shooting, and trade show fixtures appear here as they are published in the calendar."}
                   </p>
@@ -893,7 +893,7 @@ export function HomepageView(props: {
                 <Link
                   prefetch={false}
                   href="/calendar"
-                  className="r1-btn-lime !min-h-[40px] !text-xs"
+                  className="tv-btn-lime !min-h-[40px] !text-xs"
                 >
                   BROWSE CALENDAR
                 </Link>
@@ -903,28 +903,28 @@ export function HomepageView(props: {
         </section>
 
         {/* 5. INTERACTIVE 4-PILLAR ECOSYSTEM SWITCHBOARD */}
-        <section id="channels" className="border-t border-[#262A30] bg-[#0B0C0E] py-14 lg:py-16">
-          <div className="r1-container">
-            <div className="flex flex-col gap-3 border-b border-[#262A30] pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <section id="channels" className="border-t border-tv-line bg-tv-ink py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="flex flex-col gap-3 border-b border-tv-line pb-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   EXPLORE THE TNGO ECOSYSTEM
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   One Verified Account. Four Broadcast Pillars.
                 </h2>
               </div>
-              <p className="max-w-md text-sm text-[#9CA3AF]">
+              <p className="max-w-md text-sm text-tv-muted">
                 Select any pillar to explore how Academy, Creators, TNGO Social, and Official Brand
                 Channels work together inside one independent network.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 border-b border-[#262A30] lg:grid-cols-12">
+            <div className="grid grid-cols-1 border-b border-tv-line lg:grid-cols-12">
               <div
                 role="tablist"
                 aria-label="TNGO ecosystem pillars"
-                className="flex overflow-x-auto border-b border-[#262A30] lg:col-span-5 lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r"
+                className="flex overflow-x-auto border-b border-tv-line lg:col-span-5 lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r"
               >
                 {ECOSYSTEM_PILLARS.map((pillar) => {
                   const selected = pillar.id === activePillar.id;
@@ -935,11 +935,11 @@ export function HomepageView(props: {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setActivePillarId(pillar.id)}
-                      className="r1-eco-tab shrink-0 border-r border-[#262A30] px-5 py-4 text-[#9CA3AF] hover:bg-[#141619]/70 hover:text-white lg:w-full lg:border-b lg:border-r-0 lg:px-6 lg:py-5 last:border-b-0 last:border-r-0"
+                      className="homeEcoTab shrink-0 border-r border-tv-line px-5 py-4 text-tv-muted hover:bg-tv-panel/70 hover:text-white lg:w-full lg:border-b lg:border-r-0 lg:px-6 lg:py-5 last:border-b-0 last:border-r-0"
                     >
                       <span
-                        className={`r1-mono block text-xs font-semibold ${
-                          selected ? "text-[#C8E600]" : "text-[#6B7280]"
+                        className={`tv-mono block text-xs font-semibold ${
+                          selected ? "text-tv-lime" : "text-tv-subdued"
                         }`}
                       >
                         {pillar.code}
@@ -947,7 +947,7 @@ export function HomepageView(props: {
                       <span className="mt-1 block text-lg font-bold text-inherit lg:text-xl">
                         {pillar.name}
                       </span>
-                      <span className="mt-1 hidden text-xs text-[#9CA3AF] lg:block">
+                      <span className="mt-1 hidden text-xs text-tv-muted lg:block">
                         {pillar.tagline}
                       </span>
                     </button>
@@ -961,26 +961,26 @@ export function HomepageView(props: {
                   fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
                 />
                 <div className="mt-5">
-                  <span className="r1-mono text-xs font-semibold text-[#C8E600]">
+                  <span className="tv-mono text-xs font-semibold text-tv-lime">
                     {activePillar.code} / {activePillar.name}
                   </span>
                   <h3 className="mt-1.5 text-2xl font-bold text-white">{activePillarHeadline}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                  <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                     {activePillarDescription}
                   </p>
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#262A30] pt-4 sm:grid-cols-3">
+                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-tv-line pt-4 sm:grid-cols-3">
                   {activePillar.highlights.map((item) => (
                     <div key={item.label}>
                       <p className="text-sm font-semibold text-white">{item.label}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]">{item.detail}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-tv-muted">{item.detail}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-6 border-t border-[#262A30] pt-5">
-                  <Link prefetch={false} href={activePillar.ctaHref} className="r1-btn-lime">
+                <div className="mt-6 border-t border-tv-line pt-5">
+                  <Link prefetch={false} href={activePillar.ctaHref} className="tv-btn-lime">
                     {activePillar.ctaLabel}
                   </Link>
                 </div>
@@ -990,13 +990,10 @@ export function HomepageView(props: {
         </section>
 
         {/* 6. THREE FORMATS (Films · Stories · Flares) */}
-        <section
-          id="how-it-works"
-          className="border-t border-[#262A30] bg-[#141619] py-14 lg:py-16"
-        >
-          <div className="r1-container">
-            <div className="border-b border-[#262A30] pb-5">
-              <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+        <section id="how-it-works" className="border-t border-tv-line bg-tv-panel py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="border-b border-tv-line pb-5">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 BUILT FOR EVERY FORMAT
               </p>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -1008,7 +1005,7 @@ export function HomepageView(props: {
               {FORMATS.map((fmt) => (
                 <article
                   key={fmt.key}
-                  className={`edHomeFormat-${fmt.key} flex flex-col justify-between border border-[#262A30] bg-[#0B0C0E]`}
+                  className={`edHomeFormat-${fmt.key} flex flex-col justify-between border border-tv-line bg-tv-ink`}
                 >
                   <div>
                     <SlotVisual
@@ -1017,20 +1014,20 @@ export function HomepageView(props: {
                     />
                     <div className="p-5">
                       <div className="flex items-center justify-between">
-                        <span className="r1-mono text-xs font-semibold text-[#C8E600]">
+                        <span className="tv-mono text-xs font-semibold text-tv-lime">
                           {fmt.code}
                         </span>
-                        <span className="r1-mono text-xs text-[#9CA3AF]">{fmt.meta}</span>
+                        <span className="tv-mono text-xs text-tv-muted">{fmt.meta}</span>
                       </div>
                       <h3 className="mt-2 text-xl font-bold text-white">{fmt.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{fmt.body}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-tv-muted">{fmt.body}</p>
                     </div>
                   </div>
-                  <div className="border-t border-[#262A30] px-5 py-4">
+                  <div className="border-t border-tv-line px-5 py-4">
                     <Link
                       prefetch={false}
                       href={fmt.href}
-                      className="r1-mono text-xs font-semibold text-[#C8E600] hover:text-white"
+                      className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                     >
                       {fmt.cta} →
                     </Link>
@@ -1042,17 +1039,17 @@ export function HomepageView(props: {
         </section>
 
         {/* 7. TNGO SOCIAL PLATFORM INTERACTIVE SHOWCASE */}
-        <section id="flares-app" className="border-t border-[#262A30] bg-[#0B0C0E] py-14 lg:py-16">
-          <div className="r1-container">
+        <section id="flares-app" className="border-t border-tv-line bg-tv-ink py-14 lg:py-16">
+          <div className="tv-container">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-6">
-                <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   TNGO SOCIAL PLATFORM
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Share Flares &amp; Stories From the Range
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#9CA3AF]">
+                <p className="mt-3 text-base leading-relaxed text-tv-muted">
                   Post rifle builds, target groups, and range days in a verified shooter community
                   split cleanly into <strong className="text-white">Posts (Flares)</strong> and{" "}
                   <strong className="text-white">Stories (Video)</strong>—powered by Scout, Track,
@@ -1061,29 +1058,29 @@ export function HomepageView(props: {
 
                 <div className="mt-6 grid grid-cols-2 gap-3">
                   {SOCIAL_ACTIONS.map((act) => (
-                    <div key={act.name} className="border border-[#262A30] bg-[#141619] p-4">
+                    <div key={act.name} className="border border-tv-line bg-tv-panel p-4">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="text-sm font-bold text-white">{act.name}</span>
-                        <span className="r1-mono text-[11px] font-semibold text-[#C8E600]">
+                        <span className="tv-mono text-[11px] font-semibold text-tv-lime">
                           {act.meaning}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-[#9CA3AF]">{act.desc}</p>
+                      <p className="mt-1 text-xs text-tv-muted">{act.desc}</p>
                     </div>
                   ))}
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link prefetch={false} href="/social" className="r1-btn-lime">
+                  <Link prefetch={false} href="/social" className="tv-btn-lime">
                     Open TNGO Social
                   </Link>
-                  <Link prefetch={false} href="/sign-up" className="r1-btn-ghost">
+                  <Link prefetch={false} href="/sign-up" className="tv-btn-ghost">
                     Claim Your @Handle
                   </Link>
                 </div>
 
                 {appDownloadSlots.length > 0 ? (
-                  <div className="r1-app-badges mt-6">
+                  <div className="homeAppBadges mt-6">
                     {appDownloadSlots.map((badge) => (
                       <Link
                         key={badge.slot}
@@ -1099,7 +1096,7 @@ export function HomepageView(props: {
                             className="h-full w-auto object-contain"
                           />
                         ) : (
-                          <span className="r1-btn-ghost">{badge.title || badge.slot}</span>
+                          <span className="tv-btn-ghost">{badge.title || badge.slot}</span>
                         )}
                       </Link>
                     ))}
@@ -1109,14 +1106,14 @@ export function HomepageView(props: {
 
               {/* Interactive Social Card Preview */}
               <div className="lg:col-span-6">
-                <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-[#363C45] bg-[#141619]">
-                  <div className="flex items-center justify-between border-b border-[#262A30] bg-[#0B0C0E] px-4 py-3">
-                    <span className="r1-mono text-xs font-bold text-white">TNGO SOCIAL</span>
-                    <span className="r1-mono text-[11px] text-[#9CA3AF]">MEMBER FEED</span>
+                <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-[#363C45] bg-tv-panel">
+                  <div className="flex items-center justify-between border-b border-tv-line bg-tv-ink px-4 py-3">
+                    <span className="tv-mono text-xs font-bold text-white">TNGO SOCIAL</span>
+                    <span className="tv-mono text-[11px] text-tv-muted">MEMBER FEED</span>
                   </div>
 
                   <div
-                    className="grid grid-cols-2 border-b border-[#262A30] bg-[#0B0C0E]"
+                    className="grid grid-cols-2 border-b border-tv-line bg-tv-ink"
                     role="tablist"
                   >
                     <button
@@ -1126,8 +1123,8 @@ export function HomepageView(props: {
                       onClick={() => setSocialTab("posts")}
                       className={`min-h-[40px] border-b-2 text-xs font-semibold ${
                         socialTab === "posts"
-                          ? "border-[#C8E600] text-white"
-                          : "border-transparent text-[#9CA3AF]"
+                          ? "border-tv-lime text-white"
+                          : "border-transparent text-tv-muted"
                       }`}
                     >
                       Posts (Flares)
@@ -1139,8 +1136,8 @@ export function HomepageView(props: {
                       onClick={() => setSocialTab("stories")}
                       className={`min-h-[40px] border-b-2 text-xs font-semibold ${
                         socialTab === "stories"
-                          ? "border-[#C8E600] text-white"
-                          : "border-transparent text-[#9CA3AF]"
+                          ? "border-tv-lime text-white"
+                          : "border-transparent text-tv-muted"
                       }`}
                     >
                       Stories (Video)
@@ -1156,31 +1153,31 @@ export function HomepageView(props: {
                       aspectClass={socialTab === "posts" ? "aspect-[4/5]" : "aspect-[9/14]"}
                     />
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="r1-mono text-[11px] font-semibold text-[#C8E600]">
+                      <span className="tv-mono text-[11px] font-semibold text-tv-lime">
                         {socialTab === "posts"
                           ? "FLARES · PHOTO POSTS"
                           : "STORIES · VERTICAL VIDEO"}
                       </span>
-                      <span className="r1-mono text-[11px] text-[#9CA3AF]">
+                      <span className="tv-mono text-[11px] text-tv-muted">
                         SCOUT · TRACK · SQUAD
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
                       {socialTab === "posts"
                         ? "Static photo posts for builds, optics, target groups, and range logs."
                         : "Vertical video updates from range sessions, matches, and workshops."}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-1 border-t border-[#262A30] bg-[#0B0C0E] p-2">
+                  <div className="grid grid-cols-4 gap-1 border-t border-tv-line bg-tv-ink p-2">
                     <button
                       type="button"
                       aria-pressed={activeReaction === "hit"}
                       onClick={() => setActiveReaction((prev) => (prev === "hit" ? null : "hit"))}
-                      className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
+                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
                         activeReaction === "hit"
-                          ? "bg-[#C8E600] text-[#0B0C0E]"
-                          : "text-[#9CA3AF] hover:text-white"
+                          ? "bg-tv-lime text-tv-ink"
+                          : "text-tv-muted hover:text-white"
                       }`}
                     >
                       Hit
@@ -1189,10 +1186,10 @@ export function HomepageView(props: {
                       type="button"
                       aria-pressed={activeReaction === "miss"}
                       onClick={() => setActiveReaction((prev) => (prev === "miss" ? null : "miss"))}
-                      className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
+                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
                         activeReaction === "miss"
-                          ? "bg-[#262A30] text-white"
-                          : "text-[#9CA3AF] hover:text-white"
+                          ? "bg-tv-line text-white"
+                          : "text-tv-muted hover:text-white"
                       }`}
                     >
                       Miss
@@ -1201,8 +1198,8 @@ export function HomepageView(props: {
                       type="button"
                       aria-pressed={flipped}
                       onClick={() => setFlipped((prev) => !prev)}
-                      className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
-                        flipped ? "text-[#C8E600]" : "text-[#9CA3AF] hover:text-white"
+                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
+                        flipped ? "text-tv-lime" : "text-tv-muted hover:text-white"
                       }`}
                     >
                       {flipped ? "Flipped" : "Flip"}
@@ -1211,8 +1208,8 @@ export function HomepageView(props: {
                       type="button"
                       aria-pressed={bunkered}
                       onClick={() => setBunkered((prev) => !prev)}
-                      className={`r1-mono min-h-[36px] text-[11px] font-semibold ${
-                        bunkered ? "text-[#C8E600]" : "text-[#9CA3AF] hover:text-white"
+                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
+                        bunkered ? "text-tv-lime" : "text-tv-muted hover:text-white"
                       }`}
                     >
                       {bunkered ? "Bunkered" : "Bunker"}
@@ -1225,40 +1222,37 @@ export function HomepageView(props: {
         </section>
 
         {/* 8. WHY VERIFIED MEMBERS ONLY & PARTNER OPPORTUNITIES */}
-        <section
-          id="opportunities"
-          className="border-t border-[#262A30] bg-[#141619] py-14 lg:py-16"
-        >
-          <div className="r1-container">
-            <div className="grid grid-cols-1 gap-8 border-b border-[#262A30] pb-10 lg:grid-cols-12 lg:items-center">
+        <section id="opportunities" className="border-t border-tv-line bg-tv-panel py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="grid grid-cols-1 gap-8 border-b border-tv-line pb-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
-                <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   VERIFIED HUMAN COMMUNITY · PAID MEMBERSHIP
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Real Shooters. Real Views. Clear Creator &amp; Brand Performance.
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-tv-muted sm:text-base">
                   Free social platforms rely on anonymous burner accounts, bot farms, and silent
                   shadowbans. TNGO.TV is built for verified human members—giving brands honest
                   audience data and creators transparent income reporting.
                 </p>
               </div>
-              <div className="border border-[#262A30] bg-[#0B0C0E] p-5 lg:col-span-5">
+              <div className="border border-tv-line bg-tv-ink p-5 lg:col-span-5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-white">TNGO.TV (Verified Members)</span>
-                  <span className="r1-mono font-semibold text-[#C8E600]">100% Human</span>
+                  <span className="tv-mono font-semibold text-tv-lime">100% Human</span>
                 </div>
-                <div className="mt-2 h-2 w-full bg-[#141619]">
-                  <div className="h-full w-full bg-[#C8E600]" />
+                <div className="mt-2 h-2 w-full bg-tv-panel">
+                  <div className="h-full w-full bg-tv-lime" />
                 </div>
                 <div className="mt-5 flex items-center justify-between text-xs">
-                  <span className="text-[#9CA3AF]">Free Ad-Driven Social Feeds</span>
-                  <span className="r1-mono text-[#9CA3AF]">Bot-Inflated &amp; Throttled</span>
+                  <span className="text-tv-muted">Free Ad-Driven Social Feeds</span>
+                  <span className="tv-mono text-tv-muted">Bot-Inflated &amp; Throttled</span>
                 </div>
-                <div className="mt-2 flex h-2 w-full bg-[#141619]">
+                <div className="mt-2 flex h-2 w-full bg-tv-panel">
                   <div className="h-full w-[38%] bg-[#363C45]" />
-                  <div className="h-full w-[62%] border-l border-[#0B0C0E] bg-[#22262C]" />
+                  <div className="h-full w-[62%] border-l border-tv-ink bg-[#22262C]" />
                 </div>
               </div>
             </div>
@@ -1267,7 +1261,7 @@ export function HomepageView(props: {
               {OPPORTUNITIES.map((opp) => (
                 <article
                   key={opp.code}
-                  className="edOpportunity flex flex-col justify-between border border-[#262A30] bg-[#0B0C0E]"
+                  className="edOpportunity flex flex-col justify-between border border-tv-line bg-tv-ink"
                 >
                   <div>
                     <SlotVisual
@@ -1275,18 +1269,16 @@ export function HomepageView(props: {
                       fallbackLabel={opp.title.toUpperCase()}
                     />
                     <div className="p-5">
-                      <span className="r1-mono text-xs font-semibold text-[#C8E600]">
-                        {opp.code}
-                      </span>
+                      <span className="tv-mono text-xs font-semibold text-tv-lime">{opp.code}</span>
                       <h3 className="mt-1.5 text-xl font-bold text-white">{opp.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{opp.body}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-tv-muted">{opp.body}</p>
                     </div>
                   </div>
-                  <div className="border-t border-[#262A30] px-5 py-4">
+                  <div className="border-t border-tv-line px-5 py-4">
                     <Link
                       prefetch={false}
                       href={opp.href}
-                      className="r1-mono text-xs font-semibold text-[#C8E600] hover:text-white"
+                      className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                     >
                       {opp.cta} →
                     </Link>
@@ -1298,11 +1290,11 @@ export function HomepageView(props: {
         </section>
 
         {/* 9. TNGO ACADEMY TRACKS */}
-        <section id="academy" className="border-t border-[#262A30] bg-[#0B0C0E] py-14 lg:py-16">
-          <div className="r1-container">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-5">
+        <section id="academy" className="border-t border-tv-line bg-tv-ink py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
               <div>
-                <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   {academySection?.label?.trim() || "TNGO ACADEMY"}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -1313,7 +1305,7 @@ export function HomepageView(props: {
               <Link
                 prefetch={false}
                 href="/academy"
-                className="r1-btn-ghost !min-h-[40px] !text-xs"
+                className="tv-btn-ghost !min-h-[40px] !text-xs"
               >
                 ALL COURSES
               </Link>
@@ -1325,7 +1317,7 @@ export function HomepageView(props: {
                   key={track.slug}
                   prefetch={false}
                   href={`/academy/${track.slug}`}
-                  className="edCard flex flex-col justify-between border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                  className="edCard flex flex-col justify-between border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
                 >
                   <div>
                     <SlotVisual
@@ -1334,11 +1326,11 @@ export function HomepageView(props: {
                     />
                     <div className="p-4">
                       <h3 className="text-base font-bold text-white">{track.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">{track.desc}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">{track.desc}</p>
                     </div>
                   </div>
-                  <div className="border-t border-[#262A30] px-4 py-3">
-                    <span className="r1-mono text-[11px] font-semibold text-[#C8E600]">
+                  <div className="border-t border-tv-line px-4 py-3">
+                    <span className="tv-mono text-[11px] font-semibold text-tv-lime">
                       Explore →
                     </span>
                   </div>
@@ -1349,31 +1341,31 @@ export function HomepageView(props: {
         </section>
 
         {/* 10. PLATFORM INTEGRITY & JOIN TNGO CTA */}
-        <section className="edJoin border-t border-[#262A30] bg-[#141619] py-14 lg:py-16">
-          <div className="r1-container">
-            <div className="grid grid-cols-1 gap-8 border border-[#262A30] bg-[#0B0C0E] p-7 lg:grid-cols-12 lg:items-center lg:p-10">
+        <section className="edJoin border-t border-tv-line bg-tv-panel py-14 lg:py-16">
+          <div className="tv-container">
+            <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-ink p-7 lg:grid-cols-12 lg:items-center lg:p-10">
               <div className="lg:col-span-7">
-                <p className="r1-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   PLATFORM INTEGRITY
                 </p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Accountability, Freedom of Expression &amp; Privacy
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#9CA3AF]">
+                <p className="mt-3 text-sm leading-relaxed text-tv-muted">
                   TNGO rules on verification exist simply to protect the community from troll farms,
                   fake accounts, and bad-faith actors. Verification is performed by certified
                   external contractors that erase all data immediately.
                 </p>
-                <p className="mt-4 border-l-2 border-[#C8E600] pl-4 text-sm font-semibold text-white">
+                <p className="mt-4 border-l-2 border-tv-lime pl-4 text-sm font-semibold text-white">
                   NO personal information is stored, sold, leased or provided to any external actors
                   or companies.
                 </p>
               </div>
               <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
-                <Link prefetch={false} href="/sign-up" className="r1-btn-lime w-full sm:w-auto">
+                <Link prefetch={false} href="/sign-up" className="tv-btn-lime w-full sm:w-auto">
                   Join TNGO Now
                 </Link>
-                <Link prefetch={false} href="/enquire" className="r1-btn-ghost w-full sm:w-auto">
+                <Link prefetch={false} href="/enquire" className="tv-btn-ghost w-full sm:w-auto">
                   Contact TNGO Team
                 </Link>
               </div>
@@ -1383,8 +1375,8 @@ export function HomepageView(props: {
       </main>
 
       {/* Clean Dark Footer */}
-      <footer className="border-t border-[#262A30] bg-[#0B0C0E] py-10">
-        <div className="r1-container flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <footer className="border-t border-tv-line bg-tv-ink py-10">
+        <div className="tv-container flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -1394,41 +1386,37 @@ export function HomepageView(props: {
               height={28}
               className="h-6 w-auto"
             />
-            <span className="r1-mono text-xs text-[#9CA3AF]">© 2026 TNGO.TV</span>
+            <span className="tv-mono text-xs text-tv-muted">© 2026 TNGO.TV</span>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-            <Link prefetch={false} href="/legal/terms" className="text-[#9CA3AF] hover:text-white">
+            <Link prefetch={false} href="/legal/terms" className="text-tv-muted hover:text-white">
               Terms
             </Link>
-            <Link
-              prefetch={false}
-              href="/legal/privacy"
-              className="text-[#9CA3AF] hover:text-white"
-            >
+            <Link prefetch={false} href="/legal/privacy" className="text-tv-muted hover:text-white">
               Privacy
             </Link>
             <Link
               prefetch={false}
               href="/legal/community"
-              className="text-[#9CA3AF] hover:text-white"
+              className="text-tv-muted hover:text-white"
             >
               Community
             </Link>
             <Link
               prefetch={false}
               href="/legal/copyright"
-              className="text-[#9CA3AF] hover:text-white"
+              className="text-tv-muted hover:text-white"
             >
               Copyright
             </Link>
             <Link
               prefetch={false}
               href="/legal/creators"
-              className="text-[#9CA3AF] hover:text-white"
+              className="text-tv-muted hover:text-white"
             >
               Creators Agreement
             </Link>
-            <Link prefetch={false} href="/enquire" className="text-[#9CA3AF] hover:text-white">
+            <Link prefetch={false} href="/enquire" className="text-tv-muted hover:text-white">
               Contact
             </Link>
           </nav>
