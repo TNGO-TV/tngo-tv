@@ -440,6 +440,102 @@
   font-size: 18px;
   line-height: 1.25;
 }
+/* "Swipe for more →" beside a row's heading, phones only (shown in the phone block below). */
+.channelSwipeMore {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-tv-lime);
+}
+.channelSwipeMore span {
+  animation: channelSwipeAcross 1.2s ease-in-out infinite;
+}
+@keyframes channelSwipeAcross {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channelSwipeMore span {
+    animation: none;
+  }
+}
+/* Story viewer: one bar per Story, as social apps show them, and a swipe hint on first use. */
+.channelPlayerStage {
+  position: relative;
+}
+.channelStoryProgress {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.channelStoryProgress li {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.35);
+}
+.channelStoryProgress li.isSeen {
+  background: #ffffff;
+}
+.channelStoryProgress li.isCurrent {
+  background: var(--color-tv-lime);
+}
+.channelSwipeHint {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.72);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.channelSwipeHintArrow {
+  color: var(--color-tv-lime);
+  font-size: 24px;
+  line-height: 1;
+  animation: channelSwipeNudge 1.2s ease-in-out infinite;
+}
+@keyframes channelSwipeNudge {
+  0%,
+  100% {
+    transform: translateY(6px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channelSwipeHintArrow {
+    animation: none;
+  }
+}
 .channelMediaDialog nav {
   display: flex;
   gap: 24px;
@@ -459,8 +555,13 @@
   .channelRow header {
     margin-bottom: 16px;
   }
+  .channelSwipeMore {
+    display: inline-flex;
+  }
+  /* The next card peeks in at the right edge, so a phone shows there is more to swipe to. */
   .channelTrack {
-    grid-auto-columns: 100%;
+    grid-auto-columns: 84%;
+    gap: 12px;
   }
 }
 

@@ -26,6 +26,20 @@ function MediaDialog({
     start = useRef<number | null>(null);
   const item = items[current],
     portrait = item.width < item.height;
+  // On a phone nothing else says the next Story is a swipe away: every time the viewer opens,
+  // say so in words until the first swipe (or a few seconds pass).
+  const [hint, setHint] = useState(
+    () =>
+      portrait &&
+      items.length > 1 &&
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(pointer: coarse)").matches),
+  );
+  useEffect(() => {
+    const timer = window.setTimeout(() => setHint(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const swiped = () => setHint(false);
   useEffect(() => {
     const element = dialog.current;
     const previous = document.activeElement as HTMLElement | null;
@@ -77,15 +91,36 @@ function MediaDialog({
         onTouchEnd={(event) => {
           const y = start.current;
           start.current = null;
-          if (portrait && y !== null && Math.abs(event.changedTouches[0].clientY - y) > 70)
+          if (portrait && y !== null && Math.abs(event.changedTouches[0].clientY - y) > 70) {
+            swiped();
             setCurrent((i) =>
               Math.max(
                 0,
                 Math.min(items.length - 1, i + (event.changedTouches[0].clientY < y ? 1 : -1)),
               ),
             );
+          }
         }}
       >
+        {portrait && items.length > 1 && (
+          <ol
+            className="channelStoryProgress"
+            aria-label={`Story ${current + 1} of ${items.length}`}
+          >
+            {items.map((story, i) => (
+              <li
+                key={story.id}
+                className={i < current ? "isSeen" : i === current ? "isCurrent" : undefined}
+              />
+            ))}
+          </ol>
+        )}
+        {hint && current < items.length - 1 && (
+          <p className="channelSwipeHint" aria-hidden="true">
+            <span className="channelSwipeHintArrow">↑</span>
+            Swipe up for the next Story
+          </p>
+        )}
         <Suspense fallback={null}>
           <FilmPlayer
             key={item.id}
@@ -102,14 +137,10 @@ function MediaDialog({
       {portrait && (
         <nav aria-label="Stories">
           {current > 0 && (
-            <button onClick={() => setCurrent((i) => i - 1)} aria-label="Previous Story">
-              ↑
-            </button>
+            <button onClick={() => setCurrent((i) => i - 1)}>↑ Previous Story</button>
           )}
           {current < items.length - 1 && (
-            <button onClick={() => setCurrent((i) => i + 1)} aria-label="Next Story">
-              ↓
-            </button>
+            <button onClick={() => setCurrent((i) => i + 1)}>Next Story ↓</button>
           )}
         </nav>
       )}
@@ -142,6 +173,14 @@ export function ChannelPlay({
     </>
   );
 }
+/** Phones only: a row holds more cards than the screen shows, so say so in words. */
+function SwipeForMore() {
+  return (
+    <span className="channelSwipeMore" aria-hidden="true">
+      Swipe for more <span>→</span>
+    </span>
+  );
+}
 export function ChannelRow({
   title,
   kind,
@@ -167,6 +206,7 @@ export function ChannelRow({
     >
       <header>
         <h2>{title}</h2>
+        {items.length > 1 ? <SwipeForMore /> : null}
         {more && items.length > 12 ? <a href={more}>More</a> : null}
       </header>
       <div className="channelTrack" ref={track}>
@@ -303,6 +343,7 @@ function ChannelFlaresContent({
     <section className="channelRow channelRow--flare" aria-label="Flares">
       <header>
         <h2>Flares</h2>
+        {items.length > 1 ? <SwipeForMore /> : null}
         {items.length > 12 && (
           <button className="channelMore" onClick={() => setShowAll(true)}>
             More
