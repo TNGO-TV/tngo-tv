@@ -11,11 +11,6 @@ const directAccountTables = [
   "community_member_profiles",
   "community_verifications",
   "community_verification_audit",
-  "academy_enrollments",
-  "academy_entitlements",
-  "academy_checkout_orders",
-  "academy_media_uploads",
-  "academy_course_covers",
   "brand_channel_follows",
   "channel_memberships",
   "creator_subscriptions",
@@ -77,18 +72,6 @@ export function ownedAccountScopes(
         scopes.push({
           table,
           where: "enrolment_id IN (SELECT id FROM enrolments WHERE account_user_id=?)",
-          values: [user.accountUserId],
-        });
-  if (tables.has("academy_enrollments"))
-    for (const table of [
-      "academy_lesson_notes",
-      "academy_lesson_resume",
-      "academy_lesson_progress",
-    ])
-      if (tables.has(table))
-        scopes.push({
-          table,
-          where: "enrollment_id IN (SELECT id FROM academy_enrollments WHERE account_user_id=?)",
           values: [user.accountUserId],
         });
   return scopes;

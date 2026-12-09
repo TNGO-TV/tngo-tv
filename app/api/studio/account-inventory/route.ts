@@ -9,7 +9,8 @@ export async function GET(request: Request) {
   const checkedAt = new Date().toISOString();
   try {
     // This Site has a dedicated D1 database. Legacy device/history tables have
-    // no organization column; scoped membership and Academy tables do.
+    // no organization column; scoped membership tables do. Academy has one course
+    // checkout (academy_d1_checkouts) and one enrolment table.
     const counts = await getD1()
       .prepare(
         `
@@ -22,8 +23,8 @@ export async function GET(request: Request) {
         (SELECT COUNT(*) FROM device_authorizations WHERE status IN ('pending', 'approved') AND expires_at > ?) AS openDeviceApprovals,
         (SELECT COUNT(*) FROM playback_progress) AS viewingHistory,
         (SELECT COUNT(*) FROM playback_progress_events) AS progressReceipts,
-        (SELECT COUNT(*) FROM academy_enrollments WHERE organization_id = ?) AS enrollments,
-        (SELECT COUNT(*) FROM academy_checkout_orders WHERE organization_id = ?) AS checkoutOrders
+        (SELECT COUNT(*) FROM enrolments WHERE status <> 'revoked') AS enrollments,
+        (SELECT COUNT(*) FROM academy_d1_checkouts) AS checkoutOrders
     `,
       )
       .bind(
@@ -34,8 +35,6 @@ export async function GET(request: Request) {
         checkedAt,
         checkedAt,
         checkedAt,
-        auth.organizationId,
-        auth.organizationId,
       )
       .first<Record<string, number>>();
     if (!counts) throw new Error("Inventory unavailable");

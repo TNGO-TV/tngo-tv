@@ -4,11 +4,11 @@ import { readFile, readdir } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { load, insert } from "./helpers/studios-fixture.mjs";
-import { seedPublishedPaidCourseWithCommerce } from "./support/academy-commerce-fixture.mjs";
+import { seedAcademyInstructor } from "./support/academy-commerce-fixture.mjs";
 async function fixture() {
  const raw = new DatabaseSync(":memory:"); raw.exec("PRAGMA foreign_keys=ON");
  for (const name of (await readdir("drizzle")).filter(n => /^\d.*\.sql$/.test(n)).sort()) raw.exec(await readFile("drizzle/" + name, "utf8"));
- seedPublishedPaidCourseWithCommerce(raw);
+ seedAcademyInstructor(raw);
  class Statement {
   constructor(sql,args=[]) { this.sql=sql; this.args=args; }
   bind(...args) { return new Statement(this.sql,args); }

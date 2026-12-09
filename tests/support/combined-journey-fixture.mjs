@@ -347,12 +347,6 @@ export function createCombinedInvitationJourney(t) {
         updated_by: users.owner.email,
       });
   }
-  insert(raw, "channel_hierarchy", {
-    id: "journey_subject_hierarchy",
-    organization_id: "org_tngo",
-    parent_channel_id: "journey_academy",
-    child_channel_id: "journey_subject",
-  });
   insert(raw, "academy_instructor_profiles", {
     channel_id: "journey_instructor",
     organization_id: "org_tngo",

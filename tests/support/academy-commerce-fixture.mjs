@@ -1,3 +1,37 @@
+/** TNGO owner, an Academy channel and a verified instructor channel on a migrated database. */
+export function seedAcademyInstructor(db, { legacyAcademyChannel = false } = {}) {
+  const owner = "owner@tngo.test";
+  db.exec(`
+    INSERT INTO organizations (id, slug, name, kind)
+    VALUES ('org_tngo', 'tngo', 'TNGO', 'platform');
+    INSERT INTO organization_memberships (id, organization_id, user_email, role, status)
+    VALUES ('stripe_owner_membership', 'org_tngo', '${owner}', 'owner', 'active');
+    INSERT INTO channels
+      (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
+    VALUES
+      ('stripe_academy_channel', 'org_tngo', '${legacyAcademyChannel ? "academy" : "firearms-101"}', '${legacyAcademyChannel ? "Academy" : "Firearms 101"}',
+       'platform', 'verified', 'active'),
+      ('stripe_instructor_channel', 'org_tngo', 'stripe-instructor', 'Stripe Instructor',
+       'instructor', 'verified', 'active');
+    INSERT INTO channel_studio_workspaces
+      (channel_id, organization_id, status, template_key, template_version,
+       terms_version, created_by, updated_by)
+    VALUES
+      ('stripe_instructor_channel', 'org_tngo', 'active', 'standard_channel_v1', 1,
+       'channel_media_terms_v1', '${owner}', '${owner}');
+    INSERT INTO academy_instructor_profiles
+      (channel_id, organization_id, display_name, created_by, updated_by)
+    VALUES
+      ('stripe_instructor_channel', 'org_tngo', 'Stripe Instructor', '${owner}', '${owner}');
+    UPDATE academy_instructor_profiles
+    SET verification_status = 'verified', verification_evidence_json = '{}',
+        verification_evidence_sha256 = '${"1".repeat(64)}', verified_by = '${owner}',
+        verified_at = CURRENT_TIMESTAMP, status = 'active', updated_by = '${owner}', version = 2
+    WHERE channel_id = 'stripe_instructor_channel';
+  `);
+}
+
+/** The pre-0228 Academy course stack, for rehearsing the historical upgrade path only. */
 export function seedPublishedPaidCourseWithCommerce(db, { legacyAcademyChannel = false } = {}) {
   const owner = "owner@tngo.test";
   db.exec(`
