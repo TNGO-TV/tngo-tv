@@ -11,9 +11,9 @@ test("Legal index and policy detail use matte broadcast charcoal", () => {
   const policySrc = read("app/legal/[policy]/page.tsx");
   const layoutSrc = read("app/legal/layout.tsx");
 
-  assert.match(indexSrc, /tngo-legal-r1/);
+  assert.match(indexSrc, /tv-surface/);
 
-  assert.match(policySrc, /tngo-legal-r1/);
+  assert.match(policySrc, /tv-surface/);
   assert.match(policySrc, /data-policy-version/);
   assert.match(policySrc, /data-policy-status/);
   assert.match(policySrc, /data-policy-sha256/);

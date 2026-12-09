@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { logError } from "../../lib/server/log";
 import { listCalendarEvents } from "../../lib/server/calendar";
 import { eventHasImage } from "../../lib/domain/calendar";
-import "./calendar-redesign.css";
 
 export const metadata: Metadata = {
   title: "Sporting calendar | TNGO TV",
@@ -67,34 +66,34 @@ export default async function CalendarPage({
   const monthHeading = formatMonthHeading(month);
 
   return (
-    <main id="main-content" className="tngo-cal-r1">
+    <main id="main-content" className="tv-surface">
       {/* HEADER & MONTH SWITCHER */}
-      <section className="border-b border-[#262A30] py-10 lg:py-14">
-        <div className="cal-container">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#262A30] pb-6">
+      <section className="border-b border-tv-line py-10 lg:py-14">
+        <div className="tv-container">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-tv-line pb-6">
             <div>
-              <div className="cal-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-                <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                 <span>COMPETITION SCHEDULE</span>
               </div>
               <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
                 Sporting Calendar
               </h1>
-              <p className="mt-3 max-w-2xl text-base text-[#9CA3AF]">
+              <p className="mt-3 max-w-2xl text-base text-tv-muted">
                 Upcoming precision rifle, practical pistol, clay target, and multi-gun matches
                 tracked by TNGO Newsroom.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link href={`/calendar?month=${prevMonth}`} className="cal-btn-ghost">
+              <Link href={`/calendar?month=${prevMonth}`} className="tv-btn-ghost">
                 ← {formatMonthHeading(prevMonth)}
               </Link>
               {month !== currentMonth ? (
-                <Link href="/calendar" className="cal-btn-ghost">
+                <Link href="/calendar" className="tv-btn-ghost">
                   This Month
                 </Link>
               ) : null}
-              <Link href={`/calendar?month=${nextMonth}`} className="cal-btn-ghost">
+              <Link href={`/calendar?month=${nextMonth}`} className="tv-btn-ghost">
                 {formatMonthHeading(nextMonth)} →
               </Link>
             </div>
@@ -102,7 +101,7 @@ export default async function CalendarPage({
 
           <div className="mt-8 flex items-center justify-between">
             <h2 className="text-2xl font-bold tracking-tight text-white">{monthHeading}</h2>
-            <span className="cal-mono text-xs uppercase tracking-wider text-[#9CA3AF]">
+            <span className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
               {events.length} {events.length === 1 ? "EVENT" : "EVENTS"}
             </span>
           </div>
@@ -114,9 +113,9 @@ export default async function CalendarPage({
                 <Link
                   key={event.id}
                   href={`/calendar/${encodeURIComponent(event.id)}`}
-                  className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                  className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
                 >
-                  <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                  <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
                     {eventHasImage(event) ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -129,14 +128,14 @@ export default async function CalendarPage({
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                     <div>
-                      <span className="cal-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                      <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                         {formatEventDate(event.date)}
                       </span>
-                      <h3 className="mt-2 text-lg font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                      <h3 className="mt-2 text-lg font-bold leading-snug text-white group-hover:text-tv-lime">
                         {event.name}
                       </h3>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#262A30] pt-3 text-xs text-[#9CA3AF]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-tv-line pt-3 text-xs text-tv-muted">
                       <span>{event.discipline || "Shooting Sports"}</span>
                       <span>{event.location}</span>
                     </div>
@@ -145,18 +144,18 @@ export default async function CalendarPage({
               ))}
             </div>
           ) : (
-            <div className="mt-6 border border-[#262A30] bg-[#141619] p-10 text-center">
+            <div className="mt-6 border border-tv-line bg-tv-panel p-10 text-center">
               <p className="text-base font-semibold text-white">
                 No published matches scheduled for {monthHeading}.
               </p>
-              <p className="mt-2 text-sm text-[#9CA3AF]">
+              <p className="mt-2 text-sm text-tv-muted">
                 Check adjacent months or visit the TNGO Newsroom for recent match reports.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link href={`/calendar?month=${nextMonth}`} className="cal-btn-lime">
+                <Link href={`/calendar?month=${nextMonth}`} className="tv-btn-lime">
                   View {formatMonthHeading(nextMonth)}
                 </Link>
-                <Link href="/news" className="cal-btn-ghost">
+                <Link href="/news" className="tv-btn-ghost">
                   TNGO Newsroom
                 </Link>
               </div>

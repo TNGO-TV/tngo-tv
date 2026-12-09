@@ -10,11 +10,11 @@ test("News index and article frame use native matte broadcast charcoal", () => {
   const indexSrc = read("app/news/page.tsx");
   const articleSrc = read("app/news/article-frame.tsx");
 
-  assert.match(indexSrc, /tngo-news-r1/);
+  assert.match(indexSrc, /tv-surface/);
   assert.match(indexSrc, /NEWS_SERIES/);
   assert.match(indexSrc, /listCalendarEvents/);
 
-  assert.match(articleSrc, /tngo-news-r1/);
+  assert.match(articleSrc, /tv-surface/);
   assert.match(articleSrc, /NewsStoryBody/);
 });
 

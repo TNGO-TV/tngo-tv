@@ -1,7 +1,6 @@
 import React from "react";
 import Link, { PublicAnchor } from "../../visitor-navigation";
 import { eventHasImage, type CalendarEvent } from "../../../lib/domain/calendar";
-import "../calendar-redesign.css";
 
 function formatEventDate(iso: string): string {
   const parsed = new Date(`${iso}T00:00:00Z`);
@@ -34,21 +33,21 @@ export function CalendarEventView({
   related: CalendarEvent[];
 }) {
   return (
-    <main id="main-content" className="tngo-cal-r1">
+    <main id="main-content" className="tv-surface">
       <article className="py-10 lg:py-14">
-        <div className="cal-container max-w-4xl">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-4">
-            <Link href="/calendar" className="cal-btn-ghost">
+        <div className="tv-container max-w-4xl">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-4">
+            <Link href="/calendar" className="tv-btn-ghost">
               ← Back to Sporting Calendar
             </Link>
-            <span className="cal-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+            <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
               {event.discipline || "COMPETITION"}
             </span>
           </div>
 
-          <div className="border border-[#262A30] bg-[#141619]">
+          <div className="border border-tv-line bg-tv-panel">
             {eventHasImage(event) ? (
-              <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+              <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={event.image}
@@ -61,16 +60,16 @@ export function CalendarEventView({
             ) : null}
 
             <div className="p-6 sm:p-10">
-              <div className="cal-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+              <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 {formatEventDate(event.date)}
               </div>
               <h1 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-5xl">
                 {event.name}
               </h1>
 
-              <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-[#262A30] pt-6 sm:grid-cols-3">
+              <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-tv-line pt-6 sm:grid-cols-3">
                 <div>
-                  <dt className="cal-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                  <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
                     DATE
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
@@ -78,7 +77,7 @@ export function CalendarEventView({
                   </dd>
                 </div>
                 <div>
-                  <dt className="cal-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                  <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
                     DISCIPLINE
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
@@ -86,7 +85,7 @@ export function CalendarEventView({
                   </dd>
                 </div>
                 <div>
-                  <dt className="cal-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
+                  <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
                     LOCATION
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
@@ -96,12 +95,12 @@ export function CalendarEventView({
               </dl>
 
               {event.link ? (
-                <div className="mt-8 border-t border-[#262A30] pt-6">
+                <div className="mt-8 border-t border-tv-line pt-6">
                   <PublicAnchor
                     href={event.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="cal-btn-lime"
+                    className="tv-btn-lime"
                   >
                     Official Match Information ↗
                   </PublicAnchor>
@@ -113,8 +112,8 @@ export function CalendarEventView({
       </article>
 
       {related.length > 0 ? (
-        <section className="border-t border-[#262A30] py-12">
-          <div className="cal-container">
+        <section className="border-t border-tv-line py-12">
+          <div className="tv-container">
             <h2 className="mb-6 text-2xl font-bold tracking-tight text-white">
               More Upcoming Events
             </h2>
@@ -123,17 +122,17 @@ export function CalendarEventView({
                 <Link
                   key={item.id}
                   href={`/calendar/${encodeURIComponent(item.id)}`}
-                  className="group flex flex-col justify-between gap-4 border border-[#262A30] bg-[#141619] p-5 transition-colors hover:border-[#C8E600]"
+                  className="group flex flex-col justify-between gap-4 border border-tv-line bg-tv-panel p-5 transition-colors hover:border-tv-lime"
                 >
                   <div>
-                    <span className="cal-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+                    <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                       {formatShortDate(item.date)}
                     </span>
-                    <h3 className="mt-2 text-base font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                    <h3 className="mt-2 text-base font-bold leading-snug text-white group-hover:text-tv-lime">
                       {item.name}
                     </h3>
                   </div>
-                  <div className="text-xs text-[#9CA3AF]">
+                  <div className="text-xs text-tv-muted">
                     {[item.discipline, item.location].filter(Boolean).join(" · ")}
                   </div>
                 </Link>
