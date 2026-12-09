@@ -43,7 +43,6 @@ const PILLAR_GROUPS: readonly StudioNavGroup[] = [
   {
     pillar: "BUSINESS",
     items: [
-      { label: "Commerce", href: "/studio/commerce" },
       { label: "Advertising", href: "/studio/advertising" },
       { label: "Partners", href: "/studio/partners" },
       { label: "Pre-rolls", href: "/studio/prerolls" },

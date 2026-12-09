@@ -124,9 +124,6 @@ test("Stripe Academy accepts test credentials only and rejects live events", () 
 
   assert.match(modules.signature, /if \(value\.livemode === true\) return "live"/);
   assert.match(modules.signature, /STRIPE_LIVE_EVENT_FORBIDDEN/);
-  assert.match(modules["academy-orders"], /session\.livemode === true/);
-  assert.match(modules.refunds, /refund\.livemode === true/);
-  assert.match(modules.disputes, /dispute\.livemode === true/);
 });
 
 test("Stripe signatures bind the exact raw body and expire after five minutes", async () => {
@@ -164,31 +161,16 @@ test("Stripe signatures bind the exact raw body and expire after five minutes", 
   assert.match(stripeHelperSource, /constantTimeEqual\(expected, signature\)/);
 });
 
-test("the webhook verifies before parsing and applies each entitlement intent exactly once", () => {
+test("the webhook verifies before parsing and only answers events a TNGO record owns", () => {
   assert.match(
     modules.signature + "\n" + routeSource,
     /rawBody = await readCappedRawBody[\s\S]*?verifyStripeTestWebhook\(\s*rawBody,[\s\S]*?JSON\.parse\(rawBody\)[\s\S]*?sha256Hex\(rawBody\)/,
   );
   assert.doesNotMatch(stripeWebhookSource, /request\.json\(|request\.text\(/);
   assert.match(modules.signature, /MAXIMUM_WEBHOOK_BYTES = 256 \* 1024/);
-  assert.match(routeSource, /const existing = await loadPaymentEvent\(db, event\.id\)/);
-  assert.match(modules.shared, /existing\.payloadSha256 !== payloadSha256/);
-  assert.match(modules.shared, /STRIPE_EVENT_PAYLOAD_CONFLICT/);
-  assert.match(modules.shared, /INSERT INTO academy_payment_events/);
-  assert.match(modules.shared, /VALUES \(\?, \?, \?, 'stripe', 'test',[\s\S]*?, 0, 'received'/);
-  assert.match(modules["academy-orders"], /retrieveStripeTestObject<CheckoutSession>/);
-  assert.match(
-    modules["academy-orders"],
-    /Number\(session\.amount_total\) !== Number\(order\.priceMinor\)/,
-  );
-  assert.match(modules["academy-orders"], /SET status = 'paid'/);
-  assert.match(modules["academy-orders"], /INSERT INTO academy_entitlements/);
-  assert.match(modules["academy-orders"], /'purchase', \?, 'active'/);
-  assert.match(modules["academy-orders"], /INSERT INTO academy_enrollments/);
-  assert.match(modules["academy-orders"], /runExactBatch\(/);
-  assert.match(modules["academy-orders"], /paid_entitlement_granted/);
-  assert.match(modules.refunds, /SET status = 'revoked', revoked_by = \?/);
-  assert.match(modules.refunds, /full_refund_revoked/);
+  // The old academy_checkout_orders ledger is gone (0228); unowned events are acknowledged.
+  assert.doesNotMatch(stripeWebhookSource, /academy_payment_events|academy_checkout_orders/);
+  assert.match(routeSource, /outcome: "event_type_unhandled"/);
 });
 
 test("the commerce migration installs guarded test ledgers and idempotency markers", async () => {

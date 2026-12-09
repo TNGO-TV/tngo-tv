@@ -22,7 +22,3 @@ export const creatorLifecycleEventTypes = new Set([
   "charge.dispute.created",
   "charge.dispute.closed",
 ]);
-
-export const refundEventTypes = new Set(["refund.created", "refund.updated", "refund.failed"]);
-
-export const disputeEventTypes = new Set(["charge.dispute.created", "charge.dispute.closed"]);

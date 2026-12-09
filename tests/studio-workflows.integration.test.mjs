@@ -225,7 +225,6 @@ test("partner draft, explicit placement, pause and delete keep public projection
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM audit_events").get().n, 4);
 });
 
-
 test("owner denial stops partner and device approval handlers before writes", async (t) => {
   const f = await fixture(t);
   f.auth.response = new Response("Denied", { status: 403 });
@@ -297,7 +296,7 @@ test("instructor approval is explicit, audited, repeatable and does not publish 
   assert.equal((await (await approve(payload)).json()).idempotent, true);
   assert.equal((await approve({ ...payload, displayName: "Changed instructor" })).status, 409);
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM channel_audit_events").get().n, 1);
-  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM academy_courses").get().n, 0);
+  assert.equal(f.raw.prepare("SELECT count(*) AS n FROM courses").get().n, 0);
   f.raw.exec("UPDATE channel_studio_workspaces SET status='suspended',version=version+1");
   assert.equal((await approve(payload)).status, 404);
 });

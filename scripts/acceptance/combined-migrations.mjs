@@ -23,8 +23,6 @@ const requiredTables = [
   "creator_submissions",
   "creator_submission_revisions",
   "creator_submission_events",
-  "academy_lesson_notes",
-  "academy_lesson_resume",
   "media_original_uploads",
   "media_original_parts",
   "media_original_receipts",
@@ -53,7 +51,8 @@ const requiredTables = [
   "merchandise_refund_operations",
   "merchandise_refund_credit_operations",
 ];
-// Tables a later migration drops on purpose (0225: Drive import and broadcast backup capture).
+// Tables a later migration drops on purpose (0225: Drive import and broadcast backup capture;
+// 0228: old Academy course stack).
 const retiredTables = new Set([
   "drive_transfer_items",
   "drive_transfer_runs",
@@ -67,6 +66,32 @@ const retiredTables = new Set([
   "broadcast_capture_control_attempts",
   "broadcast_capture_receipts",
   "broadcast_capture_sessions",
+  // 0228: the old Academy course stack and tables no code used.
+  "academy_lesson_notes",
+  "academy_lesson_resume",
+  "academy_lesson_progress",
+  "academy_marketing_opportunities",
+  "academy_media_screenings",
+  "academy_media_uploads",
+  "academy_payment_events",
+  "academy_enrollments",
+  "academy_entitlements",
+  "academy_checkout_orders",
+  "academy_course_commerce",
+  "academy_course_covers",
+  "academy_odoo_links",
+  "academy_odoo_annotations",
+  "academy_odoo_interactions",
+  "academy_odoo_view_events",
+  "academy_lessons",
+  "academy_modules",
+  "academy_courses",
+  "stream_direct_uploads",
+  "live_event_destinations",
+  "provider_webhook_receipts",
+  "editorial_decisions",
+  "channel_hierarchy",
+  "odoo_backoffice_claims",
 ]);
 const definitions = (db) =>
   db
@@ -548,8 +573,6 @@ export async function rehearseCombinedInvitationMigrations() {
       "creator_submissions",
       "creator_submission_revisions",
       "creator_submission_events",
-      "academy_lesson_notes",
-      "academy_lesson_resume",
       "channel_artwork_revocations",
       "media_original_uploads",
       "media_original_parts",

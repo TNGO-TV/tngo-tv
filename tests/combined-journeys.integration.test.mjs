@@ -5,8 +5,8 @@ import { payCreatorChannel } from './support/creator-paid-subscription-fixture.m
 import { createCombinedInvitationJourney, responseBody as body } from './support/combined-journey-fixture.mjs';
 
 function privateSnapshot(f) {
-  return Object.fromEntries(['academy_courses', 'programmes', 'episodes', 'academy_enrollments', 'academy_entitlements',
-    'academy_lesson_notes', 'academy_lesson_resume', 'academy_lesson_progress', 'academy_checkout_orders', 'official_channel_media']
+  return Object.fromEntries(['courses', 'programmes', 'episodes', 'enrolments', 'lesson_annotations', 'lesson_resume',
+    'lesson_progress', 'academy_d1_checkouts', 'official_channel_media']
     .map(table => [table, f.raw.prepare(`SELECT * FROM ${table}`).all()]));
 }
 

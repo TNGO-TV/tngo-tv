@@ -5,27 +5,21 @@ import { getD1 } from "../../../../db";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError } from "../../../../lib/server/request";
 import { StripeAcademyError } from "../../../../lib/server/stripe-academy";
-import {
-  checkoutEventTypes,
-  refundEventTypes,
-  disputeEventTypes,
-} from "../../../../lib/server/stripe-webhook/events";
-import { type WebhookDecision } from "../../../../lib/server/stripe-webhook/types";
-import {
-  WebhookRequestError,
-  recordIgnoredEvent,
-  loadPaymentEvent,
-  existingEventResponse,
-  transientResponse,
-} from "../../../../lib/server/stripe-webhook/shared";
-import { handleCheckoutEvent } from "../../../../lib/server/stripe-webhook/academy-orders";
-import { handleRefundEvent } from "../../../../lib/server/stripe-webhook/refunds";
-import { handleDisputeEvent } from "../../../../lib/server/stripe-webhook/disputes";
 import { readSignedEvent } from "../../../../lib/server/stripe-webhook/signature";
 import { handleShop } from "../../../../lib/server/stripe-webhook/shop";
 import { handleTransfer } from "../../../../lib/server/stripe-webhook/settlements";
 import { handleBilling } from "../../../../lib/server/stripe-webhook/billing-orders";
 import { handleCreator } from "../../../../lib/server/stripe-webhook/creator-subscriptions";
+
+function transientResponse() {
+  return Response.json(
+    {
+      error: "STRIPE_WEBHOOK_RETRY",
+      message: "The Stripe event could not be committed safely; retrying is safe.",
+    },
+    { status: 503, headers: { "cache-control": "no-store", "retry-after": "30" } },
+  );
+}
 
 export async function POST(request: Request) {
   const signed = await readSignedEvent(request);
@@ -67,48 +61,12 @@ export async function POST(request: Request) {
   try {
     const creator = await handleCreator(db, event, payloadSha256);
     if (creator) return creator;
-    const existing = await loadPaymentEvent(db, event.id);
-    const replay = existingEventResponse(existing, payloadSha256, event.id);
-    if (replay) return replay;
-
-    let decision: WebhookDecision;
-    if (checkoutEventTypes.has(event.type)) {
-      decision = await handleCheckoutEvent(db, event, payloadSha256);
-    } else if (refundEventTypes.has(event.type)) {
-      decision = await handleRefundEvent(db, event, payloadSha256);
-    } else if (disputeEventTypes.has(event.type)) {
-      decision = await handleDisputeEvent(db, event, payloadSha256);
-    } else {
-      decision = await recordIgnoredEvent(
-        db,
-        event,
-        payloadSha256,
-        event.objectId,
-        null,
-        "event_type_unhandled",
-      );
-    }
-
+    // No TNGO record answers to this event: acknowledge it so Stripe stops retrying.
     return Response.json(
-      {
-        accepted: true,
-        eventId: event.id,
-        status: decision.status,
-        outcome: decision.outcomeCode,
-        orderId: decision.orderId,
-      },
+      { accepted: true, eventId: event.id, status: "ignored", outcome: "event_type_unhandled" },
       { headers: { "cache-control": "no-store" } },
     );
   } catch (reason) {
-    if (reason instanceof WebhookRequestError) {
-      if (
-        reason.status >= 500 &&
-        !request.signal.aborted &&
-        !(reason instanceof Error && reason.name === "AbortError")
-      )
-        logError("payments.webhook.process", reason, { request, status: reason.status });
-      return apiError(reason.code, reason.message, reason.status);
-    }
     if (reason instanceof StripeAcademyError) {
       if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
         logError("payments.webhook.provider", reason, {
@@ -117,17 +75,6 @@ export async function POST(request: Request) {
         });
       return apiError(reason.code, reason.message, Math.max(500, reason.status));
     }
-
-    try {
-      const raced = await loadPaymentEvent(db, event.id);
-      const replay = existingEventResponse(raced, payloadSha256, event.id);
-      if (replay) return replay;
-    } catch (error) {
-      if (!request.signal.aborted && !(error instanceof Error && error.name === "AbortError"))
-        logError("payments.webhook.replay", error, { request, status: 503 });
-      // The common transient response below also covers a failed replay lookup.
-    }
-
     if (!request.signal.aborted && !(reason instanceof Error && reason.name === "AbortError"))
       logError("payments.webhook.process", reason, { request, status: 503 });
     return transientResponse();

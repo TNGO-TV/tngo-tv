@@ -479,10 +479,6 @@
       "route": "/studio/channel-access",
       "source": "app/studio/channel-access/page.tsx"
     },
-    "/studio/commerce": {
-      "route": "/studio/commerce",
-      "source": "app/studio/commerce/page.tsx"
-    },
     "/studio/community-verification": {
       "route": "/studio/community-verification",
       "source": "app/studio/community-verification/page.tsx"

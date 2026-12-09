@@ -126,8 +126,8 @@ test("signed checkout completion verifies subscription, invoice, payment and cha
   assert.equal(receipt.allocation.participantMinor, 8200);
   assert.equal(receipt.accountingAuthority, "tngo");
   assert.equal(receipt.remotePosting, "not_requested");
-  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_payment_events").get().n, 0);
-  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_entitlements").get().n, 0);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_d1_checkouts").get().n, 0);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM enrolments").get().n, 0);
   const other = await f.as({ ...f.user, accountUserId: "clerk:user_other" }, () =>
     f.deps.getCreatorSubscriptionBilling(f.db, { ...f.user, accountUserId: "clerk:user_other" }),
   );
