@@ -1,4 +1,4 @@
-import { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import { PublicAnchor } from "../visitor-navigation";
 import { ChannelLinkIcon, type ChannelLink } from "../channels/channel-link-icons";
 
 /**

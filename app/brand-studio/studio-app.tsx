@@ -9,12 +9,10 @@ import BrandMediaRightsEditor from "./brand-media-rights-editor";
 import BrandMediaPrivatePreview from "./brand-media-private-preview";
 import { BrandVideoCategoryEditor } from "./brand-video-category";
 import BrandPublicProfile from "./brand-public-profile";
-import { Placecard } from "../home-sections/placecard";
 import "./studio-tools.css";
 import "./distribution-tools.css";
 import { StudioFrame, isStudioArea, type StudioArea } from "./studio-frame";
 import { useStudioOverview } from "./studio-overview";
-import type { RouteLayouts } from "../figma-layouts/figma-layout-view";
 import { StudioCaptions } from "./studio-captions";
 import CreatorSubmissions from "./creator-submissions";
 import { PublisherTrust } from "./publisher-trust";
@@ -402,7 +400,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 /** The one Channel Studio app for every brand and channel, drawn in the route's Studio frame. */
-export default function StudioApp({ frames }: { frames: RouteLayouts }) {
+export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
   const loadSequence = useRef(0);
   const authoritySequence = useRef(0);
   const [activeArea, setActiveArea] = useState<StudioArea>("overview");
@@ -937,6 +935,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
 
   const [profileRevision, setProfileRevision] = useState(0);
   const overview = useStudioOverview({
+    review: kind === "brand",
     authoritySequence,
     profileRevision,
     openProfile: () => selectArea("appearance"),
@@ -951,7 +950,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
       return media ? safeArtwork(media) : null;
     },
   });
-  const zinzan = frames.route === "/brand-studio" && Boolean(selectedAccess?.zinzanEnabled);
+  const zinzan = kind === "brand" && Boolean(selectedAccess?.zinzanEnabled);
   const tabs = {
     area: activeArea === "zinzan" && !zinzan ? ("overview" as const) : activeArea,
     select: selectArea,
@@ -978,7 +977,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
   if (loadingSession || !session || session.channels.length === 0) {
     return (
       <StudioFrame
-        frames={frames}
+        kind={kind}
         tabs={tabs}
         tool={
           loadingSession
@@ -1006,8 +1005,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
     );
   }
 
-  if (tabs.area === "overview")
-    return <StudioFrame frames={frames} tabs={tabs} overview={overview} />;
+  if (tabs.area === "overview") return <StudioFrame kind={kind} tabs={tabs} overview={overview} />;
 
   const body = {
     content: (
@@ -1072,13 +1070,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
           {loadingChannel ? (
             <p role="status">Loading the channel library…</p>
           ) : data.media.length === 0 ? (
-            <div className="studioTiles">
-              <article className="studioTile">
-                <div className="studioTileMedia">
-                  <Placecard kind="film" />
-                </div>
-              </article>
-            </div>
+            <p className="tv-empty">No media in this channel yet.</p>
           ) : (
             <div className="studioTiles">
               {data.media.map((media) => {
@@ -1103,11 +1095,7 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
                       className="studioTileMedia"
                       aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}
                     >
-                      {artwork ? (
-                        <img src={artwork} alt="" />
-                      ) : (
-                        <Placecard kind={isVideo ? "film" : "image"} />
-                      )}
+                      {artwork && <img src={artwork} alt="" />}
                       {isVideo && privatePlaybackReady && (
                         <BrandMediaPrivatePreview
                           channelSlug={selectedSlug}
@@ -2040,13 +2028,12 @@ export default function StudioApp({ frames }: { frames: RouteLayouts }) {
       </>
     ),
     analytics: <ChannelViewTotals key={selectedSlug} slug={selectedSlug} />,
-    // The Zin.Zan panel is drawn empty by the frame; the Zin.Zan build fills it.
-    zinzan: null,
+    zinzan: <p className="tv-empty">Zin.Zan product tagging for this channel is not ready yet.</p>,
   }[tabs.area];
 
   return (
     <StudioFrame
-      frames={frames}
+      kind={kind}
       tabs={tabs}
       tool={{
         body: (

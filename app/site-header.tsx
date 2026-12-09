@@ -2,7 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import Link from "./figma-layouts/visitor-navigation";
+import Link from "./visitor-navigation";
 import { HeaderAccount, headerSignInHref, useHeaderWorkspaces } from "./account/account-panel";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./site-header.css";

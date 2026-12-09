@@ -124,8 +124,8 @@ test("Social profiles show Flares and Stories only: films stay in Watch", async 
 
 test("Social and Watch links point each format at its own home", async () => {
   const home = await read("app/homepage-view.tsx");
-  assert.match(home, /Flares: "\/social"/);
-  assert.match(home, /Stories: "\/social\/stories"/);
+  assert.match(home, /title: "Flares",[^}]*href: "\/social",/);
+  assert.match(home, /title: "Stories",[^}]*href: "\/social\/stories",/);
   assert.doesNotMatch(home, /watch\?tab=|watch\/short-form/);
   const creators = await read("app/creators/page.tsx");
   assert.doesNotMatch(creators, /watch\?tab=|watch\/short-form/);

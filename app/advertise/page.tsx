@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
-import Link from "../figma-layouts/visitor-navigation";
+import Link from "../visitor-navigation";
 import "./advertise-redesign.css";
 
 export const metadata: Metadata = {

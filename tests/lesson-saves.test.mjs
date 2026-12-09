@@ -1,7 +1,7 @@
-import { videoModel } from "./support/figma-layout-fixture.mjs";
+import { videoModel } from "./support/page-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { load, slideModel } from "./support/figma-layout-fixture.mjs";
+import { load, slideModel } from "./support/page-fixture.mjs";
 
 const model = await slideModel();
 const { LessonSaves } = await load("app/course-studio/lesson-saves.ts", model);

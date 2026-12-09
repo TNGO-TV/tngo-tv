@@ -4,7 +4,6 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest, NextResponse } from "next/server.js";
-import * as figma from "./support/figma-layout-fixture.mjs";
 import { load, insert, studiosFixture } from "./helpers/studios-fixture.mjs";
 
 const site = "https://tngo.tv";
@@ -57,13 +56,9 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
   const redirect = (location) => {
     throw Object.assign(new Error("redirect"), { location });
   };
-  const { JoinFrame } = await load("app/sign-up/join-frame.tsx", {
-    React,
-    ...figma.bind,
-    layouts: await figma.layout("sign-up"),
-    FigmaLayoutView: figma.FigmaLayoutView,
-    bindFooter: () => {},
-  });
+  const Link = ({ prefetch: _prefetch, ...props }) => React.createElement("a", props);
+  const accessKit = await load("app/access-kit/access-shell.tsx", { React, Link });
+  const { JoinScreen } = await load("app/sign-up/join-screen.tsx", { React, ...accessKit });
   const { JoinIntroductionFrame } = await load("app/sign-up/join-introduction-frame.tsx", {
     React,
   });
@@ -77,7 +72,7 @@ test("join follows Clerk, checkout, account-bound Billing return, current verifi
       redirect,
       AccountScreen: (props) =>
         React.createElement("a", { href: props.returnTo }, "Create account"),
-      JoinFrame,
+      JoinScreen,
       JoinIntroductionFrame,
       CommunityProfilePage: () => React.createElement("div", {}, "community profile frame"),
       CheckoutButton: () => React.createElement("button", {}, "Checkout"),

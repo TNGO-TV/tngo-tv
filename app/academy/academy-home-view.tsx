@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "../figma-layouts/visitor-navigation";
+import Link from "../visitor-navigation";
 import { academyChannels, academyChannelPath } from "../../lib/domain/academy-layout";
 import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";

@@ -6,12 +6,11 @@ import test from "node:test";
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
-test("Account hub uses matte broadcast charcoal without FigmaLayoutView", () => {
+test("Account hub uses matte broadcast charcoal", () => {
   const pageSrc = read("app/account/page.tsx");
   const frameSrc = read("app/account/account-frame.tsx");
 
   assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
   assert.match(frameSrc, /tv-surface/);
-  assert.doesNotMatch(frameSrc, /FigmaLayoutView|figma-layouts/);
 });

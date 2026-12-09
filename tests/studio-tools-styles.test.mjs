@@ -158,25 +158,24 @@ test("the old Studio stylesheets are deleted", async () => {
     assert.doesNotMatch(await read(`app/brand-studio/${file}.tsx`), /bsPortal|studio-portal\.css/);
 });
 
-test("tools render in the frame's panel with the shared frame styles", async () => {
+test("tools render in the Studio panel with the site colour tokens", async () => {
   assert.match(await read("app/brand-studio/studio-frame.tsx"), /import "\.\/studio-tools\.css";/);
   const shared = await read("app/brand-studio/studio-tools.css");
-  const foundation = await read("app/figma-page-frame.css");
+  const foundation = (await read("app/globals.css")).toLowerCase();
   for (const [token, color] of Object.entries({
     panel: "#151816",
     border: "#303630",
     text: "#f4f5ef",
     muted: "#a5ada5",
     accent: "#c5da20",
-    placeholder: "#2a2e2b",
   })) {
     assert.ok(shared.includes(`var(--${token})`), `Studio uses the ${token} token`);
-    assert.ok(foundation.includes(`--${token}: ${color};`), `Approved ${token} colour`);
+    assert.ok(foundation.includes(`--${token}:${color}`), `Approved ${token} colour`);
   }
   assert.match(shared, /min-height: 48px/);
   assert.match(shared, /border-radius: 6px/);
   assert.match(shared, /min-height: 46px/);
   const app = await read("app/brand-studio/studio-app.tsx");
-  assert.match(app, /<Placecard kind=\{isVideo \? "film" : "image"\} \/>/);
+  assert.doesNotMatch(app, /Placecard/);
   assert.doesNotMatch(app, /From private media to Studio review/);
 });

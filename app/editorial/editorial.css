@@ -220,7 +220,6 @@
   }
 }
 @media (max-width: 700px) {
-  /* Foundations/News phone gutters stay 40/20; Homepage 56/20 is scoped in home-approved.css */
   .edSection {
     padding: 40px 20px;
   }
@@ -274,7 +273,7 @@
   }
 }
 @media (max-width: 700px) {
-  /* TNGO TV Figma 78:560 Bottom bar / Phone — 390×76 */
+  /* Phone bottom bar, 390×76. */
 }
 /* Player geometry stays inside the explicitly shaped editorial media slot. */
 .edPage .wxPlayer {

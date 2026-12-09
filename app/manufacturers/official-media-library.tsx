@@ -10,8 +10,7 @@ import { captureProductEvent } from "../../lib/client/product-analytics";
 import { TngoPlayer, type TngoPlayerPhase } from "../player/tngo-player";
 
 /**
- * Owner order 2026-10-24 ~15:49 PT (America/Los_Angeles): empty = Figma placecards,
- * not hide-empty. Brand channel rows keep structure walkable when the library is empty
+ * Empty rows show neutral tiles, not hide-empty. Brand channel rows keep structure walkable when the library is empty
  * (Films 16:9, Stories 9:16, Flares 4:5). Neutral frames only — no titles or invented media.
  */
 export const SHOW_ROW_PLACEHOLDERS = true;
@@ -445,7 +444,7 @@ function RowArtwork({ item, ratio, alt }: { item: MediaItem; ratio: number; alt:
   return <img key={sources[attempt]} ref={check} src={sources[attempt]} srcSet={`${sources[attempt]} 1x`} width={Math.round(1080 * ratio)} height={1080} alt={alt} loading="lazy" data-fits={fits ? "true" : "false"} onLoad={(event) => check(event.currentTarget)} onError={next} />;
 }
 
-/** A tile at the row's Figma shape with its Figma label. It stands in for media that has not arrived. */
+/** A neutral tile at the row's shape. It stands in for media that has not arrived. */
 export function BrandRowPlaceholder({ kind = "film" }: { kind?: "film" | "story" | "flare" }) {
   return <div className="brandRowTile brandRowTile--placeholder"><div className="brandRowMedia" data-placeholder-kind={kind}></div></div>;
 }

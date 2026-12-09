@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "../../figma-layouts/visitor-navigation";
+import Link from "../../visitor-navigation";
 import type { PublishedAcademyCourse } from "../../../lib/server/academy-public";
 import { formatCourseDuration, humanize } from "../academy-components";
 import { formatCoursePrice } from "./media";

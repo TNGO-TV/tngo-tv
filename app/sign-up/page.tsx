@@ -7,7 +7,7 @@ import { getAccess } from "../../lib/server/access";
 import { AccountScreen } from "../account/account-screen";
 import CommunityProfilePage from "../account/community/page";
 import { JoinIntroductionFrame } from "./join-introduction-frame";
-import { JoinFrame } from "./join-frame";
+import { JoinScreen } from "./join-screen";
 import "../invite/invite.css";
 import { CheckoutButton } from "./checkout-button";
 import "./join.css";
@@ -52,12 +52,12 @@ export default async function SignUpPage({
     const community = "/account/community?" + new URLSearchParams({ join_return_to: destination });
     if (params.checkout_return === "1")
       return (
-        <JoinFrame title="Verify your membership">
+        <JoinScreen title="Verify your membership">
           <p>Every TNGO member is verified. It keeps out bots and faceless accounts.</p>
           <a className="invitationButton" href={community}>
             Start verification
           </a>
-        </JoinFrame>
+        </JoinScreen>
       );
     if (params.verification !== "1") redirect(community);
     return (
@@ -72,7 +72,7 @@ export default async function SignUpPage({
   }
   const member = level === "member";
   return (
-    <JoinFrame title={member ? "Welcome to TNGO" : "Join TNGO"}>
+    <JoinScreen title={member ? "Welcome to TNGO" : "Join TNGO"}>
       {member ? (
         <>
           <p>You&apos;re verified. Welcome to TNGO.</p>
@@ -92,6 +92,6 @@ export default async function SignUpPage({
           {params.checkout_return === "1" && <a href={resume}>Continue</a>}
         </>
       )}
-    </JoinFrame>
+    </JoinScreen>
   );
 }

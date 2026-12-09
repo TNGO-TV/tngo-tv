@@ -2,17 +2,8 @@
 
 import QRCode from "qrcode";
 import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import {
-  FigmaLayoutView,
-  type LayoutNode,
-  type RouteLayouts,
-} from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
-import { bindFooter } from "../figma-layouts/footer";
-import layouts from "../figma-layouts/data/tv.json";
 import { TngoPlayer } from "../player/tngo-player";
-
-const frames = layouts as unknown as RouteLayouts;
+import { PageHead } from "../ui/page-head";
 
 type Activation = {
   deviceCode: string;
@@ -68,8 +59,8 @@ function wait(milliseconds: number, signal: AbortSignal) {
   });
 }
 
-/** Focusable frame controls (film tiles and Connect television) for remote arrow keys. */
-const CARD = ".figmaBoundButton, .figmaExact a[data-figma-node]";
+/** Focusable controls (film tiles and Connect television) for remote arrow keys. */
+const CARD = ".tvCard";
 
 function duration(value: number) {
   const minutes = Math.floor(value / 60);
@@ -321,95 +312,116 @@ export default function TelevisionPage() {
     }
   };
 
-  const items = catalog?.rails.flatMap((rail) => rail.items) ?? [];
-  // The bindings only build event handlers; the credential and progress refs are read when a handler runs.
-  // eslint-disable-next-line react-hooks/refs
-  const bindings = bindDevices(frames, (tree, set) => {
-    const connect = tree.section("Connect your television");
-    if (connect) {
-      set(
-        tree.children(connect).find((node: LayoutNode) => node.text?.startsWith("QR code")),
-        {
-          grow: true,
-          element: (
-            <div className="tvPairing">
-              {phase === "waiting" && activation ? (
-                <>
-                  <img
-                    src={activation.qrDataUrl}
-                    srcSet={`${activation.qrDataUrl} 2x`}
-                    alt="QR code to approve this television"
-                    width={180}
-                    height={180}
-                  />
-                  <p>
-                    <strong>{activation.userCode}</strong> ·{" "}
-                    {activation.verificationUri.replace(/^https?:\/\//, "")}
-                  </p>
-                </>
-              ) : null}
-              <p role="status" aria-live="polite">
-                {message}
-              </p>
-            </div>
-          ),
-        },
-      );
-      const button = tree.find(connect, "Button")[0];
-      if (phase === "waiting" && activation)
-        set(button, {
-          href: activation.verificationUriComplete,
-          label: "Connect television: open the approval page",
-        });
-      else if (phase === "expired" || phase === "error")
-        set(button, {
-          onClick: () => window.location.reload(),
-          label: "Connect television: create a new code",
-        });
-      else if (phase === "ready")
-        set(button, {
-          onClick: () => document.querySelector<HTMLElement>(CARD)?.focus(),
-          label: "Connect television: choose a film",
-        });
-      else set(button, { disabled: true, onClick: () => undefined, label: "Connect television" });
-    }
-    const stage = tree.section("Now playing");
-    const slot = stage && tree.children(stage).find((node: LayoutNode) => node.text === null);
-    if (slot && nowPlaying)
-      set(slot, {
-        element: (
-          <div className="tvStage">
-            <TngoPlayer
-              key={nowPlaying.session.manifestUrl}
-              mode="film"
-              title={nowPlaying.item.title}
-              manifestUrl={nowPlaying.session.manifestUrl}
-              startOnMount
-              onMedia={onMedia}
-            />
-            <button type="button" className="tvBack" onClick={() => void closePlayer()} autoFocus>
-              Back to films
-            </button>
-          </div>
-        ),
-      });
-    const films = tree.section("Films");
-    if (films)
-      tree.find(films, "Tile").forEach((tile: LayoutNode, index) => {
-        const item = items[index];
-        if (!item) return;
-        set(tile, { onClick: () => void play(item), label: `Play ${item.title}` });
-        set(tree.textNamed(tile, "Title"), { text: item.title });
-        set(tree.textNamed(tile, "Meta"), {
-          text: `${item.channelName} · ${duration(item.durationSeconds)}`,
-        });
-      });
-    bindFooter(tree, set);
-  });
+  const rails = catalog?.rails.filter((rail) => rail.items.length) ?? [];
+  const connect =
+    phase === "waiting" && activation ? (
+      <a className="tv-btn-lime tvCard" href={activation.verificationUriComplete}>
+        Connect television
+      </a>
+    ) : phase === "expired" || phase === "error" ? (
+      <button type="button" className="tv-btn-lime tvCard" onClick={() => window.location.reload()}>
+        Create a new code
+      </button>
+    ) : phase === "ready" ? null : (
+      <button type="button" className="tv-btn-lime" disabled>
+        Connect television
+      </button>
+    );
 
   return (
-    <div onKeyDownCapture={handleKeys}>
-      <FigmaLayoutView layouts={frames} bindings={bindings} />
-    </div>
+    <main id="main-content" className="tv-surface" onKeyDownCapture={handleKeys}>
+      <PageHead
+        eyebrow="TNGO TV"
+        title="Scan. Approve. Watch."
+        lede="Scan the code with your phone, approve this television, then choose a film."
+      />
+      <section className="tv-section">
+        <div className="tv-container grid gap-6">
+          {phase !== "ready" && (
+            <section className="tv-panel" aria-labelledby="tv-connect">
+              <h2 id="tv-connect" className="mb-4 text-xl font-bold">
+                Connect your television
+              </h2>
+              <div className="tvPairing">
+                {phase === "waiting" && activation ? (
+                  <>
+                    <img
+                      src={activation.qrDataUrl}
+                      srcSet={`${activation.qrDataUrl} 2x`}
+                      alt="QR code to approve this television"
+                      width={180}
+                      height={180}
+                    />
+                    <p>
+                      <strong className="tv-mono">{activation.userCode}</strong> ·{" "}
+                      {activation.verificationUri.replace(/^https?:\/\//, "")}
+                    </p>
+                  </>
+                ) : null}
+              </div>
+              {connect && <div className="tv-actions mt-4">{connect}</div>}
+            </section>
+          )}
+          <p className="tv-status" role="status" aria-live="polite">
+            {message}
+          </p>
+          {nowPlaying && (
+            <section className="tv-panel" aria-labelledby="tv-playing">
+              <h2 id="tv-playing" className="mb-4 text-xl font-bold">
+                Now playing
+              </h2>
+              <div className="tvStage">
+                <TngoPlayer
+                  key={nowPlaying.session.manifestUrl}
+                  mode="film"
+                  title={nowPlaying.item.title}
+                  manifestUrl={nowPlaying.session.manifestUrl}
+                  startOnMount
+                  onMedia={onMedia}
+                />
+                <button
+                  type="button"
+                  className="tv-btn-ghost tvBack"
+                  onClick={() => void closePlayer()}
+                  autoFocus
+                >
+                  Back to films
+                </button>
+              </div>
+            </section>
+          )}
+          {phase !== "ready" ? (
+            <p className="tv-empty">Films appear once this television is approved.</p>
+          ) : rails.length === 0 ? (
+            <p className="tv-empty">No films are available yet.</p>
+          ) : (
+            rails.map((rail) => (
+              <section key={rail.id} aria-labelledby={`tv-rail-${rail.id}`}>
+                <h2 id={`tv-rail-${rail.id}`} className="mb-4 text-xl font-bold">
+                  {rail.title}
+                </h2>
+                <ul className="tvFilms">
+                  {rail.items.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="tvCard tvFilm"
+                        aria-label={`Play ${item.title}`}
+                        onClick={() => void play(item)}
+                      >
+                        <span className="tvFilmTitle">{item.title}</span>
+                        <span className="tv-mono tvFilmMeta">
+                          {item.channelName} · {duration(item.durationSeconds)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+      </section>
+    </main>
   );
 }

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useViewport } from "./device-hint";
-import Link from "./figma-layouts/visitor-navigation";
+import Link from "./visitor-navigation";
 import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-editorial";
 import { emptyHomeNewsFeed, type HomeNewsFeed, type HomeNewsStory } from "../lib/domain/home-news";
 import type { CalendarEvent } from "../lib/domain/calendar";
@@ -12,224 +12,6 @@ import { AgeGateBoundary } from "./age-gate";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
-
-type HomeContentNode = { id: string; parent: string | null; name: string; text: string | null };
-export type HomeBinding = { media?: HomeMediaRecord; text?: string; href?: string };
-
-const routes: Record<string, string> = {
-  Home: "/",
-  Watch: "/watch",
-  Brands: "/brands",
-  Creators: "/creators",
-  Academy: "/academy",
-  News: "/news",
-  Flares: "/social",
-  Stories: "/social/stories",
-  Films: "/watch",
-  "Sign in": "/sign-in",
-  "Join TNGO": "/sign-up",
-  Advertise: "/advertise",
-  Contact: "/enquire",
-};
-
-/** Legacy D1 slot-binding helper retained for device-frame binding contracts. */
-export function homeBindings(
-  nodes: HomeContentNode[],
-  media: readonly HomeMediaRecord[],
-  feed: HomeNewsFeed = emptyHomeNewsFeed(),
-  events: readonly CalendarEvent[] = [],
-) {
-  const result = new Map<string, HomeBinding>();
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const kids = (node: HomeContentNode) => nodes.filter((child) => child.parent === node.id);
-  const descendants = (node: HomeContentNode): HomeContentNode[] => [
-    node,
-    ...kids(node).flatMap(descendants),
-  ];
-  const ancestors = (node: HomeContentNode): HomeContentNode[] =>
-    node.parent ? [byId.get(node.parent)!, ...ancestors(byId.get(node.parent)!)] : [];
-  const records = new Map(visibleHomeMedia(media).map((item) => [item.slot, item]));
-  function bindMedia(node: HomeContentNode, slot: string) {
-    const item = records.get(slot);
-    if (item) result.set(node.id, { media: item, href: item.href || undefined });
-  }
-  for (const node of nodes) {
-    const chain = ancestors(node);
-    const section = chain.find((parent) => /^\d/.test(parent.name));
-    const parent = chain[0];
-    if (/^1 · Hero/.test(node.name)) {
-      const slot = node.id.startsWith("78:") ? "hero-phone" : "hero";
-      bindMedia(node, slot);
-      const title = records.get(slot)?.title;
-      if (title)
-        for (const child of descendants(node))
-          if (child.text === "Headline") result.set(child.id, { text: title });
-    }
-    if (node.text === "Headline" && section?.name.startsWith("2 ·") && records.get("intro")?.title)
-      result.set(node.id, { text: records.get("intro")!.title });
-    if (node.name === "App screen") bindMedia(node, "app-screen");
-    if (section?.name.startsWith("3 ·") && node.name === "Button" && routes[parent?.name ?? ""])
-      result.set(node.id, { href: routes[parent.name] });
-    if (
-      section?.name.startsWith("5 ·") &&
-      node.text === null &&
-      ["Hit", "Miss", "Flip", "Bunker"].includes(node.name)
-    )
-      result.set(node.id, { href: routes.Flares });
-    if (node.name !== "Media slot") continue;
-    if (section?.name.startsWith("2 ·")) bindMedia(node, "intro");
-    if (section?.name.startsWith("3 ·")) bindMedia(node, `channel-${parent.name.toLowerCase()}`);
-    if (section?.name.startsWith("4 ·")) bindMedia(node, parent.name.toLowerCase());
-    if (section?.name.startsWith("7 ·"))
-      bindMedia(node, `opportunity-${parent.name.toLowerCase()}`);
-    if (section?.name.startsWith("8 ·")) {
-      const slug = parent.name.toLowerCase().replaceAll(" ", "-");
-      bindMedia(node, `academy-${slug}`);
-    }
-    if (parent?.name === "App") {
-      const index = kids(parent)
-        .filter((child) => child.name === "Media slot")
-        .indexOf(node);
-      bindMedia(node, ["app-icon", "app-store", "google-play"][index]);
-    }
-  }
-  const newsSection = nodes.find((node) => /^6 · News/.test(node.name));
-  if (newsSection)
-    for (const node of descendants(newsSection)) {
-      const chain = ancestors(node);
-      if (node.name === "Row header") {
-        const title = descendants(node).find((child) => child.name === "Title")?.text;
-        const anchors: Record<string, string> = {
-          News: "feature",
-          Sport: "sport",
-          "Brand Spotlight": "brand-spotlight",
-          "Industry Watch": "industry-watch",
-        };
-        const more = kids(node).find((child) => child.name === "More");
-        if (title && anchors[title] && more)
-          result.set(more.id, { href: `/news#${anchors[title]}` });
-      }
-      let story;
-      if (node.name === "Feature" || (node.name === "Tile" && node.parent === newsSection.id))
-        story = feed.lead;
-      if (
-        node.name === "Item" &&
-        (node.parent === newsSection.id || chain.some((parent) => parent.name.startsWith("Latest")))
-      )
-        story =
-          feed.side[
-            kids(byId.get(node.parent!)!)
-              .filter((child) => child.name === "Item")
-              .indexOf(node)
-          ];
-      if (node.name === "Tile") {
-        const row = chain.find((parent) => / row$| · swipe →$/.test(parent.name));
-        const category = row?.name
-          .replace(/ row$| · swipe →$/, "")
-          .toLowerCase()
-          .replaceAll(" ", "-") as keyof HomeNewsFeed["categories"];
-        if (row && feed.categories[category])
-          story =
-            feed.categories[category][
-              kids(row)
-                .filter((child) => child.name === "Tile")
-                .indexOf(node)
-            ];
-      }
-      if (!story) continue;
-      result.set(node.id, { href: story.href });
-      for (const child of descendants(node)) {
-        if (child.name === "Media" || child.name === "Media slot") {
-          if (story.image)
-            result.set(child.id, {
-              media: {
-                slot: "news",
-                image: story.image,
-                srcSet: story.srcSet,
-                muxPlaybackId: null,
-                width: 1920,
-                height: 1080,
-                title: story.headline,
-                alt: story.alt,
-                href: story.href,
-                published: 1,
-              },
-            });
-        } else if (child.text === "Title") result.set(child.id, { text: story.headline });
-        else if (child.text === "Label") result.set(child.id, { text: story.date });
-      }
-    }
-  const months = [...new Set(events.map((event) => event.date.slice(0, 7)))].slice(0, 3);
-  const monthStrip = nodes.find((node) => node.name === "Months");
-  if (monthStrip)
-    kids(monthStrip).forEach((tab, index) => {
-      const label = descendants(tab).find(
-        (child) => child.text === "Month" || child.text === "All",
-      );
-      if (!label) return;
-      const date = new Date();
-      date.setUTCDate(1);
-      date.setUTCMonth(date.getUTCMonth() + index);
-      const month = months[index] ?? date.toISOString().slice(0, 7);
-      result.set(tab.id, { href: label.text === "All" ? "/calendar" : `/calendar?month=${month}` });
-      if (label.text !== "All" && events.length && months[index])
-        result.set(label.id, {
-          text: new Date(month + "-01T12:00:00Z").toLocaleDateString("en-GB", {
-            month: "short",
-            timeZone: "UTC",
-          }),
-        });
-    });
-  const feature = events.find(
-    (event) =>
-      event.image &&
-      event.imageWidth &&
-      event.imageHeight &&
-      Math.abs(event.imageWidth / event.imageHeight - 16 / 9) < 0.002,
-  );
-  const featureNode = nodes.find((node) => node.name === "Next event");
-  if (feature && featureNode) {
-    const candidate = visibleHomeMedia([
-      {
-        slot: "calendar-feature",
-        image: feature.image,
-        muxPlaybackId: null,
-        width: feature.imageWidth!,
-        height: feature.imageHeight!,
-        title: feature.name,
-        alt: feature.name,
-        href: feature.link,
-        published: feature.published,
-      },
-    ])[0];
-    if (candidate) {
-      result.set(featureNode.id, { href: feature.link || `/calendar/${feature.id}` });
-      for (const child of descendants(featureNode))
-        if (child.name === "Media slot") result.set(child.id, { media: candidate });
-    }
-  }
-  const eventRows = nodes.filter((node) => node.name === "Event row");
-  eventRows.forEach((row, index) => {
-    const event = events[index];
-    if (!event) return;
-    result.set(row.id, { href: event.link || `/calendar/${event.id}` });
-    for (const child of descendants(row)) {
-      if (child.text === "Title") result.set(child.id, { text: event.name });
-      if (child.text === "Label")
-        result.set(child.id, {
-          text: [event.discipline, event.location].filter(Boolean).join(" · "),
-        });
-      if (child.text === "DD") result.set(child.id, { text: event.date.slice(8, 10) });
-      if (child.text === "MON")
-        result.set(child.id, {
-          text: new Date(`${event.date}T12:00:00Z`)
-            .toLocaleString("en-ZA", { month: "short", timeZone: "UTC" })
-            .toUpperCase(),
-        });
-    }
-  });
-  return result;
-}
 
 const ECOSYSTEM_PILLARS = [
   {
@@ -542,8 +324,6 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
   );
 }
 
-export type HomeFrames = Record<string, unknown>;
-
 function customSectionTitle(
   section: HomepageContent["sections"][number] | undefined,
   defaultName: string,
@@ -578,7 +358,6 @@ export function HomepageView(props: {
   news?: HomeNewsFeed;
   events?: readonly CalendarEvent[];
   preview?: boolean;
-  frames?: HomeFrames;
 }) {
   const { device } = useViewport();
   // Members never see "Join TNGO": the session cookie is read after hydration.

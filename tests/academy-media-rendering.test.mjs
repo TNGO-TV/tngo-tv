@@ -61,11 +61,11 @@ function load(relative) {
 const media = load("app/academy/_ui/media.tsx");
 const components = load("app/academy/academy-components.tsx");
 
-test("missing and loading course covers retain labeled media slots without playback", () => {
+test("missing and loading course covers keep a neutral media slot without playback", () => {
   for (const src of [null, "/course-cover.jpg"]) {
     const markup = renderToStaticMarkup(React.createElement(media.Media, { src }));
-    assert.match(markup, /data-placecard="true"/);
-    assert.match(markup, /Image 16:9 · 1920×1080/);
+    assert.match(markup, /data-placeholder-kind=/);
+    assert.doesNotMatch(markup, /1920×1080|Image 16:9/);
     assert.match(markup, /aspect-ratio:16\s*\/\s*9/);
   }
 });
@@ -88,7 +88,7 @@ test("empty and partially populated course rows keep their requested tile count"
     const markup = renderToStaticMarkup(
       React.createElement(media.CourseFilmRow, { courses, min: 3 }),
     );
-    assert.equal((markup.match(/data-placecard="true"/g) ?? []).length, 3);
+    assert.equal((markup.match(/data-placeholder-kind=/g) ?? []).length, 3);
     assert.equal(
       (markup.match(/class="acCourseCard acPlacecard"/g) ?? []).length,
       3 - courses.length,

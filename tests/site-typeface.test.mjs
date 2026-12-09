@@ -46,10 +46,7 @@ test("Latin text loads only the LatinSymbols file; the full file is fetched only
     read("../public/fonts/PlusJakartaSans-LatinSymbols.woff2").then(woff2Characters),
     read("../app/layout.tsx").then((bytes) => bytes.toString("utf8")),
   ]);
-  for (const [file, family] of [
-    ["../app/globals.css", "Plus Jakarta Sans"],
-    ["../app/figma-layouts/figma-layout.css", "TNGO Exact Metrics"],
-  ]) {
+  for (const [file, family] of [["../app/globals.css", "Plus Jakarta Sans"]]) {
     const css = (await read(file)).toString("utf8").replace(/@media print\s*\{[\s\S]*?\}\s*\}/, "");
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
       .map(([, body]) => body)

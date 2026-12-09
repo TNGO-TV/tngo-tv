@@ -1,4 +1,4 @@
-import Link from "../figma-layouts/visitor-navigation";
+import Link from "../visitor-navigation";
 import "./editorial.css";
 export function RowHeading({
   title,

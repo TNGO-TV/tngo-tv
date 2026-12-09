@@ -1,7 +1,6 @@
 dist
 .sites-runtime
 drizzle
-app/figma-layouts/data
 public
 vendor
 docs/testing

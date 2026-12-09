@@ -1,5 +1,5 @@
 import React from "react";
-import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import Link, { PublicAnchor } from "../visitor-navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { logError } from "../../lib/server/log";

@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { FigmaLayoutView, type RouteLayouts } from "../figma-layouts/figma-layout-view";
-import { bindDevices } from "../figma-layouts/bind";
-import { bindFooter } from "../figma-layouts/footer";
+import Link from "next/link";
+import { PageHead } from "../ui/page-head";
 
 const storageKey = "tngo:brand-access:invitation";
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
-const FORM_ID = "channel-invitation";
 type AcceptedMembership = {
   channelName: string;
   channelSlug: string;
@@ -19,15 +17,9 @@ const roleLabels = {
   brand_viewer: "Channel viewer",
 } as const;
 
-/** Channel invitation frames (/brand-access, /channel-access): the invitation code (from the
- * secure link fragment or pasted), Accept invitation, Sign in, and the Channel access result. */
-export function ChannelAccessFrame({
-  layouts,
-  returnTo,
-}: {
-  layouts: RouteLayouts;
-  returnTo: string;
-}) {
+/** Channel invitations (/brand-access, /channel-access): the invitation code (from the secure
+ * link fragment or pasted), Accept invitation, Sign in, and the channel access it grants. */
+export function ChannelAccess({ returnTo }: { returnTo: string }) {
   const [token, setToken] = useState("");
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
@@ -98,45 +90,61 @@ export function ChannelAccessFrame({
     }
   }
 
-  const bindings = bindDevices(layouts, (tree, set) => {
-    const card = tree.section("Channel invitation");
-    if (card) {
-      set(tree.find(card, "Input")[0], {
-        input: { form: FORM_ID, name: "token", label: "Invitation code", autoComplete: "off" },
-      });
-      for (const button of tree.find(card, "Button")) {
-        const label = tree.textIn(button)?.text;
-        if (label === "Accept invitation")
-          set(button, { submit: FORM_ID, disabled: working, label });
-        if (label === "Sign in")
-          set(button, { href: `/sign-in?return_to=${encodeURIComponent(returnTo)}` });
-      }
-    }
-    const result = tree.section("Channel access");
-    const detail = result && tree.children(result).filter((node) => node.text !== null)[1];
-    if (detail && membership)
-      set(detail, {
-        links: [
-          { text: `${membership.channelName} · ${roleLabels[membership.role]} · ` },
-          {
-            text: "Open Channel Studio",
-            href: `/channel-studio?channel=${encodeURIComponent(membership.channelSlug)}`,
-          },
-        ],
-      });
-    else if (detail && message) set(detail, { text: message });
-    bindFooter(tree, set);
-  });
-
   return (
-    <>
-      <form id={FORM_ID} onSubmit={accept} hidden />
-      {message ? (
-        <div className="figmaExactStatus" role="alert">
-          {message}
+    <main id="main-content" className="tv-surface">
+      <PageHead
+        narrow
+        eyebrow="TNGO TV"
+        title="Your official channel starts here."
+        lede="Accept the invitation your channel sent you. Sign in with the invited email address first."
+      />
+      <section className="tv-section">
+        <div className="tv-container tv-container--narrow grid gap-6">
+          {membership ? (
+            <div className="tv-panel" role="status">
+              <h2 className="mb-2 text-xl font-bold">Channel access</h2>
+              <p className="mb-4">
+                {membership.channelName} · {roleLabels[membership.role]}
+              </p>
+              <Link
+                className="tv-btn-lime"
+                href={`/channel-studio?channel=${encodeURIComponent(membership.channelSlug)}`}
+              >
+                Open Channel Studio
+              </Link>
+            </div>
+          ) : (
+            <form className="tv-panel tv-form" onSubmit={accept}>
+              <h2 className="text-xl font-bold">Channel invitation</h2>
+              <label className="tv-field">
+                Invitation code
+                <input
+                  className="tv-input"
+                  name="token"
+                  autoComplete="off"
+                  placeholder={token ? "Saved from your invitation link" : undefined}
+                />
+              </label>
+              <div className="tv-actions">
+                <button type="submit" className="tv-btn-lime" disabled={working}>
+                  Accept invitation
+                </button>
+                <Link
+                  className="tv-btn-ghost"
+                  href={`/sign-in?return_to=${encodeURIComponent(returnTo)}`}
+                >
+                  Sign in
+                </Link>
+              </div>
+            </form>
+          )}
+          {message ? (
+            <p className="tv-status" role="alert">
+              {message}
+            </p>
+          ) : null}
         </div>
-      ) : null}
-      <FigmaLayoutView layouts={layouts} bindings={bindings} />
-    </>
+      </section>
+    </main>
   );
 }
