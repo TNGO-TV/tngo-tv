@@ -818,7 +818,7 @@ test("actual creator member uploads private media, creates a draft and completes
   assert.equal(provisioned, 0, "viewer denial occurs before the provider");
   const mismatchResponse = await upload("brand_admin", uploadRequest("story"));
   assert.equal(mismatchResponse.status, 400);
-  assert.match(JSON.stringify(await mismatchResponse.json()), /Stories must be 9:16/);
+  assert.match(JSON.stringify(await mismatchResponse.json()), /Stories must be exactly 9:16/);
   assert.equal(
     provisioned,
     0,

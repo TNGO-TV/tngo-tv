@@ -3,7 +3,8 @@ import test from "node:test";
 import {load,studiosFixture} from "./helpers/studios-fixture.mjs";
 const domain=await load("lib/domain/brand-presentation.ts");
 test("only exact media shapes reach public presentation",()=>{
- for(const [w,h,shape] of [[1920,1080,"film"],[1080,1920,"story"],[1080,1350,"flare"]])assert.equal(domain.exactMediaShape(w,h,shape),true);
+ for(const [w,h,shape] of [[1920,1080,"film"],[1080,1920,"story"],[1080,1350,"flare"],[3840,2160,"film"],[2160,3840,"story"],[2160,2700,"flare"],[1440,1800,"flare"]])assert.equal(domain.exactMediaShape(w,h,shape),true);
+ for(const [w,h,shape] of [[1350,1688,"flare"],[960,540,"film"],[1921,1080,"film"]])assert.equal(domain.exactMediaShape(w,h,shape),false);
  for(const [w,h,shape] of [[676,1280,"story"],[1080,1080,"flare"],[0,0,"film"],[NaN,1080,"film"]])assert.equal(domain.exactMediaShape(w,h,shape),false);
 });
 test("presentation intersects publication authority with owned, ready metadata",async()=>{
