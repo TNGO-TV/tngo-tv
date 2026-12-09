@@ -1,196 +1,22 @@
-/* TNGO.TV Phase 1 Redesign — Locked Matte Broadcast Charcoal System */
+/* The homepage on the shared kit (app/ui/kit.css): its own backdrops, tabs and app badges. */
 
-html:has(#home-exact.tngo-home-r1),
-body:has(#home-exact.tngo-home-r1) {
-  background-color: #0b0c0e;
-  color: #ffffff;
-  color-scheme: dark;
-  overflow-x: clip;
-  margin: 0;
-  padding: 0;
-}
-
-#home-exact.tngo-home-r1 {
-  --r1-bg: #0b0c0e;
-  --r1-surface: #141619;
-  --r1-surface-2: #1b1e23;
-  --r1-border: #262a30;
-  --r1-border-strong: #363c45;
-  --r1-ink: #ffffff;
-  --r1-muted: #9ca3af;
-  --r1-subtle: #6b7280;
-  --r1-lime: #c8e600;
-  --r1-lime-hover: #d6f511;
-  --r1-lime-ink: #0b0c0e;
-  --r1-font-sans:
-    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
-  --r1-font-mono:
-    ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-
+#home-exact {
   position: relative;
-  background-color: var(--r1-bg);
-  color: var(--r1-ink);
-  font-family: var(--r1-font-sans);
   font-size: 16px;
   line-height: 1.55;
   min-height: 100dvh;
-  overflow-x: clip;
-  -webkit-font-smoothing: antialiased;
   isolation: isolate;
 }
-
-#home-exact.tngo-home-r1 *,
-#home-exact.tngo-home-r1 *::before,
-#home-exact.tngo-home-r1 *::after {
-  box-sizing: border-box;
-}
-
-#home-exact.tngo-home-r1 a {
+#home-exact a {
   text-decoration: none;
 }
-
-#home-exact.tngo-home-r1 :focus-visible {
-  outline: 2px solid var(--r1-lime);
+#home-exact :focus-visible {
+  outline: 2px solid var(--color-tv-lime);
   outline-offset: 2px;
 }
 
-.r1-container {
-  width: 100%;
-  max-width: 1320px;
-  margin-inline: auto;
-  padding-inline: 20px;
-}
-
-@media (min-width: 768px) {
-  .r1-container {
-    padding-inline: 32px;
-  }
-}
-
-.r1-mono {
-  font-family: var(--r1-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Header */
-.r1-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(11, 12, 14, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--r1-border);
-}
-
-.r1-header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 70px;
-}
-
-.r1-nav-links {
-  display: none;
-  align-items: center;
-  gap: 4px;
-}
-
-@media (min-width: 1080px) {
-  .r1-nav-links {
-    display: flex;
-  }
-}
-
-.r1-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 6px 11px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--r1-muted);
-  border-bottom: 2px solid transparent;
-  transition:
-    color 140ms ease,
-    border-color 140ms ease;
-}
-
-.r1-nav-link:hover,
-.r1-nav-link[aria-current="page"] {
-  color: var(--r1-ink);
-}
-
-.r1-nav-link[aria-current="page"] {
-  border-bottom-color: var(--r1-lime);
-}
-
-.r1-mobile-only {
-  display: inline-flex;
-}
-
-@media (min-width: 1080px) {
-  .r1-mobile-only {
-    display: none !important;
-  }
-}
-
-@media (max-width: 639px) {
-  .r1-desktop-sm {
-    display: none !important;
-  }
-}
-
-/* Buttons */
-.r1-btn-lime {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 22px;
-  background: var(--r1-lime);
-  color: var(--r1-lime-ink);
-  border: 1px solid var(--r1-lime);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 140ms ease;
-}
-
-.r1-btn-lime:hover {
-  background: var(--r1-lime-hover);
-}
-
-.r1-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
-  background: var(--r1-surface);
-  color: var(--r1-ink);
-  border: 1px solid var(--r1-border);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
-}
-
-.r1-btn-ghost:hover {
-  border-color: var(--r1-border-strong);
-  background: var(--r1-surface-2);
-}
-
-/* Broadcast Dark Visual Canvas (Fallback when CMS D1 slot has no media yet) */
-.r1-stage-backdrop {
+/* A dark canvas where a CMS slot has no media yet. */
+.homeStageBackdrop {
   background:
     radial-gradient(
       circle at 78% 36%,
@@ -200,8 +26,7 @@ body:has(#home-exact.tngo-home-r1) {
     ),
     linear-gradient(135deg, #0d0f12 0%, #141619 52%, #0b0c0e 100%);
 }
-
-.r1-card-backdrop {
+.homeCardBackdrop {
   background:
     radial-gradient(
       circle at 80% 25%,
@@ -212,8 +37,8 @@ body:has(#home-exact.tngo-home-r1) {
     linear-gradient(145deg, #16191e 0%, #0e1013 100%);
 }
 
-/* Ecosystem Switchboard Tabs */
-.r1-eco-tab {
+/* Ecosystem switchboard tabs */
+.homeEcoTab {
   text-align: left;
   background: transparent;
   border-left: 2px solid transparent;
@@ -223,43 +48,39 @@ body:has(#home-exact.tngo-home-r1) {
     border-color 140ms ease,
     color 140ms ease;
 }
-
-.r1-eco-tab[aria-selected="true"] {
-  background: var(--r1-surface);
-  border-left-color: var(--r1-lime);
-  color: var(--r1-ink);
+.homeEcoTab[aria-selected="true"] {
+  background: var(--color-tv-panel);
+  border-left-color: var(--color-tv-lime);
+  color: #ffffff;
 }
-
 @media (max-width: 1023px) {
-  .r1-eco-tab[aria-selected="true"] {
+  .homeEcoTab[aria-selected="true"] {
     border-left-color: transparent;
-    border-bottom: 2px solid var(--r1-lime);
+    border-bottom: 2px solid var(--color-tv-lime);
   }
 }
 
-.r1-app-badges {
+.homeAppBadges {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
-
-.r1-app-badges > a[data-slot="app-icon"] {
+.homeAppBadges > a[data-slot="app-icon"] {
   width: 64px;
   height: 64px;
   display: inline-flex;
 }
-
-.r1-app-badges > a[data-slot="app-store"],
-.r1-app-badges > a[data-slot="google-play"] {
+.homeAppBadges > a[data-slot="app-store"],
+.homeAppBadges > a[data-slot="google-play"] {
   height: 44px;
   display: inline-flex;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #home-exact.tngo-home-r1 *,
-  #home-exact.tngo-home-r1 *::before,
-  #home-exact.tngo-home-r1 *::after {
+  #home-exact *,
+  #home-exact *::before,
+  #home-exact *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }

@@ -10,10 +10,10 @@ test("Shop catalogue and ShopApp use matte broadcast charcoal without wireframe 
   const pageSrc = read("app/shop/page.tsx");
   const appSrc = read("app/shop/shop-app.tsx");
 
-  assert.match(pageSrc, /tngo-shop-r1/);
+  assert.match(pageSrc, /tv-surface/);
   assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
 
-  assert.match(appSrc, /tngo-shop-r1/);
+  assert.match(appSrc, /tv-surface/);
   assert.doesNotMatch(appSrc, /TextPlaceholder/);
 });

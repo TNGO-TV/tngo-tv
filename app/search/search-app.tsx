@@ -50,11 +50,11 @@ export function SearchApp() {
   }, [engaged, query, tab, retry]);
 
   return (
-    <main id="main-content" className="tngo-search-r1">
-      <section className="sr-container py-10 lg:py-14">
-        <header className="border-b border-[#262A30] pb-8">
-          <div className="sr-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-            <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+    <main id="main-content" className="tv-surface">
+      <section className="tv-container py-10 lg:py-14">
+        <header className="border-b border-tv-line pb-8">
+          <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+            <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
             <span>TNGO CATALOGUE SEARCH</span>
           </div>
           <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
@@ -116,7 +116,7 @@ export function SearchApp() {
                   </p>
                   <Link
                     href="/sign-in?return_to=%2Fsearch"
-                    className="sr-btn-lime"
+                    className="tv-btn-lime"
                     data-tv-focus=""
                   >
                     Sign in to search
@@ -127,7 +127,7 @@ export function SearchApp() {
                   <p className="text-sm text-[#D1D5DB]">Search is temporarily unavailable.</p>
                   <button
                     type="button"
-                    className="sr-btn-lime"
+                    className="tv-btn-lime"
                     onClick={() => setRetry((value) => value + 1)}
                     data-tv-focus=""
                   >
@@ -147,7 +147,7 @@ export function SearchApp() {
                 data-kind={item.kind}
                 data-tv-focus=""
               >
-                <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
                   {item.image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -162,10 +162,10 @@ export function SearchApp() {
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4">
-                  <span className="sr-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8E600]">
+                  <span className="tv-mono text-[10px] font-semibold uppercase tracking-wider text-tv-lime">
                     {item.kind}
                   </span>
-                  <h2 className="text-base font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                  <h2 className="text-base font-bold leading-snug text-white group-hover:text-tv-lime">
                     {item.title}
                   </h2>
                 </div>
@@ -174,7 +174,7 @@ export function SearchApp() {
           </div>
 
           {engaged && !loading && !error && items.length === 0 ? (
-            <div className="mt-4 border border-[#262A30] bg-[#141619] p-8 text-center text-sm text-[#9CA3AF]">
+            <div className="mt-4 border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
               {query.trim()
                 ? `No matching results for “${query.trim()}”.`
                 : "Type a keyword to search films, courses, brands, and news."}

@@ -1,25 +1,3 @@
-.tngo-search-r1 {
-  min-height: calc(100vh - 72px);
-  background: #0b0c0e;
-  color: #ffffff;
-  font-family:
-    "Plus Jakarta Sans",
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
-}
-
-.sr-container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-.sr-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
 .sr-input {
   width: 100%;
   min-height: 50px;
@@ -68,25 +46,6 @@
   border-color: #c8e600;
   color: #0b0c0e;
   font-weight: 800;
-}
-
-.sr-btn-lime {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 0 16px;
-  background: #c8e600;
-  border: 1px solid #c8e600;
-  color: #0b0c0e;
-  font-size: 13px;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.sr-btn-lime:hover {
-  background: #d6f51a;
 }
 
 .sr-status {

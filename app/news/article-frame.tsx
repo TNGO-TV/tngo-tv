@@ -99,16 +99,16 @@ export async function ArticleFrame({
       : null;
 
   return (
-    <main id="main-content" className="tngo-news-r1">
+    <main id="main-content" className="tv-surface">
       <article className="py-10 lg:py-14">
-        <div className="nw-container max-w-4xl">
+        <div className="tv-container max-w-4xl">
           {/* Breadcrumb & Series */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#262A30] pb-4">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-4">
             <div className="flex items-center gap-3">
-              <Link href="/news" className="nw-btn-ghost">
+              <Link href="/news" className="tv-btn-ghost">
                 ← Back to Newsroom
               </Link>
-              <span className="nw-mono text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+              <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 {seriesTitle(article.series)}
               </span>
             </div>
@@ -138,18 +138,18 @@ export async function ArticleFrame({
               {article.headline}
             </h1>
             {article.blurb ? (
-              <p className="mt-4 text-lg leading-relaxed text-[#9CA3AF]">{article.blurb}</p>
+              <p className="mt-4 text-lg leading-relaxed text-tv-muted">{article.blurb}</p>
             ) : null}
-            <div className="nw-mono mt-5 flex flex-wrap items-center gap-4 text-xs text-[#9CA3AF]">
+            <div className="tv-mono mt-5 flex flex-wrap items-center gap-4 text-xs text-tv-muted">
               <time dateTime={article.editionDate}>{displayEditionDate(article.editionDate)}</time>
-              {preview ? <span className="text-[#C8E600]">STUDIO PREVIEW</span> : null}
+              {preview ? <span className="text-tv-lime">STUDIO PREVIEW</span> : null}
             </div>
           </header>
 
           {/* Hero Photo */}
           {heroSrc ? (
             <figure className="mb-10">
-              <div className="aspect-video w-full overflow-hidden border border-[#262A30] bg-[#141619]">
+              <div className="aspect-video w-full overflow-hidden border border-tv-line bg-tv-panel">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={heroSrc}
@@ -166,7 +166,7 @@ export async function ArticleFrame({
                 />
               </div>
               {article.imageCredit ? (
-                <figcaption className="mt-2 text-xs text-[#9CA3AF]">
+                <figcaption className="mt-2 text-xs text-tv-muted">
                   {article.imageCredit}
                 </figcaption>
               ) : null}
@@ -180,8 +180,8 @@ export async function ArticleFrame({
 
           {/* Brand Spotlight Review Film & Channel Link */}
           {review ? (
-            <section className="mt-10 border border-[#262A30] bg-[#141619] p-6">
-              <div className="nw-mono mb-3 text-xs font-semibold uppercase tracking-wider text-[#C8E600]">
+            <section className="mt-10 border border-tv-line bg-tv-panel p-6">
+              <div className="tv-mono mb-3 text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 REVIEW FILM
               </div>
               <h2 className="mb-4 text-xl font-bold text-white">{review.title}</h2>
@@ -197,17 +197,17 @@ export async function ArticleFrame({
           ) : null}
 
           {spotlight?.brandHref ? (
-            <div className="mt-8 flex flex-wrap gap-3 border-t border-[#262A30] pt-6">
+            <div className="mt-8 flex flex-wrap gap-3 border-t border-tv-line pt-6">
               {review ? (
                 <Link
                   prefetch={false}
                   href={`/watch/films/${encodeURIComponent(review.id)}`}
-                  className="nw-btn-lime"
+                  className="tv-btn-lime"
                 >
                   Watch Review Film
                 </Link>
               ) : null}
-              <Link prefetch={false} href={spotlight.brandHref} className="nw-btn-ghost">
+              <Link prefetch={false} href={spotlight.brandHref} className="tv-btn-ghost">
                 Visit Brand Channel
               </Link>
             </div>
@@ -217,8 +217,8 @@ export async function ArticleFrame({
 
       {/* Related Stories */}
       {related.length > 0 ? (
-        <section className="border-t border-[#262A30] py-12">
-          <div className="nw-container">
+        <section className="border-t border-tv-line py-12">
+          <div className="tv-container">
             <h2 className="mb-6 text-2xl font-bold tracking-tight text-white">
               More from TNGO News
             </h2>
@@ -228,9 +228,9 @@ export async function ArticleFrame({
                   prefetch={false}
                   key={item.slug}
                   href={articlePath(item.slug)}
-                  className="group flex flex-col border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+                  className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
                 >
-                  <div className="aspect-video w-full overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]">
+                  <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
                     {hasNewsPhoto(item) ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -244,10 +244,10 @@ export async function ArticleFrame({
                     ) : null}
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                    <h3 className="text-base font-bold leading-snug text-white group-hover:text-[#C8E600]">
+                    <h3 className="text-base font-bold leading-snug text-white group-hover:text-tv-lime">
                       {item.headline}
                     </h3>
-                    <time className="nw-mono text-xs text-[#9CA3AF]" dateTime={item.editionDate}>
+                    <time className="tv-mono text-xs text-tv-muted" dateTime={item.editionDate}>
                       {displayEditionDate(item.editionDate)}
                     </time>
                   </div>

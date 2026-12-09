@@ -169,22 +169,22 @@ function EnquiryForm({
           : `Enquiries for ${route.label} are unavailable right now. Please try again later.`);
 
   return (
-    <div className="tngo-enq-r1">
+    <div className="tv-surface">
       <form id={FORM_ID} onSubmit={submit} hidden>
         <input name="website" tabIndex={-1} autoComplete="off" />
       </form>
 
       <main id="main-content" className="py-10 lg:py-16">
-        <div className="enq-container">
-          <div className="border-b border-[#262A30] pb-6">
-            <div className="enq-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-              <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+        <div className="tv-container">
+          <div className="border-b border-tv-line pb-6">
+            <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+              <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
               <span>TNGO DESK ROUTING · CONTACT</span>
             </div>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Contact the TNGO Team
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-tv-muted sm:text-base">
               Select the right TNGO desk for advertising, official brand channels, creator films, or
               Academy teaching. Every enquiry receives a reference number.
             </p>
@@ -194,14 +194,14 @@ function EnquiryForm({
             {/* Left: Live Enquiry Form */}
             <section
               aria-label="Enquiry form"
-              className="border border-[#262A30] bg-[#141619] p-6 sm:p-8 lg:col-span-7"
+              className="border border-tv-line bg-tv-panel p-6 sm:p-8 lg:col-span-7"
             >
               {status ? (
                 <div
                   role={reference ? "status" : "alert"}
                   className={`mb-6 border px-4 py-3 text-sm font-medium ${
                     reference
-                      ? "border-[#C8E600] bg-[#0B0C0E] text-[#C8E600]"
+                      ? "border-tv-lime bg-tv-ink text-tv-lime"
                       : "border-[#7F1D1D] bg-[#1F1214] text-[#FCA5A5]"
                   }`}
                 >
@@ -316,14 +316,14 @@ function EnquiryForm({
                   <span>{route.consent}</span>
                 </label>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#262A30] pt-5">
-                  <span className="enq-mono text-xs text-[#9CA3AF]">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-tv-line pt-5">
+                  <span className="tv-mono text-xs text-tv-muted">
                     DESK: {route.label.toUpperCase()}
                   </span>
                   <button
                     type="submit"
                     form={FORM_ID}
-                    className="enq-btn-lime"
+                    className="tv-btn-lime"
                     disabled={busy || !available}
                   >
                     {busy ? "Sending…" : "Send enquiry"}
@@ -334,8 +334,8 @@ function EnquiryForm({
 
             {/* Right: Operational Desks & 3-Step Process */}
             <aside className="flex flex-col gap-6 lg:col-span-5">
-              <div className="border border-[#262A30] bg-[#141619] p-6">
-                <p className="enq-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+              <div className="border border-tv-line bg-tv-panel p-6">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   OPERATIONAL DESKS
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
@@ -349,12 +349,12 @@ function EnquiryForm({
                         onClick={() => selectIntent(option.intent)}
                         className={`flex items-center justify-between border px-4 py-3 text-left text-sm font-semibold transition-colors ${
                           active
-                            ? "border-[#C8E600] bg-[#0B0C0E] text-white"
-                            : "border-[#262A30] bg-[#0B0C0E]/60 text-[#9CA3AF] hover:border-[#4B5563] hover:text-white"
+                            ? "border-tv-lime bg-tv-ink text-white"
+                            : "border-tv-line bg-tv-ink/60 text-tv-muted hover:border-[#4B5563] hover:text-white"
                         }`}
                       >
                         <span>{option.label}</span>
-                        <span className="enq-mono text-[11px] text-[#C8E600]">
+                        <span className="tv-mono text-[11px] text-tv-lime">
                           {active ? "SELECTED" : "SELECT"}
                         </span>
                       </button>
@@ -363,21 +363,21 @@ function EnquiryForm({
                 </div>
               </div>
 
-              <div className="border border-[#262A30] bg-[#141619] p-6">
-                <p className="enq-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+              <div className="border border-tv-line bg-tv-panel p-6">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   WHAT HAPPENS NEXT
                 </p>
                 <div className="mt-4 flex flex-col gap-4">
                   {PROCESS_STEPS.map((step) => (
                     <div
                       key={step.code}
-                      className="border-t border-[#262A30] pt-4 first:border-t-0 first:pt-0"
+                      className="border-t border-tv-line pt-4 first:border-t-0 first:pt-0"
                     >
-                      <span className="enq-mono text-xs font-semibold text-[#C8E600]">
+                      <span className="tv-mono text-xs font-semibold text-tv-lime">
                         {step.code}
                       </span>
                       <h2 className="mt-1 text-base font-bold text-white">{step.title}</h2>
-                      <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]">{step.body}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-tv-muted">{step.body}</p>
                     </div>
                   ))}
                 </div>

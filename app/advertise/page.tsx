@@ -2,7 +2,6 @@ import React from "react";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import Link from "../visitor-navigation";
-import "./advertise-redesign.css";
 
 export const metadata: Metadata = {
   title: "Advertising & sponsorship enquiries | TNGO TV",
@@ -70,34 +69,29 @@ export default function AdvertisePage() {
   return (
     <>
       <AgeGateBoundary />
-      <main id="main-content" className="tngo-adv-r1">
+      <main id="main-content" className="tv-surface">
         {/* 1. HERO */}
-        <section className="border-b border-[#262A30] py-10 lg:py-16">
-          <div className="adv-container">
-            <div className="border border-[#262A30] bg-[#141619] p-6 sm:p-10 lg:p-14">
+        <section className="border-b border-tv-line py-10 lg:py-16">
+          <div className="tv-container">
+            <div className="border border-tv-line bg-tv-panel p-6 sm:p-10 lg:p-14">
               <div className="max-w-3xl">
-                <div className="adv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-[#C8E600]">
-                  <span className="h-2 w-2 rounded-full bg-[#C8E600]" aria-hidden="true" />
+                <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+                  <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                   <span>TNGO ADVERTISING · VERIFIED HUMAN REACH</span>
                 </div>
                 <h1 className="mt-3 text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
-                  Reach Shooters With{" "}
-                  <span className="block text-[#C8E600]">Independent Media.</span>
+                  Reach Shooters With <span className="block text-tv-lime">Independent Media.</span>
                 </h1>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-tv-muted sm:text-lg">
                   Put your hardware, optics, ammunition, and field gear in front of real verified
                   adult shooters across video broadcasts, news, and Academy—with transparent
                   reporting and zero platform censorship.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link
-                    prefetch={false}
-                    href="/enquire?intent=advertising"
-                    className="adv-btn-lime"
-                  >
+                  <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
                     Start an Advertising Enquiry
                   </Link>
-                  <Link prefetch={false} href="/brands" className="adv-btn-ghost">
+                  <Link prefetch={false} href="/brands" className="tv-btn-ghost">
                     Explore Official Brands
                   </Link>
                 </div>
@@ -107,10 +101,10 @@ export default function AdvertisePage() {
         </section>
 
         {/* 2. FOUR ADVERTISING STANDARDS */}
-        <section className="border-b border-[#262A30] bg-[#0E1013] py-12 lg:py-16">
-          <div className="adv-container">
-            <div className="border-b border-[#262A30] pb-5">
-              <p className="adv-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+        <section className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
+          <div className="tv-container">
+            <div className="border-b border-tv-line pb-5">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 THE TNGO STANDARD
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -120,15 +114,13 @@ export default function AdvertisePage() {
 
             <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {ADVERTISING_PILLARS.map((item) => (
-                <article key={item.code} className="border border-[#262A30] bg-[#141619] p-6">
+                <article key={item.code} className="border border-tv-line bg-tv-panel p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="adv-mono text-xs font-semibold text-[#C8E600]">
-                      {item.code}
-                    </span>
-                    <span className="adv-mono text-[11px] text-[#9CA3AF]">{item.label}</span>
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
+                    <span className="tv-mono text-[11px] text-tv-muted">{item.label}</span>
                   </div>
                   <h3 className="mt-3 text-lg font-bold text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{item.detail}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>
                 </article>
               ))}
             </div>
@@ -136,10 +128,10 @@ export default function AdvertisePage() {
         </section>
 
         {/* 3. SPONSORSHIP & PLACEMENT FORMATS */}
-        <section className="border-b border-[#262A30] py-12 lg:py-16">
-          <div className="adv-container">
-            <div className="border-b border-[#262A30] pb-5">
-              <p className="adv-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+        <section className="border-b border-tv-line py-12 lg:py-16">
+          <div className="tv-container">
+            <div className="border-b border-tv-line pb-5">
+              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 CAMPAIGN FORMATS
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -151,20 +143,18 @@ export default function AdvertisePage() {
               {PLACEMENT_FORMATS.map((fmt) => (
                 <article
                   key={fmt.code}
-                  className="flex flex-col justify-between border border-[#262A30] bg-[#141619]"
+                  className="flex flex-col justify-between border border-tv-line bg-tv-panel"
                 >
                   <div className="p-6">
-                    <span className="adv-mono text-xs font-semibold text-[#C8E600]">
-                      {fmt.code}
-                    </span>
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">{fmt.code}</span>
                     <h3 className="mt-2 text-xl font-bold text-white">{fmt.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{fmt.body}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-tv-muted">{fmt.body}</p>
                   </div>
-                  <div className="border-t border-[#262A30] px-6 py-4">
+                  <div className="border-t border-tv-line px-6 py-4">
                     <Link
                       prefetch={false}
                       href={fmt.href}
-                      className="adv-mono text-xs font-semibold text-[#C8E600] hover:text-white"
+                      className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                     >
                       {fmt.cta} →
                     </Link>
@@ -177,26 +167,26 @@ export default function AdvertisePage() {
 
         {/* 4. EDITORIAL SEPARATION FIREWALL & ENQUIRY CTA */}
         <section className="py-12 lg:py-16">
-          <div className="adv-container">
-            <div className="grid grid-cols-1 gap-8 border border-[#262A30] bg-[#141619] p-7 lg:grid-cols-12 lg:items-center lg:p-10">
+          <div className="tv-container">
+            <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
               <div className="lg:col-span-7">
-                <p className="adv-mono text-xs font-semibold tracking-wider text-[#C8E600]">
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   EDITORIAL SEPARATION FIREWALL
                 </p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Clear Disclosure Protects Both Readers and Partners
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#9CA3AF]">
+                <p className="mt-3 text-sm leading-relaxed text-tv-muted">
                   Partner sponsorships, featured brand spots, and advertising placements are always
                   explicitly labeled and never purchase editorial coverage or influence TNGO
                   Newsroom reporting.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                <Link prefetch={false} href="/enquire?intent=advertising" className="adv-btn-lime">
+                <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
                   Contact Advertising Desk
                 </Link>
-                <Link prefetch={false} href="/brand-channel-guide" className="adv-btn-ghost">
+                <Link prefetch={false} href="/brand-channel-guide" className="tv-btn-ghost">
                   Brand Channel Guide
                 </Link>
               </div>
