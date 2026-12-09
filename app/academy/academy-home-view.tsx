@@ -17,8 +17,7 @@ const ACADEMY_STANDARDS = [
   {
     code: "02",
     title: "Chaptered Video & Drills",
-    detail:
-      "Structured multi-lesson modules with searchable transcripts, timed standards, and measurable progress.",
+    detail: "Structured multi-lesson modules with timed standards and measurable progress.",
   },
   {
     code: "03",
@@ -28,19 +27,9 @@ const ACADEMY_STANDARDS = [
   },
 ] as const;
 
-function EmptyCourseSlots({ count = 3, caption }: { count?: number; caption: string }) {
-  return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="border border-tv-line bg-tv-panel">
-          <div className="tv-neutral-box aspect-video" aria-hidden="true" />
-          <div className="p-5">
-            <p className="text-xs text-tv-muted">{caption}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+/** One plain line when a course list is empty; never rows of placeholder cards. */
+function EmptyCourseMessage({ text }: { text: string }) {
+  return <p className="border border-tv-line bg-tv-panel p-5 text-sm text-tv-muted">{text}</p>;
 }
 
 export function AcademyHomeView({
@@ -306,52 +295,50 @@ export function AcademyHomeView({
                 ))}
               </div>
             ) : (
-              <EmptyCourseSlots
-                count={3}
-                caption="Published Academy courses matching this selection appear here."
+              <EmptyCourseMessage
+                text={
+                  courses.length > 0
+                    ? "No courses match this selection."
+                    : "No Academy courses are published yet."
+                }
               />
             )}
           </div>
         </div>
       </section>
 
-      {/* 4. SKILLS AND TRAINING ROW */}
-      <section className="border-b border-tv-line py-12 lg:py-16">
-        <div className="tv-container">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
-            <div>
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                RANGE STANDARDS
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Skills and Training
-              </h2>
+      {/* 4. SKILLS AND TRAINING ROW (only when it has published courses) */}
+      {skillsCourses.length > 0 ? (
+        <section className="border-b border-tv-line py-12 lg:py-16">
+          <div className="tv-container">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
+              <div>
+                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
+                  RANGE STANDARDS
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  Skills and Training
+                </h2>
+              </div>
+              <Link
+                prefetch={false}
+                href="/academy/skills-and-training"
+                className="tv-btn-ghost !min-h-[40px] !text-xs"
+              >
+                View Skills and Training →
+              </Link>
             </div>
-            <Link
-              prefetch={false}
-              href="/academy/skills-and-training"
-              className="tv-btn-ghost !min-h-[40px] !text-xs"
-            >
-              View Skills and Training →
-            </Link>
-          </div>
 
-          <div className="mt-7">
-            {skillsCourses.length > 0 ? (
+            <div className="mt-7">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 {skillsCourses.slice(0, 3).map((course) => (
                   <CourseCard key={course.id} course={course} />
                 ))}
               </div>
-            ) : (
-              <EmptyCourseSlots
-                count={3}
-                caption="Published Skills and Training courses appear here."
-              />
-            )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* 5. OPTIONAL ACTIVE SPONSOR BANNER FROM /studio/academy CMS */}
       {sponsorBanner ? (

@@ -1,6 +1,6 @@
 import { AccessShell } from "../access-kit/access-shell";
 import { InviteClient } from "./invite-client";
-export const metadata = { title: "Your invitation | TNGO", referrer: "no-referrer" as const };
+export const metadata = { title: "Your invitation | TNGO TV", referrer: "no-referrer" as const };
 export default function Invitation() {
   return (
     <AccessShell

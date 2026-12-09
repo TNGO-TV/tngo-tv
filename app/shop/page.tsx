@@ -79,14 +79,11 @@ export default async function ShopPage() {
                 ))}
               </div>
             ) : (
-              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {[0, 1, 2, 3].map((slot) => (
-                  <div
-                    key={slot}
-                    className="border border-tv-line bg-tv-panel aspect-[4/5] w-full"
-                    aria-hidden="true"
-                  />
-                ))}
+              <div className="mt-8 border border-tv-line bg-tv-panel p-8">
+                <h2 className="text-lg font-bold text-white">No merchandise yet</h2>
+                <p className="mt-2 text-sm text-tv-muted">
+                  TNGO gear will be listed here once it goes on sale.
+                </p>
               </div>
             )}
           </div>

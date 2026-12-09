@@ -58,8 +58,8 @@ const PLACEMENT_FORMATS = [
   },
   {
     code: "03",
-    title: "Official Brand Channels & Zin.Zan",
-    body: "Pair your campaigns with an official manufacturer channel, embeddable TNGO Player hosting, and Zin.Zan retail discovery.",
+    title: "Official Brand Channels",
+    body: "Pair your campaigns with an official manufacturer channel, and embeddable TNGO Player hosting.",
     cta: "Explore Brand Channels",
     href: "/brands",
   },

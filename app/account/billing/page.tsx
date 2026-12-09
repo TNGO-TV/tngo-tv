@@ -7,7 +7,7 @@ import { PageHead } from "../../ui/page-head";
 import "./billing.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Billing history | TNGO",
+  title: "Billing history | TNGO TV",
   robots: { index: false, follow: false },
 };
 const labels: Record<string, string> = {

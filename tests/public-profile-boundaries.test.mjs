@@ -68,13 +68,9 @@ test("Personal slugs cannot render private account data", async () => {
       (error) => error.status === 404,
     );
   }
-  // The 404 names no account.
-  const Link = ({ prefetch: _prefetch, ...props }) => React.createElement("a", props);
-  const { PageHead } = await load("app/ui/page-head.tsx", { Link });
-  const missing = await load("app/viewers/[slug]/not-found.tsx", { Link, PageHead });
-  const html = renderToStaticMarkup(missing.default());
-  assert.match(html, /Private profile/);
-  assert.match(html, /Personal profiles are account-private/);
+  // The 404 is the site's one 404 page; there is no separate private-profile frame.
+  await assert.rejects(readFile("app/viewers/[slug]/not-found.tsx", "utf8"), { code: "ENOENT" });
+  assert.match(await readFile("app/not-found.tsx", "utf8"), /page-not-found\/page/);
 });
 test("unknown and unpublished Creator slugs have no page or metadata", async () => {
   const page = await load("app/creators/[slug]/page.tsx", {
