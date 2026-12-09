@@ -53,3 +53,20 @@ DELETE FROM programmes
 WHERE id = 'programme_academy_d7d07aa2-be8c-4cfc-9cf6-7db9a116612a' AND status = 'draft'
   AND NOT EXISTS (SELECT 1 FROM episodes WHERE programme_id = programmes.id)
   AND NOT EXISTS (SELECT 1 FROM media_uploads WHERE programme_id = programmes.id);
+
+-- Other test records in the live database: the September Academy banner template test and its
+-- generated image record, and three Brand Studio upload tests from 8 Dec that never completed.
+DELETE FROM academy_banners
+WHERE slot = 'academy_sponsor' AND status = 'draft'
+  AND asset_id = 'asset_partner_c5e7008be34ab0da33952b074b0852c1';
+DELETE FROM media_assets
+WHERE id = 'asset_partner_c5e7008be34ab0da33952b074b0852c1' AND kind = 'partner_banner_image'
+  AND NOT EXISTS (SELECT 1 FROM academy_banners WHERE asset_id = media_assets.id)
+  AND NOT EXISTS (SELECT 1 FROM partner_messages WHERE desktop_asset_id = media_assets.id);
+DELETE FROM media_original_uploads
+WHERE status = 'quarantined' AND id IN (
+  'original_4727d823-862c-4b51-a05d-5e4f7127545b',
+  'original_55c494ab-3670-4642-a8a1-bffe5b9e6f15',
+  'original_f5dcd687-bfae-4236-8860-bf3865cee885')
+  AND NOT EXISTS (SELECT 1 FROM media_original_parts WHERE original_id = media_original_uploads.id)
+  AND NOT EXISTS (SELECT 1 FROM media_original_receipts WHERE original_id = media_original_uploads.id);
