@@ -330,6 +330,89 @@ const ACCOUNT_LINKS = [
   { label: "Social profile", href: "/social/profile" },
 ] as const;
 
+const WORKSPACES_KEY = "tngo:header-workspaces";
+const WORKSPACE_HREFS = ["/studio", "/channel-studio", "/course-studio"];
+export type HeaderWorkspace = { label: string; href: string };
+
+function readWorkspaces(): HeaderWorkspace[] {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(WORKSPACES_KEY) ?? "[]") as unknown;
+    return Array.isArray(stored)
+      ? stored.filter(
+          (item): item is HeaderWorkspace =>
+            Boolean(item) && typeof item.label === "string" && WORKSPACE_HREFS.includes(item.href),
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+const workspaceListeners = new Set<() => void>();
+let workspaceSnapshot: { raw: string; list: HeaderWorkspace[] } = { raw: "", list: [] };
+function workspacesSnapshot() {
+  let raw = "";
+  try {
+    raw = sessionStorage.getItem(WORKSPACES_KEY) ?? "";
+  } catch {
+    raw = "";
+  }
+  if (raw !== workspaceSnapshot.raw) workspaceSnapshot = { raw, list: readWorkspaces() };
+  return workspaceSnapshot.list;
+}
+const noWorkspaces: HeaderWorkspace[] = [];
+function rememberWorkspaces(list: HeaderWorkspace[] | null) {
+  try {
+    if (list) sessionStorage.setItem(WORKSPACES_KEY, JSON.stringify(list));
+    else sessionStorage.removeItem(WORKSPACES_KEY);
+  } catch {
+    // Storage can be refused; the links then appear once the request answers on each page.
+  }
+  workspaceListeners.forEach((listener) => listener());
+}
+let workspaceRequest: Promise<void> | null = null;
+
+/**
+ * The Studio workspaces the signed-in member may open (TNGO Studio for owners, Channel Studio
+ * for brand and channel teams, Course Studio for instructors), from /api/account/access.
+ */
+export function useHeaderWorkspaces(signedIn: boolean) {
+  const list = useSyncExternalStore(
+    (listener) => {
+      workspaceListeners.add(listener);
+      return () => workspaceListeners.delete(listener);
+    },
+    workspacesSnapshot,
+    () => noWorkspaces,
+  );
+  useEffect(() => {
+    if (!signedIn) {
+      workspaceRequest = null;
+      if (workspacesSnapshot().length) rememberWorkspaces(null);
+      return;
+    }
+    workspaceRequest ??= fetch("/api/account/access", { cache: "no-store" })
+      .then(async (response) => {
+        if (response.status === 401) return rememberWorkspaces(null);
+        if (!response.ok) return;
+        const body = (await response.json()) as { workspaces?: unknown };
+        if (!Array.isArray(body.workspaces)) return;
+        rememberWorkspaces(
+          body.workspaces.filter(
+            (item): item is HeaderWorkspace =>
+              Boolean(item) &&
+              typeof (item as HeaderWorkspace).label === "string" &&
+              WORKSPACE_HREFS.includes((item as HeaderWorkspace).href),
+          ),
+        );
+      })
+      .catch(() => {
+        // Keep what the session already knew; the account page still lists workspaces.
+      });
+  }, [signedIn]);
+  return signedIn ? list : noWorkspaces;
+}
+
 function rememberHeaderName(name: string | null) {
   try {
     if (name) localStorage.setItem(HEADER_NAME_KEY, name);
@@ -425,6 +508,7 @@ function MemberHeaderAccount({
     };
   }, [open]);
   const label = name || "My account";
+  const workspaces = useHeaderWorkspaces(true);
   return (
     <div className="tngoHeaderAccount" ref={root}>
       <button
@@ -447,6 +531,18 @@ function MemberHeaderAccount({
         role="menu"
         hidden={!open}
       >
+        {workspaces.map((workspace) => (
+          <a
+            key={workspace.href}
+            role="menuitem"
+            className="tngoHeaderWorkspace"
+            href={workspace.href}
+            onClick={() => setOpen(false)}
+          >
+            {workspace.label}
+          </a>
+        ))}
+        {workspaces.length > 0 && <hr />}
         {ACCOUNT_LINKS.map((link) => (
           <a key={link.href} role="menuitem" href={link.href} onClick={() => setOpen(false)}>
             {link.label}
@@ -462,6 +558,7 @@ function MemberHeaderAccount({
               setSigningOut(true);
               try {
                 rememberHeaderName(null);
+                rememberWorkspaces(null);
                 await onSignOut();
               } finally {
                 setSigningOut(false);

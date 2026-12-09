@@ -19,7 +19,7 @@ function find(tree, predicate) {
   }
 }
 
-async function header({ pathname = "/brands", signedIn = false } = {}) {
+async function header({ pathname = "/brands", signedIn = false, workspaces = [] } = {}) {
   let openOn = null;
   let focused = false;
   const toggleRef = {
@@ -35,6 +35,7 @@ async function header({ pathname = "/brands", signedIn = false } = {}) {
     Link,
     HeaderAccount,
     headerSignInHref: (path) => `/sign-in?return_to=${encodeURIComponent(path)}`,
+    useHeaderWorkspaces: (session) => (session ? workspaces : []),
     hasCustomerSession: () => signedIn,
     subscribeCustomerSession: () => () => {},
     usePathname: () => pathname,
@@ -92,6 +93,35 @@ test("the account area is the shared session component, and the phone menu offer
     const html = renderToStaticMarkup(menu);
     assert.equal(html.includes('href="/sign-in?return_to=%2Fnews"'), !signedIn);
   }
+});
+
+test("the phone menu lists the Studio workspaces the signed-in member may open", async () => {
+  const studio = { label: "TNGO Studio", href: "/studio" };
+  const channel = { label: "Channel Studio", href: "/channel-studio" };
+  const menuHtml = async (options) => {
+    const tree = (await header({ pathname: "/watch", ...options })).render();
+    return renderToStaticMarkup(find(tree, (node) => node.props.id === "tngo-header-menu"));
+  };
+  const owner = await menuHtml({ signedIn: true, workspaces: [studio, channel] });
+  assert.match(owner, /href="\/studio"[^>]*>TNGO Studio</);
+  assert.match(owner, /href="\/channel-studio"[^>]*>Channel Studio</);
+  const viewer = await menuHtml({ signedIn: true });
+  assert.doesNotMatch(viewer, /Studio</);
+  const visitor = await menuHtml({ signedIn: false, workspaces: [studio] });
+  assert.doesNotMatch(visitor, /TNGO Studio/);
+});
+
+test("the account menu puts the member's Studio workspaces first", async () => {
+  const source = await readFile(
+    new URL("../app/account/account-panel.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /fetch\("\/api\/account\/access"/);
+  assert.match(
+    source,
+    /workspaces\.map\(\(workspace\) => \([\s\S]*?className="tngoHeaderWorkspace"[\s\S]*?ACCOUNT_LINKS\.map/,
+  );
+  assert.match(source, /rememberWorkspaces\(null\);\s*await onSignOut\(\)/);
 });
 
 test("Menu opens and closes the phone menu; a link or Escape closes it and focus returns", async () => {

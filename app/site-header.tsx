@@ -3,7 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "./figma-layouts/visitor-navigation";
-import { HeaderAccount, headerSignInHref } from "./account/account-panel";
+import { HeaderAccount, headerSignInHref, useHeaderWorkspaces } from "./account/account-panel";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./site-header.css";
 
@@ -33,6 +33,7 @@ export function SiteHeader() {
   const setMenuOpen = (open: boolean) => setOpenOn(open ? pathname : null);
   const toggle = useRef<HTMLButtonElement>(null);
   const signedIn = useSyncExternalStore(subscribeCustomerSession, hasCustomerSession, () => false);
+  const workspaces = useHeaderWorkspaces(signedIn);
   return (
     <header
       className="tngoHeader"
@@ -119,6 +120,15 @@ export function SiteHeader() {
           >
             {item.label}
           </Link>
+        ))}
+        {workspaces.map((workspace, index) => (
+          <a
+            key={workspace.href}
+            className={index ? "tngoHeaderMenuWorkspace" : "tngoHeaderMenuWorkspace isFirst"}
+            href={workspace.href}
+          >
+            {workspace.label}
+          </a>
         ))}
         {!signedIn && (
           <a className="tngoHeaderMenuSignIn" href={headerSignInHref(pathname)}>
