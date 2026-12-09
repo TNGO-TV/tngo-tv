@@ -42,7 +42,9 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
     <div className="tv-surface channelView">
       <section className="channelHero">
         {banner ? (
-          <picture className="channelBanner">
+          <picture
+            className={`channelBanner${phone && phone.image !== banner.image ? "" : " channelBanner--wide"}`}
+          >
             {phone && phone.image !== banner.image ? (
               <source media="(max-width: 767px)" srcSet={phone.image} />
             ) : null}

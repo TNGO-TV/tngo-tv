@@ -40,7 +40,9 @@ export default async function CreatorPage({ params }: Props) {
     width: 2560,
     height: 1440,
   };
-  const phoneBanner = { ...banner, image: profile.hero.mobileImage, width: 1080, height: 1920 };
+  const phoneBanner = profile.hero.mobileImage
+    ? { ...banner, image: profile.hero.mobileImage, width: 1080, height: 1920 }
+    : undefined;
   return (
     <ChannelView
       data={{

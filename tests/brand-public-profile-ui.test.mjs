@@ -150,7 +150,7 @@ test("viewer has no owner controls; shared required artwork and saved review gat
   assert.equal(publish().props.disabled, false);
   ui.state[0] = {
     ...profile,
-    artwork: profile.artwork.filter((item) => item.slot !== "channel_hero_mobile"),
+    artwork: profile.artwork.filter((item) => item.slot !== "channel_hero"),
   };
   assert.equal(publish().props.disabled, true);
   ui.state[0] = profile;

@@ -96,6 +96,21 @@ test('new brand publishes approved exact assets, keeps later profile drafts priv
         f.close();
     }
 });
+test('a brand without a portrait hero publishes and phones get no portrait source', async () => {
+    const f = await fixture();
+    try {
+        await f.save(0);
+        for (const slot of ['logo_on_light', 'channel_hero'])
+            f.artwork(slot);
+        assert.equal((await f.review(1)).status, 'published');
+        const publicProfile = await f.helpers.getPublishedBrandProfile('new-manufacturer');
+        assert.ok(publicProfile.hero.image.endsWith('/channel_hero'));
+        assert.equal(publicProfile.hero.mobileImage, undefined);
+    }
+    finally {
+        f.close();
+    }
+});
 test('stale publication is rejected and asset changes revoke exact public projection', async () => {
     const f = await fixture();
     try {

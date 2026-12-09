@@ -24,7 +24,8 @@ export const CHANNEL_ARTWORK_SPECS = [
   {
     slot: "logo_on_light",
     title: "Logo for light surfaces",
-    description: "The authentic dark or full-colour horizontal logo. No badge or background baked in.",
+    description:
+      "The authentic dark or full-colour horizontal logo. No badge or background baked in.",
     width: 1800,
     height: 600,
     safeWidth: 1620,
@@ -76,12 +77,13 @@ export const CHANNEL_ARTWORK_SPECS = [
   {
     slot: "channel_hero_mobile",
     title: "Mobile channel hero photograph",
-    description: "A portrait version of the channel photograph. Channel text is displayed separately; keep logos and text out of the image.",
+    description:
+      "Optional. A portrait version of the channel photograph for phones. Without one, phones show the landscape hero whole, never cropped. Keep logos and text out of the image.",
     width: 1080,
     height: 1920,
     safeWidth: 864,
     safeHeight: 1344,
-    required: true,
+    required: false,
     mimeTypes: ["image/jpeg", "image/webp", "image/png"],
     formatLabel: "JPG, WebP or PNG",
     maxBytes: 8 * 1024 * 1024,
@@ -89,7 +91,8 @@ export const CHANNEL_ARTWORK_SPECS = [
   {
     slot: "film_thumbnail",
     title: "Landscape film thumbnail",
-    description: "The standard TNGO player and library image. Do not add a play icon; TNGO supplies it.",
+    description:
+      "The standard TNGO player and library image. Do not add a play icon; TNGO supplies it.",
     width: 1920,
     height: 1080,
     safeWidth: 1728,
@@ -102,7 +105,8 @@ export const CHANNEL_ARTWORK_SPECS = [
   {
     slot: "portrait_cover",
     title: "Portrait programme cover",
-    description: "For genuinely portrait or vertical programming. Never relabel landscape media as portrait.",
+    description:
+      "For genuinely portrait or vertical programming. Never relabel landscape media as portrait.",
     width: 1080,
     height: 1920,
     safeWidth: 864,

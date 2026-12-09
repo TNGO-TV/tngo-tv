@@ -510,7 +510,7 @@ export async function reviewBrandPublicProfile(
   )
     fail(
       "PROFILE_APPROVAL_REQUIRED",
-      "Approve the required logo, landscape hero and portrait hero, and confirm the official authorship disclosure before publishing.",
+      "Approve the required logo and landscape hero, and confirm the official authorship disclosure before publishing.",
     );
   const snapshot: Snapshot = {
     channelVersion: channel.version + 1,
@@ -773,7 +773,9 @@ function projectPublishedBrand(
     channelPath: `/${kind === "business" ? "businesses" : kind === "creator" ? "creators" : "brands"}/${channel.slug}`,
     hero: {
       image: url("channel_hero"),
-      mobileImage: url("channel_hero_mobile"),
+      ...(snapshot.artwork.some((a) => a.slot === "channel_hero_mobile")
+        ? { mobileImage: url("channel_hero_mobile") }
+        : {}),
       alt: art("channel_hero").alt,
       position: "center",
     },

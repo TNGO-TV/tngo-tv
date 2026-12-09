@@ -63,7 +63,9 @@ export default async function BusinessPage({ params }: Props) {
         kind: "Business",
         logo: profile.mark.image,
         banner,
-        phoneBanner: { ...banner, image: profile.hero.mobileImage, width: 1080, height: 1920 },
+        phoneBanner: profile.hero.mobileImage
+          ? { ...banner, image: profile.hero.mobileImage, width: 1080, height: 1920 }
+          : undefined,
         films: media.films,
         stories: media.stories,
         flares: flares.filter((item) => exactMediaShape(item.width, item.height, "flare")),
