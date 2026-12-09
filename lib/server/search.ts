@@ -47,8 +47,8 @@ async function permittedResult(
       ? { id, kind, title: article.headline, href: "/news/" + encodeURIComponent(article.slug) }
       : null;
   }
-  if (prefix === "course" || prefix === "d1-course") {
-    const course = await publicSearchCourse(target, prefix === "d1-course");
+  if (prefix === "d1-course") {
+    const course = await publicSearchCourse(target);
     return course && course.title.trim()
       ? {
           id,

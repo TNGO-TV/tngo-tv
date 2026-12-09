@@ -1,38 +1,14 @@
 import { getD1 } from "../../db";
-import { requireAcademyCourse } from "./academy-studio";
 import { requireBrandStudio, brandChannelAccessById, BrandStudioInputError } from "./brand-studio";
 import { apiError } from "./request";
 import { findOriginal, type OriginalScope } from "./media-originals";
 export async function originalScopeAccess(request: Request, kind: unknown, id: unknown) {
-  if (typeof id !== "string" || id.length > 160 || !["course", "channel"].includes(String(kind)))
+  // Originals are kept per brand or creator channel; Course Studio stores its own lesson media.
+  if (typeof id !== "string" || id.length > 160 || kind !== "channel")
     return {
       scope: null,
       response: apiError("ORIGINAL_SCOPE_INVALID", "Select a media workspace.", 400),
     } as const;
-  if (kind === "course") {
-    const auth = await requireAcademyCourse(request, id, "brand_editor", {
-      sameOrigin: request.method !== "GET",
-    });
-    if (auth.response) return { scope: null, response: auth.response } as const;
-    if (auth.course.status !== "draft")
-      return {
-        scope: null,
-        response: apiError(
-          "ACADEMY_COURSE_LOCKED",
-          "Original uploads require a draft course.",
-          409,
-        ),
-      } as const;
-    return {
-      scope: {
-        organizationId: auth.principal.organizationId,
-        kind: "course",
-        id,
-        actor: auth.principal.actor,
-      } satisfies OriginalScope,
-      response: null,
-    } as const;
-  }
   const auth = await requireBrandStudio(request, { sameOrigin: request.method !== "GET" });
   if (auth.response) return { scope: null, response: auth.response } as const;
   if (!brandChannelAccessById(auth.principal, id, "brand_editor"))

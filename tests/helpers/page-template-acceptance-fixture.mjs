@@ -137,7 +137,6 @@ export async function pageTemplateAcceptanceFixture() {
     creator: "app/api/brand-studio/channels/[slug]/creator-profile/route.ts",
     business: "app/api/brand-studio/channels/[slug]/business-profile/route.ts",
     personal: "app/api/account/community-profile/route.ts",
-    academy: "app/api/academy-studio/session/route.ts",
     instructorReview: "app/api/academy-studio/instructors/[channelId]/review/route.ts",
   }))
     routes[key] = await load(file, deps);
@@ -189,7 +188,6 @@ export async function pageTemplateAcceptanceFixture() {
       params = {},
       m;
     if (path === "/api/account/community-profile") key = "personal";
-    else if (path === "/api/academy-studio/session") key = "academy";
     else if (
       (m = path.match(/^\/api\/brand-studio\/channels\/([^/]+)\/(creator|business)-profile$/))
     ) {
