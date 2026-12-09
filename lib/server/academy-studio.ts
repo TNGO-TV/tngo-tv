@@ -24,27 +24,10 @@ export type AcademyStudioPrincipal = {
   channels: AcademyStudioChannel[];
 };
 
-export type AcademyCourseScope = {
-  programmeId: string;
-  academyChannelId: string;
-  instructorChannelId: string | null;
-  status: string;
-  version: number;
-};
-
 type AcademyStudioOptions = { sameOrigin?: boolean };
 
 type AcademyStudioResult =
   { principal: AcademyStudioPrincipal; response: null } | { principal: null; response: Response };
-
-type AcademyCourseResult =
-  | {
-      principal: AcademyStudioPrincipal;
-      course: AcademyCourseScope;
-      channel: AcademyStudioChannel | null;
-      response: null;
-    }
-  | { principal: null; course: null; channel: null; response: Response };
 
 type AcademyOwnerResult =
   | {
@@ -224,90 +207,6 @@ export async function requireAcademyStudio(
   return { principal, response: null };
 }
 
-export async function requireAcademyCourse(
-  request: Request,
-  courseId: string,
-  minimumRole: AcademyStudioRole = "brand_viewer",
-  options: AcademyStudioOptions = {},
-): Promise<AcademyCourseResult> {
-  const auth = await requireAcademyStudio(request, options);
-  if (auth.response) {
-    return {
-      principal: null,
-      course: null,
-      channel: null,
-      response: auth.response,
-    };
-  }
-
-  const normalizedCourseId = courseId.trim();
-  if (!normalizedCourseId || normalizedCourseId.length > 200) {
-    return {
-      principal: null,
-      course: null,
-      channel: null,
-      response: academyCourseNotFound(),
-    };
-  }
-
-  const course = await getD1()
-    .prepare(
-      `
-      SELECT programme_id AS programmeId,
-             academy_channel_id AS academyChannelId,
-             instructor_channel_id AS instructorChannelId,
-             status,
-             version
-      FROM academy_courses
-      WHERE organization_id = 'org_tngo' AND programme_id = ?
-      LIMIT 1
-    `,
-    )
-    .bind(normalizedCourseId)
-    .first<AcademyCourseScope>();
-
-  if (!course) {
-    return {
-      principal: null,
-      course: null,
-      channel: null,
-      response: academyCourseNotFound(),
-    };
-  }
-
-  const scopedChannelId = course.instructorChannelId ?? course.academyChannelId;
-  const channel =
-    auth.principal.channels.find((candidate) => candidate.id === scopedChannelId) ?? null;
-
-  if (auth.principal.isOwner) {
-    return { principal: auth.principal, course, channel, response: null };
-  }
-
-  if (!course.instructorChannelId || !channel) {
-    return {
-      principal: null,
-      course: null,
-      channel: null,
-      response: academyCourseNotFound(),
-    };
-  }
-
-  if (!academyChannelAccessById(auth.principal, course.instructorChannelId, minimumRole)) {
-    return {
-      principal: null,
-      course: null,
-      channel: null,
-      response: apiError(
-        "ACADEMY_STUDIO_ROLE_REQUIRED",
-        "Your Course Studio role cannot perform this action.",
-        403,
-      ),
-    };
-  }
-
-  return { principal: auth.principal, course, channel, response: null };
-}
-
 export async function requireAcademyOwner(
   request: Request,
   options: AcademyStudioOptions = {},
@@ -355,8 +254,4 @@ export function academyStudioError(reason: unknown) {
     "Course Studio could not complete the request.",
     500,
   );
-}
-
-function academyCourseNotFound() {
-  return apiError("ACADEMY_COURSE_NOT_FOUND", "The course was not found.", 404);
 }

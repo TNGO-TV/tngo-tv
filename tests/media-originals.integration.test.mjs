@@ -176,7 +176,6 @@ test("original API cannot bypass existing channel or course editor scope and upl
         assert.equal(min, "brand_editor");
         return role === "brand_editor" && id === scope.id ? {} : null;
       },
-      requireAcademyCourse: async () => ({ response: new Response(null, { status: 403 }) }),
     });
     const request = new Request("https://tngo.tv/api/studio/originals", { method: "POST" });
     assert.equal((await access.existingOriginalAccess(request, row.id)).upload.id, row.id);
@@ -193,7 +192,7 @@ test("original API cannot bypass existing channel or course editor scope and upl
     );
     assert.equal(
       (await access.originalScopeAccess(request, "course", "course")).response.status,
-      403,
+      400,
     );
   } finally {
     f.raw.close();
