@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFile,readdir} from 'node:fs/promises';
 import {load,insert} from './helpers/studios-fixture.mjs';
 
-async function fixture(approved=true){
+async function fixture(approved=true,{phoneHero=true}={}){
  const raw=new DatabaseSync(':memory:');raw.exec('PRAGMA foreign_keys=ON');
  for(const name of (await readdir('drizzle')).filter(name=>/^\d.*\.sql$/.test(name)).sort()){
   raw.exec(await readFile('drizzle/'+name,'utf8'));
@@ -21,7 +21,7 @@ async function fixture(approved=true){
   const artwork={channelId:channel.id,id:'fifth-hero',slot:'channel_hero',assetId:'fifth-hero-asset',version:1,alt:'Approved official brand hero',status:'approved',reviewedBy:'owner@example.test',reviewedAt:'2026-10-01T00:00:00Z'};
   insert(raw,'channel_artwork_assets',{id:artwork.id,organization_id:'org_tngo',channel_id:channel.id,slot:artwork.slot,asset_id:artwork.assetId,width:2560,height:1440,alt_text:artwork.alt,status:artwork.status,submitted_by:'owner@example.test',reviewed_by:artwork.reviewedBy,reviewed_at:artwork.reviewedAt,version:1});
   const snapshotArtwork=[artwork];
-  for(const [slot,width,height] of [['logo_on_light',1800,600],['channel_hero_mobile',1080,1920]]){
+  for(const [slot,width,height] of [['logo_on_light',1800,600],...(phoneHero?[['channel_hero_mobile',1080,1920]]:[])]){
    const art={...artwork,id:'fifth-'+slot,slot,assetId:'fifth-'+slot+'-asset'};
    insert(raw,'media_assets',{id:art.assetId,organization_id:'org_tngo',kind:'channel_artwork',storage_key:'private/'+slot,status:'ready',archive_provider:'r2_owned',mime_type:'image/png',byte_size:16});
    insert(raw,'channel_artwork_assets',{id:art.id,organization_id:'org_tngo',channel_id:channel.id,slot,asset_id:art.assetId,width,height,alt_text:art.alt,status:'approved',submitted_by:'owner@example.test',reviewed_by:art.reviewedBy,reviewed_at:art.reviewedAt,version:1});snapshotArtwork.push(art);
@@ -88,5 +88,12 @@ test(`editorial retains published ${slot} while its replacement draft is reviewe
   f.raw.prepare("UPDATE channel_artwork_assets SET asset_id='replacement-art',status='pending_review',reviewed_by=NULL,reviewed_at=NULL,version=version+1 WHERE slot=?").run(slot);
   const response=await f.patch({}); assert.equal(response.status,200,await response.clone().text());
   assert.equal(f.raw.prepare('SELECT COUNT(*) AS n FROM official_channel_media_editorial_versions').get().n,1);
+ } finally { f.raw.close(); }
+});
+
+test('a brand published without a portrait phone hero can approve its first film editorial', async () => {
+ const f = await fixture(true, {phoneHero:false}); try {
+  const response=await f.patch({}); assert.equal(response.status,200,await response.clone().text());
+  assert.equal(f.raw.prepare('SELECT COUNT(*) AS n FROM official_channel_media_editorial_versions WHERE media_id=?').get('film_fifth_fixture').n,1);
  } finally { f.raw.close(); }
 });
