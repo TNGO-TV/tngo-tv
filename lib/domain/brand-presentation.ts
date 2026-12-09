@@ -48,4 +48,16 @@ export type BrandMediaTile = {
   height: number;
   playbackEndpoint?: string;
   captionsEndpoint?: string;
+  /** Running time, shown on the card with a play mark so a visitor can tell a video from a photo. */
+  durationMs?: number;
 };
+
+/** A video's running time as a card shows it: 0:18, 2:05, 1:02:09. */
+export function videoDuration(ms: number | null | undefined): string | null {
+  if (!ms || !Number.isFinite(ms) || ms <= 0) return null;
+  const total = Math.max(1, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600),
+    m = Math.floor((total % 3600) / 60),
+    s = String(total % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}

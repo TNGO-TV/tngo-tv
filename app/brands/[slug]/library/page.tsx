@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { brandDisplayName } from "../../../manufacturers/brand-page";
 import { getVerifiedBrandChannel } from "../../../../lib/server/founding-brand-channels";
 import { getBrandLibraryMedia } from "../../../../lib/server/brand-presentation";
+import { VideoBadge } from "../../../channels/video-badge";
 import type { BrandMediaTile } from "../../../../lib/domain/brand-presentation";
 import { PageHead } from "../../../ui/page-head";
 import "../../../channels/channel-page.css";
@@ -59,6 +60,7 @@ function Grid({
             ) : (
               <span className="channelTileMedia tv-neutral-box" />
             )}
+            <VideoBadge durationMs={item.durationMs} />
             <h3>{item.title}</h3>
             <p>{item.label ?? label}</p>
           </a>

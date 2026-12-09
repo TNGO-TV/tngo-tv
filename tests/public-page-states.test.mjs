@@ -931,3 +931,20 @@ test("Brand page Flares read as social posts: picture, then a two-line caption i
   assert.match(media, /<FlareCaption text=\{item\.body\} \/>/);
   assert.match(media, /… more/);
 });
+
+test("Brand page Stories and films carry a play mark and running time; Flares do not", async () => {
+  const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+  const [media, library, badge, css] = await Promise.all([
+    read("../app/channels/channel-media.tsx"),
+    read("../app/brands/[slug]/library/page.tsx"),
+    read("../app/channels/video-badge.tsx"),
+    read("../app/channels/channel-page.css"),
+  ]);
+  for (const source of [media, library])
+    assert.match(source, /<VideoBadge durationMs=\{item\.durationMs\} \/>\s*<h3>/);
+  const flares = media.slice(media.indexOf("function ChannelFlaresContent"));
+  assert.doesNotMatch(flares, /VideoBadge/);
+  assert.match(badge, /<path d="M3 1\.5v9l7\.5-4\.5z"/);
+  assert.match(badge, /videoDuration\(durationMs\)/);
+  assert.match(css, /\.channelVideoBadge \{[^}]*position: absolute;[^}]*top: 10px;[^}]*left: 10px;/);
+});

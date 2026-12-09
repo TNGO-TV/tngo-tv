@@ -48,6 +48,7 @@ export async function getBusinessChannelFilms(
       height: row.height,
       playbackEndpoint: `/api/v1/business-films/${encodeURIComponent(row.id)}/playback`,
       captionsEndpoint: `/api/v1/business-films/${encodeURIComponent(row.id)}/captions`,
+      durationMs: row.durationMs || undefined,
     };
     (row.width < row.height ? result.stories : result.films).push(tile);
   }
