@@ -269,12 +269,6 @@
 .shopRefundForm input {
   max-width: 200px;
 }
-.shopRow h2.edTextPlaceholder {
-  color: var(--text);
-}
-.shopRow p.edTextPlaceholder {
-  color: var(--muted);
-}
 .shopShell {
   display: flex;
   flex-direction: column;
@@ -401,8 +395,7 @@ body:has(#shop-root) > .siteFooterHelp {
   box-shadow: none;
   padding: 9px 16px;
 }
-.shopRow p,
-.shopRow p.edTextPlaceholder {
+.shopRow p {
   color: var(--text);
 }
 

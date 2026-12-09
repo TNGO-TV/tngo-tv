@@ -7,7 +7,7 @@ import {
   listStudioTemplates,
 } from "../lib/domain/studio-templates/index.js";
 
-import { load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/page-fixture.mjs";
 
 async function renderHub() {
   const { default: Page } = await load("app/studio/templates/page.tsx", {

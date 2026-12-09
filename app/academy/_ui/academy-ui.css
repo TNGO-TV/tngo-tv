@@ -5,7 +5,7 @@ html {
 .taNav {
   max-width: 100%;
 }
-/* TNGO Academy (Figma "TNGO TV" OuJqkqHVlyF6IQvoGm5vuC, page 03 Academy). Tokens from app/globals.css.
+/* TNGO Academy. Tokens from app/globals.css.
    Media standard: films 16:9, Stories 9:16, Flares 4:5; media fills its tile. */
 .taNav {
   background: var(--deep);

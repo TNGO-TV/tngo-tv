@@ -63,7 +63,7 @@ const bundle = await build({
   format: "esm",
   jsx: "automatic",
   loader: { ".png": "dataurl" },
-  external: ["/fonts/*", "/figma-assets/*", "/branding/*"],
+  external: ["/fonts/*", "/branding/*"],
   define: { "process.env": "{}", "process.env.NODE_ENV": '"production"' },
 });
 const files = new Map(bundle.outputFiles.map((file) => [file.path.split("/out/")[1], file.text]));

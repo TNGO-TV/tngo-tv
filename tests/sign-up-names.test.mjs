@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
-import { load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/page-fixture.mjs";
 
 /** A sign-up frame driven like a browser: state persists across renders. */
 async function harness(signUp) {

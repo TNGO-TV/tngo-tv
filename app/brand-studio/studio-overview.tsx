@@ -1,9 +1,7 @@
 "use client";
 import { type RefObject, useEffect, useState } from "react";
-import type { frameTree } from "../figma-layouts/bind";
-import type { LayoutNode, NodeBinding } from "../figma-layouts/figma-layout-view";
-import "./studio-overview.css";
 import { contentCheckLabel } from "../../lib/domain/content-check";
+import "./studio-tools.css";
 
 type Overview = {
   name: string;
@@ -39,7 +37,7 @@ function reviewRow(item: Overview["media"][number]) {
   const updated = Number.isNaN(Date.parse(item.updated))
     ? item.updated
     : updatedDate.format(new Date(item.updated));
-  return `Title · ${item.title} / Rights · ${rights} / State · ${reviewStateLabel(item.status)} / Updated · ${updated}`;
+  return [item.title, rights, reviewStateLabel(item.status), updated];
 }
 
 /** The profile draft endpoint for each kind of channel; other channels have no public profile,
@@ -66,10 +64,8 @@ async function readJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-type Tree = ReturnType<typeof frameTree>;
-type Set = (node: LayoutNode | undefined, binding: NodeBinding) => void;
-
-/** The overview tab: the frame's panels with the channel's records and working controls. */
+/** The overview tab: the channel picker, its library, its public identity and, for brands,
+ * the submission review list. */
 export function useStudioOverview({
   slug,
   channelType,
@@ -81,6 +77,7 @@ export function useStudioOverview({
   profileRevision,
   authoritySequence,
   artwork,
+  review,
 }: {
   slug: string;
   channelType: string;
@@ -93,6 +90,8 @@ export function useStudioOverview({
   authoritySequence: RefObject<number>;
   /** Same-origin artwork for a library item, when it has one. */
   artwork: (mediaId: string) => string | null;
+  /** Brands review their submissions here; other channels use the Submissions tab. */
+  review: boolean;
 }) {
   const [data, setData] = useState<Overview | null>(null);
   const [loaded, setLoaded] = useState<{ endpoint: string; profile: Profile } | null>(null);
@@ -149,158 +148,155 @@ export function useStudioOverview({
     item.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
-  return (tree: Tree, set: Set) => {
-    const selector = tree.section("Your channel");
-    if (selector) {
-      const [picker, search] = tree.find(selector, "Input");
-      set(picker, {
-        element: (
-          <select
-            className="studioField"
-            aria-label="Channel"
-            value={slug}
-            onChange={(event) => changeChannel(event.currentTarget.value)}
-          >
-            {channels.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        ),
-      });
-      set(search, {
-        element: (
-          <input
-            className="studioField"
-            aria-label="Search workspace"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        ),
-      });
-      set(tree.find(selector, "Button")[0], {
-        onClick: openUpload,
-        disabled: !canEdit,
-        label: "Upload media",
-      });
-    }
-
-    const library = tree.section("Channel library");
-    const row = library && tree.find(library, "film placeholders")[0];
-    const template = row && tree.children(row)[0];
-    if (row && media.length === 0) {
-      for (const slot of tree.find(row, "Media")) {
-        if (!slot.box) continue;
-        const surface = Number.isInteger(slot.box[3]) ? "studio-media" : "studio-media-phone";
-        set(slot, { decoration: { surface } });
-        for (const chip of tree.find(slot, "Slot type"))
-          set(chip, { decoration: { surface: "studio-media-chip" } });
-      }
-    }
-    if (row && template && media.length) {
-      const title = tree.textNamed(template, "Title")!;
-      const meta = tree.textNamed(template, "Meta")!;
-      const slot = tree.find(template, "Media")[0];
-      set(row, {
-        list: media.map((item) => {
-          const src = artwork(item.id);
-          return {
-            key: item.id,
-            template: template.id,
-            bindings: {
-              [title.id]: { text: item.title, cmsText: true },
-              [meta.id]: { text: reviewStateLabel(item.status), cmsText: true },
-              ...(src && slot
-                ? { [slot.id]: { image: { src, alt: "", fit: "cover" as const } } }
-                : {}),
-            },
-          };
-        }),
-        listLayout: { direction: "row" },
-      });
-    }
-
-    const identity = tree.section("Public identity") ?? tree.section("Appearance");
-    if (identity) {
-      const [name, about, website] = tree.find(identity, "Input");
-      // The name and website come from the verified profile; they change through identity review.
-      set(name, {
-        element: (
-          <input
-            className="studioField"
-            aria-label="Channel name"
-            value={data?.name ?? ""}
-            readOnly
-          />
-        ),
-      });
-      set(about, {
-        element: (
-          <textarea
-            className="studioField"
-            aria-label="Description"
-            maxLength={600}
-            value={profile ? description : ""}
-            readOnly={!endpoint || !canEdit || !profile || needsSetup}
-            onChange={(event) => {
-              setDescription(event.target.value);
-              setSave((current) => (current === "saving" || current === "changed" ? current : ""));
-            }}
-          />
-        ),
-      });
-      set(website, {
-        element: (
-          <input
-            className="studioField"
-            aria-label="Website"
-            value={data?.website ?? ""}
-            readOnly
-          />
-        ),
-      });
-      const button = tree.find(identity, "Button")[0];
-      const setup = canEdit && needsSetup;
-      const label =
-        save === "saving"
-          ? "Saving…"
-          : save === "saved" && !dirty
-            ? "Draft saved"
-            : save === "failed"
-              ? "Try again"
-              : save === "changed"
-                ? "Reload to save"
-                : "Save draft";
-      set(button, {
-        onClick: setup ? openProfile : () => void saveDraft(),
-        disabled:
-          !setup &&
-          (!endpoint || !canEdit || !profile || save === "saving" || save === "changed" || !dirty),
-        label: setup ? "Set up profile" : "Save draft",
-      });
-      set(tree.textIn(button), { text: setup ? "Set up profile" : label });
-    }
-
-    const table = tree.section("Data table");
-    if (table && media.length) {
-      const [header, record] = tree.children(table);
-      const text = tree.textIn(record)!;
-      set(table, {
-        list: [
-          { key: "heading", template: header.id },
-          ...media.map((item) => ({
-            key: item.id,
-            template: record.id,
-            bindings: {
-              [text.id]: { text: reviewRow(item), cmsText: true },
-              [record.id]: { label: reviewRow(item) },
-            },
-          })),
-        ],
-        listLayout: { grow: true },
-      });
-    }
-  };
+  const setup = canEdit && needsSetup;
+  const saveLabel =
+    save === "saving"
+      ? "Saving…"
+      : save === "saved" && !dirty
+        ? "Draft saved"
+        : save === "failed"
+          ? "Try again"
+          : save === "changed"
+            ? "Reload to save"
+            : "Save draft";
+  return (
+    <>
+      <section className="tv-panel stoPanel" aria-labelledby="studio-your-channel">
+        <h2 id="studio-your-channel">Your channel</h2>
+        <div className="studioChannelBar">
+          <label className="tv-field">
+            <span>Channel</span>
+            <select
+              className="tv-select"
+              value={slug}
+              onChange={(event) => changeChannel(event.currentTarget.value)}
+            >
+              {channels.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="tv-field">
+            <span>Search workspace</span>
+            <input
+              className="tv-input"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <button type="button" className="tv-btn-lime" disabled={!canEdit} onClick={openUpload}>
+            Upload media
+          </button>
+        </div>
+      </section>
+      <section className="tv-panel stoPanel" aria-labelledby="studio-library">
+        <h2 id="studio-library">Channel library</h2>
+        {media.length ? (
+          <ul className="studioLibrary">
+            {media.map((item) => {
+              const src = artwork(item.id);
+              return (
+                <li key={item.id}>
+                  {src ? (
+                    <img src={src} alt="" loading="lazy" />
+                  ) : (
+                    <span className="studioLibraryMedia tv-neutral-box" />
+                  )}
+                  <strong>{item.title}</strong>
+                  <span>{reviewStateLabel(item.status)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="tv-empty">
+            {query.trim()
+              ? "Nothing in this channel matches your search."
+              : "No media uploaded yet."}
+          </p>
+        )}
+      </section>
+      <section className="tv-panel stoPanel" aria-labelledby="studio-identity">
+        <h2 id="studio-identity">{review ? "Public identity" : "Appearance"}</h2>
+        <div className="tv-form">
+          {/* The name and website come from the verified profile; they change through identity review. */}
+          <label className="tv-field">
+            <span>Channel name</span>
+            <input className="tv-input" value={data?.name ?? ""} readOnly />
+          </label>
+          <label className="tv-field">
+            <span>Description</span>
+            <textarea
+              className="tv-input"
+              maxLength={600}
+              rows={4}
+              value={profile ? description : ""}
+              readOnly={!endpoint || !canEdit || !profile || needsSetup}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                setSave((current) =>
+                  current === "saving" || current === "changed" ? current : "",
+                );
+              }}
+            />
+          </label>
+          <label className="tv-field">
+            <span>{review ? "Official website" : "Website"}</span>
+            <input className="tv-input" value={data?.website ?? ""} readOnly />
+          </label>
+          <div className="tv-actions">
+            <button
+              type="button"
+              className="tv-btn-lime"
+              // The button keeps its name while its text reports the save state.
+              aria-label={setup ? "Set up profile" : "Save draft"}
+              onClick={setup ? openProfile : () => void saveDraft()}
+              disabled={
+                !setup &&
+                (!endpoint ||
+                  !canEdit ||
+                  !profile ||
+                  save === "saving" ||
+                  save === "changed" ||
+                  !dirty)
+              }
+            >
+              {setup ? "Set up profile" : saveLabel}
+            </button>
+          </div>
+        </div>
+      </section>
+      {review ? (
+        <section className="tv-panel stoPanel" aria-labelledby="studio-review">
+          <h2 id="studio-review">Submission review</h2>
+          {media.length ? (
+            <table className="stoTable">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Rights</th>
+                  <th>State</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {media.map((item) => (
+                  <tr key={item.id}>
+                    {reviewRow(item).map((cell, index) => (
+                      <td key={index}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="tv-empty">Nothing is waiting for review.</p>
+          )}
+        </section>
+      ) : null}
+    </>
+  );
 }

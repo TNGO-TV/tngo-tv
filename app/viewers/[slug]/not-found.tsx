@@ -1,15 +1,25 @@
-import { FigmaLayoutView, type RouteLayouts } from "../../figma-layouts/figma-layout-view";
-import { bindDevices } from "../../figma-layouts/bind";
-import { bindFooter } from "../../figma-layouts/footer";
-import layouts from "../../figma-layouts/data/viewers--_slug.json";
+import Link from "next/link";
+import { PageHead } from "../../ui/page-head";
 
-/** The approved /viewers/[slug] frame: personal profiles are account-private. */
+/** /viewers/[slug]: personal profiles are account-private. */
 export default function PrivateProfileNotFound() {
-  const frames = layouts as unknown as RouteLayouts;
   return (
-    <FigmaLayoutView
-      layouts={frames}
-      bindings={bindDevices(frames, (tree, set) => bindFooter(tree, set))}
-    />
+    <main id="main-content" className="tv-surface">
+      <PageHead
+        narrow
+        eyebrow="Private profile"
+        title="Page not found"
+        lede="Personal profiles are account-private."
+      >
+        <div className="tv-actions">
+          <Link className="tv-btn-lime" href="/account" prefetch={false}>
+            Your account
+          </Link>
+          <Link className="tv-btn-ghost" href="/" prefetch={false}>
+            Home
+          </Link>
+        </div>
+      </PageHead>
+    </main>
   );
 }

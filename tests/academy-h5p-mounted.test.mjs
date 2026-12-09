@@ -1,4 +1,4 @@
-import { videoModel } from "./support/figma-layout-fixture.mjs";
+import { videoModel } from "./support/page-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
@@ -283,7 +283,7 @@ test(
   "slide builder slides survive the real Course Presentation save and reload in their layouts",
   { timeout: 240000 },
   async (t) => {
-    const { slideModel } = await import("./support/figma-layout-fixture.mjs");
+    const { slideModel } = await import("./support/page-fixture.mjs");
     const { blankSlide, presentationParams, slidesFrom } = await slideModel();
     const f = await mountedH5pRuntime(t),
       root = "/api/academy-studio/h5p/";
@@ -364,7 +364,7 @@ test(
   "quiz builder questions survive the real Question Set save, pass the owner's review and reload the same",
   { timeout: 240000 },
   async (t) => {
-    const { quizModel } = await import("./support/figma-layout-fixture.mjs");
+    const { quizModel } = await import("./support/page-fixture.mjs");
     const { blankQuestion, markCorrect, withType, questionSetParams, quizFrom } = await quizModel();
     const f = await mountedH5pRuntime(t),
       root = "/api/academy-studio/h5p/";
@@ -449,7 +449,7 @@ test(
   "video builder questions survive the real Interactive Video save, pass the owner's review and reload the same",
   { timeout: 240000 },
   async (t) => {
-    const { load } = await import("./support/figma-layout-fixture.mjs");
+    const { load } = await import("./support/page-fixture.mjs");
     const quiz = await load("app/course-studio/quiz-model.ts");
     const { videoParams, videoFrom, nativeVideo } = await videoModel(quiz);
     const f = await mountedH5pRuntime(t),

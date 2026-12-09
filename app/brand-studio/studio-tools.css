@@ -1,8 +1,6 @@
-/* Studio tools, drawn inside the Studio frame's tool panel (studio-frame.tsx) in the frame's
-   own styles and Foundations colours; headings 24/700 and 18/700, labels 14/500, Input (48 px, radius 6,
-   value 16/400), Button (46 px pill, 15/700), table rows (1 px line, 14/500 muted). */
+/* Studio tools, drawn inside the Studio tool panel (studio-frame.tsx). */
 .studioTool {
-  --studio-placeholder: var(--placeholder);
+  --studio-placeholder: var(--color-tv-raised);
   color: var(--text);
   display: grid;
   font:
@@ -218,24 +216,6 @@
   overflow: hidden;
   position: relative;
 }
-.studioTile > .studioTileMedia .edPlacecard {
-  background: var(--studio-placeholder);
-  box-shadow: none;
-  color: var(--subdued);
-  height: 100%;
-}
-/* The frame view hides placecard labels (it draws its own); a tool's tile shows the
-   placeholder's own label (Placecard's aria-label, from lib/domain/media-placeholders). */
-.figmaExact .studioTileMedia [data-placecard] {
-  display: grid;
-  place-items: center;
-}
-.figmaExact .studioTileMedia [data-placecard]::after {
-  content: attr(aria-label);
-  font:
-    500 14px/1.4 "Plus Jakarta Sans",
-    sans-serif;
-}
 .studioTile > .studioTileMedia img {
   display: block;
   height: 100%;
@@ -266,185 +246,74 @@
   text-transform: uppercase;
 }
 
-/* The approved Search silhouette on the Studio header surface, at both densities. */
-.studioSearchArtwork {
-  background: center / contain no-repeat
-    image-set(url("./artwork/search-1x.png") 1x, url("./artwork/search-2x.png") 2x);
+/* Studio shell (studio-frame.tsx): title, tab row and the overview or tool panels. */
+.studioTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
 }
-
-/* The header menu ends on the centre of a device pixel. Allow the active
-   underline's rounded edge to paint once at that boundary. */
-.figmaExact[data-figma-route="/brand-studio"] header > nav {
-  overflow: visible !important;
+.studioBody {
+  display: grid;
+  gap: 24px;
+  padding-block: 32px 64px;
 }
-
-/* Figma's inside edge spans two device-pixel rows at this fractional phase.
-   The decoration paints independently of the text and the live row's bounds. */
-[data-frame-decoration^="studio-"] {
-  display: none;
+.stoPanel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
-@supports (top: round(down, anchor(top, -10000px), 1px)) {
-  [data-decoration^="studio-"] {
-    box-shadow: none !important;
+.stoPanel > h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.studioChannelBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.studioLibrary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studioLibrary li {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.studioLibrary :is(img, .studioLibraryMedia) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.studioLibrary span:last-child {
+  color: var(--color-tv-muted);
+  font-size: 13px;
+}
+.stoTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.stoTable :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-tv-line);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.stoTable th {
+  color: var(--color-tv-muted);
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .studioChannelBar {
+    grid-template-columns: 1fr;
   }
-  [data-frame-decoration^="studio-"] {
-    display: block;
-    position: absolute;
-    pointer-events: none;
-    left: round(down, anchor(left, -10000px), 1px);
-    top: round(down, anchor(top, -10000px), 1px);
-    width: anchor-size(width);
-    height: calc(anchor-size(height) + 1px);
-    background: center / 100% 100% no-repeat
-      image-set(url("./artwork/record-edge-1x.png") 1x, url("./artwork/record-edge-2x.png") 2x);
-  }
-}
-
-[data-frame-decoration="studio-input"] {
-  background-image: image-set(
-    url("./artwork/input-edge-1x.png") 1x,
-    url("./artwork/input-edge-2x.png") 2x
-  );
-}
-[data-frame-decoration="studio-description"] {
-  background-image: image-set(
-    url("./artwork/description-edge-1x.png") 1x,
-    url("./artwork/description-edge-2x.png") 2x
-  );
-}
-
-@supports (top: round(down, anchor(top, -10000px), 1px)) {
-  [data-decoration^="studio-nav"] .figmaBoundElement {
-    visibility: hidden;
-  }
-}
-[data-frame-decoration^="studio-nav"] {
-  width: 25px;
-  height: 24px;
-  background-image: image-set(
-    url("./artwork/nav-glyphs-1x.png") 1x,
-    url("./artwork/nav-glyphs-2x.png") 2x
-  );
-  background-size: 150px 49px;
-  background-position-y: 0;
-}
-/* Use the phone artwork from the offered Overview frame on its native pixel grid. */
-[data-figma-node="529:13421"] ~ [data-frame-decoration="studio-nav-fractional"] {
-  background-image: image-set(
-    url("./artwork/offered-nav-glyphs-1x.png") 1x,
-    url("./artwork/nav-glyphs-2x.png") 2x
-  );
-}
-[data-frame-decoration="studio-nav-fractional"] {
-  height: 25px;
-  background-position-y: -24px;
-}
-:is(
-  [data-frame-decoration="studio-sign-in"],
-  [data-frame-decoration="studio-join"],
-  [data-frame-decoration="studio-underline"]
-) {
-  background-image: image-set(
-    url("./artwork/header-edges-1x.png") 1x,
-    url("./artwork/header-edges-2x.png") 2x
-  );
-  background-size: 108px 80px;
-  background-position: 0 0;
-}
-[data-frame-decoration="studio-join"] {
-  height: anchor-size(height);
-  background-position-y: -40px;
-}
-[data-frame-decoration="studio-underline"] {
-  background-position-y: -76px;
-}
-
-/* The library ends partway through a pixel; the two following panels have
-   the same phase at both edges. Repeat only the isolated surface transition. */
-[data-frame-decoration^="studio-panel"] {
-  --panel-end: image-set(url("./artwork/end-edge-1x.png") 1x, url("./artwork/end-edge-2x.png") 2x);
-  background:
-    top / 1px 1px repeat-x
-      image-set(url("./artwork/start-edge-1x.png") 1x, url("./artwork/start-edge-2x.png") 2x),
-    bottom / 1px 1px repeat-x var(--panel-end);
-}
-[data-frame-decoration="studio-panel-end"] {
-  height: round(up, anchor-size(height), 1px);
-  background: bottom / 1px 1px repeat-x var(--panel-end);
-}
-[data-frame-decoration="studio-bar-start"] {
-  height: calc(anchor-size(height) + 1px);
-  background:
-    top / 1px 1px repeat-x
-      image-set(
-        url("./artwork/navigation-edge-1x.png") 1x,
-        url("./artwork/navigation-edge-2x.png") 2x
-      ),
-    bottom / 1px 1px repeat-x
-      image-set(url("./artwork/bar-end-1x.png") 1x, url("./artwork/bar-end-2x.png") 2x);
-}
-
-[data-frame-decoration^="studio-tab"] {
-  height: 3px;
-  background: left top / 25px 6px no-repeat
-    image-set(url("./artwork/tab-accent-1x.png") 1x, url("./artwork/tab-accent-2x.png") 2x);
-}
-[data-frame-decoration="studio-tab-half"] {
-  width: 25px;
-  background-position-y: -3px;
-}
-
-[data-frame-decoration="studio-field-rim"] {
-  height: anchor-size(height);
-  background: none;
-  border-image: image-set(
-      url("./artwork/field-rim-1x.png") 1x,
-      url("./artwork/field-rim-2x.png") 2x
-    )
-    7 / 7px stretch;
-}
-[data-frame-decoration^="studio-action"] {
-  height: anchor-size(height);
-  background: none;
-  border-image: image-set(
-      url("./artwork/action-rim-1x.png") 1x,
-      url("./artwork/action-rim-2x.png") 2x
-    )
-    0 24 fill / 0 24px stretch;
-}
-[data-frame-decoration="studio-action-fractional"] {
-  height: calc(anchor-size(height) + 1px);
-  border-image-source: image-set(
-    url("./artwork/action-fractional-rim-1x.png") 1x,
-    url("./artwork/action-fractional-rim-2x.png") 2x
-  );
-}
-
-[data-frame-decoration="studio-media"],
-[data-frame-decoration="studio-media-phone"] {
-  height: round(up, anchor-size(height), 1px);
-  background: none;
-  border-image: image-set(
-      url("./artwork/media-rim-1x.png") 1x,
-      url("./artwork/media-rim-2x.png") 2x
-    )
-    10 fill / 10px stretch;
-}
-[data-frame-decoration="studio-media-phone"] {
-  border-image-source: image-set(
-    url("./artwork/media-phone-rim-1x.png") 1x,
-    url("./artwork/media-phone-rim-2x.png") 2x
-  );
-}
-[data-frame-decoration="studio-media-chip"] {
-  height: anchor-size(height);
-  background: none;
-  border-image: image-set(url("./artwork/chip-rim-1x.png") 1x, url("./artwork/chip-rim-2x.png") 2x)
-    0 13 fill / 0 13px stretch;
-}
-
-/* Include the one-pixel exterior of the rounded field in the composited rim. */
-:is([data-frame-decoration="studio-input"], [data-frame-decoration="studio-description"]) {
-  left: calc(round(down, anchor(left, -10000px), 1px) - 1px);
-  width: calc(anchor-size(width) + 2px);
 }

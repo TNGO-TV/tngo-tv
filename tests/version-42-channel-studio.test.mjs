@@ -537,9 +537,9 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
     read("app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts"),
   ]);
 
-  // One Studio app; each route draws it in its own approved frame.
+  // One Studio app for every channel.
   assert.match(canonicalPage, /import StudioApp from "\.\.\/brand-studio\/studio-app"/);
-  assert.match(canonicalPage, /data\/channel-studio\.json/);
+  assert.match(canonicalPage, /<StudioApp kind="channel" \/>/);
   assert.match(canonicalLayout, /Channel Studio \| TNGO TV/);
   assert.match(canonicalLayout, /requireCustomerUser\("\/channel-studio"\)/);
   assert.match(legacyLayout, /Channel Studio \| TNGO TV/);

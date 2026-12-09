@@ -33,7 +33,7 @@ export function H5pReview({ draftId, lessonTitle }: { draftId: string; lessonTit
     }
   }
   return (
-    <section className="osPanel" aria-label={`Illegal-content check for ${lessonTitle}`}>
+    <section className="tv-panel" aria-label={`Illegal-content check for ${lessonTitle}`}>
       <h2>{lessonTitle} · Illegal-content check</h2>
       <iframe
         ref={frame}

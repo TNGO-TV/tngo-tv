@@ -1,5 +1,5 @@
-import { InstallFrame } from "./install-frame";
+import { InstallView } from "./install-view";
 export const metadata = { title: "Install TNGO TV" };
 export default function InstallPage() {
-  return <InstallFrame />;
+  return <InstallView />;
 }

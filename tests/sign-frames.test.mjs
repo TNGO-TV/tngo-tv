@@ -5,7 +5,6 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
-import * as figma from "./support/figma-layout-fixture.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -33,13 +32,6 @@ async function load(file, deps = {}) {
     delete globalThis[key];
   }
 }
-const base = async (slug) => ({
-  ...figma.bind,
-  FigmaLayoutView: figma.FigmaLayoutView,
-  layouts: await figma.layout(slug),
-  bindFooter: () => {},
-});
-
 // eslint-disable-next-line no-unused-vars
 const Link = ({ prefetch, ...props }) => React.createElement("a", props);
 const accessKit = () => load("app/access-kit/access-shell.tsx", { Link });
@@ -145,12 +137,10 @@ test("sign up form never calls the account provider when account access is not c
   assert.match(html, /<button class="ax-btn" type="submit" disabled=""/);
 });
 
-test("join frame: the headline is retitled by each join step", async () => {
-  const { JoinFrame } = await load("app/sign-up/join-frame.tsx", {
-    ...(await base("sign-up")),
-  });
+test("join screen: the headline is retitled by each join step", async () => {
+  const { JoinScreen } = await load("app/sign-up/join-screen.tsx", await accessKit());
   const join = renderToStaticMarkup(
-    React.createElement(JoinFrame, { title: "Membership" }, React.createElement("p", {}, "step")),
+    React.createElement(JoinScreen, { title: "Membership" }, React.createElement("p", {}, "step")),
   );
   assert.match(join, /<h1[^>]*>(?:<[^>]+>)*Membership</);
   assert.doesNotMatch(join, /<h1[^>]*>(?:<[^>]+>)*Join TNGO</);

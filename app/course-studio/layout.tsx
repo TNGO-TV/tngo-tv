@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { academyStudioAccessForIdentity } from "../../lib/server/academy-studio";
 import { requireCustomerUser } from "../customer-auth";
-import "./course-studio.css";
 
 export const dynamic = "force-dynamic";
 

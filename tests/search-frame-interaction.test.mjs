@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { load } from "./support/figma-layout-fixture.mjs";
+import { load } from "./support/page-fixture.mjs";
 
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -60,12 +60,11 @@ test("SearchApp renders native matte broadcast charcoal search input and trigger
   cancelSearch();
 });
 
-test("Search route uses matte broadcast charcoal without FigmaLayoutView", () => {
+test("Search route uses matte broadcast charcoal", () => {
   const appSrc = read("app/search/search-app.tsx");
   const pageSrc = read("app/search/page.tsx");
 
   assert.match(appSrc, /tngo-search-r1/);
-  assert.doesNotMatch(appSrc, /FigmaLayoutView|figma-layouts/);
   assert.doesNotMatch(pageSrc, /<SiteHeader/);
   assert.match(pageSrc, /AgeGateBoundary/);
 });

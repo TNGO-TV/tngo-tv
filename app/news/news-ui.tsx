@@ -1,6 +1,6 @@
-// TNGO News: index and article building blocks (Figma "TNGO TV", page 05 News).
-// Published editorial content; absent or incompatible media keeps its Figma slot.
-import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
+// TNGO News: index and article building blocks.
+// Published editorial content; absent or incompatible media keeps a neutral slot.
+import Link, { PublicAnchor } from "../visitor-navigation";
 import "../editorial/media-frame.css";
 import "../home-sections/placecard.css";
 import "../watch/watch.css";
@@ -279,6 +279,7 @@ export function NewsArticleView({
       )}
       <section className="edSection edRelated">
         <RowHeading title="Related stories" href="/news" />
+        {related.length === 0 && <p className="tv-empty">No related stories yet.</p>}
         <div className="edGrid">
           {related.slice(0, 3).map((a) => (
             <NewsCard key={a.slug} article={a} sizes={MORE_SIZES} />

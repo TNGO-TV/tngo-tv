@@ -1,4 +1,4 @@
-import { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import { PublicAnchor } from "../visitor-navigation";
 import { Fragment, type ReactNode } from "react";
 
 // Only the reviewed, bundled policy copy is rendered. Text remains React-escaped.

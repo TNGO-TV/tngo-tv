@@ -1,66 +1,80 @@
-/* /tv frame (360:2356 family): pairing QR and status under "Connect your television", and the
-   player in the frame's Now playing 16:9 slot. */
-.figmaExact .figmaBoundElement > .tvPairing {
-  position: relative;
-  height: auto;
-  flex: none;
+/* /tv: pairing QR and code, the player, and the film rails, on the shared kit. */
+.tvPairing {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 24px;
-  color: var(--text, #f4f5ef);
-  font:
-    500 16px/1.5 "Plus Jakarta Sans",
-    sans-serif;
 }
-.figmaExact .tvPairing img {
+.tvPairing img {
   width: 180px;
   height: 180px;
-  border-radius: 8px;
-  background: #fff;
+  background: #ffffff;
   flex: none;
 }
-.figmaExact .tvPairing p {
+.tvPairing p {
   margin: 0;
   flex: 1 1 240px;
 }
-.figmaExact .tvPairing strong {
+.tvPairing strong {
   font-size: 22px;
   letter-spacing: 2px;
 }
-.figmaExact .tvStage {
+.tvStage {
   position: relative;
-  background: #000;
-  border-radius: inherit;
+  aspect-ratio: 16 / 9;
+  background: #000000;
   overflow: hidden;
 }
-/* The film fills the Now playing slot and shows its whole frame. */
-.figmaExact .tvStage .tngoPlayer {
+/* The film fills the stage and shows its whole frame. */
+.tvStage .tngoPlayer {
   position: absolute;
   inset: 0;
   aspect-ratio: auto;
   height: 100%;
-  background: #000;
+  background: #000000;
   --media-object-fit: contain;
 }
-.figmaExact .tvBack {
+.tvBack {
   position: absolute;
   top: 16px;
   left: 16px;
   z-index: 2;
-  appearance: none;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(11, 13, 12, 0.8);
-  color: #f4f5ef;
-  padding: 10px 18px;
-  font:
-    600 15px/1 "Plus Jakarta Sans",
-    sans-serif;
+}
+.tvFilms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tvFilm {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-height: 120px;
+  align-content: end;
+  padding: 20px;
+  border: 1px solid var(--color-tv-line);
+  background: var(--color-tv-panel);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.figmaExact .tvBack:focus-visible,
-.figmaExact .figmaBoundButton:focus-visible {
-  outline: 3px solid #c5da20;
+.tvFilm:hover {
+  border-color: var(--color-tv-lime);
+}
+.tvFilmTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+.tvFilm .tvFilmMeta {
+  font-size: 12px;
+  color: var(--color-tv-muted);
+}
+.tvCard:focus-visible,
+.tvBack:focus-visible {
+  outline: 3px solid var(--color-tv-lime);
   outline-offset: 3px;
 }

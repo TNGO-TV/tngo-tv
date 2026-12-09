@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "../../figma-layouts/visitor-navigation";
+import Link from "../../visitor-navigation";
 import { notFound } from "next/navigation";
 import policies from "../policies.json";
 import { PolicyDocument } from "../policy-document";

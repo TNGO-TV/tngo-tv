@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useOpenJoin, VisitorView } from "../figma-layouts/visitor-navigation";
+import { useOpenJoin, VisitorView } from "../visitor-navigation";
 
 const verificationMessage = "Verify your membership to post Flares and comment.";
 const accessEvent = "tngo:social-access";

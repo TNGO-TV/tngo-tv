@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lessonErrorReport, LessonSaves, type LessonFormat, type SaveEvent } from "./lesson-saves";
-import type { EditorSession } from "./studio-frames";
+import type { EditorSession } from "./studio-types";
 
 export type Report = (next: Partial<EditorSession>) => void;
 export type OpenLesson = { courseId: string; lessonId: string; title: string } | null;

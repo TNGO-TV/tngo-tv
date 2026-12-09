@@ -1,5 +1,5 @@
 import React from "react";
-import Link, { PublicAnchor } from "../../figma-layouts/visitor-navigation";
+import Link, { PublicAnchor } from "../../visitor-navigation";
 import { eventHasImage, type CalendarEvent } from "../../../lib/domain/calendar";
 import "../calendar-redesign.css";
 

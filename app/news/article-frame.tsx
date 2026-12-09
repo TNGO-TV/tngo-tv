@@ -1,5 +1,5 @@
 import React from "react";
-import Link, { PublicAnchor } from "../figma-layouts/visitor-navigation";
+import Link, { PublicAnchor } from "../visitor-navigation";
 import { logError } from "../../lib/server/log";
 import { spotlightMedia } from "../../lib/server/news-spotlight";
 import { getPublicWatchFilm } from "../../lib/server/public-watch-film";

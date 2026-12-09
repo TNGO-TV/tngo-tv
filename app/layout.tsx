@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
-import { FigmaPageFrame } from "./figma-layouts/public-frame";
+import { SiteFrame } from "./site-frame";
 import { embedRequest } from "../lib/server/embed-client";
 import { headers } from "next/headers";
 import { DeviceHintProvider } from "./device-hint";
@@ -17,7 +17,6 @@ import "./ui/kit.css";
 import "./v11.css";
 import "./broadcast.css";
 import "./brand-typography.css";
-import "./figma-page-frame.css";
 
 // Use these paths directly in the head so every TNGO host serves its own icons.
 const siteIcons = {
@@ -61,10 +60,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const content = (
     <AgeConfirmationProvider confirmed={ageConfirmedFromCookie(requestHeaders.get("cookie"))}>
       <DeviceHintProvider device={device}>
-        <FigmaPageFrame>
+        <SiteFrame>
           {children}
           <PolicyFooter />
-        </FigmaPageFrame>
+        </SiteFrame>
         <AppLifecycle />
         <SiteAnalytics />
       </DeviceHintProvider>
