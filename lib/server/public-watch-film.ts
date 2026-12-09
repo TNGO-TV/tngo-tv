@@ -293,3 +293,28 @@ export async function listPublicWatchFilms(
   }
   return films;
 }
+
+/**
+ * Studio Overview only: the brand films and Stories that the public site can play right now.
+ * Same SQL gates and projection as the Watch row and Stories feed, with no page limit.
+ */
+export async function listPlayableBrandTitleIds(): Promise<{ films: string[]; stories: string[] }> {
+  if (!muxPlaybackConfigured()) return { films: [], stories: [] };
+  const rows = (
+    await getD1()
+      .prepare(`${publicFilmSelect} ORDER BY ocm.public_approved_at DESC,ocm.id DESC`)
+      .bind()
+      .all<Record<string, unknown>>()
+  ).results;
+  if (!rows.length) return { films: [], stories: [] };
+  const channels = new Map(
+    (await getVerifiedFoundingBrandChannels()).map((channel) => [channel.slug, channel]),
+  );
+  const films: string[] = [];
+  const stories: string[] = [];
+  for (const row of rows) {
+    const title = await projectPublicWatchFilm(row, async (slug) => channels.get(slug) ?? null);
+    if (title) (title.shortForm ? stories : films).push(title.id);
+  }
+  return { films, stories };
+}

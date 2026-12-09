@@ -27,6 +27,16 @@ type Programme = {
   channelName: string;
 };
 
+type BrandTitle = {
+  id: string;
+  title: string;
+  channelName: string;
+  format: string;
+  status: "live" | "in_review" | "processing";
+  rightsConfirmed: boolean;
+  updatedAt: string;
+};
+
 type Destination = {
   id: string;
   name: string;
@@ -41,15 +51,17 @@ type Overview = {
   stats: {
     organizations: number;
     channels: number;
-    programmes: number;
-    drafts: number;
+    films: number;
+    stories: number;
+    flares: number;
     inReview: number;
     liveEvents: number;
-    systemTestReady: number;
     mediaUploads: number;
     processingQueue: number;
+    systemTestReady: number;
   };
   channels: Channel[];
+  titles: BrandTitle[];
   programmes: Programme[];
   destinations: Destination[];
   audit: Array<{
@@ -75,15 +87,17 @@ const emptyOverview: Overview = {
   stats: {
     organizations: 0,
     channels: 0,
-    programmes: 0,
-    drafts: 0,
+    films: 0,
+    stories: 0,
+    flares: 0,
     inReview: 0,
     liveEvents: 0,
-    systemTestReady: 0,
     mediaUploads: 0,
     processingQueue: 0,
+    systemTestReady: 0,
   },
   channels: [],
+  titles: [],
   programmes: [],
   destinations: [],
   audit: [],
@@ -124,6 +138,7 @@ export default function StudioPage() {
       initialized: Boolean(payload.initialized),
       stats: { ...emptyOverview.stats, ...(payload.stats ?? {}) },
       channels: Array.isArray(payload.channels) ? payload.channels : [],
+      titles: Array.isArray(payload.titles) ? payload.titles : [],
       programmes: Array.isArray(payload.programmes) ? payload.programmes : [],
       destinations: Array.isArray(payload.destinations) ? payload.destinations : [],
       audit: Array.isArray(payload.audit) ? payload.audit : [],
@@ -289,11 +304,11 @@ export default function StudioPage() {
             <section className="studioMetrics" id="overview" aria-label="Platform overview">
               {[
                 ["Verified channels", overview.stats.channels],
-                ["Programmes", overview.stats.programmes],
-                ["Drafts", overview.stats.drafts],
+                ["Films live", overview.stats.films],
+                ["Stories live", overview.stats.stories],
+                ["Flares live", overview.stats.flares],
                 ["In review", overview.stats.inReview],
                 ["Live events", overview.stats.liveEvents],
-                ["Playable titles", overview.stats.systemTestReady],
                 ["Media masters", overview.stats.mediaUploads],
                 ["Processing queue", overview.stats.processingQueue],
               ].map(([label, value]) => (
@@ -311,23 +326,38 @@ export default function StudioPage() {
                     <p className="studioKicker">EDITORIAL WORKFLOW</p>
                     <h2>Content pipeline</h2>
                   </div>
-                  <span>{overview.programmes.length} records</span>
+                  <span>{overview.titles.length + overview.programmes.length} records</span>
                 </div>
-                {overview.programmes.length ? (
-                  <div className="studioTable" role="table" aria-label="Programme pipeline">
+                {overview.titles.length + overview.programmes.length ? (
+                  <div className="studioTable" role="table" aria-label="Content pipeline">
                     <div className="studioTableRow studioTableHead" role="row">
-                      <span>Programme</span>
-                      <span>Classification</span>
+                      <span>Name</span>
+                      <span>Type</span>
                       <span>Status</span>
                       <span>Rights</span>
                     </div>
+                    {overview.titles.map((item) => (
+                      <div className="studioTableRow" role="row" key={item.id}>
+                        <span>
+                          <b>{item.title}</b>
+                          <small>{item.channelName}</small>
+                        </span>
+                        <span>{item.format}</span>
+                        <span>
+                          <i className={`workflowStatus ${item.status}`}>
+                            {item.status === "live" ? "Live" : display(item.status)}
+                          </i>
+                        </span>
+                        <span>{item.rightsConfirmed ? "Confirmed" : "Required"}</span>
+                      </div>
+                    ))}
                     {overview.programmes.map((programme) => (
                       <div className="studioTableRow" role="row" key={programme.id}>
                         <span>
                           <b>{programme.title}</b>
                           <small>{programme.channelName}</small>
                         </span>
-                        <span>{display(programme.classification)}</span>
+                        <span>Programme</span>
                         <span>
                           <i className={`workflowStatus ${programme.status}`}>
                             {display(programme.status)}
@@ -339,8 +369,8 @@ export default function StudioPage() {
                   </div>
                 ) : (
                   <div className="studioEmpty">
-                    <b>No programme records yet.</b>
-                    <span>Create the first real TNGO programme with Create programme.</span>
+                    <b>No titles yet.</b>
+                    <span>Brand films and Stories appear here once they are uploaded.</span>
                   </div>
                 )}
               </div>
