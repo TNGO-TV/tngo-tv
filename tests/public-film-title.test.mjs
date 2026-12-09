@@ -127,7 +127,7 @@ test("Accuracy test: Type B follows publication and withdrawal on its brand, Wat
   assert.equal((await play()).status, 200);
   for (const [width, height, provider] of [
     [1280, 720, "MuxAsset123456"],
-    [3840, 2160, "MuxAsset123456"],
+    [3840, 2161, "MuxAsset123456"],
     [1080, 1920, "MuxAsset123456"],
     [1920, 1080, "old-provider"],
   ]) {
@@ -141,6 +141,14 @@ test("Accuracy test: Type B follows publication and withdrawal on its brand, Wat
     assert.equal((await play()).status, 404);
   }
   assert.equal(signatures, 1);
+  // A 4K source is exactly 16:9 at twice TNGO's size, so it is still a film.
+  raw
+    .prepare(
+      "UPDATE media_asset_video_metadata SET width=3840,height=2160,provider_asset_id='MuxAsset123456' WHERE asset_id='film_asset'",
+    )
+    .run();
+  assert.equal((await play()).status, 200);
+  assert.equal(signatures, 2);
   raw
     .prepare(
       "UPDATE media_asset_video_metadata SET width=1920,height=1080,provider_asset_id='MuxAsset123456' WHERE asset_id='film_asset'",

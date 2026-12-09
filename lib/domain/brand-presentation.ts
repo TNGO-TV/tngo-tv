@@ -23,13 +23,10 @@ export function optimizedBrandLogo(source: string) {
   return { src: source, srcSet: undefined };
 }
 export function exactMediaShape(width: number, height: number, shape: "film" | "story" | "flare") {
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0)
-    return false;
-  return shape === "film"
-    ? width === 1920 && height === 1080
-    : shape === "story"
-      ? width === 1080 && height === 1920
-      : width === 1080 && height === 1350;
+  // Same rule as lib/domain/upload-standard.ts: TNGO's exact shape, at TNGO's size or larger.
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height)) return false;
+  const [w, h] = shape === "film" ? [1920, 1080] : shape === "story" ? [1080, 1920] : [1080, 1350];
+  return width >= w && height >= h && width * h === height * w;
 }
 export function brandStillPath(slug: string, id: string, version: string, width = 1280) {
   return `/api/v1/brand-still/${encodeURIComponent(slug)}?item=${encodeURIComponent(id)}&v=${encodeURIComponent(version)}&width=${width}`;
