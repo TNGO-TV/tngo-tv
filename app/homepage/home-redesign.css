@@ -10,11 +10,6 @@ body:has(#home-exact.tngo-home-r1) {
   padding: 0;
 }
 
-body:has(#home-exact.tngo-home-r1) .legalFooter,
-body:has(#home-exact.tngo-home-r1) .siteFooterHelp {
-  display: none;
-}
-
 #home-exact.tngo-home-r1 {
   --r1-bg: #0b0c0e;
   --r1-surface: #141619;

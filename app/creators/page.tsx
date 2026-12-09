@@ -58,7 +58,6 @@ function CreatorMediaRow({
   id,
   kicker,
   title,
-  emptyCaption,
   kind,
   aspectClass,
   items,
@@ -68,13 +67,14 @@ function CreatorMediaRow({
   id: string;
   kicker: string;
   title: string;
-  emptyCaption: string;
   kind: "film" | "story" | "flare";
   aspectClass: string;
   items: CreatorHomeMedia[];
   moreHref: string;
   moreLabel: string;
 }) {
+  // A row with nothing published is not drawn: never rows of empty placeholder cards.
+  if (items.length === 0) return null;
   return (
     <section id={id} className="border-b border-[#262A30] py-12 lg:py-16">
       <div className="cr-container">
@@ -90,62 +90,45 @@ function CreatorMediaRow({
           </Link>
         </div>
 
-        {items.length > 0 ? (
-          <div
-            className={`mt-7 grid grid-cols-1 gap-6 ${
-              kind === "film" ? "md:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"
-            }`}
-          >
-            {items.slice(0, kind === "film" ? 6 : 4).map((item) => (
-              <Link
-                key={item.id}
-                prefetch={false}
-                href={item.href}
-                className="flex flex-col justify-between border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
-              >
-                {item.image ? (
-                  <div
-                    className={`${aspectClass} overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.image}
-                      alt={item.alt || item.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-center"
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className={`cr-neutral-box ${aspectClass}`}
-                    data-placeholder-kind={kind}
-                    aria-hidden="true"
+        <div
+          className={`mt-7 grid grid-cols-1 gap-6 ${
+            kind === "film" ? "md:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"
+          }`}
+        >
+          {items.slice(0, kind === "film" ? 6 : 4).map((item) => (
+            <Link
+              key={item.id}
+              prefetch={false}
+              href={item.href}
+              className="flex flex-col justify-between border border-[#262A30] bg-[#141619] transition-colors hover:border-[#C8E600]"
+            >
+              {item.image ? (
+                <div
+                  className={`${aspectClass} overflow-hidden border-b border-[#262A30] bg-[#0B0C0E]`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image}
+                    alt={item.alt || item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-center"
                   />
-                )}
-                <div className="p-4">
-                  <h3 className="line-clamp-2 text-base font-bold leading-snug text-white">
-                    {item.title}
-                  </h3>
                 </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[0, 1, 2].map((index) => (
-              <div key={`${kind}-${index}`} className="border border-[#262A30] bg-[#141619]">
+              ) : (
                 <div
                   className={`cr-neutral-box ${aspectClass}`}
                   data-placeholder-kind={kind}
                   aria-hidden="true"
                 />
-                <div className="p-4">
-                  <p className="text-xs text-[#9CA3AF]">{emptyCaption}</p>
-                </div>
+              )}
+              <div className="p-4">
+                <h3 className="line-clamp-2 text-base font-bold leading-snug text-white">
+                  {item.title}
+                </h3>
               </div>
-            ))}
-          </div>
-        )}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -238,7 +221,6 @@ export default async function CreatorsPage() {
           id="creator-films"
           kicker="WIDESCREEN BROADCAST"
           title="Films"
-          emptyCaption="Published creator films appear here."
           kind="film"
           aspectClass="aspect-video"
           items={rows.films}
@@ -250,7 +232,6 @@ export default async function CreatorsPage() {
           id="creator-stories"
           kicker="VERTICAL VIDEO"
           title="Stories"
-          emptyCaption="Published creator stories appear here."
           kind="story"
           aspectClass="aspect-[9/16]"
           items={rows.stories}
@@ -262,7 +243,6 @@ export default async function CreatorsPage() {
           id="creator-flares"
           kicker="STATIC PHOTO POSTS"
           title="Flares"
-          emptyCaption="Published creator photo Flares appear here."
           kind="flare"
           aspectClass="aspect-[4/5]"
           items={rows.flares}

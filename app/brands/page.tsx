@@ -22,8 +22,8 @@ const BRAND_CAPABILITIES = [
   },
   {
     code: "03",
-    title: "Zin.Zan Retail Connection",
-    body: "Connect gear discovery directly to local retail availability and verified adult shooters across the network.",
+    title: "Brand Studio",
+    body: "Publish your films, artwork and Flares yourself, and reach verified adult shooters across the network.",
   },
 ] as const;
 

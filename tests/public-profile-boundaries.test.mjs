@@ -68,19 +68,9 @@ test("Personal slugs cannot render private account data", async () => {
       (error) => error.status === 404,
     );
   }
-  // The 404 shows the approved private-profile frame, which names no account.
-  const figma = await import("./support/figma-layout-fixture.mjs");
-  const layouts = JSON.parse(await readFile("app/figma-layouts/data/viewers--_slug.json", "utf8"));
-  const footer = await load("app/figma-layouts/footer.ts", { linkLine: figma.bind.linkLine });
-  const missing = await load("app/viewers/[slug]/not-found.tsx", {
-    FigmaLayoutView: figma.FigmaLayoutView,
-    bindDevices: figma.bind.bindDevices,
-    bindFooter: footer.bindFooter,
-    layouts,
-  });
-  const html = renderToStaticMarkup(missing.default());
-  assert.match(html, /Private profile/);
-  assert.match(html, /Personal profiles are account-private/);
+  // The 404 is the site's one 404 page; there is no separate private-profile frame.
+  await assert.rejects(readFile("app/viewers/[slug]/not-found.tsx", "utf8"), { code: "ENOENT" });
+  assert.match(await readFile("app/not-found.tsx", "utf8"), /page-not-found\/page/);
 });
 test("unknown and unpublished Creator slugs have no page or metadata", async () => {
   const page = await load("app/creators/[slug]/page.tsx", {

@@ -181,10 +181,6 @@
   line-height: 50px;
   letter-spacing: -1.5px;
 }
-.edHome + .edFooter {
-  padding-block: 40px;
-  font-size: 14px;
-}
 .edHome .edMedia .wxPlayer {
   width: 100%;
   height: 100%;
@@ -283,11 +279,6 @@
     padding: 20px;
     gap: 12px;
     border-radius: 16px;
-  }
-  .edHome + .edFooter {
-    padding: 24px 20px;
-    height: 68px;
-    box-sizing: border-box;
   }
 }
 
@@ -406,12 +397,6 @@
   width: 40%;
   height: 10px;
   margin-bottom: 0;
-}
-
-/* Figma 78:560 footer is in-flow edFooter only — hide stacked global policy/help after home */
-#ed-surface ~ .legalFooter,
-#ed-surface ~ .siteFooterHelp {
-  display: none;
 }
 
 /* Figma text placeholders on the Homepage (Work with TNGO points, Join headline). */

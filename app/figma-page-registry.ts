@@ -141,15 +141,6 @@ export const pageFrames: PageFrameReference[] = [
     },
   },
   {
-    route: "/viewers/[slug]",
-    mode: "Light",
-    nodes: {
-      "390": "360:2568",
-      "1440": "360:2624",
-      "1920": "360:2665",
-    },
-  },
-  {
     route: "/watch/films/[itemId]",
     mode: "Dark",
     nodes: {
@@ -258,15 +249,6 @@ export const pageFrames: PageFrameReference[] = [
     },
   },
   {
-    route: "/business-studio",
-    mode: "Studio Dark",
-    nodes: {
-      "390": "360:5545",
-      "1440": "360:5625",
-      "1920": "360:5704",
-    },
-  },
-  {
     route: "/channel-studio",
     mode: "Studio Dark",
     nodes: {
@@ -282,15 +264,6 @@ export const pageFrames: PageFrameReference[] = [
       "390": "360:6032",
       "1440": "360:6132",
       "1920": "360:6217",
-    },
-  },
-  {
-    route: "/creator-studio",
-    mode: "Studio Dark",
-    nodes: {
-      "390": "360:6303",
-      "1440": "360:6380",
-      "1920": "360:6456",
     },
   },
   {

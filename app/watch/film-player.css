@@ -8,6 +8,12 @@
   max-width: 100vw;
   border-radius: 0;
 }
+@media (min-width: 768px) {
+  .wxFilm > .filmPlayer {
+    width: var(--wx-film-width, 100%);
+    margin-inline: auto;
+  }
+}
 @media (max-width: 767px) {
   .wxFilm .filmPlayer {
     width: 100%;

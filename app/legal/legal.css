@@ -15,13 +15,31 @@
 .legalFooter {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0 20px;
-  padding: 12px 5vw 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 28px 5vw 16px;
   border-top: 1px solid var(--border);
 }
 .siteFooterHelp {
   padding: 0 5vw 12px;
+}
+.legalFooterBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.legalFooterBrand img {
+  display: block;
+  width: auto;
+  height: 24px;
+}
+.legalFooter nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 .legalFooter a,
 .siteFooterHelp a {

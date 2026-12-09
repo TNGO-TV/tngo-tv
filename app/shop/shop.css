@@ -282,10 +282,6 @@
 .shopBottom {
   margin-top: auto;
 }
-body:has(#shop-root) > .legalFooter,
-body:has(#shop-root) > .siteFooterHelp {
-  display: none;
-}
 #shop-root .foundationsMenu a,
 #shop-root .foundationsAccount a {
   min-height: 0;

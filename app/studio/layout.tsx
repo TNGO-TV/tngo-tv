@@ -7,6 +7,11 @@ import { getD1 } from "../../db";
 import { requireCustomerUser } from "../customer-auth";
 
 export const dynamic = "force-dynamic";
+/** Studio pages without a title of their own share this one. */
+export const metadata = {
+  title: "TNGO Studio | TNGO TV",
+  robots: { index: false, follow: false },
+};
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const user = await requireCustomerUser("/studio");
