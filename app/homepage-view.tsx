@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useViewport } from "./device-hint";
 import Link from "./visitor-navigation";
 import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-editorial";
 import { emptyHomeNewsFeed, type HomeNewsFeed, type HomeNewsStory } from "../lib/domain/home-news";
@@ -321,7 +320,6 @@ export function HomepageView(props: {
   events?: readonly CalendarEvent[];
   preview?: boolean;
 }) {
-  const { device } = useViewport();
   // Members never see "Join TNGO": the session cookie is read after hydration.
   const signedIn = React.useSyncExternalStore(
     subscribeCustomerSession,
@@ -344,10 +342,7 @@ export function HomepageView(props: {
 
   const visibleMedia = visibleHomeMedia(props.media ?? []);
   const slotMap = new Map(visibleMedia.map((item) => [item.slot, item]));
-  const heroRecord =
-    (device === "phone" ? slotMap.get("hero-phone") : undefined) ??
-    slotMap.get("hero") ??
-    sectionImageRecord("hero", heroSection);
+  const heroRecord = slotMap.get("hero") ?? sectionImageRecord("hero", heroSection);
   const introRecord = slotMap.get("intro") ?? sectionImageRecord("intro", eventsSection);
   const brandSpotlightRecord =
     slotMap.get("channel-brands") ?? sectionImageRecord("channel-brands", brandsSection);
@@ -395,11 +390,11 @@ export function HomepageView(props: {
       <AgeGateBoundary />
 
       <main id="main-content">
-        {/* 1. MONUMENTAL OPENING HERO */}
-        <section className="edHomeHero py-8 lg:py-10">
+        {/* 1. OPENING HERO — compact balanced hero on mobile using the same hero image, full widescreen stage on desktop */}
+        <section className="edHomeHero py-4 sm:py-8 lg:py-10">
           <div className="tv-container">
             <div className="homeStageBackdrop relative overflow-hidden border border-tv-line">
-              <div className="relative flex min-h-[500px] flex-col justify-end p-6 sm:min-h-[560px] sm:p-10 lg:min-h-[600px] lg:p-14">
+              <div className="relative flex min-h-[300px] flex-col justify-end p-5 sm:min-h-[540px] sm:p-10 lg:min-h-[600px] lg:p-14">
                 {heroRecord?.playbackEndpoint ? (
                   <div className="absolute inset-0 z-0">
                     <FilmPlayer
