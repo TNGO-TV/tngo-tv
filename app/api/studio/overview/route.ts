@@ -204,11 +204,46 @@ export async function GET(request: Request) {
     systemTestReady: Number(counts?.systemTestReady ?? 0),
   };
 
+  const nowIso = new Date().toISOString();
+  const [pendingInvitationsRow, pendingVerificationsRow, openReportsRow] = await Promise.all([
+    db
+      .prepare(
+        "SELECT COUNT(*) AS count FROM channel_invitations WHERE organization_id = ? AND status = 'pending' AND expires_at > ?",
+      )
+      .bind(auth.organizationId, nowIso)
+      .first<{ count: number }>()
+      .catch(() => ({ count: 0 })),
+    db
+      .prepare("SELECT COUNT(*) AS count FROM community_verifications WHERE status = 'pending'")
+      .first<{ count: number }>()
+      .catch(() => ({ count: 0 })),
+    db
+      .prepare(
+        "SELECT (SELECT COUNT(*) FROM social_reports WHERE status = 'pending') + (SELECT COUNT(*) FROM social_message_reports WHERE status = 'pending') AS count",
+      )
+      .first<{ count: number }>()
+      .catch(() => ({ count: 0 })),
+  ]);
+
+  const needsAction = {
+    inReview: stats.inReview,
+    processingQueue: stats.processingQueue,
+    pendingInvitations: Number(pendingInvitationsRow?.count ?? 0),
+    pendingVerifications: Number(pendingVerificationsRow?.count ?? 0),
+    openReports: Number(openReportsRow?.count ?? 0),
+  };
+
+  const channels = (channelRows.results as Array<Record<string, unknown>>).map((channel) => ({
+    ...channel,
+    publicLive: liveSlugs.has(String(channel.slug ?? "")),
+  }));
+
   return Response.json(
     {
       initialized: Number(stats.organizations) > 0,
       stats,
-      channels: channelRows.results,
+      needsAction,
+      channels,
       titles,
       programmes: programmeRows.results,
       destinations: destinationRows.results,

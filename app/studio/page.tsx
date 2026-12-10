@@ -11,6 +11,7 @@ type Channel = {
   channelType: string;
   verificationStatus: string;
   publishingStatus: string;
+  publicLive?: boolean;
   officialChannelDisclosure?: string | null;
   relationshipDisclosure?: string | null;
   relationshipDisclosureStatus?: string | null;
@@ -46,6 +47,14 @@ type Destination = {
   policyMode: string;
 };
 
+type NeedsAction = {
+  inReview: number;
+  processingQueue: number;
+  pendingInvitations: number;
+  pendingVerifications: number;
+  openReports: number;
+};
+
 type Overview = {
   initialized: boolean;
   stats: {
@@ -60,6 +69,7 @@ type Overview = {
     processingQueue: number;
     systemTestReady: number;
   };
+  needsAction: NeedsAction;
   channels: Channel[];
   titles: BrandTitle[];
   programmes: Programme[];
@@ -72,6 +82,8 @@ type Overview = {
     occurredAt: string;
   }>;
 };
+
+const PAGE_SIZE = 10;
 
 const classifications = [
   ["tngo_original", "TNGO Original"],
@@ -95,6 +107,13 @@ const emptyOverview: Overview = {
     mediaUploads: 0,
     processingQueue: 0,
     systemTestReady: 0,
+  },
+  needsAction: {
+    inReview: 0,
+    processingQueue: 0,
+    pendingInvitations: 0,
+    pendingVerifications: 0,
+    openReports: 0,
   },
   channels: [],
   titles: [],
@@ -127,6 +146,16 @@ export default function StudioPage() {
   const [classification, setClassification] = useState("tngo_original");
   const [synopsis, setSynopsis] = useState("");
 
+  const [pipelineSearch, setPipelineSearch] = useState("");
+  const [pipelineType, setPipelineType] = useState("all");
+  const [pipelineStatus, setPipelineStatus] = useState("all");
+  const [pipelinePage, setPipelinePage] = useState(1);
+
+  const [channelSearch, setChannelSearch] = useState("");
+  const [channelTypeFilter, setChannelTypeFilter] = useState("all");
+  const [channelStateFilter, setChannelStateFilter] = useState("all");
+  const [channelPage, setChannelPage] = useState(1);
+
   const loadOverview = useCallback(async () => {
     setError("");
     const response = await fetch("/api/studio/overview", { cache: "no-store" });
@@ -137,6 +166,7 @@ export default function StudioPage() {
     const normalized: Overview = {
       initialized: Boolean(payload.initialized),
       stats: { ...emptyOverview.stats, ...(payload.stats ?? {}) },
+      needsAction: { ...emptyOverview.needsAction, ...(payload.needsAction ?? {}) },
       channels: Array.isArray(payload.channels) ? payload.channels : [],
       titles: Array.isArray(payload.titles) ? payload.titles : [],
       programmes: Array.isArray(payload.programmes) ? payload.programmes : [],
@@ -216,6 +246,82 @@ export default function StudioPage() {
     ],
   );
 
+  const pipelineRows = useMemo(() => {
+    const combined = [
+      ...overview.titles.map((item) => ({
+        id: item.id,
+        title: item.title,
+        channelName: item.channelName,
+        type: item.format,
+        status: item.status,
+        rightsConfirmed: item.rightsConfirmed,
+      })),
+      ...overview.programmes.map((programme) => ({
+        id: programme.id,
+        title: programme.title,
+        channelName: programme.channelName,
+        type: "Programme",
+        status: programme.status,
+        rightsConfirmed: Boolean(programme.rightsConfirmed),
+      })),
+    ];
+    const needle = pipelineSearch.trim().toLowerCase();
+    return combined.filter((row) => {
+      if (pipelineType !== "all" && row.type.toLowerCase() !== pipelineType) return false;
+      if (pipelineStatus !== "all" && row.status.toLowerCase() !== pipelineStatus) return false;
+      if (!needle) return true;
+      return (
+        row.title.toLowerCase().includes(needle) || row.channelName.toLowerCase().includes(needle)
+      );
+    });
+  }, [overview.titles, overview.programmes, pipelineSearch, pipelineType, pipelineStatus]);
+
+  const pipelineTotalPages = Math.max(1, Math.ceil(pipelineRows.length / PAGE_SIZE));
+  const currentPipelinePage = Math.min(pipelinePage, pipelineTotalPages);
+  const visiblePipeline = pipelineRows.slice(
+    (currentPipelinePage - 1) * PAGE_SIZE,
+    currentPipelinePage * PAGE_SIZE,
+  );
+
+  const filteredChannels = useMemo(() => {
+    const needle = channelSearch.trim().toLowerCase();
+    return overview.channels.filter((channel) => {
+      const kind = channel.channelType.toLowerCase();
+      if (channelTypeFilter === "brand" && !["manufacturer", "business"].includes(kind))
+        return false;
+      if (channelTypeFilter === "creator" && kind !== "creator") return false;
+      if (channelTypeFilter === "tngo" && !kind.includes("tngo") && kind !== "editorial")
+        return false;
+      if (channelStateFilter === "live" && !channel.publicLive) return false;
+      if (channelStateFilter === "draft" && channel.publicLive) return false;
+      if (!needle) return true;
+      return (
+        channel.name.toLowerCase().includes(needle) ||
+        channel.slug.toLowerCase().includes(needle) ||
+        kind.includes(needle)
+      );
+    });
+  }, [overview.channels, channelSearch, channelTypeFilter, channelStateFilter]);
+
+  const channelTotalPages = Math.max(1, Math.ceil(filteredChannels.length / PAGE_SIZE));
+  const currentChannelPage = Math.min(channelPage, channelTotalPages);
+  const visibleChannels = filteredChannels.slice(
+    (currentChannelPage - 1) * PAGE_SIZE,
+    currentChannelPage * PAGE_SIZE,
+  );
+
+  const actionItems = [
+    ["Items in review", overview.needsAction.inReview, "/studio/media-review"],
+    ["Processing queue", overview.needsAction.processingQueue, "/studio/processing"],
+    ["Pending invitations", overview.needsAction.pendingInvitations, "/studio/invitations"],
+    [
+      "Verification requests",
+      overview.needsAction.pendingVerifications,
+      "/studio/community-verification",
+    ],
+    ["Open Social reports", overview.needsAction.openReports, "/studio/social-moderation"],
+  ] as const;
+
   return (
     <main className="studioShell">
       <div className="studioMain">
@@ -242,6 +348,7 @@ export default function StudioPage() {
 
         <nav className="operationsOverviewLinks" aria-label="Overview sections">
           <a href="#overview">Platform totals</a>
+          <a href="#needs-action">Needs action</a>
           <a href="#pipeline">Content pipeline</a>
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>
@@ -293,6 +400,29 @@ export default function StudioPage() {
               ))}
             </section>
 
+            <section className="studioGrid single">
+              <div className="studioPanel" id="needs-action">
+                <div className="studioPanelHead">
+                  <div>
+                    <p className="studioKicker">ACTION QUEUES</p>
+                    <h2>Needs action</h2>
+                  </div>
+                </div>
+                <div className="studioNeedsAction">
+                  {actionItems.map(([label, count, href]) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      className={!loading && count === 0 ? "isZero" : undefined}
+                    >
+                      <span>{label}</span>
+                      <strong>{loading ? "—" : count}</strong>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+
             <section className="studioGrid">
               <div className="studioPanel pipeline" id="pipeline">
                 <div className="studioPanelHead">
@@ -300,51 +430,108 @@ export default function StudioPage() {
                     <p className="studioKicker">EDITORIAL WORKFLOW</p>
                     <h2>Content pipeline</h2>
                   </div>
-                  <span>{overview.titles.length + overview.programmes.length} records</span>
+                  <span>{pipelineRows.length} records</span>
                 </div>
-                {overview.titles.length + overview.programmes.length ? (
-                  <div className="studioTable" role="table" aria-label="Content pipeline">
-                    <div className="studioTableRow studioTableHead" role="row">
-                      <span>Name</span>
-                      <span>Type</span>
-                      <span>Status</span>
-                      <span>Rights</span>
+                <div className="studioFilterBar">
+                  <input
+                    type="search"
+                    aria-label="Search content pipeline"
+                    placeholder="Search titles or channels…"
+                    value={pipelineSearch}
+                    onChange={(event) => {
+                      setPipelineSearch(event.target.value);
+                      setPipelinePage(1);
+                    }}
+                  />
+                  <select
+                    aria-label="Filter pipeline by type"
+                    value={pipelineType}
+                    onChange={(event) => {
+                      setPipelineType(event.target.value);
+                      setPipelinePage(1);
+                    }}
+                  >
+                    <option value="all">All types</option>
+                    <option value="film">Films</option>
+                    <option value="story">Stories</option>
+                    <option value="programme">Programmes</option>
+                  </select>
+                  <select
+                    aria-label="Filter pipeline by status"
+                    value={pipelineStatus}
+                    onChange={(event) => {
+                      setPipelineStatus(event.target.value);
+                      setPipelinePage(1);
+                    }}
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="live">Live</option>
+                    <option value="in_review">In review</option>
+                    <option value="processing">Processing</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+                {visiblePipeline.length ? (
+                  <>
+                    <div className="studioTable" role="table" aria-label="Content pipeline">
+                      <div className="studioTableRow studioTableHead" role="row">
+                        <span>Name</span>
+                        <span>Type</span>
+                        <span>Status</span>
+                        <span>Rights</span>
+                      </div>
+                      {visiblePipeline.map((item) => (
+                        <div className="studioTableRow" role="row" key={item.id}>
+                          <span>
+                            <b>{item.title}</b>
+                            <small>{item.channelName}</small>
+                          </span>
+                          <span>{item.type}</span>
+                          <span>
+                            <i className={`workflowStatus ${item.status}`}>
+                              {item.status === "live" ? "Live" : display(item.status)}
+                            </i>
+                          </span>
+                          <span>{item.rightsConfirmed ? "Confirmed" : "Required"}</span>
+                        </div>
+                      ))}
                     </div>
-                    {overview.titles.map((item) => (
-                      <div className="studioTableRow" role="row" key={item.id}>
+                    {pipelineTotalPages > 1 && (
+                      <div className="studioPager" aria-label="Pipeline pagination">
+                        <button
+                          type="button"
+                          disabled={currentPipelinePage <= 1}
+                          onClick={() => setPipelinePage((p) => Math.max(1, p - 1))}
+                        >
+                          Previous
+                        </button>
                         <span>
-                          <b>{item.title}</b>
-                          <small>{item.channelName}</small>
+                          Page {currentPipelinePage} of {pipelineTotalPages}
                         </span>
-                        <span>{item.format}</span>
-                        <span>
-                          <i className={`workflowStatus ${item.status}`}>
-                            {item.status === "live" ? "Live" : display(item.status)}
-                          </i>
-                        </span>
-                        <span>{item.rightsConfirmed ? "Confirmed" : "Required"}</span>
+                        <button
+                          type="button"
+                          disabled={currentPipelinePage >= pipelineTotalPages}
+                          onClick={() =>
+                            setPipelinePage((p) => Math.min(pipelineTotalPages, p + 1))
+                          }
+                        >
+                          Next
+                        </button>
                       </div>
-                    ))}
-                    {overview.programmes.map((programme) => (
-                      <div className="studioTableRow" role="row" key={programme.id}>
-                        <span>
-                          <b>{programme.title}</b>
-                          <small>{programme.channelName}</small>
-                        </span>
-                        <span>Programme</span>
-                        <span>
-                          <i className={`workflowStatus ${programme.status}`}>
-                            {display(programme.status)}
-                          </i>
-                        </span>
-                        <span>{programme.rightsConfirmed ? "Confirmed" : "Required"}</span>
-                      </div>
-                    ))}
-                  </div>
+                    )}
+                  </>
                 ) : (
                   <div className="studioEmpty">
-                    <b>No titles yet.</b>
-                    <span>Brand films and Stories appear here once they are uploaded.</span>
+                    <b>
+                      {overview.titles.length + overview.programmes.length
+                        ? "No matching records."
+                        : "No titles yet."}
+                    </b>
+                    <span>
+                      {overview.titles.length + overview.programmes.length
+                        ? "Clear or adjust the filters above."
+                        : "Brand films and Stories appear here once they are uploaded."}
+                    </span>
                   </div>
                 )}
               </div>
@@ -471,24 +658,101 @@ export default function StudioPage() {
                     <p className="studioKicker">TENANT ISOLATION</p>
                     <h2>Channel registry</h2>
                   </div>
-                  <span>{overview.channels.length} channels</span>
+                  <span>
+                    {filteredChannels.length} of {overview.channels.length} channels (
+                    {overview.stats.channels} live on /brands)
+                  </span>
                 </div>
-                <div className="channelRegistry">
-                  {overview.channels.map((channel) => (
-                    <article key={channel.id}>
-                      <div>
-                        <b>{channel.name}</b>
-                        <span>{display(channel.channelType)}</span>
+                <div className="studioFilterBar">
+                  <input
+                    type="search"
+                    aria-label="Search channels"
+                    placeholder="Search channels…"
+                    value={channelSearch}
+                    onChange={(event) => {
+                      setChannelSearch(event.target.value);
+                      setChannelPage(1);
+                    }}
+                  />
+                  <select
+                    aria-label="Filter channels by type"
+                    value={channelTypeFilter}
+                    onChange={(event) => {
+                      setChannelTypeFilter(event.target.value);
+                      setChannelPage(1);
+                    }}
+                  >
+                    <option value="all">All channel types</option>
+                    <option value="brand">Brand channels</option>
+                    <option value="creator">Creators</option>
+                    <option value="tngo">TNGO editorial</option>
+                  </select>
+                  <select
+                    aria-label="Filter channels by public state"
+                    value={channelStateFilter}
+                    onChange={(event) => {
+                      setChannelStateFilter(event.target.value);
+                      setChannelPage(1);
+                    }}
+                  >
+                    <option value="all">All states</option>
+                    <option value="live">Live on /brands</option>
+                    <option value="draft">Draft / hidden</option>
+                  </select>
+                </div>
+                {visibleChannels.length ? (
+                  <>
+                    <div className="channelRegistry">
+                      {visibleChannels.map((channel) => (
+                        <article key={channel.id}>
+                          <div>
+                            <b>{channel.name}</b>
+                            <span>{display(channel.channelType)}</span>
+                            <em
+                              className={`channelPublicState${channel.publicLive ? " isLive" : ""}`}
+                            >
+                              {channel.publicLive
+                                ? "Live on /brands"
+                                : display(channel.publishingStatus || "draft")}
+                            </em>
+                          </div>
+                          <i>{display(channel.verificationStatus)}</i>
+                          {channel.relationshipDisclosure && (
+                            <small>
+                              Relationship disclosure{" "}
+                              {channel.relationshipDisclosureStatus ?? "draft"}
+                            </small>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                    {channelTotalPages > 1 && (
+                      <div className="studioPager" aria-label="Channel registry pagination">
+                        <button
+                          type="button"
+                          disabled={currentChannelPage <= 1}
+                          onClick={() => setChannelPage((p) => Math.max(1, p - 1))}
+                        >
+                          Previous
+                        </button>
+                        <span>
+                          Page {currentChannelPage} of {channelTotalPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={currentChannelPage >= channelTotalPages}
+                          onClick={() => setChannelPage((p) => Math.min(channelTotalPages, p + 1))}
+                        >
+                          Next
+                        </button>
                       </div>
-                      <i>{display(channel.verificationStatus)}</i>
-                      {channel.relationshipDisclosure && (
-                        <small>
-                          Relationship disclosure {channel.relationshipDisclosureStatus ?? "draft"}
-                        </small>
-                      )}
-                    </article>
-                  ))}
-                </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="studioEmpty compact">
+                    <b>No matching channels.</b>
+                  </div>
+                )}
                 <p className="panelFoot">
                   Creator, manufacturer, range and instructor tenants will receive scoped
                   membership—not access to TNGO&apos;s newsroom or one another&apos;s audience data.

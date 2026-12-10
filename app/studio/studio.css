@@ -585,3 +585,88 @@
 .studioEmpty.compact {
   min-height: 140px;
 }
+
+/* Needs action summary & scalable filters/pagination (ST1/ST2) */
+.studioNeedsAction {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.studioNeedsAction a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-raised);
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+}
+.studioNeedsAction a:hover {
+  border-color: var(--studio-green);
+}
+.studioNeedsAction strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--studio-green);
+}
+.studioNeedsAction a.isZero strong {
+  color: var(--studio-subdued);
+}
+.studioFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.studioFilterBar input[type="search"],
+.studioFilterBar select {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-bg);
+  color: #fff;
+  font-size: 13px;
+}
+.studioFilterBar input[type="search"] {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+.studioPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--studio-line);
+  font-size: 13px;
+  color: var(--studio-muted);
+}
+.studioPager button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--studio-line);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.studioPager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.channelPublicState {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-family: var(--studio-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--studio-subdued);
+}
+.channelPublicState.isLive {
+  color: var(--studio-green);
+}
