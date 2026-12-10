@@ -9,11 +9,23 @@ test("the Studio directories keep every operator destination", async () => {
     Link: ({ children, href }) => React.createElement("a", { href }, children),
   });
   const { default: Directory } = await load("app/studio/brands/page.tsx", { StudioDirectory });
-  const { default: Academy } = await load("app/studio/academy/page.tsx", { StudioDirectory });
-  const academyHtml = renderToStaticMarkup(React.createElement(Academy));
+  const counts = [4, 2, 7, 19];
+  let countIndex = 0;
+  const { default: Academy } = await load("app/studio/academy/page.tsx", {
+    StudioDirectory,
+    getD1: () => ({
+      prepare: () => ({
+        first: async () => ({ count: counts[countIndex++] ?? 0 }),
+      }),
+    }),
+  });
+  const academyHtml = renderToStaticMarkup(await Academy());
   assert.equal(academyHtml.match(/href="\/course-studio"/g)?.length, 2);
+  assert.match(academyHtml, /href="\/course-studio\/bookings"/);
   assert.match(academyHtml, /Manage paywalls/);
   assert.match(academyHtml, /Open Course Studio/);
+  assert.match(academyHtml, /Published courses/);
+  assert.match(academyHtml, /Active enrolments/);
   const html = renderToStaticMarkup(React.createElement(Directory));
   assert.match(html, /<h1>Brands<\/h1>/);
   for (const href of [

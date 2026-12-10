@@ -37,7 +37,7 @@ export function PublisherTrust({
           disabled={busy}
           onChange={(event) => void change(event.target.checked)}
         />{" "}
-        Trusted publisher
+        Trusted publisher — skip manual release review for this channel
       </label>
       {error && <p role="alert">{error}</p>}
     </section>

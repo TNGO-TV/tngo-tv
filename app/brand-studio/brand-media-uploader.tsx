@@ -600,9 +600,11 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
           >
             {working
               ? "Uploading…"
-              : videos.length === 1
-                ? "Upload one private film"
-                : `Upload ${videos.length} private films`}
+              : videos.length === 0
+                ? "Select films to upload"
+                : videos.length === 1
+                  ? "Upload one private film"
+                  : `Upload ${videos.length} private films`}
           </button>
           {working && (
             <button
