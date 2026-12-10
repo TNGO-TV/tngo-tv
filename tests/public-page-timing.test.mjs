@@ -37,6 +37,7 @@ test("Worker public timing reports foreground revision, edge lookup and render s
     isDocumentRequest,
     withPageRecovery: (_request, next) => next(),
     handleCustomerAuthentication: (_request, _env, next) => next(),
+    enforceRouteAccess: async () => null,
     handler: {
       fetch: async () => {
         clock += 9;

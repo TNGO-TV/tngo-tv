@@ -4,7 +4,6 @@ import test from "node:test";
 import React from "react";
 import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
-import { publicWorker } from "./helpers/public-worker.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
@@ -57,10 +56,18 @@ test("/tv shows the pairing status, a switched-off Connect television and no fil
 });
 
 test("TV pairing offers its locally generated 360px code at double density", async (t) => {
-  const runtime = await publicWorker(t);
+  const { startCheckerWorker } = await import("../scripts/local-page-worker.mjs");
+  const entry = {
+    route: "/tv",
+    identity: { id: "fixture_social", email: "social@tngo.test" },
+  };
+  const worker = await startCheckerWorker(process.cwd(), [entry]);
+  t.after(() => worker.close());
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
-  const page = await browser.newPage({ deviceScaleFactor: 2 });
+  const context = await browser.newContext({ deviceScaleFactor: 2 });
+  await worker.configure(context, entry);
+  const page = await context.newPage();
   await page.route("**/api/v1/device-authorizations", (route) =>
     route.fulfill({
       json: {
@@ -72,7 +79,7 @@ test("TV pairing offers its locally generated 360px code at double density", asy
       },
     }),
   );
-  await page.goto(new URL("/tv", await runtime.ready).href);
+  await page.goto(new URL("/tv", worker.origin).href);
   const image = page.getByAltText("QR code to approve this television").first();
   const valid = await image.evaluate(async (img) => {
     const original = new Image();

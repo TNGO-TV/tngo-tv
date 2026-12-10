@@ -44,6 +44,7 @@ test("Worker preserves both publication caches and the authentication/recovery r
         authenticated.push(request.url);
         return render();
       },
+      enforceRouteAccess: async () => null,
       handler: {
         fetch: async (request) => {
           rendered.push(request.url);

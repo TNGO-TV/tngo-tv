@@ -37,7 +37,7 @@ test("every app page and route has one explicit access rule", async () => {
       "/sitemap.xml",
     ].filter((path) => !seen.has(path)),
   );
-  assert.equal(PAYWALL_ENFORCED, false);
+  assert.equal(PAYWALL_ENFORCED, true);
   assert.equal(routeAccess("/unmapped-route"), undefined);
   // No Clerk proxy route: the browser talks to Clerk's own frontend API domain.
   assert.equal(routeAccess("/__clerk/v1/client"), undefined);
