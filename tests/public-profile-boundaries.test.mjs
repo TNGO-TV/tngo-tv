@@ -23,6 +23,7 @@ async function load(file, deps = {}) {
       ChannelRow: ({ title, items }) =>
         items.length ? React.createElement("section", { "aria-label": title }) : null,
       ChannelFlares: () => null,
+      SHOP_ORIGIN: "https://shop.tngo.tv",
     });
     deps = {
       ChannelView,

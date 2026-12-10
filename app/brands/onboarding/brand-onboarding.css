@@ -1,0 +1,225 @@
+/* 5-Minute Interactive Brand Onboarding Pack — Scoped with bo- prefix */
+.bo-page {
+  min-height: 100dvh;
+  background: #0b0d0c;
+  color: #f4f5f0;
+  padding: 32px 20px 72px;
+}
+.bo-wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.bo-hero {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+.bo-eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c5da20;
+}
+.bo-title {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: #ffffff;
+}
+.bo-lede {
+  margin: 10px 0 0;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(244, 245, 240, 0.72);
+}
+.bo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 1024px) {
+  .bo-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.bo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.bo-card {
+  background: #141715;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 22px;
+}
+.bo-card-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.bo-card-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: rgba(244, 245, 240, 0.6);
+}
+.bo-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .bo-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.bo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.bo-field:last-child {
+  margin-bottom: 0;
+}
+.bo-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(244, 245, 240, 0.84);
+}
+.bo-input,
+.bo-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0b0d0c;
+  color: #ffffff;
+  font-size: 14px;
+  padding: 10px 12px;
+  font-family: inherit;
+}
+.bo-input:focus,
+.bo-textarea:focus {
+  outline: 2px solid #c5da20;
+  outline-offset: 1px;
+  border-color: #c5da20;
+}
+.bo-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.bo-dropzone {
+  border: 2px dashed rgba(197, 218, 32, 0.35);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(197, 218, 32, 0.03);
+  cursor: pointer;
+}
+.bo-dropzone:hover {
+  border-color: #c5da20;
+  background: rgba(197, 218, 32, 0.08);
+}
+.bo-product-box {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: rgba(11, 13, 12, 0.55);
+}
+.bo-product-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c5da20;
+}
+.bo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.bo-btn-primary {
+  background: #c5da20;
+  border-color: #c5da20;
+  color: #0b0d0c;
+}
+.bo-btn-sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.bo-preview-rail {
+  position: sticky;
+  top: 20px;
+}
+.bo-preview-banner {
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #16191e, #0d0f12);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.bo-preview-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bo-preview-logo {
+  height: 44px;
+  max-width: 180px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+.bo-preview-shop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.bo-preview-item {
+  background: #f5f6f1;
+  color: #0b0d0c;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+}
+.bo-alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+  font-size: 13px;
+}
+.bo-success {
+  padding: 28px;
+  border-radius: 14px;
+  background: rgba(197, 218, 32, 0.1);
+  border: 1px solid rgba(197, 218, 32, 0.45);
+}

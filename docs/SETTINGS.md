@@ -5,6 +5,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | Name                                   | Purpose                                                                      | Feature                        | Requirement                 | Handling |
 | -------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------ | --------------------------- | -------- |
 | `ASSETS`                               | Serve static files                                                           | Site delivery                  | Required                    | Plain    |
+| `BRAND_PACK_SIGNING_SECRET`            | Sign time-limited upload tokens for Brand Onboarding Packs                   | Brand Onboarding Packs         | Optional                    | Secret   |
 | `BUCKET`                               | Store private objects in R2                                                  | Media and course storage       | Required                    | Plain    |
 | `CLERK_PUBLISHABLE_KEY`                | Set the public client and issuer                                             | Customer sign-in               | Required, or fallback       | Plain    |
 | `CLERK_SECRET_KEY`                     | Verify sessions and manage identities                                        | Customer sign-in               | Required                    | Secret   |

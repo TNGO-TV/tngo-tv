@@ -115,6 +115,8 @@ async function brandPageDeps() {
     ChannelLinkIcons: linkIcons.ChannelLinkIcons,
     ChannelRow: row,
     ChannelFlares: ({ items }) => row({ title: "Flares", items }),
+    shopMoney: (minor) => `$${(minor / 100).toFixed(2)}`,
+    SHOP_ORIGIN: "https://shop.tngo.tv",
   });
   return {
     ChannelView,
@@ -129,6 +131,8 @@ async function brandPageDeps() {
     BrandFollow: () => React.createElement("button", { type: "button" }, "Follow"),
     listNewsArticles: async () => [],
     homeNewsStory: () => ({}),
+    listFeaturedBrandProducts: async () => ({ products: [], totalCount: 0 }),
+    SHOP_ORIGIN: "https://shop.tngo.tv",
   };
 }
 const { BrandPage } = await load("app/manufacturers/brand-page.tsx", {

@@ -1,6 +1,8 @@
 import { BrandContactAction } from "../brands/brand-contact-action";
 import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
+import { listFeaturedBrandProducts } from "../../lib/server/shop";
+import { SHOP_ORIGIN } from "../../lib/domain/shop-seo";
 import { ChannelView } from "../channels/channel-view";
 import { BrandHeaderLinks } from "../brands/brand-header-links";
 import { BrandFollow } from "../brands/visitor-brand-follow";
@@ -12,12 +14,14 @@ export function brandDisplayName(channel: VerifiedFoundingBrandChannel) {
   return channel.name;
 }
 
-/** A verified brand's channel: its banner, films, stories, flares, news, About and contact. */
+/** A verified brand's channel: unified banner, flagship spotlight, 4 featured store products,
+ * films, stories, flares, news, About, contact, and Brand JSON-LD. */
 export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandChannel }) {
   const name = brandDisplayName(channel);
-  const [data, articles] = await Promise.all([
+  const [data, articles, storeShowcase] = await Promise.all([
     getBrandPresentation(channel),
     listNewsArticles({ brandSlug: channel.slug, limit: 4 }),
+    listFeaturedBrandProducts(name, 4).catch(() => ({ products: [], totalCount: 0 })),
   ]);
   // The header shows the brand's whole logo in its own shape, never a square crop of it.
   const wideLogo = channel.logo.hero
@@ -50,53 +54,87 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
       label: story.date,
     };
   });
-  return (
-    <ChannelView
-      data={{
-        slug: channel.slug,
+
+  const brandJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Brand",
+        "@id": `https://tngo.tv${channel.channelPath}#brand`,
         name,
-        kind: "Brand",
-        wideLogo,
-        banner: hero ?? data.banner,
-        phoneBanner:
-          hero && channel.hero.mobileImage
-            ? { ...hero, image: channel.hero.mobileImage, width: 780, height: 1387 }
-            : data.phoneBanner,
-        films: data.films.map(label),
-        stories: data.stories.map(label),
-        flares: data.flares,
-        news,
-        about: data.about,
-        links,
-        libraryHref: `${channel.channelPath}/library`,
-        follow: <BrandFollow slug={channel.slug} name={name} />,
-        headerLinks: (
-          <BrandHeaderLinks
-            shop={channel.shopLinks ?? []}
-            social={(channel.socialLinks ?? []).map((link) => ({
-              label: link.label,
-              href: link.profileUrl,
-            }))}
-            owner={name}
-          />
-        ),
-        contact: links.length ? (
-          <div className="tv-actions">
-            <BrandContactAction
-              action="Website"
-              links={links}
+        url: `https://tngo.tv${channel.channelPath}`,
+        ...(channel.websiteUrl ? { sameAs: [channel.websiteUrl] } : {}),
+        ...(data.about ? { description: data.about.slice(0, 300) } : {}),
+      },
+      ...(storeShowcase.products.length
+        ? [
+            {
+              "@type": "ItemList",
+              name: `Featured ${name} Gear on TNGO Store`,
+              numberOfItems: storeShowcase.products.length,
+              itemListElement: storeShowcase.products.map((item, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                name: item.title,
+                url: `${SHOP_ORIGIN}/shop/${encodeURIComponent(item.slug)}`,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(brandJsonLd) }}
+      />
+      <ChannelView
+        data={{
+          slug: channel.slug,
+          name,
+          kind: "Brand",
+          wideLogo,
+          banner: hero ?? data.banner,
+          films: data.films.map(label),
+          stories: data.stories.map(label),
+          flares: data.flares,
+          featuredProducts: storeShowcase.products,
+          totalStoreProducts: storeShowcase.totalCount,
+          news,
+          about: data.about,
+          links,
+          libraryHref: `${channel.channelPath}/library`,
+          follow: <BrandFollow slug={channel.slug} name={name} />,
+          headerLinks: (
+            <BrandHeaderLinks
+              shop={channel.shopLinks ?? []}
+              social={(channel.socialLinks ?? []).map((link) => ({
+                label: link.label,
+                href: link.profileUrl,
+              }))}
               owner={name}
-              panelId="brand-website"
             />
-            <BrandContactAction
-              action="Contact"
-              links={links}
-              owner={name}
-              panelId="brand-contact"
-            />
-          </div>
-        ) : undefined,
-      }}
-    />
+          ),
+          contact: links.length ? (
+            <div className="tv-actions">
+              <BrandContactAction
+                action="Website"
+                links={links}
+                owner={name}
+                panelId="brand-website"
+              />
+              <BrandContactAction
+                action="Contact"
+                links={links}
+                owner={name}
+                panelId="brand-contact"
+              />
+            </div>
+          ) : undefined,
+        }}
+      />
+    </>
   );
 }

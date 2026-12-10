@@ -31,6 +31,7 @@ const PILLAR_GROUPS: readonly StudioNavGroup[] = [
     pillar: "OPERATIONS",
     items: [
       { label: "Brand Workspaces", href: "/studio/brands" },
+      { label: "Brand Packs", href: "/studio/brand-packs" },
       { label: "TNGO TV Enquiries", href: "/studio/enquiries" },
       { label: "Channel Permissions", href: "/studio/channel-access" },
       { label: "Invitations", href: "/studio/invitations" },

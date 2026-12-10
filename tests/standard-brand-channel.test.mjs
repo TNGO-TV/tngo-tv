@@ -91,6 +91,8 @@ test("every configured brand routes through the same channel component and unkno
     optimizedBrandLogo: (source) => ({ src: source }),
     packagedImageSet: () => undefined,
     getBrandPresentation: async () => ({ films: [], stories: [], flares: [] }),
+    listFeaturedBrandProducts: async () => ({ products: [], totalCount: 0 }),
+    SHOP_ORIGIN: "https://shop.tngo.tv",
   });
   const { default: Page } = await load("app/brands/[slug]/page.tsx", {
     BrandPage,
@@ -105,8 +107,12 @@ test("every configured brand routes through the same channel component and unkno
     assert.equal(page.props.channel, brand);
     const layout = await BrandPage(page.props);
     // Every brand renders the one channel view, with only the brand's approved media.
-    assert.equal(layout.type, ChannelView);
-    const data = layout.props.data;
+    const view =
+      layout.type === ChannelView
+        ? layout
+        : React.Children.toArray(layout.props.children).find((c) => c?.type === ChannelView);
+    assert.equal(view?.type, ChannelView);
+    const data = view.props.data;
     assert.equal(data.name, brand.slug === "grayboe-rifle-stocks" ? "Grayboe" : brand.name);
     assert.deepEqual(data.films, []);
     assert.deepEqual(data.stories, []);
