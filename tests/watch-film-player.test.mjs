@@ -328,6 +328,15 @@ test("the player is Video.js v10 on Mux with hls.js, themed through the skin's p
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "colours come from TNGO's theme variables");
 });
 
+test("brand films and Stories use the monitored Watch player, and embeds enable quality reporting", async () => {
+  const channel = await read("app/channels/channel-media.tsx");
+  assert.match(channel, /import\("\.\.\/watch\/film-player"\)/);
+  assert.match(channel, /<FilmPlayer[\s\S]*?endpoint=\{item\.playbackEndpoint\}/);
+  for (const file of ["app/watch/film-player.tsx", "app/embed/embed-player.tsx"]) {
+    assert.match(await read(file), /<TngoPlayer[\s\S]*?\bqualityMonitoring\b/);
+  }
+});
+
 test("Watch keeps 16:9 film tiles and the 9:16 official clip viewer, filled without letterboxing", async () => {
   const css = (
     await Promise.all(["app/watch/watch.css", "app/watch/film-player.css"].map(read))
