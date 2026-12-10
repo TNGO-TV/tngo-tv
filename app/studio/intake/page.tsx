@@ -59,12 +59,16 @@ export default function MediaIntakePage() {
     };
 
   const renderPreviewApproval = (upload: UploadSummary) => {
+    const isAlreadyPublic =
+      upload.attachedInclusionStatus === "included_public" &&
+      upload.attachedReleaseStatus === "public_preview";
+    if (isAlreadyPublic) {
+      return <small className="streamReady">PUBLIC PREVIEW LIVE</small>;
+    }
     const canApprovePublic =
       Boolean(upload.attachedMediaId) &&
-      ((upload.attachedInclusionStatus === "included_private" &&
-        upload.attachedReleaseStatus === "draft_only") ||
-        (upload.attachedInclusionStatus === "included_public" &&
-          upload.attachedReleaseStatus === "public_preview")) &&
+      upload.attachedInclusionStatus === "included_private" &&
+      upload.attachedReleaseStatus === "draft_only" &&
       upload.processingStatus === "ready" &&
       upload.streamAccessPolicy === "signed_required";
 
@@ -141,7 +145,9 @@ export default function MediaIntakePage() {
           </div>
         )}
 
-        <IntakeOverview />
+        <IntakeOverview
+          brands={[...new Set(state.uploads.map((item) => item.manufacturerName).filter(Boolean))]}
+        />
 
         <section className="intakeGrid">
           <IntakeUploadForm {...state} />

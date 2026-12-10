@@ -1,10 +1,12 @@
-export function IntakeOverview() {
+export function IntakeOverview({ brands = [] }: { brands?: string[] }) {
+  const kicker =
+    brands.length > 0
+      ? brands.map((name) => name.toUpperCase()).join(" · ")
+      : "OFFICIAL BRAND CHANNELS · OWNED ARCHIVE";
   return (
     <section className="intakeLead">
       <div>
-        <p className="intakeKicker">
-          POF USA · HARDY RIFLES · ARCHON FIREARMS · GRAYBOE RIFLE STOCKS
-        </p>
+        <p className="intakeKicker">{kicker}</p>
         <h2>
           Original files in.
           <br />

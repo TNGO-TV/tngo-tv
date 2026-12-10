@@ -117,7 +117,10 @@ export function IntakeUploadQueue({
                   <i style={{ width: `${percent}%` }} />
                 </div>
                 <small>
-                  {uploadedPartCount} / {upload.totalParts} verified parts
+                  {upload.status === "archive_validated" ||
+                  upload.archiveVerificationStatus === "verified"
+                    ? `${upload.totalParts} / ${upload.totalParts} verified parts`
+                    : `${uploadedPartCount} / ${upload.totalParts} verified parts`}
                 </small>
                 {upload.processingStatus && (
                   <div className="processingState">
@@ -305,8 +308,8 @@ export function IntakeUploadQueue({
         <div className="queueEmpty">
           <b>No official-channel masters yet.</b>
           <span>
-            The first verified POF, Hardy, Archon or Grayboe upload will appear here and survive an
-            interrupted browser session.
+            Verified official-channel uploads will appear here and survive an interrupted browser
+            session.
           </span>
         </div>
       )}

@@ -72,15 +72,16 @@ export function freeRefusal(code: FreeRefusal, headers?: Headers) {
   );
 }
 
-/** The viewer's tier. Until the paywall is switched on, everyone is served as a member. */
+/** The viewer's tier. Until the paywall is switched on, visitors are served without a paywall and counted as free views. */
 export async function viewerTier(): Promise<
-  { tier: "member"; verified: boolean; accountUserId?: string } | { tier: "free" }
+  | { tier: "member"; verified: boolean; accountUserId?: string; visitor?: boolean }
+  | { tier: "free" }
 > {
   const { level, user } = await getAccess();
   if (level === "member")
     return { tier: "member", verified: true, accountUserId: user?.accountUserId };
   if (level === "member_unverified") return { tier: "member", verified: false };
-  return PAYWALL_ENFORCED ? { tier: "free" } : { tier: "member", verified: false };
+  return PAYWALL_ENFORCED ? { tier: "free" } : { tier: "member", verified: false, visitor: true };
 }
 
 function cookieValue(request: Request, name: string) {
@@ -157,20 +158,31 @@ async function countView(db: Db, view: CountedView) {
 }
 
 /**
- * Counts a verified paid member's view. Members who are not verified, and everyone while the
- * paywall is off, are served but not reported: the member line is verified paid members only.
+ * Counts a verified paid member's view on the member line, or a visitor's view on the free line
+ * while the paywall is off. Unverified paid members are served without being reported on the member line.
  */
 async function countMemberView(
-  tier: { verified: boolean; accountUserId?: string },
+  tier: { verified: boolean; accountUserId?: string; visitor?: boolean },
   mediaKey: string,
   kind: "full" | "preview",
+  request: Request,
+  headers: Headers,
 ) {
-  if (!tier.verified || !tier.accountUserId) return;
-  const db = getD1();
-  const day = freeViewingDay();
-  const viewerHash = await sha256Hex((await daySalt(db, day)) + ":member:" + tier.accountUserId);
-  await countView(db, { day, viewerHash, mediaKey, audience: "member", kind });
-  await forgetOldMeter(db, day);
+  if (tier.verified && tier.accountUserId) {
+    const db = getD1();
+    const day = freeViewingDay();
+    const viewerHash = await sha256Hex((await daySalt(db, day)) + ":member:" + tier.accountUserId);
+    await countView(db, { day, viewerHash, mediaKey, audience: "member", kind });
+    await forgetOldMeter(db, day);
+    return;
+  }
+  if (tier.visitor) {
+    const db = getD1();
+    const day = freeViewingDay();
+    const viewerHash = await sha256Hex(deviceId(request, headers));
+    await countView(db, { day, viewerHash, mediaKey, audience: "free", kind });
+    await forgetOldMeter(db, day);
+  }
 }
 
 /**
@@ -233,7 +245,7 @@ export async function authorizeFullPlayback(
   const headers = new Headers();
   const tier = await viewerTier();
   if (tier.tier === "member") {
-    await countMemberView(tier, film.mediaKey, "full");
+    await countMemberView(tier, film.mediaKey, "full", request, headers);
     return { grant: { tier: "member", verified: tier.verified, limits: {}, headers } };
   }
   if (film.membersOnly || !FREE_TIER_RULES.fullVideosMetered)
@@ -312,10 +324,10 @@ export async function authorizeFilmPlayback(
   const tier = await viewerTier();
   if (tier.tier === "member") {
     // Only views that are reported need to know whether this was a trailer.
-    const counted = tier.verified && Boolean(tier.accountUserId);
+    const counted = Boolean((tier.verified && tier.accountUserId) || tier.visitor);
     const trailer =
       counted && !film.membersOnly && (await isFreePreview(film.mediaKey, film.durationMs));
-    await countMemberView(tier, film.mediaKey, trailer ? "preview" : "full");
+    await countMemberView(tier, film.mediaKey, trailer ? "preview" : "full", request, headers);
     return { grant: { tier: "member", verified: tier.verified, limits: {}, headers } };
   }
   if (film.membersOnly || !(await isFreePreview(film.mediaKey, film.durationMs)))
