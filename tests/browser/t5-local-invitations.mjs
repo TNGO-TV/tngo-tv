@@ -1,7 +1,7 @@
 // Two fresh local accounts, isolated from hosted mail, Clerk and production D1.
 // A local Clerk provider double handles the email code and creates a signed fixture session.
 import assert from "node:assert/strict";
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -174,6 +174,27 @@ try {
         { origin: "https://tngo.tv", email: account.identity.email, code },
       );
       const page = await context.newPage();
+      if (account === invitees[0]) {
+        stage = "signed-out invitation boundary";
+        // The local bootstrap displays an error for an unknown token, and
+        // acceptance still requires a signed-in account.
+        await page.goto("/invite#invite=" + randomBytes(32).toString("base64url"));
+        await page.getByRole("heading", { name: "This link can't be used" }).waitFor();
+        assert.equal(
+          await page.evaluate(
+            async () =>
+              (
+                await fetch("/api/invitations/accept", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: "{}",
+                })
+              ).status,
+          ),
+          401,
+        );
+      }
+      stage = "invited sign-up";
       await page.goto(link);
       await page.waitForURL(
         (u) => u.pathname === "/sign-up" && u.searchParams.get("return_to") === "/invite/accept",
