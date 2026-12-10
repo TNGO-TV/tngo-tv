@@ -207,7 +207,7 @@ test("worker: background sync on news requests, cron handler, and host-based ind
   const worker = await readFile(new URL("../worker/index.ts", import.meta.url), "utf8");
   assert.match(worker, /triggersNewsSync\(url\.pathname\)\) ctx\.waitUntil\(syncNews\(env, 15 \* 60\)\)/);
   assert.match(worker, /async scheduled\(/);
-  assert.match(worker, /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\)\) headers\.set\("x-robots-tag"/);
+  assert.match(worker, /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\) && !indexableShop\) headers\.set\("x-robots-tag"/);
   assert.equal(sync.triggersNewsSync("/news"), true); assert.equal(sync.triggersNewsSync("/api/v1/news/latest"), true);
   assert.equal(sync.triggersNewsSync("/newsletter"), false);
   const importRoute = await readFile(new URL("../app/api/studio/news/import/route.ts", import.meta.url), "utf8");

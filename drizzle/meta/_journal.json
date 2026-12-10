@@ -988,6 +988,13 @@
       "tag": "0230_drop_outbox_events",
       "breakpoints": true,
       "idx": 140
+    },
+    {
+      "version": "6",
+      "when": 1797177700000,
+      "tag": "0231_shop_loyalty_and_guest_checkout",
+      "breakpoints": true,
+      "idx": 141
     }
   ]
 }

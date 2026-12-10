@@ -3,13 +3,15 @@ import Link from "next/link";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { AgeGateBoundary } from "../age-gate";
+import { LoyaltyBar } from "./loyalty-bar";
 import { StoreCatalogue } from "./store-catalogue";
 import "./storefront.css";
 
 export const metadata = {
-  title: "Shop | TNGO TV",
-  description: "Official TNGO Store — built for shooters, backed by real media.",
-  alternates: { canonical: "/shop" },
+  title: "TNGO Store | shop.tngo.tv",
+  description:
+    "Precision gear, TNGO Collabs, and range equipment — open to everyone, with Member Discounts and Loyalty Points on every purchase.",
+  alternates: { canonical: "https://shop.tngo.tv/" },
 };
 
 export const dynamic = "force-dynamic";
@@ -25,58 +27,81 @@ export default async function ShopPage() {
     <div className="storePage">
       <AgeGateBoundary />
       <main id="main-content" className="tv-surface">
-        <header className="storeHero">
+        <LoyaltyBar />
+
+        <header className="storeMasthead">
           <div className="tv-container">
-            <div className="storeHeroTop">
+            <div className="storeMastheadInner">
               <div className="storeHeroCopy">
                 <p className="storeEyebrow">
                   <span className="storeEyebrowDot" aria-hidden="true" />
-                  <span>TNGO STORE · BUILT FOR SHOOTERS</span>
+                  <span>SHOP.TNGO.TV · BUILT FOR SHOOTERS</span>
                 </p>
-                <h1 className="storeHeroTitle">Shop without the friction.</h1>
+                <h1 className="storeHeroTitle">Precision gear. Zero friction.</h1>
                 <p className="storeHeroLede">
-                  Gear, apparel, and range equipment backed by real TNGO TV coverage. A welcoming,
-                  straightforward buying experience built for lawful gun owners and shooters.
+                  A welcoming, architectural storefront built for lawful gun owners and shooters.
+                  Open to everyone — with exclusive Member Discounts and Loyalty Points on every
+                  order.
                 </p>
               </div>
               <nav className="storeNav" aria-label="Shop">
-                <Link href="/shop" className="tv-btn-lime">
+                <Link href="/shop" className="storeBtnPrimary">
                   Catalogue
                 </Link>
-                <Link href="/shop/cart" className="tv-btn-ghost">
+                <Link href="/shop/cart" className="storeBtnGhost">
                   Cart
                 </Link>
-                <Link href="/shop/orders" className="tv-btn-ghost">
+                <Link href="/shop/orders" className="storeBtnGhost">
                   Orders
                 </Link>
               </nav>
             </div>
-
-            <div className="storePillars" aria-label="Why shop with TNGO">
-              <div className="storePillar">
-                <strong>Backed by real media</strong>
-                <span>Watch authentic range tests and verified brand channels before you buy.</span>
-              </div>
-              <div className="storePillar">
-                <strong>Welcoming, simple fulfillment</strong>
-                <span>
-                  Direct doorstep shipping on gear and smooth, respectful FFL coordination when
-                  required.
-                </span>
-              </div>
-              <div className="storePillar">
-                <strong>Built for the 2A community</strong>
-                <span>
-                  Zero auction clutter, zero hidden fees, and straight answers from people who
-                  shoot.
-                </span>
-              </div>
-            </div>
           </div>
         </header>
 
+        <section className="storeStandards" aria-label="TNGO Store standards">
+          <div className="storeStandard">
+            <span className="storeStandardNum">01</span>
+            <strong>Backed by real media</strong>
+            <span>
+              Watch real range tests and verified brand channels on TNGO TV before you buy.
+            </span>
+          </div>
+          <div className="storeStandard">
+            <span className="storeStandardNum">02</span>
+            <strong>Welcoming, smooth fulfillment</strong>
+            <span>
+              Direct doorstep shipping on gear and respectful FFL coordination when required.
+            </span>
+          </div>
+          <div className="storeStandard">
+            <span className="storeStandardNum">03</span>
+            <strong>Member pricing &amp; Loyalty Points</strong>
+            <span>
+              TNGO Members carry their sign-in straight across from tngo.tv to save 10% and earn 10
+              points per dollar.
+            </span>
+          </div>
+        </section>
+
         <section className="py-10 lg:py-14">
           <div className="tv-container">
+            <section className="storeCollabsBand" aria-label="TNGO Collabs featured collection">
+              <div className="storeCollabsCopy">
+                <p className="storeCollabsEyebrow">FEATURED COLLECTION · TNGO COLLABS</p>
+                <h2>Custom Cerakote builds, monthly kit boxes &amp; partner drops.</h2>
+                <p>
+                  Limited-run co-branded gear crafted with verified TNGO manufacturers, Cerakote
+                  artisans, and creators. Built for the range, never mass-market filler.
+                </p>
+              </div>
+              <div className="storeCollabsTags">
+                <span>Custom Cerakote</span>
+                <span>Monthly Kit Boxes</span>
+                <span>Partner Drops</span>
+              </div>
+            </section>
+
             <StoreCatalogue products={products} />
           </div>
         </section>

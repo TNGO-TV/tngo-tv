@@ -6,6 +6,8 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { hasCustomerSession } from "../../lib/client/customer-session";
+import { LoyaltyBar } from "./loyalty-bar";
+import { GuestCheckoutDrawer } from "./guest-checkout-drawer";
 import "./storefront.css";
 
 type Product = {
@@ -304,428 +306,479 @@ function ShopView({
     lines.some((line) => line.status !== "published" || (line.stock ?? 0) < line.quantity);
 
   return (
-    <main id="main-content" className="tv-surface" aria-busy={busy}>
-      <section className="py-10 lg:py-14">
-        <div className="tv-container">
-          <header className="flex flex-wrap items-end justify-between gap-6 border-b border-tv-line pb-6">
-            <div>
-              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                <span>{inAccount ? "MEMBER ACCOUNT" : "OFFICIAL TNGO MERCHANDISE"}</span>
-              </div>
-              <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl">
-                {title}
-              </h1>
-            </div>
-            <nav className="flex flex-wrap items-center gap-2" aria-label="Shop">
-              <Link
-                prefetch={false}
-                href="/shop"
-                className={mode === "catalogue" ? "tv-btn-lime" : "tv-btn-ghost"}
-                data-tv-focus=""
-              >
-                Catalogue
-              </Link>
-              <Link
-                prefetch={false}
-                href="/shop/cart"
-                className={mode === "cart" ? "tv-btn-lime" : "tv-btn-ghost"}
-                data-tv-focus=""
-              >
-                Cart
-              </Link>
-              <Link
-                prefetch={false}
-                href={inAccount ? "/account/orders" : "/shop/orders"}
-                className={mode === "orders" || mode === "order" ? "tv-btn-lime" : "tv-btn-ghost"}
-                data-tv-focus=""
-              >
-                Orders
-              </Link>
-            </nav>
-          </header>
-
-          {error ? (
-            <div
-              className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#8E392C] bg-[#25120F] px-5 py-4 text-sm text-[#FFC4BA]"
-              role="alert"
-            >
-              <span>{error}</span>
-              <button
-                type="button"
-                className="tv-btn-ghost"
-                data-tv-focus=""
-                onClick={() => {
-                  setError("");
-                  setRetry((v) => v + 1);
-                }}
-              >
-                Retry
-              </button>
-            </div>
-          ) : null}
-
-          {privatePage && !signedIn ? (
-            <div className="mt-8 border border-tv-line bg-tv-panel p-8 text-center">
-              <p className="text-base text-[#D1D5DB]">
-                Sign in to view your cart and order history.
-              </p>
-              <div className="mt-5">
-                <Link
-                  href={`/sign-in?return_to=${encodeURIComponent(inAccount ? "/account/orders" : `/shop/${mode}`)}`}
-                  className="tv-btn-lime"
-                >
-                  Sign in
-                </Link>
-              </div>
-            </div>
-          ) : null}
-
-          {mode === "catalogue" ? (
-            <div className="mt-8">
-              {(data.products?.length ?? 0) > 0 ? (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {(data.products ?? []).map((product) => (
-                    <Link
-                      key={product.id}
-                      prefetch={false}
-                      href={`/shop/${encodeURIComponent(product.slug)}`}
-                      className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-                      data-tv-focus=""
-                    >
-                      <div className="aspect-[4/5] w-full overflow-hidden border-b border-tv-line bg-tv-ink">
-                        {product.image ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={product.image}
-                            alt={product.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover object-center"
-                          />
-                        ) : null}
-                      </div>
-                      <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                        <h2 className="text-base font-bold text-white group-hover:text-tv-lime">
-                          {product.title}
-                        </h2>
-                        <p className="tv-mono text-sm font-semibold text-tv-lime">
-                          {shopMoney(product.price_minor, product.currency)}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <div className="border border-tv-line bg-tv-panel p-8">
-                  <h2 className="text-lg font-bold text-white">No merchandise yet</h2>
-                  <p className="mt-2 text-sm text-tv-muted">
-                    TNGO gear will be listed here once it goes on sale.
-                  </p>
-                </div>
-              )}
-
-              {data.next ? (
-                <div className="mt-8">
-                  <button
-                    type="button"
-                    className="tv-btn-ghost"
-                    data-tv-focus=""
-                    onClick={async () => {
-                      try {
-                        const result = await api(
-                          `products?after=${encodeURIComponent(data.next ?? "")}`,
-                        );
-                        setData((old) => ({
-                          ...result,
-                          products: [...(old.products ?? []), ...(result.products ?? [])],
-                        }));
-                      } catch {
-                        setError("Unavailable. Retry.");
-                      }
-                    }}
-                  >
-                    Load More
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {mode === "product" ? (
-            <div className="storeProductShell">
+    <div className={inAccount ? "" : "storePage"}>
+      <main id="main-content" className="tv-surface" aria-busy={busy}>
+        {!inAccount ? <LoyaltyBar /> : null}
+        <section className="py-10 lg:py-14">
+          <div className="tv-container">
+            <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#D8DCD2] pb-6">
               <div>
-                <div className="storeProductStage">
-                  {data.product?.image ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={data.product.image}
-                      alt={data.product.title}
-                      loading="eager"
-                      fetchPriority="high"
-                    />
-                  ) : null}
-                </div>
-              </div>
-              <div className="storeProductInfo">
-                {data.product ? (
-                  <>
-                    <div>
-                      <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                        {data.product.stock > 0
-                          ? "IN STOCK · READY TO SHIP"
-                          : "CURRENTLY OUT OF STOCK"}
-                      </div>
-                      <h2 className="mt-2 text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">
-                        {data.product.title}
-                      </h2>
-                      <p className="tv-mono mt-3 text-2xl font-bold text-tv-lime">
-                        {shopMoney(data.product.price_minor, data.product.currency)}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        className="tv-btn-lime"
-                        disabled={busy || data.product.stock <= 0}
-                        onClick={() => data.product && void mutate(data.product.id, 1)}
-                        data-tv-focus=""
-                      >
-                        {busy ? "Adding…" : "Add to Cart"}
-                      </button>
-                      <Link href="/shop" className="tv-btn-ghost">
-                        Continue Shopping
-                      </Link>
-                    </div>
-                    <div className="storeConcierge">
-                      <p className="storeConciergeTitle">Straightforward TNGO Buying Experience</p>
-                      <ul className="storeConciergeSteps">
-                        <li>
-                          <strong>1. Transparent checkout:</strong> Clear pricing with zero surprise
-                          platform fees.
-                        </li>
-                        <li>
-                          <strong>2. Smooth fulfillment:</strong> Gear ships straight to your door;
-                          regulated items coordinate seamlessly through your chosen FFL.
-                        </li>
-                        <li>
-                          <strong>3. Built for shooters:</strong> Backed by real TNGO TV coverage
-                          and straight support.
-                        </li>
-                      </ul>
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-sm text-tv-muted">Product not available.</p>
-                )}
-              </div>
-            </div>
-          ) : null}
-
-          {mode === "cart" && signedIn ? (
-            <div className="storeCartLayout">
-              <div className="flex flex-col gap-3">
-                {lines.length > 0 ? (
-                  lines.map((line) => (
-                    <article
-                      key={line.product_id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-tv-line bg-tv-panel p-5"
-                    >
-                      <div>
-                        <h2 className="text-base font-bold text-white">{line.title}</h2>
-                        <p className="tv-mono mt-1 text-xs text-tv-muted">
-                          Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <div className="storeQtyGroup" aria-label={`Quantity for ${line.title}`}>
-                          <button
-                            type="button"
-                            className="storeQtyBtn"
-                            disabled={busy}
-                            aria-label={`Decrease quantity for ${line.title}`}
-                            onClick={() =>
-                              void mutate(line.product_id, Math.max(0, line.quantity - 1))
-                            }
-                          >
-                            −
-                          </button>
-                          <span className="tv-mono text-sm font-bold text-white">
-                            {line.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            className="storeQtyBtn"
-                            disabled={busy}
-                            aria-label={`Increase quantity for ${line.title}`}
-                            onClick={() => void mutate(line.product_id, line.quantity + 1)}
-                          >
-                            +
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          className="tv-btn-ghost"
-                          disabled={busy}
-                          onClick={() => void mutate(line.product_id, 0)}
-                          data-tv-focus=""
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </article>
-                  ))
-                ) : (
-                  <div className="storeEmpty">
-                    <h2>Your cart is empty</h2>
-                    <p>Explore the TNGO Store to add gear, apparel, and range equipment.</p>
-                    <div className="storeEmptyActions">
-                      <Link href="/shop" className="tv-btn-lime">
-                        Browse Store
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <aside className="storeSummaryCard" aria-label="Order summary">
-                <p className="storeConciergeTitle">Order Summary</p>
-                <div className="flex items-baseline justify-between gap-4 border-b border-tv-line pb-4">
-                  <span className="text-sm text-tv-muted">Estimated Total</span>
-                  <span className="tv-mono text-2xl font-bold text-tv-lime">
-                    {shopMoney(total)}
-                  </span>
-                </div>
-                <p className="text-xs leading-relaxed text-tv-muted">
-                  Fast, respectful checkout. Shipping and any applicable transfer details are
-                  confirmed clearly before you pay.
+                <p className="storeEyebrow">
+                  <span className="storeEyebrowDot" aria-hidden="true" />
+                  <span>{inAccount ? "MEMBER ACCOUNT" : "SHOP.TNGO.TV · BUILT FOR SHOOTERS"}</span>
                 </p>
-                <button
-                  type="button"
-                  className="tv-btn-lime w-full justify-center"
-                  disabled={
-                    busy ||
-                    !signedIn ||
-                    !data.scope ||
-                    cartUnavailable ||
-                    total > 99999999 ||
-                    (!lines.length && !data.pendingOrderId)
-                  }
-                  onClick={() => void checkout()}
+                <h1 className="mt-2 text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[#0B0D0C] sm:text-5xl">
+                  {title}
+                </h1>
+              </div>
+              <nav className="storeNav" aria-label="Shop">
+                <Link
+                  prefetch={false}
+                  href="/shop"
+                  className={mode === "catalogue" ? "storeBtnPrimary" : "storeBtnGhost"}
                   data-tv-focus=""
                 >
-                  {busy ? "Starting Checkout…" : "Checkout"}
-                </button>
-              </aside>
-            </div>
-          ) : null}
+                  Catalogue
+                </Link>
+                <Link
+                  prefetch={false}
+                  href="/shop/cart"
+                  className={mode === "cart" ? "storeBtnPrimary" : "storeBtnGhost"}
+                  data-tv-focus=""
+                >
+                  Cart
+                </Link>
+                <Link
+                  prefetch={false}
+                  href={inAccount ? "/account/orders" : "/shop/orders"}
+                  className={
+                    mode === "orders" || mode === "order" ? "storeBtnPrimary" : "storeBtnGhost"
+                  }
+                  data-tv-focus=""
+                >
+                  Orders
+                </Link>
+              </nav>
+            </header>
 
-          {mode === "orders" && signedIn ? (
-            <div className="mt-8 flex flex-col gap-3">
-              {orders.length > 0 ? (
-                orders.map((order) => (
-                  <article
-                    key={order.id}
-                    className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
+            {error ? (
+              <div
+                className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#8E392C] bg-[#25120F] px-5 py-4 text-sm text-[#FFC4BA]"
+                role="alert"
+              >
+                <span>{error}</span>
+                <button
+                  type="button"
+                  className="tv-btn-ghost"
+                  data-tv-focus=""
+                  onClick={() => {
+                    setError("");
+                    setRetry((v) => v + 1);
+                  }}
+                >
+                  Retry
+                </button>
+              </div>
+            ) : null}
+
+            {privatePage && !signedIn ? (
+              <div className="mt-8 border border-tv-line bg-tv-panel p-8 text-center">
+                <p className="text-base text-[#D1D5DB]">
+                  Sign in to view your cart and order history.
+                </p>
+                <div className="mt-5">
+                  <Link
+                    href={`/sign-in?return_to=${encodeURIComponent(inAccount ? "/account/orders" : `/shop/${mode}`)}`}
+                    className="tv-btn-lime"
                   >
-                    <div>
-                      <h2 className="text-base font-bold text-white">Order {order.id}</h2>
-                      <p className="tv-mono mt-1 text-xs text-tv-muted">
-                        {order.status.replaceAll("_", " ")} ·{" "}
-                        {shopMoney(order.amount_minor, order.currency)}
-                      </p>
-                    </div>
-                    <Link
-                      prefetch={false}
-                      href={`/shop/orders/${encodeURIComponent(order.id)}`}
+                    Sign in
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+
+            {mode === "catalogue" ? (
+              <div className="mt-8">
+                {(data.products?.length ?? 0) > 0 ? (
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {(data.products ?? []).map((product) => (
+                      <Link
+                        key={product.id}
+                        prefetch={false}
+                        href={`/shop/${encodeURIComponent(product.slug)}`}
+                        className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
+                        data-tv-focus=""
+                      >
+                        <div className="aspect-[4/5] w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+                          {product.image ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={product.image}
+                              alt={product.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover object-center"
+                            />
+                          ) : null}
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                          <h2 className="text-base font-bold text-white group-hover:text-tv-lime">
+                            {product.title}
+                          </h2>
+                          <p className="tv-mono text-sm font-semibold text-tv-lime">
+                            {shopMoney(product.price_minor, product.currency)}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border border-tv-line bg-tv-panel p-8">
+                    <h2 className="text-lg font-bold text-white">No merchandise yet</h2>
+                    <p className="mt-2 text-sm text-tv-muted">
+                      TNGO gear will be listed here once it goes on sale.
+                    </p>
+                  </div>
+                )}
+
+                {data.next ? (
+                  <div className="mt-8">
+                    <button
+                      type="button"
                       className="tv-btn-ghost"
                       data-tv-focus=""
+                      onClick={async () => {
+                        try {
+                          const result = await api(
+                            `products?after=${encodeURIComponent(data.next ?? "")}`,
+                          );
+                          setData((old) => ({
+                            ...result,
+                            products: [...(old.products ?? []), ...(result.products ?? [])],
+                          }));
+                        } catch {
+                          setError("Unavailable. Retry.");
+                        }
+                      }}
                     >
-                      View Order
-                    </Link>
-                  </article>
-                ))
-              ) : (
-                <div className="border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
-                  No orders yet.
-                </div>
-              )}
-            </div>
-          ) : null}
+                      Load More
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
-          {mode === "order" && signedIn ? (
-            <div className="mt-8 flex flex-col gap-6">
-              {lines.length > 0 ? (
+            {mode === "product" ? (
+              <div className="storeProductShell">
+                <div>
+                  <div className="storeProductStage">
+                    {data.product?.image ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={data.product.image}
+                        alt={data.product.title}
+                        loading="eager"
+                        fetchPriority="high"
+                      />
+                    ) : null}
+                  </div>
+                </div>
+                <div className="storeProductInfo">
+                  {data.product ? (
+                    <>
+                      <div>
+                        <p className="storeProductMeta">
+                          {data.product.stock > 0
+                            ? "IN STOCK · READY TO SHIP"
+                            : "CURRENTLY OUT OF STOCK"}
+                        </p>
+                        <h2 className="storeProductTitle">{data.product.title}</h2>
+                      </div>
+
+                      <div className="storeDualPriceBox">
+                        <div className="storeDualPriceCell">
+                          <span className="storeDualPriceLabel">Public Price</span>
+                          <span className="storeDualPriceValue">
+                            {shopMoney(data.product.price_minor, data.product.currency)}
+                          </span>
+                          <span className="storeDualPriceSub">Open to everyone</span>
+                        </div>
+                        <div className="storeDualPriceCell isMember">
+                          <span className="storeDualPriceLabel">TNGO Member · Save 10%</span>
+                          <span className="storeDualPriceValue">
+                            {shopMoney(
+                              Math.max(1, Math.round((data.product.price_minor * 90) / 100)),
+                              data.product.currency,
+                            )}
+                          </span>
+                          <span className="storeDualPriceSub">
+                            +{Math.floor((data.product.price_minor / 100) * 10)} Loyalty Points
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-3">
+                        {signedIn ? (
+                          <button
+                            type="button"
+                            className="storeBtnPrimary"
+                            disabled={busy || data.product.stock <= 0}
+                            onClick={() => data.product && void mutate(data.product.id, 1)}
+                            data-tv-focus=""
+                          >
+                            {busy ? "Adding…" : "Add to Cart"}
+                          </button>
+                        ) : (
+                          <Link
+                            href={`/sign-in?return_to=${encodeURIComponent(`/shop/${data.product.slug}`)}`}
+                            className="storeBtnPrimary"
+                          >
+                            Member Sign In · Save 10%
+                          </Link>
+                        )}
+                        <Link href="/shop" className="storeBtnGhost">
+                          Continue Shopping
+                        </Link>
+                      </div>
+
+                      <GuestCheckoutDrawer
+                        productId={data.product.id}
+                        productTitle={data.product.title}
+                        priceMinor={data.product.price_minor}
+                        currency={data.product.currency}
+                        disabled={busy || data.product.stock <= 0}
+                      />
+
+                      <div className="storeConcierge">
+                        <p className="storeConciergeTitle">
+                          Member Discounts, Loyalty Points &amp; Fulfillment
+                        </p>
+                        <ul className="storeConciergeSteps">
+                          <li>
+                            <strong>1. Earn Loyalty Points:</strong> TNGO Members save 10% and earn
+                            10 Loyalty Points per dollar on every order.
+                          </li>
+                          <li>
+                            <strong>2. Smooth fulfillment:</strong> Gear ships straight to your
+                            door; regulated items coordinate seamlessly through your chosen FFL.
+                          </li>
+                          <li>
+                            <strong>3. Built for shooters:</strong> 2A-friendly payment processing,
+                            never tangled with media billing.
+                          </li>
+                        </ul>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-sm text-[#4B534C]">Product not available.</p>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            {mode === "cart" && signedIn ? (
+              <div className="storeCartLayout">
                 <div className="flex flex-col gap-3">
-                  {lines.map((line) => (
+                  {lines.length > 0 ? (
+                    lines.map((line) => (
+                      <article key={line.product_id} className="storeCartCard">
+                        <div>
+                          <h2>{line.title}</h2>
+                          <p>
+                            Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <div className="storeQtyGroup" aria-label={`Quantity for ${line.title}`}>
+                            <button
+                              type="button"
+                              className="storeQtyBtn"
+                              disabled={busy}
+                              aria-label={`Decrease quantity for ${line.title}`}
+                              onClick={() =>
+                                void mutate(line.product_id, Math.max(0, line.quantity - 1))
+                              }
+                            >
+                              −
+                            </button>
+                            <span className="tv-mono text-sm font-bold text-[#0B0D0C]">
+                              {line.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              className="storeQtyBtn"
+                              disabled={busy}
+                              aria-label={`Increase quantity for ${line.title}`}
+                              onClick={() => void mutate(line.product_id, line.quantity + 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            className="storeBtnGhost"
+                            disabled={busy}
+                            onClick={() => void mutate(line.product_id, 0)}
+                            data-tv-focus=""
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </article>
+                    ))
+                  ) : (
+                    <div className="storeEmpty">
+                      <h2>Your cart is empty</h2>
+                      <p>Explore the TNGO Store to add gear, TNGO Collabs, and range equipment.</p>
+                      <div className="storeEmptyActions">
+                        <Link href="/shop" className="storeBtnPrimary">
+                          Browse Store
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <aside className="storeSummaryCard" aria-label="Order summary">
+                  <p className="storeConciergeTitle">Order Summary</p>
+                  <div className="flex items-baseline justify-between gap-4 border-b border-[#D8DCD2] pb-4">
+                    <span className="text-sm text-[#4B534C]">Estimated Total</span>
+                    <span className="tv-mono text-2xl font-extrabold text-[#0B0D0C]">
+                      {shopMoney(total)}
+                    </span>
+                  </div>
+                  <p className="tv-mono text-xs font-bold text-[#4B534C]">
+                    Est. Loyalty Points Earned:{" "}
+                    <strong className="text-[#0B0D0C]">
+                      +{Math.floor((total / 100) * 10)} pts
+                    </strong>
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#4B534C]">
+                    Fast, respectful checkout. Shipping and any applicable FFL transfer details are
+                    confirmed clearly before payment.
+                  </p>
+                  <button
+                    type="button"
+                    className="storeBtnPrimary w-full justify-center"
+                    disabled={
+                      busy ||
+                      !signedIn ||
+                      !data.scope ||
+                      cartUnavailable ||
+                      total > 99999999 ||
+                      (!lines.length && !data.pendingOrderId)
+                    }
+                    onClick={() => void checkout()}
+                    data-tv-focus=""
+                  >
+                    {busy ? "Starting Checkout…" : "Checkout"}
+                  </button>
+                </aside>
+              </div>
+            ) : null}
+
+            {mode === "orders" && signedIn ? (
+              <div className="mt-8 flex flex-col gap-3">
+                {orders.length > 0 ? (
+                  orders.map((order) => (
                     <article
-                      key={line.product_id}
+                      key={order.id}
                       className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
                     >
                       <div>
-                        <h2 className="text-base font-bold text-white">{line.title}</h2>
+                        <h2 className="text-base font-bold text-white">Order {order.id}</h2>
                         <p className="tv-mono mt-1 text-xs text-tv-muted">
-                          Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
+                          {order.status.replaceAll("_", " ")} ·{" "}
+                          {shopMoney(order.amount_minor, order.currency)}
                         </p>
                       </div>
-                      <Link prefetch={false} href="/shop" className="tv-btn-ghost" data-tv-focus="">
-                        Shop
+                      <Link
+                        prefetch={false}
+                        href={`/shop/orders/${encodeURIComponent(order.id)}`}
+                        className="tv-btn-ghost"
+                        data-tv-focus=""
+                      >
+                        View Order
                       </Link>
                     </article>
-                  ))}
-                </div>
-              ) : null}
-
-              {data.order ? (
-                <dl className="grid grid-cols-1 gap-4 border border-tv-line bg-tv-panel p-6 sm:grid-cols-3">
-                  <div>
-                    <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
-                      STATUS
-                    </dt>
-                    <dd className="mt-1 text-base font-bold text-white">
-                      {data.order.status.replaceAll("_", " ")}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
-                      TOTAL
-                    </dt>
-                    <dd className="tv-mono mt-1 text-base font-bold text-tv-lime">
-                      {shopMoney(data.order.amount_minor, data.order.currency)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
-                      REFUNDED
-                    </dt>
-                    <dd className="tv-mono mt-1 text-base font-bold text-white">
-                      {shopMoney(data.order.refunded_minor, data.order.currency)}
-                    </dd>
-                  </div>
-                </dl>
-              ) : null}
-
-              <div className="flex flex-wrap gap-3">
-                {data.order?.checkout_key ? (
-                  <button
-                    type="button"
-                    className="tv-btn-lime"
-                    data-tv-focus=""
-                    disabled={busy || !signedIn || !data.scope}
-                    onClick={() => void checkout()}
-                  >
-                    Complete Checkout
-                  </button>
+                  ))
                 ) : (
-                  <Link prefetch={false} href="/shop" className="tv-btn-lime" data-tv-focus="">
-                    Back to Shop
-                  </Link>
+                  <div className="border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
+                    No orders yet.
+                  </div>
                 )}
               </div>
-            </div>
-          ) : null}
-        </div>
-      </section>
-    </main>
+            ) : null}
+
+            {mode === "order" && signedIn ? (
+              <div className="mt-8 flex flex-col gap-6">
+                {lines.length > 0 ? (
+                  <div className="flex flex-col gap-3">
+                    {lines.map((line) => (
+                      <article
+                        key={line.product_id}
+                        className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
+                      >
+                        <div>
+                          <h2 className="text-base font-bold text-white">{line.title}</h2>
+                          <p className="tv-mono mt-1 text-xs text-tv-muted">
+                            Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
+                          </p>
+                        </div>
+                        <Link
+                          prefetch={false}
+                          href="/shop"
+                          className="tv-btn-ghost"
+                          data-tv-focus=""
+                        >
+                          Shop
+                        </Link>
+                      </article>
+                    ))}
+                  </div>
+                ) : null}
+
+                {data.order ? (
+                  <dl className="grid grid-cols-1 gap-4 border border-tv-line bg-tv-panel p-6 sm:grid-cols-3">
+                    <div>
+                      <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                        STATUS
+                      </dt>
+                      <dd className="mt-1 text-base font-bold text-white">
+                        {data.order.status.replaceAll("_", " ")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                        TOTAL
+                      </dt>
+                      <dd className="tv-mono mt-1 text-base font-bold text-tv-lime">
+                        {shopMoney(data.order.amount_minor, data.order.currency)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                        REFUNDED
+                      </dt>
+                      <dd className="tv-mono mt-1 text-base font-bold text-white">
+                        {shopMoney(data.order.refunded_minor, data.order.currency)}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : null}
+
+                <div className="flex flex-wrap gap-3">
+                  {data.order?.checkout_key ? (
+                    <button
+                      type="button"
+                      className="tv-btn-lime"
+                      data-tv-focus=""
+                      disabled={busy || !signedIn || !data.scope}
+                      onClick={() => void checkout()}
+                    >
+                      Complete Checkout
+                    </button>
+                  ) : (
+                    <Link prefetch={false} href="/shop" className="tv-btn-lime" data-tv-focus="">
+                      Back to Shop
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }
 
