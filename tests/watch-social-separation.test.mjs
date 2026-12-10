@@ -13,13 +13,24 @@ test("Watch lists only long-form films: no Flares, no short-form Stories", async
   const { watchCatalogue } = await load("lib/server/watch-catalogue.ts", {
     listPublicWatchFilms: async () => [film, clip],
     listPublicCreatorWatchFilms: async () => [{ ...film, id: "creator-film" }],
+    getCustomerContext: () => null,
+    getWatchFeaturedMediaId: async () => null,
+    listFollowedChannelSlugs: async () => [],
+    listAcademyFreeVideos: async () => [],
   });
   const result = await watchCatalogue(null);
   assert.deepEqual(
     result.films.map((item) => item.id),
     ["film", "creator-film"],
   );
-  assert.deepEqual(Object.keys(result).sort(), ["channelSlug", "failed", "films"]);
+  assert.deepEqual(Object.keys(result).sort(), [
+    "academyFreeVideos",
+    "channelSlug",
+    "failed",
+    "featuredMediaId",
+    "films",
+    "followedSlugs",
+  ]);
   const page = await read("app/watch/page.tsx");
   assert.doesNotMatch(page, /Flare|Stories|tab=/);
   assert.doesNotMatch(await read("app/watch/watch-ui.tsx"), /flare|kind: "story"/);
