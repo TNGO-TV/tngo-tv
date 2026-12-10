@@ -10,7 +10,7 @@ import { readFile, writeFile, rename } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
-import { btn, post, interact } from "./t5-social-interactions.mjs";
+import { btn, post, interact, publishStory } from "./t5-social-interactions.mjs";
 
 const required = (name) => {
   if (!process.env[name]) throw new Error(name + " is required");
@@ -181,23 +181,7 @@ async function social(member, peer, owner) {
   assert.ok(me.id && other.id && me.id !== other.id);
   stage = "Flare and Story";
   await publishFlare(member, tag);
-  await member.goto("/social/stories/create");
-  await member.locator('input[type="file"]').setInputFiles(required("TNGO_TEST_STORY_VIDEO"));
-  await member.getByLabel("Caption").fill(tag);
-  await btn(member, "Save draft").click();
-  const processed = Date.now() + 200000;
-  while (
-    !(
-      (await btn(member, "Publish Story").isVisible()) &&
-      (await btn(member, "Publish Story").isEnabled())
-    ) &&
-    Date.now() < processed
-  ) {
-    const check = btn(member, "Check processing");
-    if ((await check.isVisible()) && (await check.isEnabled())) await check.click();
-    await delay(2000);
-  }
-  await post(member, "/publish", () => btn(member, "Publish Story").click());
+  await publishStory(member, required("TNGO_TEST_STORY_VIDEO"), tag);
   stage = "follow and message";
   await member.goto("/brands/" + encodeURIComponent(brand));
   await post(member, "/follow", () => btn(member, "Follow").click(), "PUT");

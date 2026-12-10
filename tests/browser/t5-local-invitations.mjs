@@ -10,7 +10,8 @@ import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
 
-import { interact } from "./t5-social-interactions.mjs";
+import { localStoryProvider } from "./t5-local-story.mjs";
+import { interact, publishStory } from "./t5-social-interactions.mjs";
 import { localMembershipCheckout } from "./t5-local-checkout.mjs";
 
 const stripe = localMembershipCheckout();
@@ -21,6 +22,7 @@ const identities = ["first", "second"].map((name) => ({
 const ownerPage = { route: "/studio/invitations" };
 const invitees = identities.map((identity) => ({ route: "/welcome", identity }));
 const inbox = await mkdtemp(path.join(tmpdir(), "tngo-test-inbox-"));
+const mux = localStoryProvider(inbox);
 const seen = new Set();
 const members = [];
 let worker,
@@ -51,7 +53,7 @@ try {
     process.cwd(),
     [ownerPage, ...invitees],
     {},
-    { freshInvitees: identities, mailDirectory: inbox, localStripe: stripe },
+    { freshInvitees: identities, mailDirectory: inbox, localStripe: stripe, localMux: mux },
   );
   const destination = new URL(worker.origin);
   assert.equal(destination.hostname, "127.0.0.1");
@@ -272,8 +274,10 @@ try {
       .first()
       .waitFor();
   }
-  stage = "follow, message, react and moderate";
   const [member, peer] = members;
+  stage = "publish local Story";
+  await publishStory(member.page, mux.clip, "Local Story");
+  stage = "follow, message, react and moderate";
   await interact(
     member.page,
     peer.page,
@@ -284,7 +288,7 @@ try {
     "Local test " + randomUUID(),
   );
   console.log(
-    "Two local members joined, completed monthly test checkout and assisted verification, set up Social, and each published a Flare.",
+    "Local checkout, verification, Social onboarding, two Flares, a Story, messaging, reactions and moderation passed.",
   );
 } catch (error) {
   const line = error.stack?.match(/t5-local-invitations\.mjs:(\d+)/)?.[1];

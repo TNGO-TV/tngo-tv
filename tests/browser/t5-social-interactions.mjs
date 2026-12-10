@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { setTimeout as delay } from "node:timers/promises";
 
 export const btn = (p, name) => p.getByRole("button", { name, exact: true });
 export async function post(page, suffix, action, method = "POST") {
@@ -56,4 +57,24 @@ export async function interact(member, peer, owner, me, other, flareId, tag) {
   await row.click();
   await btn(owner, "Accept").click();
   await row.waitFor({ state: "detached" });
+}
+
+export async function publishStory(member, file, tag) {
+  await member.goto("/social/stories/create");
+  await member.locator('input[type="file"]').setInputFiles(file);
+  await member.getByLabel("Caption").fill(tag);
+  await btn(member, "Save draft").click();
+  const processed = Date.now() + 200000;
+  while (
+    !(
+      (await btn(member, "Publish Story").isVisible()) &&
+      (await btn(member, "Publish Story").isEnabled())
+    ) &&
+    Date.now() < processed
+  ) {
+    const check = btn(member, "Check processing");
+    if ((await check.isVisible()) && (await check.isEnabled())) await check.click();
+    await delay(2000);
+  }
+  await post(member, "/publish", () => btn(member, "Publish Story").click());
 }

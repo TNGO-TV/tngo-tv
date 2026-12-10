@@ -11,7 +11,7 @@ export async function startCheckerWorker(
   root,
   pages,
   setup = {},
-  { freshInvitees = [], mailDirectory, localStripe } = {},
+  { freshInvitees = [], mailDirectory, localStripe, localMux } = {},
 ) {
   let state, server;
   async function close() {
@@ -40,14 +40,15 @@ export async function startCheckerWorker(
     const filmFixture = pages.some(
       (page) => page.fixture === "tests/fixtures/pages/zinzan-film.sql",
     );
-    const playbackBindings = filmFixture
-      ? {
-          MUX_SIGNING_KEY_ID: "CheckerSigning01",
-          MUX_SIGNING_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
-            .privateKey.export({ type: "pkcs8", format: "der" })
-            .toString("base64"),
-        }
-      : {};
+    const playbackBindings =
+      filmFixture || localMux
+        ? {
+            MUX_SIGNING_KEY_ID: "CheckerSigning01",
+            MUX_SIGNING_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
+              .privateKey.export({ type: "pkcs8", format: "der" })
+              .toString("base64"),
+          }
+        : {};
     const databaseStarted = performance.now();
     execFileSync(
       process.execPath,
@@ -168,7 +169,12 @@ export async function startCheckerWorker(
           DB: { type: "d1", id: settings.d1_databases[0].database_id },
           BUCKET: { type: "r2", name: "checker-local" },
           ASSETS: { type: "assets" },
-          ...textBindings({ ...sessions.bindings, ...playbackBindings, ...localStripe?.bindings }),
+          ...textBindings({
+            ...sessions.bindings,
+            ...playbackBindings,
+            ...localStripe?.bindings,
+            ...localMux?.bindings,
+          }),
           ...(mailDirectory
             ? {
                 IMAGES: { type: "images" },
@@ -191,10 +197,14 @@ export async function startCheckerWorker(
         dev: {
           outboundService: {
             type: "fetcher",
-            handler: (request) =>
-              localStripe && new URL(request.url).origin === "https://api.stripe.com"
-                ? localStripe.respond(request)
-                : sessions.outbound(request),
+            handler: (request) => {
+              const origin = new URL(request.url).origin;
+              if (localStripe && origin === "https://api.stripe.com")
+                return localStripe.respond(request);
+              if (localMux && origin === "https://api.mux.com")
+                return localMux.respond(request, (url) => server.dispatchFetch(url));
+              return sessions.outbound(request);
+            },
           },
         },
       },
