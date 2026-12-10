@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
-import { launchBrowser } from "../support/browser.mjs";
+import { resolveChromiumPath } from "../support/browser.mjs";
 import { startAcademyWorker } from "./academy-local-worker.mjs";
 
 const live = process.argv.includes("--live");
@@ -56,7 +56,11 @@ async function visit(page, url) {
 }
 
 try {
-  browser = await launchBrowser(chromium, { headless: !process.argv.includes("--headed") });
+  const executablePath = resolveChromiumPath(
+    chromium,
+    process.env.TNGO_CHROMIUM_PATH || process.env.CHROME_BIN,
+  );
+  browser = await chromium.launch({ executablePath, headless: !process.argv.includes("--headed") });
   owner = await actor("owner", ownerState);
   const learner = await actor("learner", learnerState);
   stage = "instructor application";
@@ -89,6 +93,12 @@ try {
   assert.equal(created.channel.name, title);
   course = created.channel.id;
   stage = "Mux lesson upload";
+  assert.ok(
+    await owner.evaluate(() =>
+      document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'),
+    ),
+    "The Academy journey requires an H.264-capable browser for lesson upload and playback.",
+  );
   await write(
     owner,
     "/workspace/upload",
