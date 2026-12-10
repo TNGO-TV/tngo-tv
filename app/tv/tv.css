@@ -10,6 +10,7 @@
   background: var(--color-tv-panel);
 }
 .tvPairing img {
+  box-sizing: content-box;
   width: 180px;
   height: 180px;
   padding: 10px;
