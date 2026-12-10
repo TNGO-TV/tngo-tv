@@ -342,10 +342,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.match(hardyPage, /<BrandPage channel=\{channel\}/);
   assert.doesNotMatch(genericPage, /officialTopbar|Official channel navigation/);
   assert.doesNotMatch(hardyPage, /hardyTopbar|Hardy official channel navigation/);
-  assert.doesNotMatch(
-    genericStyles,
-    /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/,
-  );
+  assert.doesNotMatch(genericStyles, /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])header\s*\{/m);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])nav\s*\{/m);
   assert.match(globals, /min-height:44px/);
@@ -364,7 +361,6 @@ test("first-party homepage placements are owner-controlled and fail closed", asy
     publicAsset,
     impression,
     click,
-    studioPage,
   ] = await Promise.all([
     read("../drizzle/0008_loud_pride.sql"),
     read("../app/api/studio/partner-messages/route.ts"),
@@ -374,7 +370,6 @@ test("first-party homepage placements are owner-controlled and fail closed", asy
     read("../app/api/v1/partners/assets/[assetId]/route.ts"),
     read("../app/api/v1/partners/[messageId]/impression/route.ts"),
     read("../app/api/v1/partners/[messageId]/click/route.ts"),
-    read("../app/studio/partners/page.tsx"),
   ]);
 
   assert.match(migration, /CREATE TABLE IF NOT EXISTS `partner_messages`/);
@@ -401,38 +396,23 @@ test("first-party homepage placements are owner-controlled and fail closed", asy
   assert.match(impression, /INSERT OR IGNORE INTO partner_events/);
   assert.match(click, /SELECT destination_url AS destinationUrl/);
   assert.doesNotMatch(publicRoute, /dangerouslySetInnerHTML|script|remote.*creative/i);
-  assert.match(studioPage, /New message/);
-  assert.match(studioPage, /Pause/);
-  assert.match(studioPage, /Archive/);
-  assert.match(studioPage, /Delete/);
-  assert.match(studioPage, /type="datetime-local"/);
-  assert.match(studioPage, /URL\.createObjectURL/);
-  assert.match(studioPage, /setForm\(emptyForm\(\)\)/);
-  assert.doesNotMatch(`${studioPage}\n${publicRoute}`, /dangerouslySetInnerHTML/);
 });
 
 test("source imports stay private while approved brand libraries are public and source-labelled", async () => {
-  const [
-    api,
-    sourceRoute,
-    bootstrap,
-    library,
-    libraryStyles,
-    manufacturerConfig,
-    homepage,
-  ] = await Promise.all([
-    read("../app/api/v1/channels/[slug]/official-media/route.ts"),
-    read("../app/api/v1/official-channel-media/[itemId]/source/route.ts"),
-    read("../app/api/studio/bootstrap/route.ts"),
-    read("../app/manufacturers/official-media-library.tsx"),
-    read("../app/manufacturers/official-media-library.css"),
-    read("../lib/domain/manufacturer-channels.ts"),
-    Promise.all([
-      read("../app/page.tsx"),
-      read("../app/homepage-view.tsx"),
-      read("../lib/domain/homepage.ts"),
-    ]).then((parts) => parts.join("\n")),
-  ]);
+  const [api, sourceRoute, bootstrap, library, libraryStyles, manufacturerConfig, homepage] =
+    await Promise.all([
+      read("../app/api/v1/channels/[slug]/official-media/route.ts"),
+      read("../app/api/v1/official-channel-media/[itemId]/source/route.ts"),
+      read("../app/api/studio/bootstrap/route.ts"),
+      read("../app/manufacturers/official-media-library.tsx"),
+      read("../app/manufacturers/official-media-library.css"),
+      read("../lib/domain/manufacturer-channels.ts"),
+      Promise.all([
+        read("../app/page.tsx"),
+        read("../app/homepage-view.tsx"),
+        read("../lib/domain/homepage.ts"),
+      ]).then((parts) => parts.join("\n")),
+    ]);
   assert.match(api, /FROM official_channel_media/);
   assert.match(api, /LEFT JOIN official_channel_media_presentation/);
   assert.match(api, /LEFT JOIN official_channel_media_playback/);

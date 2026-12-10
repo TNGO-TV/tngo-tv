@@ -13,6 +13,7 @@ const operationsHeadings = {
   "Processing Health": "Processing health",
   "Brand Workspaces": "Brands",
   "Brand Enquiries": "TNGO TV enquiries",
+  "TNGO TV Enquiries": "TNGO TV enquiries",
   "Channel Permissions": "Channel access",
   "Brand Access": "Channel access",
   Invitations: "Invitations",
