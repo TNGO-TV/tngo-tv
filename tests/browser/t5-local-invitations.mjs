@@ -353,6 +353,8 @@ try {
 } catch (error) {
   const at = error.stack?.match(/t5-[a-z-]+\.mjs:\d+/g)?.join(", ") || "unknown";
   console.error("Failure at " + at + " (" + error.name + ")");
+  if (/^Member operation returned HTTP [0-9]{3} \([A-Z_]+\)$/.test(error.message))
+    console.error(error.message);
   console.error("Local invitation check failed at " + stage);
   process.exitCode = 1;
 } finally {

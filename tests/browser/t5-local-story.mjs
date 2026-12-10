@@ -19,12 +19,23 @@ async function probeSource(browser, response) {
       const video = document.createElement("video");
       video.muted = true;
       video.src = url;
+      document.body.append(video);
+      let lastFrame = 0;
+      const presented = (_, frame) => {
+        lastFrame = Math.max(lastFrame, frame.mediaTime);
+        if (!video.ended) video.requestVideoFrameCallback(presented);
+      };
+      video.requestVideoFrameCallback(presented);
       const ended = new Promise((resolve, reject) => {
         video.onended = resolve;
         video.onerror = () => reject(new Error("Story source failed to decode"));
       });
       await Promise.all([video.play(), ended]);
-      return { width: video.videoWidth, height: video.videoHeight, duration: video.currentTime };
+      return {
+        width: video.videoWidth,
+        height: video.videoHeight,
+        duration: Math.max(lastFrame, video.currentTime),
+      };
     }, address);
   } finally {
     await page.close();

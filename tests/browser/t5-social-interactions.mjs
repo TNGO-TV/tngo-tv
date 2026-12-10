@@ -9,7 +9,11 @@ export async function post(page, suffix, action, method = "POST") {
     ),
     action(),
   ]);
-  assert.ok(r.ok(), "Member operation returned HTTP " + r.status());
+  if (!r.ok()) {
+    const payload = await r.json().catch(() => ({}));
+    const code = /^[A-Z][A-Z_]+$/.test(payload?.error) ? payload.error : "FAILED";
+    throw Error("Member operation returned HTTP " + r.status() + " (" + code + ")");
+  }
   return r;
 }
 async function follow(page, id) {
