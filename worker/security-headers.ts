@@ -19,7 +19,8 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com",
   "media-src 'self' blob: https://*.mux.com",
-  "connect-src 'self' https://*.mux.com https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com https://us-assets.i.posthog.com",
+  // Signed Mux playbacks use their playback ID for attribution on the inferred collector.
+  "connect-src 'self' https://*.mux.com https://inferred.litix.io https://api.stripe.com https://r.stripe.com https://q.stripe.com https://m.stripe.network https://merchant-ui-api.stripe.com https://maps.googleapis.com https://*.protect.clerk.com https://*.protect.clerk.com:* https://api.clerk.com https://clerk.tngo.tv https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://us.i.posthog.com https://us-assets.i.posthog.com",
   "frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

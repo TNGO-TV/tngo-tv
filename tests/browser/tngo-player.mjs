@@ -1,39 +1,25 @@
 // TngoPlayer in a real browser with TNGO's media fixture packaged as HLS. No external services.
 // Run with: node tests/browser/tngo-player.mjs [screenshot-dir]
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm, mkdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { build } from "esbuild";
 import { chromium } from "playwright";
-import { launchBrowser } from "../support/browser.mjs";
+import { launchMediaBrowser } from "../support/browser.mjs";
+import { load } from "../helpers/studios-fixture.mjs";
+
+const { applySecurityHeaders } = await load("worker/security-headers.ts");
+const responseHeaders = new Headers();
+applySecurityHeaders(responseHeaders, new Request("https://fixture.test/"));
 
 const shots = process.argv[2];
-const hls = await mkdtemp(join(tmpdir(), "tngo-player-hls-"));
-execFileSync("ffmpeg", [
-  "-loglevel",
-  "error",
-  "-i",
-  new URL("../fixtures/watch-playback.mp4", import.meta.url).pathname,
-  "-c:v",
-  "libx264",
-  "-c:a",
-  "aac",
-  "-f",
-  "hls",
-  "-hls_time",
-  "2",
-  "-hls_playlist_type",
-  "vod",
-  "-hls_segment_filename",
-  join(hls, "seg%d.ts"),
-  join(hls, "video.m3u8"),
-]);
+const fixture = new URL("../fixtures/broadcast-playback/", import.meta.url);
 const segments = new Map();
-for (const name of await readdir(hls)) segments.set(name, await readFile(join(hls, name)));
+for (const name of await readdir(fixture)) {
+  segments.set(name, await readFile(new URL(name, fixture)));
+}
 // A live playlist: the same segments without an end marker.
-const vod = segments.get("video.m3u8").toString();
+const vod = segments.get("fixture.m3u8").toString();
 segments.set(
   "live.m3u8",
   Buffer.from(vod.replace("#EXT-X-PLAYLIST-TYPE:VOD\n", "").replace("#EXT-X-ENDLIST\n", "")),
@@ -51,7 +37,7 @@ const bundle = await build({
     const mode = new URL(location.href).searchParams.get("mode") ?? "film";
     createRoot(document.querySelector("main")).render(mode === "film"
       ? <FilmViewerProvider signedIn><FilmPlayer title="Test film" endpoint="/fixture/playback"
-          poster="/fixture/poster.jpg" progressEndpoint="/api/v1/watch/progress?film=f" /></FilmViewerProvider>
+          poster="/fixture/poster.png" progressEndpoint="/api/v1/watch/progress?film=f" /></FilmViewerProvider>
       : <TngoPlayer mode={mode} title="Test live" endpoint="/fixture/live"
           heartbeatEndpoint="/fixture/live-heartbeat" />);
   `,
@@ -72,23 +58,11 @@ const css = [...files]
   .map(([, text]) => text)
   .join("\n");
 const theme = await readFile("app/globals.css", "utf8");
-const poster = execFileSync("ffmpeg", [
-  "-loglevel",
-  "error",
-  "-i",
-  new URL("../fixtures/watch-playback.mp4", import.meta.url).pathname,
-  "-frames:v",
-  "1",
-  "-f",
-  "image2pipe",
-  "-vcodec",
-  "mjpeg",
-  "-",
-]);
+const poster = await readFile(new URL("../../public/branding/tngo-icon.png", import.meta.url));
 
 // A signed Mux manifest URL shape; the fixture token is never verified in the browser.
 const mux = (playbackId) => `https://stream.mux.com/${playbackId}.m3u8?token=fixture.signed.token`;
-const browser = await launchBrowser(chromium);
+const browser = await launchMediaBrowser(chromium);
 if (shots) await mkdir(shots, { recursive: true });
 try {
   for (const width of [390, 1440, 1920]) {
@@ -98,13 +72,25 @@ try {
     });
     const errors = [];
     const beats = [];
+    let sawFilmBeacon = false;
+    await page.route("https://*.litix.io/**", async (route) => {
+      const request = route.request();
+      if (request.method() === "POST") {
+        assert.equal(new URL(request.url()).origin, "https://inferred.litix.io");
+        if (request.postData()?.includes("FixtureFilm0001")) sawFilmBeacon = true;
+      }
+      return route.fulfill({
+        status: 204,
+        headers: { "access-control-allow-origin": "*" },
+      });
+    });
     page.on("pageerror", (error) => errors.push(error.message));
     // Signed Mux playback, answered from the local HLS fixture. Segment URIs are relative.
     await page.route("https://stream.mux.com/**", async (route) => {
       const name = new URL(route.request().url()).pathname.slice(1);
       const file =
         name === "FixtureFilm0001.m3u8"
-          ? "video.m3u8"
+          ? "fixture.m3u8"
           : name === "FixtureLive0001.m3u8"
             ? "live.m3u8"
             : name;
@@ -121,14 +107,15 @@ try {
       if (path === "/")
         return route.fulfill({
           contentType: "text/html",
+          headers: { "content-security-policy": responseHeaders.get("content-security-policy") },
           body: `<!doctype html><html><head><style>${theme}</style><style>${css}</style>
             <style>main{max-width:960px;margin:24px auto;padding:0 16px}</style></head>
             <body><main></main><script type="module" src="/out/stdin.js"></script></body></html>`,
         });
       if (path.startsWith("/out/"))
         return route.fulfill({ contentType: "text/javascript", body: files.get(path.slice(5)) });
-      if (path === "/fixture/poster.jpg")
-        return route.fulfill({ contentType: "image/jpeg", body: poster });
+      if (path === "/fixture/poster.png")
+        return route.fulfill({ contentType: "image/png", body: poster });
       if (path === "/branding/tngo-icon.png") return route.fulfill({ status: 204 });
       if (path === "/fixture/playback")
         return route.fulfill({ json: { manifestUrl: mux("FixtureFilm0001") } });
@@ -187,6 +174,7 @@ try {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     assert.equal(overflow, false, "no horizontal overflow");
 
+    // Closing the film flushes pending quality events to the collector.
     // Live mode uses the live skin: no timeline, a live indicator.
     await page.goto("https://fixture.test/?mode=live");
     await page.getByRole("button", { name: "Play", exact: true }).click();
@@ -201,11 +189,11 @@ try {
     assert.equal(await page.getByRole("slider", { name: /seek/i }).count(), 0);
     assert.ok(await page.getByRole("button", { name: /live/i }).first().isVisible());
     if (shots) await page.screenshot({ path: join(shots, `live-${width}.png`) });
+    assert.ok(sawFilmBeacon, "signed film playback must reach Mux Data under the Worker CSP");
     assert.deepEqual(errors, []);
     await page.close();
     console.log(`ok ${width}: film plays, controls labelled, heartbeats verified, live skin`);
   }
 } finally {
   await browser.close();
-  await rm(hls, { recursive: true, force: true });
 }

@@ -47,6 +47,7 @@ test("public pages get the security headers and keep stricter policies", () => {
   assert.ok(directives.get("script-src").includes("https://us-assets.i.posthog.com"));
   assert.ok(directives.get("script-src").includes("https://static.cloudflareinsights.com"));
   assert.ok(directives.get("connect-src").includes("https://us-assets.i.posthog.com"));
+  assert.ok(directives.get("connect-src").includes("https://inferred.litix.io"));
   assert.deepEqual(directives.get("default-src"), ["'self'"]);
   assert.ok(!directives.get("script-src").includes("https://*.posthog.com"));
 

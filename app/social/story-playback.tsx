@@ -74,6 +74,7 @@ export function StoryPlayback({
       title={title}
       manifestUrl={manifestUrl}
       poster={edit ? undefined : poster}
+      qualityMonitoring
       startOnMount
       onMedia={onMedia}
       className={edit ? "storyPlayback storyWindow" : "storyPlayback"}

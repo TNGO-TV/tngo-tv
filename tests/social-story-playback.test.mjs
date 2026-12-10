@@ -16,7 +16,7 @@ test("the Story viewer plays through TngoPlayer, never a hand-built hls.js playe
   assert.match(screens, /edit=\{edit\}/);
   assert.match(
     playback,
-    /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?manifestUrl=\{manifestUrl\}[\s\S]*?startOnMount/,
+    /<TngoPlayer[\s\S]*?mode="film"[\s\S]*?manifestUrl=\{manifestUrl\}[\s\S]*?qualityMonitoring[\s\S]*?startOnMount/,
   );
   assert.match(playback, /storyPlacement\(edit\)/);
 });
