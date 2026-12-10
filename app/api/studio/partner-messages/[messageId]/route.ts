@@ -210,31 +210,6 @@ export async function PATCH(request: Request, context: RouteContext) {
         nextVersion,
         now,
       ),
-    db
-      .prepare(
-        `
-        INSERT INTO outbox_events
-          (id, organization_id, topic, aggregate_type, aggregate_id,
-           payload_json, available_at, attempts, created_at)
-        SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE changes() = 1 AND EXISTS (
-          SELECT 1 FROM partner_messages
-          WHERE id = ? AND organization_id = ? AND version = ? AND updated_at = ?
-        )
-      `,
-      )
-      .bind(
-        `outbox_${crypto.randomUUID()}`,
-        auth.organizationId,
-        messageId,
-        JSON.stringify({ messageId, version: nextVersion, status: input.status }),
-        now,
-        now,
-        messageId,
-        auth.organizationId,
-        nextVersion,
-        now,
-      ),
   ]);
   if (!wroteRow(results[0])) {
     const currentAuth = await requireStudioOwner(request);
@@ -327,31 +302,6 @@ export async function DELETE(request: Request, context: RouteContext) {
         messageId,
         rid,
         JSON.stringify({ recoverable: true, version: nextVersion }),
-        now,
-        messageId,
-        auth.organizationId,
-        nextVersion,
-        now,
-      ),
-    db
-      .prepare(
-        `
-        INSERT INTO outbox_events
-          (id, organization_id, topic, aggregate_type, aggregate_id,
-           payload_json, available_at, attempts, created_at)
-        SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE changes() = 1 AND EXISTS (
-          SELECT 1 FROM partner_messages
-          WHERE id = ? AND organization_id = ? AND version = ? AND deleted_at = ?
-        )
-      `,
-      )
-      .bind(
-        `outbox_${crypto.randomUUID()}`,
-        auth.organizationId,
-        messageId,
-        JSON.stringify({ messageId, version: nextVersion, status: "deleted" }),
-        now,
         now,
         messageId,
         auth.organizationId,

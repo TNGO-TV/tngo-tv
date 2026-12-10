@@ -38,7 +38,6 @@ test("commits one enquiry, both audits, exact routing evidence and metadata-only
     brand_enquiries: 1,
     audit_events: 2,
     tngo_enquiry_routing: 1,
-    outbox_events: 1,
   });
   const e = f.raw.prepare("SELECT * FROM brand_enquiries").get();
   assert.equal(e.organization_id, "org_tngo");
@@ -87,15 +86,7 @@ test("commits one enquiry, both audits, exact routing evidence and metadata-only
     publicReference: e.public_reference,
     sourceRequestSha256: e.create_request_sha256,
   });
-  const outbox = f.raw.prepare("SELECT * FROM outbox_events").get();
-  assert.match(outbox.id, /^outbox_tngo_enquiry_/);
-  assert.equal(outbox.topic, "tngo.enquiry.export");
-  assert.equal(outbox.aggregate_type, "brand_enquiry");
-  assert.equal(outbox.aggregate_id, e.id);
-  assert.deepEqual(JSON.parse(outbox.payload_json), { id: e.id, version: 1 });
-  assert.doesNotMatch(outbox.payload_json, /synthetic@example|192\.0\.2|Synthetic Person/);
   assert.ok(!audit.actor_email.includes("192.0.2"));
-  assert.equal(outbox.processed_at, null);
 });
 
 test("same submission safely replays; changed content conflicts without additional records", async (t) => {
@@ -115,7 +106,6 @@ test("same submission safely replays; changed content conflicts without addition
     brand_enquiries: 1,
     audit_events: 2,
     tngo_enquiry_routing: 1,
-    outbox_events: 1,
   });
 });
 
@@ -130,7 +120,6 @@ test("a concurrent winner is reconciled after the initial lookup misses it", asy
     brand_enquiries: 1,
     audit_events: 2,
     tngo_enquiry_routing: 1,
-    outbox_events: 1,
   });
   f.control.hideReplayOnce = true;
   assert.equal((await f.post({ subject: "Concurrent different payload" })).status, 409);
@@ -153,7 +142,6 @@ test("manufacturer records using the same submission key are never relabeled or 
     brand_enquiries: 1,
     audit_events: 0,
     tngo_enquiry_routing: 0,
-    outbox_events: 0,
   });
 });
 
@@ -263,7 +251,7 @@ test("client fingerprint throttles different emails without storing the IP", asy
 });
 
 test("any failed dependent operation rolls back the entire batch and keeps errors static", async (t) => {
-  for (let index = 1; index <= 5; index++) {
+  for (let index = 1; index <= 4; index++) {
     const f = await fixture(t);
     f.control.failAt = index;
     const response = await f.post();
@@ -276,7 +264,6 @@ test("any failed dependent operation rolls back the entire batch and keeps error
       brand_enquiries: 0,
       audit_events: 0,
       tngo_enquiry_routing: 0,
-      outbox_events: 0,
     });
     f.control.failAt = -1;
     assert.equal((await f.post()).status, 201);
@@ -284,7 +271,7 @@ test("any failed dependent operation rolls back the entire batch and keeps error
 });
 
 test("a silently suppressed dependent insert still aborts before commit", async (t) => {
-  for (const index of [1, 2, 3, 4]) {
+  for (const index of [1, 2, 3]) {
     const f = await fixture(t);
     f.control.skipAt = index;
     assert.equal((await f.post()).status, 500);
@@ -292,7 +279,6 @@ test("a silently suppressed dependent insert still aborts before commit", async 
       brand_enquiries: 0,
       audit_events: 0,
       tngo_enquiry_routing: 0,
-      outbox_events: 0,
     });
   }
 });

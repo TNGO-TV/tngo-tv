@@ -91,7 +91,7 @@ function auditAndOutbox(
   row: CreatorSubscriptionRow | { id: string; user_email: string },
   action: string,
   payload: string,
-  at: string,
+  _at: string,
 ) {
   return [
     db
@@ -102,18 +102,11 @@ function auditAndOutbox(
       .bind(id, row.user_email, action, row.id, id, payload),
     db
       .prepare(
-        `INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at)
-   VALUES (?,'org_tngo',?,'creator_subscription',?,?,?)`,
-      )
-      .bind(id, CREATOR_BILLING_TOPIC, row.id, payload, at),
-    db
-      .prepare(
-        `SELECT CASE WHEN EXISTS(SELECT 1 FROM audit_events a JOIN outbox_events o
-   ON o.id=a.id AND o.organization_id=a.organization_id AND o.aggregate_id=a.entity_id AND o.payload_json=a.payload_json
-   WHERE a.id=? AND a.organization_id='org_tngo' AND o.topic=? AND a.payload_json=?)
+        `SELECT CASE WHEN EXISTS(SELECT 1 FROM audit_events a
+   WHERE a.id=? AND a.organization_id='org_tngo' AND a.entity_id=? AND a.payload_json=?)
    THEN 1 ELSE json_extract('incomplete creator billing receipt','$') END`,
       )
-      .bind(id, CREATOR_BILLING_TOPIC, payload),
+      .bind(id, row.id, payload),
   ];
 }
 export async function startCreatorSubscription(db: Database, user: Account, input: unknown) {
@@ -310,11 +303,10 @@ async function replayEvent(db: Database, event: Observation) {
   const id = "creator_event_" + (await sha256Hex(event.eventId));
   const receipt = await db
     .prepare(
-      `SELECT a.payload_json AS payload FROM audit_events a JOIN outbox_events o
-  ON o.id=a.id AND o.organization_id=a.organization_id AND o.aggregate_id=a.entity_id AND o.payload_json=a.payload_json
-  WHERE a.id=? AND a.organization_id='org_tngo' AND a.action='creator.subscription.observed' AND o.topic=?`,
+      `SELECT a.payload_json AS payload FROM audit_events a
+  WHERE a.id=? AND a.organization_id='org_tngo' AND a.action='creator.subscription.observed'`,
     )
-    .bind(id, CREATOR_BILLING_TOPIC)
+    .bind(id)
     .first<{ payload: string }>();
   if (!receipt || (await sha256Hex(receipt.payload)) !== prior.observed)
     throw new CommerceError("CREATOR_RECEIPT_UNAVAILABLE", 503);

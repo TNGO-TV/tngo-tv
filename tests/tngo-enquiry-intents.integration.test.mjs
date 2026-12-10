@@ -15,7 +15,7 @@ test("each explicit intent persists its own consented route with exact evidence"
     assert.equal(replay.status, 200);
     assert.equal((await replay.json()).reference, receipt.reference);
     assert.equal(f.counts().brand_enquiries, 1);
-    assert.equal(f.counts().outbox_events, 1);
+    assert.equal(f.counts().audit_events, 2);
     const enquiry = f.raw.prepare("SELECT * FROM brand_enquiries").get();
     assert.equal(enquiry.recipient_label, route.label);
     const proof = f.raw.prepare("SELECT * FROM tngo_enquiry_routing").get();
@@ -62,5 +62,5 @@ test("unknown intent and injected routing fields cannot become enquiry authority
   assert.equal(f.control.batchCalls, 0);
   assert.equal((await f.post({ intent: "creator" })).status, 201);
   assert.equal((await f.post({ intent: "brand" })).status, 409);
-  assert.equal(f.counts().outbox_events, 1);
+  assert.equal(f.counts().audit_events, 2);
 });
