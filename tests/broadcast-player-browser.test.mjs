@@ -10,6 +10,11 @@ import { expectBroadcastPlayback } from "./browser/t7-broadcast-playback.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
 test("Broadcast Studio plays a live feed and its stopped-event recording in TngoPlayer", async (t) => {
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+  } catch {
+    return t.skip("ffmpeg is not installed");
+  }
   const owner = { route: "/studio/broadcasts" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
