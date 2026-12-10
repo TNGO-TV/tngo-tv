@@ -16,7 +16,17 @@ async function harness({ clock = Date } = {}) {
     effect,
     cleanup,
     stateWrites = 0;
+  let timer;
   const dependencies = {
+    window: {
+      setInterval(callback) {
+        timer = callback;
+        return 1;
+      },
+      clearInterval() {
+        timer = undefined;
+      },
+    },
     React,
     Date: clock,
     Link: ({ children, ...props }) => React.createElement("a", props, children),
@@ -88,6 +98,7 @@ async function harness({ clock = Date } = {}) {
   cleanup = effect();
   return {
     requests,
+    refreshHeartbeat: () => timer?.(),
     render,
     html: () => renderToStaticMarkup(render()),
     button: (label) =>
@@ -454,4 +465,19 @@ test("deferred recovery check shows recorded failures and earliest eligibility w
     h.requests.map((request) => request.method),
     ["GET"],
   );
+});
+
+test("an open processing page marks a missed recovery pass on its next health refresh", async () => {
+  const h = await harness();
+  h.requests[0].respond({ ...health, recovery: { heartbeat: "recent" } });
+  await tick();
+  assert.match(h.html(), /data-heartbeat="recent"/);
+  h.refreshHeartbeat();
+  assert.equal(h.requests[1].method, "GET");
+  h.requests[1].respond({ ...health, recovery: { heartbeat: "stale" } });
+  await tick();
+  assert.match(h.html(), /data-heartbeat="stale"/);
+  h.unmount();
+  h.refreshHeartbeat();
+  assert.equal(h.requests.length, 2);
 });

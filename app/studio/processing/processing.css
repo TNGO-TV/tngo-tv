@@ -79,6 +79,13 @@
 .processingPanel {
   margin-top: 16px;
 }
+.processingPanel[data-heartbeat="stale"],
+.processingPanel[data-heartbeat="never_run"] {
+  border-left: 4px solid #ff8e7c;
+}
+.processingPanel[data-heartbeat="recent"] {
+  border-left: 4px solid var(--accent);
+}
 .processingPanel p {
   max-width: 80ch;
   color: var(--muted);
