@@ -150,9 +150,6 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
           <br />
           Built for Shooters.
         </h1>
-        <p>
-          TNGO TV contains firearms-related media and is intended for viewers aged 18 and older.
-        </p>
         <button type="button" suppressHydrationWarning disabled={!interactive} onClick={enter}>
           I am 18 or older <b aria-hidden="true">→</b>
         </button>
