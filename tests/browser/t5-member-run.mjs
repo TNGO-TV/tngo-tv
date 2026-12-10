@@ -146,6 +146,10 @@ async function signup(member) {
   await member.waitForURL(
     (u) => u.origin === "https://checkout.stripe.com" && u.pathname.includes("/cs_test_"),
   );
+  await member
+    .getByText(/(?:US)?\$\s*4\.99(?:\s|$)/)
+    .first()
+    .waitFor();
   await member.locator('input[autocomplete="cc-number"]').fill("4242424242424242");
   await member.locator('input[autocomplete="cc-exp"]').fill("1235");
   await member.locator('input[autocomplete="cc-csc"]').fill("123");
