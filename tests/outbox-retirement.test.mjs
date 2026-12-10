@@ -51,3 +51,8 @@ test("PH2: runtime source code does not read or write outbox_events", () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+test("Studio setup no longer promises a downstream-work queue", () => {
+  const setup = fs.readFileSync(path.join(ROOT, "app/studio/page.tsx"), "utf8");
+  assert.doesNotMatch(setup, /downstream[- ]work queue/i);
+});
