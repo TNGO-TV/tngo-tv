@@ -6,6 +6,7 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { hasCustomerSession } from "../../lib/client/customer-session";
+import "./storefront.css";
 
 type Product = {
   id: string;
@@ -451,9 +452,9 @@ function ShopView({
           ) : null}
 
           {mode === "product" ? (
-            <div className="mt-8 grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <div className="aspect-[4/5] w-full overflow-hidden border border-tv-line bg-tv-ink">
+            <div className="storeProductShell">
+              <div>
+                <div className="storeProductStage">
                   {data.product?.image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -461,19 +462,22 @@ function ShopView({
                       alt={data.product.title}
                       loading="eager"
                       fetchPriority="high"
-                      className="h-full w-full object-cover object-center"
                     />
                   ) : null}
                 </div>
               </div>
-              <div className="flex flex-col justify-center gap-6 lg:col-span-7">
+              <div className="storeProductInfo">
                 {data.product ? (
                   <>
                     <div>
                       <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                        {data.product.stock > 0 ? "IN STOCK" : "OUT OF STOCK"}
+                        {data.product.stock > 0
+                          ? "IN STOCK · READY TO SHIP"
+                          : "CURRENTLY OUT OF STOCK"}
                       </div>
-                      <h2 className="mt-2 text-3xl font-bold text-white">{data.product.title}</h2>
+                      <h2 className="mt-2 text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">
+                        {data.product.title}
+                      </h2>
                       <p className="tv-mono mt-3 text-2xl font-bold text-tv-lime">
                         {shopMoney(data.product.price_minor, data.product.currency)}
                       </p>
@@ -492,6 +496,23 @@ function ShopView({
                         Continue Shopping
                       </Link>
                     </div>
+                    <div className="storeConcierge">
+                      <p className="storeConciergeTitle">Straightforward TNGO Buying Experience</p>
+                      <ul className="storeConciergeSteps">
+                        <li>
+                          <strong>1. Transparent checkout:</strong> Clear pricing with zero surprise
+                          platform fees.
+                        </li>
+                        <li>
+                          <strong>2. Smooth fulfillment:</strong> Gear ships straight to your door;
+                          regulated items coordinate seamlessly through your chosen FFL.
+                        </li>
+                        <li>
+                          <strong>3. Built for shooters:</strong> Backed by real TNGO TV coverage
+                          and straight support.
+                        </li>
+                      </ul>
+                    </div>
                   </>
                 ) : (
                   <p className="text-sm text-tv-muted">Product not available.</p>
@@ -501,13 +522,13 @@ function ShopView({
           ) : null}
 
           {mode === "cart" && signedIn ? (
-            <div className="mt-8 flex flex-col gap-6">
-              {lines.length > 0 ? (
-                <div className="flex flex-col gap-3">
-                  {lines.map((line) => (
+            <div className="storeCartLayout">
+              <div className="flex flex-col gap-3">
+                {lines.length > 0 ? (
+                  lines.map((line) => (
                     <article
                       key={line.product_id}
-                      className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-tv-line bg-tv-panel p-5"
                     >
                       <div>
                         <h2 className="text-base font-bold text-white">{line.title}</h2>
@@ -515,31 +536,72 @@ function ShopView({
                           Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        className="tv-btn-ghost"
-                        disabled={busy}
-                        onClick={() => void mutate(line.product_id, 0)}
-                        data-tv-focus=""
-                      >
-                        Remove
-                      </button>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="storeQtyGroup" aria-label={`Quantity for ${line.title}`}>
+                          <button
+                            type="button"
+                            className="storeQtyBtn"
+                            disabled={busy}
+                            aria-label={`Decrease quantity for ${line.title}`}
+                            onClick={() =>
+                              void mutate(line.product_id, Math.max(0, line.quantity - 1))
+                            }
+                          >
+                            −
+                          </button>
+                          <span className="tv-mono text-sm font-bold text-white">
+                            {line.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            className="storeQtyBtn"
+                            disabled={busy}
+                            aria-label={`Increase quantity for ${line.title}`}
+                            onClick={() => void mutate(line.product_id, line.quantity + 1)}
+                          >
+                            +
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          className="tv-btn-ghost"
+                          disabled={busy}
+                          onClick={() => void mutate(line.product_id, 0)}
+                          data-tv-focus=""
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
-                  Your cart is currently empty.
-                </div>
-              )}
+                  ))
+                ) : (
+                  <div className="storeEmpty">
+                    <h2>Your cart is empty</h2>
+                    <p>Explore the TNGO Store to add gear, apparel, and range equipment.</p>
+                    <div className="storeEmptyActions">
+                      <Link href="/shop" className="tv-btn-lime">
+                        Browse Store
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-tv-line pt-6">
-                <div className="tv-mono text-lg font-bold text-white">
-                  Total: <span className="text-tv-lime">{shopMoney(total)}</span>
+              <aside className="storeSummaryCard" aria-label="Order summary">
+                <p className="storeConciergeTitle">Order Summary</p>
+                <div className="flex items-baseline justify-between gap-4 border-b border-tv-line pb-4">
+                  <span className="text-sm text-tv-muted">Estimated Total</span>
+                  <span className="tv-mono text-2xl font-bold text-tv-lime">
+                    {shopMoney(total)}
+                  </span>
                 </div>
+                <p className="text-xs leading-relaxed text-tv-muted">
+                  Fast, respectful checkout. Shipping and any applicable transfer details are
+                  confirmed clearly before you pay.
+                </p>
                 <button
                   type="button"
-                  className="tv-btn-lime"
+                  className="tv-btn-lime w-full justify-center"
                   disabled={
                     busy ||
                     !signedIn ||
@@ -553,7 +615,7 @@ function ShopView({
                 >
                   {busy ? "Starting Checkout…" : "Checkout"}
                 </button>
-              </div>
+              </aside>
             </div>
           ) : null}
 
