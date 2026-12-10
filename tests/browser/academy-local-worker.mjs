@@ -3,7 +3,6 @@
 // signed playback run against disposable identity and media provider fixtures.
 import { browserProvider } from "../../scripts/local-sessions.mjs";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign, verify } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -16,9 +15,8 @@ import { fromBuffer } from "yauzl-promise";
 const roles = ["instructor", "owner", "learner"];
 const issuer = "local.clerk.accounts.dev";
 const keyId = "localSigningKey";
-const origin = "http://127.0.0.1:4177";
 
-async function seedDatabase(path) {
+async function seedDatabase(path, paidLearner) {
   const database = new DatabaseSync(path);
   try {
     database.exec("PRAGMA foreign_keys=ON");
@@ -42,6 +40,35 @@ async function seedDatabase(path) {
       .run(randomBytes(32).toString("hex"));
     database.exec(`INSERT INTO channel_memberships(id,organization_id,channel_id,user_email,account_user_id,role,status,invitation_id,invited_by,invited_at,activated_by,activated_at)
       VALUES('member','org_tngo','instructor','instructor@tngo.test','clerk:user_instructor','brand_editor','active','invite','owner@tngo.test',CURRENT_TIMESTAMP,'owner@tngo.test',CURRENT_TIMESTAMP)`);
+    if (paidLearner) {
+      // T6 starts with an invited, paid, verified member. Enrollment, lessons
+      // and the certificate still have to be earned through the application.
+      const account = "clerk:user_learner";
+      database
+        .prepare(
+          `INSERT INTO invitations
+        (id,email,role,token_hash,status,expires_at,invited_by,accepted_user_id,accepted_at,claim_id,created_at,updated_at)
+        VALUES('local_learner_invite','learner@tngo.test','viewer',?,'accepted','2099-01-01','owner@tngo.test',?,CURRENT_TIMESTAMP,'local_learner_claim',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+        )
+        .run(randomBytes(32).toString("hex"), account);
+      database
+        .prepare(
+          `INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version)
+        VALUES(?,'active','2099-01-01',0,'cus_locallearner','sub_locallearner',0,1)`,
+        )
+        .run(account);
+      database
+        .prepare(
+          "INSERT INTO community_member_profiles(account_user_id,display_name,created_at,updated_at) VALUES(?,'Local learner',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)",
+        )
+        .run(account);
+      database
+        .prepare(
+          `INSERT INTO community_verifications(account_user_id,status,version,requested_at,reviewed_at,reviewer_account_id,method,evidence_reference,expires_at)
+        VALUES(?,'approved',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'clerk:user_owner','assisted_identity_review','fixture','2099-01-01')`,
+        )
+        .run(account);
+    }
     assert.deepEqual(database.prepare("PRAGMA foreign_key_check").all(), []);
   } finally {
     database.close();
@@ -75,13 +102,14 @@ async function stageLibraries(bucket) {
   }
 }
 
-export async function startAcademyWorker() {
+export async function startAcademyWorker({ forwardStripe = true, paidLearner = false } = {}) {
+  let origin;
   const root = resolve("dist/server");
   const config = JSON.parse(await readFile(join(root, "wrangler.json"), "utf8"));
   assert.equal(config.d1_databases[0].database_id, "00000000-0000-4000-8000-000000000000");
   assert.deepEqual(config.vars, {});
   const { STRIPE_TEST_SECRET_KEY, STRIPE_TEST_PUBLISHABLE_KEY, STRIPE_TEST_WEBHOOK_SECRET } =
-    process.env;
+    forwardStripe ? process.env : {};
   if (STRIPE_TEST_SECRET_KEY) assert.ok(STRIPE_TEST_SECRET_KEY.startsWith("sk_test_"));
   if (STRIPE_TEST_PUBLISHABLE_KEY) assert.ok(STRIPE_TEST_PUBLISHABLE_KEY.startsWith("pk_test_"));
   const stripe = Object.fromEntries(
@@ -95,7 +123,8 @@ export async function startAcademyWorker() {
   const jwk = { ...publicKey.export({ format: "jwk" }), kid: keyId, use: "sig", alg: "RS256" };
   const uploads = new Map();
   const directory = await mkdtemp(join(tmpdir(), "academy-paid-"));
-  const video = join(directory, "clip.mp4");
+  const video = resolve("tests/fixtures/media/film-1920x1080.mp4");
+  const hlsDirectory = resolve("tests/fixtures/media/academy-hls");
   const stripeDispatcher = new EnvHttpProxyAgent();
   let worker;
   async function close() {
@@ -107,42 +136,10 @@ export async function startAcademyWorker() {
     }
   }
   try {
-    execFileSync("ffmpeg", [
-      "-nostdin",
-      "-loglevel",
-      "error",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=gray:s=640x360:d=8",
-      "-c:v",
-      "libx264",
-      "-pix_fmt",
-      "yuv420p",
-      video,
-    ]);
-    execFileSync(
-      "ffmpeg",
-      [
-        "-nostdin",
-        "-loglevel",
-        "error",
-        "-i",
-        video,
-        "-codec",
-        "copy",
-        "-hls_playlist_type",
-        "vod",
-        "-hls_segment_filename",
-        "segment%d.ts",
-        "clip.m3u8",
-      ],
-      { cwd: directory },
-    );
     const clip = await readFile(video);
     const mediaOrigin = "https://stream.mux.com";
-    const playlist = (await readFile(join(directory, "clip.m3u8"), "utf8")).replace(
-      /^segment\d+\.ts$/gm,
+    const playlist = (await readFile(join(hlsDirectory, "clip.m3u8"), "utf8")).replace(
+      /^segment\d+\.mpegts$/gm,
       (file) => mediaOrigin + "/" + file,
     );
     const files = (await readdir(root, { recursive: true })).filter(
@@ -187,7 +184,7 @@ export async function startAcademyWorker() {
       },
       {
         host: "127.0.0.1",
-        port: 4177,
+        port: 0,
         resourcePersistencePath: directory,
         dev: {
           outboundService: {
@@ -245,7 +242,7 @@ export async function startAcademyWorker() {
                       id,
                       status: "ready",
                       passthrough: upload.passthrough,
-                      duration: 8,
+                      duration: 10,
                       aspect_ratio: "16:9",
                       playback_ids: [{ id, policy: "signed" }],
                     },
@@ -258,7 +255,7 @@ export async function startAcademyWorker() {
         },
       },
     );
-    await worker.ready;
+    origin = (await worker.ready).origin;
     await (
       await worker.getD1Database("DB")
     )
@@ -270,7 +267,7 @@ export async function startAcademyWorker() {
     );
     assert.equal(databases.length, 1);
     const databasePath = join(d1Dir, databases[0]);
-    await seedDatabase(databasePath);
+    await seedDatabase(databasePath, paidLearner);
     await stageLibraries(await worker.getR2Bucket("BUCKET"));
 
     async function serveManifest(route, url) {
@@ -354,11 +351,11 @@ export async function startAcademyWorker() {
       await context.route(mediaOrigin + "/**", async (route) => {
         const url = new URL(route.request().url());
         if (url.pathname.endsWith(".m3u8")) return serveManifest(route, url);
-        assert.match(url.pathname, /^\/segment\d+\.ts$/);
+        if (!/^\/segment\d+\.mpegts$/.test(url.pathname)) return route.fulfill({ status: 404 });
         await route.fulfill({
           contentType: "video/mp2t",
           headers: { "access-control-allow-origin": origin },
-          body: await readFile(join(directory, url.pathname.slice(1))),
+          body: await readFile(join(hlsDirectory, url.pathname.slice(1))),
         });
       });
     }
