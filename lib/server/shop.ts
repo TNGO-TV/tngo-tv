@@ -149,6 +149,34 @@ export async function listPublishedShopProductsForSeo(db: ShopDatabase = getD1()
     .all<ShopProduct>();
   return (result.results ?? []).map(publicProduct);
 }
+/** Strictly returns at most 4 featured published products for a brand page, plus total count to drive store clicks. */
+export async function listFeaturedBrandProducts(
+  brandName: string,
+  limit = 4,
+  db: ShopDatabase = getD1(),
+) {
+  const cleaned = brandName.trim();
+  if (!cleaned) return { products: [], totalCount: 0 };
+  const cap = Math.max(1, Math.min(4, limit));
+  const [rows, countRow] = await Promise.all([
+    db
+      .prepare(
+        "SELECT * FROM shop_products WHERE status='published' AND LOWER(TRIM(COALESCE(brand,'')))=LOWER(?) ORDER BY featured DESC, updated_at DESC, id LIMIT ?",
+      )
+      .bind(cleaned, cap)
+      .all<ShopProduct>(),
+    db
+      .prepare(
+        "SELECT COUNT(*) AS count FROM shop_products WHERE status='published' AND LOWER(TRIM(COALESCE(brand,'')))=LOWER(?)",
+      )
+      .bind(cleaned)
+      .first<{ count: number }>(),
+  ]);
+  return {
+    products: (rows.results ?? []).slice(0, 4).map(publicProduct),
+    totalCount: Number(countRow?.count ?? 0),
+  };
+}
 export function publicProduct(row: ShopProduct) {
   return {
     id: row.id,

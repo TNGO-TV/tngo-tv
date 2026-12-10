@@ -627,3 +627,307 @@
   display: grid;
   place-items: center;
 }
+
+/* Flagship Brand Showroom enhancements */
+.channelBrandCopy {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.channelTagline {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-tv-muted);
+  max-width: 56ch;
+}
+.channelSubnavWrap {
+  border-top: 1px solid var(--color-tv-line);
+  background: rgba(11, 13, 12, 0.92);
+  backdrop-filter: blur(8px);
+}
+.channelSubnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 10px;
+}
+.channelSubnav::-webkit-scrollbar {
+  display: none;
+}
+.channelSubnavLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--color-tv-line);
+  color: var(--color-tv-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    background 140ms ease;
+}
+.channelSubnavLink:hover,
+.channelSubnavLink:focus-visible {
+  border-color: var(--color-tv-lime);
+  color: #ffffff;
+  background: rgba(200, 230, 0, 0.08);
+}
+.channelSubnavCta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--color-tv-lime);
+  color: #0b0d0c;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Featured Flagship Film Spotlight */
+.channelSpotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 20px;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  border-radius: 14px;
+}
+@media (max-width: 900px) {
+  .channelSpotlight {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 16px;
+  }
+}
+.channelSpotlightMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-tv-ink);
+  border: 1px solid var(--color-tv-line);
+}
+.channelSpotlightMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 260ms ease;
+}
+.channelSpotlightMedia:hover img {
+  transform: scale(1.03);
+}
+.channelSpotlightPlay {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background: rgba(11, 13, 12, 0.84);
+  border: 2px solid var(--color-tv-lime);
+  color: var(--color-tv-lime);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  padding-left: 3px;
+}
+.channelSpotlightDuration {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(11, 13, 12, 0.88);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.channelSpotlightEyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--color-tv-lime);
+}
+.channelSpotlightTitle {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+.channelSpotlightMeta {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--color-tv-muted);
+}
+.channelSpotlightActions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 4-Product Featured Gear Shelf (shop.tngo.tv SEO Driver) */
+.channelShopShelf {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  background: #f5f6f1;
+  color: #0b0d0c;
+  border-radius: 14px;
+  border: 1px solid #d8dcd2;
+}
+.channelShopHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.channelShopEyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #4f5b00;
+}
+.channelShopHead h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0b0d0c;
+}
+.channelShopAllBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #0b0d0c;
+  color: #c5da20;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    transform 140ms ease,
+    background 140ms ease;
+}
+.channelShopAllBtn:hover {
+  background: #1c211e;
+  transform: translateY(-1px);
+}
+.channelShopGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1024px) {
+  .channelShopGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .channelShopGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.channelShopCard {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #d8dcd2;
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+.channelShopCard:hover {
+  border-color: #0b0d0c;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(11, 13, 12, 0.08);
+}
+.channelShopCardMedia {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: #ffffff;
+  border-bottom: 1px solid #e6e9e1;
+  overflow: hidden;
+}
+.channelShopCardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.channelShopBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #0b0d0c;
+  color: #c5da20;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.channelShopCardBody {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.channelShopCardBody h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #0b0d0c;
+}
+.channelShopPriceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.channelShopPrice {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0b0d0c;
+}
+.channelShopPts {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4f5b00;
+}
+.channelShopMember {
+  margin: 0;
+  font-size: 12px;
+  color: #3a453c;
+}

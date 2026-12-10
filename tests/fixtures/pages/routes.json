@@ -241,6 +241,10 @@
       "source": "app/brands/page.tsx",
       "alsoSignedIn": true
     },
+    "/brands/onboarding": {
+      "route": "/brands/onboarding",
+      "source": "app/brands/onboarding/page.tsx"
+    },
     "/brands/[slug]": {
       "route": "/brands/[slug]",
       "source": "app/brands/[slug]/page.tsx",
@@ -446,6 +450,10 @@
       "route": "/studio/advertising",
       "source": "app/studio/advertising/page.tsx",
       "colorScheme": "dark"
+    },
+    "/studio/brand-packs": {
+      "route": "/studio/brand-packs",
+      "source": "app/studio/brand-packs/page.tsx"
     },
     "/studio/brands": {
       "route": "/studio/brands",
