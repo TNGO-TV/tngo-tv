@@ -1022,19 +1022,38 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
         return (
           <>
             <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
-            {selectedAccess && data.channel.id && (
-              <ChannelMediaUploader
-                key={selectedAccess.id}
-                channel={selectedAccess}
-                disclosure={
-                  data.channel.officialChannelDisclosure ||
-                  `From ${selectedAccess.name}’s official channel.`
-                }
-                isOwner={Boolean(session.isOwner)}
-                onComplete={() => loadChannel(selectedSlug)}
-              />
-            )}
             <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
+            {selectedAccess && data.channel.id && (
+              <details className="bsContentDrawer">
+                <summary>Upload films &amp; Stories</summary>
+                <ChannelMediaUploader
+                  key={selectedAccess.id}
+                  channel={selectedAccess}
+                  disclosure={
+                    data.channel.officialChannelDisclosure ||
+                    `From ${selectedAccess.name}’s official channel.`
+                  }
+                  isOwner={Boolean(session.isOwner)}
+                  onComplete={() => loadChannel(selectedSlug)}
+                />
+              </details>
+            )}
+            {selectedAccess && (
+              <details className="bsContentDrawer">
+                <summary>Post a Flare</summary>
+                <BrandFlareComposer
+                  channelSlug={selectedSlug}
+                  canPost={
+                    canAdminister &&
+                    (selectedChannelType === "manufacturer" ||
+                      selectedChannelType === "business" ||
+                      selectedChannelType === "creator") &&
+                    selectedIsVerified &&
+                    selectedPublishingStatus === "active"
+                  }
+                />
+              </details>
+            )}
             {session.isOwner &&
               selectedAccess &&
               ["manufacturer", "business"].includes(selectedChannelType) && (
@@ -1044,202 +1063,195 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
                   initialTrusted={Boolean(selectedAccess.trustedPublisher)}
                 />
               )}
-            {selectedAccess && (
-              <BrandFlareComposer
-                channelSlug={selectedSlug}
-                canPost={
-                  canAdminister &&
-                  (selectedChannelType === "manufacturer" ||
-                    selectedChannelType === "business" ||
-                    selectedChannelType === "creator") &&
-                  selectedIsVerified &&
-                  selectedPublishingStatus === "active"
-                }
-              />
-            )}
 
-            <section id="library" aria-label="Channel library">
-              <div className="studioActions">
-                <h2>
-                  Channel library · {data.media.length} item{data.media.length === 1 ? "" : "s"}
-                </h2>
-                <button
-                  className="isQuiet"
-                  type="button"
-                  onClick={() =>
-                    void loadChannel(selectedSlug, { silent: true, reportError: true })
-                  }
-                >
-                  Refresh status
-                </button>
-              </div>
-              {selectedChannelType === "manufacturer" && (
-                <p>
-                  Choose up to three videos per section: Featured Videos, Instructional Videos and
-                  Short-form videos. A fourth selection moves the oldest in that section to your
-                  public library.
-                </p>
-              )}
-              {loadingChannel ? (
-                <p role="status">Loading the channel library…</p>
-              ) : data.media.length === 0 ? (
-                <p className="tv-empty">No media in this channel yet.</p>
-              ) : (
-                <div className="studioTiles">
-                  {data.media.map((media) => {
-                    const artwork = safeArtwork(media, selectedSlug);
-                    const ready = isReadyMedia(media);
-                    const kind = (media.mediaKind || media.kind || "video").toLowerCase();
-                    const isVideo = kind.includes("video") || kind === "film";
-                    const providerFailed = mediaProviderFailed(media);
-                    const privatePlaybackReady = Boolean(media.privatePlaybackReady);
-                    const status = !isVideo
-                      ? media.releaseStatus || "private_artwork"
-                      : providerFailed
-                        ? "provider_error"
-                        : ready
-                          ? "ready"
-                          : privatePlaybackReady
-                            ? "playback_ready"
-                            : "preparing";
-                    return (
-                      <article className="studioTile" key={media.id}>
-                        <div
-                          className="studioTileMedia"
-                          aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}
-                        >
-                          {artwork && <img src={artwork} alt="" />}
-                          {isVideo && privatePlaybackReady && (
-                            <BrandMediaPrivatePreview
+            <details className="bsContentDrawer">
+              <summary>
+                Processing, rights &amp; channel placement ({data.media.length} item
+                {data.media.length === 1 ? "" : "s"})
+              </summary>
+              <section id="library" aria-label="Channel library">
+                <div className="studioActions">
+                  <h2>
+                    Channel library · {data.media.length} item{data.media.length === 1 ? "" : "s"}
+                  </h2>
+                  <button
+                    className="isQuiet"
+                    type="button"
+                    onClick={() =>
+                      void loadChannel(selectedSlug, { silent: true, reportError: true })
+                    }
+                  >
+                    Refresh status
+                  </button>
+                </div>
+                {selectedChannelType === "manufacturer" && (
+                  <p>
+                    Choose up to three videos per section: Featured Videos, Instructional Videos and
+                    Short-form videos. A fourth selection moves the oldest in that section to your
+                    public library.
+                  </p>
+                )}
+                {loadingChannel ? (
+                  <p role="status">Loading the channel library…</p>
+                ) : data.media.length === 0 ? (
+                  <p className="tv-empty">No media in this channel yet.</p>
+                ) : (
+                  <div className="studioTiles">
+                    {data.media.map((media) => {
+                      const artwork = safeArtwork(media, selectedSlug);
+                      const ready = isReadyMedia(media);
+                      const kind = (media.mediaKind || media.kind || "video").toLowerCase();
+                      const isVideo = kind.includes("video") || kind === "film";
+                      const providerFailed = mediaProviderFailed(media);
+                      const privatePlaybackReady = Boolean(media.privatePlaybackReady);
+                      const status = !isVideo
+                        ? media.releaseStatus || "private_artwork"
+                        : providerFailed
+                          ? "provider_error"
+                          : ready
+                            ? "ready"
+                            : privatePlaybackReady
+                              ? "playback_ready"
+                              : "preparing";
+                      return (
+                        <article className="studioTile" key={media.id}>
+                          <div
+                            className="studioTileMedia"
+                            aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}
+                          >
+                            {artwork && <img src={artwork} alt="" />}
+                            {isVideo && privatePlaybackReady && (
+                              <BrandMediaPrivatePreview
+                                channelSlug={selectedSlug}
+                                mediaId={media.id}
+                                title={media.title}
+                                artwork={artwork}
+                                disclosure={
+                                  data.channel.officialChannelDisclosure ||
+                                  `From ${selectedAccess?.name || data.channel.name}’s official channel.`
+                                }
+                              />
+                            )}
+                          </div>
+                          <span className="studioTag">
+                            {humanize(status)}
+                            {isVideo && formatDuration(media.durationSeconds)
+                              ? ` · ${formatDuration(media.durationSeconds)}`
+                              : ""}
+                          </span>
+                          <h3>{media.title}</h3>
+                          <p>
+                            {!isVideo
+                              ? "Channel artwork. No video processing applies."
+                              : providerFailed
+                                ? "Mux could not prepare this film. Upload the original again."
+                                : ready
+                                  ? "Ready for distribution."
+                                  : privatePlaybackReady
+                                    ? "Private playback is ready. Rights checks remain."
+                                    : "Mux is preparing private playback. This refreshes automatically."}
+                          </p>
+                          {isVideo && (
+                            <MediaProcessingReceipt
+                              media={media}
+                              canEdit={canEdit}
+                              isOwner={Boolean(session.isOwner)}
+                              busy={Boolean(busy)}
+                              reconcile={() =>
+                                void runMutation(`reconcile-${media.id}`, async () => {
+                                  await requestJson(
+                                    `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/mux-uploads`,
+                                  );
+                                  return "Mux processing status checked. Review the current media readiness below.";
+                                })
+                              }
+                            />
+                          )}
+                          {isVideo && selectedChannelType === "manufacturer" && (
+                            <BrandVideoCategoryEditor
+                              key={`${media.id}:${media.videoCategoryVersion ?? 0}`}
                               channelSlug={selectedSlug}
                               mediaId={media.id}
-                              title={media.title}
-                              artwork={artwork}
+                              category={media.videoCategory}
+                              videoFormat={media.videoFormat}
+                              shortFormEligible={Boolean(media.shortFormEligible)}
+                              shortFormSelectionReady={Boolean(media.shortFormSelectionReady)}
+                              refreshMuxUploads={Boolean(media.muxUpload)}
+                              version={media.videoCategoryVersion}
+                              showOnChannel={media.showOnChannel}
+                              canFeature={
+                                media.releaseStatus === "public_preview" &&
+                                Boolean(media.publicApprovedAt) &&
+                                media.playbackStatus === "stream_ready"
+                              }
+                              canEdit={canEdit}
+                              onSaved={() => loadChannel(selectedSlug)}
+                            />
+                          )}
+                          {canAdminister &&
+                            isVideo &&
+                            (selectedChannelType === "manufacturer" ||
+                              selectedChannelType === "business") &&
+                            selectedIsVerified &&
+                            selectedPublishingStatus === "active" &&
+                            (media.releaseStatus === "public_preview" ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void runMutation(`takedown-${media.id}`, async () => {
+                                    await requestJson(
+                                      `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
+                                      {
+                                        method: "POST",
+                                        headers: { "content-type": "application/json" },
+                                        body: JSON.stringify({ action: "takedown" }),
+                                      },
+                                    );
+                                    await loadChannel(selectedSlug);
+                                    return "The film was taken down. It is no longer on the public page.";
+                                  })
+                                }
+                              >
+                                Take down
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void runMutation(`publish-${media.id}`, async () => {
+                                    await requestJson(
+                                      `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
+                                      {
+                                        method: "POST",
+                                        headers: { "content-type": "application/json" },
+                                        body: JSON.stringify({ action: "publish" }),
+                                      },
+                                    );
+                                    await loadChannel(selectedSlug);
+                                    return "The film is live. TNGO can still take it down.";
+                                  })
+                                }
+                              >
+                                Publish now
+                              </button>
+                            ))}
+                          {canAdminister && Boolean(media.uploadId) && isVideo && (
+                            <BrandMediaRightsEditor
+                              media={media}
                               disclosure={
                                 data.channel.officialChannelDisclosure ||
                                 `From ${selectedAccess?.name || data.channel.name}’s official channel.`
                               }
+                              onComplete={() => loadChannel(selectedSlug)}
                             />
                           )}
-                        </div>
-                        <span className="studioTag">
-                          {humanize(status)}
-                          {isVideo && formatDuration(media.durationSeconds)
-                            ? ` · ${formatDuration(media.durationSeconds)}`
-                            : ""}
-                        </span>
-                        <h3>{media.title}</h3>
-                        <p>
-                          {!isVideo
-                            ? "Channel artwork. No video processing applies."
-                            : providerFailed
-                              ? "Mux could not prepare this film. Upload the original again."
-                              : ready
-                                ? "Ready for distribution."
-                                : privatePlaybackReady
-                                  ? "Private playback is ready. Rights checks remain."
-                                  : "Mux is preparing private playback. This refreshes automatically."}
-                        </p>
-                        {isVideo && (
-                          <MediaProcessingReceipt
-                            media={media}
-                            canEdit={canEdit}
-                            isOwner={Boolean(session.isOwner)}
-                            busy={Boolean(busy)}
-                            reconcile={() =>
-                              void runMutation(`reconcile-${media.id}`, async () => {
-                                await requestJson(
-                                  `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/mux-uploads`,
-                                );
-                                return "Mux processing status checked. Review the current media readiness below.";
-                              })
-                            }
-                          />
-                        )}
-                        {isVideo && selectedChannelType === "manufacturer" && (
-                          <BrandVideoCategoryEditor
-                            key={`${media.id}:${media.videoCategoryVersion ?? 0}`}
-                            channelSlug={selectedSlug}
-                            mediaId={media.id}
-                            category={media.videoCategory}
-                            videoFormat={media.videoFormat}
-                            shortFormEligible={Boolean(media.shortFormEligible)}
-                            shortFormSelectionReady={Boolean(media.shortFormSelectionReady)}
-                            refreshMuxUploads={Boolean(media.muxUpload)}
-                            version={media.videoCategoryVersion}
-                            showOnChannel={media.showOnChannel}
-                            canFeature={
-                              media.releaseStatus === "public_preview" &&
-                              Boolean(media.publicApprovedAt) &&
-                              media.playbackStatus === "stream_ready"
-                            }
-                            canEdit={canEdit}
-                            onSaved={() => loadChannel(selectedSlug)}
-                          />
-                        )}
-                        {canAdminister &&
-                          isVideo &&
-                          (selectedChannelType === "manufacturer" ||
-                            selectedChannelType === "business") &&
-                          selectedIsVerified &&
-                          selectedPublishingStatus === "active" &&
-                          (media.releaseStatus === "public_preview" ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void runMutation(`takedown-${media.id}`, async () => {
-                                  await requestJson(
-                                    `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
-                                    {
-                                      method: "POST",
-                                      headers: { "content-type": "application/json" },
-                                      body: JSON.stringify({ action: "takedown" }),
-                                    },
-                                  );
-                                  await loadChannel(selectedSlug);
-                                  return "The film was taken down. It is no longer on the public page.";
-                                })
-                              }
-                            >
-                              Take down
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void runMutation(`publish-${media.id}`, async () => {
-                                  await requestJson(
-                                    `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
-                                    {
-                                      method: "POST",
-                                      headers: { "content-type": "application/json" },
-                                      body: JSON.stringify({ action: "publish" }),
-                                    },
-                                  );
-                                  await loadChannel(selectedSlug);
-                                  return "The film is live. TNGO can still take it down.";
-                                })
-                              }
-                            >
-                              Publish now
-                            </button>
-                          ))}
-                        {canAdminister && Boolean(media.uploadId) && isVideo && (
-                          <BrandMediaRightsEditor
-                            media={media}
-                            disclosure={
-                              data.channel.officialChannelDisclosure ||
-                              `From ${selectedAccess?.name || data.channel.name}’s official channel.`
-                            }
-                            onComplete={() => loadChannel(selectedSlug)}
-                          />
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </details>
           </>
         );
       case "submissions":
