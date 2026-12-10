@@ -350,13 +350,9 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const rightsReady =
-      Boolean(upload.rightsConfirmed) &&
-      new Set(["none", "owned", "licensed"]).has(upload.musicRightsStatus);
     const processingStatus = "awaiting_archive_verification";
     const processingJobId = `processing_${upload.assetId}_adaptive_package`;
     const completionEventId = `asset_event_${upload.assetId}_uploaded_unverified`;
-    const completionOutboxId = `outbox_${upload.assetId}_uploaded_unverified`;
     const completionAuditId = `audit_${uploadId}_completed`;
     const completionFromStatus = canReverifyArchive ? "integrity_quarantined" : "uploading";
     const now = new Date().toISOString();
@@ -458,33 +454,6 @@ export async function POST(request: Request, context: RouteContext) {
             integrityManifestSha256,
             fullObjectSha256Verified: false,
           }),
-          now,
-        ),
-      db
-        .prepare(
-          `
-          INSERT OR IGNORE INTO outbox_events
-            (id, organization_id, topic, aggregate_type, aggregate_id,
-             payload_json, available_at, attempts, created_at)
-          VALUES (?, ?, ?, 'media_asset', ?, ?, ?, 0, ?)
-        `,
-        )
-        .bind(
-          completionOutboxId,
-          auth.organizationId,
-          rightsReady
-            ? "media.archive_verification.requested.v1"
-            : "media.archive_verification_and_rights_review.required.v1",
-          upload.assetId,
-          JSON.stringify({
-            assetId: upload.assetId,
-            uploadId,
-            processingJobId,
-            processingStatus,
-            originLabel: upload.originLabel,
-            contentCategory: upload.contentCategory,
-          }),
-          now,
           now,
         ),
       db

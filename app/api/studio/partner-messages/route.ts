@@ -197,29 +197,6 @@ export async function POST(request: Request) {
         id,
         auth.organizationId,
       ),
-    db
-      .prepare(
-        `
-        INSERT INTO outbox_events
-          (id, organization_id, topic, aggregate_type, aggregate_id,
-           payload_json, available_at, attempts, created_at)
-        SELECT ?, ?, 'homepage.partner_message.changed', 'partner_message', ?, ?, ?, 0, ?
-        WHERE EXISTS (
-          SELECT 1 FROM partner_messages
-          WHERE id = ? AND organization_id = ?
-        )
-      `,
-      )
-      .bind(
-        `outbox_${crypto.randomUUID()}`,
-        auth.organizationId,
-        id,
-        JSON.stringify({ messageId: id, version: 1, status: input.status }),
-        now,
-        now,
-        id,
-        auth.organizationId,
-      ),
   ]);
 
   const winner = await db

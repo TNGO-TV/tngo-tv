@@ -45,7 +45,7 @@ export const TNGO_TEST_ENQUIRY = {
   consentConfirmed: true,
   website: "",
 };
-const TABLES = ["brand_enquiries", "audit_events", "tngo_enquiry_routing", "outbox_events"];
+const TABLES = ["brand_enquiries", "audit_events", "tngo_enquiry_routing"];
 
 export async function createTngoEnquiryFixture(t, { channel = true, migration = true } = {}) {
   const raw = new DatabaseSync(":memory:");

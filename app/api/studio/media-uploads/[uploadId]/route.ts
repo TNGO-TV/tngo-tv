@@ -235,25 +235,6 @@ export async function DELETE(request: Request, context: RouteContext) {
     db
       .prepare(
         `
-      INSERT OR IGNORE INTO outbox_events
-        (id, organization_id, topic, aggregate_type, aggregate_id,
-         payload_json, available_at, attempts, created_at)
-      SELECT ?, ?, 'media.upload.aborted.v1', 'media_asset', ?, ?, ?, 0, ?
-      WHERE ${abortGuard}
-    `,
-      )
-      .bind(
-        `outbox_${upload.assetId}_upload_aborted`,
-        auth.organizationId,
-        upload.assetId,
-        JSON.stringify({ assetId: upload.assetId, uploadId }),
-        now,
-        now,
-        ...abortBindings,
-      ),
-    db
-      .prepare(
-        `
       UPDATE media_uploads
       SET status = 'aborted', active_part_number = NULL, active_part_claim = NULL,
           active_part_claimed_at = NULL,

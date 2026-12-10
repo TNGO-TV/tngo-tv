@@ -152,9 +152,7 @@ export async function saveNewsletterPreference(
   const version = previous ? previous.version + 1 : 1;
   const result: PreferenceResult = { preferenceId, externalId, status, version };
   const resultJson = JSON.stringify(result);
-  const eventId = `outbox_newsletter_${(await sha256Hex(`${externalId}|${version}`)).slice(0, 32)}`;
   const auditId = `audit_newsletter_${(await sha256Hex(`${externalId}|${version}`)).slice(0, 32)}`;
-  const payload = JSON.stringify({ id: preferenceId, version });
   try {
     const statements = previous
       ? [
@@ -214,17 +212,10 @@ export async function saveNewsletterPreference(
         ),
       database
         .prepare(
-          `INSERT INTO outbox_events (id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at,created_at)
-        SELECT ?,'org_tngo','tngo.newsletter.preference.export','newsletter_preference',?,?,?,?
-        WHERE EXISTS (SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo')`,
-        )
-        .bind(eventId, preferenceId, payload, now, now, auditId),
-      database
-        .prepare(
           `INSERT INTO newsletter_preference_receipts
         (id,organization_id,account_user_id,request_key_sha256,request_sha256,preference_id,result_json,created_at)
         SELECT ?,'org_tngo',?,?,?,?,?,?
-        WHERE EXISTS (SELECT 1 FROM outbox_events WHERE id=? AND payload_json=?)`,
+        WHERE EXISTS (SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo')`,
         )
         .bind(
           receiptId,
@@ -234,26 +225,16 @@ export async function saveNewsletterPreference(
           preferenceId,
           resultJson,
           now,
-          eventId,
-          payload,
+          auditId,
         ),
       database
         .prepare(
           `SELECT CASE WHEN EXISTS (SELECT 1 FROM newsletter_preferences WHERE id=? AND version=? AND request_sha256=?)
-        AND EXISTS (SELECT 1 FROM outbox_events WHERE id=? AND payload_json=?)
+        AND EXISTS (SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo')
         AND EXISTS (SELECT 1 FROM newsletter_preference_receipts WHERE id=? AND request_sha256=? AND result_json=?)
         THEN 1 ELSE json('') END AS complete`,
         )
-        .bind(
-          preferenceId,
-          version,
-          requestSha256,
-          eventId,
-          payload,
-          receiptId,
-          requestSha256,
-          resultJson,
-        ),
+        .bind(preferenceId, version, requestSha256, auditId, receiptId, requestSha256, resultJson),
     );
     const results = await database.batch(statements);
     if (!results.every((item) => item.success)) throw new Error("batch failed");

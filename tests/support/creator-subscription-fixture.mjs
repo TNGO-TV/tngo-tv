@@ -78,7 +78,7 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
           const result = [];
           for (const s of statements)
             result.push(
-              control.skipOutbox && s.sql.includes("INSERT INTO outbox_events")
+              control.skipOutbox && s.sql.includes("INSERT INTO audit_events")
                 ? { meta: { changes: 0 } }
                 : await s.run(),
             );
@@ -430,7 +430,7 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
     invoices: raw.prepare("SELECT count(*) n FROM creator_subscription_invoices").get().n,
     events: raw.prepare("SELECT count(*) n FROM creator_subscription_events").get().n,
     receipts: raw
-      .prepare("SELECT count(*) n FROM outbox_events WHERE topic='tngo.creator.billing.inactive'")
+      .prepare("SELECT count(*) n FROM audit_events WHERE entity_type='creator_subscription'")
       .get().n,
   });
   return {

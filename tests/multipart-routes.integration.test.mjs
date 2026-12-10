@@ -233,7 +233,7 @@ test("part acknowledgement replay and upload detail preserve checksums without e
     /private\/test|multipart_test|part-etag|activePartClaim/,
   );
   assert.equal(h.db.raw.prepare("SELECT status FROM media_assets").get().status, "uploading");
-  assert.equal(h.db.raw.prepare("SELECT COUNT(*) n FROM outbox_events").get().n, 0);
+  assert.equal(h.db.raw.prepare("SELECT COUNT(*) n FROM audit_events").get().n, 0);
 });
 test("provider part failure releases its own claim and permits retry", async (t) => {
   let fail = true;
@@ -298,7 +298,7 @@ test("cancel finalization cannot alter an asset or emit events after losing its 
   };
   assert.equal((await h.cancel()).status, 409);
   assert.equal(h.db.raw.prepare("SELECT status FROM media_assets").get().status, "uploading");
-  for (const table of ["audit_events", "media_asset_events", "outbox_events"])
+  for (const table of ["audit_events", "media_asset_events"])
     assert.equal(h.db.raw.prepare(`SELECT COUNT(*) n FROM ${table}`).get().n, 0);
 });
 
@@ -345,6 +345,6 @@ test("cancellation audit failure rolls back asset and event writes", async (t) =
   await assert.rejects(h.cancel(), /fixture audit failure/);
   assert.equal(h.db.raw.prepare("SELECT status FROM media_assets").get().status, "uploading");
   assert.equal(h.db.raw.prepare("SELECT status FROM media_uploads").get().status, "aborting");
-  for (const table of ["media_asset_events", "audit_events", "outbox_events"])
+  for (const table of ["media_asset_events", "audit_events"])
     assert.equal(h.db.raw.prepare(`SELECT COUNT(*) n FROM ${table}`).get().n, 0);
 });

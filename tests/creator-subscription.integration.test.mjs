@@ -119,7 +119,7 @@ test("signed checkout completion verifies subscription, invoice, payment and cha
   assert.equal(sub.status, "active");
   assert.equal(sub.invoices[0].paidMinor, 10000);
   const receipt = JSON.parse(
-    f.raw.prepare("SELECT payload_json FROM outbox_events WHERE id LIKE 'creator_event_%'").get()
+    f.raw.prepare("SELECT payload_json FROM audit_events WHERE id LIKE 'creator_event_%'").get()
       .payload_json,
   );
   assert.equal(receipt.allocation.platformMinor, 1800);
@@ -204,7 +204,7 @@ test("partial and full refunds reconcile cumulatively and delayed paid events ca
   let state = await f.state();
   assert.equal(state.subscriptions[0].invoices[0].status, "partially_refunded");
   let receipts = f.raw
-    .prepare("SELECT payload_json FROM outbox_events WHERE id LIKE 'creator_event_%'")
+    .prepare("SELECT payload_json FROM audit_events WHERE id LIKE 'creator_event_%'")
     .all()
     .map((r) => JSON.parse(r.payload_json));
   assert.ok(
@@ -221,7 +221,7 @@ test("partial and full refunds reconcile cumulatively and delayed paid events ca
   assert.equal(state.subscriptions[0].status, "payment_refunded");
   assert.equal(state.subscriptions[0].invoices[0].refundedMinor, 10000);
   receipts = f.raw
-    .prepare("SELECT payload_json FROM outbox_events WHERE id LIKE 'creator_event_%'")
+    .prepare("SELECT payload_json FROM audit_events WHERE id LIKE 'creator_event_%'")
     .all()
     .map((r) => JSON.parse(r.payload_json));
   assert.ok(
@@ -404,7 +404,7 @@ test("disputed recurring payments remain held and forged replays cannot alter co
   );
   assert.equal((await f.state()).subscriptions[0].status, "payment_disputed");
   const ledger = f.raw
-    .prepare("SELECT payload_json FROM outbox_events WHERE id LIKE 'creator_event_%'")
+    .prepare("SELECT payload_json FROM audit_events WHERE id LIKE 'creator_event_%'")
     .all()
     .map((r) => JSON.parse(r.payload_json));
   assert.ok(ledger.some((r) => r.settlement === "held"));
@@ -417,7 +417,8 @@ test("lost cancellation evidence never replays as a confirmed paired accounting 
   const at = Math.floor(Date.now() / 1000),
     eventId = "evt_creatorMissingReceipt";
   await f.body(await f.notify("invoice.paid", r.invoice, { eventId, created: at }));
-  f.raw.prepare("DELETE FROM outbox_events WHERE id LIKE 'creator_event_%'").run();
+  f.raw.exec("DROP TRIGGER IF EXISTS audit_events_no_delete");
+  f.raw.prepare("DELETE FROM audit_events WHERE id LIKE 'creator_event_%'").run();
   assert.equal((await f.notify("invoice.paid", r.invoice, { eventId, created: at })).status, 503);
 });
 

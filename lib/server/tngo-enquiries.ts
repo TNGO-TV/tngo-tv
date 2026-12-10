@@ -8,7 +8,6 @@ import { wroteRow } from "./d1-changes";
 const CHANNEL_ID = "channel_tngo_originals";
 const CHANNEL_SLUG = "tngo-originals";
 const BODY_LIMIT = 12 * 1024;
-const OUTBOX_TOPIC = "tngo.enquiry.export";
 const ROUTING_ACTION = "brand_enquiry.tngo_route_confirmed";
 const CHANNEL_CHECK = `SELECT id FROM channels WHERE organization_id='org_tngo' AND id=? AND slug=?
   AND channel_type='platform' AND verification_status='verified' AND publishing_status='active' LIMIT 1`;
@@ -210,8 +209,7 @@ export async function submitTngoEnquiry(request: Request) {
     const actor = `public-contact+${fingerprint.slice(0, 32)}@system.tngo.tv`;
     const id = `brand_enquiry_${crypto.randomUUID()}`,
       createdAuditId = `audit_${crypto.randomUUID()}`;
-    const routingAuditId = `audit_${crypto.randomUUID()}`,
-      outboxId = `outbox_tngo_enquiry_${crypto.randomUUID()}`;
+    const routingAuditId = `audit_${crypto.randomUUID()}`;
     const reference = `TNGO-${now.slice(2, 10).replaceAll("-", "")}-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
     const messageHash = await sha256Hex(message),
       requestId = crypto.randomUUID();
@@ -233,7 +231,6 @@ export async function submitTngoEnquiry(request: Request) {
       routeId,
       publicReference: reference,
     });
-    const outboxPayload = JSON.stringify({ id, version: 1 });
     let results;
     try {
       results = await db.batch([
@@ -295,12 +292,6 @@ export async function submitTngoEnquiry(request: Request) {
           SELECT 'org_tngo',?,1,1,'tngo',?,1,?,?,? WHERE ${sourceExists}`,
           )
           .bind(id, routeId, now, requestHash, routingAuditId, id, requestHash),
-        db
-          .prepare(
-            `INSERT INTO outbox_events(id,organization_id,topic,aggregate_type,aggregate_id,payload_json,available_at,created_at)
-          SELECT ?,'org_tngo',?,'brand_enquiry',?,?,?,? WHERE ${sourceExists}`,
-          )
-          .bind(outboxId, OUTBOX_TOPIC, id, outboxPayload, now, now, id, requestHash),
         // The final guard executes before D1 commits. A missing dependent insert
         // deliberately raises a SQLite JSON error and rolls back the whole batch.
         // A rate-limited zero-row enquiry correctly leaves every dependent row absent.
@@ -310,7 +301,6 @@ export async function submitTngoEnquiry(request: Request) {
           EXISTS(SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo' AND entity_id=? AND action='brand_enquiry.created' AND payload_json=?)
           AND EXISTS(SELECT 1 FROM audit_events WHERE id=? AND organization_id='org_tngo' AND entity_id=? AND action=? AND payload_json=?)
           AND EXISTS(SELECT 1 FROM tngo_enquiry_routing WHERE organization_id='org_tngo' AND enquiry_id=? AND enquiry_version=1 AND audit_event_id=? AND source_request_sha256=?)
-          AND EXISTS(SELECT 1 FROM outbox_events WHERE id=? AND organization_id='org_tngo' AND aggregate_id=? AND topic=? AND payload_json=?)
         ) THEN 1 ELSE json('') END AS complete`,
           )
           .bind(
@@ -326,10 +316,6 @@ export async function submitTngoEnquiry(request: Request) {
             id,
             routingAuditId,
             requestHash,
-            outboxId,
-            id,
-            OUTBOX_TOPIC,
-            outboxPayload,
           ),
       ]);
     } catch (error) {
