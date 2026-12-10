@@ -142,10 +142,14 @@ export default function StudioPage() {
   const [channelTypeFilter, setChannelTypeFilter] = useState("all");
   const [channelStateFilter, setChannelStateFilter] = useState("all");
   const [channelPage, setChannelPage] = useState(1);
+  const [featuredWatchId, setFeaturedWatchId] = useState("");
 
   const loadOverview = useCallback(async () => {
     setError("");
-    const response = await fetch("/api/studio/overview", { cache: "no-store" });
+    const [response, featuredResponse] = await Promise.all([
+      fetch("/api/studio/overview", { cache: "no-store" }),
+      fetch("/api/studio/watch-featured", { cache: "no-store" }).catch(() => null),
+    ]);
     const payload = (await response.json()) as Partial<Overview> & {
       message?: string;
     };
@@ -161,7 +165,31 @@ export default function StudioPage() {
       audit: Array.isArray(payload.audit) ? payload.audit : [],
     };
     setOverview(normalized);
+    if (featuredResponse?.ok) {
+      const featuredBody = (await featuredResponse.json()) as { mediaId?: string | null };
+      setFeaturedWatchId(featuredBody.mediaId ?? "");
+    }
   }, []);
+
+  const saveWatchFeatured = async () => {
+    setWorking(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/studio/watch-featured", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mediaId: featuredWatchId || null }),
+      });
+      const payload = (await response.json()) as { message?: string };
+      if (!response.ok) throw new Error(payload.message ?? "Featured film could not be saved.");
+      setNotice("Watch featured film updated.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Featured film could not be saved.");
+    } finally {
+      setWorking(false);
+    }
+  };
 
   useEffect(() => {
     // The state update occurs after the network request resolves, not synchronously in the effect.
@@ -372,6 +400,41 @@ export default function StudioPage() {
                       <strong>{loading ? "—" : count}</strong>
                     </Link>
                   ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="studioGrid single">
+              <div className="studioPanel" id="watch-featured">
+                <div className="studioPanelHead">
+                  <div>
+                    <p className="studioKicker">WATCH CURATION</p>
+                    <h2>Featured Watch film</h2>
+                  </div>
+                </div>
+                <div className="studioFilterBar">
+                  <select
+                    aria-label="Featured Watch film"
+                    value={featuredWatchId}
+                    disabled={working || loading}
+                    onChange={(event) => setFeaturedWatchId(event.target.value)}
+                  >
+                    <option value="">Automatic (newest published film)</option>
+                    {overview.titles
+                      .filter((item) => item.status === "live" && item.format === "Film")
+                      .map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.title} · {item.channelName}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={working || loading}
+                    onClick={() => void saveWatchFeatured()}
+                  >
+                    {working ? "Saving…" : "Save featured film"}
+                  </button>
                 </div>
               </div>
             </section>

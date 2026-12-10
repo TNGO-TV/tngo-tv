@@ -62,6 +62,7 @@ test(
       // Free tier: the Watch feed and the public channel pages are open to visitors.
       "/watch",
       "/shooting-sports",
+      "/search",
     ];
     for (const path of paths) {
       const response = await page.request.get(origin + path);
@@ -78,7 +79,7 @@ test(
       }, html);
       assert.deepEqual(result, { hasPrompt: true, outside: 0 }, path);
     }
-    for (const path of ["/tv", "/search", "/brand-channel-guide", "/creators/sign-up"]) {
+    for (const path of ["/tv", "/brand-channel-guide", "/creators/sign-up"]) {
       const response = await page.request.get(origin + path, { maxRedirects: 0 });
       assert.equal(response.status(), 307, path);
       const join = new URL(response.headers().location, origin);

@@ -251,7 +251,7 @@ test("Watch features the newest film and lists only 16:9 films, one row per chan
   assert.match(html, /class="wxHero"/);
   assert.match(html, /<h1[^>]*>POF approved film</);
   assert.match(html, /href="\/watch\/films\/pof_film"[^>]*>.*Play/);
-  assert.match(html, /New on TNGO/);
+  assert.match(html, /Newest Additions/);
   assert.match(html, /From POF USA/);
   assert.match(html, /aria-label="All films from POF USA"/);
   // A channel with a single film has no row of its own.

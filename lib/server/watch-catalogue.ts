@@ -1,6 +1,13 @@
 import { logError } from "./log";
 import { listPublicWatchFilms, type PublicWatchFilm } from "./public-watch-film";
 import { listPublicCreatorWatchFilms } from "./public-creator-film";
+import { getCustomerContext } from "./customer-context";
+import {
+  getWatchFeaturedMediaId,
+  listAcademyFreeVideos,
+  listFollowedChannelSlugs,
+  type AcademyFreeVideo,
+} from "./watch-curation";
 
 /**
  * Watch is films only: long-form 16:9 films from verified brands and creators. Flares and
@@ -12,9 +19,15 @@ export async function watchCatalogue(channelSlug: string | null) {
     channelSlug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(channelSlug) && channelSlug.length <= 100
       ? channelSlug
       : null;
-  const results = await Promise.allSettled([
-    listPublicWatchFilms({ channelSlug: slug }),
-    listPublicCreatorWatchFilms(slug),
+  const accountUserId = getCustomerContext()?.user?.accountUserId ?? null;
+  const [results, featuredMediaId, followedSlugs, academyFreeVideos] = await Promise.all([
+    Promise.allSettled([
+      listPublicWatchFilms({ channelSlug: slug }),
+      listPublicCreatorWatchFilms(slug),
+    ]),
+    slug ? Promise.resolve(null) : getWatchFeaturedMediaId(),
+    slug ? Promise.resolve([] as string[]) : listFollowedChannelSlugs(accountUserId),
+    slug ? Promise.resolve([] as AcademyFreeVideo[]) : listAcademyFreeVideos(),
   ]);
   const scopes = ["public.watch.brand-films", "public.watch.creator-films"];
   results.forEach((result, index) => {
@@ -34,6 +47,9 @@ export async function watchCatalogue(channelSlug: string | null) {
   ].filter((film) => !film.shortForm && film.thumbnailPath);
   return {
     films,
+    featuredMediaId,
+    followedSlugs,
+    academyFreeVideos,
     failed: results.some((result) => result.status === "rejected"),
     channelSlug: slug,
   };
