@@ -19,13 +19,7 @@ test("a cold Studio document resolves only its Flight references", async () => {
     "clientReferencePreloader",
     `return (async () => { ${setup[1]} })()`,
   );
-  for (const pathname of [
-    "/studio",
-    "/studio/brand-access",
-    "/studio/channel-access",
-    "/studio-other",
-    "/watch",
-  ]) {
+  for (const pathname of ["/studio", "/studio/channel-access", "/studio-other", "/watch"]) {
     let calls = 0;
     await run(
       { pathname },

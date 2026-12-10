@@ -527,7 +527,7 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   ] = await Promise.all([
     read("app/channel-studio/page.tsx"),
     read("app/channel-studio/layout.tsx"),
-    read("app/brand-studio/layout.tsx"),
+    read("app/channel-studio/layout.tsx"),
     read("app/brand-studio/studio-app.tsx"),
     read("app/brand-studio/channel-appearance.tsx"),
     read("lib/domain/channel-studio.ts"),

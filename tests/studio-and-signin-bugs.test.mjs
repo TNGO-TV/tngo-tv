@@ -24,7 +24,7 @@ test("the site chrome bypasses the public site header on Studio routes and rende
 test("Studio overview and brand-access loaders normalize missing arrays safely", async () => {
   const [studioPage, brandAccessPage] = await Promise.all([
     read("../app/studio/page.tsx"),
-    read("../app/studio/brand-access/page.tsx"),
+    read("../app/studio/channel-access/page.tsx"),
   ]);
   assert.match(
     studioPage,

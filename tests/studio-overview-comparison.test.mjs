@@ -9,7 +9,7 @@ test("selected channel and unsaved Description determine the Overview comparison
   const map = JSON.parse(
     await readFile(new URL("../tests/fixtures/pages/routes.json", import.meta.url), "utf8"),
   );
-  const owner = map.pages["/brand-studio"];
+  const owner = map.pages["/channel-studio"];
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
   const browser = await launchBrowser(chromium);
@@ -23,7 +23,7 @@ test("selected channel and unsaved Description determine the Overview comparison
         ["local-other-brand", false],
         ["pof-usa", true],
       ]) {
-        await page.goto(worker.origin + "/brand-studio?channel=" + channel);
+        await page.goto(worker.origin + "/channel-studio?channel=" + channel);
         await editStudioOverview(page, channel, offersZinzan);
       }
     } finally {

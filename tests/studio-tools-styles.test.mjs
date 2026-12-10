@@ -147,7 +147,7 @@ for (const [tool, spec] of Object.entries(tools))
 test("the old Studio stylesheets are deleted", async () => {
   await assert.rejects(read("app/brand-studio/studio-portal.css"));
   await assert.rejects(read("app/brand-studio/brand-studio.css"));
-  for (const layout of ["app/brand-studio/layout.tsx", "app/channel-studio/layout.tsx"])
+  for (const layout of ["app/channel-studio/layout.tsx"])
     assert.doesNotMatch(await read(layout), /\.css/);
   for (const file of [
     "creator-submissions",

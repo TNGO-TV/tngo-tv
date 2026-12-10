@@ -941,7 +941,8 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
 
   const [profileRevision, setProfileRevision] = useState(0);
   const overview = useStudioOverview({
-    review: kind === "brand",
+    review:
+      kind === "brand" || selectedChannelType === "manufacturer" || selectedChannelType === "brand",
     authoritySequence,
     profileRevision,
     openProfile: () => selectArea("appearance"),
@@ -957,7 +958,7 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
     },
   });
   const channelName = selectedAccess?.name || data.channel.name || undefined;
-  const zinzan = kind === "brand" && Boolean(selectedAccess?.zinzanEnabled);
+  const zinzan = Boolean(selectedAccess?.zinzanEnabled);
   const tabs = {
     area: activeArea === "zinzan" && !zinzan ? ("overview" as const) : activeArea,
     select: selectArea,

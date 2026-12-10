@@ -4,7 +4,7 @@ import { AccessCard, invitationSteps } from "../../access-kit/access-shell";
 
 const DESTINATIONS = [
   "/welcome",
-  "/brand-studio",
+  "/channel-studio",
   "/creators/onboarding",
   "/academy/teach/onboarding",
 ] as const;

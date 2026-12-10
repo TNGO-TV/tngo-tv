@@ -26,7 +26,7 @@ test("Studio tabs use client navigation and respect dirty editors", async () => 
     return false;
   };
   const { StudioNavigation } = await load("app/studio/studio-navigation.tsx", {
-    usePathname: () => "/studio/brand-access",
+    usePathname: () => "/studio/channel-access",
     window: browser,
     Link: ({ href, onNavigate }) => {
       guards.set(href, onNavigate);
@@ -34,7 +34,7 @@ test("Studio tabs use client navigation and respect dirty editors", async () => 
     },
   });
   renderToStaticMarkup(React.createElement(StudioNavigation));
-  for (const path of ["/studio", "/studio/accounts", "/studio/brand-access"]) {
+  for (const path of ["/studio", "/studio/accounts", "/studio/channel-access"]) {
     const navigation = new Event("navigate", { cancelable: true });
     guards.get(path)(navigation);
     assert.equal(navigation.defaultPrevented, false);
