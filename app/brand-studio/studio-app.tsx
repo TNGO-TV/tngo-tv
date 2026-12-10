@@ -246,9 +246,15 @@ function formatDuration(seconds: number | null | undefined) {
   return `${minutes}:${String(remainder).padStart(2, "0")}`;
 }
 
-function safeArtwork(record: MediaRecord) {
+function safeArtwork(record: MediaRecord, slug?: string) {
   const candidate = record.thumbnailUrl || record.posterUrl || record.artworkUrl || "";
-  return candidate.startsWith("/") && !candidate.startsWith("//") ? candidate : null;
+  if (candidate.startsWith("/") && !candidate.startsWith("//")) return candidate;
+  const kind = (record.mediaKind || record.kind || "video").toLowerCase();
+  const isVideo = kind.includes("video") || kind === "film";
+  if (slug && isVideo && record.privatePlaybackReady) {
+    return `/api/brand-studio/channels/${encodeURIComponent(slug)}/media/${encodeURIComponent(record.id)}/thumbnail`;
+  }
+  return null;
 }
 
 function safeProfileUrl(value: string | null | undefined) {
@@ -947,9 +953,10 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
     openUpload: () => selectArea("content"),
     artwork: (mediaId) => {
       const media = data.media.find((item) => item.id === mediaId);
-      return media ? safeArtwork(media) : null;
+      return media ? safeArtwork(media, selectedSlug) : null;
     },
   });
+  const channelName = selectedAccess?.name || data.channel.name || undefined;
   const zinzan = kind === "brand" && Boolean(selectedAccess?.zinzanEnabled);
   const tabs = {
     area: activeArea === "zinzan" && !zinzan ? ("overview" as const) : activeArea,
@@ -979,6 +986,7 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
       <StudioFrame
         kind={kind}
         tabs={tabs}
+        channelName={channelName}
         tool={
           loadingSession
             ? undefined
@@ -1005,1041 +1013,1075 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
     );
   }
 
-  if (tabs.area === "overview") return <StudioFrame kind={kind} tabs={tabs} overview={overview} />;
+  if (tabs.area === "overview")
+    return <StudioFrame kind={kind} tabs={tabs} channelName={channelName} overview={overview} />;
 
-  const body = {
-    content: (
-      <>
-        <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
-        {selectedAccess && data.channel.id && (
-          <ChannelMediaUploader
-            key={selectedAccess.id}
-            channel={selectedAccess}
-            disclosure={
-              data.channel.officialChannelDisclosure ||
-              `From ${selectedAccess.name}’s official channel.`
-            }
-            isOwner={Boolean(session.isOwner)}
-            onComplete={() => loadChannel(selectedSlug)}
-          />
-        )}
-        <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
-        {session.isOwner &&
-          selectedAccess &&
-          ["manufacturer", "business"].includes(selectedChannelType) && (
-            <PublisherTrust
-              key={selectedAccess.id}
-              slug={selectedSlug}
-              initialTrusted={Boolean(selectedAccess.trustedPublisher)}
-            />
-          )}
-        {selectedAccess && (
-          <BrandFlareComposer
-            channelSlug={selectedSlug}
-            canPost={
-              canAdminister &&
-              (selectedChannelType === "manufacturer" ||
-                selectedChannelType === "business" ||
-                selectedChannelType === "creator") &&
-              selectedIsVerified &&
-              selectedPublishingStatus === "active"
-            }
-          />
-        )}
+  const renderAreaBody = () => {
+    switch (tabs.area) {
+      case "content":
+        return (
+          <>
+            <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
+            {selectedAccess && data.channel.id && (
+              <ChannelMediaUploader
+                key={selectedAccess.id}
+                channel={selectedAccess}
+                disclosure={
+                  data.channel.officialChannelDisclosure ||
+                  `From ${selectedAccess.name}’s official channel.`
+                }
+                isOwner={Boolean(session.isOwner)}
+                onComplete={() => loadChannel(selectedSlug)}
+              />
+            )}
+            <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
+            {session.isOwner &&
+              selectedAccess &&
+              ["manufacturer", "business"].includes(selectedChannelType) && (
+                <PublisherTrust
+                  key={selectedAccess.id}
+                  slug={selectedSlug}
+                  initialTrusted={Boolean(selectedAccess.trustedPublisher)}
+                />
+              )}
+            {selectedAccess && (
+              <BrandFlareComposer
+                channelSlug={selectedSlug}
+                canPost={
+                  canAdminister &&
+                  (selectedChannelType === "manufacturer" ||
+                    selectedChannelType === "business" ||
+                    selectedChannelType === "creator") &&
+                  selectedIsVerified &&
+                  selectedPublishingStatus === "active"
+                }
+              />
+            )}
 
-        <section id="library" aria-label="Channel library">
-          <div className="studioActions">
-            <h2>
-              Channel library · {data.media.length} item{data.media.length === 1 ? "" : "s"}
-            </h2>
-            <button
-              className="isQuiet"
-              type="button"
-              onClick={() => void loadChannel(selectedSlug, { silent: true, reportError: true })}
-            >
-              Refresh status
-            </button>
-          </div>
-          {selectedChannelType === "manufacturer" && (
-            <p>
-              Choose up to three videos per section: Featured Videos, Instructional Videos and
-              Short-form videos. A fourth selection moves the oldest in that section to your public
-              library.
-            </p>
-          )}
-          {loadingChannel ? (
-            <p role="status">Loading the channel library…</p>
-          ) : data.media.length === 0 ? (
-            <p className="tv-empty">No media in this channel yet.</p>
-          ) : (
-            <div className="studioTiles">
-              {data.media.map((media) => {
-                const artwork = safeArtwork(media);
-                const ready = isReadyMedia(media);
-                const kind = (media.mediaKind || media.kind || "video").toLowerCase();
-                const isVideo = kind.includes("video") || kind === "film";
-                const providerFailed = mediaProviderFailed(media);
-                const privatePlaybackReady = Boolean(media.privatePlaybackReady);
-                const status = !isVideo
-                  ? media.releaseStatus || "private_artwork"
-                  : providerFailed
-                    ? "provider_error"
-                    : ready
-                      ? "ready"
-                      : privatePlaybackReady
-                        ? "playback_ready"
-                        : "preparing";
-                return (
-                  <article className="studioTile" key={media.id}>
-                    <div
-                      className="studioTileMedia"
-                      aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}
-                    >
-                      {artwork && <img src={artwork} alt="" />}
-                      {isVideo && privatePlaybackReady && (
-                        <BrandMediaPrivatePreview
-                          channelSlug={selectedSlug}
-                          mediaId={media.id}
-                          title={media.title}
-                          artwork={artwork}
-                          disclosure={
-                            data.channel.officialChannelDisclosure ||
-                            `From ${selectedAccess?.name || data.channel.name}’s official channel.`
-                          }
-                        />
-                      )}
-                    </div>
-                    <span className="studioTag">
-                      {humanize(status)}
-                      {isVideo && formatDuration(media.durationSeconds)
-                        ? ` · ${formatDuration(media.durationSeconds)}`
-                        : ""}
-                    </span>
-                    <h3>{media.title}</h3>
-                    <p>
-                      {!isVideo
-                        ? "Channel artwork. No video processing applies."
-                        : providerFailed
-                          ? "Cloudflare could not prepare this film. Upload the original again."
-                          : ready
-                            ? "Ready for distribution."
-                            : privatePlaybackReady
-                              ? "Private playback is ready. Rights checks remain."
-                              : "Cloudflare is preparing private playback. This refreshes automatically."}
-                    </p>
-                    {isVideo && (
-                      <MediaProcessingReceipt
-                        media={media}
-                        canEdit={canEdit}
-                        isOwner={Boolean(session.isOwner)}
-                        busy={Boolean(busy)}
-                        reconcile={() =>
-                          void runMutation(`reconcile-${media.id}`, async () => {
-                            await requestJson(
-                              `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/mux-uploads`,
-                            );
-                            return "Mux processing status checked. Review the current media readiness below.";
-                          })
-                        }
-                      />
-                    )}
-                    {isVideo && selectedChannelType === "manufacturer" && (
-                      <BrandVideoCategoryEditor
-                        key={`${media.id}:${media.videoCategoryVersion ?? 0}`}
-                        channelSlug={selectedSlug}
-                        mediaId={media.id}
-                        category={media.videoCategory}
-                        videoFormat={media.videoFormat}
-                        shortFormEligible={Boolean(media.shortFormEligible)}
-                        shortFormSelectionReady={Boolean(media.shortFormSelectionReady)}
-                        refreshMuxUploads={Boolean(media.muxUpload)}
-                        version={media.videoCategoryVersion}
-                        showOnChannel={media.showOnChannel}
-                        canFeature={
-                          media.releaseStatus === "public_preview" &&
-                          Boolean(media.publicApprovedAt) &&
-                          media.playbackStatus === "stream_ready"
-                        }
-                        canEdit={canEdit}
-                        onSaved={() => loadChannel(selectedSlug)}
-                      />
-                    )}
-                    {canAdminister &&
-                      isVideo &&
-                      (selectedChannelType === "manufacturer" ||
-                        selectedChannelType === "business") &&
-                      selectedIsVerified &&
-                      selectedPublishingStatus === "active" &&
-                      (media.releaseStatus === "public_preview" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void runMutation(`takedown-${media.id}`, async () => {
-                              await requestJson(
-                                `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
-                                {
-                                  method: "POST",
-                                  headers: { "content-type": "application/json" },
-                                  body: JSON.stringify({ action: "takedown" }),
-                                },
-                              );
-                              await loadChannel(selectedSlug);
-                              return "The film was taken down. It is no longer on the public page.";
-                            })
-                          }
+            <section id="library" aria-label="Channel library">
+              <div className="studioActions">
+                <h2>
+                  Channel library · {data.media.length} item{data.media.length === 1 ? "" : "s"}
+                </h2>
+                <button
+                  className="isQuiet"
+                  type="button"
+                  onClick={() =>
+                    void loadChannel(selectedSlug, { silent: true, reportError: true })
+                  }
+                >
+                  Refresh status
+                </button>
+              </div>
+              {selectedChannelType === "manufacturer" && (
+                <p>
+                  Choose up to three videos per section: Featured Videos, Instructional Videos and
+                  Short-form videos. A fourth selection moves the oldest in that section to your
+                  public library.
+                </p>
+              )}
+              {loadingChannel ? (
+                <p role="status">Loading the channel library…</p>
+              ) : data.media.length === 0 ? (
+                <p className="tv-empty">No media in this channel yet.</p>
+              ) : (
+                <div className="studioTiles">
+                  {data.media.map((media) => {
+                    const artwork = safeArtwork(media, selectedSlug);
+                    const ready = isReadyMedia(media);
+                    const kind = (media.mediaKind || media.kind || "video").toLowerCase();
+                    const isVideo = kind.includes("video") || kind === "film";
+                    const providerFailed = mediaProviderFailed(media);
+                    const privatePlaybackReady = Boolean(media.privatePlaybackReady);
+                    const status = !isVideo
+                      ? media.releaseStatus || "private_artwork"
+                      : providerFailed
+                        ? "provider_error"
+                        : ready
+                          ? "ready"
+                          : privatePlaybackReady
+                            ? "playback_ready"
+                            : "preparing";
+                    return (
+                      <article className="studioTile" key={media.id}>
+                        <div
+                          className="studioTileMedia"
+                          aria-label={`${media.title} ${isVideo ? "video" : "artwork"}`}
                         >
-                          Take down
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void runMutation(`publish-${media.id}`, async () => {
-                              await requestJson(
-                                `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
-                                {
-                                  method: "POST",
-                                  headers: { "content-type": "application/json" },
-                                  body: JSON.stringify({ action: "publish" }),
-                                },
-                              );
-                              await loadChannel(selectedSlug);
-                              return "The film is live. TNGO can still take it down.";
-                            })
-                          }
-                        >
-                          Publish now
-                        </button>
-                      ))}
-                    {canAdminister && Boolean(media.uploadId) && isVideo && (
-                      <BrandMediaRightsEditor
-                        media={media}
-                        disclosure={
-                          data.channel.officialChannelDisclosure ||
-                          `From ${selectedAccess?.name || data.channel.name}’s official channel.`
-                        }
-                        onComplete={() => loadChannel(selectedSlug)}
-                      />
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </>
-    ),
-    submissions: selectedSlug ? (
-      <>
-        <StudioCaptions
-          key={selectedSlug}
-          slug={selectedSlug}
-          canEdit={canAdminister}
-          creator={selectedChannelType === "creator"}
-        />
-        <CreatorSubmissions
-          key={selectedSlug}
-          creatorChannel={selectedChannelType === "creator"}
-          channelSlug={selectedSlug}
-          media={data.media}
-          canEdit={canEdit}
-          isOwner={Boolean(session.isOwner)}
-          openContent={() => selectArea("content")}
-        />
-      </>
-    ) : null,
-    appearance: (
-      <>
-        {(selectedChannelType === "manufacturer" ||
-          selectedChannelType === "creator" ||
-          selectedChannelType === "business") && (
-          <BrandPublicProfile
-            onDraftSaved={() => setProfileRevision((revision) => revision + 1)}
-            key={selectedSlug}
-            channelSlug={selectedSlug}
-            profileKind={
-              selectedChannelType === "business"
-                ? "business"
-                : selectedChannelType === "creator"
-                  ? "creator"
-                  : "brand"
-            }
-            identityVerified={selectedIsVerified}
-            canEdit={canEdit}
-            isOwner={Boolean(session.isOwner)}
-            officialChannelDisclosure={data.channel.officialChannelDisclosure || ""}
-          />
-        )}
-        <ChannelAppearance
-          channelSlug={selectedSlug}
-          canEdit={canEdit}
-          key={selectedSlug}
-          isOwner={Boolean(session.isOwner)}
-          onAccessLost={clearProtectedWorkspace}
-        />
-
-        <section id="profiles" aria-label="Social profile links">
-          <h2>Social profile links</h2>
-          <div className="studioRows">
-            {data.socialLinks.length === 0 ? (
-              <p>No social profile links have been submitted.</p>
-            ) : (
-              data.socialLinks.map((link) => {
-                const url = safeProfileUrl(link.profileUrl || link.url);
-                const state = link.visibility || link.status || "draft";
-                return (
-                  <div className="studioRow" key={link.id}>
-                    <span>
-                      <b>
-                        {humanize(link.provider)} · {link.label}
-                      </b>{" "}
-                      {url ? (
-                        <a href={url} target="_blank" rel="noreferrer">
-                          {link.handle || url.replace(/^https:\/\//, "")}
-                        </a>
-                      ) : (
-                        <small>{link.handle || "Profile URL held for review"}</small>
-                      )}
-                    </span>
-                    <StatusPill status={state} />
-                    {session.isOwner &&
-                      new Set(["pending_review", "public", "hidden"]).has(state) && (
-                        <div className="studioActions">
-                          {state !== "public" && (
-                            <button
-                              type="button"
-                              onClick={() => reviewSocialLink(link, "public")}
-                              disabled={Boolean(busy)}
-                            >
-                              Approve
-                            </button>
-                          )}
-                          {state !== "hidden" && (
-                            <button
-                              className="isQuiet"
-                              type="button"
-                              onClick={() => reviewSocialLink(link, "hidden")}
-                              disabled={Boolean(busy)}
-                            >
-                              Hide
-                            </button>
+                          {artwork && <img src={artwork} alt="" />}
+                          {isVideo && privatePlaybackReady && (
+                            <BrandMediaPrivatePreview
+                              channelSlug={selectedSlug}
+                              mediaId={media.id}
+                              title={media.title}
+                              artwork={artwork}
+                              disclosure={
+                                data.channel.officialChannelDisclosure ||
+                                `From ${selectedAccess?.name || data.channel.name}’s official channel.`
+                              }
+                            />
                           )}
                         </div>
-                      )}
-                  </div>
-                );
-              })
+                        <span className="studioTag">
+                          {humanize(status)}
+                          {isVideo && formatDuration(media.durationSeconds)
+                            ? ` · ${formatDuration(media.durationSeconds)}`
+                            : ""}
+                        </span>
+                        <h3>{media.title}</h3>
+                        <p>
+                          {!isVideo
+                            ? "Channel artwork. No video processing applies."
+                            : providerFailed
+                              ? "Mux could not prepare this film. Upload the original again."
+                              : ready
+                                ? "Ready for distribution."
+                                : privatePlaybackReady
+                                  ? "Private playback is ready. Rights checks remain."
+                                  : "Mux is preparing private playback. This refreshes automatically."}
+                        </p>
+                        {isVideo && (
+                          <MediaProcessingReceipt
+                            media={media}
+                            canEdit={canEdit}
+                            isOwner={Boolean(session.isOwner)}
+                            busy={Boolean(busy)}
+                            reconcile={() =>
+                              void runMutation(`reconcile-${media.id}`, async () => {
+                                await requestJson(
+                                  `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/mux-uploads`,
+                                );
+                                return "Mux processing status checked. Review the current media readiness below.";
+                              })
+                            }
+                          />
+                        )}
+                        {isVideo && selectedChannelType === "manufacturer" && (
+                          <BrandVideoCategoryEditor
+                            key={`${media.id}:${media.videoCategoryVersion ?? 0}`}
+                            channelSlug={selectedSlug}
+                            mediaId={media.id}
+                            category={media.videoCategory}
+                            videoFormat={media.videoFormat}
+                            shortFormEligible={Boolean(media.shortFormEligible)}
+                            shortFormSelectionReady={Boolean(media.shortFormSelectionReady)}
+                            refreshMuxUploads={Boolean(media.muxUpload)}
+                            version={media.videoCategoryVersion}
+                            showOnChannel={media.showOnChannel}
+                            canFeature={
+                              media.releaseStatus === "public_preview" &&
+                              Boolean(media.publicApprovedAt) &&
+                              media.playbackStatus === "stream_ready"
+                            }
+                            canEdit={canEdit}
+                            onSaved={() => loadChannel(selectedSlug)}
+                          />
+                        )}
+                        {canAdminister &&
+                          isVideo &&
+                          (selectedChannelType === "manufacturer" ||
+                            selectedChannelType === "business") &&
+                          selectedIsVerified &&
+                          selectedPublishingStatus === "active" &&
+                          (media.releaseStatus === "public_preview" ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void runMutation(`takedown-${media.id}`, async () => {
+                                  await requestJson(
+                                    `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
+                                    {
+                                      method: "POST",
+                                      headers: { "content-type": "application/json" },
+                                      body: JSON.stringify({ action: "takedown" }),
+                                    },
+                                  );
+                                  await loadChannel(selectedSlug);
+                                  return "The film was taken down. It is no longer on the public page.";
+                                })
+                              }
+                            >
+                              Take down
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void runMutation(`publish-${media.id}`, async () => {
+                                  await requestJson(
+                                    `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/official-media/${encodeURIComponent(media.id)}/publish`,
+                                    {
+                                      method: "POST",
+                                      headers: { "content-type": "application/json" },
+                                      body: JSON.stringify({ action: "publish" }),
+                                    },
+                                  );
+                                  await loadChannel(selectedSlug);
+                                  return "The film is live. TNGO can still take it down.";
+                                })
+                              }
+                            >
+                              Publish now
+                            </button>
+                          ))}
+                        {canAdminister && Boolean(media.uploadId) && isVideo && (
+                          <BrandMediaRightsEditor
+                            media={media}
+                            disclosure={
+                              data.channel.officialChannelDisclosure ||
+                              `From ${selectedAccess?.name || data.channel.name}’s official channel.`
+                            }
+                            onComplete={() => loadChannel(selectedSlug)}
+                          />
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </>
+        );
+      case "submissions":
+        return selectedSlug ? (
+          <>
+            <StudioCaptions
+              key={selectedSlug}
+              slug={selectedSlug}
+              canEdit={canAdminister}
+              creator={selectedChannelType === "creator"}
+            />
+            <CreatorSubmissions
+              key={selectedSlug}
+              creatorChannel={selectedChannelType === "creator"}
+              channelSlug={selectedSlug}
+              media={data.media}
+              canEdit={canEdit}
+              isOwner={Boolean(session.isOwner)}
+              openContent={() => selectArea("content")}
+            />
+          </>
+        ) : null;
+      case "appearance":
+        return (
+          <>
+            {(selectedChannelType === "manufacturer" ||
+              selectedChannelType === "creator" ||
+              selectedChannelType === "business") && (
+              <BrandPublicProfile
+                onDraftSaved={() => setProfileRevision((revision) => revision + 1)}
+                key={selectedSlug}
+                channelSlug={selectedSlug}
+                profileKind={
+                  selectedChannelType === "business"
+                    ? "business"
+                    : selectedChannelType === "creator"
+                      ? "creator"
+                      : "brand"
+                }
+                identityVerified={selectedIsVerified}
+                canEdit={canEdit}
+                isOwner={Boolean(session.isOwner)}
+                officialChannelDisclosure={data.channel.officialChannelDisclosure || ""}
+              />
             )}
-          </div>
-          <p>
-            Only a TNGO owner-approved link can appear on the public channel. Account credentials
-            are never displayed here.
-          </p>
-        </section>
+            <ChannelAppearance
+              channelSlug={selectedSlug}
+              canEdit={canEdit}
+              key={selectedSlug}
+              isOwner={Boolean(session.isOwner)}
+              onAccessLost={clearProtectedWorkspace}
+            />
 
-        <form onSubmit={addSocialLink} aria-label="Submit a public link">
-          <h2>Submit a public link</h2>
-          <fieldset disabled={!canEdit || Boolean(busy)}>
-            <label>
-              Platform
-              <select
-                value={socialProvider}
-                onChange={(event) => setSocialProvider(event.target.value)}
-              >
-                {profileProviders.map(([value, label]) => (
-                  <option value={value} key={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Public label
-              <input
-                value={socialLabel}
-                onChange={(event) => setSocialLabel(event.target.value)}
-                placeholder="Official YouTube channel"
-                maxLength={80}
-                required
-              />
-            </label>
-            <label>
-              HTTPS profile URL
-              <input
-                type="url"
-                inputMode="url"
-                value={socialUrl}
-                onChange={(event) => setSocialUrl(event.target.value)}
-                placeholder="https://…"
-                pattern="https://.*"
-                maxLength={500}
-                required
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={!canEdit || Boolean(busy) || !socialLabel.trim() || !socialUrl.trim()}
-            >
-              {busy === "social" ? "Submitting…" : "Submit for review"}
-            </button>
-          </fieldset>
-          {!canEdit && <p>Viewer access can inspect links but cannot submit changes.</p>}
-        </form>
-      </>
-    ),
-    distribution: (
-      <>
-        <p className="studioNotice">Nothing is posted, syndicated or made live automatically.</p>
-        <section id="connections" aria-label="Connections">
-          <h2>Connect accounts without exposing credentials.</h2>
-          <div className="bsConnectionGrid">
-            <article className="bsConnectionCard isYouTube">
-              <div className="bsConnectionTitle">
-                <ProviderMark provider="youtube" />
-                <div>
-                  <h3>YouTube</h3>
-                  <p>Authorize the official channel through Google&apos;s secure sign-in.</p>
-                </div>
+            <section id="profiles" aria-label="Social profile links">
+              <h2>Social profile links</h2>
+              <div className="studioRows">
+                {data.socialLinks.length === 0 ? (
+                  <p>No social profile links have been submitted.</p>
+                ) : (
+                  data.socialLinks.map((link) => {
+                    const url = safeProfileUrl(link.profileUrl || link.url);
+                    const state = link.visibility || link.status || "draft";
+                    return (
+                      <div className="studioRow" key={link.id}>
+                        <span>
+                          <b>
+                            {humanize(link.provider)} · {link.label}
+                          </b>{" "}
+                          {url ? (
+                            <a href={url} target="_blank" rel="noreferrer">
+                              {link.handle || url.replace(/^https:\/\//, "")}
+                            </a>
+                          ) : (
+                            <small>{link.handle || "Profile URL held for review"}</small>
+                          )}
+                        </span>
+                        <StatusPill status={state} />
+                        {session.isOwner &&
+                          new Set(["pending_review", "public", "hidden"]).has(state) && (
+                            <div className="studioActions">
+                              {state !== "public" && (
+                                <button
+                                  type="button"
+                                  onClick={() => reviewSocialLink(link, "public")}
+                                  disabled={Boolean(busy)}
+                                >
+                                  Approve
+                                </button>
+                              )}
+                              {state !== "hidden" && (
+                                <button
+                                  className="isQuiet"
+                                  type="button"
+                                  onClick={() => reviewSocialLink(link, "hidden")}
+                                  disabled={Boolean(busy)}
+                                >
+                                  Hide
+                                </button>
+                              )}
+                            </div>
+                          )}
+                      </div>
+                    );
+                  })
+                )}
               </div>
-              {data.connections
-                .filter((connection) => connection.provider === "youtube")
-                .map((connection) => (
-                  <div className="bsConnectionState" key={connection.id}>
-                    <span>{connection.displayName || connection.name || "YouTube channel"}</span>
-                    <StatusPill status={connection.status} />
-                  </div>
-                ))}
-              <button
-                type="button"
-                onClick={startYouTube}
-                disabled={!canAdminister || !youtubeConnectionReady || Boolean(busy)}
-              >
-                {busy === "youtube"
-                  ? "Opening authorization…"
-                  : youtubeConnectionReady
-                    ? "Connect YouTube"
-                    : "Secure setup required"}
-              </button>
-              <small>
-                {youtubeConnectionReady
-                  ? "You choose the Google account and channel. TNGO never sees your password; an owner reviews the returned channel before use."
-                  : "TNGO Operations must activate both the approved OAuth application and secure credential vault before connection can begin."}
-              </small>
-            </article>
+              <p>
+                Only a TNGO owner-approved link can appear on the public channel. Account
+                credentials are never displayed here.
+              </p>
+            </section>
 
-            <form className="bsConnectionCard bsManualConnection" onSubmit={addManualConnection}>
-              <div className="bsConnectionTitle">
-                <ProviderMark provider="custom" />
-                <div>
-                  <h3>Secure live destination</h3>
-                  <p>Add a provider-issued RTMPS or SRT ingest destination.</p>
-                </div>
-              </div>
-              <fieldset disabled={!canAdminister || !credentialVaultConfigured || Boolean(busy)}>
-                <div className="studioSplit">
-                  <label>
-                    Provider
-                    <select
-                      value={manualProvider}
-                      onChange={(event) => setManualProvider(event.target.value)}
-                    >
-                      {liveProviders.map(([value, label]) => (
-                        <option value={value} key={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Protocol
-                    <select
-                      value={manualProtocol}
-                      onChange={(event) => setManualProtocol(event.target.value)}
-                    >
-                      <option value="rtmps">RTMPS</option>
-                      <option value="srt">SRT</option>
-                    </select>
-                  </label>
-                </div>
+            <form onSubmit={addSocialLink} aria-label="Submit a public link">
+              <h2>Submit a public link</h2>
+              <fieldset disabled={!canEdit || Boolean(busy)}>
                 <label>
-                  Destination name
+                  Platform
+                  <select
+                    value={socialProvider}
+                    onChange={(event) => setSocialProvider(event.target.value)}
+                  >
+                    {profileProviders.map(([value, label]) => (
+                      <option value={value} key={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Public label
                   <input
-                    value={manualName}
-                    onChange={(event) => setManualName(event.target.value)}
-                    placeholder="Official Facebook Live"
-                    maxLength={100}
+                    value={socialLabel}
+                    onChange={(event) => setSocialLabel(event.target.value)}
+                    placeholder="Official YouTube channel"
+                    maxLength={80}
                     required
                   />
                 </label>
                 <label>
-                  Secure server URL
+                  HTTPS profile URL
                   <input
                     type="url"
                     inputMode="url"
-                    value={manualServerUrl}
-                    onChange={(event) => setManualServerUrl(event.target.value)}
-                    placeholder={manualProtocol === "rtmps" ? "rtmps://…" : "srt://…"}
-                    pattern={manualProtocol === "rtmps" ? "rtmps://.*" : "srt://.*"}
-                    autoComplete="off"
-                    maxLength={1000}
-                    required
-                  />
-                </label>
-                <label>
-                  Stream key or passphrase
-                  <input
-                    type="password"
-                    value={manualStreamKey}
-                    onChange={(event) => setManualStreamKey(event.target.value)}
-                    autoComplete="new-password"
-                    maxLength={1000}
+                    value={socialUrl}
+                    onChange={(event) => setSocialUrl(event.target.value)}
+                    placeholder="https://…"
+                    pattern="https://.*"
+                    maxLength={500}
                     required
                   />
                 </label>
                 <button
                   type="submit"
-                  disabled={
-                    !canAdminister ||
-                    !credentialVaultConfigured ||
-                    Boolean(busy) ||
-                    !manualName.trim() ||
-                    !manualServerUrl.trim() ||
-                    !manualStreamKey
-                  }
+                  disabled={!canEdit || Boolean(busy) || !socialLabel.trim() || !socialUrl.trim()}
                 >
-                  {busy === "manual"
-                    ? "Securing destination…"
-                    : credentialVaultConfigured
-                      ? "Save secure destination"
-                      : "Secure vault setup required"}
+                  {busy === "social" ? "Submitting…" : "Submit for review"}
                 </button>
               </fieldset>
-              <small>
-                {credentialVaultConfigured
-                  ? "Secrets are encrypted when saved, never returned by the API and never shown again."
-                  : "TNGO Operations must activate the secure credential vault before a live destination can be saved."}
-              </small>
+              {!canEdit && <p>Viewer access can inspect links but cannot submit changes.</p>}
             </form>
-          </div>
-
-          {data.connections.length > 0 && (
-            <div className="bsConnectionManager" aria-label="Configured distribution connections">
-              <div className="bsConnectionManagerHead">
-                <div>
-                  <b>Configured connections</b>
+          </>
+        );
+      case "distribution":
+        return (
+          <>
+            <p className="studioNotice">
+              Nothing is posted, syndicated or made live automatically.
+            </p>
+            <section id="connections" aria-label="Connections">
+              <h2>Connect accounts without exposing credentials.</h2>
+              <div className="bsConnectionGrid">
+                <article className="bsConnectionCard isYouTube">
+                  <div className="bsConnectionTitle">
+                    <ProviderMark provider="youtube" />
+                    <div>
+                      <h3>YouTube</h3>
+                      <p>Authorize the official channel through Google&apos;s secure sign-in.</p>
+                    </div>
+                  </div>
+                  {data.connections
+                    .filter((connection) => connection.provider === "youtube")
+                    .map((connection) => (
+                      <div className="bsConnectionState" key={connection.id}>
+                        <span>
+                          {connection.displayName || connection.name || "YouTube channel"}
+                        </span>
+                        <StatusPill status={connection.status} />
+                      </div>
+                    ))}
+                  <button
+                    type="button"
+                    onClick={startYouTube}
+                    disabled={!canAdminister || !youtubeConnectionReady || Boolean(busy)}
+                  >
+                    {busy === "youtube"
+                      ? "Opening authorization…"
+                      : youtubeConnectionReady
+                        ? "Connect YouTube"
+                        : "Secure setup required"}
+                  </button>
                   <small>
-                    Revoke an incorrect or obsolete connection. This permanently destroys its stored
-                    credentials.
+                    {youtubeConnectionReady
+                      ? "You choose the Google account and channel. TNGO never sees your password; an owner reviews the returned channel before use."
+                      : "TNGO Operations must activate both the approved OAuth application and secure credential vault before connection can begin."}
                   </small>
-                </div>
-              </div>
-              {data.connections.map((connection) => (
-                <div className="bsConnectionManagerRow" key={connection.id}>
-                  <ProviderMark provider={connection.provider} />
-                  <span>
-                    <b>
-                      {connection.displayName || connection.name || humanize(connection.provider)}
-                    </b>
-                    <small>
-                      {humanize(connection.authMode)} · {humanize(connection.status)}
-                    </small>
-                  </span>
-                  <StatusPill status={connection.status} />
-                  {canAdminister && (
-                    <button
-                      type="button"
-                      onClick={() => revokeConnection(connection)}
-                      disabled={Boolean(busy)}
-                    >
-                      {busy === `revoke-${connection.id}` ? "Revoking…" : "Revoke connection"}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+                </article>
 
-          {data.destinations.length > 0 && (
-            <div className="bsDestinationStrip" aria-label="Available destinations">
-              {data.destinations.map((destination) => (
-                <div key={destination.id}>
-                  <ProviderMark provider={destination.provider} />
-                  <span>
-                    <b>{destination.label || destination.name || humanize(destination.provider)}</b>
-                    {safeProfileUrl(destination.profileUrl) ? (
-                      <a
-                        href={safeProfileUrl(destination.profileUrl) || undefined}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Review official account ↗
-                      </a>
-                    ) : null}
-                    <small>{humanize(destination.status)}</small>
-                  </span>
-                  {session.isOwner && destination.status === "pending_review" && (
-                    <button
-                      type="button"
-                      onClick={() => reviewDestination(destination)}
-                      disabled={Boolean(busy)}
-                    >
-                      {busy === `destination-${destination.id}` ? "Reviewing…" : "Approve identity"}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="bsDistribution" id="plans">
-          <form className="bsPlanComposer" onSubmit={createPlan}>
-            <h2>Choose the programme and every destination.</h2>
-            <fieldset disabled={!canEdit || Boolean(busy)}>
-              <label>
-                Media
-                <select
-                  value={planMediaId}
-                  onChange={(event) => selectPlanMedia(event.target.value)}
-                  required
+                <form
+                  className="bsConnectionCard bsManualConnection"
+                  onSubmit={addManualConnection}
                 >
-                  <option value="">Select ready media…</option>
-                  {data.media.map((media) => (
-                    <option value={media.id} disabled={!isReadyMedia(media)} key={media.id}>
-                      {media.title}
-                      {isReadyMedia(media) ? "" : " — preparing"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="studioSplit">
-                <label>
-                  Distribution mode
-                  <select
-                    value={planMode}
-                    onChange={(event) => {
-                      setPlanMode(event.target.value as "vod" | "live");
-                      setPlanDestinationIds([]);
-                    }}
+                  <div className="bsConnectionTitle">
+                    <ProviderMark provider="custom" />
+                    <div>
+                      <h3>Secure live destination</h3>
+                      <p>Add a provider-issued RTMPS or SRT ingest destination.</p>
+                    </div>
+                  </div>
+                  <fieldset
+                    disabled={!canAdminister || !credentialVaultConfigured || Boolean(busy)}
                   >
-                    <option value="vod">On-demand upload</option>
-                    <option value="live">Live simulcast</option>
-                  </select>
-                </label>
-                <label>
-                  Requested visibility
-                  <select
-                    value={planPrivacy}
-                    onChange={(event) => setPlanPrivacy(event.target.value)}
-                  >
-                    <option value="private">Private</option>
-                    <option value="unlisted">Unlisted</option>
-                    <option value="public">Public</option>
-                  </select>
-                </label>
+                    <div className="studioSplit">
+                      <label>
+                        Provider
+                        <select
+                          value={manualProvider}
+                          onChange={(event) => setManualProvider(event.target.value)}
+                        >
+                          {liveProviders.map(([value, label]) => (
+                            <option value={value} key={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Protocol
+                        <select
+                          value={manualProtocol}
+                          onChange={(event) => setManualProtocol(event.target.value)}
+                        >
+                          <option value="rtmps">RTMPS</option>
+                          <option value="srt">SRT</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label>
+                      Destination name
+                      <input
+                        value={manualName}
+                        onChange={(event) => setManualName(event.target.value)}
+                        placeholder="Official Facebook Live"
+                        maxLength={100}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Secure server URL
+                      <input
+                        type="url"
+                        inputMode="url"
+                        value={manualServerUrl}
+                        onChange={(event) => setManualServerUrl(event.target.value)}
+                        placeholder={manualProtocol === "rtmps" ? "rtmps://…" : "srt://…"}
+                        pattern={manualProtocol === "rtmps" ? "rtmps://.*" : "srt://.*"}
+                        autoComplete="off"
+                        maxLength={1000}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Stream key or passphrase
+                      <input
+                        type="password"
+                        value={manualStreamKey}
+                        onChange={(event) => setManualStreamKey(event.target.value)}
+                        autoComplete="new-password"
+                        maxLength={1000}
+                        required
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={
+                        !canAdminister ||
+                        !credentialVaultConfigured ||
+                        Boolean(busy) ||
+                        !manualName.trim() ||
+                        !manualServerUrl.trim() ||
+                        !manualStreamKey
+                      }
+                    >
+                      {busy === "manual"
+                        ? "Securing destination…"
+                        : credentialVaultConfigured
+                          ? "Save secure destination"
+                          : "Secure vault setup required"}
+                    </button>
+                  </fieldset>
+                  <small>
+                    {credentialVaultConfigured
+                      ? "Secrets are encrypted when saved, never returned by the API and never shown again."
+                      : "TNGO Operations must activate the secure credential vault before a live destination can be saved."}
+                  </small>
+                </form>
               </div>
-              <label>
-                {planMode === "live"
-                  ? "Required live start time"
-                  : "Requested publication time (optional)"}
-                <input
-                  type="datetime-local"
-                  value={planSchedule}
-                  onChange={(event) => setPlanSchedule(event.target.value)}
-                  required={planMode === "live"}
-                />
-              </label>
-              <label>
-                Programme title
-                <input
-                  value={planTitle}
-                  onChange={(event) => setPlanTitle(event.target.value)}
-                  maxLength={100}
-                  required
-                />
-              </label>
-              <label>
-                Description
-                <textarea
-                  value={planDescription}
-                  onChange={(event) => setPlanDescription(event.target.value)}
-                  rows={5}
-                  maxLength={5000}
-                  required
-                />
-              </label>
 
-              <fieldset className="bsDestinationChoices">
-                <legend>Deploy this media to</legend>
-                {data.destinations.length === 0 ? (
+              {data.connections.length > 0 && (
+                <div
+                  className="bsConnectionManager"
+                  aria-label="Configured distribution connections"
+                >
+                  <div className="bsConnectionManagerHead">
+                    <div>
+                      <b>Configured connections</b>
+                      <small>
+                        Revoke an incorrect or obsolete connection. This permanently destroys its
+                        stored credentials.
+                      </small>
+                    </div>
+                  </div>
+                  {data.connections.map((connection) => (
+                    <div className="bsConnectionManagerRow" key={connection.id}>
+                      <ProviderMark provider={connection.provider} />
+                      <span>
+                        <b>
+                          {connection.displayName ||
+                            connection.name ||
+                            humanize(connection.provider)}
+                        </b>
+                        <small>
+                          {humanize(connection.authMode)} · {humanize(connection.status)}
+                        </small>
+                      </span>
+                      <StatusPill status={connection.status} />
+                      {canAdminister && (
+                        <button
+                          type="button"
+                          onClick={() => revokeConnection(connection)}
+                          disabled={Boolean(busy)}
+                        >
+                          {busy === `revoke-${connection.id}` ? "Revoking…" : "Revoke connection"}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {data.destinations.length > 0 && (
+                <div className="bsDestinationStrip" aria-label="Available destinations">
+                  {data.destinations.map((destination) => (
+                    <div key={destination.id}>
+                      <ProviderMark provider={destination.provider} />
+                      <span>
+                        <b>
+                          {destination.label || destination.name || humanize(destination.provider)}
+                        </b>
+                        {safeProfileUrl(destination.profileUrl) ? (
+                          <a
+                            href={safeProfileUrl(destination.profileUrl) || undefined}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Review official account ↗
+                          </a>
+                        ) : null}
+                        <small>{humanize(destination.status)}</small>
+                      </span>
+                      {session.isOwner && destination.status === "pending_review" && (
+                        <button
+                          type="button"
+                          onClick={() => reviewDestination(destination)}
+                          disabled={Boolean(busy)}
+                        >
+                          {busy === `destination-${destination.id}`
+                            ? "Reviewing…"
+                            : "Approve identity"}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="bsDistribution" id="plans">
+              <form className="bsPlanComposer" onSubmit={createPlan}>
+                <h2>Choose the programme and every destination.</h2>
+                <fieldset disabled={!canEdit || Boolean(busy)}>
+                  <label>
+                    Media
+                    <select
+                      value={planMediaId}
+                      onChange={(event) => selectPlanMedia(event.target.value)}
+                      required
+                    >
+                      <option value="">Select ready media…</option>
+                      {data.media.map((media) => (
+                        <option value={media.id} disabled={!isReadyMedia(media)} key={media.id}>
+                          {media.title}
+                          {isReadyMedia(media) ? "" : " — preparing"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="studioSplit">
+                    <label>
+                      Distribution mode
+                      <select
+                        value={planMode}
+                        onChange={(event) => {
+                          setPlanMode(event.target.value as "vod" | "live");
+                          setPlanDestinationIds([]);
+                        }}
+                      >
+                        <option value="vod">On-demand upload</option>
+                        <option value="live">Live simulcast</option>
+                      </select>
+                    </label>
+                    <label>
+                      Requested visibility
+                      <select
+                        value={planPrivacy}
+                        onChange={(event) => setPlanPrivacy(event.target.value)}
+                      >
+                        <option value="private">Private</option>
+                        <option value="unlisted">Unlisted</option>
+                        <option value="public">Public</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label>
+                    {planMode === "live"
+                      ? "Required live start time"
+                      : "Requested publication time (optional)"}
+                    <input
+                      type="datetime-local"
+                      value={planSchedule}
+                      onChange={(event) => setPlanSchedule(event.target.value)}
+                      required={planMode === "live"}
+                    />
+                  </label>
+                  <label>
+                    Programme title
+                    <input
+                      value={planTitle}
+                      onChange={(event) => setPlanTitle(event.target.value)}
+                      maxLength={100}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Description
+                    <textarea
+                      value={planDescription}
+                      onChange={(event) => setPlanDescription(event.target.value)}
+                      rows={5}
+                      maxLength={5000}
+                      required
+                    />
+                  </label>
+
+                  <fieldset className="bsDestinationChoices">
+                    <legend>Deploy this media to</legend>
+                    {data.destinations.length === 0 ? (
+                      <p>
+                        No destinations are available. Connect an account or add a secure live
+                        destination first.
+                      </p>
+                    ) : (
+                      data.destinations.map((destination) => {
+                        const requiredCapability =
+                          planMode === "live" ? "live_simulcast" : "vod_upload";
+                        const available =
+                          isAvailableDestination(destination) &&
+                          Boolean(destination.capabilities?.includes(requiredCapability));
+                        return (
+                          <label className={available ? "" : "isUnavailable"} key={destination.id}>
+                            <input
+                              type="checkbox"
+                              checked={planDestinationIds.includes(destination.id)}
+                              onChange={() => toggleDestination(destination.id)}
+                              disabled={!available}
+                            />
+                            <ProviderMark provider={destination.provider} />
+                            <span>
+                              <b>
+                                {destination.label ||
+                                  destination.name ||
+                                  humanize(destination.provider)}
+                              </b>
+                              <small>
+                                {available
+                                  ? planMode === "live"
+                                    ? "Secure live endpoint"
+                                    : "On-demand upload"
+                                  : isAvailableDestination(destination)
+                                    ? `Not available for ${planMode === "live" ? "live simulcast" : "on-demand upload"}`
+                                    : humanize(destination.status)}
+                              </small>
+                            </span>
+                          </label>
+                        );
+                      })
+                    )}
+                  </fieldset>
+
+                  <div className="bsPlanSafety">
+                    <b>No automatic posting</b>
+                    <span>
+                      Saving creates a versioned plan for TNGO screening. It does not upload,
+                      schedule, stream or publish anything.
+                    </span>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={
+                      !canEdit ||
+                      Boolean(busy) ||
+                      !planMediaId ||
+                      planDestinationIds.length === 0 ||
+                      !planTitle.trim() ||
+                      !planDescription.trim() ||
+                      (planMode === "live" && !planSchedule)
+                    }
+                  >
+                    {busy === "plan" ? "Saving exact plan…" : "Save distribution plan"}
+                  </button>
+                </fieldset>
+              </form>
+
+              <article className="bsPlanQueue">
+                <h2>Every decision follows the exact version.</h2>
+                {data.plans.length === 0 ? (
                   <p>
-                    No destinations are available. Connect an account or add a secure live
-                    destination first.
+                    <b>No distribution plans yet.</b> Select ready media and at least one ready
+                    destination to create the first draft.
                   </p>
                 ) : (
-                  data.destinations.map((destination) => {
-                    const requiredCapability =
-                      planMode === "live" ? "live_simulcast" : "vod_upload";
-                    const available =
-                      isAvailableDestination(destination) &&
-                      Boolean(destination.capabilities?.includes(requiredCapability));
-                    return (
-                      <label className={available ? "" : "isUnavailable"} key={destination.id}>
-                        <input
-                          type="checkbox"
-                          checked={planDestinationIds.includes(destination.id)}
-                          onChange={() => toggleDestination(destination.id)}
-                          disabled={!available}
-                        />
-                        <ProviderMark provider={destination.provider} />
-                        <span>
-                          <b>
-                            {destination.label ||
-                              destination.name ||
-                              humanize(destination.provider)}
-                          </b>
-                          <small>
-                            {available
-                              ? planMode === "live"
-                                ? "Secure live endpoint"
-                                : "On-demand upload"
-                              : isAvailableDestination(destination)
-                                ? `Not available for ${planMode === "live" ? "live simulcast" : "on-demand upload"}`
-                                : humanize(destination.status)}
-                          </small>
-                        </span>
-                      </label>
-                    );
-                  })
-                )}
-              </fieldset>
-
-              <div className="bsPlanSafety">
-                <b>No automatic posting</b>
-                <span>
-                  Saving creates a versioned plan for TNGO screening. It does not upload, schedule,
-                  stream or publish anything.
-                </span>
-              </div>
-              <button
-                type="submit"
-                disabled={
-                  !canEdit ||
-                  Boolean(busy) ||
-                  !planMediaId ||
-                  planDestinationIds.length === 0 ||
-                  !planTitle.trim() ||
-                  !planDescription.trim() ||
-                  (planMode === "live" && !planSchedule)
-                }
-              >
-                {busy === "plan" ? "Saving exact plan…" : "Save distribution plan"}
-              </button>
-            </fieldset>
-          </form>
-
-          <article className="bsPlanQueue">
-            <h2>Every decision follows the exact version.</h2>
-            {data.plans.length === 0 ? (
-              <p>
-                <b>No distribution plans yet.</b> Select ready media and at least one ready
-                destination to create the first draft.
-              </p>
-            ) : (
-              <div className="bsPlans">
-                {data.plans.map((plan) => {
-                  const progress = planProgress(plan);
-                  const planMedia =
-                    plan.mediaTitle ||
-                    plan.media?.title ||
-                    data.media.find((media) => media.id === plan.mediaId)?.title ||
-                    "Exact media selection";
-                  const destinations =
-                    plan.destinations
-                      ?.map((destination) => destination.name || humanize(destination.provider))
-                      .filter(Boolean) ||
-                    plan.destinationIds?.map(
-                      (id) =>
-                        data.destinations.find((destination) => destination.id === id)?.name ||
-                        "Selected destination",
-                    ) ||
-                    [];
-                  const exactDestinationsReady =
-                    plan.destinationsReady === true &&
-                    Boolean(plan.destinations?.length) &&
-                    plan.destinations?.every((destination) => destination.status === "ready");
-                  const canSubmit =
-                    canEdit && exactDestinationsReady && plan.status.toLowerCase() === "draft";
-                  const canOwnerApprove =
-                    session.isOwner &&
-                    exactDestinationsReady &&
-                    !progress.approved &&
-                    progress.screened &&
-                    plan.status.toLowerCase() === "pending_review";
-                  const canFinalConfirm =
-                    !session.isOwner &&
-                    role === "brand_admin" &&
-                    exactDestinationsReady &&
-                    progress.approved &&
-                    !progress.confirmed &&
-                    plan.status.toLowerCase() === "awaiting_final_confirmation";
-                  return (
-                    <article className="bsPlan" key={plan.id}>
-                      <header>
-                        <div>
-                          <span>EXACT CONTENT VERSION {plan.revisionNumber || 1}</span>
-                          <h3>{plan.title}</h3>
-                          <p>{planMedia}</p>
-                        </div>
-                        <StatusPill status={plan.status} />
-                      </header>
-                      <div className="bsPlanMeta">
-                        <span>
-                          <small>Destinations</small>
-                          {destinations.length
-                            ? destinations.join(" · ")
-                            : "Exact selections retained"}
-                        </span>
-                        <span>
-                          <small>Mode</small>
-                          {plan.distributionKind === "live_simulcast"
-                            ? "Live simulcast"
-                            : "VOD upload"}
-                        </span>
-                        <span>
-                          <small>Visibility</small>
-                          {humanize(plan.privacy || "private")}
-                        </span>
-                        <span>
-                          <small>Requested time</small>
-                          {formatDate(plan.scheduledFor)}
-                        </span>
-                      </div>
-                      <div className="bsPlanDescription">
-                        <small>Exact programme description</small>
-                        <p>{plan.description || "No description supplied."}</p>
-                      </div>
-                      <div className="bsPlanStages">
-                        <div className={progress.screened ? "isComplete" : ""}>
-                          <b>01</b>
-                          <span>
-                            Metadata screening
-                            <small>{progress.screened ? "Complete" : "Waiting"}</small>
-                          </span>
-                        </div>
-                        <div className={progress.approved ? "isComplete" : ""}>
-                          <b>02</b>
-                          <span>
-                            TNGO owner approval
-                            <small>{progress.approved ? "Recorded" : "Waiting"}</small>
-                          </span>
-                        </div>
-                        <div className={progress.confirmed ? "isComplete" : ""}>
-                          <b>03</b>
-                          <span>
-                            Channel final confirmation
-                            <small>{progress.confirmed ? "Recorded" : "Waiting"}</small>
-                          </span>
-                        </div>
-                      </div>
-                      {plan.screeningFindings?.some(
-                        (finding) => finding.code === "MANUAL_ENDPOINT_NOT_EXTERNALLY_VERIFIED",
-                      ) && (
-                        <div className="bsPlanWarning" role="status">
-                          <b>Manual destination warning</b>
-                          <span>
-                            TNGO has securely stored this endpoint, but the provider has not
-                            externally verified it. Owner approval records acceptance of this
-                            warning; it does not send or start the programme.
-                          </span>
-                        </div>
-                      )}
-                      {!exactDestinationsReady &&
-                        !new Set(["cancelled", "revoked", "rejected"]).has(
-                          plan.status.toLowerCase(),
-                        ) && (
-                          <div className="bsPlanWarning" role="status">
-                            <b>Destination action required</b>
+                  <div className="bsPlans">
+                    {data.plans.map((plan) => {
+                      const progress = planProgress(plan);
+                      const planMedia =
+                        plan.mediaTitle ||
+                        plan.media?.title ||
+                        data.media.find((media) => media.id === plan.mediaId)?.title ||
+                        "Exact media selection";
+                      const destinations =
+                        plan.destinations
+                          ?.map((destination) => destination.name || humanize(destination.provider))
+                          .filter(Boolean) ||
+                        plan.destinationIds?.map(
+                          (id) =>
+                            data.destinations.find((destination) => destination.id === id)?.name ||
+                            "Selected destination",
+                        ) ||
+                        [];
+                      const exactDestinationsReady =
+                        plan.destinationsReady === true &&
+                        Boolean(plan.destinations?.length) &&
+                        plan.destinations?.every((destination) => destination.status === "ready");
+                      const canSubmit =
+                        canEdit && exactDestinationsReady && plan.status.toLowerCase() === "draft";
+                      const canOwnerApprove =
+                        session.isOwner &&
+                        exactDestinationsReady &&
+                        !progress.approved &&
+                        progress.screened &&
+                        plan.status.toLowerCase() === "pending_review";
+                      const canFinalConfirm =
+                        !session.isOwner &&
+                        role === "brand_admin" &&
+                        exactDestinationsReady &&
+                        progress.approved &&
+                        !progress.confirmed &&
+                        plan.status.toLowerCase() === "awaiting_final_confirmation";
+                      return (
+                        <article className="bsPlan" key={plan.id}>
+                          <header>
+                            <div>
+                              <span>EXACT CONTENT VERSION {plan.revisionNumber || 1}</span>
+                              <h3>{plan.title}</h3>
+                              <p>{planMedia}</p>
+                            </div>
+                            <StatusPill status={plan.status} />
+                          </header>
+                          <div className="bsPlanMeta">
                             <span>
-                              One or more exact destinations is no longer securely connected.
-                              Reconnect it before this plan can advance.
+                              <small>Destinations</small>
+                              {destinations.length
+                                ? destinations.join(" · ")
+                                : "Exact selections retained"}
+                            </span>
+                            <span>
+                              <small>Mode</small>
+                              {plan.distributionKind === "live_simulcast"
+                                ? "Live simulcast"
+                                : "VOD upload"}
+                            </span>
+                            <span>
+                              <small>Visibility</small>
+                              {humanize(plan.privacy || "private")}
+                            </span>
+                            <span>
+                              <small>Requested time</small>
+                              {formatDate(plan.scheduledFor)}
                             </span>
                           </div>
-                        )}
-                      {plan.status.toLowerCase() === "confirmed" &&
-                        exactDestinationsReady &&
-                        progress.screened &&
-                        progress.approved &&
-                        progress.confirmed &&
-                        !dispatchEnabled && (
-                          <div className="bsUnsentLabel">Screened and ready — not sent</div>
-                        )}
-                      {(canSubmit || canOwnerApprove || canFinalConfirm) && (
-                        <footer>
-                          {canSubmit && (
-                            <button
-                              type="button"
-                              onClick={() => submitPlan(plan)}
-                              disabled={Boolean(busy)}
-                            >
-                              {busy === `submit-${plan.id}`
-                                ? "Submitting…"
-                                : "Submit exact version"}
-                            </button>
+                          <div className="bsPlanDescription">
+                            <small>Exact programme description</small>
+                            <p>{plan.description || "No description supplied."}</p>
+                          </div>
+                          <div className="bsPlanStages">
+                            <div className={progress.screened ? "isComplete" : ""}>
+                              <b>01</b>
+                              <span>
+                                Metadata screening
+                                <small>{progress.screened ? "Complete" : "Waiting"}</small>
+                              </span>
+                            </div>
+                            <div className={progress.approved ? "isComplete" : ""}>
+                              <b>02</b>
+                              <span>
+                                TNGO owner approval
+                                <small>{progress.approved ? "Recorded" : "Waiting"}</small>
+                              </span>
+                            </div>
+                            <div className={progress.confirmed ? "isComplete" : ""}>
+                              <b>03</b>
+                              <span>
+                                Channel final confirmation
+                                <small>{progress.confirmed ? "Recorded" : "Waiting"}</small>
+                              </span>
+                            </div>
+                          </div>
+                          {plan.screeningFindings?.some(
+                            (finding) => finding.code === "MANUAL_ENDPOINT_NOT_EXTERNALLY_VERIFIED",
+                          ) && (
+                            <div className="bsPlanWarning" role="status">
+                              <b>Manual destination warning</b>
+                              <span>
+                                TNGO has securely stored this endpoint, but the provider has not
+                                externally verified it. Owner approval records acceptance of this
+                                warning; it does not send or start the programme.
+                              </span>
+                            </div>
                           )}
-                          {canOwnerApprove && (
-                            <button
-                              type="button"
-                              onClick={() => ownerApprovePlan(plan)}
-                              disabled={Boolean(busy)}
-                            >
-                              {busy === `approve-${plan.id}`
-                                ? "Recording approval…"
-                                : plan.screeningStatus === "warning"
-                                  ? "Owner-approve with warning"
-                                  : "Owner-approve exact version"}
-                            </button>
+                          {!exactDestinationsReady &&
+                            !new Set(["cancelled", "revoked", "rejected"]).has(
+                              plan.status.toLowerCase(),
+                            ) && (
+                              <div className="bsPlanWarning" role="status">
+                                <b>Destination action required</b>
+                                <span>
+                                  One or more exact destinations is no longer securely connected.
+                                  Reconnect it before this plan can advance.
+                                </span>
+                              </div>
+                            )}
+                          {plan.status.toLowerCase() === "confirmed" &&
+                            exactDestinationsReady &&
+                            progress.screened &&
+                            progress.approved &&
+                            progress.confirmed &&
+                            !dispatchEnabled && (
+                              <div className="bsUnsentLabel">Screened and ready — not sent</div>
+                            )}
+                          {(canSubmit || canOwnerApprove || canFinalConfirm) && (
+                            <footer>
+                              {canSubmit && (
+                                <button
+                                  type="button"
+                                  onClick={() => submitPlan(plan)}
+                                  disabled={Boolean(busy)}
+                                >
+                                  {busy === `submit-${plan.id}`
+                                    ? "Submitting…"
+                                    : "Submit exact version"}
+                                </button>
+                              )}
+                              {canOwnerApprove && (
+                                <button
+                                  type="button"
+                                  onClick={() => ownerApprovePlan(plan)}
+                                  disabled={Boolean(busy)}
+                                >
+                                  {busy === `approve-${plan.id}`
+                                    ? "Recording approval…"
+                                    : plan.screeningStatus === "warning"
+                                      ? "Owner-approve with warning"
+                                      : "Owner-approve exact version"}
+                                </button>
+                              )}
+                              {canFinalConfirm && (
+                                <button
+                                  type="button"
+                                  onClick={() => finalConfirmPlan(plan)}
+                                  disabled={Boolean(busy)}
+                                >
+                                  {busy === `confirm-${plan.id}`
+                                    ? "Confirming…"
+                                    : "Final-confirm exact version"}
+                                </button>
+                              )}
+                              <small>
+                                Approval records this exact content version only. It does not
+                                dispatch. A change requires a new distribution plan and fresh
+                                screening.
+                              </small>
+                            </footer>
                           )}
-                          {canFinalConfirm && (
-                            <button
-                              type="button"
-                              onClick={() => finalConfirmPlan(plan)}
-                              disabled={Boolean(busy)}
-                            >
-                              {busy === `confirm-${plan.id}`
-                                ? "Confirming…"
-                                : "Final-confirm exact version"}
-                            </button>
-                          )}
-                          <small>
-                            Approval records this exact content version only. It does not dispatch.
-                            A change requires a new distribution plan and fresh screening.
-                          </small>
-                        </footer>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </article>
-        </section>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </article>
+            </section>
 
-        <section className="bsLive" id="live">
-          <h2>One production feed. Selected channels only.</h2>
-          <div className="bsLiveFlow" aria-label="Live distribution flow">
-            <article>
-              <b>01</b>
-              <span>OBS or playout</span>
-              <small>Your approved production system originates the programme.</small>
-            </article>
-            <i aria-hidden="true">→</i>
-            <article>
-              <b>02</b>
-              <span>Cloudflare Stream</span>
-              <small>One secure RTMPS or SRT contribution feed enters TNGO&apos;s media hub.</small>
-            </article>
-            <i aria-hidden="true">→</i>
-            <article>
-              <b>03</b>
-              <span>Selected destinations</span>
-              <small>
-                Cloudflare fans out only to the destinations chosen for that live event.
-              </small>
-            </article>
-          </div>
-          <div className="bsLiveNote">
-            <strong>Channel Studio does not play a video in the background.</strong>
-            <p>
-              Prerecorded programming must be played in real time by OBS or an approved playout
-              system. A live event does not begin simply because a connection or plan exists.
-            </p>
-          </div>
-        </section>
-      </>
-    ),
-    team: (
-      <>
-        <section aria-label="Your access">
-          <div className="studioActions">
-            <h2>Your access</h2>
-            <StatusPill status="active" />
-          </div>
-          <p>
-            <b>{actorName(session.actor)}</b> · {channelRoleLabel(role)} ·{" "}
-            {selectedAccess?.name || data.channel.name}
-          </p>
-          <div className="studioRows">
-            <div className="studioRow">
-              <span>View channel</span>
-              <b>Allowed</b>
-            </div>
-            <div className="studioRow">
-              <span>Upload and edit</span>
-              <b>{canEdit ? "Allowed" : "Read only"}</b>
-            </div>
-            <div className="studioRow">
-              <span>Manage connections</span>
-              <b>{canAdminister ? "Allowed" : "Restricted"}</b>
-            </div>
-            <div className="studioRow">
-              <span>Team membership</span>
-              <b>{session.isOwner ? "Allowed" : "Owner only"}</b>
-            </div>
-          </div>
-        </section>
-        <section aria-label="Team">
-          <h2>Team</h2>
-          <p>
-            Every member signs in individually. Access to this channel never grants access to TNGO
-            or to another channel.
-          </p>
-          {session.isOwner ? (
-            <Link className="studioButton" href="/studio/channel-access">
-              Manage channel access
-            </Link>
-          ) : (
-            <p className="studioNotice">
-              <b>Ask TNGO Operations to add or change a channel member.</b> Never share a Studio
-              sign-in.
-            </p>
-          )}
-        </section>
-        {session.isOwner && selectedAccess && selectedChannelType === "manufacturer" && (
-          <ZinZanAccess
-            key={selectedAccess.id}
-            slug={selectedSlug}
-            initialEnabled={zinzan}
-            changed={(enabled) =>
-              setSession(
-                (current) =>
-                  current && {
-                    ...current,
-                    channels: current.channels.map((channel) =>
-                      channel.id === selectedAccess.id
-                        ? { ...channel, zinzanEnabled: enabled ? 1 : 0 }
-                        : channel,
-                    ),
-                  },
-              )
-            }
-          />
-        )}
-      </>
-    ),
-    analytics: <ChannelViewTotals key={selectedSlug} slug={selectedSlug} />,
-    zinzan: <p className="tv-empty">Zin.Zan product tagging for this channel is not ready yet.</p>,
-  }[tabs.area];
+            <section className="bsLive" id="live">
+              <h2>One production feed. Selected channels only.</h2>
+              <div className="bsLiveFlow" aria-label="Live distribution flow">
+                <article>
+                  <b>01</b>
+                  <span>OBS or playout</span>
+                  <small>Your approved production system originates the programme.</small>
+                </article>
+                <i aria-hidden="true">→</i>
+                <article>
+                  <b>02</b>
+                  <span>Mux Live</span>
+                  <small>One secure RTMPS contribution feed enters TNGO&apos;s Mux hub.</small>
+                </article>
+                <i aria-hidden="true">→</i>
+                <article>
+                  <b>03</b>
+                  <span>Selected destinations</span>
+                  <small>Mux fans out only to the destinations chosen for that live event.</small>
+                </article>
+              </div>
+              <div className="bsLiveNote">
+                <strong>Channel Studio does not play a video in the background.</strong>
+                <p>
+                  Prerecorded programming must be played in real time by OBS or an approved playout
+                  system. A live event does not begin simply because a connection or plan exists.
+                </p>
+              </div>
+            </section>
+          </>
+        );
+      case "team":
+        return (
+          <>
+            <section aria-label="Your access">
+              <div className="studioActions">
+                <h2>Your access</h2>
+                <StatusPill status="active" />
+              </div>
+              <p>
+                <b>{actorName(session.actor)}</b> · {channelRoleLabel(role)} ·{" "}
+                {selectedAccess?.name || data.channel.name}
+              </p>
+              <div className="studioRows">
+                <div className="studioRow">
+                  <span>View channel</span>
+                  <b>Allowed</b>
+                </div>
+                <div className="studioRow">
+                  <span>Upload and edit</span>
+                  <b>{canEdit ? "Allowed" : "Read only"}</b>
+                </div>
+                <div className="studioRow">
+                  <span>Manage connections</span>
+                  <b>{canAdminister ? "Allowed" : "Restricted"}</b>
+                </div>
+                <div className="studioRow">
+                  <span>Team membership</span>
+                  <b>{session.isOwner ? "Allowed" : "Owner only"}</b>
+                </div>
+              </div>
+            </section>
+            <section aria-label="Team">
+              <h2>Team</h2>
+              <p>
+                Every member signs in individually. Access to this channel never grants access to
+                TNGO or to another channel.
+              </p>
+              {session.isOwner ? (
+                <Link className="studioButton" href="/studio/channel-access">
+                  Manage channel access
+                </Link>
+              ) : (
+                <p className="studioNotice">
+                  <b>Ask TNGO Operations to add or change a channel member.</b> Never share a Studio
+                  sign-in.
+                </p>
+              )}
+            </section>
+            {session.isOwner && selectedAccess && selectedChannelType === "manufacturer" && (
+              <ZinZanAccess
+                key={selectedAccess.id}
+                slug={selectedSlug}
+                initialEnabled={zinzan}
+                changed={(enabled) =>
+                  setSession(
+                    (current) =>
+                      current && {
+                        ...current,
+                        channels: current.channels.map((channel) =>
+                          channel.id === selectedAccess.id
+                            ? { ...channel, zinzanEnabled: enabled ? 1 : 0 }
+                            : channel,
+                        ),
+                      },
+                  )
+                }
+              />
+            )}
+          </>
+        );
+      case "analytics":
+        return <ChannelViewTotals key={selectedSlug} slug={selectedSlug} />;
+      case "zinzan":
+        return (
+          <p className="tv-empty">Zin.Zan product tagging for this channel is not ready yet.</p>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <StudioFrame
       kind={kind}
       tabs={tabs}
+      channelName={channelName}
       tool={{
         body: (
           <>
             {alerts}
-            {body}
+            {renderAreaBody()}
           </>
         ),
       }}

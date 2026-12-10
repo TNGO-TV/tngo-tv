@@ -165,7 +165,7 @@ function RightsRevision({ media, disclosure, onComplete }: Props) {
             }}
           />
           <span>
-            The rights holder permits TNGO to consider this exact Stream asset for a separate
+            The rights holder permits TNGO to consider this exact Mux asset for a separate
             public-release decision.
           </span>
         </label>
