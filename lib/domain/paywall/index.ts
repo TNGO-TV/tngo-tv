@@ -1,1 +1,1 @@
-export const PAYWALL_ENFORCED = false;
+export const PAYWALL_ENFORCED = true;
