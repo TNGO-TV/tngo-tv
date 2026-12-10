@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
-import { resolveChromiumPath } from "../support/browser.mjs";
+import { launchBrowser } from "../support/browser.mjs";
 import { startAcademyWorker } from "./academy-local-worker.mjs";
 
 const live = process.argv.includes("--live");
@@ -56,11 +56,10 @@ async function visit(page, url) {
 }
 
 try {
-  const executablePath = resolveChromiumPath(
-    chromium,
-    process.env.TNGO_CHROMIUM_PATH || process.env.CHROME_BIN,
-  );
-  browser = await chromium.launch({ executablePath, headless: !process.argv.includes("--headed") });
+  // This dedicated process exercises real H.264 upload and playback.
+  if (process.env.CHROME_BIN && !process.env.TNGO_CHROMIUM_PATH)
+    process.env.TNGO_CHROMIUM_PATH = process.env.CHROME_BIN;
+  browser = await launchBrowser(chromium, { headless: !process.argv.includes("--headed") });
   owner = await actor("owner", ownerState);
   const learner = await actor("learner", learnerState);
   stage = "instructor application";
