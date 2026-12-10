@@ -16,7 +16,6 @@ import { fromBuffer } from "yauzl-promise";
 const roles = ["instructor", "owner", "learner"];
 const issuer = "local.clerk.accounts.dev";
 const keyId = "localSigningKey";
-const origin = "http://127.0.0.1:4177";
 
 async function seedDatabase(path) {
   const database = new DatabaseSync(path);
@@ -75,13 +74,14 @@ async function stageLibraries(bucket) {
   }
 }
 
-export async function startAcademyWorker() {
+export async function startAcademyWorker({ forwardStripe = true } = {}) {
+  let origin;
   const root = resolve("dist/server");
   const config = JSON.parse(await readFile(join(root, "wrangler.json"), "utf8"));
   assert.equal(config.d1_databases[0].database_id, "00000000-0000-4000-8000-000000000000");
   assert.deepEqual(config.vars, {});
   const { STRIPE_TEST_SECRET_KEY, STRIPE_TEST_PUBLISHABLE_KEY, STRIPE_TEST_WEBHOOK_SECRET } =
-    process.env;
+    forwardStripe ? process.env : {};
   if (STRIPE_TEST_SECRET_KEY) assert.ok(STRIPE_TEST_SECRET_KEY.startsWith("sk_test_"));
   if (STRIPE_TEST_PUBLISHABLE_KEY) assert.ok(STRIPE_TEST_PUBLISHABLE_KEY.startsWith("pk_test_"));
   const stripe = Object.fromEntries(
@@ -114,7 +114,7 @@ export async function startAcademyWorker() {
       "-f",
       "lavfi",
       "-i",
-      "color=c=gray:s=640x360:d=8",
+      "color=c=gray:s=1920x1080:d=8",
       "-c:v",
       "libx264",
       "-pix_fmt",
@@ -187,7 +187,7 @@ export async function startAcademyWorker() {
       },
       {
         host: "127.0.0.1",
-        port: 4177,
+        port: 0,
         resourcePersistencePath: directory,
         dev: {
           outboundService: {
@@ -258,7 +258,7 @@ export async function startAcademyWorker() {
         },
       },
     );
-    await worker.ready;
+    origin = (await worker.ready).origin;
     await (
       await worker.getD1Database("DB")
     )
@@ -354,7 +354,7 @@ export async function startAcademyWorker() {
       await context.route(mediaOrigin + "/**", async (route) => {
         const url = new URL(route.request().url());
         if (url.pathname.endsWith(".m3u8")) return serveManifest(route, url);
-        assert.match(url.pathname, /^\/segment\d+\.ts$/);
+        if (!/^\/segment\d+\.ts$/.test(url.pathname)) return route.fulfill({ status: 404 });
         await route.fulfill({
           contentType: "video/mp2t",
           headers: { "access-control-allow-origin": origin },

@@ -7,26 +7,6 @@ import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";
 import { CourseCard } from "./_ui/course-card";
 
-const ACADEMY_STANDARDS = [
-  {
-    code: "01",
-    title: "Verified Faculty",
-    detail:
-      "Every curriculum is reviewed and published by vetted range instructors, armorers, and competitors.",
-  },
-  {
-    code: "02",
-    title: "Chaptered Video & Drills",
-    detail: "Structured multi-lesson modules with timed standards and measurable progress.",
-  },
-  {
-    code: "03",
-    title: "Permanent Member Library",
-    detail:
-      "Enrolled courses stay linked to your verified TNGO account so you can revisit lessons anytime.",
-  },
-] as const;
-
 /** One plain line when a course list is empty; never rows of placeholder cards. */
 function EmptyCourseMessage({ text }: { text: string }) {
   return <p className="border border-tv-line bg-tv-panel p-5 text-sm text-tv-muted">{text}</p>;
@@ -74,12 +54,11 @@ export function AcademyHomeView({
                 <span className="block text-tv-lime">Own With Confidence.</span>
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
-                Structured firearms education, range drills, competition fundamentals, and bench
-                gunsmithing taught by verified faculty across five dedicated channels.
+                Browse the five Academy channels or find your enrolled courses in My Learning.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">
-                  Start Firearms 101
+                  Explore Firearms 101
                 </Link>
                 <Link prefetch={false} href="/academy/library" className="tv-btn-ghost">
                   My Learning
@@ -371,30 +350,19 @@ export function AcademyHomeView({
         </section>
       ) : null}
 
-      {/* 6. ACADEMY STANDARDS & INSTRUCTOR FACULTY CTA */}
+      {/* 6. INSTRUCTOR APPLICATION */}
       <section className="py-12 lg:py-16">
         <div className="tv-container">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {ACADEMY_STANDARDS.map((item) => (
-              <div key={item.code} className="border border-tv-line bg-tv-panel p-6">
-                <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
-                <h3 className="mt-2 text-xl font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-
           <div className="mt-8 grid grid-cols-1 gap-6 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
             <div className="lg:col-span-8">
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 INSTRUCTOR FACULTY
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Publish Structured Courses on TNGO Academy
+                Apply to teach on TNGO Academy
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                Certified instructors, armorers, and competition coaches can apply to build
-                chaptered courses, host drills, and reach verified adult shooters directly.
+                Tell the Academy desk about your experience and the course you propose.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
