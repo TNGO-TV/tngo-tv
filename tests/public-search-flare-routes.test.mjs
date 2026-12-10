@@ -54,12 +54,13 @@ test("public search checks sign-in and consumes the migrated per-viewer allowanc
       return [];
     },
   });
-  const request = new Request("https://tngo.tv/api/search?tab=unknown&q=" + "x".repeat(101));
-  assert.equal((await GET(request)).status, 401);
-  assert.equal(
-    fixture.raw.prepare("SELECT COUNT(*) AS total FROM tngo_search_limits").get().total,
-    0,
-  );
+  const request = new Request("https://tngo.tv/api/search?tab=unknown&q=" + "x".repeat(101), {
+    headers: { "cf-connecting-ip": "198.51.100.42" },
+  });
+  const visitorResponse = await GET(request);
+  assert.equal(visitorResponse.status, 200);
+  assert.deepEqual(await visitorResponse.json(), []);
+  assert.equal(searches, 1);
   authenticated = true;
   const accepted = await GET(request);
   assert.equal(accepted.status, 200);
@@ -70,5 +71,5 @@ test("public search checks sign-in and consumes the migrated per-viewer allowanc
   const limited = await GET(request);
   assert.equal(limited.status, 429);
   assert.deepEqual(await limited.json(), { error: "RATE_LIMITED" });
-  assert.equal(searches, 1);
+  assert.equal(searches, 2);
 });

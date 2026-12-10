@@ -2,9 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SEARCH_TABS, type SearchTab, type SearchResult } from "../../lib/domain/search";
-import { hasCustomerSession } from "../../lib/client/customer-session";
 
-const PROMPT = "Films, courses, news…";
+const PROMPT = "Films, brands, news, events…";
 
 function initialQueryParam(): string {
   if (typeof window === "undefined") return "";
@@ -25,11 +24,6 @@ export function SearchApp() {
     if (!engaged) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      if (!hasCustomerSession()) {
-        setItems([]);
-        setError("Sign in");
-        return;
-      }
       setLoading(true);
       setError("");
       try {

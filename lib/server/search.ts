@@ -140,5 +140,27 @@ export async function searchPublished(query: string, tab: SearchTab, viewer: str
       ),
     );
   }
+  if (tab === "all" && items.length < 48) {
+    const trimmed = query.trim();
+    if (trimmed.length >= 2) {
+      const like = `%${trimmed}%`;
+      const eventRows = await getD1()
+        .prepare(
+          "SELECT id,name FROM events WHERE published=1 AND (name LIKE ? OR discipline LIKE ? OR location LIKE ?) ORDER BY date ASC,id ASC LIMIT 12",
+        )
+        .bind(like, like, like)
+        .all<{ id: string; name: string }>()
+        .catch(() => ({ results: [] as Array<{ id: string; name: string }> }));
+      for (const event of eventRows.results ?? []) {
+        if (items.length >= 48) break;
+        items.push({
+          id: "event:" + event.id,
+          kind: "news",
+          title: event.name,
+          href: "/calendar/" + encodeURIComponent(event.id),
+        });
+      }
+    }
+  }
   return { items: items.slice(0, 48) };
 }
