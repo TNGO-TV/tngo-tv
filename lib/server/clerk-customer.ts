@@ -6,7 +6,7 @@ import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration
 import { isPublicPageRequest } from "../../worker/public-page-cache";
 import { withCustomerContext } from "./customer-context";
 
-const CUSTOMER_ORIGINS = ["https://tngo.tv"];
+const CUSTOMER_ORIGINS = ["https://tngo.tv", "https://shop.tngo.tv"];
 
 // Entries never outlive the lookup's original 60-second window.
 const PROFILE_TTL_MS = 60_000;

@@ -110,6 +110,19 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
     const url = new URL(request.url);
+    if (url.hostname === "shop.tngo.tv") {
+      if (url.pathname === "/" || url.pathname === "") {
+        url.pathname = "/shop";
+        request = new Request(url.toString(), request);
+      } else if (
+        url.pathname === "/cart" ||
+        url.pathname === "/orders" ||
+        url.pathname.startsWith("/orders/")
+      ) {
+        url.pathname = "/shop" + url.pathname;
+        request = new Request(url.toString(), request);
+      }
+    }
     let embedOrigin: string | undefined;
     if (url.pathname.startsWith("/embed/")) {
       const match = /^\/embed\/([\w-]+)\/([\w-]+)\/?$/.exec(url.pathname);
@@ -275,9 +288,15 @@ const worker = {
     )
       headers.set("cache-control", "private, no-store");
     if (timing) headers.set("server-timing", timing.header());
-    // Only the news section of the live site is indexable; everything else, and all of the test site, stays noindex.
+    const indexableShop =
+      url.hostname === "shop.tngo.tv" &&
+      (url.pathname === "/shop" ||
+        (url.pathname.startsWith("/shop/") &&
+          !url.pathname.startsWith("/shop/cart") &&
+          !url.pathname.startsWith("/shop/orders")));
+    // Only the news section of tngo.tv and public shop.tngo.tv pages are indexable; everything else stays noindex.
     // prettier-ignore
-    if (!isIndexableNewsPath(url.hostname, url.pathname)) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
+    if (!isIndexableNewsPath(url.hostname, url.pathname) && !indexableShop) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     if (embedOrigin) headers.set("cache-control", "private, no-store");
     const personalize = applySecurityHeaders(headers, request, embedOrigin);
     const delivery = new Response(response.body, {

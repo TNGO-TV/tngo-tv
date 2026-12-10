@@ -39,7 +39,7 @@ const PERMISSIONS_POLICY = [
   "usb=()",
 ].join(", ");
 
-const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv"]);
+const HSTS_HOSTS = new Set(["tngo.tv", "www.tngo.tv", "shop.tngo.tv"]);
 
 export function applySecurityHeaders(headers: Headers, request: Request, embedOrigin?: string) {
   const policy = embedOrigin
