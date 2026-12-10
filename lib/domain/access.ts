@@ -306,7 +306,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/install": "visitor",
   "/instructors/[slug]": "visitor",
   "/instructors/book": "member_unverified",
-  "/invite": "member_unverified",
+  "/invite": "visitor",
   "/invite/accept": "signed_in",
   "/welcome": "signed_in",
   "/legal": "visitor",
