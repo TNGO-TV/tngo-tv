@@ -1,18 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
 import { hasCustomerSession } from "../../../lib/client/customer-session";
 import { shopMoney } from "../../../lib/domain/shop-money";
-type Product = {
-  id: string;
-  slug: string;
-  title: string;
-  price_minor: number;
-  stock: number;
-  status: string;
-  version: number;
-};
+import { analyzeProductSeo, SHOP_ORIGIN } from "../../../lib/domain/shop-seo";
+import { BulkCsvModal, exportProductsToCsv, type StudioProductRow } from "./bulk-csv-modal";
+import { ProductStudioEditor } from "./product-studio-editor";
+import "./product-studio.css";
+
 type Order = {
   id: string;
   amount_minor: number;
@@ -32,13 +28,13 @@ type Credit = {
 type Dashboard = {
   scope?: string;
   next?: Partial<Record<Tab, string | null>>;
-  products: Product[];
+  products: StudioProductRow[];
   orders: Order[];
   refunds: Refund[];
   credits: Credit[];
 };
 type Tab = "products" | "orders" | "refunds" | "credits";
-const blank = { id: "", title: "", slug: "", price: "", stock: "", version: 0, status: "draft" };
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/shop/studio${path}`, {
     ...init,
@@ -56,15 +52,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return (await response.json()) as T;
 }
+
 function minorUnits(text: string) {
-  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(text)) throw new Error("Price");
+  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(text)) throw new Error("Invalid amount");
   const [major, fraction = ""] = text.split(".");
   return Number(major) * 100 + Number(fraction.padEnd(2, "0"));
 }
+
 export function MerchandiseApp() {
   const enabled = useCustomerSessionEnabled();
   return enabled ? <SessionMerchandise /> : <MerchandiseView authorized={false} />;
 }
+
 function SessionMerchandise() {
   const { isLoaded, isSignedIn, user } = useUser();
   return (
@@ -75,6 +74,7 @@ function SessionMerchandise() {
     />
   );
 }
+
 export function MerchandiseView({
   authorized,
   account = "",
@@ -82,15 +82,28 @@ export function MerchandiseView({
   authorized: boolean;
   account?: string;
 }) {
-  const [tab, setTab] = useState<Tab>("products"),
-    [data, setData] = useState<Dashboard>({ products: [], orders: [], refunds: [], credits: [] }),
-    [form, setForm] = useState(blank),
-    [image, setImage] = useState<File | null>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [version, setVersion] = useState(0),
-    [amounts, setAmounts] = useState<Record<string, string>>({});
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<Tab>("products");
+  const [data, setData] = useState<Dashboard>({
+    products: [],
+    orders: [],
+    refunds: [],
+    credits: [],
+  });
+  const [editorState, setEditorState] = useState<{
+    open: boolean;
+    product: StudioProductRow | null;
+    duplicate: boolean;
+  }>({ open: false, product: null, duplicate: false });
+  const [csvOpen, setCsvOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [collectionFilter, setCollectionFilter] = useState("all");
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [amounts, setAmounts] = useState<Record<string, string>>({});
+
   useEffect(() => {
     if (!authorized || !hasCustomerSession()) return;
     const controller = new AbortController();
@@ -103,10 +116,55 @@ export function MerchandiseView({
       });
     return () => controller.abort();
   }, [authorized, version]);
+
   const reload = () => setVersion((value) => value + 1);
+
+  const productMetrics = useMemo(() => {
+    const total = data.products.length;
+    const live = data.products.filter((p) => p.status === "published").length;
+    const lowStock = data.products.filter((p) => p.stock <= (p.low_stock_threshold ?? 5)).length;
+    const seoScores = data.products.map(
+      (p) =>
+        analyzeProductSeo({
+          title: p.title,
+          slug: p.slug,
+          description: p.description,
+          brand: p.brand,
+          sku: p.sku,
+          priceMinor: p.price_minor,
+          stock: p.stock,
+          gtin: p.gtin,
+          mpn: p.mpn,
+          seoTitle: p.seo_title,
+          seoDescription: p.seo_description,
+          seoFocusKeyword: p.seo_focus_keyword,
+          imageAlt: p.image_alt,
+          imageUrl: p.image_key ? `/api/shop/images/${p.id}` : null,
+        }).score,
+    );
+    const avgSeo = seoScores.length
+      ? Math.round(seoScores.reduce((a, b) => a + b, 0) / seoScores.length)
+      : 0;
+    return { total, live, lowStock, avgSeo, seoScores };
+  }, [data.products]);
+
+  const filteredProducts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return data.products.filter((p) => {
+      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (collectionFilter !== "all" && (p.collection ?? "all") !== collectionFilter) return false;
+      if (q) {
+        const hay =
+          `${p.title} ${p.slug} ${p.sku ?? ""} ${p.brand ?? ""} ${p.badge ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [data.products, query, statusFilter, collectionFilter]);
+
   async function more() {
-    const selected = tab,
-      after = data.next?.[selected];
+    const selected = tab;
+    const after = data.next?.[selected];
     if (!after) return;
     setBusy(true);
     setError("");
@@ -125,49 +183,8 @@ export function MerchandiseView({
       setBusy(false);
     }
   }
-  async function save(event: React.FormEvent) {
-    event.preventDefault();
-    if (!authorized || !hasCustomerSession()) return;
-    setBusy(true);
-    setError("");
-    try {
-      const encoded = image ? await productImage(image) : null;
-      if (!/^\d{1,6}$/.test(form.stock)) throw new Error("Stock");
-      const result = await request<{ id: string; version: number }>("/products", {
-        method: "POST",
-        headers: { "x-tngo-account-scope": data.scope ?? "" },
-        body: JSON.stringify({
-          ...(form.id ? { id: form.id, version: form.version } : {}),
-          title: form.title,
-          slug: form.slug,
-          priceMinor: minorUnits(form.price),
-          stock: Number(form.stock),
-          status: form.status,
-        }),
-      });
-      setForm((previous) => ({ ...previous, id: result.id, version: result.version }));
-      reload();
-      if (encoded)
-        await request(`/images/${encodeURIComponent(result.id)}`, {
-          method: "PUT",
-          body: encoded,
-          headers: {
-            "content-type": "image/webp",
-            "x-tngo-account-scope": data.scope ?? "",
-            "x-tngo-product-version": String(result.version),
-          },
-        });
-      setForm(blank);
-      setImage(null);
-      if (fileInput.current) fileInput.current.value = "";
-      reload();
-    } catch (reason) {
-      setError((reason as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function status(product: Product, next: string) {
+
+  async function toggleStatus(product: StudioProductRow, next: string) {
     if (!authorized || !hasCustomerSession()) return;
     setBusy(true);
     setError("");
@@ -185,6 +202,7 @@ export function MerchandiseView({
           status: next,
         }),
       });
+      setToast(`"${product.title}" marked ${next}.`);
       reload();
     } catch (reason) {
       setError((reason as Error).message);
@@ -192,6 +210,7 @@ export function MerchandiseView({
       setBusy(false);
     }
   }
+
   async function refund(order: Order) {
     if (!authorized || !hasCustomerSession()) return;
     setBusy(true);
@@ -213,51 +232,113 @@ export function MerchandiseView({
       setBusy(false);
     }
   }
-  /** Decode the chosen image without cropping; normalise its orientation and remove metadata. */
-  async function productImage(file: File): Promise<Blob> {
-    if (
-      file.size > 8 * 1024 * 1024 ||
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    )
-      throw new Error("Image");
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    try {
-      if (
-        bitmap.width < 1080 ||
-        bitmap.height < 1350 ||
-        bitmap.width > 4096 ||
-        bitmap.height > 5120 ||
-        bitmap.width * 5 !== bitmap.height * 4
-      )
-        throw new Error("Image 4:5");
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Image");
-      context.drawImage(bitmap, 0, 0);
-      const encoded = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/webp", 0.95),
-      );
-      if (!encoded || encoded.type !== "image/webp" || encoded.size > 8 * 1024 * 1024)
-        throw new Error("Image");
-      return encoded;
-    } finally {
-      bitmap.close();
-    }
+
+  if (editorState.open) {
+    return (
+      <main className="ps-shell" aria-busy={busy}>
+        <ProductStudioEditor
+          initialProduct={editorState.product}
+          duplicate={editorState.duplicate}
+          scope={data.scope ?? ""}
+          onCancel={() => setEditorState({ open: false, product: null, duplicate: false })}
+          onSaved={(message) => {
+            setEditorState({ open: false, product: null, duplicate: false });
+            setToast(message);
+            reload();
+          }}
+        />
+      </main>
+    );
   }
 
   const rows = data[tab];
+
   return (
-    <main className="shopContent" aria-busy={busy}>
-      <h1>Merchandise</h1>
-      <nav className="shopTabs" role="tablist" aria-label="Merchandise">
+    <main className="ps-shell" aria-busy={busy}>
+      <header className="ps-header">
+        <div>
+          <p className="ps-eyebrow">SHOP.TNGO.TV · COMMERCE &amp; SEO COMMAND CENTER</p>
+          <h1 className="ps-title">TNGO Product Studio</h1>
+          <p className="ps-subtitle">
+            Auto-4:5 media framing, profit margin &amp; member pricing, variants, 2A fulfillment,
+            bulk CSV, and Google Shopping SEO — built native.
+          </p>
+        </div>
+        <div className="ps-header-actions">
+          <a
+            href="/shop/feed.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ps-btn ps-btn-sm"
+          >
+            Google Feed XML ↗
+          </a>
+          <a
+            href="/shop/sitemap.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ps-btn ps-btn-sm"
+          >
+            Store Sitemap ↗
+          </a>
+          <button
+            type="button"
+            className="ps-btn ps-btn-sm"
+            disabled={!data.products.length}
+            onClick={() => exportProductsToCsv(data.products)}
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            className="ps-btn ps-btn-sm"
+            disabled={!authorized || !data.scope}
+            onClick={() => setCsvOpen(true)}
+          >
+            Bulk CSV Import
+          </button>
+          <button
+            type="button"
+            className="ps-btn ps-btn-primary"
+            disabled={!authorized || !data.scope}
+            onClick={() => setEditorState({ open: true, product: null, duplicate: false })}
+          >
+            + Add Product
+          </button>
+        </div>
+      </header>
+
+      <section className="ps-kpis" aria-label="Store metrics">
+        <div className="ps-kpi">
+          <p className="ps-kpi-label">Catalogue</p>
+          <p className="ps-kpi-value">{productMetrics.total}</p>
+          <p className="ps-kpi-sub">{productMetrics.live} published live</p>
+        </div>
+        <div className="ps-kpi">
+          <p className="ps-kpi-label">Average SEO Score</p>
+          <p className="ps-kpi-value">{productMetrics.avgSeo}/100</p>
+          <p className="ps-kpi-sub">JSON-LD + Merchant Feed active</p>
+        </div>
+        <div className="ps-kpi">
+          <p className="ps-kpi-label">Low / Out of Stock</p>
+          <p className="ps-kpi-value">{productMetrics.lowStock}</p>
+          <p className="ps-kpi-sub">Based on per-SKU thresholds</p>
+        </div>
+        <div className="ps-kpi">
+          <p className="ps-kpi-label">Orders</p>
+          <p className="ps-kpi-value">{data.orders.length}</p>
+          <p className="ps-kpi-sub">2A isolated checkout</p>
+        </div>
+      </section>
+
+      <nav className="ps-tabs" role="tablist" aria-label="Merchandise">
         {(["products", "orders", "refunds", "credits"] as const).map((name) => (
           <button
             data-tv-focus=""
             key={name}
             id={`merch-${name}`}
             role="tab"
+            className="ps-tab"
             aria-selected={name === tab}
             aria-controls="merch-panel"
             onClick={() => setTab(name)}
@@ -266,11 +347,15 @@ export function MerchandiseView({
           </button>
         ))}
       </nav>
+
+      {toast && <div className="ps-toast">{toast}</div>}
+
       {error && (
-        <div className="shopStatus" role="alert">
-          {error}{" "}
+        <div className="ps-alert" role="alert">
+          <span>{error}</span>
           <button
-            data-tv-focus=""
+            type="button"
+            className="ps-btn ps-btn-sm"
             onClick={() => {
               setError("");
               reload();
@@ -280,257 +365,353 @@ export function MerchandiseView({
           </button>
         </div>
       )}
+
       {tab === "products" && (
-        <form className="shopProductForm" onSubmit={(event) => void save(event)}>
-          <label>
-            <span>Title</span>
-            <input
-              id="merch-title"
-              data-tv-focus=""
-              name="title"
-              placeholder="Product name"
-              required
-              maxLength={200}
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-            />
-          </label>
-          <label>
-            <span>Slug</span>
-            <input
-              data-tv-focus=""
-              name="slug"
-              placeholder="product-name"
-              required
-              maxLength={120}
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: e.target.value })}
-            />
-          </label>
-          <label>
-            <span>Price</span>
-            <input
-              data-tv-focus=""
-              name="price"
-              inputMode="decimal"
-              placeholder="25.00"
-              required
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
-            />
-          </label>
-          <label>
-            <span>Stock</span>
-            <input
-              data-tv-focus=""
-              name="stock"
-              inputMode="numeric"
-              placeholder="10"
-              required
-              value={form.stock}
-              onChange={(e) => setForm({ ...form, stock: e.target.value })}
-            />
-          </label>
-          <label>
-            <span>Image</span>
-            <span className="shopFileControl">
-              <input
-                hidden
-                ref={fileInput}
-                name="image"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-              />
+        <div className="ps-toolbar">
+          <input
+            type="search"
+            className="ps-search"
+            placeholder="Search by title, SKU, brand, badge, or slug…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            className="ps-select"
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="all">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
+          </select>
+          <select
+            className="ps-select"
+            aria-label="Filter by collection"
+            value={collectionFilter}
+            onChange={(e) => setCollectionFilter(e.target.value)}
+          >
+            <option value="all">All Collections</option>
+            <option value="tngo-collabs">TNGO Collabs</option>
+            <option value="kit-boxes">Monthly Kit Boxes</option>
+            <option value="range-gear">Range Gear</option>
+            <option value="optics-parts">Optics &amp; Parts</option>
+            <option value="apparel">Apparel</option>
+          </select>
+        </div>
+      )}
+
+      <div id="merch-panel" role="tabpanel" aria-labelledby={`merch-${tab}`}>
+        {tab === "products" ? (
+          !filteredProducts.length ? (
+            <div className="ps-card" style={{ textAlign: "center", padding: "40px 20px" }}>
+              <h2 className="ps-card-title" style={{ marginBottom: 8 }}>
+                {data.products.length === 0
+                  ? "Ready to launch your first flagship product"
+                  : "No products match your current filter"}
+              </h2>
+              <p className="ps-subtitle" style={{ marginBottom: 18 }}>
+                Upload any product photo — TNGO Product Studio automatically frames it to 4:5,
+                computes Member pricing &amp; profit margins, and scores Google SEO in real time.
+              </p>
               <button
                 type="button"
-                data-tv-focus=""
-                className="shopImagePicker"
-                onClick={() => fileInput.current?.click()}
+                className="ps-btn ps-btn-primary"
+                disabled={!authorized || !data.scope}
+                onClick={() => setEditorState({ open: true, product: null, duplicate: false })}
               >
-                {image?.name ?? "Choose file"}
+                + Create First Product
               </button>
-            </span>
-          </label>
-          <button
-            className="shopButton"
-            data-tv-focus=""
-            disabled={busy || !authorized || !data.scope}
-          >
-            Save
-          </button>
-        </form>
-      )}
-      <div
-        id="merch-panel"
-        role="tabpanel"
-        aria-labelledby={`merch-${tab}`}
-        className="shopRows shopStudioRows"
-      >
-        {!rows.length ? (
-          <p className="shopEmpty">
-            {tab === "products"
-              ? "No products yet. Add the first one above."
-              : tab === "orders"
-                ? "No orders yet."
-                : tab === "refunds"
-                  ? "No refunds."
-                  : "No credits."}
-          </p>
-        ) : tab === "products" ? (
-          data.products.map((product) => (
-            <div className="shopRow" key={product.id}>
-              <div className="shopRowText">
-                <h2>{product.title}</h2>
-                <p>{product.status}</p>
-                <p>{shopMoney(product.price_minor)}</p>
-              </div>
-              <div className="shopActions">
-                <button
-                  className="shopButton shopOutline"
-                  data-tv-focus=""
-                  disabled={busy || !data.scope}
-                  onClick={() => {
-                    setForm({
-                      id: product.id,
-                      version: product.version,
+            </div>
+          ) : (
+            <div className="ps-table-wrap">
+              <table className="ps-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Status</th>
+                    <th>Public / Member</th>
+                    <th>Margin</th>
+                    <th>Stock</th>
+                    <th>SEO Score</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredProducts.map((product) => {
+                    const discount = product.member_discount_pct ?? 10;
+                    const memberPrice = Math.max(
+                      1,
+                      Math.round((product.price_minor * (100 - discount)) / 100),
+                    );
+                    const marginPct =
+                      product.cost_minor !== null &&
+                      product.cost_minor !== undefined &&
+                      product.price_minor > 0
+                        ? Math.round(
+                            ((product.price_minor - product.cost_minor) / product.price_minor) *
+                              100,
+                          )
+                        : null;
+                    const seo = analyzeProductSeo({
                       title: product.title,
                       slug: product.slug,
-                      price: (product.price_minor / 100).toFixed(2),
-                      stock: String(product.stock),
-                      status: product.status,
+                      description: product.description,
+                      brand: product.brand,
+                      sku: product.sku,
+                      priceMinor: product.price_minor,
+                      stock: product.stock,
+                      gtin: product.gtin,
+                      mpn: product.mpn,
+                      seoTitle: product.seo_title,
+                      seoDescription: product.seo_description,
+                      seoFocusKeyword: product.seo_focus_keyword,
+                      imageAlt: product.image_alt,
+                      imageUrl: product.image_key ? `/api/shop/images/${product.id}` : null,
                     });
-                    document.querySelector<HTMLInputElement>("#merch-title")?.focus();
-                  }}
-                >
-                  Edit
-                </button>
+                    return (
+                      <tr key={product.id}>
+                        <td>
+                          <div className="ps-prod-cell">
+                            <div className="ps-prod-thumb">
+                              {product.image_key ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={`/api/shop/studio/images/${encodeURIComponent(product.id)}`}
+                                  alt={product.image_alt || product.title}
+                                  loading="lazy"
+                                />
+                              ) : null}
+                            </div>
+                            <div>
+                              <div style={{ fontWeight: 700, color: "#fff" }}>{product.title}</div>
+                              <div style={{ fontSize: 12, color: "rgba(244,245,240,0.55)" }}>
+                                {product.brand ? `${product.brand} · ` : ""}
+                                {product.sku || product.slug}
+                                {product.requires_ffl ? " · FFL" : ""}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="ps-status-pill" data-status={product.status}>
+                            {product.status}
+                          </span>
+                        </td>
+                        <td>
+                          <div style={{ fontWeight: 700 }}>{shopMoney(product.price_minor)}</div>
+                          <div style={{ fontSize: 11, color: "#c5da20" }}>
+                            Member {shopMoney(memberPrice)}
+                          </div>
+                        </td>
+                        <td>{marginPct !== null ? `${marginPct}%` : "—"}</td>
+                        <td
+                          style={{
+                            color:
+                              product.stock <= (product.low_stock_threshold ?? 5)
+                                ? "#fca5a5"
+                                : "#f4f5f0",
+                            fontWeight: 700,
+                          }}
+                        >
+                          {product.stock}
+                        </td>
+                        <td>
+                          <span className="ps-seo-score-pill" data-grade={seo.grade}>
+                            {seo.score}/100
+                          </span>
+                        </td>
+                        <td>
+                          <div className="ps-header-actions">
+                            <button
+                              type="button"
+                              className="ps-btn ps-btn-sm"
+                              disabled={busy || !data.scope}
+                              onClick={() =>
+                                setEditorState({ open: true, product, duplicate: false })
+                              }
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="ps-btn ps-btn-sm"
+                              disabled={busy || !data.scope}
+                              onClick={() =>
+                                setEditorState({ open: true, product, duplicate: true })
+                              }
+                            >
+                              Duplicate
+                            </button>
+                            <button
+                              type="button"
+                              className="ps-btn ps-btn-sm"
+                              disabled={busy || !data.scope}
+                              onClick={() =>
+                                void toggleStatus(
+                                  product,
+                                  product.status === "published" ? "archived" : "published",
+                                )
+                              }
+                            >
+                              {product.status === "published" ? "Archive" : "Publish"}
+                            </button>
+                            {product.status === "published" && (
+                              <a
+                                href={`${SHOP_ORIGIN}/shop/${encodeURIComponent(product.slug)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="ps-btn ps-btn-sm"
+                              >
+                                Live ↗
+                              </a>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : !rows.length ? (
+          <p className="shopEmpty">
+            {tab === "orders"
+              ? "No orders yet."
+              : tab === "refunds"
+                ? "No refunds."
+                : "No credits."}
+          </p>
+        ) : tab === "orders" ? (
+          <div className="shopRows shopStudioRows">
+            {data.orders.map((order) => (
+              <div className="shopRow" key={order.id}>
+                <div className="shopRowText">
+                  <h2>{order.id}</h2>
+                  <p>{order.status.replaceAll("_", " ")}</p>
+                  <p>{shopMoney(order.amount_minor)}</p>
+                </div>
+                <details className="shopDelivery">
+                  <summary className="shopButton shopOutline" data-tv-focus="">
+                    View
+                  </summary>
+                  <div className="shopDeliveryContent">
+                    {order.items?.map((item) => (
+                      <div key={item.product_id}>
+                        <h2>{item.title}</h2>
+                        <p>{item.quantity}</p>
+                        <p>{shopMoney(item.price_minor * item.quantity)}</p>
+                      </div>
+                    ))}
+                    {order.shipping?.name && (
+                      <address>
+                        {order.shipping.name}
+                        <br />
+                        {Object.values(order.shipping.address ?? {})
+                          .filter(Boolean)
+                          .join(", ")}
+                        <br />
+                        {order.shipping.email}
+                        <br />
+                        {order.shipping.phone}
+                      </address>
+                    )}
+                  </div>
+                </details>
+                {["paid", "partially_refunded"].includes(order.status) && (
+                  <form
+                    className="shopRefundForm"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void refund(order);
+                    }}
+                  >
+                    <label>
+                      Amount
+                      <input
+                        data-tv-focus=""
+                        inputMode="decimal"
+                        placeholder="Price"
+                        required
+                        value={amounts[order.id] ?? ""}
+                        onChange={(event) =>
+                          setAmounts({ ...amounts, [order.id]: event.target.value })
+                        }
+                      />
+                    </label>
+                    <button
+                      className="shopButton shopOutline"
+                      data-tv-focus=""
+                      disabled={busy || !data.scope}
+                    >
+                      Refund
+                    </button>
+                  </form>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : tab === "refunds" ? (
+          <div className="shopRows shopStudioRows">
+            {data.refunds.map((row) => (
+              <div className="shopRow" key={row.id}>
+                <div className="shopRowText">
+                  <h2>{row.order_id}</h2>
+                  <p>{row.status}</p>
+                  <p>{shopMoney(row.amount_minor)}</p>
+                </div>
                 <button
                   data-tv-focus=""
                   className="shopButton shopOutline"
-                  disabled={busy || !data.scope}
-                  onClick={() =>
-                    void status(product, product.status === "published" ? "archived" : "published")
-                  }
+                  onClick={() => setTab("orders")}
                 >
-                  {product.status === "published" ? "Archive" : "Publish"}
+                  View
                 </button>
               </div>
-            </div>
-          ))
-        ) : tab === "orders" ? (
-          data.orders.map((order) => (
-            <div className="shopRow" key={order.id}>
-              <div className="shopRowText">
-                <h2>{order.id}</h2>
-                <p>{order.status.replaceAll("_", " ")}</p>
-                <p>{shopMoney(order.amount_minor)}</p>
-              </div>
-              <details className="shopDelivery">
-                <summary className="shopButton shopOutline" data-tv-focus="">
-                  View
-                </summary>
-                <div className="shopDeliveryContent">
-                  {order.items?.map((item) => (
-                    <div key={item.product_id}>
-                      <h2>{item.title}</h2>
-                      <p>{item.quantity}</p>
-                      <p>{shopMoney(item.price_minor * item.quantity)}</p>
-                    </div>
-                  ))}
-                  {order.shipping?.name && (
-                    <address>
-                      {order.shipping.name}
-                      <br />
-                      {Object.values(order.shipping.address ?? {})
-                        .filter(Boolean)
-                        .join(", ")}
-                      <br />
-                      {order.shipping.email}
-                      <br />
-                      {order.shipping.phone}
-                    </address>
-                  )}
-                </div>
-              </details>
-              {["paid", "partially_refunded"].includes(order.status) && (
-                <form
-                  className="shopRefundForm"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void refund(order);
-                  }}
-                >
-                  <label>
-                    Amount
-                    <input
-                      data-tv-focus=""
-                      inputMode="decimal"
-                      placeholder="Price"
-                      required
-                      value={amounts[order.id] ?? ""}
-                      onChange={(event) =>
-                        setAmounts({ ...amounts, [order.id]: event.target.value })
-                      }
-                    />
-                  </label>
-                  <button
-                    className="shopButton shopOutline"
-                    data-tv-focus=""
-                    disabled={busy || !data.scope}
-                  >
-                    Refund
-                  </button>
-                </form>
-              )}
-            </div>
-          ))
-        ) : tab === "refunds" ? (
-          data.refunds.map((row) => (
-            <div className="shopRow" key={row.id}>
-              <div className="shopRowText">
-                <h2>{row.order_id}</h2>
-                <p>{row.status}</p>
-                <p>{shopMoney(row.amount_minor)}</p>
-              </div>
-              <button
-                data-tv-focus=""
-                className="shopButton shopOutline"
-                onClick={() => setTab("orders")}
-              >
-                View
-              </button>
-            </div>
-          ))
+            ))}
+          </div>
         ) : (
-          data.credits.map((row) => (
-            <div className="shopRow" key={row.stripe_refund_id}>
-              <div className="shopRowText">
-                <h2>{row.order_id}</h2>
-                <p>{row.stripe_refund_id}</p>
-                <p>{shopMoney(row.amount_minor)}</p>
+          <div className="shopRows shopStudioRows">
+            {data.credits.map((row) => (
+              <div className="shopRow" key={row.stripe_refund_id}>
+                <div className="shopRowText">
+                  <h2>{row.order_id}</h2>
+                  <p>{row.stripe_refund_id}</p>
+                  <p>{shopMoney(row.amount_minor)}</p>
+                </div>
+                <button
+                  data-tv-focus=""
+                  className="shopButton shopOutline"
+                  onClick={() => setTab("orders")}
+                >
+                  View
+                </button>
               </div>
-              <button
-                data-tv-focus=""
-                className="shopButton shopOutline"
-                onClick={() => setTab("orders")}
-              >
-                View
-              </button>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
+
       {data.next?.[tab] && (
-        <button
-          className="shopButton shopOutline"
-          data-tv-focus=""
-          disabled={busy}
-          onClick={() => void more()}
-        >
-          More
-        </button>
+        <div style={{ marginTop: 16 }}>
+          <button className="ps-btn" data-tv-focus="" disabled={busy} onClick={() => void more()}>
+            Load More
+          </button>
+        </div>
+      )}
+
+      {csvOpen && (
+        <BulkCsvModal
+          scope={data.scope ?? ""}
+          onClose={() => setCsvOpen(false)}
+          onComplete={(summary) => {
+            setCsvOpen(false);
+            setToast(summary);
+            reload();
+          }}
+        />
       )}
     </main>
   );

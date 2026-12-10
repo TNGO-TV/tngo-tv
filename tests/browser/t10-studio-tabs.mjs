@@ -24,7 +24,7 @@ const operationsHeadings = {
   Partners: "Partner messages",
   "Pre-rolls": "Pre-rolls",
   Settlements: "Creator settlements",
-  Merchandise: "Merchandise",
+  Merchandise: "TNGO Product Studio",
   Academy: "Academy",
   Homepage: "Homepage Studio",
   Newsroom: "News",

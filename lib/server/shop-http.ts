@@ -19,12 +19,52 @@ import {
   shopStudio,
   shopWriteLimit,
   saveShopProduct,
+  bulkSaveShopProducts,
+  syncShopProductGalleryJson,
   type ShopProduct,
 } from "./shop";
 import { startShopCheckout, requestShopRefund } from "./shop-stripe";
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
+
+async function readSanitisedShopWebp(request: Request) {
+  const length = Number(request.headers.get("content-length") ?? 0);
+  if (length > 8 * 1024 * 1024) throw new ShopError("SHOP_IMAGE_TOO_LARGE", 413);
+  if (!request.body) throw new ShopError("SHOP_IMAGE_INVALID");
+  const reader = request.body.getReader(),
+    chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 8 * 1024 * 1024) {
+        await reader.cancel();
+        throw new ShopError("SHOP_IMAGE_TOO_LARGE", 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  let image;
+  try {
+    image = sanitiseFlareWebp(bytes);
+  } catch {
+    throw new ShopError("SHOP_IMAGE_4_5_REQUIRED");
+  }
+  if (image.width < 1080 || image.height < 1350) throw new ShopError("SHOP_IMAGE_4_5_REQUIRED");
+  return image;
+}
+
 export async function shopRoute(request: Request, parts: string[]) {
   try {
     const path = parts.join("/"),
@@ -61,6 +101,24 @@ export async function shopRoute(request: Request, parts: string[]) {
         },
       });
     }
+    if (request.method === "GET" && parts[0] === "gallery" && parts.length === 3) {
+      const row = await db
+        .prepare(
+          "SELECT i.image_key FROM shop_product_images i JOIN shop_products p ON p.id=i.product_id WHERE i.product_id=? AND i.id=? AND p.status='published'",
+        )
+        .bind(parts[1], parts[2])
+        .first<{ image_key: string | null }>();
+      if (!row?.image_key) throw new ShopError("SHOP_NOT_FOUND", 404);
+      const object = await env.BUCKET.get(row.image_key);
+      if (!object) throw new ShopError("SHOP_NOT_FOUND", 404);
+      return new Response(object.body, {
+        headers: {
+          "content-type": object.httpMetadata?.contentType ?? "image/webp",
+          "cache-control": "public, max-age=3600, must-revalidate",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
     const user = getCustomerContext()?.user;
     if (!user) return json({ error: "SIGN_IN_REQUIRED" }, 401);
     if (write && !(await accountScopeMatches(request, user.accountUserId)))
@@ -79,8 +137,28 @@ export async function shopRoute(request: Request, parts: string[]) {
             new URL(request.url).searchParams.get("after") ?? "",
           )),
         });
+      if (request.method === "GET" && parts[1] === "images" && parts.length === 3) {
+        const row = await db
+          .prepare("SELECT image_key FROM shop_products WHERE id=?")
+          .bind(parts[2])
+          .first<{ image_key: string | null }>();
+        if (!row?.image_key) throw new ShopError("SHOP_NOT_FOUND", 404);
+        const object = await env.BUCKET.get(row.image_key);
+        if (!object) throw new ShopError("SHOP_NOT_FOUND", 404);
+        return new Response(object.body, {
+          headers: {
+            "content-type": object.httpMetadata?.contentType ?? "image/webp",
+            "cache-control": "private, no-store",
+            "x-content-type-options": "nosniff",
+          },
+        });
+      }
       if (request.method === "POST" && path === "studio/products")
-        return json(await saveShopProduct(await record(request), db), 201);
+        return json(await saveShopProduct(await record(request, 65536), db), 201);
+      if (request.method === "POST" && path === "studio/products/bulk") {
+        const body = await record(request, 524288);
+        return json(await bulkSaveShopProducts(body.items, db), 201);
+      }
       if (request.method === "POST" && path === "studio/refunds") {
         const body = await record(request);
         if (typeof body.orderId !== "string") throw new ShopError("SHOP_INPUT_INVALID");
@@ -100,55 +178,62 @@ export async function shopRoute(request: Request, parts: string[]) {
           .bind(parts[2])
           .first<ShopProduct>();
         if (!product) throw new ShopError("SHOP_NOT_FOUND", 404);
-        const length = Number(request.headers.get("content-length") ?? 0);
-        if (length > 8 * 1024 * 1024) throw new ShopError("SHOP_IMAGE_TOO_LARGE", 413);
-        if (!request.body) throw new ShopError("SHOP_IMAGE_INVALID");
-        const reader = request.body.getReader(),
-          chunks: Uint8Array[] = [];
-        let size = 0;
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            size += value.byteLength;
-            if (size > 8 * 1024 * 1024) {
-              await reader.cancel();
-              throw new ShopError("SHOP_IMAGE_TOO_LARGE", 413);
-            }
-            chunks.push(value);
-          }
-        } finally {
-          reader.releaseLock();
-        }
-        const bytes = new Uint8Array(size);
-        let offset = 0;
-        for (const chunk of chunks) {
-          bytes.set(chunk, offset);
-          offset += chunk.length;
-        }
-        let image;
-        try {
-          image = sanitiseFlareWebp(bytes);
-        } catch {
-          throw new ShopError("SHOP_IMAGE_4_5_REQUIRED");
-        }
-        if (image.width < 1080 || image.height < 1350)
-          throw new ShopError("SHOP_IMAGE_4_5_REQUIRED");
+        const image = await readSanitisedShopWebp(request);
         if (request.headers.get("x-tngo-product-version") !== String(product.version))
           throw new ShopError("SHOP_PRODUCT_CHANGED", 409);
         const key = `shop/products/${product.id}/${crypto.randomUUID()}`;
         await env.BUCKET.put(key, image.bytes, { httpMetadata: { contentType: "image/webp" } });
         const saved = await db
           .prepare(
-            "UPDATE shop_products SET image_key=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? RETURNING id",
+            "UPDATE shop_products SET image_key=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? RETURNING id,version",
           )
           .bind(key, product.id, product.version)
-          .first();
+          .first<{ id: string; version: number }>();
         if (!saved) {
           await env.BUCKET.delete(key);
           throw new ShopError("SHOP_PRODUCT_CHANGED", 409);
         }
-        return json({ saved: true });
+        return json({ saved: true, version: saved.version });
+      }
+      if (request.method === "POST" && parts[1] === "gallery" && parts.length === 3) {
+        const product = await db
+          .prepare("SELECT id FROM shop_products WHERE id=?")
+          .bind(parts[2])
+          .first<{ id: string }>();
+        if (!product) throw new ShopError("SHOP_NOT_FOUND", 404);
+        const countRow = await db
+          .prepare("SELECT COUNT(*) AS count FROM shop_product_images WHERE product_id=?")
+          .bind(product.id)
+          .first<{ count: number }>();
+        if ((countRow?.count ?? 0) >= 8) throw new ShopError("SHOP_GALLERY_LIMIT", 400);
+        const image = await readSanitisedShopWebp(request);
+        const imageId = `img_${crypto.randomUUID()}`;
+        const key = `shop/products/${product.id}/gallery/${imageId}.webp`;
+        const altText = (request.headers.get("x-tngo-image-alt") ?? "").trim().slice(0, 200);
+        const sortOrder = countRow?.count ?? 0;
+        await env.BUCKET.put(key, image.bytes, { httpMetadata: { contentType: "image/webp" } });
+        await db
+          .prepare(
+            "INSERT INTO shop_product_images(id,product_id,image_key,alt_text,sort_order) VALUES(?,?,?,?,?)",
+          )
+          .bind(imageId, product.id, key, altText, sortOrder)
+          .run();
+        const gallery = await syncShopProductGalleryJson(product.id, db);
+        return json({ saved: true, id: imageId, gallery }, 201);
+      }
+      if (request.method === "DELETE" && parts[1] === "gallery" && parts.length === 4) {
+        const row = await db
+          .prepare("SELECT image_key FROM shop_product_images WHERE product_id=? AND id=?")
+          .bind(parts[2], parts[3])
+          .first<{ image_key: string }>();
+        if (!row) throw new ShopError("SHOP_NOT_FOUND", 404);
+        await db
+          .prepare("DELETE FROM shop_product_images WHERE product_id=? AND id=?")
+          .bind(parts[2], parts[3])
+          .run();
+        await env.BUCKET.delete(row.image_key).catch(() => {});
+        const gallery = await syncShopProductGalleryJson(parts[2], db);
+        return json({ deleted: true, gallery });
       }
     }
     if (path === "cart" && request.method === "GET")
@@ -194,8 +279,8 @@ export async function shopRoute(request: Request, parts: string[]) {
     return json({ error: "SHOP_UNAVAILABLE" }, 503);
   }
 }
-async function record(request: Request) {
-  const body = await readJsonBody(request, 8192);
+async function record(request: Request, maxBytes = 8192) {
+  const body = await readJsonBody(request, maxBytes);
   if (!body || typeof body !== "object" || Array.isArray(body))
     throw new ShopError("SHOP_INPUT_INVALID");
   return body as Record<string, unknown>;
