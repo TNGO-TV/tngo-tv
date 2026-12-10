@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { membershipAccount } from "../../../lib/server/membership-account";
 import { PlanChoice } from "../../welcome/plan-buttons";
+import "../../access-kit/access.css";
 import "../../welcome/welcome.css";
 type Model = Awaited<ReturnType<typeof membershipAccount>>;
 const endpoint = "/api/account/subscription/membership/manage";
