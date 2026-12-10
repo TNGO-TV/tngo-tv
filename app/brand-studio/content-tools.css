@@ -252,3 +252,73 @@
   border-inline-start: 2px solid var(--accent);
   padding-inline-start: 12px;
 }
+.bsManagementToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.bsManagementToolbar input[type="search"] {
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+.bsManagementFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studioTool .bsManagementFilters button {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  min-height: 36px;
+  padding: 0 14px;
+}
+.studioTool .bsManagementFilters button.bsManagementActive {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+.bsManagementRowHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.bsManagementThumb {
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--studio-placeholder);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.bsManagementThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bsManagementMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bsManagementPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+.studioTool .bsManagementPager button {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  min-height: 36px;
+  padding: 0 14px;
+}

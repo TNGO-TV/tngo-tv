@@ -312,6 +312,23 @@
   color: var(--color-tv-muted);
   font-weight: 600;
 }
+.bsContentDrawer {
+  border: 1px solid var(--color-tv-line);
+  border-radius: 10px;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+.bsContentDrawer > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-tv-text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 @media (max-width: 767px) {
   .studioChannelBar {
     grid-template-columns: 1fr;
