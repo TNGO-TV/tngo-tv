@@ -93,7 +93,7 @@ test("the worker applies the headers without dropping the news robots rule", () 
   assert.match(worker, /applySecurityHeaders\(headers, request, embedOrigin\)/);
   assert.match(
     worker,
-    /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\)\) headers\.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/,
+    /if \(!isIndexableNewsPath\(url\.hostname, url\.pathname\) && !indexableShop\) headers\.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/,
   );
   assert.doesNotMatch(worker, /sk_live_|pk_live_|MUX_SIGNING_PRIVATE_KEY\s*=\s*["'][^"']+/);
 });

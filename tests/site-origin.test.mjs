@@ -20,7 +20,10 @@ test("TNGO is one host: no section subdomains, host routing or link rewriting", 
   const headers = await readFile(new URL("../worker/security-headers.ts", import.meta.url), "utf8");
   assert.doesNotMatch(headers, /publicSectionLink|a\[href/);
   const clerk = await readFile(new URL("../lib/server/clerk-customer.ts", import.meta.url), "utf8");
-  assert.match(clerk, /const CUSTOMER_ORIGINS = \["https:\/\/tngo\.tv"\];/);
+  assert.match(
+    clerk,
+    /const CUSTOMER_ORIGINS = \["https:\/\/tngo\.tv", "https:\/\/shop\.tngo\.tv"\];/,
+  );
   // Video code is outside this check: Stream playback origins go with the Stream removal.
   for (const dir of ["app", "worker", "lib/domain", "lib/auth"]) {
     for (const file of await sourceFiles(dir)) {

@@ -21,6 +21,8 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Submissions, free viewing      | Optional                    | Plain    |
 | `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                    | Required                    | Secret   |
 | `POSTHOG_PROJECT_KEY`                  | Identify the event ingestion project                                         | Product analytics              | Required                    | Plain    |
+| `SHOP_2A_API_KEY`                      | Authenticate the dedicated 2A store payment gateway                          | Store 2A checkout              | Optional                    | Secret   |
+| `SHOP_2A_PAYMENT_PROVIDER`             | Select the dedicated 2A store payment gateway (authorize_net, nmi, fortis)   | Store 2A checkout              | Optional                    | Plain    |
 | `SOCIAL_DISPATCH_ENABLED`              | Enable external publishing dispatch                                          | Brand Studio dispatch          | Optional                    | Plain    |
 | `STRIPE_TEST_CHECKOUT_ENABLED`         | Enable sandbox checkout                                                      | Academy checkout               | Required                    | Plain    |
 | `STRIPE_TEST_PUBLISHABLE_KEY`          | Initialize the checkout client                                               | Academy checkout               | Required                    | Plain    |
