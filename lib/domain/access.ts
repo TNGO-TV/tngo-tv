@@ -228,6 +228,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/partner-assets": "studio",
   "/api/studio/partner-assets/[assetId]": "studio",
   "/api/studio/partner-messages": "studio",
+  "/api/studio/watch-featured": "studio",
   "/api/studio/partner-messages/[messageId]": "studio",
   "/api/studio/playback-test": "studio",
   "/api/studio/programmes": "studio",

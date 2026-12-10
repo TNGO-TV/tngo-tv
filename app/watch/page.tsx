@@ -65,7 +65,35 @@ export default async function WatchPage({
   const catalogue = await watchCatalogue(typeof channel === "string" ? channel : null);
   const films = catalogue.films;
   const tiles = films.map(filmTile).filter((item): item is WatchTile => !!item);
-  const featured = films[0];
+  const featured =
+    (catalogue.featuredMediaId
+      ? films.find((film) => film.id === catalogue.featuredMediaId)
+      : undefined) ?? films[0];
+
+  const isSportFilm = (film: PublicWatchFilm) =>
+    /sport|prs|match|competition|ipsc|uspsa|nrl|shooting/i.test(
+      `${film.channelSlug} ${film.channelName} ${film.title} ${film.description ?? ""}`,
+    );
+  const sportTiles = films
+    .map((film, index) => (isSportFilm(film) ? tiles[index] : null))
+    .filter((item): item is WatchTile => !!item);
+
+  const followedSet = new Set(catalogue.followedSlugs ?? []);
+  const followedTiles = followedSet.size
+    ? films
+        .map((film, index) => (followedSet.has(film.channelSlug) ? tiles[index] : null))
+        .filter((item): item is WatchTile => !!item)
+    : [];
+
+  const academyTiles: WatchTile[] = (catalogue.academyFreeVideos ?? []).map((lesson) => ({
+    id: `academy-${lesson.id}`,
+    title: lesson.title,
+    channelName: lesson.courseTitle,
+    href: `/academy/courses/${encodeURIComponent(lesson.courseSlug)}`,
+    image: "/branding/tngo-news-default.jpg",
+    durationMs: lesson.durationSeconds > 0 ? lesson.durationSeconds * 1000 : undefined,
+  }));
+
   // One row per channel, in the order its newest film appears.
   const channels: { slug: string; name: string; href: string; tiles: WatchTile[] }[] = [];
   films.forEach((film, index) => {
@@ -111,9 +139,34 @@ export default async function WatchPage({
             </Section>
           ) : (
             <>
-              <Section heading="New on TNGO" id="films">
+              {sportTiles.length > 0 ? (
+                <Section
+                  heading="Sport Shooting latest"
+                  id="sport-shooting"
+                  more="/shooting-sports"
+                  moreLabel="Shooting sports"
+                >
+                  <Rail items={sportTiles} empty="" />
+                </Section>
+              ) : null}
+              {followedTiles.length > 0 ? (
+                <Section heading="Newest additions from accounts followed" id="followed-films">
+                  <Rail items={followedTiles} empty="" />
+                </Section>
+              ) : null}
+              <Section heading="Newest Additions" id="films">
                 <Rail items={tiles} priority={!featured} empty="No films are published yet." />
               </Section>
+              {academyTiles.length > 0 ? (
+                <Section
+                  heading="Academy Trailers & Free lessons"
+                  id="academy-free"
+                  more="/academy"
+                  moreLabel="Explore TNGO Academy"
+                >
+                  <Rail items={academyTiles} empty="" />
+                </Section>
+              ) : null}
               {/* A channel gets its own row once it has two films and is not the only channel. */}
               {channels.length > 1
                 ? channels
