@@ -4,8 +4,7 @@ import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { readFile, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
-import { Log, LogLevel } from "miniflare";
-import { createWorker, textBindings } from "../tests/support/miniflare.mjs";
+import { createWorker, Log, LogLevel, textBindings } from "../tests/support/miniflare.mjs";
 import { checkerSessions, checkerIdentity, checkerAccountId } from "./local-sessions.mjs";
 export async function startCheckerWorker(
   root,
