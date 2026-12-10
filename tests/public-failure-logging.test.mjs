@@ -60,6 +60,10 @@ test("watch catalogue preserves available rows and logs the rejected source once
       throw error;
     },
     listPublicCreatorWatchFilms: async () => [creator],
+    getCustomerContext: () => null,
+    getWatchFeaturedMediaId: async () => null,
+    listFollowedChannelSlugs: async () => [],
+    listAcademyFreeVideos: async () => [],
   });
   const before = calls.length;
   const result = await watchCatalogue(null);
