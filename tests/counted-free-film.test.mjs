@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
 import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
-import { launchBrowser } from "./support/browser.mjs";
+import { launchMediaBrowser } from "./support/browser.mjs";
 import { playSignedOutFilm, expectChannelViewCounts } from "./browser/t4-free-film-view.mjs";
 
 test("signed-out film playback appears once in Channel Studio's free audience line", async (t) => {
@@ -20,7 +20,7 @@ test("signed-out film playback appears once in Channel Studio's free audience li
   });
   const worker = await startCheckerWorker(process.cwd(), [film, owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchMediaBrowser(chromium);
   t.after(() => browser.close());
   const guest = await browser.newPage();
   const ownerPage = await browser.newPage();
