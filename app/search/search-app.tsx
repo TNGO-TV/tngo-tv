@@ -6,9 +6,15 @@ import { hasCustomerSession } from "../../lib/client/customer-session";
 
 const PROMPT = "Films, courses, news…";
 
+function initialQueryParam(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
+}
+
 export function SearchApp() {
-  const [engaged, setEngaged] = useState(false);
-  const [query, setQuery] = useState("");
+  const initialQuery = initialQueryParam();
+  const [engaged, setEngaged] = useState(Boolean(initialQuery));
+  const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState<SearchTab>("all");
   const [items, setItems] = useState<SearchResult[]>([]);
   const [error, setError] = useState("");

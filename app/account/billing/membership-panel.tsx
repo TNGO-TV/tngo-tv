@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { membershipAccount } from "../../../lib/server/membership-account";
+import { PlanChoice } from "../../welcome/plan-buttons";
+import "../../access-kit/access.css";
+import "../../welcome/welcome.css";
 type Model = Awaited<ReturnType<typeof membershipAccount>>;
 const endpoint = "/api/account/subscription/membership/manage";
 const date = (iso: string) =>
@@ -20,7 +23,7 @@ const statuses: Record<string, string> = {
   disputed: "Under review",
 };
 function membershipStatus(data: Model) {
-  if (!data.status) return "Membership opens soon.";
+  if (!data.status) return "No active membership yet. Choose a plan below.";
   if (data.status === "active" && !data.active) return "Period ended";
   return statuses[data.status];
 }
@@ -79,6 +82,7 @@ export default function MembershipPanel() {
       {data && (
         <>
           <p>{membershipStatus(data)}</p>
+          {!data.status && <PlanChoice returnTo="/account/billing" />}
           {data.periodEnd && (
             <p>
               {data.cancelAtPeriodEnd

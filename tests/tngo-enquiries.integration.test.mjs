@@ -43,7 +43,7 @@ test("commits one enquiry, both audits, exact routing evidence and metadata-only
   const e = f.raw.prepare("SELECT * FROM brand_enquiries").get();
   assert.equal(e.organization_id, "org_tngo");
   assert.equal(e.channel_id, "channel_tngo_originals");
-  assert.equal(e.recipient_label, "TNGo Advertising & Sponsorships");
+  assert.equal(e.recipient_label, "TNGO TV Advertising & Sponsorships");
   assert.equal(e.recipient_email, "advertise@tngo.tv");
   assert.equal(e.version, 1);
   assert.equal(e.consent_confirmed, 1);

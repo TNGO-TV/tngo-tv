@@ -6,15 +6,15 @@ function descriptor(intent: TngoEnquiryIntent, label: string, team: string) {
     intent,
     id: `tngo.${intent}`,
     label,
-    consent: `I agree that TNGo may store this enquiry and my contact details and route them to its ${team} team to respond. This does not subscribe me to marketing.`,
+    consent: `I agree that TNGO TV may store this enquiry and my contact details and route them to its ${team} team to respond. This does not subscribe me to marketing.`,
   });
 }
 
 export const TNGO_ENQUIRY_ROUTES = Object.freeze([
-  descriptor("creator", "TNGo Creator Enquiries", "Creator Partnerships"),
-  descriptor("teaching", "TNGo Teaching Partnerships", "Teaching Partners"),
-  descriptor("advertising", "TNGo Advertising & Sponsorships", "Advertising & Sponsorships"),
-  descriptor("brand", "TNGo Brand Partnerships", "Advertising & Sponsorships"),
+  descriptor("creator", "TNGO TV Creator Enquiries", "Creator Partnerships"),
+  descriptor("teaching", "TNGO TV Teaching Partnerships", "Teaching Partners"),
+  descriptor("advertising", "TNGO TV Advertising & Sponsorships", "Advertising & Sponsorships"),
+  descriptor("brand", "TNGO TV Brand Partnerships", "Advertising & Sponsorships"),
 ]);
 
 export function resolveTngoEnquiryRoute(value: unknown) {

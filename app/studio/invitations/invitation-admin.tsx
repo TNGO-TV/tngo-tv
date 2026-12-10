@@ -13,6 +13,9 @@ type Invite = {
   role: InvitationRole;
   brand: string | null;
   status: string;
+  createdAt?: string | null;
+  acceptedAt?: string | null;
+  updatedAt?: string | null;
   expiresAt: string;
 };
 type Data = {
@@ -165,7 +168,21 @@ export function InvitationAdmin() {
                 {invite.brand ? ` · ${invite.brand}` : ""}
               </small>
               <small>
-                {invite.status} · {new Date(invite.expiresAt).toLocaleDateString()}
+                {[
+                  invite.status,
+                  invite.createdAt ? `Sent ${new Date(invite.createdAt).toLocaleDateString()}` : "",
+                  invite.status === "accepted" && invite.acceptedAt
+                    ? `Accepted ${new Date(invite.acceptedAt).toLocaleDateString()}`
+                    : "",
+                  invite.status === "revoked" && invite.updatedAt
+                    ? `Revoked ${new Date(invite.updatedAt).toLocaleDateString()}`
+                    : "",
+                  invite.expiresAt
+                    ? `${invite.status === "expired" ? "Expired" : "Expires"} ${new Date(invite.expiresAt).toLocaleDateString()}`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </small>
             </div>
             <div className="invitationActions">

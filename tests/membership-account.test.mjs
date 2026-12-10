@@ -207,10 +207,11 @@ test("billing panel shows renewal or access end, the matching action and account
       }
       return [initial, () => {}];
     },
+    PlanChoice: () => React.createElement("div", { "data-plan-choice": "true" }),
   };
   try {
     const js = ts.transpileModule(
-      `const {React,useState,useEffect}=globalThis[${JSON.stringify(key)}];\n${body}`,
+      `const {React,useState,useEffect,PlanChoice}=globalThis[${JSON.stringify(key)}];\n${body}`,
       {
         fileName: "membership-panel.tsx",
         compilerOptions: {
@@ -261,7 +262,7 @@ test("billing panel shows renewal or access end, the matching action and account
     assert.match(ending, /Access ends/);
     assert.match(ending, /Resume membership/);
     const empty = render({ status: null, active: false, invoices: [] });
-    assert.match(empty, /Membership opens soon\./);
+    assert.match(empty, /No active membership yet\./);
     assert.match(empty, /No invoices yet\./);
   } finally {
     delete globalThis[key];
