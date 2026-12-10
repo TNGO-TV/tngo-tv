@@ -33,8 +33,9 @@ test("ShopShell draws no header or bottom nav of its own; the site header is the
   assert.doesNotMatch(source, /ShopHeader|shopBottom|<nav/);
 });
 
-test("Operations overview reflects Mux live + VOD engine status", () => {
+test("Operations overview reflects live platform status without placeholder contract copy", () => {
   const source = read("app/studio/page.tsx");
-  assert.match(source, /Mux live \+ VOD active/);
+  assert.match(source, /Platform status/);
+  assert.match(source, /Verified brand channels/);
   assert.doesNotMatch(source, /Provider contract pending/);
 });
