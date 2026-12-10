@@ -151,7 +151,9 @@ export default function ProcessingPage() {
     // Entry reads authenticated health; provider recovery only starts on an explicit action.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
+    const timer = window.setInterval(() => void refresh(), 60_000);
     return () => {
+      window.clearInterval(timer);
       alive.current = false;
       sequence.current += 1;
       inFlight.current = false;
@@ -211,7 +213,7 @@ export default function ProcessingPage() {
               </article>
             ))}
           </section>
-          <section className="processingPanel">
+          <section className="processingPanel" data-heartbeat={health.recovery.heartbeat}>
             <h2>Recovery checks</h2>
             <p>
               {health.recovery.heartbeat === "never_run"

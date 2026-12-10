@@ -1,3 +1,4 @@
+import { logError } from "../lib/server/log";
 import { embedClient, embedRequest, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
 import { PAYWALL_ENFORCED, routeAccess } from "../lib/domain/access";
 import {
@@ -288,17 +289,21 @@ const worker = {
   },
 
   /** Scheduled cron handler: news sync, scheduled news publish, media recovery, account purge, and H5P draft cleanup. */
-  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(syncNews(env, 10 * 60));
+  async scheduled(event: { cron: string }, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (event.cron === "0 10 * * 1" || event.cron === "*/30 4-9 * * 1") {
+      ctx.waitUntil(syncNews(env, 10 * 60).catch((error) => logError("cron.syncNews", error)));
+      return;
+    }
+    if (event.cron !== "*/15 * * * *") return;
     ctx.waitUntil(
-      import("../lib/server/news-schedule").then(({ publishScheduledNews }) =>
-        publishScheduledNews(env.DB),
-      ),
+      import("../lib/server/news-schedule")
+        .then(({ publishScheduledNews }) => publishScheduledNews(env.DB))
+        .catch((error) => logError("cron.publishScheduledNews", error)),
     );
     ctx.waitUntil(
       import("../lib/server/media-recovery")
         .then(({ recoverMediaJobs }) => recoverMediaJobs(env.DB, "cron:media-recovery"))
-        .catch(() => undefined),
+        .catch((error) => logError("cron.recoverMediaJobs", error)),
     );
     if (env.CLERK_SECRET_KEY) {
       const secretKey = env.CLERK_SECRET_KEY;
@@ -308,13 +313,13 @@ const worker = {
             const clerk = createClerkClient({ secretKey });
             return runAccountPurgeBatch(env.DB, (id) => clerk.users.deleteUser(id));
           })
-          .catch(() => undefined),
+          .catch((error) => logError("cron.runAccountPurgeBatch", error)),
       );
     }
     ctx.waitUntil(
-      import("../lib/server/academy-h5p-lifecycle").then(({ collectH5pDrafts }) =>
-        collectH5pDrafts(env.DB, env.BUCKET),
-      ),
+      import("../lib/server/academy-h5p-lifecycle")
+        .then(({ collectH5pDrafts }) => collectH5pDrafts(env.DB, env.BUCKET))
+        .catch((error) => logError("cron.collectH5pDrafts", error)),
     );
   },
 };
