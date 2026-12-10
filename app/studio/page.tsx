@@ -354,8 +354,8 @@ export default function StudioPage() {
             <h2>Start the real TNGO operating system.</h2>
             <p>
               This creates TNGO&apos;s tenant boundary, first-party channels, social destination
-              controls, audit journal and reliable downstream-work queue. It does not connect or
-              simulate a video, social or payment provider.
+              controls and audit journal. It does not connect or simulate a video, social or payment
+              provider.
             </p>
             <button onClick={setup} disabled={working}>
               {working ? "Initialising…" : "Initialise TNGO Studio"}
