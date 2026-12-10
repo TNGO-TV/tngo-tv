@@ -1,31 +1,38 @@
 // Local Mux test service. Probe the actual private source produced by the
 // Story composer before returning asset dimensions to the application.
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
-const run = promisify(execFile);
 
-export function localStoryProvider(directory) {
-  const clip = path.join(directory, "neutral.mp4");
-  execFileSync("ffmpeg", [
-    "-nostdin",
-    "-loglevel",
-    "error",
-    "-f",
-    "lavfi",
-    "-i",
-    "color=c=gray:s=1080x1920:r=15:d=4",
-    "-c:v",
-    "libx264",
-    "-threads",
-    "1",
-    "-pix_fmt",
-    "yuv420p",
-    clip,
-  ]);
+async function probeSource(browser, response) {
+  const page = await browser.newPage();
+  try {
+    const address = "http://story-fixture.test/source";
+    const bytes = Buffer.from(await response.arrayBuffer());
+    await page.route(address, (route) =>
+      route.fulfill({
+        contentType: response.headers.get("content-type") || "video/webm",
+        body: bytes,
+      }),
+    );
+    return await page.evaluate(async (url) => {
+      const video = document.createElement("video");
+      video.muted = true;
+      video.src = url;
+      const ended = new Promise((resolve, reject) => {
+        video.onended = resolve;
+        video.onerror = () => reject(new Error("Story source failed to decode"));
+      });
+      await Promise.all([video.play(), ended]);
+      return { width: video.videoWidth, height: video.videoHeight, duration: video.currentTime };
+    }, address);
+  } finally {
+    await page.close();
+  }
+}
+
+export function localStoryProvider(getBrowser) {
+  const clip = path.resolve("tests/fixtures/media/story-1080x1920.mp4");
   const assets = new Map();
   return {
     clip,
@@ -52,27 +59,10 @@ export function localStoryProvider(directory) {
       if (request.method === "GET" && assets.has(id)) {
         const response = await fetchLocalSource(assets.get(id).href);
         assert.ok(response.ok, "Local Mux could not retrieve the signed source");
-        const file = path.join(directory, id + ".webm");
-        await writeFile(file, Buffer.from(await response.arrayBuffer()));
-        const { stdout } = await run("ffprobe", [
-          "-v",
-          "error",
-          "-select_streams",
-          "v:0",
-          "-show_entries",
-          "stream=width,height:frame=best_effort_timestamp_time",
-          "-of",
-          "json",
-          file,
-        ]);
-        const {
-          streams: [video],
-          frames,
-        } = JSON.parse(stdout);
-        assert.equal(video.width * 16, video.height * 9);
-        const duration =
-          Number(frames.at(-1).best_effort_timestamp_time) -
-          Number(frames[0].best_effort_timestamp_time);
+        const video = await probeSource(getBrowser(), response);
+        assert.equal(video.width, 720);
+        assert.equal(video.height, 1280);
+        const { duration } = video;
         assert.ok(duration > 0 && Number.isFinite(duration));
         return Response.json({
           data: {

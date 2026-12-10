@@ -34,7 +34,7 @@ const ownerPage = {
 };
 const invitees = identities.map((identity) => ({ route: "/welcome", identity }));
 const inbox = await mkdtemp(path.join(tmpdir(), "tngo-test-inbox-"));
-const mux = localStoryProvider(inbox);
+const mux = localStoryProvider(() => browser);
 const seen = new Set();
 const members = [];
 let neutralImage;
