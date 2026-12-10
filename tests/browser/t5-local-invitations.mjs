@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
 
+import { interact } from "./t5-social-interactions.mjs";
 import { localMembershipCheckout } from "./t5-local-checkout.mjs";
 
 const stripe = localMembershipCheckout();
@@ -21,6 +22,7 @@ const ownerPage = { route: "/studio/invitations" };
 const invitees = identities.map((identity) => ({ route: "/welcome", identity }));
 const inbox = await mkdtemp(path.join(tmpdir(), "tngo-test-inbox-"));
 const seen = new Set();
+const members = [];
 let worker,
   browser,
   stage = "fixture startup";
@@ -94,7 +96,7 @@ try {
       serviceWorkers: "block",
     });
     context.setDefaultTimeout(30000);
-    try {
+    {
       const code = String(randomInt(100000, 1000000));
       await context.exposeBinding("finishLocalSignup", async ({ page }) => {
         assert.equal(new URL(page.url()).origin, "https://tngo.tv");
@@ -258,8 +260,10 @@ try {
         }),
         "published",
       );
-    } finally {
-      await context.close();
+      const me = await page.evaluate(
+        async () => (await (await fetch("/api/social/me")).json()).profile,
+      );
+      members.push({ page, profile: me, flareId: new URL(page.url()).pathname.split("/").at(-1) });
     }
     await desk.reload();
     const row = desk.locator(".invitationList article").filter({ hasText: account.identity.email });
@@ -268,6 +272,17 @@ try {
       .first()
       .waitFor();
   }
+  stage = "follow, message, react and moderate";
+  const [member, peer] = members;
+  await interact(
+    member.page,
+    peer.page,
+    desk,
+    member.profile,
+    peer.profile,
+    peer.flareId,
+    "Local test " + randomUUID(),
+  );
   console.log(
     "Two local members joined, completed monthly test checkout and assisted verification, set up Social, and each published a Flare.",
   );

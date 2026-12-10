@@ -10,6 +10,7 @@ import { readFile, writeFile, rename } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
+import { btn, post, interact } from "./t5-social-interactions.mjs";
 
 const required = (name) => {
   if (!process.env[name]) throw new Error(name + " is required");
@@ -25,19 +26,9 @@ const email = required("TNGO_TEST_EMAIL");
 const statePath = required("TNGO_MEMBER_STATE");
 const brand = process.env.TNGO_TEST_BRAND_SLUG || "archon-firearms";
 const tag = "Beta check " + randomUUID();
-const btn = (p, name) => p.getByRole("button", { name, exact: true });
+
 const browser = await launchBrowser(chromium, { headless: false });
 let stage = "sign up";
-async function post(page, suffix, action, method = "POST") {
-  const [r] = await Promise.all([
-    page.waitForResponse(
-      (r) => new URL(r.url()).pathname.endsWith(suffix) && r.request().method() === method,
-    ),
-    action(),
-  ]);
-  assert.ok(r.ok(), stage + " HTTP " + r.status());
-  return r;
-}
 async function actor(state) {
   const context = await browser.newContext({
     baseURL: origin,
@@ -45,18 +36,6 @@ async function actor(state) {
   });
   context.setDefaultTimeout(30000);
   return context.newPage();
-}
-async function follow(page, id) {
-  await page.goto("/social/profiles/" + encodeURIComponent(id));
-  const profile = page.locator("header.sx-profile");
-  await profile.waitFor();
-  const path = "/profiles/" + id + "/follow";
-  const following = btn(profile, "Following");
-  if (await following.isVisible()) {
-    await post(page, path, () => following.click());
-  }
-  await post(page, path, () => btn(profile, "Follow").click());
-  await following.waitFor();
 }
 async function publishFlare(actor, caption) {
   await actor.goto("/social/create");
@@ -223,37 +202,9 @@ async function social(member, peer, owner) {
   await member.goto("/brands/" + encodeURIComponent(brand));
   await post(member, "/follow", () => btn(member, "Follow").click(), "PUT");
   await btn(member, "Following").waitFor();
-  await follow(member, other.id);
-  await follow(peer, me.id);
-  await member.goto("/social/messages/" + encodeURIComponent(other.id));
-  await member.locator("#social-message-input").fill(tag);
-  await post(member, "/messages/" + other.id, () => btn(member, "Send").click());
-  await peer.goto("/social/messages/" + encodeURIComponent(me.id));
-  await peer.getByText(tag, { exact: true }).last().waitFor();
-  stage = "Flare interactions and moderation";
-  const detail = "/social/flares/" + encodeURIComponent(await publishFlare(peer, tag + " peer"));
-  await member.goto(detail);
-  const card = member.locator('article[data-detail="true"]');
-  await post(member, "/reaction", () => btn(card, "Hit").click());
-  await btn(card, "Flip").click();
-  await post(member, "/reaction", () => btn(member, "Flip to my followers").click());
-  await post(member, "/reaction", () => btn(card, "Save to Bunker").click());
-  await card.getByRole("link", { name: "Reply" }).click();
-  await member.getByPlaceholder("Add a comment").fill(tag);
-  await btn(member, "Comment").click();
-  await member.locator(".sx-comment").getByText(tag, { exact: true }).first().waitFor();
-  await member.goto(detail);
-  await card.getByLabel("More actions").click();
-  await btn(card, "Report").click();
-  const report = member.getByRole("dialog");
-  await report.getByRole("radio").last().check();
-  await report.getByLabel("Anything else we should know").fill(tag);
-  await post(member, "/reports", () => btn(report, "Send report").click());
-  await owner.goto("/studio/social-moderation");
-  const row = owner.locator("button.moderationRow").filter({ hasText: tag });
-  await row.click();
-  await btn(owner, "Accept").click();
-  await row.waitFor({ state: "detached" });
+  stage = "follow, message, react and moderate";
+  const flareId = await publishFlare(peer, tag + " peer");
+  await interact(member, peer, owner, me, other, flareId, tag);
   stage = "brand feed";
   await member.goto("/social");
   await member.getByText("For you", { exact: true }).first().click();
