@@ -156,6 +156,10 @@ jobs:
           path: dist/
       - name: Check every page
         run: node scripts/acceptance/rendered-pages-check.mjs --width=${{ matrix.width }}
+      - name: Click through Studio areas
+        env:
+          TNGO_RENDER_WIDTH: ${{ matrix.width }}
+        run: node --test tests/browser/t10-studio-tabs.mjs
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
