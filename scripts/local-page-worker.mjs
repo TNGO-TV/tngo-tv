@@ -4,9 +4,15 @@ import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { readFile, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
+import { Log, LogLevel } from "miniflare";
 import { createWorker, textBindings } from "../tests/support/miniflare.mjs";
 import { checkerSessions, checkerIdentity, checkerAccountId } from "./local-sessions.mjs";
-export async function startCheckerWorker(root, pages, setup = {}) {
+export async function startCheckerWorker(
+  root,
+  pages,
+  setup = {},
+  { freshInvitees = [], mailDirectory } = {},
+) {
   let state, server;
   async function close() {
     try {
@@ -111,7 +117,9 @@ export async function startCheckerWorker(root, pages, setup = {}) {
         );
         db.exec(await readFile(path.join(root, fixture), "utf8"));
       }
+      const fresh = new Set(freshInvitees.map(checkerAccountId));
       for (const identity of new Set(identities.map(checkerAccountId))) {
+        if (fresh.has(identity)) continue;
         db.prepare(
           "INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version) VALUES (?,'active','2099-01-01',0,?,?,0,1)",
         ).run(identity, "customer-" + identity, "sub-" + identity);
@@ -161,11 +169,23 @@ export async function startCheckerWorker(root, pages, setup = {}) {
           BUCKET: { type: "r2", name: "checker-local" },
           ASSETS: { type: "assets" },
           ...textBindings({ ...sessions.bindings, ...playbackBindings }),
+          ...(mailDirectory
+            ? {
+                EMAIL: {
+                  type: "send-email",
+                  allowedDestinationAddresses: freshInvitees.map((user) => user.email),
+                },
+              }
+            : {}),
         },
       },
       {
         host: "127.0.0.1",
         port: 0,
+        // Local mail writes into this run’s private inbox. Miniflare info logs include bodies.
+        ...(mailDirectory
+          ? { https: true, resourceTmpPath: mailDirectory, log: new Log(LogLevel.ERROR) }
+          : {}),
         resourcePersistencePath: path.join(state, "v3"),
         dev: { outboundService: { type: "fetcher", handler: sessions.outbound } },
       },
@@ -177,7 +197,8 @@ export async function startCheckerWorker(root, pages, setup = {}) {
       origin,
       close,
       hasIdentity: (page) => Boolean(checkerIdentity(page)),
-      configure: (context, page) => sessions.configure(context, origin, checkerIdentity(page)),
+      configure: (context, page) =>
+        sessions.configure(context, origin, checkerIdentity(page), Boolean(mailDirectory)),
     };
   } catch (error) {
     await close();

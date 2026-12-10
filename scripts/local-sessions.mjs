@@ -82,8 +82,10 @@ export function checkerSessions(identities) {
       }
       return new Response(null, { status: 404 });
     },
-    async configure(context, origin, identity) {
-      assert.equal(new URL(origin).hostname, "127.0.0.1");
+    async configure(context, localOrigin, identity, canonicalMail = false) {
+      assert.equal(new URL(localOrigin).hostname, "127.0.0.1");
+      // The invite-email test resolves tngo.tv exclusively to this local TLS Worker.
+      const origin = canonicalMail ? "https://tngo.tv" : localOrigin;
       if (!identity) return;
       const id = subject(identity);
       assert(users.has(id));
