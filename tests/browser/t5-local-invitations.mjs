@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
-import { launchBrowser } from "../support/browser.mjs";
+import { launchMediaBrowser } from "../support/browser.mjs";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
 
 import { publicBrandFixture } from "./t5-local-brand.mjs";
@@ -79,7 +79,7 @@ try {
   assert.equal(destination.protocol, "https:");
   // The mail renderer accepts only tngo.tv. Map it to the disposable TLS
   // listener; every other hostname is unresolvable in this browser.
-  browser = await launchBrowser(chromium, {
+  browser = await launchMediaBrowser(chromium, {
     args: [
       "--no-proxy-server",
       "--host-resolver-rules=MAP tngo.tv 127.0.0.1:" + destination.port + ", MAP * ~NOTFOUND",

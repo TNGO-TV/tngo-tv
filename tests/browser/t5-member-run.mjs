@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
-import { launchBrowser } from "../support/browser.mjs";
+import { launchMediaBrowser } from "../support/browser.mjs";
 import {
   btn,
   post,
@@ -36,7 +36,7 @@ const statePath = required("TNGO_MEMBER_STATE");
 const brand = process.env.TNGO_TEST_BRAND_SLUG;
 const tag = "Beta check " + randomUUID();
 
-const browser = await launchBrowser(chromium, { headless: false });
+const browser = await launchMediaBrowser(chromium, { headless: false });
 let stage = "sign up";
 async function actor(state) {
   const context = await browser.newContext({
