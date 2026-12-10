@@ -16,7 +16,7 @@ const email = live ? required("TNGO_TEST_EMAIL") : "learner@tngo.test";
 const ownerState = live && required("TNGO_OWNER_STATE");
 const learnerState = live && required("TNGO_LEARNER_STATE");
 const video = live && required("TNGO_TEST_CLIP");
-const fixture = live ? null : await startAcademyWorker({ forwardStripe: false });
+const fixture = live ? null : await startAcademyWorker({ forwardStripe: false, paidLearner: true });
 const origin = fixture?.origin ?? "https://tngo.tv";
 const title = "Academy beta check " + randomUUID();
 const button = (scope, name) => scope.getByRole("button", { name, exact: true });
