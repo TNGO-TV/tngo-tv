@@ -8,6 +8,7 @@ import type { CalendarEvent } from "../lib/domain/calendar";
 import type { HomepageContent } from "../lib/domain/homepage";
 import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
+import { TngoActionIcon, type TngoActionKind } from "./ui/tngo-action-icons";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -92,12 +93,17 @@ const FORMATS = [
   },
 ] as const;
 
-const SOCIAL_ACTIONS = [
-  { name: "Hit", meaning: "Like", desc: "For a Like" },
-  { name: "Miss", meaning: "Dislike", desc: "For a dud" },
-  { name: "Flip", meaning: "Share", desc: "Share" },
-  { name: "Bunker", meaning: "Save", desc: "Save for later" },
-] as const;
+const SOCIAL_ACTIONS: ReadonlyArray<{
+  kind: TngoActionKind;
+  name: string;
+  meaning: string;
+  desc: string;
+}> = [
+  { kind: "hit", name: "Hit", meaning: "Like", desc: "For a Like" },
+  { kind: "miss", name: "Miss", meaning: "Dislike", desc: "For a dud" },
+  { kind: "flip", name: "Flip", meaning: "Share", desc: "Share" },
+  { kind: "bunker", name: "Bunker", meaning: "Save", desc: "Save for later" },
+];
 
 const OPPORTUNITIES = [
   {
@@ -995,13 +1001,18 @@ export function HomepageView(props: {
                 <div className="mt-6 grid grid-cols-2 gap-3">
                   {SOCIAL_ACTIONS.map((act) => (
                     <div key={act.name} className="border border-tv-line bg-tv-panel p-4">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-bold text-white">{act.name}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 text-sm font-bold text-white">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-tv-lime/35 bg-tv-lime/10 text-tv-lime">
+                            <TngoActionIcon kind={act.kind} size={15} />
+                          </span>
+                          {act.name}
+                        </span>
                         <span className="tv-mono text-[11px] font-semibold text-tv-lime">
                           {act.meaning}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-tv-muted">{act.desc}</p>
+                      <p className="mt-2 text-xs text-tv-muted">{act.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -1040,12 +1051,14 @@ export function HomepageView(props: {
                 ) : null}
               </div>
 
-              {/* Interactive Social Card Preview */}
+              {/* Interactive Social Phone Preview — matches real Flares & Stories mobile UI */}
               <div className="lg:col-span-6">
-                <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-[#363C45] bg-tv-panel">
-                  <div className="flex items-center justify-between border-b border-tv-line bg-tv-ink px-4 py-3">
+                <div className="mx-auto max-w-[360px] overflow-hidden rounded-[26px] border-2 border-[#363C45] bg-tv-panel shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-tv-line bg-tv-ink px-4 py-2.5">
                     <span className="tv-mono text-xs font-bold text-white">TNGO SOCIAL</span>
-                    <span className="tv-mono text-[11px] text-tv-muted">MEMBER FEED</span>
+                    <span className="tv-mono text-[11px] text-tv-muted">
+                      {socialTab === "stories" ? "STORIES · 9:16" : "FLARES · 4:5"}
+                    </span>
                   </div>
 
                   <div
@@ -1057,7 +1070,7 @@ export function HomepageView(props: {
                       role="tab"
                       aria-selected={socialTab === "posts"}
                       onClick={() => setSocialTab("posts")}
-                      className={`min-h-[40px] border-b-2 text-xs font-semibold ${
+                      className={`min-h-[38px] border-b-2 text-xs font-semibold ${
                         socialTab === "posts"
                           ? "border-tv-lime text-white"
                           : "border-transparent text-tv-muted"
@@ -1070,7 +1083,7 @@ export function HomepageView(props: {
                       role="tab"
                       aria-selected={socialTab === "stories"}
                       onClick={() => setSocialTab("stories")}
-                      className={`min-h-[40px] border-b-2 text-xs font-semibold ${
+                      className={`min-h-[38px] border-b-2 text-xs font-semibold ${
                         socialTab === "stories"
                           ? "border-tv-lime text-white"
                           : "border-transparent text-tv-muted"
@@ -1080,74 +1093,177 @@ export function HomepageView(props: {
                     </button>
                   </div>
 
-                  <div className="p-4">
-                    <SlotVisual
-                      record={
-                        appScreenRecord ?? slotMap.get(socialTab === "posts" ? "flares" : "stories")
-                      }
-                      fallbackLabel={socialTab === "posts" ? "Flares photo post" : "Video story"}
-                      aspectClass={socialTab === "posts" ? "aspect-[4/5]" : "aspect-[9/14]"}
-                    />
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="tv-mono text-[11px] font-semibold text-tv-lime">
-                        {socialTab === "posts"
-                          ? "FLARES · PHOTO POSTS"
-                          : "STORIES · VERTICAL VIDEO"}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
-                      {socialTab === "posts"
-                        ? "Static photo posts for builds, optics, target groups, and range logs."
-                        : "Vertical video updates from range sessions, matches, and workshops."}
-                    </p>
-                  </div>
+                  {socialTab === "stories" ? (
+                    /* Authentic Vertical Stories Player View with overlaid right-rail action icons */
+                    <div className="relative bg-tv-ink">
+                      {/* Story progress bars */}
+                      <div
+                        className="pointer-events-none absolute inset-x-3 top-3 z-20 grid grid-cols-3 gap-1.5"
+                        aria-hidden="true"
+                      >
+                        <span className="h-0.5 rounded-full bg-tv-lime" />
+                        <span className="h-0.5 rounded-full bg-white/30" />
+                        <span className="h-0.5 rounded-full bg-white/30" />
+                      </div>
 
-                  <div className="grid grid-cols-4 gap-1 border-t border-tv-line bg-tv-ink p-2">
-                    <button
-                      type="button"
-                      aria-pressed={activeReaction === "hit"}
-                      onClick={() => setActiveReaction((prev) => (prev === "hit" ? null : "hit"))}
-                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
-                        activeReaction === "hit"
-                          ? "bg-tv-lime text-tv-ink"
-                          : "text-tv-muted hover:text-white"
-                      }`}
-                    >
-                      Hit
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={activeReaction === "miss"}
-                      onClick={() => setActiveReaction((prev) => (prev === "miss" ? null : "miss"))}
-                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
-                        activeReaction === "miss"
-                          ? "bg-tv-line text-white"
-                          : "text-tv-muted hover:text-white"
-                      }`}
-                    >
-                      Miss
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={flipped}
-                      onClick={() => setFlipped((prev) => !prev)}
-                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
-                        flipped ? "text-tv-lime" : "text-tv-muted hover:text-white"
-                      }`}
-                    >
-                      {flipped ? "Flipped" : "Flip"}
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={bunkered}
-                      onClick={() => setBunkered((prev) => !prev)}
-                      className={`tv-mono min-h-[36px] text-[11px] font-semibold ${
-                        bunkered ? "text-tv-lime" : "text-tv-muted hover:text-white"
-                      }`}
-                    >
-                      {bunkered ? "Bunkered" : "Bunker"}
-                    </button>
-                  </div>
+                      <SlotVisual
+                        record={slotMap.get("stories") ?? appScreenRecord}
+                        fallbackLabel="Upload a 9:16 vertical video to the Stories slot in /studio/homepage"
+                        aspectClass="aspect-[9/15]"
+                      />
+
+                      {/* Right-rail Stories vertical icon stack */}
+                      <div
+                        className="absolute right-3 bottom-16 z-20 flex flex-col items-center gap-2.5"
+                        aria-label="Story actions"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={activeReaction === "hit"}
+                          onClick={() =>
+                            setActiveReaction((prev) => (prev === "hit" ? null : "hit"))
+                          }
+                          className={`flex flex-col items-center gap-0.5 rounded-full p-2 backdrop-blur-md transition ${
+                            activeReaction === "hit"
+                              ? "bg-tv-lime text-tv-ink"
+                              : "bg-black/65 text-white hover:text-tv-lime"
+                          }`}
+                        >
+                          <TngoActionIcon kind="hit" size={18} />
+                          <span className="tv-mono text-[9px] font-bold">Hit</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={activeReaction === "miss"}
+                          onClick={() =>
+                            setActiveReaction((prev) => (prev === "miss" ? null : "miss"))
+                          }
+                          className={`flex flex-col items-center gap-0.5 rounded-full p-2 backdrop-blur-md transition ${
+                            activeReaction === "miss"
+                              ? "bg-white text-tv-ink"
+                              : "bg-black/65 text-white hover:text-tv-lime"
+                          }`}
+                        >
+                          <TngoActionIcon kind="miss" size={18} />
+                          <span className="tv-mono text-[9px] font-bold">Miss</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={flipped}
+                          onClick={() => setFlipped((prev) => !prev)}
+                          className={`flex flex-col items-center gap-0.5 rounded-full p-2 backdrop-blur-md transition ${
+                            flipped
+                              ? "bg-tv-lime text-tv-ink"
+                              : "bg-black/65 text-white hover:text-tv-lime"
+                          }`}
+                        >
+                          <TngoActionIcon kind="flip" size={18} />
+                          <span className="tv-mono text-[9px] font-bold">
+                            {flipped ? "Flipped" : "Flip"}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={bunkered}
+                          onClick={() => setBunkered((prev) => !prev)}
+                          className={`flex flex-col items-center gap-0.5 rounded-full p-2 backdrop-blur-md transition ${
+                            bunkered
+                              ? "bg-tv-lime text-tv-ink"
+                              : "bg-black/65 text-white hover:text-tv-lime"
+                          }`}
+                        >
+                          <TngoActionIcon kind="bunker" size={18} />
+                          <span className="tv-mono text-[9px] font-bold">
+                            {bunkered ? "Saved" : "Bunker"}
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Bottom Story caption gradient */}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-4 pr-16">
+                        <span className="tv-mono text-[10px] font-bold tracking-wider text-tv-lime">
+                          STORIES · VERTICAL VIDEO
+                        </span>
+                        <p className="mt-1 text-xs leading-snug text-white/90">
+                          Vertical video updates from range sessions, matches, and workshops.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Flares Photo Post View with custom SVG icon action bar */
+                    <>
+                      <div className="p-3">
+                        <SlotVisual
+                          record={slotMap.get("flares") ?? appScreenRecord}
+                          fallbackLabel="Flares photo post"
+                          aspectClass="aspect-[4/5]"
+                        />
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <span className="tv-mono text-[11px] font-semibold text-tv-lime">
+                            FLARES · PHOTO POSTS
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-tv-muted">
+                          Static photo posts for builds, optics, target groups, and range logs.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1 border-t border-tv-line bg-tv-ink p-2">
+                        <button
+                          type="button"
+                          aria-pressed={activeReaction === "hit"}
+                          onClick={() =>
+                            setActiveReaction((prev) => (prev === "hit" ? null : "hit"))
+                          }
+                          className={`tv-mono flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-md text-[10px] font-semibold ${
+                            activeReaction === "hit"
+                              ? "bg-tv-lime text-tv-ink"
+                              : "text-tv-muted hover:text-white"
+                          }`}
+                        >
+                          <TngoActionIcon kind="hit" size={16} />
+                          <span>Hit</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={activeReaction === "miss"}
+                          onClick={() =>
+                            setActiveReaction((prev) => (prev === "miss" ? null : "miss"))
+                          }
+                          className={`tv-mono flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-md text-[10px] font-semibold ${
+                            activeReaction === "miss"
+                              ? "bg-tv-line text-white"
+                              : "text-tv-muted hover:text-white"
+                          }`}
+                        >
+                          <TngoActionIcon kind="miss" size={16} />
+                          <span>Miss</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={flipped}
+                          onClick={() => setFlipped((prev) => !prev)}
+                          className={`tv-mono flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-md text-[10px] font-semibold ${
+                            flipped ? "text-tv-lime" : "text-tv-muted hover:text-white"
+                          }`}
+                        >
+                          <TngoActionIcon kind="flip" size={16} />
+                          <span>{flipped ? "Flipped" : "Flip"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={bunkered}
+                          onClick={() => setBunkered((prev) => !prev)}
+                          className={`tv-mono flex min-h-[40px] flex-col items-center justify-center gap-0.5 rounded-md text-[10px] font-semibold ${
+                            bunkered ? "text-tv-lime" : "text-tv-muted hover:text-white"
+                          }`}
+                        >
+                          <TngoActionIcon kind="bunker" size={16} />
+                          <span>{bunkered ? "Bunkered" : "Bunker"}</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

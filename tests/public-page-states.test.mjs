@@ -175,6 +175,7 @@ const loadHomeView = (viewport) =>
     HomepagePartnerSlot: () => null,
     SiteHeader: () => null,
     TngoAgeGate: () => null,
+    TngoActionIcon: ({ kind }) => React.createElement("svg", { "data-icon": kind }),
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
     hasCustomerSession: () => false,
     subscribeCustomerSession: () => () => {},
