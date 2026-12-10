@@ -17,7 +17,7 @@ export function localStoryProvider(directory) {
     "-f",
     "lavfi",
     "-i",
-    "color=c=gray:s=1080x1920:r=15:d=2",
+    "color=c=gray:s=1080x1920:r=15:d=4",
     "-c:v",
     "libx264",
     "-threads",
@@ -47,6 +47,8 @@ export function localStoryProvider(directory) {
         return Response.json({ data: { id } });
       }
       const id = pathname.split("/").at(-1);
+      if (request.method === "DELETE" && assets.delete(id))
+        return new Response(null, { status: 204 });
       if (request.method === "GET" && assets.has(id)) {
         const response = await fetchLocalSource(assets.get(id).href);
         assert.ok(response.ok, "Local Mux could not retrieve the signed source");

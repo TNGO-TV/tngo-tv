@@ -11,7 +11,7 @@ export async function startCheckerWorker(
   root,
   pages,
   setup = {},
-  { freshInvitees = [], mailDirectory, localStripe, localMux } = {},
+  { freshInvitees = [], mailDirectory, localStripe, localMux, localDeletion } = {},
 ) {
   let state, server;
   async function close() {
@@ -36,7 +36,7 @@ export async function startCheckerWorker(
     await mkdir(temporaryRoot, { recursive: true });
     state = await mkdtemp(path.join(temporaryRoot, "tngo-checker-"));
     const identities = pages.map((page) => checkerIdentity(page)).filter(Boolean);
-    const sessions = checkerSessions(identities);
+    const sessions = checkerSessions(identities, localDeletion);
     const filmFixture = pages.some(
       (page) => page.fixture === "tests/fixtures/pages/zinzan-film.sql",
     );
@@ -172,6 +172,7 @@ export async function startCheckerWorker(
           ...textBindings({
             ...sessions.bindings,
             ...playbackBindings,
+            ...localDeletion?.bindings,
             ...localStripe?.bindings,
             ...localMux?.bindings,
           }),
@@ -215,6 +216,12 @@ export async function startCheckerWorker(
     return {
       origin,
       close,
+      ...(mailDirectory
+        ? {
+            localDatabase: await server.getD1Database("DB"),
+            localMedia: await server.getR2Bucket("BUCKET"),
+          }
+        : {}),
       hasIdentity: (page) => Boolean(checkerIdentity(page)),
       configure: (context, page) =>
         sessions.configure(context, origin, checkerIdentity(page), Boolean(mailDirectory)),

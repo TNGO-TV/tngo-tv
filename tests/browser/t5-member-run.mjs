@@ -10,7 +10,16 @@ import { readFile, writeFile, rename } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
-import { btn, post, interact, publishStory } from "./t5-social-interactions.mjs";
+import {
+  btn,
+  post,
+  interact,
+  publishStory,
+  followBrand,
+  checkBrandFeed,
+  checkPreferences,
+  requestDeletion,
+} from "./t5-social-interactions.mjs";
 
 const required = (name) => {
   if (!process.env[name]) throw new Error(name + " is required");
@@ -24,7 +33,7 @@ assert.ok(
 );
 const email = required("TNGO_TEST_EMAIL");
 const statePath = required("TNGO_MEMBER_STATE");
-const brand = process.env.TNGO_TEST_BRAND_SLUG || "archon-firearms";
+const brand = process.env.TNGO_TEST_BRAND_SLUG;
 const tag = "Beta check " + randomUUID();
 
 const browser = await launchBrowser(chromium, { headless: false });
@@ -49,37 +58,7 @@ async function publishFlare(actor, caption) {
   return id;
 }
 async function exerciseSettings(page) {
-  await page.goto("/account/settings");
-  await page.getByLabel("Bio", { exact: true }).fill(tag);
-  for (const label of ["Email notifications", "Private profile"]) {
-    const control = page.getByRole("checkbox", { name: label });
-    await control.setChecked(!(await control.isChecked()));
-  }
-  await btn(page.getByRole("group", { name: "Comments", exact: true }), "Followers").click();
-  for (const name of [
-    "Follows",
-    "Comments",
-    "Replies",
-    "Hits",
-    "Flips",
-    "Upload published",
-    "Course receipt",
-  ]) {
-    const group = page
-      .locator('[aria-labelledby="settings-notifications"]')
-      .getByRole("group", { name, exact: true });
-    await group.locator('button[aria-pressed="false"]').click();
-  }
-  await post(page, "/preferences", () => btn(page, "Save changes").click(), "PATCH");
-  await page.getByText("Changes saved.", { exact: true }).waitFor();
-  await page.reload();
-  assert.equal(await page.getByLabel("Bio", { exact: true }).inputValue(), tag);
-  const toggle = btn(page, "Blocked accounts");
-  await toggle.click();
-  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
-  await toggle.click();
-  const exportUrl = await page.getByRole("link", { name: "Download data" }).getAttribute("href");
-  assert.ok((await page.request.get(exportUrl)).ok());
+  await checkPreferences(page, tag);
   for (const control of [
     btn(page, email),
     btn(page, "Change password"),
@@ -183,16 +162,12 @@ async function social(member, peer, owner) {
   await publishFlare(member, tag);
   await publishStory(member, required("TNGO_TEST_STORY_VIDEO"), tag);
   stage = "follow and message";
-  await member.goto("/brands/" + encodeURIComponent(brand));
-  await post(member, "/follow", () => btn(member, "Follow").click(), "PUT");
-  await btn(member, "Following").waitFor();
+  await followBrand(member, brand);
   stage = "follow, message, react and moderate";
   const flareId = await publishFlare(peer, tag + " peer");
   await interact(member, peer, owner, me, other, flareId, tag);
   stage = "brand feed";
-  await member.goto("/social");
-  await member.getByText("For you", { exact: true }).first().click();
-  await member.locator("article.sx-brandFlare").first().waitFor();
+  await checkBrandFeed(member);
   stage = "account settings";
   await exerciseSettings(member);
   await btn(member, "Sign out").click();
@@ -214,14 +189,7 @@ async function deleteReleasedAccount(member, peer) {
   await member.goto("/account/settings");
   const me = (await (await member.request.get("/api/social/me")).json()).profile;
   assert.ok(me?.id, "Disposable Social identity is required");
-  assert.ok(await btn(member, email).isVisible(), "Signed-in identity does not match invitee");
-  await btn(member, "Delete account").click();
-  const deletion = member.getByRole("dialog");
-  await deletion.getByLabel("Type DELETE").fill("DELETE");
-  const deleted = await (
-    await post(member, "/api/account/delete", () => btn(deletion, "Delete account").click())
-  ).json();
-  assert.equal(deleted.deleted, true);
+  await requestDeletion(member, email);
   const end = Date.now() + 600000;
   do {
     const response = await peer.request.get("/api/social/profiles/" + encodeURIComponent(me.id));

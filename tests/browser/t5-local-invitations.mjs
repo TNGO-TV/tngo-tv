@@ -10,8 +10,16 @@ import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
 
+import { publicBrandFixture } from "./t5-local-brand.mjs";
+import { localClerkDeletion, proveLocalDeletion } from "./t5-local-deletion.mjs";
 import { localStoryProvider } from "./t5-local-story.mjs";
-import { interact, publishStory } from "./t5-social-interactions.mjs";
+import {
+  interact,
+  publishStory,
+  followBrand,
+  checkBrandFeed,
+  checkPreferences,
+} from "./t5-social-interactions.mjs";
 import { localMembershipCheckout } from "./t5-local-checkout.mjs";
 
 const stripe = localMembershipCheckout();
@@ -19,12 +27,17 @@ const identities = ["first", "second"].map((name) => ({
   id: "fixture_" + name,
   email: name + "@tngo.test",
 }));
-const ownerPage = { route: "/studio/invitations" };
+const deletion = localClerkDeletion([identities[0]]);
+const ownerPage = {
+  route: "/studio/invitations",
+  fixture: "tests/fixtures/pages/brand-studio.sql",
+};
 const invitees = identities.map((identity) => ({ route: "/welcome", identity }));
 const inbox = await mkdtemp(path.join(tmpdir(), "tngo-test-inbox-"));
 const mux = localStoryProvider(inbox);
 const seen = new Set();
 const members = [];
+let neutralImage;
 let worker,
   browser,
   stage = "fixture startup";
@@ -53,7 +66,13 @@ try {
     process.cwd(),
     [ownerPage, ...invitees],
     {},
-    { freshInvitees: identities, mailDirectory: inbox, localStripe: stripe, localMux: mux },
+    {
+      freshInvitees: identities,
+      mailDirectory: inbox,
+      localStripe: stripe,
+      localMux: mux,
+      localDeletion: deletion,
+    },
   );
   const destination = new URL(worker.origin);
   assert.equal(destination.hostname, "127.0.0.1");
@@ -240,11 +259,12 @@ try {
         paint.fillRect(0, 0, 1080, 1350);
         return canvas.toDataURL("image/png").split(",")[1];
       });
+      neutralImage = Buffer.from(photo, "base64");
       await page.goto("/social/create");
       await page.locator('input[type="file"]').setInputFiles({
         name: "neutral.png",
         mimeType: "image/png",
-        buffer: Buffer.from(photo, "base64"),
+        buffer: neutralImage,
       });
       await page.getByRole("textbox", { name: "Caption" }).fill("Local " + account.identity.id);
       const published = page.waitForResponse(
@@ -287,12 +307,29 @@ try {
     peer.flareId,
     "Local test " + randomUUID(),
   );
+  stage = "brand follow and brand feed";
+  const brand = await publicBrandFixture(desk, worker, neutralImage);
+  await followBrand(member.page, brand);
+  await checkBrandFeed(member.page);
+  const card = member.page
+    .locator("article.sx-brandFlare")
+    .filter({ hasText: "Local brand fixture" });
+  await card.waitFor();
+  await member.page.waitForFunction(() =>
+    [...document.querySelectorAll("article.sx-brandFlare img")].some(
+      (img) => img.complete && img.naturalWidth > 0,
+    ),
+  );
+  stage = "member settings";
+  await checkPreferences(member.page, "Local settings");
+  stage = "local Clerk deletion and D1 erasure proof";
+  await proveLocalDeletion(member, peer, identities[0], worker, deletion);
   console.log(
-    "Local checkout, verification, Social onboarding, two Flares, a Story, messaging, reactions and moderation passed.",
+    "Local invited member journey passed. D1 verified paid membership, Flares, Story, follows, message, resolved report and deletion after the signed Clerk event.",
   );
 } catch (error) {
-  const line = error.stack?.match(/t5-local-invitations\.mjs:(\d+)/)?.[1];
-  console.error("Failure at script line " + (line ?? "unknown") + " (" + error.name + ")");
+  const at = error.stack?.match(/t5-[a-z-]+\.mjs:\d+/g)?.join(", ") || "unknown";
+  console.error("Failure at " + at + " (" + error.name + ")");
   console.error("Local invitation check failed at " + stage);
   process.exitCode = 1;
 } finally {
