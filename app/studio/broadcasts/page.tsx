@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TngoPlayer } from "../../player/tngo-player";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import "./broadcasts.css";
 import { BROADCAST_INGEST, formatBroadcastSchedule } from "../../../lib/domain/broadcast-control";
@@ -30,14 +31,6 @@ const serviceHelp: Record<string, { where: string; href: string; note: string }>
   },
 };
 
-type Profile = {
-  id: string;
-  provider: string;
-  label: string;
-  profileUrl: string;
-  visibility: string;
-  version: number;
-};
 type Destination = {
   id: string;
   provider: string;
@@ -58,18 +51,12 @@ type BroadcastEvent = {
   version: number;
 };
 type Data = {
-  profiles: Profile[];
   destinations: Destination[];
   events: BroadcastEvent[];
-  programmes: Array<{ id: string; title: string; status: string }>;
-  executor: { prerecordedPlayoutConfigured: boolean; reason: string };
 };
 const empty: Data = {
-  profiles: [],
   destinations: [],
   events: [],
-  programmes: [],
-  executor: { prerecordedPlayoutConfigured: false, reason: "" },
 };
 
 export default function BroadcastStudioPage() {
@@ -81,18 +68,14 @@ export default function BroadcastStudioPage() {
   const [url, setUrl] = useState(BROADCAST_INGEST.youtube.defaultUrl ?? "");
   const [streamKey, setStreamKey] = useState("");
   const [title, setTitle] = useState("");
-  const [sourceType, setSourceType] = useState("live_encoder");
   const [contentPolicy, setContentPolicy] = useState("general");
   const [selected, setSelected] = useState<string[]>([]);
   const [ack, setAck] = useState(false);
-  const [programmeId, setProgrammeId] = useState("");
-  const [scheduledFor, setScheduledFor] = useState("");
   const [revealed, setRevealed] = useState<{
     eventId: string;
     url: string;
     streamKey: string;
   } | null>(null);
-  const [profileDrafts, setProfileDrafts] = useState<Record<string, string>>({});
   const eventCreateKey = useRef(crypto.randomUUID());
   const operationKeys = useRef(new Map<string, string>());
   const revocationKeys = useRef(new Map<string, string>());
@@ -167,14 +150,11 @@ export default function BroadcastStudioPage() {
     const success = await post({
       action: "create_event",
       title,
-      sourceType,
+      sourceType: "live_encoder",
       contentPolicy,
       destinationIds: selected,
       policyAcknowledged: ack,
       idempotencyKey: eventCreateKey.current,
-      programmeId: sourceType === "prerecorded_programme" ? programmeId : undefined,
-      scheduledFor:
-        sourceType === "prerecorded_programme" ? new Date(scheduledFor).toISOString() : undefined,
     });
     if (success) eventCreateKey.current = crypto.randomUUID();
   }
@@ -208,16 +188,6 @@ export default function BroadcastStudioPage() {
     setRevealed({ eventId: item.id, ...payload.ingest });
   }
 
-  async function updateProfile(profile: Profile, visibility: "public" | "hidden") {
-    await post({
-      action: "update_profile",
-      profileId: profile.id,
-      profileUrl: profileDrafts[profile.id] ?? profile.profileUrl,
-      visibility,
-      version: profile.version,
-    });
-  }
-
   async function revoke(item: Destination) {
     setRevealed(null);
     setBusy(true);
@@ -247,7 +217,7 @@ export default function BroadcastStudioPage() {
         <div>
           <p>OWNER ONLY · FIRST-PARTY CONTROL ROOM</p>
           <h1>Broadcast Studio</h1>
-          <span>Live encoder simulcast and scheduled-screening readiness for TNGO Originals.</span>
+          <span>Send a live encoder feed to your selected destinations.</span>
         </div>
         <Link href="/studio" onClick={() => setRevealed(null)}>
           Back to Studio
@@ -263,49 +233,6 @@ export default function BroadcastStudioPage() {
           {notice}
         </div>
       )}
-
-      <section aria-labelledby="profiles-heading">
-        <h2 id="profiles-heading">Official TNGO profiles</h2>
-        <p>Public profile links do not authorize livestreaming or supply stream keys.</p>
-        <div className="broadcastProfiles">
-          {data.profiles.map((profile) => (
-            <span key={profile.id}>
-              <a href={profile.profileUrl} target="_blank" rel="noreferrer">
-                {profile.label}
-              </a>
-              <label>
-                Public profile URL
-                <input
-                  value={profileDrafts[profile.id] ?? profile.profileUrl}
-                  onChange={(event) =>
-                    setProfileDrafts((current) => ({
-                      ...current,
-                      [profile.id]: event.target.value,
-                    }))
-                  }
-                />
-              </label>
-              <button
-                onClick={() =>
-                  void updateProfile(profile, profile.visibility as "public" | "hidden")
-                }
-              >
-                Save URL
-              </button>
-              <button
-                onClick={() =>
-                  void updateProfile(profile, profile.visibility === "public" ? "hidden" : "public")
-                }
-              >
-                {profile.visibility === "public" ? "Hide" : "Show"}
-              </button>
-            </span>
-          ))}
-        </div>
-        <button disabled={busy} onClick={() => void post({ action: "initialize_profiles" })}>
-          Load default TNGO social profiles
-        </button>
-      </section>
 
       <section aria-labelledby="destinations-heading">
         <h2 id="destinations-heading">Secure destinations</h2>
@@ -386,12 +313,7 @@ export default function BroadcastStudioPage() {
       </section>
 
       <section aria-labelledby="broadcasts-heading">
-        <h2 id="broadcasts-heading">Broadcasts and screenings</h2>
-        {sourceType === "prerecorded_programme" && !data.executor.prerecordedPlayoutConfigured && (
-          <p className="broadcastBlocked">
-            Scheduled prerecorded screening is not operational: {data.executor.reason}
-          </p>
-        )}
+        <h2 id="broadcasts-heading">Live broadcasts</h2>
         <form onSubmit={addEvent} aria-label="Create live broadcast draft">
           <label>
             Title
@@ -402,41 +324,6 @@ export default function BroadcastStudioPage() {
               onChange={(event) => setTitle(event.target.value)}
             />
           </label>
-          <label>
-            Source
-            <select value={sourceType} onChange={(event) => setSourceType(event.target.value)}>
-              <option value="live_encoder">Live encoder</option>
-              <option value="prerecorded_programme">Scheduled uploaded programme</option>
-            </select>
-          </label>
-          {sourceType === "prerecorded_programme" && (
-            <>
-              <label>
-                Programme
-                <select
-                  required
-                  value={programmeId}
-                  onChange={(event) => setProgrammeId(event.target.value)}
-                >
-                  <option value="">Select ready uploaded programme…</option>
-                  {data.programmes.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.title} · {item.status}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Schedule in your local timezone
-                <input
-                  required
-                  type="datetime-local"
-                  value={scheduledFor}
-                  onChange={(event) => setScheduledFor(event.target.value)}
-                />
-              </label>
-            </>
-          )}
           <label>
             Content policy
             <select
@@ -475,20 +362,13 @@ export default function BroadcastStudioPage() {
             I acknowledge each selected platform policy. YouTube is blocked for firearm-handling
             live content.
           </label>
-          <button
-            disabled={
-              busy ||
-              !ack ||
-              selected.length === 0 ||
-              (sourceType === "prerecorded_programme" && (!programmeId || !scheduledFor))
-            }
-          >
+          <button disabled={busy || !ack || selected.length === 0}>
             Create live broadcast draft
           </button>
         </form>
         <div className="broadcastEvents">
           {data.events.map((item) => (
-            <article key={item.id}>
+            <article key={item.id} data-event-id={item.id}>
               <div>
                 <b>{item.title}</b>
                 <span>
@@ -506,7 +386,7 @@ export default function BroadcastStudioPage() {
                   </small>
                 )}
               </div>
-              <div>
+              <div className="broadcastActions">
                 <button
                   disabled={busy || item.status !== "draft"}
                   onClick={() => void act(item, "prepare")}
@@ -553,6 +433,18 @@ export default function BroadcastStudioPage() {
                   <button onClick={() => void reveal(item)}>Reveal encoder setup</button>
                 )}
               </div>
+              {(item.status === "forwarding" || item.status === "stopped") && (
+                <div className="broadcastPlayback">
+                  <h3>{item.status === "forwarding" ? "Live monitor" : "Recording"}</h3>
+                  <TngoPlayer
+                    key={item.status}
+                    mode={item.status === "forwarding" ? "live" : "private_preview"}
+                    title={item.title}
+                    endpoint={`/api/studio/broadcasts/${encodeURIComponent(item.id)}/playback`}
+                    endpointMethod="POST"
+                  />
+                </div>
+              )}
               {revealed?.eventId === item.id && (
                 <div className="broadcastIngest" role="region" aria-label="Ephemeral encoder setup">
                   <label>
