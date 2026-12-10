@@ -3,11 +3,12 @@ export { PAYWALL_ENFORCED };
 export type RouteLevel =
   "visitor" | "signed_in" | "member_unverified" | "member" | "studio" | "machine";
 
-type RouteRule = RouteLevel | ((path: string, read: boolean) => RouteLevel);
+type RouteRule = RouteLevel | ((path: string, read: boolean, method: string) => RouteLevel);
 const publicRead: RouteRule = (_path, read) => (read ? "visitor" : "member_unverified");
 const communityWrite: RouteRule = (_path, read) => (read ? "member_unverified" : "member");
 
-function socialAccess(path: string, read: boolean): RouteLevel {
+function socialAccess(path: string, read: boolean, method: string): RouteLevel {
+  if (method === "GET" && /^\/api\/social\/story-source\/[^/]+$/.test(path)) return "machine";
   const [, , , area, target, action] = path.split("/");
   if (area === "moderation") return "studio";
   if (
@@ -410,5 +411,7 @@ export function routeAccess(pathname: string, method = "GET"): RouteLevel | unde
     : dynamicRoutes.find((route) => route.matcher.test(path))?.pattern;
   if (!pattern) return undefined;
   const rule = ROUTE_ACCESS[pattern];
-  return typeof rule === "function" ? rule(path, method === "GET" || method === "HEAD") : rule;
+  return typeof rule === "function"
+    ? rule(path, method === "GET" || method === "HEAD", method)
+    : rule;
 }
