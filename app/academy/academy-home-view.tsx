@@ -7,25 +7,6 @@ import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";
 import { CourseCard } from "./_ui/course-card";
 
-const ACADEMY_STANDARDS = [
-  {
-    code: "01",
-    title: "Real-World Instructors",
-    detail:
-      "Range instructors, armorers, and competitors teaching practical skills from the firing line and the bench.",
-  },
-  {
-    code: "02",
-    title: "Chaptered Video & Drills",
-    detail: "Structured multi-lesson modules with practical drills and clear progression.",
-  },
-  {
-    code: "03",
-    title: "Your Course Library",
-    detail: "Pick up right where you left off across desktop, mobile, and TV.",
-  },
-] as const;
-
 /** One plain line when a course list is empty; never rows of placeholder cards. */
 function EmptyCourseMessage({ text }: { text: string }) {
   return <p className="border border-tv-line bg-tv-panel p-5 text-sm text-tv-muted">{text}</p>;
@@ -66,15 +47,14 @@ export function AcademyHomeView({
             <div className="lg:col-span-6">
               <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
                 <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                <span>TNGO ACADEMY · STRUCTURED TRAINING</span>
+                <span>TNGO ACADEMY</span>
               </div>
               <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
-                Train With Discipline.{" "}
-                <span className="block text-tv-lime">Own With Confidence.</span>
+                TNGO Academy
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
-                Practical firearms education, range drills, competition fundamentals, and bench
-                gunsmithing across five dedicated channels.
+                Practical courses across firearms, hunting, survival skills, fishing, and outdoor
+                disciplines.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">
@@ -370,30 +350,20 @@ export function AcademyHomeView({
         </section>
       ) : null}
 
-      {/* 6. ACADEMY STANDARDS & INSTRUCTOR FACULTY CTA */}
+      {/* 6. TEACH ON TNGO CTA */}
       <section className="py-12 lg:py-16">
         <div className="tv-container">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {ACADEMY_STANDARDS.map((item) => (
-              <div key={item.code} className="border border-tv-line bg-tv-panel p-6">
-                <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
-                <h3 className="mt-2 text-xl font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
+          <div className="grid grid-cols-1 gap-6 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
             <div className="lg:col-span-8">
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                INSTRUCTOR FACULTY
+                TEACH ON TNGO
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Publish Structured Courses on TNGO Academy
+                Publish Courses on TNGO Academy
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                Certified instructors, armorers, and competition coaches can apply to build
-                chaptered courses, host drills, and reach verified adult shooters directly.
+                Build chaptered video courses, field guides, and lessons across firearms, hunting,
+                survival, fishing, and outdoor skills.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
@@ -401,7 +371,7 @@ export function AcademyHomeView({
                 Apply to Teach
               </Link>
               <Link prefetch={false} href="/enquire?topic=instructors" className="tv-btn-ghost">
-                Contact Academy Desk
+                Contact Us
               </Link>
             </div>
           </div>
