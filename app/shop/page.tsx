@@ -1,17 +1,43 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
+import { buildCatalogueJsonLd, SHOP_ORIGIN } from "../../lib/domain/shop-seo";
 import { AgeGateBoundary } from "../age-gate";
 import { LoyaltyBar } from "./loyalty-bar";
 import { StoreCatalogue } from "./store-catalogue";
 import "./storefront.css";
 
-export const metadata = {
-  title: "TNGO Store | shop.tngo.tv",
+export const metadata: Metadata = {
+  title: "TNGO Store — Precision Gear & TNGO Collabs | shop.tngo.tv",
   description:
-    "Precision gear, TNGO Collabs, and range equipment — open to everyone, with Member Discounts and Loyalty Points on every purchase.",
-  alternates: { canonical: "https://shop.tngo.tv/" },
+    "Precision gear, TNGO Collabs, custom Cerakote releases, and range equipment — open to everyone, with Member Discounts and Loyalty Points on every purchase.",
+  alternates: { canonical: `${SHOP_ORIGIN}/` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    siteName: "TNGO Store",
+    url: `${SHOP_ORIGIN}/`,
+    title: "TNGO Store — Precision Gear & TNGO Collabs",
+    description:
+      "Built for shooters. Open to everyone, with TNGO Member Discounts and Loyalty Points on every order.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TNGO Store — Precision Gear & TNGO Collabs",
+    description:
+      "Precision gear, TNGO Collabs, and range equipment with Member Discounts and Loyalty Points.",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -22,9 +48,14 @@ export default async function ShopPage() {
       logError("payments.shop.catalogue", error);
     return { products: [] };
   });
+  const jsonLd = buildCatalogueJsonLd(products);
 
   return (
     <div className="storePage">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <AgeGateBoundary />
       <main id="main-content" className="tv-surface">
         <LoyaltyBar />

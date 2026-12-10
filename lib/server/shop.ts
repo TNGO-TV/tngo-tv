@@ -20,6 +20,39 @@ export type ShopProduct = {
   status: string;
   image_key: string | null;
   version: number;
+  sku?: string | null;
+  brand?: string | null;
+  subtitle?: string | null;
+  description?: string | null;
+  collection?: string | null;
+  category?: string | null;
+  tags_json?: string | null;
+  compare_at_minor?: number | null;
+  cost_minor?: number | null;
+  member_discount_pct?: number | null;
+  loyalty_points_multiplier?: number | null;
+  fulfillment_type?: string | null;
+  requires_ffl?: number | null;
+  age_gate?: number | null;
+  requires_adult_signature?: number | null;
+  weight_grams?: number | null;
+  dimensions_json?: string | null;
+  gtin?: string | null;
+  mpn?: string | null;
+  condition?: string | null;
+  low_stock_threshold?: number | null;
+  featured?: number | null;
+  badge?: string | null;
+  specs_json?: string | null;
+  variants_json?: string | null;
+  video_url?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  seo_focus_keyword?: string | null;
+  image_alt?: string | null;
+  gallery_json?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
 };
 export type ShopOrder = {
   id: string;
@@ -55,6 +88,30 @@ export function shopText(value: unknown, maximum = 200): string {
     throw new ShopError("SHOP_INPUT_INVALID");
   return value.trim();
 }
+function optionalShopText(value: unknown, maximum = 200, allowNewlines = false): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") throw new ShopError("SHOP_INPUT_INVALID");
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const controlPattern = allowNewlines
+    ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/
+    : /[\u0000-\u001f\u007f]/;
+  if (trimmed.length > maximum || controlPattern.test(trimmed))
+    throw new ShopError("SHOP_INPUT_INVALID");
+  return trimmed;
+}
+function optionalShopInt(value: unknown, minimum: number, maximum: number): number | null {
+  if (value === undefined || value === null || value === "") return null;
+  return shopInteger(value, minimum, maximum);
+}
+function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
 export function shopInteger(value: unknown, minimum: number, maximum: number): number {
   if (
     typeof value !== "number" ||
@@ -74,7 +131,7 @@ export async function shopCatalogue(cursor = "", db: ShopDatabase = getD1()) {
   if (cursor.length > 200) throw new ShopError("SHOP_INPUT_INVALID");
   const result = await db
     .prepare(
-      "SELECT id,slug,title,price_minor,currency,stock,image_key FROM shop_products WHERE status='published' AND (?='' OR id>?) ORDER BY id LIMIT 25",
+      "SELECT * FROM shop_products WHERE status='published' AND (?='' OR id>?) ORDER BY featured DESC, id LIMIT 25",
     )
     .bind(cursor, cursor)
     .all<ShopProduct>();
@@ -83,6 +140,14 @@ export async function shopCatalogue(cursor = "", db: ShopDatabase = getD1()) {
     products: products.map(publicProduct),
     next: (result.results ?? []).length > 24 ? products.at(-1)?.id : null,
   };
+}
+export async function listPublishedShopProductsForSeo(db: ShopDatabase = getD1()) {
+  const result = await db
+    .prepare(
+      "SELECT * FROM shop_products WHERE status='published' ORDER BY updated_at DESC, id LIMIT 500",
+    )
+    .all<ShopProduct>();
+  return (result.results ?? []).map(publicProduct);
 }
 export function publicProduct(row: ShopProduct) {
   return {
@@ -93,6 +158,42 @@ export function publicProduct(row: ShopProduct) {
     currency: row.currency,
     stock: row.stock,
     image: row.image_key ? `/api/shop/images/${encodeURIComponent(row.id)}` : null,
+    sku: row.sku ?? null,
+    brand: row.brand ?? null,
+    subtitle: row.subtitle ?? null,
+    description: row.description ?? null,
+    collection: row.collection ?? "all",
+    category: row.category ?? null,
+    tags: safeJsonParse<string[]>(row.tags_json, []),
+    compare_at_minor: row.compare_at_minor ?? null,
+    member_discount_pct: row.member_discount_pct ?? 10,
+    loyalty_points_multiplier: row.loyalty_points_multiplier ?? 10,
+    fulfillment_type: row.fulfillment_type ?? "direct",
+    requires_ffl: Boolean(row.requires_ffl),
+    age_gate: row.age_gate ?? 18,
+    requires_adult_signature: Boolean(row.requires_adult_signature),
+    gtin: row.gtin ?? null,
+    mpn: row.mpn ?? null,
+    condition: row.condition ?? "new",
+    featured: Boolean(row.featured),
+    badge: row.badge ?? null,
+    specs: safeJsonParse<Array<{ label: string; value: string }>>(row.specs_json, []),
+    variants: safeJsonParse<
+      Array<{
+        id: string;
+        title: string;
+        sku: string;
+        priceMinor: number;
+        stock: number;
+        options: Record<string, string>;
+      }>
+    >(row.variants_json, []),
+    video_url: row.video_url ?? null,
+    seo_title: row.seo_title ?? null,
+    seo_description: row.seo_description ?? null,
+    image_alt: row.image_alt ?? null,
+    gallery: safeJsonParse<Array<{ id: string; url: string; alt: string }>>(row.gallery_json, []),
+    updated_at: row.updated_at ?? null,
   };
 }
 export async function shopProduct(slug: string, db: ShopDatabase = getD1()) {
@@ -275,6 +376,101 @@ export async function shopWriteLimit(identity: string, db: ShopDatabase = getD1(
     .bind(identity, window - 5)
     .run();
 }
+const VALID_COLLECTIONS = new Set([
+  "all",
+  "tngo-collabs",
+  "range-gear",
+  "apparel",
+  "optics-parts",
+  "kit-boxes",
+]);
+const VALID_FULFILLMENT = new Set(["direct", "ffl", "collab", "digital"]);
+const VALID_CONDITIONS = new Set(["new", "refurbished", "used"]);
+
+function sanitiseTags(raw: unknown): string {
+  if (!Array.isArray(raw)) return "[]";
+  const tags = raw
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim().slice(0, 40))
+    .filter(Boolean)
+    .slice(0, 20);
+  return JSON.stringify([...new Set(tags)]);
+}
+
+function sanitiseSpecs(raw: unknown): string {
+  if (!Array.isArray(raw)) return "[]";
+  const specs = raw
+    .filter(
+      (item): item is { label: string; value: string } =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        typeof (item as Record<string, unknown>).label === "string" &&
+        typeof (item as Record<string, unknown>).value === "string",
+    )
+    .map((item) => ({
+      label: item.label.trim().slice(0, 80),
+      value: item.value.trim().slice(0, 200),
+    }))
+    .filter((item) => item.label && item.value)
+    .slice(0, 30);
+  return JSON.stringify(specs);
+}
+
+function sanitiseVariants(raw: unknown): string {
+  if (!Array.isArray(raw)) return "[]";
+  const variants = raw
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+    .map((item, idx) => {
+      const title = typeof item.title === "string" ? item.title.trim().slice(0, 120) : "";
+      const sku = typeof item.sku === "string" ? item.sku.trim().slice(0, 64) : "";
+      const priceMinor =
+        typeof item.priceMinor === "number" &&
+        Number.isSafeInteger(item.priceMinor) &&
+        item.priceMinor > 0
+          ? Math.min(item.priceMinor, 99999999)
+          : 0;
+      const stock =
+        typeof item.stock === "number" && Number.isSafeInteger(item.stock) && item.stock >= 0
+          ? Math.min(item.stock, 999999)
+          : 0;
+      const options: Record<string, string> = {};
+      if (item.options && typeof item.options === "object" && !Array.isArray(item.options)) {
+        for (const [k, v] of Object.entries(item.options as Record<string, unknown>)) {
+          if (typeof v === "string" && k.trim() && v.trim()) {
+            options[k.trim().slice(0, 40)] = v.trim().slice(0, 60);
+          }
+        }
+      }
+      return {
+        id:
+          typeof item.id === "string" && item.id.trim()
+            ? item.id.trim().slice(0, 64)
+            : `var_${idx + 1}`,
+        title,
+        sku,
+        priceMinor,
+        stock,
+        options,
+      };
+    })
+    .filter((v) => v.title)
+    .slice(0, 50);
+  return JSON.stringify(variants);
+}
+
+function sanitiseDimensions(raw: unknown): string {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "{}";
+  const obj = raw as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  for (const key of ["lengthMm", "widthMm", "heightMm"]) {
+    const val = obj[key];
+    if (typeof val === "number" && Number.isFinite(val) && val > 0 && val <= 10000) {
+      out[key] = Math.round(val);
+    }
+  }
+  return JSON.stringify(out);
+}
+
 export async function saveShopProduct(input: Record<string, unknown>, db: ShopDatabase = getD1()) {
   const id = input.id ? shopText(input.id) : `product_${crypto.randomUUID()}`;
   const slug = shopText(input.slug, 120);
@@ -292,21 +488,262 @@ export async function saveShopProduct(input: Record<string, unknown>, db: ShopDa
     .first<ShopProduct>();
   if (input.id && (!previous || previous.version !== input.version))
     throw new ShopError("SHOP_PRODUCT_CHANGED", 409);
+
+  const has = (key: string) => Object.prototype.hasOwnProperty.call(input, key);
+
+  const sku = has("sku") ? optionalShopText(input.sku, 64) : (previous?.sku ?? null);
+  const brand = has("brand") ? optionalShopText(input.brand, 100) : (previous?.brand ?? null);
+  const subtitle = has("subtitle")
+    ? optionalShopText(input.subtitle, 200)
+    : (previous?.subtitle ?? null);
+  const description = has("description")
+    ? optionalShopText(input.description, 8000, true)
+    : (previous?.description ?? null);
+  const collectionRaw = has("collection")
+    ? (optionalShopText(input.collection, 60) ?? "all")
+    : (previous?.collection ?? "all");
+  const collection = VALID_COLLECTIONS.has(collectionRaw) ? collectionRaw : "all";
+  const category = has("category")
+    ? optionalShopText(input.category, 160)
+    : (previous?.category ?? null);
+  const tagsJson = has("tags") ? sanitiseTags(input.tags) : (previous?.tags_json ?? "[]");
+  const compareAtMinor = has("compareAtMinor")
+    ? optionalShopInt(input.compareAtMinor, 1, 99999999)
+    : (previous?.compare_at_minor ?? null);
+  const costMinor = has("costMinor")
+    ? optionalShopInt(input.costMinor, 0, 99999999)
+    : (previous?.cost_minor ?? null);
+  const memberDiscountPct = has("memberDiscountPct")
+    ? shopInteger(input.memberDiscountPct, 0, 50)
+    : (previous?.member_discount_pct ?? 10);
+  const loyaltyPointsMultiplier = has("loyaltyPointsMultiplier")
+    ? shopInteger(input.loyaltyPointsMultiplier, 0, 100)
+    : (previous?.loyalty_points_multiplier ?? 10);
+  const fulfillmentRaw = has("fulfillmentType")
+    ? (optionalShopText(input.fulfillmentType, 40) ?? "direct")
+    : (previous?.fulfillment_type ?? "direct");
+  const fulfillmentType = VALID_FULFILLMENT.has(fulfillmentRaw) ? fulfillmentRaw : "direct";
+  const requiresFfl = has("requiresFfl")
+    ? input.requiresFfl
+      ? 1
+      : 0
+    : (previous?.requires_ffl ?? (fulfillmentType === "ffl" ? 1 : 0));
+  const ageGate = has("ageGate") ? (input.ageGate === 21 ? 21 : 18) : (previous?.age_gate ?? 18);
+  const requiresAdultSignature = has("requiresAdultSignature")
+    ? input.requiresAdultSignature
+      ? 1
+      : 0
+    : (previous?.requires_adult_signature ?? 0);
+  const weightGrams = has("weightGrams")
+    ? optionalShopInt(input.weightGrams, 1, 500000)
+    : (previous?.weight_grams ?? null);
+  const dimensionsJson = has("dimensions")
+    ? sanitiseDimensions(input.dimensions)
+    : (previous?.dimensions_json ?? "{}");
+  const gtin = has("gtin") ? optionalShopText(input.gtin, 32) : (previous?.gtin ?? null);
+  const mpn = has("mpn") ? optionalShopText(input.mpn, 64) : (previous?.mpn ?? null);
+  const conditionRaw = has("condition")
+    ? (optionalShopText(input.condition, 32) ?? "new")
+    : (previous?.condition ?? "new");
+  const condition = VALID_CONDITIONS.has(conditionRaw) ? conditionRaw : "new";
+  const lowStockThreshold = has("lowStockThreshold")
+    ? shopInteger(input.lowStockThreshold, 0, 10000)
+    : (previous?.low_stock_threshold ?? 5);
+  const featured = has("featured") ? (input.featured ? 1 : 0) : (previous?.featured ?? 0);
+  const badge = has("badge") ? optionalShopText(input.badge, 40) : (previous?.badge ?? null);
+  const specsJson = has("specs") ? sanitiseSpecs(input.specs) : (previous?.specs_json ?? "[]");
+  const variantsJson = has("variants")
+    ? sanitiseVariants(input.variants)
+    : (previous?.variants_json ?? "[]");
+  const videoUrlRaw = has("videoUrl")
+    ? optionalShopText(input.videoUrl, 300)
+    : (previous?.video_url ?? null);
+  const videoUrl =
+    videoUrlRaw && (videoUrlRaw.startsWith("/") || /^https?:\/\//i.test(videoUrlRaw))
+      ? videoUrlRaw
+      : null;
+  const seoTitle = has("seoTitle")
+    ? optionalShopText(input.seoTitle, 120)
+    : (previous?.seo_title ?? null);
+  const seoDescription = has("seoDescription")
+    ? optionalShopText(input.seoDescription, 320)
+    : (previous?.seo_description ?? null);
+  const seoFocusKeyword = has("seoFocusKeyword")
+    ? optionalShopText(input.seoFocusKeyword, 100)
+    : (previous?.seo_focus_keyword ?? null);
+  const imageAlt = has("imageAlt")
+    ? optionalShopText(input.imageAlt, 200)
+    : (previous?.image_alt ?? null);
+
   const row = previous
     ? await db
         .prepare(
-          "UPDATE shop_products SET slug=?,title=?,price_minor=?,stock=?,status=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? RETURNING id,version",
+          `UPDATE shop_products SET
+            slug=?,title=?,price_minor=?,stock=?,status=?,
+            sku=?,brand=?,subtitle=?,description=?,collection=?,category=?,tags_json=?,
+            compare_at_minor=?,cost_minor=?,member_discount_pct=?,loyalty_points_multiplier=?,
+            fulfillment_type=?,requires_ffl=?,age_gate=?,requires_adult_signature=?,
+            weight_grams=?,dimensions_json=?,gtin=?,mpn=?,condition=?,
+            low_stock_threshold=?,featured=?,badge=?,specs_json=?,variants_json=?,
+            video_url=?,seo_title=?,seo_description=?,seo_focus_keyword=?,image_alt=?,
+            version=version+1,updated_at=CURRENT_TIMESTAMP
+          WHERE id=? AND version=? RETURNING id,version`,
         )
-        .bind(slug, title, price, stock, status, id, previous.version)
+        .bind(
+          slug,
+          title,
+          price,
+          stock,
+          status,
+          sku,
+          brand,
+          subtitle,
+          description,
+          collection,
+          category,
+          tagsJson,
+          compareAtMinor,
+          costMinor,
+          memberDiscountPct,
+          loyaltyPointsMultiplier,
+          fulfillmentType,
+          requiresFfl,
+          ageGate,
+          requiresAdultSignature,
+          weightGrams,
+          dimensionsJson,
+          gtin,
+          mpn,
+          condition,
+          lowStockThreshold,
+          featured,
+          badge,
+          specsJson,
+          variantsJson,
+          videoUrl,
+          seoTitle,
+          seoDescription,
+          seoFocusKeyword,
+          imageAlt,
+          id,
+          previous.version,
+        )
         .first()
     : await db
         .prepare(
-          "INSERT INTO shop_products(id,slug,title,price_minor,stock,status) VALUES(?,?,?,?,?,?) RETURNING id,version",
+          `INSERT INTO shop_products(
+            id,slug,title,price_minor,stock,status,
+            sku,brand,subtitle,description,collection,category,tags_json,
+            compare_at_minor,cost_minor,member_discount_pct,loyalty_points_multiplier,
+            fulfillment_type,requires_ffl,age_gate,requires_adult_signature,
+            weight_grams,dimensions_json,gtin,mpn,condition,
+            low_stock_threshold,featured,badge,specs_json,variants_json,
+            video_url,seo_title,seo_description,seo_focus_keyword,image_alt
+          ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          RETURNING id,version`,
         )
-        .bind(id, slug, title, price, stock, status)
+        .bind(
+          id,
+          slug,
+          title,
+          price,
+          stock,
+          status,
+          sku,
+          brand,
+          subtitle,
+          description,
+          collection,
+          category,
+          tagsJson,
+          compareAtMinor,
+          costMinor,
+          memberDiscountPct,
+          loyaltyPointsMultiplier,
+          fulfillmentType,
+          requiresFfl,
+          ageGate,
+          requiresAdultSignature,
+          weightGrams,
+          dimensionsJson,
+          gtin,
+          mpn,
+          condition,
+          lowStockThreshold,
+          featured,
+          badge,
+          specsJson,
+          variantsJson,
+          videoUrl,
+          seoTitle,
+          seoDescription,
+          seoFocusKeyword,
+          imageAlt,
+        )
         .first();
   if (!row) throw new ShopError("SHOP_PRODUCT_CHANGED", 409);
   return row;
+}
+
+export async function bulkSaveShopProducts(
+  items: unknown,
+  db: ShopDatabase = getD1(),
+): Promise<{ created: number; updated: number; errors: Array<{ row: number; error: string }> }> {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
+    throw new ShopError("SHOP_INPUT_INVALID");
+  }
+  let created = 0;
+  let updated = 0;
+  const errors: Array<{ row: number; error: string }> = [];
+  for (let idx = 0; idx < items.length; idx++) {
+    const raw = items[idx];
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      errors.push({ row: idx + 1, error: "Invalid row object" });
+      continue;
+    }
+    const item = raw as Record<string, unknown>;
+    try {
+      const slug = typeof item.slug === "string" ? item.slug.trim() : "";
+      const existing = slug
+        ? await db
+            .prepare("SELECT id, version FROM shop_products WHERE slug=?")
+            .bind(slug)
+            .first<{ id: string; version: number }>()
+        : null;
+      if (existing) {
+        await saveShopProduct({ ...item, id: existing.id, version: existing.version }, db);
+        updated += 1;
+      } else {
+        await saveShopProduct(item, db);
+        created += 1;
+      }
+    } catch (error) {
+      errors.push({
+        row: idx + 1,
+        error: error instanceof ShopError ? error.code : "SHOP_INPUT_INVALID",
+      });
+    }
+  }
+  return { created, updated, errors };
+}
+
+export async function syncShopProductGalleryJson(productId: string, db: ShopDatabase = getD1()) {
+  const { results } = await db
+    .prepare(
+      "SELECT id, alt_text FROM shop_product_images WHERE product_id=? ORDER BY sort_order ASC, created_at ASC, id ASC",
+    )
+    .bind(productId)
+    .all<{ id: string; alt_text: string }>();
+  const gallery = (results ?? []).map((row) => ({
+    id: row.id,
+    url: `/api/shop/gallery/${encodeURIComponent(productId)}/${encodeURIComponent(row.id)}`,
+    alt: row.alt_text,
+  }));
+  await db
+    .prepare("UPDATE shop_products SET gallery_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
+    .bind(JSON.stringify(gallery), productId)
+    .run();
+  return gallery;
 }
 export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = "") {
   const tables = {

@@ -995,6 +995,13 @@
       "tag": "0231_shop_loyalty_and_guest_checkout",
       "breakpoints": true,
       "idx": 141
+    },
+    {
+      "version": "6",
+      "when": 1797177800000,
+      "tag": "0232_shop_product_studio_and_seo",
+      "breakpoints": true,
+      "idx": 142
     }
   ]
 }
