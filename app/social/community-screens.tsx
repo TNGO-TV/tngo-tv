@@ -6,7 +6,7 @@ import { useCustomerSessionEnabled } from "../account/account-panel";
 import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { DataState, socialApi, useSocialData } from "./social-data";
 import { Avatar, EmptyState, FlareCard, PageHead, ReportButton, timeAgo } from "./social-ui";
-import { ICONS } from "./social-chrome";
+import { Icon, ICONS } from "./social-chrome";
 
 type Comment = {
   id: string;
@@ -74,14 +74,17 @@ export function CommentsScreen({
                 key={kind}
                 type="button"
                 disabled={busy}
-                className="sx-textBtn"
+                className={"sx-textBtn sx-commentReact " + kind}
                 aria-pressed={c.mine === kind}
                 onClick={() =>
                   action("comments/" + c.id + "/reaction", { action: kind, on: c.mine !== kind })
                 }
               >
-                {kind === "hit" ? "Hit" : "Miss"}
-                {c[kind] ? " · " + c[kind] : ""}
+                <Icon size={14}>{ICONS[kind]}</Icon>
+                <span>
+                  {kind === "hit" ? "Hit" : "Miss"}
+                  {c[kind] ? " · " + c[kind] : ""}
+                </span>
               </button>
             ))}
             <button
@@ -117,6 +120,10 @@ export function CommentsScreen({
   );
   return (
     <div className="sx-thread">
+      <Link className="sx-threadBack" href="/social">
+        <Icon size={16}>{ICONS.back}</Icon>
+        Back to Feed
+      </Link>
       {type === "flare" && flare.data?.flare ? (
         <div className="sx-threadFlare">
           <FlareCard flare={flare.data.flare as SocialFlare} detail />

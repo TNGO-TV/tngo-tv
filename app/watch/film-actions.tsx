@@ -1,5 +1,6 @@
 "use client";
 import { FilmViewer } from "./film-viewer";
+import { TngoActionIcon } from "../ui/tngo-action-icons";
 import { useContext, useEffect, useRef, useState } from "react";
 
 type State = { reaction: "hit" | "miss" | null; bunker: boolean; flipped: boolean };
@@ -89,42 +90,50 @@ export function FilmActions(props: { title: string; path: string; filmId: string
     <div className="wxActions" aria-busy={busy}>
       <button
         type="button"
-        className="tv-btn-ghost"
-        onClick={() => void flip()}
-        aria-pressed={state.flipped}
-        data-tv-focus=""
-      >
-        Flip
-      </button>
-      <button
-        type="button"
-        className="tv-btn-ghost"
+        className="tv-btn-ghost wxActionBtn"
+        data-action="hit"
         disabled={busy}
         onClick={() => void save("hit", state.reaction !== "hit")}
         aria-pressed={state.reaction === "hit"}
         data-tv-focus=""
       >
-        Hit
+        <TngoActionIcon kind="hit" size={18} />
+        <span>Hit</span>
       </button>
       <button
         type="button"
-        className="tv-btn-ghost"
+        className="tv-btn-ghost wxActionBtn"
+        data-action="miss"
         disabled={busy}
         onClick={() => void save("miss", state.reaction !== "miss")}
         aria-pressed={state.reaction === "miss"}
         data-tv-focus=""
       >
-        Miss
+        <TngoActionIcon kind="miss" size={18} />
+        <span>Miss</span>
       </button>
       <button
         type="button"
-        className="tv-btn-ghost"
+        className="tv-btn-ghost wxActionBtn"
+        data-action="flip"
+        onClick={() => void flip()}
+        aria-pressed={state.flipped}
+        data-tv-focus=""
+      >
+        <TngoActionIcon kind="flip" size={18} />
+        <span>Flip</span>
+      </button>
+      <button
+        type="button"
+        className="tv-btn-ghost wxActionBtn"
+        data-action="bunker"
         disabled={busy}
         onClick={() => void save("bunker", !state.bunker)}
         aria-pressed={state.bunker}
         data-tv-focus=""
       >
-        Bunker
+        <TngoActionIcon kind="bunker" size={18} />
+        <span>Bunker</span>
       </button>
       {retry ? (
         <button

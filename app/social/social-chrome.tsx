@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import { TNGO_ACTION_PATHS } from "../ui/tngo-action-icons";
 import { SocialLink } from "./social-data";
 import "./social-chrome.css";
 
@@ -13,7 +14,7 @@ export const ICONS = {
       <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </>
   ),
-  bunker: <path d="M3.5 19.5h17M5.5 19.5V11L12 6.5l6.5 4.5v8.5M9.5 19.5v-4.5h5v4.5" />,
+  bunker: TNGO_ACTION_PATHS.bunker,
   notifications: <path d="M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2H5zM10 20.5a2.2 2.2 0 0 0 4 0" />,
   messages: (
     <path d="M4.5 6.5A1.5 1.5 0 0 1 6 5h12a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 16h-7.5l-4 3.5V16H6a1.5 1.5 0 0 1-1.5-1.5z" />
@@ -31,26 +32,13 @@ export const ICONS = {
       <path d="m20 20-4.5-4.5" />
     </>
   ),
-  hit: (
-    <>
-      <circle cx="12" cy="12" r="7.5" />
-      <circle cx="12" cy="12" r="2.5" />
-      <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
-    </>
-  ),
-  miss: (
-    <>
-      <circle cx="12" cy="12" r="7.5" />
-      <path d="m7 17 10-10" />
-    </>
-  ),
+  hit: TNGO_ACTION_PATHS.hit,
+  miss: TNGO_ACTION_PATHS.miss,
   reply: (
     <path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5v8a1.5 1.5 0 0 1-1.5 1.5H11l-4 3.5V16h-.5A1.5 1.5 0 0 1 5 14.5z" />
   ),
-  flip: (
-    <path d="M17 3.5 20 6.5 17 9.5M4 12V10a3.5 3.5 0 0 1 3.5-3.5H20M7 20.5 4 17.5l3-3M20 12v2a3.5 3.5 0 0 1-3.5 3.5H4" />
-  ),
-  save: <path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.5L5.5 20V5a1 1 0 0 1 1-1z" />,
+  flip: TNGO_ACTION_PATHS.flip,
+  save: TNGO_ACTION_PATHS.bunker,
   more: (
     <>
       <circle cx="6" cy="12" r="1.2" />
