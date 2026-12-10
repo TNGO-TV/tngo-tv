@@ -3,10 +3,12 @@ import Link from "next/link";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { AgeGateBoundary } from "../age-gate";
-import { shopMoney } from "../../lib/domain/shop-money";
+import { StoreCatalogue } from "./store-catalogue";
+import "./storefront.css";
 
 export const metadata = {
   title: "Shop | TNGO TV",
+  description: "Official TNGO Store — built for shooters, backed by real media.",
   alternates: { canonical: "/shop" },
 };
 
@@ -20,22 +22,24 @@ export default async function ShopPage() {
   });
 
   return (
-    <div className="min-h-screen bg-tv-ink text-white">
+    <div className="storePage">
       <AgeGateBoundary />
       <main id="main-content" className="tv-surface">
-        <section className="py-10 lg:py-14">
+        <header className="storeHero">
           <div className="tv-container">
-            <header className="flex flex-wrap items-end justify-between gap-6 border-b border-tv-line pb-6">
-              <div>
-                <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                  <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                  <span>OFFICIAL TNGO MERCHANDISE</span>
-                </div>
-                <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
-                  Shop
-                </h1>
+            <div className="storeHeroTop">
+              <div className="storeHeroCopy">
+                <p className="storeEyebrow">
+                  <span className="storeEyebrowDot" aria-hidden="true" />
+                  <span>TNGO STORE · BUILT FOR SHOOTERS</span>
+                </p>
+                <h1 className="storeHeroTitle">Shop without the friction.</h1>
+                <p className="storeHeroLede">
+                  Gear, apparel, and range equipment backed by real TNGO TV coverage. A welcoming,
+                  straightforward buying experience built for lawful gun owners and shooters.
+                </p>
               </div>
-              <nav className="flex flex-wrap items-center gap-2" aria-label="Shop">
+              <nav className="storeNav" aria-label="Shop">
                 <Link href="/shop" className="tv-btn-lime">
                   Catalogue
                 </Link>
@@ -46,46 +50,34 @@ export default async function ShopPage() {
                   Orders
                 </Link>
               </nav>
-            </header>
+            </div>
 
-            {products.length > 0 ? (
-              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {products.map((product) => (
-                  <Link
-                    key={product.id}
-                    href={`/shop/${encodeURIComponent(product.slug)}`}
-                    className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-                  >
-                    <div className="aspect-[4/5] w-full overflow-hidden border-b border-tv-line bg-tv-ink">
-                      {product.image ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={product.image}
-                          alt={product.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                      <h2 className="text-base font-bold leading-snug text-white group-hover:text-tv-lime">
-                        {product.title}
-                      </h2>
-                      <p className="tv-mono text-sm font-semibold text-tv-lime">
-                        {shopMoney(product.price_minor, product.currency)}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+            <div className="storePillars" aria-label="Why shop with TNGO">
+              <div className="storePillar">
+                <strong>Backed by real media</strong>
+                <span>Watch authentic range tests and verified brand channels before you buy.</span>
               </div>
-            ) : (
-              <div className="mt-8 border border-tv-line bg-tv-panel p-8">
-                <h2 className="text-lg font-bold text-white">No merchandise yet</h2>
-                <p className="mt-2 text-sm text-tv-muted">
-                  TNGO gear will be listed here once it goes on sale.
-                </p>
+              <div className="storePillar">
+                <strong>Welcoming, simple fulfillment</strong>
+                <span>
+                  Direct doorstep shipping on gear and smooth, respectful FFL coordination when
+                  required.
+                </span>
               </div>
-            )}
+              <div className="storePillar">
+                <strong>Built for the 2A community</strong>
+                <span>
+                  Zero auction clutter, zero hidden fees, and straight answers from people who
+                  shoot.
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section className="py-10 lg:py-14">
+          <div className="tv-container">
+            <StoreCatalogue products={products} />
           </div>
         </section>
       </main>
