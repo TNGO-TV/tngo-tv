@@ -168,7 +168,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/mobile/v1/films/[filmId]": "member_unverified",
   "/api/mobile/v1/films/[filmId]/playback": "member_unverified",
   "/api/mobile/v1/session": "machine",
-  "/api/search": "member_unverified",
+  "/api/search": "visitor",
   "/api/shop/[...path]": (path) =>
     path.split("/")[3] === "studio" ? "studio" : "member_unverified",
   "/api/social/[...path]": socialAccess,
@@ -320,7 +320,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/news/rss.xml": "visitor",
   "/news/sitemap.xml": "visitor",
   "/robots.txt": "visitor",
-  "/search": "member_unverified",
+  "/search": "visitor",
   "/shooting-sports": "visitor",
   "/shop": "member_unverified",
   "/shop/[product]": "member_unverified",

@@ -8,9 +8,15 @@ import { socialReply } from "../../../lib/server/social-http";
 import { SEARCH_TABS, type SearchTab } from "../../../lib/domain/search";
 export async function GET(request: Request) {
   const auth = await requireViewer(request);
-  if (auth.response) return auth.response;
+  const signedInEmail = auth.response ? null : auth.principal.userEmail;
   return socialReply(async () => {
-    const viewerHash = await sha256Hex("search\n" + auth.principal.userEmail),
+    const rateKey = signedInEmail
+      ? "search\n" + signedInEmail
+      : "search-visitor\n" +
+        (request.headers.get("cf-connecting-ip") ||
+          request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+          "anonymous");
+    const viewerHash = await sha256Hex(rateKey),
       window = Math.floor(Date.now() / 60000);
     const allowed = await getD1()
       .prepare(
@@ -24,15 +30,17 @@ export async function GET(request: Request) {
       value = url.searchParams.get("tab") ?? "all";
     const tab: SearchTab = SEARCH_TABS.includes(value as SearchTab) ? (value as SearchTab) : "all";
     let viewer: string | null = null;
-    try {
-      viewer = (await currentSocialProfile(request)).id;
-    } catch (error) {
-      if (
-        !(error instanceof Error) ||
-        !("status" in error) ||
-        ![401, 403, 409].includes(Number(error.status))
-      )
-        throw error;
+    if (signedInEmail) {
+      try {
+        viewer = (await currentSocialProfile(request)).id;
+      } catch (error) {
+        if (
+          !(error instanceof Error) ||
+          !("status" in error) ||
+          ![401, 403, 409].includes(Number(error.status))
+        )
+          throw error;
+      }
     }
     return searchPublished(query, tab, viewer);
   });
