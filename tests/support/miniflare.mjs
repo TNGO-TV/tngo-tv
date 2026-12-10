@@ -1,4 +1,5 @@
 import { Miniflare } from "miniflare";
+export { Log, LogLevel } from "miniflare";
 
 export function scriptManifest(contents) {
   return { mainModule: "index.mjs", modules: { "index.mjs": { type: "esm", contents } } };

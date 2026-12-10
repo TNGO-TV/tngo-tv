@@ -4,9 +4,14 @@ import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { readFile, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
-import { createWorker, textBindings } from "../tests/support/miniflare.mjs";
+import { createWorker, Log, LogLevel, textBindings } from "../tests/support/miniflare.mjs";
 import { checkerSessions, checkerIdentity, checkerAccountId } from "./local-sessions.mjs";
-export async function startCheckerWorker(root, pages, setup = {}) {
+export async function startCheckerWorker(
+  root,
+  pages,
+  setup = {},
+  { freshInvitees = [], mailDirectory, localStripe, localMux, localDeletion } = {},
+) {
   let state, server;
   async function close() {
     try {
@@ -30,18 +35,19 @@ export async function startCheckerWorker(root, pages, setup = {}) {
     await mkdir(temporaryRoot, { recursive: true });
     state = await mkdtemp(path.join(temporaryRoot, "tngo-checker-"));
     const identities = pages.map((page) => checkerIdentity(page)).filter(Boolean);
-    const sessions = checkerSessions(identities);
+    const sessions = checkerSessions(identities, localDeletion);
     const filmFixture = pages.some(
       (page) => page.fixture === "tests/fixtures/pages/zinzan-film.sql",
     );
-    const playbackBindings = filmFixture
-      ? {
-          MUX_SIGNING_KEY_ID: "CheckerSigning01",
-          MUX_SIGNING_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
-            .privateKey.export({ type: "pkcs8", format: "der" })
-            .toString("base64"),
-        }
-      : {};
+    const playbackBindings =
+      filmFixture || localMux
+        ? {
+            MUX_SIGNING_KEY_ID: "CheckerSigning01",
+            MUX_SIGNING_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
+              .privateKey.export({ type: "pkcs8", format: "der" })
+              .toString("base64"),
+          }
+        : {};
     const databaseStarted = performance.now();
     execFileSync(
       process.execPath,
@@ -111,7 +117,9 @@ export async function startCheckerWorker(root, pages, setup = {}) {
         );
         db.exec(await readFile(path.join(root, fixture), "utf8"));
       }
+      const fresh = new Set(freshInvitees.map(checkerAccountId));
       for (const identity of new Set(identities.map(checkerAccountId))) {
+        if (fresh.has(identity)) continue;
         db.prepare(
           "INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version) VALUES (?,'active','2099-01-01',0,?,?,0,1)",
         ).run(identity, "customer-" + identity, "sub-" + identity);
@@ -160,14 +168,45 @@ export async function startCheckerWorker(root, pages, setup = {}) {
           DB: { type: "d1", id: settings.d1_databases[0].database_id },
           BUCKET: { type: "r2", name: "checker-local" },
           ASSETS: { type: "assets" },
-          ...textBindings({ ...sessions.bindings, ...playbackBindings }),
+          ...textBindings({
+            ...sessions.bindings,
+            ...playbackBindings,
+            ...localDeletion?.bindings,
+            ...localStripe?.bindings,
+            ...localMux?.bindings,
+          }),
+          ...(mailDirectory
+            ? {
+                IMAGES: { type: "images" },
+                EMAIL: {
+                  type: "send-email",
+                  allowedDestinationAddresses: freshInvitees.map((user) => user.email),
+                },
+              }
+            : {}),
         },
       },
       {
         host: "127.0.0.1",
         port: 0,
+        // Local mail writes into this run’s private inbox. Miniflare info logs include bodies.
+        ...(mailDirectory
+          ? { https: true, resourceTmpPath: mailDirectory, log: new Log(LogLevel.ERROR) }
+          : {}),
         resourcePersistencePath: path.join(state, "v3"),
-        dev: { outboundService: { type: "fetcher", handler: sessions.outbound } },
+        dev: {
+          outboundService: {
+            type: "fetcher",
+            handler: (request) => {
+              const origin = new URL(request.url).origin;
+              if (localStripe && origin === "https://api.stripe.com")
+                return localStripe.respond(request);
+              if (localMux && origin === "https://api.mux.com")
+                return localMux.respond(request, (url) => server.dispatchFetch(url));
+              return sessions.outbound(request);
+            },
+          },
+        },
       },
     );
     const origin = (await server.ready).origin;
@@ -176,8 +215,15 @@ export async function startCheckerWorker(root, pages, setup = {}) {
     return {
       origin,
       close,
+      ...(mailDirectory
+        ? {
+            localDatabase: await server.getD1Database("DB"),
+            localMedia: await server.getR2Bucket("BUCKET"),
+          }
+        : {}),
       hasIdentity: (page) => Boolean(checkerIdentity(page)),
-      configure: (context, page) => sessions.configure(context, origin, checkerIdentity(page)),
+      configure: (context, page) =>
+        sessions.configure(context, origin, checkerIdentity(page), Boolean(mailDirectory)),
     };
   } catch (error) {
     await close();

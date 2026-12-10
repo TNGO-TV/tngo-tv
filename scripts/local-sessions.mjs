@@ -24,7 +24,7 @@ export function checkerAccountId(identity) {
   return "clerk:" + subject(identity);
 }
 
-export function checkerSessions(identities) {
+export function checkerSessions(identities, localDeletion) {
   const users = new Map(
     identities.map((identity) => {
       const id = subject(identity);
@@ -60,6 +60,14 @@ export function checkerSessions(identities) {
       : {},
     outbound(request) {
       const url = new URL(request.url);
+      if (request.method === "DELETE" && url.origin === "https://api.clerk.com" && localDeletion) {
+        const id = url.pathname.split("/").at(-1);
+        if (url.pathname === "/v1/users/" + id && users.has(id) && localDeletion.accept(id)) {
+          users.delete(id);
+          return Response.json({ id, object: "user", deleted: true });
+        }
+        return new Response(null, { status: 404 });
+      }
       if (request.method === "GET" && url.origin === "https://api.clerk.com") {
         if (url.pathname === "/v1/jwks")
           return Response.json({
@@ -82,8 +90,10 @@ export function checkerSessions(identities) {
       }
       return new Response(null, { status: 404 });
     },
-    async configure(context, origin, identity) {
-      assert.equal(new URL(origin).hostname, "127.0.0.1");
+    async configure(context, localOrigin, identity, canonicalMail = false) {
+      assert.equal(new URL(localOrigin).hostname, "127.0.0.1");
+      // The invite-email test resolves tngo.tv exclusively to this local TLS Worker.
+      const origin = canonicalMail ? "https://tngo.tv" : localOrigin;
       if (!identity) return;
       const id = subject(identity);
       assert(users.has(id));
@@ -107,7 +117,14 @@ export function checkerSessions(identities) {
           __session: token,
           __client_uat: String(iat),
           __clerk_db_jwt: "local",
-        }).map(([name, value]) => ({ name, value, url: origin, httpOnly: true, sameSite: "Lax" })),
+        }).map(([name, value]) => ({
+          name,
+          value,
+          url: origin,
+          // The member UI detects Clerk's browser session for follow and settings controls.
+          httpOnly: !canonicalMail || name !== "__session",
+          sameSite: "Lax",
+        })),
       );
       // Stand in only for the browser identity provider. Application requests still
       // go to the built Worker and undergo normal session and database checks.

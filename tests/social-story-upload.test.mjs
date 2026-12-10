@@ -18,6 +18,7 @@ async function fixture(t, outcome = "success") {
     hashes = await loadD1Module("lib/server/crypto.ts");
   const objects = new Map();
   let calls = 0;
+  let signedSource;
   const env = {
     MUX_TOKEN_ID: "localfixture",
     MUX_TOKEN_SECRET: "localfixture",
@@ -47,13 +48,14 @@ async function fixture(t, outcome = "success") {
       assert.equal(url, "https://api.mux.com/video/v1/assets");
       assert.equal(options.method, "POST");
       const body = JSON.parse(options.body);
+      signedSource = body.inputs[0].url;
       assert.deepEqual(body.playback_policies, ["signed"]);
       assert.match(body.inputs[0].url, /^https:\/\/tngo.tv\/api\/social\/story-source\//);
       if (outcome === "unknown") throw new TypeError("Lost acknowledgement");
       return Response.json({ data: { id: "localAsset" + calls } });
     },
   });
-  return { ...f, ...service, objects, calls: () => calls };
+  return { ...f, ...service, objects, calls: () => calls, source: () => signedSource };
 }
 test("native MP4 upload strips metadata, keeps a private source and deduplicates the provider allocation", async (t) => {
   const f = await fixture(t),
@@ -120,4 +122,44 @@ test("Story publication retry cannot duplicate publication, extend expiry or rep
     f.publishStory("b", story.id, { caption: "Caption", visibility: "followers" }),
     (e) => e.status === 404,
   );
+});
+
+test("only a current signed URL retrieves the private source of a processing or draft Story", async (t) => {
+  const f = await fixture(t);
+  const story = await f.createStory(
+    "a",
+    storyMp4Fixture(),
+    "https://tngo.tv",
+    "signed-source-check",
+  );
+  const original = new URL(f.source());
+  const request = (url) => f.storySource(new Request(url), story.id);
+  const response = await request(original);
+  assert.equal(response.status, 200);
+  assert.deepEqual(
+    new Uint8Array(await response.arrayBuffer()),
+    new Uint8Array([...f.objects.values()][0].bytes),
+  );
+  const noSignature = new URL(original);
+  noSignature.searchParams.delete("signature");
+  await assert.rejects(request(noSignature), (e) => e.status === 404);
+  const wrongSignature = new URL(original);
+  const signature = wrongSignature.searchParams.get("signature");
+  wrongSignature.searchParams.set(
+    "signature",
+    (signature[0] === "0" ? "1" : "0") + signature.slice(1),
+  );
+  await assert.rejects(request(wrongSignature), (e) => e.status === 404);
+  await assert.rejects(
+    f.storySource(new Request(original), "different-story"),
+    (e) => e.status === 404,
+  );
+  f.raw.prepare("UPDATE social_stories SET status='published' WHERE id=?").run(story.id);
+  await assert.rejects(request(original), (e) => e.status === 404);
+  f.raw.prepare("UPDATE social_stories SET status='draft' WHERE id=?").run(story.id);
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: (Number(original.searchParams.get("expires")) + 1) * 1000,
+  });
+  await assert.rejects(request(original), (e) => e.status === 404);
 });
