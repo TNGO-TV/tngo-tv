@@ -139,20 +139,20 @@ export function BrandVideoCategoryEditor({
           disabled={!canEdit || busy || conflict}
           onChange={(event) => setFormat(event.target.value as "standard" | "short_form")}
         >
-          <option value="standard">Standard video</option>
+          <option value="standard">Film · 16:9</option>
           <option value="short_form" disabled={!eligible && format !== "short_form"}>
-            Short-form video · 9:16
+            Story · 9:16
           </option>
         </select>
       </label>
       {!eligible && (
         <p>
-          Short-form requires a processed 9:16 video, up to 3 minutes. After processing, refresh its
+          Stories require a processed 9:16 video, up to 3 minutes. After processing, refresh its
           details to check eligibility.
         </p>
       )}
       <label>
-        Video type
+        Video category
         <select
           value={value}
           disabled={!canEdit || busy || conflict}
@@ -172,14 +172,7 @@ export function BrandVideoCategoryEditor({
           disabled={!canEdit || busy || conflict || (!selectionReady && !selected)}
           onChange={(event) => setSelected(event.target.checked)}
         />
-        Show in{" "}
-        {format === "short_form"
-          ? "Short-form videos"
-          : value === "instructional"
-            ? "Instructional Videos"
-            : value === "product"
-              ? "Product Videos"
-              : "Featured Videos"}
+        Show in {format === "short_form" ? "Stories" : "Films"}
       </label>
       {!selectionReady && (
         <p>

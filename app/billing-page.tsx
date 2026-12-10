@@ -25,6 +25,7 @@ type Row = {
 type Props = {
   scope: string;
   title: string;
+  lede?: string;
   list: string;
   /** Shown when the list is empty. */
   empty?: string;
@@ -235,6 +236,7 @@ function BillingSessionPage(
           <div>
             <p className="billingStudioKicker">TNGO STUDIO</p>
             <h1>{p.title}</h1>
+            {p.lede ? <p className="billingStudioLede">{p.lede}</p> : null}
           </div>
           {p.nav.length ? (
             <nav className="billingStudioNav" aria-label={p.title}>
