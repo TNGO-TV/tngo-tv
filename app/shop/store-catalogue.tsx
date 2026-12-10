@@ -15,27 +15,35 @@ export type StorefrontProduct = {
 
 export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) {
   const [query, setQuery] = useState("");
+  const [collection, setCollection] = useState<"all" | "collabs">("all");
   const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc">("featured");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q
-      ? products.filter(
-          (p) => p.title.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q),
-        )
-      : [...products];
+    let list = [...products];
+    if (collection === "collabs") {
+      list = list.filter((p) =>
+        /collab|cerakote|kit|box|limited|edition/i.test(`${p.title} ${p.slug}`),
+      );
+    }
+    if (q) {
+      list = list.filter(
+        (p) => p.title.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q),
+      );
+    }
     if (sort === "price-asc") list.sort((a, b) => a.price_minor - b.price_minor);
     if (sort === "price-desc") list.sort((a, b) => b.price_minor - a.price_minor);
     return list;
-  }, [products, query, sort]);
+  }, [products, query, collection, sort]);
 
   if (products.length === 0) {
     return (
       <div className="storeEmpty">
         <h2>Gear drops are loading in</h2>
         <p>
-          Official TNGO gear, range equipment, and partner releases will publish here as inventory
-          goes live. In the meantime, explore the latest films and verified brand channels.
+          Official TNGO gear, TNGO Collabs (custom Cerakote releases and monthly kit boxes), and
+          range equipment will publish here as inventory goes live. In the meantime, explore the
+          latest films and verified brand channels.
         </p>
         <div className="storeEmptyActions">
           <Link href="/watch" className="tv-btn-lime">
@@ -52,6 +60,26 @@ export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) 
   return (
     <div>
       <div className="storeControls">
+        <div className="storeFilterTabs" role="tablist" aria-label="Store collections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={collection === "all"}
+            className="storeFilterTab"
+            onClick={() => setCollection("all")}
+          >
+            All Gear
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={collection === "collabs"}
+            className="storeFilterTab"
+            onClick={() => setCollection("collabs")}
+          >
+            TNGO Collabs
+          </button>
+        </div>
         <div className="storeSearchWrap">
           <label htmlFor="store-search" className="sr-only">
             Search TNGO Store
@@ -60,7 +88,7 @@ export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) 
             id="store-search"
             type="search"
             className="storeSearchInput"
-            placeholder="Search gear, apparel, accessories…"
+            placeholder="Search gear, collabs, apparel, kits…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -107,10 +135,19 @@ export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) 
       ) : (
         <div className="storeEmpty">
           <h2>No matching items</h2>
-          <p>Try a different search term or clear your filter to browse the full catalogue.</p>
+          <p>
+            Try a different search term or switch back to All Gear to browse the full catalogue.
+          </p>
           <div className="storeEmptyActions">
-            <button type="button" className="tv-btn-ghost" onClick={() => setQuery("")}>
-              Clear search
+            <button
+              type="button"
+              className="tv-btn-ghost"
+              onClick={() => {
+                setQuery("");
+                setCollection("all");
+              }}
+            >
+              Show all gear
             </button>
           </div>
         </div>

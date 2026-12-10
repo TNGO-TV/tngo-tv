@@ -17,3 +17,14 @@ test("Shop catalogue and ShopApp use matte broadcast charcoal without wireframe 
   assert.match(appSrc, /tv-surface/);
   assert.doesNotMatch(appSrc, /TextPlaceholder/);
 });
+
+test("Shop storefront and product pages are open to public visitors with Member Perks and TNGO Collabs", () => {
+  const access = read("lib/domain/access.ts");
+  assert.match(access, /"\/shop": "visitor"/);
+  assert.match(access, /"\/shop\/\[product\]": "visitor"/);
+
+  const pageSrc = read("app/shop/page.tsx");
+  assert.match(pageSrc, /TNGO COLLABS/);
+  assert.match(pageSrc, /Loyalty Points/);
+  assert.match(pageSrc, /Cerakote/);
+});

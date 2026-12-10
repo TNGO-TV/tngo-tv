@@ -72,11 +72,44 @@ export default async function ShopPage() {
                 </span>
               </div>
             </div>
+            <div className="storeLoyaltyBanner" aria-label="TNGO Member perks and loyalty points">
+              <div className="storeLoyaltyCopy">
+                <span className="storeLoyaltyTag">MEMBER PERKS &amp; LOYALTY POINTS</span>
+                <p>
+                  <strong>Open to everyone.</strong> TNGO Members unlock exclusive member discounts
+                  and earn <strong>Loyalty Points on every purchase</strong> to redeem on future
+                  gear, drops, and kits.
+                </p>
+              </div>
+              <Link href="/sign-up" className="tv-btn-lime">
+                Join &amp; Save
+              </Link>
+            </div>
           </div>
         </header>
 
         <section className="py-10 lg:py-14">
           <div className="tv-container">
+            <section className="storeCollabsCard" aria-label="TNGO Collabs featured collection">
+              <div className="storeCollabsCopy">
+                <p className="storeEyebrow">
+                  <span className="storeEyebrowDot" aria-hidden="true" />
+                  <span>FEATURED COLLECTION · TNGO COLLABS</span>
+                </p>
+                <h2>Limited Cerakote builds, monthly kit boxes &amp; partner drops.</h2>
+                <p>
+                  Co-branded releases built directly with verified TNGO manufacturers, custom
+                  Cerakote studios, and creators. Curated monthly kits and numbered runs — built
+                  exclusively for the TNGO community.
+                </p>
+              </div>
+              <div className="storeCollabsHighlights">
+                <span>Custom Cerakote Designs</span>
+                <span>Monthly Kit Boxes</span>
+                <span>Verified Partner Drops</span>
+              </div>
+            </section>
+
             <StoreCatalogue products={products} />
           </div>
         </section>

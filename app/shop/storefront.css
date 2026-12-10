@@ -377,3 +377,115 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Member Discounts & Loyalty Points banner, TNGO Collabs featured collection, and collection tabs. */
+.storeLoyaltyBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 24px;
+  padding: 18px 22px;
+  border: 1px solid rgb(200 230 0 / 0.35);
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgb(200 230 0 / 0.1) 0%, rgb(20 22 25 / 0.92) 65%);
+}
+.storeLoyaltyCopy {
+  display: grid;
+  gap: 6px;
+  max-width: 680px;
+}
+.storeLoyaltyTag {
+  font-family: var(--font-tv-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-tv-lime);
+}
+.storeLoyaltyCopy p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #e5e7eb;
+}
+.storeLoyaltyCopy strong {
+  color: #ffffff;
+}
+.storeCollabsCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 28px 32px;
+  border: 1px solid var(--color-tv-line);
+  border-top: 2px solid var(--color-tv-lime);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 60% 80% at 92% 20%, rgb(200 230 0 / 0.08) 0%, transparent 65%),
+    var(--color-tv-panel);
+}
+.storeCollabsCopy {
+  display: grid;
+  gap: 10px;
+  max-width: 620px;
+}
+.storeCollabsCopy h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+.storeCollabsCopy p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-tv-muted);
+}
+.storeCollabsHighlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.storeCollabsHighlights span {
+  padding: 8px 14px;
+  border: 1px solid var(--color-tv-line);
+  border-radius: 999px;
+  background: var(--color-tv-ink);
+  color: #ffffff;
+  font-family: var(--font-tv-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.storeFilterTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.storeFilterTab {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--color-tv-line);
+  border-radius: 8px;
+  background: var(--color-tv-panel);
+  color: var(--color-tv-muted);
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+.storeFilterTab:hover {
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 0.35);
+}
+.storeFilterTab[aria-selected="true"] {
+  border-color: var(--color-tv-lime);
+  background: rgb(200 230 0 / 0.12);
+  color: var(--color-tv-lime);
+}

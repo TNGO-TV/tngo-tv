@@ -497,11 +497,13 @@ function ShopView({
                       </Link>
                     </div>
                     <div className="storeConcierge">
-                      <p className="storeConciergeTitle">Straightforward TNGO Buying Experience</p>
+                      <p className="storeConciergeTitle">
+                        Member Discounts, Loyalty Points &amp; Fulfillment
+                      </p>
                       <ul className="storeConciergeSteps">
                         <li>
-                          <strong>1. Transparent checkout:</strong> Clear pricing with zero surprise
-                          platform fees.
+                          <strong>1. Earn Loyalty Points:</strong> TNGO Members unlock exclusive
+                          member discounts and build redeemable Loyalty Points on every purchase.
                         </li>
                         <li>
                           <strong>2. Smooth fulfillment:</strong> Gear ships straight to your door;
