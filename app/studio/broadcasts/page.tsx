@@ -303,7 +303,7 @@ export default function BroadcastStudioPage() {
           ))}
         </div>
         <button disabled={busy} onClick={() => void post({ action: "initialize_profiles" })}>
-          Initialize supplied profiles
+          Load default TNGO social profiles
         </button>
       </section>
 
@@ -387,10 +387,12 @@ export default function BroadcastStudioPage() {
 
       <section aria-labelledby="broadcasts-heading">
         <h2 id="broadcasts-heading">Broadcasts and screenings</h2>
-        <p className="broadcastBlocked">
-          Scheduled prerecorded screening is not operational: {data.executor.reason}
-        </p>
-        <form onSubmit={addEvent} aria-label="Create disabled broadcast">
+        {sourceType === "prerecorded_programme" && !data.executor.prerecordedPlayoutConfigured && (
+          <p className="broadcastBlocked">
+            Scheduled prerecorded screening is not operational: {data.executor.reason}
+          </p>
+        )}
+        <form onSubmit={addEvent} aria-label="Create live broadcast draft">
           <label>
             Title
             <input
@@ -481,7 +483,7 @@ export default function BroadcastStudioPage() {
               (sourceType === "prerecorded_programme" && (!programmeId || !scheduledFor))
             }
           >
-            Create disabled broadcast
+            Create live broadcast draft
           </button>
         </form>
         <div className="broadcastEvents">

@@ -6,6 +6,7 @@ export default function Page() {
       studioWorkspace
       scope="enquiries"
       title="TNGO TV enquiries"
+      lede="Incoming messages submitted through tngo.tv/enquire across advertising, brand, creator, and general desks."
       list="Enquiries"
       fields={[]}
       action={null}

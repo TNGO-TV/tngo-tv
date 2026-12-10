@@ -1086,9 +1086,8 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
                 </div>
                 {selectedChannelType === "manufacturer" && (
                   <p>
-                    Choose up to three videos per section: Featured Videos, Instructional Videos and
-                    Short-form videos. A fourth selection moves the oldest in that section to your
-                    public library.
+                    Choose which Films (16:9) and Stories (9:16) appear on your public brand page.
+                    Additional approved titles remain available in your public library.
                   </p>
                 )}
                 {loadingChannel ? (

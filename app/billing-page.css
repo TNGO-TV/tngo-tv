@@ -236,6 +236,14 @@
   align-items: center;
 }
 
+.billingStudioLede {
+  margin: 8px 0 0;
+  color: #a1a7b3;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
 @media (max-width: 767px) {
   .billingStudioWorkspace {
     padding: 24px 16px 48px;

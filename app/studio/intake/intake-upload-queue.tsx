@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { UploadSummary, RightsDraft } from "./media-intake-model";
 import type { useMediaIntake } from "./use-media-intake";
 import { display, formatBytes } from "./media-intake-model";
+
+const QUEUE_PAGE_SIZE = 10;
+
 export function IntakeUploadQueue({
   loading,
   uploads,
@@ -41,6 +44,38 @@ export function IntakeUploadQueue({
   submitToMux: (upload: UploadSummary) => Promise<void>;
   rightsDraftFor: (upload: UploadSummary) => RightsDraft;
 }) {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+
+  const filteredUploads = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return uploads.filter((upload) => {
+      if (statusFilter === "validated" && upload.archiveVerificationStatus !== "verified")
+        return false;
+      if (statusFilter === "live" && upload.attachedReleaseStatus !== "public_preview")
+        return false;
+      if (
+        statusFilter === "in_progress" &&
+        (upload.attachedReleaseStatus === "public_preview" || upload.status === "failed")
+      )
+        return false;
+      if (!needle) return true;
+      return (
+        upload.manufacturerName.toLowerCase().includes(needle) ||
+        upload.filename.toLowerCase().includes(needle) ||
+        upload.title.toLowerCase().includes(needle)
+      );
+    });
+  }, [uploads, search, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredUploads.length / QUEUE_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const visibleUploads = filteredUploads.slice(
+    (currentPage - 1) * QUEUE_PAGE_SIZE,
+    currentPage * QUEUE_PAGE_SIZE,
+  );
+
   return (
     <div className="intakePanel queuePanel">
       <div className="intakePanelHead">
@@ -48,16 +83,43 @@ export function IntakeUploadQueue({
           <p className="intakeKicker">DURABLE QUEUE</p>
           <h2>Master archive</h2>
         </div>
-        <span>{loading ? "—" : uploads.length} records</span>
+        <span>{loading ? "—" : filteredUploads.length} records</span>
       </div>
+      {!loading && uploads.length > 0 && (
+        <div className="intakeQueueToolbar">
+          <input
+            type="search"
+            aria-label="Search master archive"
+            placeholder="Search brand, title or filename…"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+          <select
+            aria-label="Filter master archive by status"
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="all">All records</option>
+            <option value="live">Public preview live</option>
+            <option value="validated">Archive validated</option>
+            <option value="in_progress">In progress</option>
+          </select>
+        </div>
+      )}
       {loading ? (
         <div className="queueEmpty" role="status">
           <b>Loading the durable queue…</b>
           <span>Checking archived masters, rights declarations and Mux processing state.</span>
         </div>
-      ) : uploads.length ? (
+      ) : visibleUploads.length ? (
         <div className="uploadQueue">
-          {uploads.map((upload) => {
+          {visibleUploads.map((upload) => {
             const uploadedPartCount = Array.isArray(upload.uploadedParts)
               ? upload.uploadedParts.length
               : Number(upload.uploadedParts ?? 0);
@@ -303,13 +365,35 @@ export function IntakeUploadQueue({
               </article>
             );
           })}
+          {totalPages > 1 && (
+            <div className="intakeQueuePager" aria-label="Master archive pagination">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </button>
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="queueEmpty">
-          <b>No official-channel masters yet.</b>
+          <b>{uploads.length ? "No matching records." : "No official-channel masters yet."}</b>
           <span>
-            Verified official-channel uploads will appear here and survive an interrupted browser
-            session.
+            {uploads.length
+              ? "Clear or adjust the search and status filters above."
+              : "Verified official-channel uploads will appear here and survive an interrupted browser session."}
           </span>
         </div>
       )}
