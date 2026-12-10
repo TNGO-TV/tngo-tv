@@ -1,6 +1,17 @@
 "use client";
-import { useState } from "react";
-import { slugifyProductTitle } from "../../../lib/domain/shop-seo";
+import { useMemo, useState } from "react";
+import {
+  autoMapCsvHeaders,
+  buildMappedCsvRows,
+  DEFAULT_TRANSFORM_OPTIONS,
+  parseRawCsv,
+  serializeCleanTngoCsv,
+  TNGO_CANONICAL_HEADERS,
+  TNGO_FIELD_META,
+  type CsvTransformOptions,
+  type ParsedRawCsv,
+  type TngoCsvField,
+} from "../../../lib/domain/shop-csv-mapper";
 
 export type StudioProductRow = {
   id: string;
@@ -44,74 +55,15 @@ export type StudioProductRow = {
   gallery_json?: string | null;
 };
 
-const CSV_HEADERS = [
-  "title",
-  "slug",
-  "brand",
-  "sku",
-  "price",
-  "compare_at",
-  "cost",
-  "stock",
-  "collection",
-  "category",
-  "fulfillment_type",
-  "requires_ffl",
-  "age_gate",
-  "gtin",
-  "mpn",
-  "badge",
-  "status",
-  "description",
-  "seo_title",
-  "seo_description",
-] as const;
-
-function parseCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cur += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ",") {
-      out.push(cur.trim());
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  out.push(cur.trim());
-  return out;
-}
-
 function escapeCsvCell(value: unknown): string {
   const text = value === null || value === undefined ? "" : String(value);
   if (/[",\n\r]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
   return text;
 }
 
-function parseDollarsToMinor(raw: string): number | null {
-  const cleaned = raw.replace(/[$,\s]/g, "");
-  if (!cleaned) return null;
-  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(cleaned)) return null;
-  const [major, frac = ""] = cleaned.split(".");
-  return Number(major) * 100 + Number(frac.padEnd(2, "0"));
-}
-
 export function exportProductsToCsv(products: StudioProductRow[]) {
   const lines = [
-    CSV_HEADERS.join(","),
+    TNGO_CANONICAL_HEADERS.join(","),
     ...products.map((p) =>
       [
         p.title,
@@ -150,7 +102,7 @@ export function exportProductsToCsv(products: StudioProductRow[]) {
 
 export function downloadCsvTemplate() {
   const sample = [
-    CSV_HEADERS.join(","),
+    TNGO_CANONICAL_HEADERS.join(","),
     [
       "TNGO Cerakote Range Kit",
       "tngo-cerakote-range-kit",
@@ -185,12 +137,6 @@ export function downloadCsvTemplate() {
   URL.revokeObjectURL(url);
 }
 
-type ParsedRow = {
-  line: number;
-  payload: Record<string, unknown>;
-  error?: string;
-};
-
 export function BulkCsvModal({
   scope,
   onClose,
@@ -200,79 +146,57 @@ export function BulkCsvModal({
   onClose: () => void;
   onComplete: (summary: string) => void;
 }) {
-  const [rows, setRows] = useState<ParsedRow[]>([]);
+  const [raw, setRaw] = useState<ParsedRawCsv | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [mapping, setMapping] = useState<TngoCsvField[]>([]);
+  const [options, setOptions] = useState<CsvTransformOptions>(DEFAULT_TRANSFORM_OPTIONS);
+  const [pasteMode, setPasteMode] = useState(false);
+  const [pasteText, setPasteText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  function ingestText(text: string, sourceLabel: string) {
+    setError("");
+    const parsed = parseRawCsv(text);
+    if (!parsed.headers.length || !parsed.rows.length) {
+      setError("File needs a header row and at least one product row.");
+      return;
+    }
+    setRaw(parsed);
+    setFileName(sourceLabel);
+    setMapping(autoMapCsvHeaders(parsed.headers));
+    setPasteMode(false);
+  }
+
   function handleFile(file: File | null) {
     if (!file) return;
-    setError("");
     const reader = new FileReader();
-    reader.onload = () => {
-      const text = String(reader.result ?? "");
-      const lines = text
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (lines.length < 2) {
-        setError("CSV needs a header row and at least one product row.");
-        return;
-      }
-      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase().trim());
-      const parsed: ParsedRow[] = [];
-      for (let i = 1; i < lines.length && i <= 100; i++) {
-        const values = parseCsvLine(lines[i]);
-        const record: Record<string, string> = {};
-        headers.forEach((h, idx) => {
-          record[h] = values[idx] ?? "";
-        });
-        const title = record.title ?? "";
-        const slug = record.slug ? slugifyProductTitle(record.slug) : slugifyProductTitle(title);
-        const priceMinor = parseDollarsToMinor(record.price ?? "");
-        const stock = Number.parseInt(record.stock || "0", 10);
-        const compareAtMinor = parseDollarsToMinor(record.compare_at ?? "");
-        const costMinor = parseDollarsToMinor(record.cost ?? "");
-        const rowErrors: string[] = [];
-        if (!title) rowErrors.push("Missing title");
-        if (!slug) rowErrors.push("Missing slug");
-        if (!priceMinor || priceMinor <= 0) rowErrors.push("Invalid price");
-        if (!Number.isSafeInteger(stock) || stock < 0) rowErrors.push("Invalid stock");
-
-        parsed.push({
-          line: i + 1,
-          error: rowErrors.join(", ") || undefined,
-          payload: {
-            title,
-            slug,
-            brand: record.brand || null,
-            sku: record.sku || null,
-            priceMinor: priceMinor ?? 0,
-            compareAtMinor,
-            costMinor,
-            stock: Number.isSafeInteger(stock) ? stock : 0,
-            collection: record.collection || "all",
-            category: record.category || null,
-            fulfillmentType: record.fulfillment_type || "direct",
-            requiresFfl: /^(true|1|yes)$/i.test(record.requires_ffl ?? ""),
-            ageGate: record.age_gate === "21" ? 21 : 18,
-            gtin: record.gtin || null,
-            mpn: record.mpn || null,
-            badge: record.badge || null,
-            status: ["draft", "published", "archived"].includes(record.status ?? "")
-              ? record.status
-              : "draft",
-            description: record.description || null,
-            seoTitle: record.seo_title || null,
-            seoDescription: record.seo_description || null,
-          },
-        });
-      }
-      setRows(parsed);
-    };
+    reader.onload = () => ingestText(String(reader.result ?? ""), file.name);
     reader.readAsText(file);
   }
 
-  const validRows = rows.filter((r) => !r.error);
+  const mappedRows = useMemo(
+    () => (raw ? buildMappedCsvRows(raw.rows, mapping, options) : []),
+    [raw, mapping, options],
+  );
+  const validRows = useMemo(() => mappedRows.filter((r) => !r.error), [mappedRows]);
+  const invalidCount = mappedRows.length - validRows.length;
+
+  const hasTitle = mapping.includes("title");
+  const hasPriceOrCost =
+    mapping.includes("price") || mapping.includes("cost") || mapping.includes("compare_at");
+
+  function downloadCleanedCsv() {
+    if (!validRows.length) return;
+    const csv = serializeCleanTngoCsv(mappedRows);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tngo-cleaned-${fileName.replace(/\.[^.]+$/, "") || "catalogue"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function runImport() {
     if (!validRows.length) return;
@@ -288,14 +212,14 @@ export function BulkCsvModal({
         },
         body: JSON.stringify({ items: validRows.map((r) => r.payload) }),
       });
-      if (!response.ok) throw new Error("Bulk import failed. Check fields and retry.");
+      if (!response.ok) throw new Error("Bulk import failed. Check mapped columns and retry.");
       const result = (await response.json()) as {
         created: number;
         updated: number;
         errors: Array<{ row: number; error: string }>;
       };
       onComplete(
-        `Bulk import complete: ${result.created} created, ${result.updated} updated${
+        `Smart CSV import complete: ${result.created} created, ${result.updated} updated${
           result.errors.length ? `, ${result.errors.length} skipped` : ""
         }.`,
       );
@@ -307,14 +231,22 @@ export function BulkCsvModal({
   }
 
   return (
-    <div className="ps-modal-backdrop" role="dialog" aria-modal="true" aria-label="Bulk CSV Import">
-      <div className="ps-modal">
+    <div
+      className="ps-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Smart CSV Formatter and Importer"
+    >
+      <div className="ps-modal" style={{ maxWidth: 960 }}>
         <div className="ps-card-head">
           <div>
-            <h2 className="ps-card-title">Bulk CSV Product Import</h2>
+            <p className="ps-eyebrow" style={{ marginBottom: 4 }}>
+              MANUFACTURER · DISTRIBUTOR · SHOPIFY · WOOCOMMERCE
+            </p>
+            <h2 className="ps-card-title">Smart CSV Formatter &amp; Column Mapper</h2>
             <p className="ps-card-hint">
-              Up to 100 products per upload. Existing slugs update in-place; new slugs create
-              products.
+              Drop ANY manufacturer or distributor sheet (CSV, TSV, or semicolon-separated). We
+              auto-map columns, strip HTML, calculate margins, detect FFL items, and optimize SEO.
             </p>
           </div>
           <button type="button" className="ps-btn ps-btn-sm" onClick={onClose}>
@@ -323,61 +255,308 @@ export function BulkCsvModal({
         </div>
 
         <div className="ps-toolbar">
-          <button type="button" className="ps-btn ps-btn-sm" onClick={downloadCsvTemplate}>
-            Download CSV Template
-          </button>
           <label className="ps-btn ps-btn-primary ps-btn-sm">
-            Choose CSV File
+            Upload Any Manufacturer CSV / TSV
             <input
               type="file"
-              accept=".csv,text/csv"
+              accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
               hidden
               onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
             />
           </label>
+          <button
+            type="button"
+            className="ps-btn ps-btn-sm"
+            onClick={() => setPasteMode((v) => !v)}
+          >
+            {pasteMode ? "Hide Paste Box" : "Paste Spreadsheet Text"}
+          </button>
+          <button type="button" className="ps-btn ps-btn-sm" onClick={downloadCsvTemplate}>
+            Download TNGO Template
+          </button>
+          {raw && (
+            <button
+              type="button"
+              className="ps-btn ps-btn-sm"
+              onClick={() => {
+                setRaw(null);
+                setMapping([]);
+                setFileName("");
+              }}
+            >
+              Reset
+            </button>
+          )}
         </div>
+
+        {pasteMode && (
+          <div className="ps-card" style={{ marginBottom: 16, padding: 14 }}>
+            <label className="ps-field">
+              <span className="ps-label">
+                Paste directly from Excel, Google Sheets, Lipsey&apos;s, RSR, or Shopify CSV
+              </span>
+              <textarea
+                className="ps-textarea"
+                placeholder="Paste rows with header line here…"
+                value={pasteText}
+                onChange={(e) => setPasteText(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="ps-btn ps-btn-primary ps-btn-sm"
+              onClick={() => ingestText(pasteText, "pasted-sheet.csv")}
+            >
+              Analyze &amp; Auto-Map Columns
+            </button>
+          </div>
+        )}
 
         {error && <div className="ps-alert">{error}</div>}
 
-        {rows.length > 0 && (
+        {raw && (
           <>
-            <div className="ps-table-wrap" style={{ marginBottom: 16 }}>
+            {/* Step 1: Visual Column Mapper */}
+            <div className="ps-card" style={{ marginBottom: 16, padding: 16 }}>
+              <div className="ps-card-head" style={{ marginBottom: 10 }}>
+                <div>
+                  <h3 className="ps-card-title" style={{ fontSize: 14 }}>
+                    1. Column Mapping — {fileName} ({raw.rows.length} rows, delimiter:{" "}
+                    {raw.delimiter === "\t" ? "TAB" : `"${raw.delimiter}"`})
+                  </h3>
+                  <p className="ps-card-hint">
+                    Auto-mapped {mapping.filter((m) => m !== "ignore").length} of{" "}
+                    {raw.headers.length} columns. Adjust any dropdown below.
+                  </p>
+                </div>
+                <div className="ps-header-actions">
+                  <span
+                    className="ps-seo-score-pill"
+                    data-grade={hasTitle && hasPriceOrCost ? "Excellent" : "Needs Work"}
+                  >
+                    {hasTitle && hasPriceOrCost
+                      ? "Required fields mapped"
+                      : "Map Title + Price (or Cost)"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="ps-table-wrap" style={{ maxHeight: 230, overflowY: "auto" }}>
+                <table className="ps-table">
+                  <thead>
+                    <tr>
+                      <th>Manufacturer Column</th>
+                      <th>Sample Value (Row 1)</th>
+                      <th>Maps To TNGO Field</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {raw.headers.map((header, idx) => (
+                      <tr key={`${header}-${idx}`}>
+                        <td style={{ fontWeight: 700 }}>{header}</td>
+                        <td
+                          style={{
+                            color: "rgba(244,245,240,0.62)",
+                            maxWidth: 260,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {raw.rows[0]?.[idx] || "—"}
+                        </td>
+                        <td>
+                          <select
+                            aria-label={`Map column ${header}`}
+                            className="ps-select"
+                            style={{ minHeight: 34, width: "100%" }}
+                            value={mapping[idx] ?? "ignore"}
+                            onChange={(e) => {
+                              const next = [...mapping];
+                              next[idx] = e.target.value as TngoCsvField;
+                              setMapping(next);
+                            }}
+                          >
+                            {TNGO_FIELD_META.map((item) => (
+                              <option key={item.field} value={item.field}>
+                                {item.label}
+                                {item.required ? " *" : ""}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Step 2: Auto-Clean & Pricing Transforms */}
+            <div className="ps-card" style={{ marginBottom: 16, padding: 16 }}>
+              <h3 className="ps-card-title" style={{ fontSize: 14, marginBottom: 12 }}>
+                2. Auto-Clean, Pricing &amp; SEO Rules
+              </h3>
+              <div className="ps-grid-3">
+                <label className="ps-field">
+                  <span className="ps-label">Default Collection</span>
+                  <select
+                    className="ps-select"
+                    value={options.defaultCollection}
+                    onChange={(e) => setOptions({ ...options, defaultCollection: e.target.value })}
+                  >
+                    <option value="all">All Gear</option>
+                    <option value="tngo-collabs">TNGO Collabs</option>
+                    <option value="kit-boxes">Monthly Kit Boxes</option>
+                    <option value="range-gear">Range Gear</option>
+                    <option value="optics-parts">Optics &amp; Parts</option>
+                    <option value="apparel">Apparel</option>
+                  </select>
+                </label>
+
+                <label className="ps-field">
+                  <span className="ps-label">Default Status</span>
+                  <select
+                    className="ps-select"
+                    value={options.defaultStatus}
+                    onChange={(e) =>
+                      setOptions({
+                        ...options,
+                        defaultStatus: e.target.value as "draft" | "published" | "archived",
+                      })
+                    }
+                  >
+                    <option value="draft">Draft (Review First)</option>
+                    <option value="published">Published Live Immediately</option>
+                  </select>
+                </label>
+
+                <label className="ps-field">
+                  <span className="ps-label">Markup % (if only Dealer Cost)</span>
+                  <input
+                    className="ps-input"
+                    inputMode="numeric"
+                    value={String(options.markupPctFromCost)}
+                    onChange={(e) =>
+                      setOptions({
+                        ...options,
+                        markupPctFromCost: Math.max(
+                          0,
+                          Number.parseInt(e.target.value || "0", 10) || 0,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              </div>
+
+              <div className="ps-check-row">
+                <label className="ps-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={options.stripHtml}
+                    onChange={(e) => setOptions({ ...options, stripHtml: e.target.checked })}
+                  />
+                  <span>Strip HTML tags (Shopify/WooCommerce cleanup)</span>
+                </label>
+                <label className="ps-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={options.autoOptimizeSeo}
+                    onChange={(e) => setOptions({ ...options, autoOptimizeSeo: e.target.checked })}
+                  />
+                  <span>Auto-generate Google SEO Title &amp; Meta Description</span>
+                </label>
+                <label className="ps-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={options.autoDetectFfl}
+                    onChange={(e) => setOptions({ ...options, autoDetectFfl: e.target.checked })}
+                  />
+                  <span>Auto-detect FFL regulated items</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Step 3: Live Cleaned Preview */}
+            <div
+              className="ps-table-wrap"
+              style={{ marginBottom: 16, maxHeight: 240, overflowY: "auto" }}
+            >
               <table className="ps-table">
                 <thead>
                   <tr>
                     <th>Line</th>
-                    <th>Title</th>
-                    <th>Slug</th>
-                    <th>Price</th>
+                    <th>Title &amp; Brand</th>
+                    <th>Clean Slug</th>
+                    <th>Retail / Cost</th>
                     <th>Stock</th>
-                    <th>Check</th>
+                    <th>Flags &amp; Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.slice(0, 25).map((r) => (
+                  {mappedRows.slice(0, 30).map((r) => (
                     <tr key={r.line}>
                       <td>{r.line}</td>
-                      <td>{String(r.payload.title || "—")}</td>
-                      <td>{String(r.payload.slug || "—")}</td>
-                      <td>${(Number(r.payload.priceMinor || 0) / 100).toFixed(2)}</td>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>{String(r.payload.title || "—")}</div>
+                        <div style={{ fontSize: 11, color: "rgba(244,245,240,0.55)" }}>
+                          {String(r.payload.brand || "TNGO")}
+                          {r.payload.sku ? ` · ${String(r.payload.sku)}` : ""}
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 12 }}>{String(r.payload.slug || "—")}</td>
+                      <td>
+                        ${(Number(r.payload.priceMinor || 0) / 100).toFixed(2)}
+                        {r.payload.costMinor ? (
+                          <span
+                            style={{ fontSize: 11, color: "rgba(244,245,240,0.5)", marginLeft: 6 }}
+                          >
+                            (Cost ${(Number(r.payload.costMinor) / 100).toFixed(2)})
+                          </span>
+                        ) : null}
+                      </td>
                       <td>{String(r.payload.stock ?? 0)}</td>
-                      <td style={{ color: r.error ? "#fca5a5" : "#c5da20" }}>
-                        {r.error ?? "Ready"}
+                      <td style={{ fontSize: 12, color: r.error ? "#fca5a5" : "#c5da20" }}>
+                        {r.error
+                          ? r.error
+                          : ["Ready", r.payload.requiresFfl ? "FFL" : "", ...r.warnings]
+                              .filter(Boolean)
+                              .join(" · ")}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="ps-header-actions" style={{ justifyContent: "flex-end" }}>
-              <button
-                type="button"
-                className="ps-btn ps-btn-primary"
-                disabled={busy || validRows.length === 0}
-                onClick={() => void runImport()}
-              >
-                {busy ? "Importing…" : `Import ${validRows.length} Valid Products`}
-              </button>
+
+            <div
+              className="ps-header-actions"
+              style={{ justifyContent: "space-between", alignItems: "center" }}
+            >
+              <span style={{ fontSize: 12, color: "rgba(244,245,240,0.68)" }}>
+                {validRows.length} ready to import
+                {invalidCount > 0 ? ` · ${invalidCount} rows need attention` : ""} (up to 100 per
+                batch)
+              </span>
+              <div className="ps-header-actions">
+                <button
+                  type="button"
+                  className="ps-btn"
+                  disabled={!validRows.length}
+                  onClick={downloadCleanedCsv}
+                >
+                  Download Clean TNGO CSV
+                </button>
+                <button
+                  type="button"
+                  className="ps-btn ps-btn-primary"
+                  disabled={busy || validRows.length === 0}
+                  onClick={() => void runImport()}
+                >
+                  {busy ? "Importing…" : `Import ${validRows.length} Products Now`}
+                </button>
+              </div>
             </div>
           </>
         )}
