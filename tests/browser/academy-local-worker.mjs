@@ -3,7 +3,6 @@
 // signed playback run against disposable identity and media provider fixtures.
 import { browserProvider } from "../../scripts/local-sessions.mjs";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign, verify } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -124,7 +123,8 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
   const jwk = { ...publicKey.export({ format: "jwk" }), kid: keyId, use: "sig", alg: "RS256" };
   const uploads = new Map();
   const directory = await mkdtemp(join(tmpdir(), "academy-paid-"));
-  const video = join(directory, "clip.mp4");
+  const video = resolve("tests/fixtures/media/film-1920x1080.mp4");
+  const hlsDirectory = resolve("tests/fixtures/media/academy-hls");
   const stripeDispatcher = new EnvHttpProxyAgent();
   let worker;
   async function close() {
@@ -136,41 +136,9 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
     }
   }
   try {
-    execFileSync("ffmpeg", [
-      "-nostdin",
-      "-loglevel",
-      "error",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=gray:s=1920x1080:d=8",
-      "-c:v",
-      "libx264",
-      "-pix_fmt",
-      "yuv420p",
-      video,
-    ]);
-    execFileSync(
-      "ffmpeg",
-      [
-        "-nostdin",
-        "-loglevel",
-        "error",
-        "-i",
-        video,
-        "-codec",
-        "copy",
-        "-hls_playlist_type",
-        "vod",
-        "-hls_segment_filename",
-        "segment%d.ts",
-        "clip.m3u8",
-      ],
-      { cwd: directory },
-    );
     const clip = await readFile(video);
     const mediaOrigin = "https://stream.mux.com";
-    const playlist = (await readFile(join(directory, "clip.m3u8"), "utf8")).replace(
+    const playlist = (await readFile(join(hlsDirectory, "clip.m3u8"), "utf8")).replace(
       /^segment\d+\.ts$/gm,
       (file) => mediaOrigin + "/" + file,
     );
@@ -274,7 +242,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
                       id,
                       status: "ready",
                       passthrough: upload.passthrough,
-                      duration: 8,
+                      duration: 10,
                       aspect_ratio: "16:9",
                       playback_ids: [{ id, policy: "signed" }],
                     },
@@ -387,7 +355,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         await route.fulfill({
           contentType: "video/mp2t",
           headers: { "access-control-allow-origin": origin },
-          body: await readFile(join(directory, url.pathname.slice(1))),
+          body: await readFile(join(hlsDirectory, url.pathname.slice(1))),
         });
       });
     }
