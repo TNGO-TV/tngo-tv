@@ -173,15 +173,15 @@ try {
         },
         { origin: "https://tngo.tv", email: account.identity.email, code },
       );
-      const page = await context.newPage();
       if (account === invitees[0]) {
         stage = "signed-out invitation boundary";
+        const probe = await context.newPage();
         // The local bootstrap displays an error for an unknown token, and
         // acceptance still requires a signed-in account.
-        await page.goto("/invite#invite=" + randomBytes(32).toString("base64url"));
-        await page.getByRole("heading", { name: "This link can't be used" }).waitFor();
+        await probe.goto("/invite#invite=" + randomBytes(32).toString("base64url"));
+        await probe.getByRole("heading", { name: "This link can't be used" }).waitFor();
         assert.equal(
-          await page.evaluate(
+          await probe.evaluate(
             async () =>
               (
                 await fetch("/api/invitations/accept", {
@@ -193,7 +193,9 @@ try {
           ),
           401,
         );
+        await probe.close();
       }
+      const page = await context.newPage();
       stage = "invited sign-up";
       await page.goto(link);
       await page.waitForURL(
