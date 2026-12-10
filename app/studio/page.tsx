@@ -200,41 +200,20 @@ export default function StudioPage() {
     }
   };
 
-  const installPlaybackTest = async () => {
-    setWorking(true);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch("/api/studio/playback-test", { method: "POST" });
-      const payload = (await response.json()) as {
-        message?: string;
-        archive?: { byteSize: number; sha256: string };
-      };
-      if (!response.ok)
-        throw new Error(payload.message ?? "The playback check could not be installed.");
-      await loadOverview();
-      setNotice(
-        `Owned playback check archived privately. ${payload.archive?.byteSize.toLocaleString() ?? "Media"} bytes verified by SHA-256.`,
-      );
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "The playback check could not be installed.",
-      );
-    } finally {
-      setWorking(false);
-    }
-  };
-
   const setupComplete = useMemo(
     () => [
       ["Tenant boundary", overview.initialized ? "Active" : "Waiting"],
       ["Editorial audit", overview.initialized ? "Append-only" : "Waiting"],
-      ["Owned media check", overview.stats.systemTestReady ? "Ready in R2" : "Not installed"],
-      ["Manufacturer intake", "Resumable R2 active"],
-      ["Production video engine", "Mux live + VOD active"],
-      ["Native clients", "Shared API active"],
+      ["Verified brand channels", String(overview.stats.channels)],
+      ["Media uploads", String(overview.stats.mediaUploads)],
+      ["Processing queue", String(overview.stats.processingQueue)],
     ],
-    [overview.initialized, overview.stats.systemTestReady],
+    [
+      overview.initialized,
+      overview.stats.channels,
+      overview.stats.mediaUploads,
+      overview.stats.processingQueue,
+    ],
   );
 
   return (
@@ -255,11 +234,6 @@ export default function StudioPage() {
             <Link className="livingRoomLink" href="/studio/partners">
               Manage placements
             </Link>
-            {overview.initialized && (
-              <button type="button" onClick={setup} disabled={working}>
-                {working ? "Syncing…" : "Sync official media"}
-              </button>
-            )}
             <button form="programme-form" type="submit" disabled={!overview.initialized || working}>
               Create programme
             </button>
@@ -469,48 +443,24 @@ export default function StudioPage() {
                   ))}
                 </div>
                 <p className="panelFoot">
-                  YouTube and Facebook are designed for OAuth automation. Instagram and X remain
-                  operator-assisted until their documented live APIs support full provisioning.
+                  Manage Mux live streams and simulcast destinations in{" "}
+                  <Link href="/studio/broadcasts">Live Events</Link>.
                 </p>
               </div>
 
               <div className="studioPanel readiness">
                 <div className="studioPanelHead">
                   <div>
-                    <p className="studioKicker">BUILD STATE</p>
-                    <h2>Production boundaries</h2>
+                    <p className="studioKicker">LIVE STATUS</p>
+                    <h2>Platform status</h2>
                   </div>
                 </div>
-                {Boolean(overview.stats.systemTestReady) && (
-                  <video
-                    controls
-                    preload="none"
-                    src="/api/studio/playback-test"
-                    aria-label="Owner playback check"
-                  />
-                )}
                 {setupComplete.map(([label, state]) => (
                   <div className="readinessRow" key={label}>
                     <span>{label}</span>
                     <b>{state}</b>
                   </div>
                 ))}
-                <button
-                  className="playbackTestButton"
-                  type="button"
-                  onClick={installPlaybackTest}
-                  disabled={working}
-                >
-                  {working
-                    ? "Installing…"
-                    : overview.stats.systemTestReady
-                      ? "Re-verify owned playback check"
-                      : "Install owned playback check"}
-                </button>
-                <p className="panelFoot">
-                  Copies the TNGO-owned H.264/AAC test master into the private R2 archive, records
-                  its SHA-256 digest for owner playback.
-                </p>
               </div>
             </section>
 

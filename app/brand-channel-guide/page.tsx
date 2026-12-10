@@ -83,19 +83,16 @@ export default function BrandChannelGuide() {
               </div>
             </div>
             <div className="setupPreviewActions">
-              <span>Watch Videos</span>
+              <span>Films</span>
+              <span>Stories</span>
+              <span>Flares</span>
               <span>About</span>
-              <span>Contact</span>
               <span>
-                Shop Now <span aria-hidden="true">↗</span>
+                Buy Now <span aria-hidden="true">↗</span>
               </span>
             </div>
-            <div className="setupPreviewOptional">
-              <span>Short-form videos</span>
-              <small>Optional</small>
-            </div>
             <div className="setupPreviewFilms">
-              <span className="setupPreviewLabel">Feature Videos · up to three</span>
+              <span className="setupPreviewLabel">Films · 16:9 (1920×1080 or exact multiple)</span>
               <div aria-hidden="true">
                 <i />
                 <i />
@@ -103,35 +100,26 @@ export default function BrandChannelGuide() {
               </div>
             </div>
             <div className="setupPreviewOptional">
-              <span>Instructional Videos</span>
-              <small>Optional · up to three</small>
-            </div>
-            <div className="setupPreviewOptional">
-              <span>User Experiences</span>
-              <small>Optional · up to three</small>
-            </div>
-            <div className="setupPreviewLibrary">
-              Full media library <span aria-hidden="true">→</span>
+              <span>Stories · 9:16 portrait video (1080×1920 or exact multiple)</span>
+              <small>Shown on channel &amp; Social</small>
             </div>
             <div className="setupPreviewPhotos">
-              <span className="setupPreviewLabel">Photographs · open full image</span>
+              <span className="setupPreviewLabel">
+                Flares · 4:5 posts (1080×1350 or exact multiple)
+              </span>
               <div aria-hidden="true">
                 <i />
                 <i />
                 <i />
               </div>
-            </div>
-            <div className="setupPreviewOptional">
-              <span>News, launches & specials</span>
-              <small>Optional · up to three</small>
             </div>
             <div className="setupPreviewFooter">
               <span>About</span>
-              <span>Contact</span>
+              <span>Catalogue &amp; Manuals</span>
             </div>
             <figcaption id="setup-preview-caption">
-              One shared page for every brand. This schematic uses placeholders; the controls shown
-              here are not interactive. Empty optional sections stay hidden.
+              One shared page for every brand: Films, Stories, Flares and About at fixed TNGO sizes.
+              Empty sections stay hidden.
             </figcaption>
           </figure>
         </header>
@@ -332,9 +320,8 @@ export default function BrandChannelGuide() {
             <p className="setupEyebrow">03 / BUILD YOUR LIBRARY</p>
             <h2>Give every film a reason to play.</h2>
             <p>
-              Choose up to three Featured Videos and three Instructional Videos for your channel.
-              Adding a fourth selection returns the oldest to your public library. If you don’t
-              choose instructional videos, that section stays hidden.
+              Upload landscape films in 16:9 (1920×1080 or an exact whole multiple). Films play in
+              TngoPlayer across your brand channel and TNGO Watch once reviewed and published.
             </p>
           </div>
           <div className="setupFilmGrid">
@@ -347,8 +334,8 @@ export default function BrandChannelGuide() {
               <span className="setupMiniNumber">02</span>
               <h3>Keep versions together</h3>
               <p>
-                Upload in Brand Studio’s Content area, then choose a video type. Keep short edits
-                and alternate exports together; keep separate episodes separate.
+                Upload in Brand Studio’s Content area. Keep short edits and alternate exports
+                together; keep separate episodes separate.
               </p>
             </article>
             <article>
@@ -367,38 +354,33 @@ export default function BrandChannelGuide() {
           aria-labelledby="setup-optional-heading"
         >
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">OPTIONAL / ADD WHAT YOU HAVE</p>
+            <p className="setupEyebrow">CHANNEL SECTIONS</p>
             <h2 id="setup-optional-heading">More of your brand, in the same layout.</h2>
             <p>
-              Only use genuine, approved material. These sections use the existing channel controls;
-              leaving them empty adds no placeholder content to your public page.
+              Only use genuine, approved material. Empty sections stay hidden on your public brand
+              page.
             </p>
           </div>
           <div className="setupFilmGrid">
             <article>
-              <h3>User Experiences</h3>
+              <h3>Stories (9:16)</h3>
               <p>
-                In Appearance → Public channel profile, select up to three approved customer videos
-                under User Experiences. Confirm each contributor’s permission and save the profile
-                draft for owner publication review.
+                Vertical 1080×1920 videos for quick product highlights, range updates and
+                announcements. Published Stories appear on your brand channel and TNGO Social.
               </p>
             </article>
             <article>
-              <h3>News, launches and specials</h3>
+              <h3>Flares (4:5)</h3>
               <p>
-                In the same profile, choose Add update. Supply the type, title, text and HTTPS
-                destination for up to three tiles. Save the draft for owner review; remove an update
-                when it is no longer relevant.
+                Portrait 1080×1350 posts with a clear photo description. Published Flares appear on
+                your brand channel and in the TNGO Social feed.
               </p>
             </article>
             <article>
-              <h3>Photographs and the full library</h3>
+              <h3>About &amp; Official Links</h3>
               <p>
-                Published photographs sit below the video sections in equal preview frames. A
-                preview may crop the image; its full-image link opens the original proportions in a
-                new tab. The channel gallery omits its banner photograph and repeated assets. Full
-                media library keeps the banner photograph accessible alongside other photographs and
-                older public videos.
+                Add your brand overview along with verified Buy Now, Catalogue, Manuals and official
+                social links in Appearance. All brand enquiries route through TNGO TV.
               </p>
             </article>
           </div>
