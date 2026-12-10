@@ -66,7 +66,7 @@ export function CreatorUploadReviews() {
             {item.status === "submitted" ? "Awaiting check" : contentCheckLabel(item.status)}
           </p>
           {item.note && <p>{item.note}</p>}
-          <a href={`/brand-studio?channel=${encodeURIComponent(item.slug)}#submissions`}>
+          <a href={`/channel-studio?channel=${encodeURIComponent(item.slug)}#submissions`}>
             Open upload
           </a>
           <label>

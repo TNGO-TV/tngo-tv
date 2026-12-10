@@ -6,9 +6,9 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       disallow: [
-        "/api/", "/studio", "/channel-studio", "/brand-studio", "/course-studio",
+        "/api/", "/studio", "/channel-studio", "/course-studio",
         "/account", "/sign-in", "/sign-up", "/activate", "/tv",
-        "/brand-access", "/channel-access", "/academy/library",
+        "/channel-access", "/academy/library",
         "/academy/learn/", "/academy/checkout/", "/academy/course-preview",
       ],
     },

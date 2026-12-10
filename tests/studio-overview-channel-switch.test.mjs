@@ -33,7 +33,7 @@ test("late profile save responses preserve newer edits", async (t) => {
       }
       await route.fulfill({ json: { profile } });
     });
-    await page.goto(worker.origin + "/brand-studio?channel=pof-usa");
+    await page.goto(worker.origin + "/channel-studio?channel=pof-usa");
     const field = page.getByRole("textbox", { name: "Description", exact: true });
     const save = page.getByRole("button", { name: "Save draft", exact: true });
     await expect(field).toHaveValue("Original");
@@ -82,7 +82,7 @@ test("late profile save responses preserve newer edits", async (t) => {
         }
         await route.fulfill({ json: { profile: record } });
       });
-      await page.goto(worker.origin + "/brand-studio?channel=" + a);
+      await page.goto(worker.origin + "/channel-studio?channel=" + a);
       const field = page.getByRole("textbox", { name: "Description", exact: true });
       const save = page.getByRole("button", { name: "Save draft", exact: true });
       await expect(field).toHaveValue(a);

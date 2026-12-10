@@ -8,6 +8,9 @@ import {
 } from "../node_modules/vinext/dist/routing/app-router.js";
 
 const retired = [
+  "/brand-access",
+  "/brand-studio",
+  "/studio/brand-access",
   "/creators/example",
   "/manufacturers",
   "/manufacturers/[slug]",

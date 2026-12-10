@@ -34,7 +34,7 @@ export default function BrandChannelGuide() {
               prepare before you open Studio.
             </p>
             <div className="setupActions">
-              <Link className="setupButton" href="/brand-studio">
+              <Link className="setupButton" href="/channel-studio">
                 Open Brand Studio <span aria-hidden="true">↗</span>
               </Link>
               <a className="setupTextLink" href="#artwork">
@@ -446,7 +446,7 @@ export default function BrandChannelGuide() {
               A TNGO owner reviews your saved profile, required artwork and official-channel
               disclosure before publishing. Films and social links have their own approval steps.
             </p>
-            <Link className="setupButton" href="/brand-studio">
+            <Link className="setupButton" href="/channel-studio">
               Continue in Brand Studio <span aria-hidden="true">↗</span>
             </Link>
           </div>

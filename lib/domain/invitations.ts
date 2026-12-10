@@ -9,7 +9,7 @@ export function invitationEmail(value: unknown) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : null;
 }
 export const invitationOnboarding: Record<InvitationRole, string> = {
-  viewer: '/welcome', brand: '/brand-studio', creator: '/creators/onboarding', instructor: '/academy/teach/onboarding',
+  viewer: '/welcome', brand: '/channel-studio', creator: '/creators/onboarding', instructor: '/academy/teach/onboarding',
 };
 export const invitationTokenPattern = /^[A-Za-z0-9_-]{43}$/;
 export function randomInvitationToken() {

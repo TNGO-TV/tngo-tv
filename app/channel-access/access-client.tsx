@@ -17,7 +17,7 @@ const roleLabels = {
   brand_viewer: "Channel viewer",
 } as const;
 
-/** Channel invitations (/brand-access, /channel-access): the invitation code (from the secure
+/** Channel invitations (/channel-access): the invitation code (from the secure
  * link fragment or pasted), Accept invitation, Sign in, and the channel access it grants. */
 export function ChannelAccess({ returnTo }: { returnTo: string }) {
   const [token, setToken] = useState("");

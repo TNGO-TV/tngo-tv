@@ -152,7 +152,7 @@ test("Brand acceptance uses existing channel membership and blocks legacy partia
   );
   assert.deepEqual(await f.service.acceptInvitationInvite(f.db, hash, user), {
     role: "brand",
-    next: "/brand-studio",
+    next: "/channel-studio",
   });
   const membership = f.raw.prepare("SELECT * FROM channel_memberships").get();
   assert.equal(membership.account_user_id, user.accountUserId);
@@ -259,7 +259,7 @@ test("waitlist rate limits IP and email and preserves requests when mail is unav
 test("each accepted role lands on its real onboarding route using the stored grant", async () => {
   for (const [role, next] of [
     ["viewer", "/welcome"],
-    ["brand", "/brand-studio"],
+    ["brand", "/channel-studio"],
     ["creator", "/creators/onboarding"],
     ["instructor", "/academy/teach/onboarding"],
   ]) {

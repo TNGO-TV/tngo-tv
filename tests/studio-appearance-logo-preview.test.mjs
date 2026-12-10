@@ -31,7 +31,7 @@ test("Appearance shows whole logos with a separate status and a square optional 
   );
   for (const width of [390, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(worker.origin + "/brand-studio?channel=pof-usa#appearance");
+    await page.goto(worker.origin + "/channel-studio?channel=pof-usa#appearance");
     const full = page.locator('[data-logo-preview="logo_on_light"]');
     const image = full.getByRole("img", { name: "Channel artwork" });
     await expect(image).toHaveCSS("object-fit", "contain");
@@ -69,7 +69,7 @@ test("Appearance shows whole logos with a separate status and a square optional 
     // A fresh document, so the new artwork response is fetched (the same URL with a hash would
     // only scroll the current page).
     await page.goto("about:blank");
-    await page.goto(worker.origin + "/brand-studio?channel=pof-usa#appearance");
+    await page.goto(worker.origin + "/channel-studio?channel=pof-usa#appearance");
     for (const fixture of slots) {
       await t.test(fixture.slot + " at " + width + " px", async () => {
         const group = page.locator('[data-logo-preview="' + fixture.slot + '"]');

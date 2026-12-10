@@ -1048,16 +1048,17 @@ test("new primary domain accepts customer pages directly and rejects lookalike o
 
 test("RSC customer page requests receive the same verified identity and owner boundary", async () => {
   const handler = await mockHandler();
+  for (const retired of ["/brand-studio.rsc", "/brand-access.rsc"]) {
+    assert.equal(handler.isCustomerPath(retired), false, retired);
+  }
   for (const root of [
     "sign-in",
     "sign-up",
     "account",
     "academy",
     "studio",
-    "brand-studio",
     "channel-studio",
     "course-studio",
-    "brand-access",
     "channel-access",
   ]) {
     for (const suffix of [".rsc", "/section.rsc"]) {
@@ -1114,10 +1115,8 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
     "/account",
     "/academy/library",
     "/studio",
-    "/brand-studio",
     "/channel-studio",
     "/course-studio",
-    "/brand-access",
     "/channel-access",
   ]) {
     async function guardedPage() {
@@ -1151,11 +1150,11 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
   }
   for (const suffix of ["?panel=workspace", ".rsc?panel=workspace&_rsc=flight"]) {
     const response = await signedOut.handleCustomerAuthentication(
-      request("/studio/brand-access" + suffix),
+      request("/studio/channel-access" + suffix),
       env,
       async () => {
         await assert.rejects(() => page.requireCustomerUser("/studio"), {
-          message: paths.customerSignInPath("/studio/brand-access?panel=workspace"),
+          message: paths.customerSignInPath("/studio/channel-access?panel=workspace"),
         });
         return new Response();
       },
@@ -1385,7 +1384,7 @@ test("Studio can refresh a missing session instead of sending an active browser 
   });
   for (const cookie of ["__client_uat=12345", "__client_uat_example=12345"]) {
     const response = await handler.handleCustomerAuthentication(
-      new Request("https://tngo.tv/studio/brand-access", { headers: { cookie } }),
+      new Request("https://tngo.tv/studio/channel-access", { headers: { cookie } }),
       env,
       showContext,
     );
@@ -1393,7 +1392,7 @@ test("Studio can refresh a missing session instead of sending an active browser 
     assert.equal(response.headers.get("location"), "https://clerk.tngo.tv/v1/client/handshake");
   }
   const anon = await handler.handleCustomerAuthentication(
-    request("/studio/brand-access", { cookie: "__client_uat=0" }),
+    request("/studio/channel-access", { cookie: "__client_uat=0" }),
     env,
     showContext,
   );
@@ -1405,16 +1404,16 @@ test("Studio can refresh a missing session instead of sending an active browser 
   });
   for (const suffix of ["?__clerk_handshake_nonce=test", "?__clerk_handshake=test"]) {
     const res = await signedOut.handleCustomerAuthentication(
-      request("/studio/brand-access" + suffix),
+      request("/studio/channel-access" + suffix),
       env,
       showContext,
     );
     const ctx = await res.json();
     assert.equal(ctx.user, null);
-    assert.equal(ctx.studioReturnTo, "/studio/brand-access");
+    assert.equal(ctx.studioReturnTo, "/studio/channel-access");
     const verified = await (
       await mockHandler()
-    ).handleCustomerAuthentication(request("/studio/brand-access" + suffix), env, showContext);
+    ).handleCustomerAuthentication(request("/studio/channel-access" + suffix), env, showContext);
     assert.equal((await verified.json()).user.accountUserId, "clerk:user_customer1");
   }
 });

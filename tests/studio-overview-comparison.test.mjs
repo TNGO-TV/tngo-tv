@@ -1,4 +1,5 @@
 import test from "node:test";
+import { checkChannelStudio } from "./browser/t9-channel-studio.mjs";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright/test";
 import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
@@ -9,7 +10,7 @@ test("selected channel and unsaved Description determine the Overview comparison
   const map = JSON.parse(
     await readFile(new URL("../tests/fixtures/pages/routes.json", import.meta.url), "utf8"),
   );
-  const owner = map.pages["/brand-studio"];
+  const owner = map.pages["/channel-studio"];
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
   const browser = await launchBrowser(chromium);
@@ -19,11 +20,12 @@ test("selected channel and unsaved Description determine the Overview comparison
     try {
       await worker.configure(context, owner);
       const page = await context.newPage();
+      await checkChannelStudio(page, worker.origin);
       for (const [channel, offersZinzan] of [
         ["local-other-brand", false],
         ["pof-usa", true],
       ]) {
-        await page.goto(worker.origin + "/brand-studio?channel=" + channel);
+        await page.goto(worker.origin + "/channel-studio?channel=" + channel);
         await editStudioOverview(page, channel, offersZinzan);
       }
     } finally {

@@ -6,7 +6,6 @@ import Enquiries from "../../../app/studio/enquiries/page";
 import Review from "../../../app/studio/media-review/page";
 import Processing from "../../../app/studio/processing/page";
 import StudioApp from "../../../app/brand-studio/studio-app";
-const ChannelStudio = () => <StudioApp kind="channel" />;
 import Brands from "../../../app/studio/brands/page";
 import Preview from "../../../app/brand-studio/brand-media-private-preview";
 import Appearance from "../../../app/brand-studio/channel-appearance";
@@ -14,7 +13,7 @@ import "../../../app/brand-studio/studio-tools.css";
 const pages: Record<string, React.ReactNode> = {
   "/fixture/assent": <AssentFixture />,
   "/fixture/rights": <RightsFixture />,
-  "/channel-studio": <ChannelStudio />,
+  "/channel-studio": <StudioApp />,
   "/studio/media-review": <Review />,
   "/studio/homepage": <Homepage />,
   "/studio/enquiries": <Enquiries />,

@@ -30,7 +30,7 @@ export function isCustomerPath(pathname: string) {
     /^\/(?:shop|api\/shop)(?:\/|\.rsc$|$)/.test(pathname) ||
     pathname === "/api/v1/newsletter-preferences" ||
     /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(pathname) ||
-    /^\/(?:sign-in|sign-up|invite|account|academy|studio|brand-studio|channel-studio|course-studio|brand-access|channel-access)(?:\/|\.rsc$|$)/.test(
+    /^\/(?:sign-in|sign-up|invite|account|academy|studio|channel-studio|course-studio|channel-access)(?:\/|\.rsc$|$)/.test(
       pathname,
     ) ||
     /^\/api\/(?:invitations|funnel|academy|account|studio|brand-studio|academy-studio|social)(?:\/|$)/.test(

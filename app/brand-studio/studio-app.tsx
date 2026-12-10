@@ -406,7 +406,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 /** The one Channel Studio app for every brand and channel, drawn in the route's Studio frame. */
-export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
+export default function StudioApp() {
   const loadSequence = useRef(0);
   const authoritySequence = useRef(0);
   const [activeArea, setActiveArea] = useState<StudioArea>("overview");
@@ -940,6 +940,7 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
   };
 
   const [profileRevision, setProfileRevision] = useState(0);
+  const kind = selectedChannelType === "manufacturer" ? "brand" : "channel";
   const overview = useStudioOverview({
     review: kind === "brand",
     authoritySequence,
@@ -1086,8 +1087,8 @@ export default function StudioApp({ kind }: { kind: "brand" | "channel" }) {
                 </div>
                 {selectedChannelType === "manufacturer" && (
                   <p>
-                    Choose which Films (16:9) and Stories (9:16) appear on your public brand page.
-                    Additional approved titles remain available in your public library.
+                    Your channel page shows Films, Stories and Flares. Select the Films (16:9) and
+                    Stories (9:16) to feature. Other approved titles stay in your public library.
                   </p>
                 )}
                 {loadingChannel ? (
