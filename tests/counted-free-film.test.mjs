@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
@@ -35,27 +34,21 @@ test("signed-out film playback appears once in Channel Studio's free audience li
   await expectChannelViewCounts(ownerPage, studioUrl, { free: 0, member: 0 });
 
   // Only Mux media delivery is local. TNGO authorizes the actual playback request and writes D1.
-  const segment = execFileSync("ffmpeg", [
-    "-loglevel",
-    "error",
-    "-i",
-    "tests/fixtures/watch-playback.mp4",
-    "-c",
-    "copy",
-    "-f",
-    "mpegts",
-    "pipe:1",
-  ]);
+  const fixtureDir = "tests/fixtures/broadcast-playback";
   const headers = { "access-control-allow-origin": "*" };
   await guest.route("https://stream.mux.com/CheckerFilm01.m3u8?*", (route) =>
     route.fulfill({
       contentType: "application/vnd.apple.mpegurl",
       headers,
-      body: "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\nchecker.ts\n#EXT-X-ENDLIST\n",
+      path: `${fixtureDir}/fixture.m3u8`,
     }),
   );
-  await guest.route("https://stream.mux.com/checker.ts*", (route) =>
-    route.fulfill({ contentType: "video/mp2t", headers, body: segment }),
+  await guest.route(/^https:\/\/stream\.mux\.com\/segment-[0-3]\.mpegts(?:\?|$)/, (route) =>
+    route.fulfill({
+      contentType: "video/mp2t",
+      headers,
+      path: fixtureDir + new URL(route.request().url()).pathname,
+    }),
   );
   for (let play = 0; play < 2; play++) {
     await playSignedOutFilm(guest, worker.origin + film.route, { confirmAge: play === 0 });
