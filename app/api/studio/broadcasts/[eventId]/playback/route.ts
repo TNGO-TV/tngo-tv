@@ -27,7 +27,8 @@ export async function POST(request: Request, context: { params: Promise<{ eventI
     const stream = await api.getLiveStream(event.inputId);
     let playbackIds = stream.playback_ids;
     if (event.status === "stopped") {
-      const assetId = stream.recent_asset_ids?.[0];
+      // Mux appends each completed encoder session to this event’s dedicated input.
+      const assetId = stream.recent_asset_ids?.at(-1);
       if (!assetId)
         return apiError("BROADCAST_RECORDING_PENDING", "The recording is unavailable.", 409);
       const asset = await api.getAsset(assetId);

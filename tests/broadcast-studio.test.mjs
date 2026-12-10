@@ -557,7 +557,7 @@ test("owner broadcast playback uses the active stream and switches to its signed
       { id: "public", policy: "public" },
       { id: "live", policy: "signed" },
     ],
-    recent_asset_ids: ["recorded"],
+    recent_asset_ids: ["previousSession", "recorded"],
   };
   const asset = { status: "ready", playback_ids: [{ id: "recording", policy: "signed" }] };
   const signed = [];
