@@ -5,6 +5,7 @@ import { requireStudioOwner } from "../../../../lib/server/studio";
 
 const names = [
   "ASSETS",
+  "BRAND_PACK_SIGNING_SECRET",
   "BUCKET",
   "CLERK_PUBLISHABLE_KEY",
   "CLERK_SECRET_KEY",

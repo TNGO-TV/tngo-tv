@@ -12,6 +12,7 @@ const operationsHeadings = {
   "Review & Release": "Official Media Review",
   "Processing Health": "Processing health",
   "Brand Workspaces": "Brands",
+  "Brand Packs": "Brand Onboarding Packs",
   "Brand Enquiries": "TNGO TV enquiries",
   "TNGO TV Enquiries": "TNGO TV enquiries",
   "Channel Permissions": "Channel access",
