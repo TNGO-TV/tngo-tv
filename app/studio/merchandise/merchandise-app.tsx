@@ -295,7 +295,7 @@ export function MerchandiseView({
             disabled={!authorized || !data.scope}
             onClick={() => setCsvOpen(true)}
           >
-            Bulk CSV Import
+            Smart CSV Formatter &amp; Import
           </button>
           <button
             type="button"
