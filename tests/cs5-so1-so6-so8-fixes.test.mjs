@@ -25,13 +25,13 @@ test("SO1: /studio/intake queue supports search, status filtering, and paginatio
   assert.match(queue, /aria-label="Master archive pagination"/);
 });
 
-test("SO6: /studio/broadcasts uses plain labels and scopes prerecorded warning to prerecorded mode", () => {
+test("SO6: Broadcast Studio offers live encoder drafts and omits the unused screening and profile panels", () => {
   const broadcasts = read("app/studio/broadcasts/page.tsx");
-  assert.match(broadcasts, /Load default TNGO social profiles/);
   assert.match(broadcasts, /Create live broadcast draft/);
-  assert.match(
+  assert.match(broadcasts, /sourceType: "live_encoder"/);
+  assert.doesNotMatch(
     broadcasts,
-    /sourceType === "prerecorded_programme" && !data\.executor\.prerecordedPlayoutConfigured/,
+    /Official TNGO profiles|Scheduled uploaded programme|Scheduled prerecorded screening/,
   );
 });
 

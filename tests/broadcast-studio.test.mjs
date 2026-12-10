@@ -547,3 +547,85 @@ test("routes retain retry keys, hide secrets, serialize operations, and expose i
   assert.match(mux, /playback_policies: \["signed"\]/);
   assert.doesNotMatch(mux, /public/);
 });
+
+test("owner broadcast playback uses the active stream and switches to its signed recording after stop", async () => {
+  let owner = false;
+  const event = { inputId: STREAM, status: "forwarding" };
+  const stream = {
+    status: "active",
+    playback_ids: [
+      { id: "public", policy: "public" },
+      { id: "live", policy: "signed" },
+    ],
+    recent_asset_ids: ["previousSession", "recorded"],
+  };
+  const asset = { status: "ready", playback_ids: [{ id: "recording", policy: "signed" }] };
+  const signed = [];
+  const request = new Request("https://tngo.tv/api/studio/broadcasts/event/playback", {
+    method: "POST",
+  });
+  globalThis.__tngoBroadcastPlayback = {
+    requireStudioOwner: async (incoming, options) => {
+      assert.equal(incoming, request);
+      assert.equal(options.sameOrigin, true);
+      return owner ? {} : { response: new Response(null, { status: 403 }) };
+    },
+    getD1: () => ({
+      prepare(sql) {
+        assert.match(sql, /organization_id = 'org_tngo'/);
+        assert.match(sql, /channel_id = 'channel_tngo_originals'/);
+        return { bind: (id) => ({ first: () => (id === "event" ? event : null) }) };
+      },
+    }),
+    muxCredentials: () => ({}),
+    createMuxApi: () => ({
+      getLiveStream: async (id) => {
+        assert.equal(id, STREAM);
+        return stream;
+      },
+      getAsset: async (id) => {
+        assert.equal(id, "recorded");
+        return asset;
+      },
+    }),
+    muxSigningKey: () => ({}),
+    signMuxPlaybackToken: async (id) => {
+      signed.push(id);
+      return "fixture";
+    },
+    muxSignedHlsUrl: (id) => `https://stream.mux.com/${id}.m3u8`,
+    apiError: (_code, _message, status) => new Response(null, { status }),
+  };
+  try {
+    const route = await loadTs("app/api/studio/broadcasts/[eventId]/playback/route.ts", (source) =>
+      source
+        .replace(/^import \{ logError \}[^;]+;$/m, "")
+        .replace(
+          /import \{([^}]+)\} from "[^"]+";/gs,
+          "const {$1} = globalThis.__tngoBroadcastPlayback;",
+        ),
+    );
+    const post = (eventId = "event") =>
+      route.POST(request, { params: Promise.resolve({ eventId }) });
+    assert.equal((await post()).status, 403);
+    owner = true;
+    assert.equal((await post("unknown")).status, 409);
+    stream.status = "idle";
+    assert.equal((await post()).status, 409);
+    stream.status = "active";
+    const live = await post();
+    assert.equal(live.headers.get("cache-control"), "private, no-store");
+    assert.deepEqual(await live.json(), { manifestUrl: "https://stream.mux.com/live.m3u8" });
+    event.status = "stopped";
+    asset.status = "preparing";
+    assert.equal((await post()).status, 409);
+    asset.status = "ready";
+    const recording = await post();
+    assert.deepEqual(await recording.json(), {
+      manifestUrl: "https://stream.mux.com/recording.m3u8",
+    });
+    assert.deepEqual(signed, ["live", "recording"]);
+  } finally {
+    delete globalThis.__tngoBroadcastPlayback;
+  }
+});
