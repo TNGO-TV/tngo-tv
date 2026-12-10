@@ -2,7 +2,7 @@
 
 A local stdio MCP server for checking TNGO media processing. Its one tool, `get_processing_health`, returns the recovery heartbeat, last completion time and counts of processing, stalled, failed and uncertain jobs.
 
-Use it on a computer with a graphical desktop. From this directory run `npm ci` and `npx playwright install chromium`. Configure your MCP client to launch the following command, replacing the path with your checkout’s absolute path.
+Use it on a computer with a graphical desktop. From this directory run `npm ci` and `npx playwright install chromium`. If Chromium is already installed, you can set the MCP process environment variable `TNGO_CHROMIUM_PATH` to its executable in place of the browser install step. Configure your MCP client to launch the following command, replacing the path with your checkout’s absolute path.
 
 ```sh
 node /absolute/path/to/tngo-tv/tools/studio-mcp/index.mjs

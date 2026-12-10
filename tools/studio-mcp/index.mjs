@@ -6,7 +6,10 @@ let browser;
 let opening;
 
 async function openStudio() {
-  browser = await chromium.launch({ headless: false });
+  browser = await chromium.launch({
+    headless: false,
+    executablePath: process.env.TNGO_CHROMIUM_PATH,
+  });
   const instance = browser;
   instance.once("disconnected", () => {
     if (browser === instance) {
