@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
-import { launchBrowser } from "../support/browser.mjs";
+import { launchMediaBrowser } from "../support/browser.mjs";
 
 export async function expectBroadcastPlayback(page, eventId, phase) {
   const event = page.locator(`article[data-event-id="${eventId}"]`);
@@ -33,7 +33,7 @@ export async function expectBroadcastPlayback(page, eventId, phase) {
         media.addEventListener("timeupdate", onTime);
       }),
   );
-  assert.ok(playing, "The selected broadcast video must advance in TngoPlayer");
+  assert.ok(playing, `The selected ${phase} video must advance in TngoPlayer`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -42,7 +42,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   assert.ok(["live", "recording"].includes(phase), "Choose live or recording");
   const storageState = process.env.TNGO_OWNER_STORAGE_STATE;
   assert.ok(storageState, "Provide an owner session using TNGO_OWNER_STORAGE_STATE");
-  const browser = await launchBrowser(chromium);
+  const browser = await launchMediaBrowser(chromium);
   try {
     const page = await browser.newPage({ storageState });
     await page.goto("https://tngo.tv/studio/broadcasts");
