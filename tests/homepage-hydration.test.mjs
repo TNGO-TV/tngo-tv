@@ -18,7 +18,7 @@ test("an empty homepage preserves keyboard focus when the viewport resizes and l
   });
   await page.goto(new URL("/", await worker.ready).href);
   await page.getByRole("button", { name: /18 or older/ }).click();
-  const search = page.locator('.tngoHeader a[href="/search"]');
+  const search = page.locator(".tngoHeader .tngoHeaderIcon");
   await search.focus();
   await page.setViewportSize({ width: 412, height: 844 });
   await page.waitForLoadState("networkidle");

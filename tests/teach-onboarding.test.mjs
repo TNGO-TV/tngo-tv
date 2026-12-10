@@ -3,33 +3,56 @@ import test from "node:test";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
-import { publicWorker } from "./helpers/public-worker.mjs";
 
 test("built Worker: onboarding starts at /academy/teach/onboarding", async (t) => {
-  const runtime = await publicWorker(t);
-  const start = await runtime.dispatchFetch("https://tngo.tv/academy/teach/onboarding", {
+  const { startCheckerWorker } = await import("../scripts/local-page-worker.mjs");
+  const entry = {
+    route: "/academy/teach/onboarding",
+    identity: { id: "fixture_social", email: "social@tngo.test" },
+  };
+  const worker = await startCheckerWorker(process.cwd(), [entry]);
+  t.after(() => worker.close());
+
+  // Anonymous visitors are sent to /sign-up first under PAYWALL_ENFORCED=true.
+  const anon = await fetch(new URL("/academy/teach/onboarding", worker.origin), {
     headers: { accept: "text/html" },
     redirect: "manual",
   });
-  assert.equal(start.status, 200);
+  assert.equal(anon.status, 307);
+  assert.equal(new URL(anon.headers.get("location"), worker.origin).pathname, "/sign-up");
+
+  // Signed-in members enter onboarding directly at /academy/teach/onboarding.
+  const browser = await launchBrowser(chromium);
+  t.after(() => browser.close());
+  const context = await browser.newContext();
+  await worker.configure(context, entry);
+  const start = await context.request.get(
+    new URL("/academy/teach/onboarding", worker.origin).href,
+    {
+      headers: { accept: "text/html" },
+      maxRedirects: 0,
+    },
+  );
+  assert.equal(start.status(), 200);
   const html = await start.text();
   assert.match(html, /aria-label="Onboarding steps"/);
   assert.doesNotMatch(html.slice(html.indexOf("<main"), html.indexOf("</main>")), /figma/i);
-  assert.match(html, /href="\/sign-up\?return_to=%2Facademy%2Fteach%2Fonboarding%2Fprofile"/);
-  const account = await runtime.dispatchFetch("https://tngo.tv/academy/teach/onboarding/account", {
-    headers: { accept: "text/html" },
-    redirect: "manual",
-  });
-  assert.equal(account.status, 307);
+
+  const account = await context.request.get(
+    new URL("/academy/teach/onboarding/account", worker.origin).href,
+    { headers: { accept: "text/html" }, maxRedirects: 0 },
+  );
+  assert.equal(account.status(), 307);
   assert.equal(
-    new URL(account.headers.get("location"), "https://tngo.tv").pathname,
+    new URL(account.headers()["location"], worker.origin).pathname,
     "/academy/teach/onboarding",
   );
-  const profile = await runtime.dispatchFetch("https://tngo.tv/academy/teach/onboarding/profile", {
-    headers: { accept: "text/html" },
-    redirect: "manual",
-  });
-  assert.equal(profile.status, 200);
+
+  const profile = await context.request.get(
+    new URL("/academy/teach/onboarding/profile", worker.origin).href,
+    { headers: { accept: "text/html" }, maxRedirects: 0 },
+  );
+  assert.equal(profile.status(), 200);
   assert.match(await profile.text(), /Teach on TNGO/);
 });
 

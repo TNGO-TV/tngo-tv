@@ -14,7 +14,7 @@ const family = (file) => file.replace(/^.*\//, "").replace(/-[\w-]{8}\.js$/, ".j
 const joinFlow = new Set(["checkout-button.js", "paywall.js"]);
 
 test(
-  "flag-off build: no access chunk, navigation route map, no join-flow chunk on pages",
+  "paywall-on build: no access chunk, navigation route map, join-flow chunk enabled on visitor pages",
   { timeout: 240000 },
   async (t) => {
     const manifest = JSON.parse(await readFile(join(client, ".vite/manifest.json"), "utf8"));
@@ -34,13 +34,13 @@ test(
       CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from("clerk.tngo.tv$").toString("base64"),
       CLERK_SECRET_KEY: "sk_test_fixture",
     });
-    // /account is members only; a visitor is sent to sign in, which is checked in its place.
+    // /account is signed-in only; under PAYWALL_ENFORCED=true a visitor is sent to /sign-up.
     const account = await runtime.dispatchFetch("https://tngo.tv/account", {
       headers: { accept: "text/html" },
       redirect: "manual",
     });
     assert.equal(account.status, 307, "/account");
-    assert.match(account.headers.get("location"), /\/sign-in\b/, "/account");
+    assert.match(account.headers.get("location"), /\/sign-up\b/, "/account");
     for (const path of ["/", "/sign-up", "/sign-in"]) {
       const response = await runtime.dispatchFetch("https://tngo.tv" + path, {
         headers: { accept: "text/html" },
@@ -71,15 +71,19 @@ test(
       assert.ok(referenced.size, path + ": expected modulepreloads and a browser entry");
 
       const seen = new Set();
+      let hasJoinFlow = false;
       const visit = (chunk) => {
         assert.ok(chunk, path + ": referenced client chunk missing from manifest");
         if (seen.has(chunk.file)) return;
         seen.add(chunk.file);
-        assert.ok(!joinFlow.has(family(chunk.file)), path + " loads " + chunk.file);
+        if (joinFlow.has(family(chunk.file))) hasJoinFlow = true;
         for (const key of [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])])
           visit(manifest[key]);
       };
       for (const href of referenced) visit(byURL.get(href));
+      if (path === "/" || path === "/sign-up") {
+        assert.ok(hasJoinFlow, path + " should include the enabled join-flow chunk");
+      }
     }
   },
 );

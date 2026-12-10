@@ -551,6 +551,10 @@
       "route": "/viewers/[slug]",
       "source": "app/viewers/[slug]/page.tsx",
       "checkPath": "/viewers/someone",
+      "identity": {
+        "id": "fixture_social",
+        "email": "social@tngo.test"
+      },
       "expectStatus": 404
     },
     "/watch": {
