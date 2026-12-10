@@ -52,8 +52,9 @@ const requiredTables = [
   "merchandise_refund_credit_operations",
 ];
 // Tables a later migration drops on purpose (0225: Drive import and broadcast backup capture;
-// 0228: old Academy course stack).
+// 0228: old Academy course stack; 0230: unused outbox_events).
 const retiredTables = new Set([
+  "outbox_events",
   "drive_transfer_items",
   "drive_transfer_runs",
   "drive_transfer_oauth_states",
@@ -479,8 +480,8 @@ export async function rehearseCombinedInvitationMigrations() {
     assert.ok(
       /^\d{4}_/.test(name) &&
         (Number(name.slice(0, 4)) <= 159 ||
-          (Number(name.slice(0, 4)) >= 164 && Number(name.slice(0, 4)) <= 229)),
-      "Night-run migrations must use assigned ranges 0100–0159, 0164–0229",
+          (Number(name.slice(0, 4)) >= 164 && Number(name.slice(0, 4)) <= 249)),
+      "Night-run migrations must use assigned ranges 0100–0159, 0164–0249",
     );
   assert.deepEqual(
     journal.entries.map((entry) => entry.idx),

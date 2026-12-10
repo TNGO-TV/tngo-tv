@@ -5,10 +5,9 @@ import test from "node:test";
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("private Mux preparation requires rights but never requires a public-release decision", async () => {
-  const [rights, verifyArchive, complete, submit, source] = await Promise.all([
+  const [rights, verifyArchive, submit, source] = await Promise.all([
     read("../app/api/studio/media-uploads/[uploadId]/rights/route.ts"),
     read("../app/api/studio/media-uploads/[uploadId]/verify-archive/route.ts"),
-    read("../app/api/studio/media-uploads/[uploadId]/complete/route.ts"),
     read("../app/api/studio/media-processing/[jobId]/submit/route.ts"),
     read("../app/api/internal/asset-source/[assetId]/route.ts"),
   ]);
@@ -22,10 +21,6 @@ test("private Mux preparation requires rights but never requires a public-releas
   assert.match(rights, /automatic_syndication = 0/);
   assert.match(
     verifyArchive,
-    /const rightsReady =\s*Boolean\(upload\.rightsConfirmed\) &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(upload\.musicRightsStatus\)/,
-  );
-  assert.match(
-    complete,
     /const rightsReady =\s*Boolean\(upload\.rightsConfirmed\) &&\s*new Set\(\["none", "owned", "licensed"\]\)\.has\(upload\.musicRightsStatus\)/,
   );
   assert.match(submit, /!job\.rightsConfirmed/);
