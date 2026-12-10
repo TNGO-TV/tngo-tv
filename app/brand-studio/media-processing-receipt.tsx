@@ -27,16 +27,16 @@ export default function MediaProcessingReceipt({
           <dd>{media.processingStatus?.replaceAll("_", " ") || "Not yet queued"}</dd>
         </div>
         <div>
-          <dt>Original custody</dt>
+          <dt>Master archive</dt>
           <dd>{archive}</dd>
         </div>
       </dl>
       {media.processingErrorCode && (
         <p role="status">Last processing issue: {media.processingErrorCode}</p>
       )}
-      {media.processingJobId && (
+      {isOwner && media.processingJobId && (
         <details>
-          <summary>Processing reference</summary>
+          <summary>Job details</summary>
           <code>{media.processingJobId}</code>
         </details>
       )}

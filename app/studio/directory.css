@@ -54,6 +54,31 @@
 .studioDirectory section a:hover {
   background: #d6f51a;
 }
+.studioDirectoryMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+.studioDirectoryMetrics article {
+  padding: 20px;
+  background: #141619;
+  border: 1px solid #262a30;
+  display: grid;
+  gap: 8px;
+}
+.studioDirectoryMetrics span {
+  color: #a1a7b3;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.studioDirectoryMetrics strong {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
 @media (max-width: 900px) {
   .operationsStudio .studioDirectory > h1 {
     font-size: 28px;

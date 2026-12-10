@@ -650,6 +650,10 @@ async function checkLocalDestinations(html) {
         await access(new URL("../app/social/[[...path]]/page.tsx", import.meta.url));
       } else if (pathname === "/academy/upcoming/get-prs-ready") {
         await access(new URL("../app/academy/upcoming/[slug]/page.tsx", import.meta.url));
+      } else if (pathname.startsWith("/calendar/")) {
+        await access(new URL("../app/calendar/[id]/page.tsx", import.meta.url));
+      } else if (pathname.startsWith("/news/")) {
+        await access(new URL("../app/news/[slug]/page.tsx", import.meta.url));
       } else throw error;
     }
   }
@@ -701,18 +705,41 @@ test("Creators home renders published rows and falls back to placeholder tiles p
     assert.doesNotMatch(empty, /Drafts stay private|Live payments|enquire/);
   }
 });
-test("Shooting Sports is a kit page with valid local destinations and no media", async () => {
-  const { PageHead } = await load("app/ui/page-head.tsx", {
-    Link: (props) => React.createElement("a", props),
-  });
+test("Shooting Sports is a kit page with valid local destinations and live calendar/news feeds", async () => {
+  const Link = (props) => React.createElement("a", props);
+  const { PageHead } = await load("app/ui/page-head.tsx", { Link });
   const { default: Page } = await load("app/shooting-sports/page.tsx", {
+    Link,
     AgeGateBoundary: () => null,
     PageHead,
+    listCalendarEvents: async () => [
+      {
+        id: "ev_match_1",
+        name: "National Precision Match",
+        date: "2027-03-14",
+        discipline: "PRS",
+        location: "Texas",
+      },
+    ],
+    homepageNewsFeed: async () => ({
+      categories: {
+        sport: [
+          {
+            slug: "sport-finals",
+            headline: "Finals recap from the line",
+            date: "2026-12-09",
+            href: "/news/sport-finals",
+          },
+        ],
+      },
+    }),
   });
-  const html = renderToStaticMarkup(Page());
+  const html = renderToStaticMarkup(await Page());
   await checkLocalDestinations(html);
   assert.match(html, /Beyond the score/);
   assert.match(html, /Match coverage/);
+  assert.match(html, /National Precision Match/);
+  assert.match(html, /Finals recap from the line/);
   assert.doesNotMatch(html, /<video|<iframe|data-figma/);
 });
 
@@ -946,7 +973,10 @@ test("Brand page Stories and films carry a play mark and running time; Flares do
   assert.doesNotMatch(flares, /VideoBadge/);
   assert.match(badge, /<path d="M3 1\.5v9l7\.5-4\.5z"/);
   assert.match(badge, /videoDuration\(durationMs\)/);
-  assert.match(css, /\.channelVideoBadge \{[^}]*position: absolute;[^}]*top: 10px;[^}]*left: 10px;/);
+  assert.match(
+    css,
+    /\.channelVideoBadge \{[^}]*position: absolute;[^}]*top: 10px;[^}]*left: 10px;/,
+  );
   assert.match(css, /\.channelVideoBadge svg \{\s*color: var\(--color-tv-lime\);/);
 });
 
