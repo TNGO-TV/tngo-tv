@@ -184,6 +184,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/broadcasts": "studio",
   "/api/studio/broadcasts/[eventId]": "studio",
   "/api/studio/broadcasts/[eventId]/ingest": "studio",
+  "/api/studio/broadcasts/[eventId]/playback": "studio",
   "/api/studio/broadcasts/destinations/[destinationId]": "studio",
   "/api/studio/business-public-profiles/[slug]": "studio",
   "/api/studio/calendar": "studio",
