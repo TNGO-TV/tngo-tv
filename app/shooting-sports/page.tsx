@@ -3,7 +3,7 @@ import Link from "next/link";
 import { listCalendarEvents } from "../../lib/server/calendar";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { AgeGateBoundary } from "../age-gate";
-import { PageHead } from "../ui/page-head";
+import "./shooting-sports.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/shooting-sports" },
@@ -25,54 +25,64 @@ export default async function ShootingSportsPage() {
   const sportStories = (newsFeed?.categories.sport ?? []).slice(0, 6);
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface sportsPage">
       <AgeGateBoundary />
-      <PageHead
-        eyebrow="Shooting sports"
-        title="Beyond the score."
-        lede="Competition, people and perspective. Match coverage, competitor stories and the sporting calendar."
-      />
-      <section className="tv-section">
-        <div className="tv-container grid gap-6 md:grid-cols-3">
-          {AREAS.map(([title, text, href, action]) => (
-            <section key={title} className="tv-panel flex flex-col justify-between gap-4">
-              <div>
-                <h2 className="mb-2 text-lg font-bold">{title}</h2>
-                <p className="text-tv-muted">{text}</p>
-              </div>
-              <Link href={href} className="tv-link">
-                {action} →
-              </Link>
-            </section>
-          ))}
+      <header className="sportsHero">
+        <div className="tv-container">
+          <div className="sportsHeroInner">
+            <p className="sportsEyebrow">Shooting sports</p>
+            <h1 className="sportsHeroTitle">Beyond the score.</h1>
+            <p className="sportsHeroLede">
+              Competition, people and perspective. Match coverage, competitor stories and the
+              sporting calendar.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section className="sportsSection" aria-label="Coverage areas">
+        <div className="tv-container">
+          <div className="sportsPillarGrid">
+            {AREAS.map(([title, text, href, action]) => (
+              <section key={title} className="sportsPillarCard">
+                <div>
+                  <h2>{title}</h2>
+                  <p>{text}</p>
+                </div>
+                <Link href={href} className="tv-link">
+                  {action} →
+                </Link>
+              </section>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="tv-section" aria-label="Upcoming matches">
+      <section className="sportsSection" aria-label="Upcoming matches">
         <div className="tv-container">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className="tv-h2">Upcoming matches</h2>
+          <div className="sportsSectionHead">
+            <h2>Upcoming matches</h2>
             <Link href="/calendar" className="tv-link">
               Full sporting calendar →
             </Link>
           </div>
           {events.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="sportsCardGrid">
               {events.map((event) => (
-                <article key={event.id} className="tv-panel flex flex-col gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-tv-muted">
+                <article key={event.id} className="sportsItemCard">
+                  <span className="sportsItemMeta">
                     {event.date}
                     {event.discipline ? ` · ${event.discipline}` : ""}
                   </span>
-                  <h3 className="text-base font-bold">
+                  <h3>
                     <Link href={`/calendar/${event.id}`}>{event.name}</Link>
                   </h3>
-                  {event.location && <p className="text-sm text-tv-muted">{event.location}</p>}
+                  {event.location && <p className="sportsItemLocation">{event.location}</p>}
                 </article>
               ))}
             </div>
           ) : (
-            <p className="tv-empty">
+            <p className="sportsEmptyBox">
               No upcoming matches scheduled yet. Check the{" "}
               <Link href="/calendar" className="tv-link">
                 Sporting Calendar
@@ -83,29 +93,27 @@ export default async function ShootingSportsPage() {
         </div>
       </section>
 
-      <section className="tv-section" aria-label="TNGO Sport News">
+      <section className="sportsSection" aria-label="TNGO Sport News">
         <div className="tv-container">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className="tv-h2">TNGO Sport News</h2>
+          <div className="sportsSectionHead">
+            <h2>TNGO Sport News</h2>
             <Link href="/news" className="tv-link">
               All TNGO News →
             </Link>
           </div>
           {sportStories.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="sportsCardGrid">
               {sportStories.map((story) => (
-                <article key={story.slug} className="tv-panel flex flex-col gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-tv-muted">
-                    {story.date}
-                  </span>
-                  <h3 className="text-base font-bold">
+                <article key={story.slug} className="sportsItemCard">
+                  <span className="sportsItemMeta">{story.date}</span>
+                  <h3>
                     <Link href={story.href}>{story.headline}</Link>
                   </h3>
                 </article>
               ))}
             </div>
           ) : (
-            <p className="tv-empty">
+            <p className="sportsEmptyBox">
               Sport News stories publish here as they are approved in the TNGO Newsroom.
             </p>
           )}

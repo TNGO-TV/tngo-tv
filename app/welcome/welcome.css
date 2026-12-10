@@ -117,6 +117,8 @@
   padding: 24px;
   background: var(--ax-surface);
   border: 1px solid var(--ax-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
   position: relative;
 }
 

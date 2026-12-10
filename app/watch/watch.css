@@ -62,8 +62,14 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgb(11 12 14 / 0.94) 0%, rgb(11 12 14 / 0.7) 38%, rgb(11 12 14 / 0) 72%),
-    linear-gradient(0deg, var(--color-tv-ink) 0%, rgb(11 12 14 / 0) 42%);
+    radial-gradient(ellipse 80% 70% at 75% 25%, transparent 0%, rgb(11 12 14 / 0.55) 100%),
+    linear-gradient(
+      90deg,
+      rgb(11 12 14 / 0.96) 0%,
+      rgb(11 12 14 / 0.72) 42%,
+      rgb(11 12 14 / 0.08) 76%
+    ),
+    linear-gradient(0deg, var(--color-tv-ink) 0%, rgb(11 12 14 / 0.35) 28%, rgb(11 12 14 / 0) 56%);
 }
 .wxHeroBody {
   width: 100%;
@@ -74,11 +80,13 @@
 }
 .wxHeroEyebrow {
   display: flex;
+  align-items: center;
   gap: 10px;
   margin: 0 0 16px;
   color: var(--color-tv-lime);
   font-family: var(--font-tv-mono);
   font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -91,8 +99,9 @@
   font-size: clamp(40px, 6vw, 84px);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 0.95;
+  line-height: 0.96;
   overflow-wrap: anywhere;
+  text-shadow: 0 4px 32px rgb(0 0 0 / 0.55);
 }
 .wxHeroLede {
   display: -webkit-box;
@@ -101,7 +110,7 @@
   overflow: hidden;
   color: #d4d6da;
   font-size: 17px;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -119,47 +128,64 @@
   gap: 10px;
   min-height: 52px;
   padding: 0 28px;
-  font-size: 16px;
+  border-radius: 6px;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 .wxHeroPlay {
   background: var(--color-tv-lime);
   color: var(--color-tv-ink);
+  box-shadow: 0 8px 28px rgb(200 230 0 / 0.22);
 }
 .wxHeroPlay:hover {
   background: var(--color-tv-lime-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px rgb(200 230 0 / 0.32);
 }
 .wxHeroPlayIcon {
   width: 0;
   height: 0;
-  border-block: 8px solid transparent;
-  border-left: 13px solid currentColor;
+  border-block: 7px solid transparent;
+  border-left: 12px solid currentColor;
 }
 .wxHeroChannel {
-  border: 1px solid rgb(255 255 255 / 0.32);
-  background: rgb(11 12 14 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background: rgb(20 22 25 / 0.65);
   color: #ffffff;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
 }
 .wxHeroChannel:hover {
-  border-color: #ffffff;
+  border-color: rgb(255 255 255 / 0.65);
+  background: rgb(26 29 34 / 0.85);
 }
 .wxHeroTime {
   color: var(--color-tv-muted);
   font-family: var(--font-tv-mono);
   font-size: 13px;
+  letter-spacing: 0.06em;
 }
 .wxBack {
   align-self: flex-start;
   color: var(--color-tv-lime);
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-decoration: none;
+}
+.wxBack:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .wxSection {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   min-width: 0;
   scroll-margin-top: calc(var(--site-header-h, 72px) + 24px);
 }
@@ -171,27 +197,37 @@
 }
 .wxHead h2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-tv-lime);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 .wxMore {
   flex: none;
   color: var(--color-tv-lime);
   font-family: var(--font-tv-mono);
   font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-decoration: none;
   text-transform: uppercase;
+  transition: opacity 160ms ease;
+}
+.wxMore:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 /* A row shows four films and a sliver of the fifth, so it reads as scrollable. */
 .wxRail {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 4 * 16px) / 4.25);
-  gap: 16px;
+  gap: 18px;
   margin: 0;
-  padding: 0 0 4px;
+  padding: 2px 0 6px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -218,16 +254,22 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: 8px;
   background: var(--color-tv-panel);
-  outline: 1px solid var(--color-tv-line);
+  outline: 1px solid rgb(255 255 255 / 0.09);
   outline-offset: -1px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.32);
+  transition:
+    outline-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
 }
 .wxMedia img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 240ms ease;
+  transition: transform 280ms ease;
 }
 .wxPlayGlyph {
   position: absolute;
@@ -235,9 +277,11 @@
   bottom: 14px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
   background: var(--color-tv-lime);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
   opacity: 0;
   transform: translateY(6px);
   transition:
@@ -254,16 +298,20 @@
   position: absolute;
   right: 10px;
   bottom: 10px;
-  padding: 3px 7px;
-  background: rgb(11 12 14 / 0.82);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgb(11 12 14 / 0.84);
+  backdrop-filter: blur(6px);
   color: #ffffff;
   font-family: var(--font-tv-mono);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.06em;
 }
 .wxTile:is(:hover, :focus-visible) .wxMedia {
   outline: 2px solid var(--color-tv-lime);
   outline-offset: -2px;
+  box-shadow: 0 14px 32px rgb(0 0 0 / 0.5);
 }
 .wxTile:is(:hover, :focus-visible) .wxMedia img {
   transform: scale(1.04);
@@ -275,8 +323,9 @@
 .wxTitle {
   display: block;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -291,24 +340,34 @@
 .wxFilmIdentity {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin-top: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-tv-line);
 }
 .wxFilmIdentity h1 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .wxFilmIdentity a {
-  color: var(--color-tv-muted);
+  align-self: flex-start;
+  color: var(--color-tv-lime);
   font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
+}
+.wxFilmIdentity a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .wxActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 .wxActions [aria-pressed="true"] {
   border-color: var(--color-tv-lime);

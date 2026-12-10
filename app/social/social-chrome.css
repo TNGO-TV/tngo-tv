@@ -59,12 +59,14 @@
 }
 
 .sc-brandTag {
-  padding: 3px 7px;
-  border: 1px solid var(--sc-lime);
+  padding: 3px 8px;
+  border: 1px solid rgb(200 230 0 / 0.55);
+  border-radius: 4px;
+  background: rgb(200 230 0 / 0.08);
   color: var(--sc-lime);
   font-family: var(--sc-mono);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }

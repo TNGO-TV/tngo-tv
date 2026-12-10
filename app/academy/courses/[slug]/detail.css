@@ -18,24 +18,30 @@
   top: var(--site-header-h, 64px);
   z-index: 2;
   display: flex;
-  gap: 4px;
+  gap: 6px;
   overflow-x: auto;
   border-bottom: 1px solid var(--color-tv-line);
-  background-color: var(--color-tv-ink);
+  background-color: rgb(11 12 14 / 0.92);
+  backdrop-filter: blur(10px);
 }
 .cdTabs a {
-  padding: 14px 12px;
+  padding: 14px 14px;
+  border-bottom: 2px solid transparent;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-tv-muted);
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
 }
 .cdTabs a:hover {
   color: #ffffff;
+  border-bottom-color: var(--color-tv-lime);
 }
 .cdBlock {
-  padding: 32px 0;
+  padding: 36px 0;
   border-bottom: 1px solid var(--color-tv-line);
   scroll-margin-top: calc(var(--site-header-h, 64px) + 56px);
 }
@@ -45,14 +51,14 @@
 .cdText {
   margin: 12px 0 0;
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.72;
   color: #d1d5db;
   white-space: pre-line;
 }
 .cdOutcomes {
   display: grid;
-  gap: 10px;
-  margin: 16px 0 0;
+  gap: 12px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -65,7 +71,7 @@
   position: relative;
   padding-left: 22px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #d1d5db;
 }
 .cdOutcomes li::before {
@@ -75,25 +81,38 @@
   top: 7px;
   width: 8px;
   height: 8px;
+  border-radius: 2px;
   background-color: var(--color-tv-lime);
 }
 .cdModules {
   display: grid;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 18px;
 }
 .cdModules details,
 .cdFaq details {
   border: 1px solid var(--color-tv-line);
+  border-radius: 8px;
+  overflow: hidden;
   background-color: var(--color-tv-panel);
+  transition: border-color 160ms ease;
+}
+.cdModules details[open],
+.cdFaq details[open] {
+  border-color: rgb(200 230 0 / 0.4);
 }
 .cdModules summary,
 .cdFaq summary {
-  padding: 14px 18px;
+  padding: 15px 20px;
   font-size: 15px;
   font-weight: 700;
   color: #ffffff;
   cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.cdModules summary:hover,
+.cdFaq summary:hover {
+  background-color: var(--color-tv-raised);
 }
 .cdModules ul {
   margin: 0;
@@ -105,9 +124,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 13px 20px;
   font-size: 14px;
   color: #d1d5db;
+  transition: background-color 140ms ease;
+}
+.cdModules li:hover {
+  background-color: rgb(255 255 255 / 0.02);
 }
 .cdModules li + li {
   border-top: 1px solid var(--color-tv-line);
@@ -126,16 +149,20 @@
   color: var(--color-tv-lime);
   text-decoration: none;
 }
+.cdModules li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .cdFaq {
   display: grid;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 18px;
 }
 .cdFaq p {
   margin: 0;
-  padding: 0 18px 16px;
+  padding: 0 20px 18px;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.65;
   color: #d1d5db;
 }
 .cdReviews {

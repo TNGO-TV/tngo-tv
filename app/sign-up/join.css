@@ -2,8 +2,9 @@
   display: grid;
   justify-items: start;
   gap: 12px;
-  padding: 1rem clamp(1rem, 4vw, 4rem);
-  background: var(--page);
+  padding: 24px clamp(20px, 4vw, 64px);
+  background: linear-gradient(180deg, var(--panel) 0%, var(--page) 100%);
+  border-bottom: 1px solid var(--border);
   color: var(--text);
 }
 .joinIntro h1,
@@ -11,17 +12,19 @@
   margin: 0;
 }
 .joinIntro h1 {
-  font-size: 30px;
-  line-height: 38px;
-  font-weight: 700;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 .joinIntro p {
   font-size: 15px;
-  line-height: 19px;
+  line-height: 1.55;
+  color: var(--muted);
 }
 .joinIntro .invitationButton {
-  padding: 9px 16px;
-  min-width: 100px;
+  padding: 10px 20px;
+  min-width: 112px;
   text-decoration: none;
 }
 

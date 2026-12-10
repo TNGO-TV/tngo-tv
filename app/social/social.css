@@ -2,7 +2,7 @@
    social-chrome.css): charcoal surfaces, lime for action and state, square corners, mono eyebrows. */
 
 .sx {
-  --sx-radius: 0;
+  --sx-radius: 10px;
   max-width: 1240px;
   margin: 0 auto;
   padding: 28px clamp(14px, 3vw, 40px) calc(110px + env(safe-area-inset-bottom));
@@ -95,6 +95,8 @@
   position: relative;
   background: var(--sc-surface);
   border: 1px solid var(--sc-border);
+  border-radius: var(--sx-radius);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.24);
   padding: 20px;
 }
 
@@ -2019,10 +2021,12 @@
 .sx-bubble {
   display: grid;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 11px 15px;
   background: var(--sc-surface-2);
   border: 1px solid var(--sc-border);
+  border-radius: 14px 14px 14px 4px;
   font-size: 15px;
+  line-height: 1.45;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -2030,6 +2034,7 @@
 .sent .sx-bubble {
   background: var(--sc-lime);
   border-color: var(--sc-lime);
+  border-radius: 14px 14px 4px 14px;
   color: var(--sc-lime-ink);
 }
 

@@ -7,8 +7,12 @@
 }
 .csHome h2,
 .csStudio .tv-panel h2 {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-tv-lime);
   font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .csHead .csBack {
   margin-bottom: 20px;
@@ -62,9 +66,10 @@
 }
 .csOutlineList h3 {
   margin: 16px 0 8px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-tv-mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-tv-muted);
 }
@@ -76,20 +81,24 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 .csLesson {
   display: flex;
   width: 100%;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 11px 14px;
   border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 .csLesson[draggable="true"] {
   cursor: grab;

@@ -22,8 +22,10 @@
 }
 .filmPlayer {
   aspect-ratio: 16 / 9;
-  background: var(--panel);
+  background: var(--deep);
+  border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 10px;
+  box-shadow: 0 20px 56px rgb(0 0 0 / 0.55);
   color: var(--text);
   isolation: isolate;
   overflow: hidden;
