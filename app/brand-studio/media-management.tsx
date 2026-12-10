@@ -132,23 +132,25 @@ export function MediaManagement({ slug, canEdit }: { slug: string; canEdit: bool
                         }
                       />
                     </label>
-                    <label>
-                      Label
-                      <input
-                        maxLength={160}
-                        value={item.label}
-                        disabled={!canEdit || busy}
-                        onChange={(event) =>
-                          setItems((current) =>
-                            current.map((value) =>
-                              value.id === item.id
-                                ? { ...value, label: event.target.value }
-                                : value,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
+                    {kind === "flare" && (
+                      <label>
+                        Photo description
+                        <input
+                          maxLength={160}
+                          value={item.label}
+                          disabled={!canEdit || busy}
+                          onChange={(event) =>
+                            setItems((current) =>
+                              current.map((value) =>
+                                value.id === item.id
+                                  ? { ...value, label: event.target.value }
+                                  : value,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    )}
                     <span>
                       {item.memberViews === null ? (
                         "—"

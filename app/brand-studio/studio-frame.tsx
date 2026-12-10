@@ -36,11 +36,13 @@ export type StudioTabs = {
 export function StudioFrame({
   kind,
   tabs,
+  channelName,
   overview,
   tool,
 }: {
   kind: "brand" | "channel";
   tabs: StudioTabs;
+  channelName?: string;
   overview?: ReactNode;
   tool?: { heading?: string; body: ReactNode };
 }) {
@@ -49,7 +51,9 @@ export function StudioFrame({
     <div className="tv-surface">
       <section className="tv-section">
         <div className="tv-container">
-          <p className="tv-eyebrow">TNGO Studio</p>
+          <p className="tv-eyebrow">
+            {channelName ? `TNGO Studio · ${channelName}` : "TNGO Studio"}
+          </p>
           <h1 className="tv-h1">Channel Studio</h1>
           <nav className="studioTabs" aria-label="Studio areas">
             {areas.map(([id, label]) => (
@@ -79,12 +83,12 @@ export function StudioFrame({
       </section>
       <main className="tv-container studioBody">
         {tool ? (
-          <section className="tv-panel stoPanel" aria-labelledby="studio-tool">
+          <section key={tabs.area} className="tv-panel stoPanel" aria-labelledby="studio-tool">
             <h2 id="studio-tool">{tool.heading ?? labelForArea.get(tabs.area)}</h2>
             <div className="studioTool">{tool.body}</div>
           </section>
         ) : (
-          overview
+          <div key="overview">{overview}</div>
         )}
       </main>
     </div>

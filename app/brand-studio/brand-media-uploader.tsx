@@ -567,8 +567,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
             <div className="bsUploaderNotice">
               <b>Rights review remains separate.</b>
               <span>
-                Your files are prepared privately in Stream. A channel administrator or TNGO owner
-                must record the legal declarations before distribution planning.
+                Your files are prepared privately in Mux. A channel administrator or TNGO owner must
+                record the legal declarations before distribution planning.
               </span>
             </div>
           )}

@@ -126,9 +126,9 @@ const filters = [
 async function responseMessage(response: Response) {
   try {
     const payload = (await response.json()) as { message?: string };
-    return payload.message || "The private Stream action could not be completed.";
+    return payload.message || "The private Mux action could not be completed.";
   } catch {
-    return "The private Stream action could not be completed.";
+    return "The private Mux action could not be completed.";
   }
 }
 
@@ -198,7 +198,7 @@ export default function MediaReviewPage() {
   const refreshStreamStatuses = useCallback(async () => {
     const response = await fetch("/api/studio/media-review", { cache: "no-store" });
     const next = (await response.json()) as ReviewPayload & { message?: string };
-    if (!response.ok) throw new Error(next.message ?? "Stream status could not be refreshed.");
+    if (!response.ok) throw new Error(next.message ?? "Mux status could not be refreshed.");
     setPayload(next);
   }, []);
 
@@ -290,7 +290,7 @@ export default function MediaReviewPage() {
     if (batchBusy || activeStreamCount < 1) return;
     const statusTimer = window.setInterval(() => {
       void refreshStreamStatuses().catch((reason: unknown) =>
-        setError(reason instanceof Error ? reason.message : "Stream status could not be refreshed."),
+        setError(reason instanceof Error ? reason.message : "Mux status could not be refreshed."),
       );
     }, 15_000);
     return () => window.clearInterval(statusTimer);
@@ -396,7 +396,7 @@ export default function MediaReviewPage() {
       completed: 0,
       accepted: 0,
       failed: 0,
-      current: "Opening the private Stream queue…",
+      current: "Opening the private Mux queue…",
       failures: [],
     });
     try {
@@ -436,7 +436,7 @@ export default function MediaReviewPage() {
             accepted: current.accepted + 1,
           } : current);
         } catch (reason) {
-          const message = reason instanceof Error ? reason.message : "Private Stream preparation failed.";
+          const message = reason instanceof Error ? reason.message : "Private Mux preparation failed.";
           setBatchProgress((current) => current ? {
             ...current,
             completed: current.completed + 1,
@@ -446,7 +446,7 @@ export default function MediaReviewPage() {
         }
       });
       await refreshStreamStatuses();
-      setNotice("Private Stream preparation finished. Public release and syndication remain disabled; failed films can be retried with the same button.");
+      setNotice("Private Mux preparation finished. Public release and syndication remain disabled; failed films can be retried with the same button.");
     } finally {
       setBatchBusy(false);
       setBatchProgress((current) => current ? { ...current, current: "Queue complete" } : current);
@@ -486,8 +486,8 @@ export default function MediaReviewPage() {
               <label>Queue<select value={batchScope} disabled={batchBusy} onChange={(event) => setBatchScope(event.target.value as "visible" | "all")}><option value="all">All eligible founding-brand films ({allBatchCandidates.length})</option><option value="visible">Current filtered view ({visibleBatchCandidates.length})</option></select></label>
               <label>Music and audio rights<select value={currentBatchMusicStatus} disabled={batchBusy || !batchNeedsMusicChoice} onChange={(event) => { setBatchMusicStatus(event.target.value); setBatchMusicSelectionKey(batchCandidateKey); }}><option value="">{batchNeedsMusicChoice ? "Choose once for unconfirmed films" : "Selected films already cleared"}</option><option value="none">No third-party music</option><option value="owned">Owned by the rights holder</option><option value="licensed">Licensed for TNGO streaming</option></select></label>
               <label className="mediaReviewBatchCheck"><input type="checkbox" checked={currentBatchAuthorityConfirmed} disabled={batchBusy} onChange={(event) => { setBatchAuthorityConfirmed(event.target.checked); setBatchAuthorityKey(event.target.checked ? batchCandidateKey : ""); }} /><span>I confirm TNGO may host and privately transcode these exact brand-supplied masters. No release decision is changed.</span></label>
-              <button type="button" disabled={Boolean(busyAction) || batchBusy || !currentBatchAuthorityConfirmed || (batchNeedsMusicChoice && !currentBatchMusicStatus) || !batchCandidates.length} onClick={() => void preparePrivateStream()}>{batchBusy ? `Preparing ${batchProgress?.completed ?? 0} / ${batchProgress?.total ?? 0}…` : batchCandidates.length ? `Prepare ${batchCandidates.length} private film${batchCandidates.length === 1 ? "" : "s"}` : "Private Stream queue is clear"}</button>
-              <button className="mediaReviewBatchRefresh" type="button" disabled={Boolean(busyAction) || batchBusy || reloading} onClick={() => void reload()}>{reloading ? "Refreshing…" : activeStreamCount ? `Refresh ${activeStreamCount} processing film${activeStreamCount === 1 ? "" : "s"}` : "Refresh Stream status"}</button>
+              <button type="button" disabled={Boolean(busyAction) || batchBusy || !currentBatchAuthorityConfirmed || (batchNeedsMusicChoice && !currentBatchMusicStatus) || !batchCandidates.length} onClick={() => void preparePrivateStream()}>{batchBusy ? `Preparing ${batchProgress?.completed ?? 0} / ${batchProgress?.total ?? 0}…` : batchCandidates.length ? `Prepare ${batchCandidates.length} private film${batchCandidates.length === 1 ? "" : "s"}` : "Private Mux queue is clear"}</button>
+              <button className="mediaReviewBatchRefresh" type="button" disabled={Boolean(busyAction) || batchBusy || reloading} onClick={() => void reload()}>{reloading ? "Refreshing…" : activeStreamCount ? `Refresh ${activeStreamCount} processing film${activeStreamCount === 1 ? "" : "s"}` : "Refresh Mux status"}</button>
             </div>
             {batchProgress && (
               <div className="mediaReviewBatchProgress" aria-live="polite">
