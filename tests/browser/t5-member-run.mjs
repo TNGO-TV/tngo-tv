@@ -1,10 +1,12 @@
 // Run in a headed browser with an invitation delivered to a controlled test inbox.
 // TNGO_TEST_INVITE_FILE contains the private /invite#invite=... URL. The tester
-// completes Clerk's email-code prompt in the browser and the reviewer completes
-// the normal assisted identity review. Use a fresh invited identity for each run.
+// enters Clerk's verification code. Run --signup for each fresh identity, then
+// --profile after genuine assisted verification, --social with both identities,
+// and --delete-released-account only after the Academy and Studio runs release it.
+// TNGO_MEMBER_STATE is a private file in the operator's secure scratch directory.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, rename } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
@@ -14,20 +16,14 @@ const required = (name) => {
   return process.env[name];
 };
 const origin = "https://tngo.tv";
-const invite = new URL((await readFile(required("TNGO_TEST_INVITE_FILE"), "utf8")).trim());
+const mode = process.argv[2];
 assert.ok(
-  invite.origin === origin &&
-    invite.pathname === "/invite" &&
-    /^#invite=[A-Za-z0-9_-]{43}$/.test(invite.hash),
-  "Expected a TNGO invitation",
+  ["--signup", "--profile", "--social", "--delete-released-account"].includes(mode),
+  "Choose one member journey stage",
 );
 const email = required("TNGO_TEST_EMAIL");
-const password = required("TNGO_TEST_PASSWORD");
-const ownerState = required("TNGO_OWNER_STATE");
-const peerState = required("TNGO_PEER_STATE");
+const statePath = required("TNGO_MEMBER_STATE");
 const brand = process.env.TNGO_TEST_BRAND_SLUG || "archon-firearms";
-const flare = required("TNGO_TEST_FLARE_IMAGE"); // 1080×1350
-const story = required("TNGO_TEST_STORY_VIDEO"); // 1080×1920
 const tag = "Beta check " + randomUUID();
 const btn = (p, name) => p.getByRole("button", { name, exact: true });
 const browser = await launchBrowser(chromium, { headless: false });
@@ -58,7 +54,7 @@ async function follow(page, id) {
 }
 async function publishFlare(actor, caption) {
   await actor.goto("/social/create");
-  await actor.locator('input[type="file"]').setInputFiles(flare);
+  await actor.locator('input[type="file"]').setInputFiles(required("TNGO_TEST_FLARE_IMAGE"));
   await actor.getByRole("textbox", { name: "Caption" }).fill(caption);
   const published = await (
     await post(actor, "/flares", () => btn(actor, "Publish Flare").click())
@@ -113,10 +109,26 @@ async function exerciseSettings(page) {
   await btn(page, "Delete account").click();
   await btn(page.getByRole("dialog"), "Cancel").click();
 }
-try {
-  const member = await actor(),
-    peer = await actor(peerState),
-    owner = await actor(ownerState);
+async function saveMemberSession(member) {
+  const state = await member.context().storageState();
+  const belongsToTngo = (host) => host === "tngo.tv" || host.endsWith(".tngo.tv");
+  const privateState = {
+    cookies: state.cookies.filter((cookie) => belongsToTngo(cookie.domain.replace(/^\./, ""))),
+    origins: state.origins.filter((item) => belongsToTngo(new URL(item.origin).hostname)),
+  };
+  const temporary = statePath + "." + randomUUID();
+  await writeFile(temporary, JSON.stringify(privateState), { flag: "wx", mode: 0o600 });
+  await rename(temporary, statePath);
+}
+async function signup(member) {
+  const invite = new URL((await readFile(required("TNGO_TEST_INVITE_FILE"), "utf8")).trim());
+  assert.ok(
+    invite.origin === origin &&
+      invite.pathname === "/invite" &&
+      /^#invite=[A-Za-z0-9_-]{43}$/.test(invite.hash),
+    "Expected a TNGO invitation",
+  );
+  const password = required("TNGO_TEST_PASSWORD");
   await member.goto(invite.href);
   await member.waitForURL((u) => u.origin === origin && u.pathname === "/sign-up");
   await member.getByLabel("First name").fill("Beta");
@@ -128,6 +140,7 @@ try {
   await btn(member, "Create account").click();
   await member.getByLabel("Verification code").waitFor();
   await member.waitForURL(origin + "/welcome", { timeout: 600000 });
+  await saveMemberSession(member);
   stage = "Stripe test checkout";
   await btn(member, "Choose monthly").click();
   await member.waitForURL(
@@ -148,13 +161,11 @@ try {
   await member.getByLabel("Display name").fill(tag);
   await post(member, "/community-profile", () => btn(member, "Save profile").click(), "PUT");
   await post(member, "/community-verification", () => btn(member, "Request verification").click());
-  // The assisted review is performed in the owner desk by the human reviewer.
-  const deadline = Date.now() + 600000;
-  do {
-    await member.goto("/welcome");
-    if (await member.getByText(/You're verified\./).isVisible()) break;
-    await delay(3000);
-  } while (Date.now() < deadline);
+  await saveMemberSession(member);
+  console.log("Invited member requested assisted verification.");
+}
+async function setupProfile(member) {
+  await member.goto("/welcome");
   await member.getByText(/You're verified\./).waitFor();
   stage = "Social profile";
   await member.getByRole("link", { name: "Set up my profile" }).click();
@@ -162,13 +173,18 @@ try {
   await btn(member, "Save and continue").click();
   await btn(member, "Continue").click();
   await btn(member, "Go to my Feed").click();
+  await saveMemberSession(member);
+  console.log("Verified member completed Social profile setup.");
+}
+async function social(member, peer, owner) {
+  const password = required("TNGO_TEST_PASSWORD");
   const me = (await (await member.request.get("/api/social/me")).json()).profile;
   const other = (await (await peer.request.get("/api/social/me")).json()).profile;
   assert.ok(me.id && other.id && me.id !== other.id);
   stage = "Flare and Story";
   await publishFlare(member, tag);
   await member.goto("/social/stories/create");
-  await member.locator('input[type="file"]').setInputFiles(story);
+  await member.locator('input[type="file"]').setInputFiles(required("TNGO_TEST_STORY_VIDEO"));
   await member.getByLabel("Caption").fill(tag);
   await btn(member, "Save draft").click();
   const processed = Date.now() + 200000;
@@ -234,13 +250,16 @@ try {
   await btn(member, "Continue").click();
   // If Clerk asks for a second factor, the tester enters it in the provider's UI.
   await member.waitForURL(origin + "/account/settings", { timeout: 600000 });
-  stage = "Clerk deletion and Social erasure";
-  // The owner enables this run only after T6 and T8 release the disposable identity.
-  // Account Settings journals the purge and calls Clerk. The Clerk webhook erases Social.
-  assert.ok(
-    process.argv.includes("--delete-released-account"),
-    "Shared test identity has not been released",
+  await saveMemberSession(member);
+  console.log(
+    "Social and settings walk passed. The disposable account remains available for Academy and Studio.",
   );
+}
+async function deleteReleasedAccount(member, peer) {
+  stage = "Clerk deletion and Social erasure";
+  await member.goto("/account/settings");
+  const me = (await (await member.request.get("/api/social/me")).json()).profile;
+  assert.ok(me?.id, "Disposable Social identity is required");
   assert.ok(await btn(member, email).isVisible(), "Signed-in identity does not match invitee");
   await btn(member, "Delete account").click();
   const deletion = member.getByRole("dialog");
@@ -260,7 +279,27 @@ try {
     (await peer.request.get("/api/social/profiles/" + encodeURIComponent(me.id))).status(),
     404,
   );
-  console.log("T5 live browser walk passed; check the account_deletions row in D1.");
+  console.log(
+    "Disposable account deleted and its Social profile is gone. Verify the deletion row in D1.",
+  );
+}
+try {
+  stage = mode.slice(2);
+  const member = await actor(mode === "--signup" ? undefined : statePath);
+  if (mode !== "--signup") {
+    await member.goto("/account/settings");
+    await btn(member, email).waitFor();
+  }
+  if (mode === "--signup") await signup(member);
+  if (mode === "--profile") await setupProfile(member);
+  if (mode === "--social")
+    await social(
+      member,
+      await actor(required("TNGO_PEER_STATE")),
+      await actor(required("TNGO_OWNER_STATE")),
+    );
+  if (mode === "--delete-released-account")
+    await deleteReleasedAccount(member, await actor(required("TNGO_PEER_STATE")));
 } catch {
   console.error("T5 live browser walk failed at " + stage);
   process.exitCode = 1;
