@@ -10,20 +10,19 @@ import { CourseCard } from "./_ui/course-card";
 const ACADEMY_STANDARDS = [
   {
     code: "01",
-    title: "Verified Faculty",
+    title: "Real-World Instructors",
     detail:
-      "Every curriculum is reviewed and published by vetted range instructors, armorers, and competitors.",
+      "Range instructors, armorers, and competitors teaching practical skills from the firing line and the bench.",
   },
   {
     code: "02",
     title: "Chaptered Video & Drills",
-    detail: "Structured multi-lesson modules with timed standards and measurable progress.",
+    detail: "Structured multi-lesson modules with practical drills and clear progression.",
   },
   {
     code: "03",
-    title: "Permanent Member Library",
-    detail:
-      "Enrolled courses stay linked to your verified TNGO account so you can revisit lessons anytime.",
+    title: "Your Course Library",
+    detail: "Pick up right where you left off across desktop, mobile, and TV.",
   },
 ] as const;
 
@@ -74,8 +73,8 @@ export function AcademyHomeView({
                 <span className="block text-tv-lime">Own With Confidence.</span>
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
-                Structured firearms education, range drills, competition fundamentals, and bench
-                gunsmithing taught by verified faculty across five dedicated channels.
+                Practical firearms education, range drills, competition fundamentals, and bench
+                gunsmithing across five dedicated channels.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">

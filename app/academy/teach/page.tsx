@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 const POINTS = [
   ["Structured courses", "Publish chaptered video, documents, quizzes and interactive lessons."],
-  ["Verified audience", "Reach adult shooters whose TNGO accounts are verified."],
+  [
+    "Direct to shooters",
+    "Build an audience of shooters looking for serious, hands-on instruction.",
+  ],
   ["Your channel", "Teach in the Academy channel that fits your discipline."],
 ] as const;
 
@@ -20,9 +23,9 @@ export default function TeachOnTngoPage() {
     <main id="main-content" className="tv-surface">
       <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: "Teach on TNGO" }]}
-        eyebrow="Instructor faculty"
+        eyebrow="Teach on TNGO"
         title="Teach on TNGO"
-        lede="Tell us about your experience and the course you want to teach. The Academy desk reviews every application."
+        lede="Tell us about your background and the course you want to build."
       />
       <section className="tv-section">
         <div className="tv-container grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
