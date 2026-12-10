@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import "../partners/partners.css";
+import "./prerolls.css";
 
 type Spot = {
   id: string;

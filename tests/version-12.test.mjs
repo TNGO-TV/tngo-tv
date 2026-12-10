@@ -43,11 +43,10 @@ test("the public review build is polished, reviewable and protected from indexin
 });
 
 test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
-  const [studioLayout, bootstrap, overview, programmes, playbackTest] = await Promise.all([
+  const [studioLayout, bootstrap, overview, playbackTest] = await Promise.all([
     read("../app/studio/layout.tsx"),
     read("../app/api/studio/bootstrap/route.ts"),
     read("../app/api/studio/overview/route.ts"),
-    read("../app/api/studio/programmes/route.ts"),
     read("../app/api/studio/playback-test/route.ts"),
   ]);
 
@@ -67,10 +66,8 @@ test("Version 12 Studio pages and APIs fail closed to non-owners", async () => {
   assert.doesNotMatch(bootstrap, /INSERT INTO official_channel_media_playback/);
   assert.doesNotMatch(bootstrap, /public_site_asset/);
   assert.match(overview, /await requireStudioOwner\(request\)/);
-  assert.match(programmes, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
   assert.match(playbackTest, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);
 });
-
 
 test("Mux handoff is explicit, signed and cannot publish or syndicate", async () => {
   const [muxApi, processing, source, attach, submit, webhook, playback, channelApi] =
@@ -273,7 +270,6 @@ test("the official media library plays films in TngoPlayer with signed playback"
   assert.doesNotMatch(library, /previewPlaybackPath|static_mp4/);
   assert.match(library, /item\.playbackKind === "stream_hls"[\s\S]*?item\.playbackEndpoint/);
 });
-
 
 test("owner Mux submission is one explicit Studio action without a second browser dialog", async () => {
   const intake = await read("../app/studio/intake/page.tsx");

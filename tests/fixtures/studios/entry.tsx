@@ -3,7 +3,6 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import Homepage from "../../../app/studio/homepage/page";
 import Enquiries from "../../../app/studio/enquiries/page";
-import Partners from "../../../app/studio/partners/page";
 import Review from "../../../app/studio/media-review/page";
 import Processing from "../../../app/studio/processing/page";
 import StudioApp from "../../../app/brand-studio/studio-app";
@@ -19,7 +18,6 @@ const pages: Record<string, React.ReactNode> = {
   "/studio/media-review": <Review />,
   "/studio/homepage": <Homepage />,
   "/studio/enquiries": <Enquiries />,
-  "/studio/partners": <Partners />,
   "/studio/processing": <Processing />,
   "/fixture/preview": (
     <Preview
