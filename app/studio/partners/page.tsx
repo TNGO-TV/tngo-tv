@@ -348,7 +348,6 @@ export default function PartnerMessagesStudio() {
 
   return (
     <main className="partnerStudioShell">
-
       <div className="partnerStudioMain">
         <header className="partnerStudioHeader">
           <div>
@@ -679,7 +678,9 @@ export default function PartnerMessagesStudio() {
                 <article key={message.id}>
                   <div className="partnerRegistryTop">
                     <span>{slotLabels[message.slotKey]}</span>
-                    <i className={message.status}>{message.status}</i>
+                    <i className={message.status}>
+                      {message.status === "active" ? "Not shown on the site" : message.status}
+                    </i>
                   </div>
                   <h3>{message.internalName}</h3>
                   <p>

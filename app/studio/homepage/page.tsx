@@ -398,18 +398,9 @@ export default function HomepageEditor() {
                   />
                 )}
                 {sectionImages.has(section.id) && (
-                  <>
-                    <Field
-                      label="Published video path (MP4)"
-                      value={section.video}
-                      onChange={(video) => updateSection({ video })}
-                    />
-                    <Field
-                      label="Captions path (VTT)"
-                      value={section.captions}
-                      onChange={(captions) => updateSection({ captions })}
-                    />
-                  </>
+                  <p className="homeCMSNote">
+                    Video playback is managed through Mux in Channel Studio and TNGO Watch.
+                  </p>
                 )}
 
                 {lists.has(section.id) && (

@@ -287,7 +287,7 @@ const worker = {
     return personalize ? personalize(delivery) : delivery;
   },
 
-  /** Monday-morning cron (configured on the live Worker): import newly approved articles. */
+  /** Scheduled cron handler: news sync, scheduled news publish, media recovery, account purge, and H5P draft cleanup. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(syncNews(env, 10 * 60));
     ctx.waitUntil(
@@ -295,6 +295,22 @@ const worker = {
         publishScheduledNews(env.DB),
       ),
     );
+    ctx.waitUntil(
+      import("../lib/server/media-recovery")
+        .then(({ recoverMediaJobs }) => recoverMediaJobs(env.DB, "cron:media-recovery"))
+        .catch(() => undefined),
+    );
+    if (env.CLERK_SECRET_KEY) {
+      const secretKey = env.CLERK_SECRET_KEY;
+      ctx.waitUntil(
+        Promise.all([import("@clerk/backend"), import("../lib/server/account-deletion")])
+          .then(([{ createClerkClient }, { runAccountPurgeBatch }]) => {
+            const clerk = createClerkClient({ secretKey });
+            return runAccountPurgeBatch(env.DB, (id) => clerk.users.deleteUser(id));
+          })
+          .catch(() => undefined),
+      );
+    }
     ctx.waitUntil(
       import("../lib/server/academy-h5p-lifecycle").then(({ collectH5pDrafts }) =>
         collectH5pDrafts(env.DB, env.BUCKET),

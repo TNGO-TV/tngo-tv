@@ -5,7 +5,7 @@ export default function Page() {
     <BillingPage
       studioWorkspace
       scope="enquiries"
-      title="Brand enquiries"
+      title="TNGO TV enquiries"
       list="Enquiries"
       fields={[]}
       action={null}
