@@ -62,11 +62,12 @@ async function publishFlare(actor, caption) {
   await actor.goto("/social/create");
   await actor.locator('input[type="file"]').setInputFiles(required("TNGO_TEST_FLARE_IMAGE"));
   await actor.getByRole("textbox", { name: "Caption" }).fill(caption);
-  const published = await (
-    await post(actor, "/flares", () => btn(actor, "Publish Flare").click())
-  ).json();
-  assert.equal(published.flare.status, "published");
-  return published.flare.id;
+  await post(actor, "/flares", () => btn(actor, "Publish Flare").click());
+  await actor.waitForURL((url) => /^\/social\/flares\/[^/]+$/.test(url.pathname));
+  const id = new URL(actor.url()).pathname.split("/").at(-1);
+  const response = await actor.request.get("/api/social/flares/" + encodeURIComponent(id));
+  assert.equal((await response.json()).flare.status, "published");
+  return id;
 }
 async function exerciseSettings(page) {
   await page.goto("/account/settings");
@@ -179,6 +180,10 @@ async function setupProfile(member) {
   await member.getByText(/You're verified\./).waitFor();
   stage = "Social profile";
   await member.getByRole("link", { name: "Set up my profile" }).click();
+  await member.getByLabel("Display name").waitFor();
+  // The actual tester confirms the site's age prompt in the headed browser.
+  const age = member.getByRole("button", { name: /I am 18 or older/ });
+  if (await age.isVisible()) await age.waitFor({ state: "hidden", timeout: 600000 });
   await member.getByLabel("Display name").fill(tag);
   await btn(member, "Save and continue").click();
   await btn(member, "Continue").click();

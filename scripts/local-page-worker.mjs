@@ -11,7 +11,7 @@ export async function startCheckerWorker(
   root,
   pages,
   setup = {},
-  { freshInvitees = [], mailDirectory } = {},
+  { freshInvitees = [], mailDirectory, localStripe } = {},
 ) {
   let state, server;
   async function close() {
@@ -168,9 +168,10 @@ export async function startCheckerWorker(
           DB: { type: "d1", id: settings.d1_databases[0].database_id },
           BUCKET: { type: "r2", name: "checker-local" },
           ASSETS: { type: "assets" },
-          ...textBindings({ ...sessions.bindings, ...playbackBindings }),
+          ...textBindings({ ...sessions.bindings, ...playbackBindings, ...localStripe?.bindings }),
           ...(mailDirectory
             ? {
+                IMAGES: { type: "images" },
                 EMAIL: {
                   type: "send-email",
                   allowedDestinationAddresses: freshInvitees.map((user) => user.email),
@@ -187,7 +188,15 @@ export async function startCheckerWorker(
           ? { https: true, resourceTmpPath: mailDirectory, log: new Log(LogLevel.ERROR) }
           : {}),
         resourcePersistencePath: path.join(state, "v3"),
-        dev: { outboundService: { type: "fetcher", handler: sessions.outbound } },
+        dev: {
+          outboundService: {
+            type: "fetcher",
+            handler: (request) =>
+              localStripe && new URL(request.url).origin === "https://api.stripe.com"
+                ? localStripe.respond(request)
+                : sessions.outbound(request),
+          },
+        },
       },
     );
     const origin = (await server.ready).origin;

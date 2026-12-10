@@ -10,6 +10,9 @@ import { chromium } from "playwright";
 import { launchBrowser } from "../support/browser.mjs";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
 
+import { localMembershipCheckout } from "./t5-local-checkout.mjs";
+
+const stripe = localMembershipCheckout();
 const identities = ["first", "second"].map((name) => ({
   id: "fixture_" + name,
   email: name + "@tngo.test",
@@ -46,7 +49,7 @@ try {
     process.cwd(),
     [ownerPage, ...invitees],
     {},
-    { freshInvitees: identities, mailDirectory: inbox },
+    { freshInvitees: identities, mailDirectory: inbox, localStripe: stripe },
   );
   const destination = new URL(worker.origin);
   assert.equal(destination.hostname, "127.0.0.1");
@@ -164,7 +167,97 @@ try {
       stage = "invitation acceptance";
       await page.getByRole("button", { name: "Verify email" }).click();
       await page.waitForURL("https://tngo.tv/welcome");
-      await page.getByRole("button", { name: "Choose monthly" }).waitFor();
+      stage = "monthly checkout";
+      await context.route("https://checkout.stripe.com/c/pay/cs_test_*", (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          body: "<title>Local Stripe Checkout</title><button>Confirm test subscription</button>",
+        }),
+      );
+      await page.getByRole("button", { name: "Choose monthly" }).click();
+      await page.getByRole("button", { name: "Confirm test subscription" }).click();
+      await stripe.pay(page, worker.origin);
+      stage = "request assisted review";
+      await page.getByRole("link", { name: "Request verification" }).click();
+      await page.getByLabel("Display name").fill("Local " + account.identity.id);
+      const save = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/account/community-profile" &&
+          r.request().method() === "PUT",
+      );
+      await page.getByRole("button", { name: "Save profile" }).click();
+      assert.ok((await save).ok(), "Fixture community profile save failed");
+      const review = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/account/community-verification" &&
+          r.request().method() === "POST",
+      );
+      await page.getByRole("button", { name: "Request verification", exact: true }).click();
+      assert.ok((await review).ok(), "Fixture verification request failed");
+      stage = "local reviewer desk";
+      // This attestation belongs exclusively to generated identities in the
+      // disposable database. The live runner waits for a human review.
+      const localDesk = await owner.newPage();
+      await localDesk.goto("/studio/community-verification");
+      const row = localDesk
+        .locator("article.verificationReview")
+        .filter({ hasText: "Local " + account.identity.id });
+      await row.getByRole("button", { name: "Approve", exact: true }).click();
+      await row.getByLabel("Review reference").fill("fixture-" + randomUUID());
+      await row
+        .getByLabel("Valid until")
+        .fill(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16));
+      const approved = localDesk.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/studio/community-verification" &&
+          r.request().method() === "PATCH",
+      );
+      await row.getByRole("button", { name: "Confirm approval", exact: true }).click();
+      assert.ok((await approved).ok(), "Local owner decision failed");
+      await localDesk.close();
+      stage = "social onboarding";
+      await page.goto("/welcome");
+      await page.getByText(/You're verified\./).waitFor();
+      await page.getByRole("link", { name: "Set up my profile" }).click();
+      const age = page.getByRole("button", { name: /I am 18 or older/ });
+      await age.click();
+      await page.getByLabel("Display name").fill("Local " + account.identity.id);
+      await page.getByRole("button", { name: "Save and continue", exact: true }).click();
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.getByRole("button", { name: "Go to my Feed", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/social");
+      stage = "publish local Flare";
+      const photo = await page.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const paint = canvas.getContext("2d");
+        paint.fillStyle = "#40565a";
+        paint.fillRect(0, 0, 1080, 1350);
+        return canvas.toDataURL("image/png").split(",")[1];
+      });
+      await page.goto("/social/create");
+      await page.locator('input[type="file"]').setInputFiles({
+        name: "neutral.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(photo, "base64"),
+      });
+      await page.getByRole("textbox", { name: "Caption" }).fill("Local " + account.identity.id);
+      const published = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/social/flares" && r.request().method() === "POST",
+      );
+      await page.getByRole("button", { name: "Publish Flare", exact: true }).click();
+      assert.ok((await published).ok(), "Local Flare publication failed");
+      await page.waitForURL((url) => /^\/social\/flares\/[^/]+$/.test(url.pathname));
+      assert.equal(
+        await page.evaluate(async () => {
+          const id = location.pathname.split("/").at(-1);
+          const response = await fetch("/api/social/flares/" + encodeURIComponent(id));
+          return (await response.json()).flare?.status;
+        }),
+        "published",
+      );
     } finally {
       await context.close();
     }
@@ -175,7 +268,9 @@ try {
       .first()
       .waitFor();
   }
-  console.log("Two local invitations delivered and accepted with separate fixture sessions.");
+  console.log(
+    "Two local members joined, completed monthly test checkout and assisted verification, set up Social, and each published a Flare.",
+  );
 } catch (error) {
   const line = error.stack?.match(/t5-local-invitations\.mjs:(\d+)/)?.[1];
   console.error("Failure at script line " + (line ?? "unknown") + " (" + error.name + ")");
