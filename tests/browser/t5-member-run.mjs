@@ -48,9 +48,15 @@ async function actor(state) {
 }
 async function follow(page, id) {
   await page.goto("/social/profiles/" + encodeURIComponent(id));
-  const panel = page.locator(".sx-column");
-  await post(page, "/follow", () => btn(panel, "Follow").first().click());
-  await btn(panel, "Following").first().waitFor();
+  const profile = page.locator("header.sx-profile");
+  await profile.waitFor();
+  const path = "/profiles/" + id + "/follow";
+  const following = btn(profile, "Following");
+  if (await following.isVisible()) {
+    await post(page, path, () => following.click());
+  }
+  await post(page, path, () => btn(profile, "Follow").click());
+  await following.waitFor();
 }
 async function publishFlare(actor, caption) {
   await actor.goto("/social/create");
@@ -181,6 +187,10 @@ async function setupProfile(member) {
   console.log("Verified member completed Social profile setup.");
 }
 async function social(member, peer, owner) {
+  const expectedPeer = required("TNGO_PEER_EMAIL");
+  assert.ok(expectedPeer.toLowerCase() !== email.toLowerCase());
+  await peer.goto("/account/settings");
+  await btn(peer, expectedPeer).waitFor();
   const password = required("TNGO_TEST_PASSWORD");
   const me = (await (await member.request.get("/api/social/me")).json()).profile;
   const other = (await (await peer.request.get("/api/social/me")).json()).profile;
