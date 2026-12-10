@@ -25,7 +25,7 @@ const PLAN_COPY: Record<
 };
 
 /** The two membership plans. Choosing one opens Stripe checkout, which returns here. */
-export function PlanChoice() {
+export function PlanChoice({ returnTo = "/welcome" }: { returnTo?: string } = {}) {
   const [busy, setBusy] = useState<MembershipInterval | null>(null),
     [message, setMessage] = useState("");
   async function choose(plan: MembershipInterval) {
@@ -36,7 +36,7 @@ export function PlanChoice() {
       const response = await fetch("/api/account/subscription/membership", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ plan, returnTo: "/welcome" }),
+        body: JSON.stringify({ plan, returnTo }),
       });
       const result = (await response.json().catch(() => ({}))) as {
         url?: unknown;

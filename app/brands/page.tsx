@@ -71,7 +71,7 @@ export default async function BrandDirectoryPage() {
             <div className="lg:col-span-6">
               {brands.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {brands.slice(0, 4).map((brand) => (
+                  {brands.map((brand) => (
                     <a
                       key={`hero-${brand.slug}`}
                       href={brand.href}

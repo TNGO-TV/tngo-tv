@@ -58,48 +58,53 @@ export function UploadReviews({
       setBusy("");
     }
   }
+  const pending = items.filter((item) => item.status !== "cleared" && item.status !== "removed");
+  const reviewed = items.filter((item) => item.status === "cleared" || item.status === "removed");
+  const renderCard = (item: Item) => (
+    <article key={item.id}>
+      <h3>{item.title}</h3>
+      <p>
+        {item.channelName} · {CONTENT_CHECK_LABELS[item.status]}
+      </p>
+      {item.note && <p>{item.note}</p>}
+      <label>
+        Reason for removal
+        <textarea
+          maxLength={2000}
+          value={notes[item.id] ?? ""}
+          onChange={(event) =>
+            setNotes((current) => ({ ...current, [item.id]: event.target.value }))
+          }
+        />
+      </label>
+      <div className="reviewQueueActions">
+        <button type="button" disabled={Boolean(busy)} onClick={() => void review(item, "cleared")}>
+          Clear
+        </button>
+        <button
+          type="button"
+          disabled={Boolean(busy) || !notes[item.id]?.trim()}
+          onClick={() => void review(item, "removed")}
+        >
+          Remove as illegal
+        </button>
+      </div>
+    </article>
+  );
   return (
     <section className="reviewQueue" aria-label={label}>
       <header>
         <h2>{label}</h2>
-        <span>{items.length ? `${items.length} waiting` : "Nothing waiting"}</span>
+        <span>{pending.length ? `${pending.length} waiting` : "Nothing waiting"}</span>
       </header>
       {error && <p role="alert">{error}</p>}
-      {items.map((item) => (
-        <article key={item.id}>
-          <h3>{item.title}</h3>
-          <p>
-            {item.channelName} · {CONTENT_CHECK_LABELS[item.status]}
-          </p>
-          {item.note && <p>{item.note}</p>}
-          <label>
-            Reason for removal
-            <textarea
-              maxLength={2000}
-              value={notes[item.id] ?? ""}
-              onChange={(event) =>
-                setNotes((current) => ({ ...current, [item.id]: event.target.value }))
-              }
-            />
-          </label>
-          <div className="reviewQueueActions">
-            <button
-              type="button"
-              disabled={Boolean(busy)}
-              onClick={() => void review(item, "cleared")}
-            >
-              Clear
-            </button>
-            <button
-              type="button"
-              disabled={Boolean(busy) || !notes[item.id]?.trim()}
-              onClick={() => void review(item, "removed")}
-            >
-              Remove as illegal
-            </button>
-          </div>
-        </article>
-      ))}
+      {pending.map(renderCard)}
+      {reviewed.length > 0 && (
+        <details>
+          <summary>Reviewed history ({reviewed.length})</summary>
+          {reviewed.map(renderCard)}
+        </details>
+      )}
     </section>
   );
 }
