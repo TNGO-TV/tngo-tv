@@ -139,7 +139,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
     const clip = await readFile(video);
     const mediaOrigin = "https://stream.mux.com";
     const playlist = (await readFile(join(hlsDirectory, "clip.m3u8"), "utf8")).replace(
-      /^segment\d+\.ts$/gm,
+      /^segment\d+\.mpegts$/gm,
       (file) => mediaOrigin + "/" + file,
     );
     const files = (await readdir(root, { recursive: true })).filter(
@@ -351,7 +351,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
       await context.route(mediaOrigin + "/**", async (route) => {
         const url = new URL(route.request().url());
         if (url.pathname.endsWith(".m3u8")) return serveManifest(route, url);
-        if (!/^\/segment\d+\.ts$/.test(url.pathname)) return route.fulfill({ status: 404 });
+        if (!/^\/segment\d+\.mpegts$/.test(url.pathname)) return route.fulfill({ status: 404 });
         await route.fulfill({
           contentType: "video/mp2t",
           headers: { "access-control-allow-origin": origin },
