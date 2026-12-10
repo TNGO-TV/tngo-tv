@@ -76,6 +76,8 @@ async function commentsHarness() {
           resolve: (value) => resolve({ ok: true, json: async () => value }),
         }),
       ),
+    Icon: () => null,
+    ICONS: new Proxy({}, { get: () => "" }),
     socialApi: (path, payload) =>
       new Promise((resolve, reject) =>
         requests.push({ path, payload: structuredClone(payload), resolve, reject }),

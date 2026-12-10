@@ -201,7 +201,7 @@ function SocialScreen({
         ) : page === "profile" ? (
           <ProfilePage key={me.id} id={me.id} me={me} />
         ) : (page === "flares" || page === "comments") && target ? (
-          <SocialPage me={me} rail={false}>
+          <SocialPage me={me}>
             <CommentsScreen
               key={target}
               targetId={target}

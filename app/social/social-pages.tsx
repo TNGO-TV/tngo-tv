@@ -44,6 +44,60 @@ export function SocialPage({
   );
 }
 
+function LiveChatPanel() {
+  const { data } = useSocialData("messages");
+  const conversations = (
+    (data?.conversations ?? []) as Array<{
+      id: string;
+      profile_id: string;
+      name: string;
+      type: string;
+      preview: string;
+      unread: number;
+    }>
+  ).slice(0, 4);
+  const unreadTotal = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
+  return (
+    <section className="sx-panel sx-chatWidget" aria-label="Live Chat">
+      <div className="sx-chatWidgetHead">
+        <h2 className="sx-sectionTitle">
+          <Icon size={15}>{ICONS.messages}</Icon>
+          Live Chat{unreadTotal > 0 && <span>{unreadTotal}</span>}
+        </h2>
+        <SocialLink className="sx-railLink" href="/social/messages">
+          Open inbox
+        </SocialLink>
+      </div>
+      {!data ? (
+        <Loading />
+      ) : conversations.length ? (
+        <ul className="sx-chatWidgetList">
+          {conversations.map((conv) => (
+            <li key={conv.id}>
+              <SocialLink className="sx-chatWidgetRow" href={"/social/messages/" + conv.profile_id}>
+                <Avatar name={conv.name} size="sm" />
+                <span className="sx-chatWidgetMeta">
+                  <strong>{conv.name}</strong>
+                  <small>{conv.preview || "Open conversation"}</small>
+                </span>
+                {conv.unread > 0 && <span className="sx-chatWidgetBadge">{conv.unread}</span>}
+              </SocialLink>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="sx-quiet">
+          No chats yet. Message any member, creator or instructor directly.
+        </p>
+      )}
+      <SocialLink className="sx-btn primary sm sx-chatWidgetCta" href="/social/messages">
+        <Icon size={16}>{ICONS.messages}</Icon>
+        {conversations.length ? "Open Live Chat" : "Start a chat"}
+      </SocialLink>
+    </section>
+  );
+}
+
 function SideRail({ me }: { me: SocialProfile }) {
   const { data } = useSocialData("profiles?q=&type=&mode=discover");
   const people = ((data?.profiles ?? []) as Array<SocialProfile & { following?: number }>)
@@ -64,10 +118,11 @@ function SideRail({ me }: { me: SocialProfile }) {
         </SocialLink>
         <div className="sx-meLinks">
           <SocialLink href={"/social/profiles/" + me.id}>Profile</SocialLink>
-          <SocialLink href="/social/messages">Messages</SocialLink>
+          <SocialLink href="/social/messages">Chat</SocialLink>
           <SocialLink href="/social/settings">Settings</SocialLink>
         </div>
       </section>
+      <LiveChatPanel />
       <section className="sx-panel">
         <h2 className="sx-sectionTitle">People to follow</h2>
         {!data ? (

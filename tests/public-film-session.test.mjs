@@ -63,7 +63,16 @@ test("film layouts give progress and reactions only to authenticated viewers, in
     const hooks = { ...React, useEffect: (effect) => effects.push(effect) };
     const actions = await loadComponent(
       "film-actions.tsx",
-      { "./film-viewer": viewer, react: hooks },
+      {
+        "./film-viewer": viewer,
+        "../ui/tngo-action-icons": {
+          HitIcon: () => null,
+          MissIcon: () => null,
+          FlipIcon: () => null,
+          BunkerIcon: () => null,
+        },
+        react: hooks,
+      },
       globals,
     );
     const heartbeat = await loadComponent(

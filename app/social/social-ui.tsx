@@ -590,6 +590,8 @@ export function FlareCard({
  * words; Hit, Miss, Reply and Flip belong to member Flares, so the card leads to the channel.
  */
 export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   return (
     <article className="sx-flare socialFlare sx-brandFlare">
       <header className="sx-flareHead">
@@ -608,7 +610,12 @@ export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
         </SocialLink>
       </header>
       <div className="sx-flareMedia">
-        <SocialLink href={flare.href} aria-label={"Open " + flare.channel.name + "'s Flare"}>
+        <button
+          type="button"
+          className="sx-brandFlareTrigger"
+          onClick={() => setOpen(true)}
+          aria-label={"Open " + flare.channel.name + "'s Flare"}
+        >
           <img
             className="sx-brandFlareImage"
             src={flare.image.src}
@@ -618,7 +625,7 @@ export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
             loading="lazy"
             decoding="async"
           />
-        </SocialLink>
+        </button>
       </div>
       {flare.caption && (
         <p className="sx-caption socialCaption">
@@ -626,10 +633,50 @@ export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
         </p>
       )}
       <div className="sx-brandFlareFoot">
+        <button type="button" className="sx-btn ghost sm" onClick={() => setOpen(true)}>
+          View post
+        </button>
         <SocialLink className="sx-btn ghost sm" href={flare.channel.href}>
           Visit {flare.channel.name}
         </SocialLink>
       </div>
+      {open && (
+        <SocialModal title={flare.channel.name} close={() => setOpen(false)}>
+          <div className="sx-brandModalBody">
+            <img
+              className="sx-brandModalImage"
+              src={flare.image.src}
+              alt={flare.image.alt}
+              width={1080}
+              height={1350}
+            />
+            {flare.caption && <p className="sx-brandModalCaption">{flare.caption}</p>}
+            <p className="sx-quiet">
+              {flare.channel.type === "creator" ? "Creator channel" : "Brand channel"} ·{" "}
+              <time dateTime={flare.created_at}>{timeAgo(flare.created_at)}</time>
+            </p>
+            <div className="sx-modalActions">
+              <SocialLink className="sx-btn primary" href={flare.channel.href}>
+                Visit {flare.channel.name}
+              </SocialLink>
+              <button
+                type="button"
+                className="sx-btn ghost"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(new URL(flare.href, location.origin).href);
+                    setCopied(true);
+                  } catch {
+                    setCopied(false);
+                  }
+                }}
+              >
+                {copied ? "Link copied" : "Copy link"}
+              </button>
+            </div>
+          </div>
+        </SocialModal>
+      )}
     </article>
   );
 }

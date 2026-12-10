@@ -369,9 +369,26 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.wxActionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 6px;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease;
+}
 .wxActions [aria-pressed="true"] {
   border-color: var(--color-tv-lime);
+  background: rgb(200 230 0 / 0.1);
   color: var(--color-tv-lime);
+}
+.wxActions [data-action="miss"][aria-pressed="true"] {
+  border-color: var(--red);
+  background: rgb(240 74 50 / 0.12);
+  color: var(--red);
 }
 @media (max-width: 1199px) {
   .wxRail {
