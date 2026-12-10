@@ -6,7 +6,10 @@ import { publishedHomeMedia } from "../lib/server/home-editorial";
 import { listCalendarEvents } from "../lib/server/calendar";
 import { homepageNewsFeed } from "../lib/server/home-news";
 import { HomepageView } from "./homepage-view";
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  description: "Browse films, brand channels and news on TNGO TV.",
+};
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const [content, media, news, events] = await Promise.all([

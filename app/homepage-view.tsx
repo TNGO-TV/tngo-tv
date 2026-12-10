@@ -19,77 +19,44 @@ const ECOSYSTEM_PILLARS = [
     code: "01",
     slot: "channel-academy",
     name: "TNGO Academy",
-    tagline: "Structured marksmanship courses, Firearms 101, and interactive training",
-    headline: "Structured Training That Raises the Standard of Ownership",
-    description:
-      "Structured courses from Firearms 101 fundamentals to positional precision rifle, pistol mechanics, and gunsmithing.",
+    tagline: "Academy categories",
+    headline: "Explore the Academy",
+    description: "Browse Academy categories or apply to teach.",
     ctaLabel: "Explore TNGO Academy",
     ctaHref: "/academy",
-    highlights: [
-      { label: "Firearms 101", detail: "Safe handling, storage, cleaning & familiarisation" },
-      { label: "Range Drills", detail: "Interactive timed standards & measurable progress" },
-      { label: "Course Certificates", detail: "Earn a certificate when you finish a course" },
-    ],
   },
   {
     id: "creators",
     code: "02",
     slot: "channel-creators",
     name: "Creators",
-    tagline: "Keep 100% of your IP with clear income reporting and zero strikes",
-    headline: "Publish Without Shadowbans, Strikes, or Surprise Demonetization",
-    description:
-      "Mainstream algorithms throttle firearms educators, builders, and filmmakers overnight. On TNGO.TV, creators retain full catalog ownership, clear income breakdowns, and real verified human views.",
+    tagline: "Creator information",
+    headline: "Creators on TNGO",
+    description: "Find information about joining TNGO as a creator.",
     ctaLabel: "Explore Creators",
     ctaHref: "/creators",
-    highlights: [
-      { label: "100% IP Ownership", detail: "Your films and audience stay permanently yours" },
-      { label: "Clear Creator Income", detail: "Transparent performance & settlement reporting" },
-      { label: "Zero Strikes", detail: "Built around shooting sports and outdoor creators" },
-    ],
   },
   {
     id: "social",
     code: "03",
     slot: "flares",
     name: "TNGO Social Platform",
-    tagline: "Verified shooter community with photo Flares and Video Stories",
-    headline: "The Best of Social & Video—Without Fake Accounts or Censorship",
-    description:
-      "Share Flares photo posts, vertical Video Stories, and full-length video inside a verified human community. React with Hit, Miss, Flip, and Bunker across Member and Brand feeds.",
+    tagline: "Flares and Stories",
+    headline: "Explore TNGO Social",
+    description: "Browse the member and brand feeds.",
     ctaLabel: "Explore TNGO Social",
     ctaHref: "/social",
-    highlights: [
-      {
-        label: "Posts & Stories Tabs",
-        detail: "Dedicated Flares photo posts and vertical Video Stories",
-      },
-      {
-        label: "Member & Brand Feeds",
-        detail: "Follow members and official brand channels in one feed",
-      },
-      {
-        label: "Hit · Miss · Flip · Bunker",
-        detail: "For a Like, For a dud, Share, and Save for later",
-      },
-    ],
   },
   {
     id: "brands",
     code: "04",
     slot: "channel-brands",
     name: "For Brands",
-    tagline: "Official manufacturer channels and the embeddable TNGO Player",
-    headline: "End the YouTube Black Screen for Firearms Brands",
-    description:
-      "Host your official brand channel without takedown risk and embed the TNGO Player directly onto your own website.",
+    tagline: "Manufacturer channels",
+    headline: "Find a brand",
+    description: "Browse manufacturer channels and their films.",
     ctaLabel: "Explore For Brands",
     ctaHref: "/brands",
-    highlights: [
-      { label: "Embeddable Player", detail: "Drop TNGO playback onto your product pages" },
-      { label: "Verified Human Views", detail: "Real audience analytics with zero bot inflation" },
-      { label: "Brand Studio", detail: "Publish films, artwork and Flares yourself" },
-    ],
   },
 ] as const;
 
@@ -100,7 +67,7 @@ const FORMATS = [
     code: "01",
     title: "Films",
     meta: "Widescreen Broadcast",
-    body: "Original series, range breakdowns, live broadcasts, and full-length manufacturer films.",
+    body: "Browse full-length films on Watch.",
     href: "/watch",
     cta: "Watch Films",
   },
@@ -138,7 +105,7 @@ const OPPORTUNITIES = [
     slot: "opportunity-brands",
     code: "01",
     title: "For Brands",
-    body: "Official verified manufacturer channels and embeddable player hosting.",
+    body: "Explore the manufacturer channel directory.",
     href: "/brands",
     cta: "Open Brands",
   },
@@ -146,7 +113,7 @@ const OPPORTUNITIES = [
     slot: "opportunity-creators",
     code: "02",
     title: "For Creators",
-    body: "Keep 100% of your catalog with clear income reporting and zero algorithmic shadowbans.",
+    body: "Find information about joining TNGO as a creator.",
     href: "/creators",
     cta: "Join as Creator",
   },
@@ -154,7 +121,7 @@ const OPPORTUNITIES = [
     slot: "opportunity-advertise",
     code: "03",
     title: "Advertise",
-    body: "Reach real verified adult shooters with transparent delivery metrics and zero bot waste.",
+    body: "Contact TNGO about advertising.",
     href: "/advertise",
     cta: "View Advertising",
   },
@@ -165,31 +132,26 @@ const ACADEMY_TRACKS = [
     slug: "firearms-101",
     slot: "academy-firearms-101",
     title: "Firearms 101",
-    desc: "Safe handling, storage, cleaning & responsible ownership foundations.",
   },
   {
     slug: "sport-shooting",
     slot: "academy-sport-shooting",
     title: "Sport Shooting",
-    desc: "Precision rifle, practical pistol, 3-Gun, and stage strategy.",
   },
   {
     slug: "skills-and-training",
     slot: "academy-skills-and-training",
     title: "Skills & Training",
-    desc: "Structured live-fire benchmarks, grip mechanics, and par-time drills.",
   },
   {
     slug: "advanced-skills",
     slot: "academy-advanced-skills",
     title: "Advanced Skills",
-    desc: "Long-range wind calls, positional barricades, and high-speed transitions.",
   },
   {
     slug: "gunsmith",
     slot: "academy-gunsmith",
     title: "Gunsmith",
-    desc: "Armorer maintenance, barrel fitting, optic mounting, and bench craft.",
   },
 ] as const;
 
@@ -397,8 +359,7 @@ export function HomepageView(props: {
   const heroTitleCustom = heroRecord?.title || customSectionTitle(heroSection, "Card wheel");
   const heroKicker = heroSection?.label?.trim() || "TNGO.TV · INDEPENDENT BROADCAST NETWORK";
   const heroIntro =
-    heroSection?.text?.trim() ||
-    "Uncensored video, live broadcasts, verified social, and TNGO Academy—built without shadowbans, takedowns, or bot traffic.";
+    heroSection?.text?.trim() || "Watch films and explore brand channels on TNGO TV.";
 
   const feed = props.news ?? emptyHomeNewsFeed();
   const events = props.events ?? [];
@@ -546,7 +507,7 @@ export function HomepageView(props: {
           <div className="tv-container">
             <div className="border-b border-tv-line pb-5">
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                WEEKLY SPOTLIGHTS
+                SPOTLIGHTS
               </p>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 {introRecord?.title || "The range, the workshop, the field. On screen."}
@@ -566,8 +527,7 @@ export function HomepageView(props: {
                       Competitors, Builders &amp; Field Marksmen
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                      Follow real shooters across precision rifle, practical pistol, 3-Gun, and
-                      backcountry expeditions—with zero algorithmic throttling.
+                      Explore TNGO Social and the sporting calendar.
                     </p>
                   </div>
                 </div>
@@ -603,7 +563,7 @@ export function HomepageView(props: {
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                       {brandsSection?.text?.trim() ||
-                        "Explore firearms, optics, and field gear directly from official verified brand channels."}
+                        "Explore manufacturer channels in the brand directory."}
                     </p>
                   </div>
                 </div>
@@ -711,11 +671,10 @@ export function HomepageView(props: {
                     INDEPENDENT REPORTING
                   </p>
                   <h3 className="mt-1.5 text-xl font-bold text-white">
-                    Daily Shooting Sports, Competition &amp; Industry Coverage
+                    Shooting Sports, Competition &amp; Industry News
                   </h3>
                   <p className="mt-2 text-sm text-tv-muted">
-                    Articles approved in the TNGO Newsroom publish here automatically alongside the
-                    Monday MUSE lead feature.
+                    Browse published articles in the newsroom.
                   </p>
                   <div className="mt-4">
                     <Link
@@ -907,7 +866,7 @@ export function HomepageView(props: {
                   EXPLORE THE TNGO ECOSYSTEM
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  One Verified Account. Four Broadcast Pillars.
+                  Explore TNGO TV
                 </h2>
               </div>
               <p className="max-w-md text-sm text-tv-muted">
@@ -964,15 +923,6 @@ export function HomepageView(props: {
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">
                     {activePillarDescription}
                   </p>
-                </div>
-
-                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-tv-line pt-4 sm:grid-cols-3">
-                  {activePillar.highlights.map((item) => (
-                    <div key={item.label}>
-                      <p className="text-sm font-semibold text-white">{item.label}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-tv-muted">{item.detail}</p>
-                    </div>
-                  ))}
                 </div>
 
                 <div className="mt-6 border-t border-tv-line pt-5">
@@ -1043,12 +993,11 @@ export function HomepageView(props: {
                   TNGO SOCIAL PLATFORM
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Share Flares &amp; Stories From the Range
+                  Flares and Stories
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-tv-muted">
-                  Post rifle builds, target groups, and range days in a verified shooter community
-                  split cleanly into <strong className="text-white">Posts (Flares)</strong> and{" "}
-                  <strong className="text-white">Stories (Video)</strong>.
+                  Social has two formats, <strong className="text-white">Flares</strong> for photos
+                  and <strong className="text-white">Stories</strong> for vertical video.
                 </p>
 
                 <div className="mt-6 grid grid-cols-2 gap-3">
@@ -1213,42 +1162,12 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 8. WHY VERIFIED MEMBERS ONLY & PARTNER OPPORTUNITIES */}
+        {/* 8. PARTNER OPPORTUNITIES */}
         <section id="opportunities" className="border-t border-tv-line bg-tv-panel py-14 lg:py-16">
           <div className="tv-container">
-            <div className="grid grid-cols-1 gap-8 border-b border-tv-line pb-10 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  VERIFIED HUMAN COMMUNITY
-                </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Real Shooters. Real Views. Clear Creator &amp; Brand Performance.
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-tv-muted sm:text-base">
-                  Free social platforms rely on anonymous burner accounts, bot farms, and silent
-                  shadowbans. TNGO.TV is built for verified human members—giving brands honest
-                  audience data and creators transparent income reporting.
-                </p>
-              </div>
-              <div className="border border-tv-line bg-tv-ink p-5 lg:col-span-5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-white">TNGO.TV (Verified Members)</span>
-                  <span className="tv-mono font-semibold text-tv-lime">100% Human</span>
-                </div>
-                <div className="mt-2 h-2 w-full bg-tv-panel">
-                  <div className="h-full w-full bg-tv-lime" />
-                </div>
-                <div className="mt-5 flex items-center justify-between text-xs">
-                  <span className="text-tv-muted">Free Ad-Driven Social Feeds</span>
-                  <span className="tv-mono text-tv-muted">Bot-Inflated &amp; Throttled</span>
-                </div>
-                <div className="mt-2 flex h-2 w-full bg-tv-panel">
-                  <div className="h-full w-[38%] bg-[#363C45]" />
-                  <div className="h-full w-[62%] border-l border-tv-ink bg-[#22262C]" />
-                </div>
-              </div>
-            </div>
-
+            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Work with TNGO
+            </h2>
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {OPPORTUNITIES.map((opp) => (
                 <article
@@ -1290,8 +1209,7 @@ export function HomepageView(props: {
                   {academySection?.label?.trim() || "TNGO ACADEMY"}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  {customSectionTitle(academySection, "Academy") ||
-                    "Train With Discipline. Own With Confidence."}
+                  {customSectionTitle(academySection, "Academy") || "Academy categories"}
                 </h2>
               </div>
               <Link
@@ -1299,7 +1217,7 @@ export function HomepageView(props: {
                 href="/academy"
                 className="tv-btn-ghost !min-h-[40px] !text-xs"
               >
-                ALL COURSES
+                OPEN ACADEMY
               </Link>
             </div>
 
@@ -1318,7 +1236,6 @@ export function HomepageView(props: {
                     />
                     <div className="p-4">
                       <h3 className="text-base font-bold text-white">{track.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">{track.desc}</p>
                     </div>
                   </div>
                   <div className="border-t border-tv-line px-4 py-3">
@@ -1344,13 +1261,11 @@ export function HomepageView(props: {
                   Accountability, Freedom of Expression &amp; Privacy
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-tv-muted">
-                  TNGO rules on verification exist simply to protect the community from troll farms,
-                  fake accounts, and bad-faith actors. Membership is by invitation, and the TNGO
-                  team checks every new member by hand.
-                </p>
-                <p className="mt-4 border-l-2 border-tv-lime pl-4 text-sm font-semibold text-white">
-                  NO personal information is stored, sold, leased or provided to any external actors
-                  or companies.
+                  Membership is by invitation. Read the{" "}
+                  <Link prefetch={false} href="/legal/privacy">
+                    privacy policy
+                  </Link>{" "}
+                  for details about how TNGO handles personal information.
                 </p>
               </div>
               <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
