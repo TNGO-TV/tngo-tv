@@ -74,8 +74,9 @@
 }
 .studioTool section :where(section, article, form):not(.studioTile) {
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 16px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.015);
+  padding: 20px;
 }
 
 /* Fields: the frame's label above its Input. */
@@ -83,9 +84,9 @@
   color: var(--text);
   display: grid;
   font:
-    500 14px/1.4 "Plus Jakarta Sans",
+    600 14px/1.4 "Plus Jakarta Sans",
     sans-serif;
-  gap: 12px;
+  gap: 10px;
   max-width: 100%;
 }
 .studioTool :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
@@ -95,11 +96,20 @@
   box-sizing: border-box;
   color: var(--text);
   font:
-    400 16px/1.5 "Plus Jakarta Sans",
+    400 15px/1.5 "Plus Jakarta Sans",
     sans-serif;
   min-height: 48px;
-  padding: 11px 12px;
+  padding: 11px 14px;
   width: min(100%, 350px);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.studioTool
+  :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus {
+  border-color: var(--accent);
+  background: var(--raised);
+  outline: none;
 }
 .studioTool input[type="file"] {
   color: var(--muted);

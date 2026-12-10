@@ -7,9 +7,18 @@
   cursor: pointer;
   padding: 14px 20px;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  font-weight: 600;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
   font-size: 15px;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.brandContactDetails summary:hover {
+  border-color: var(--accent);
+  background: var(--raised);
 }
 .brandContactDetails .brandContactForm {
   margin-top: 20px;

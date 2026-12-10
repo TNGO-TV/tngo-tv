@@ -62,6 +62,14 @@
   width: fit-content;
   min-height: 46px;
   text-decoration: none;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+.invitationPage button:hover:not(:disabled),
+.invitationButton:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
 }
 .invitationPage button:disabled {
   opacity: 0.6;
@@ -78,7 +86,7 @@
 .invitationList article {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 24px;
   display: flex;
   align-items: center;
@@ -102,7 +110,9 @@
 }
 .invitationDelivery {
   border: 1px solid var(--border);
-  padding: 16px;
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 18px 20px;
   max-width: 640px;
   overflow-wrap: anywhere;
 }

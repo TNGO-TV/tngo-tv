@@ -1,5 +1,6 @@
 /* Brand, creator and business channels (app/channels/channel-view.tsx), on the kit tokens. */
 .channelHero {
+  background: linear-gradient(180deg, var(--color-tv-ink) 0%, var(--color-tv-panel) 100%);
   border-bottom: 1px solid var(--color-tv-line);
 }
 .channelBanner {
@@ -23,7 +24,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 20px;
-  padding-block: 24px;
+  padding-block: 28px;
 }
 .channelMark {
   display: block;
@@ -31,7 +32,9 @@
   height: 72px;
   object-fit: contain;
   border: 1px solid var(--color-tv-line);
+  border-radius: 10px;
   background: var(--color-tv-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
 .channelLogo {
   display: block;
@@ -89,16 +92,18 @@
   height: 44px;
   border-radius: 50%;
   color: #ffffff;
-  background: var(--color-tv-panel);
+  background: var(--color-tv-raised);
   border: 1px solid var(--color-tv-line);
   transition:
-    border-color 140ms ease,
-    color 140ms ease;
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 .brandSocialLinks a:hover,
 .brandSocialLinks a:focus-visible {
   border-color: var(--color-tv-lime);
   color: var(--color-tv-lime);
+  transform: translateY(-1px);
 }
 .brandSocialLinks a:focus-visible {
   outline: 2px solid var(--color-tv-lime);
@@ -108,21 +113,29 @@
   display: flex;
   flex-direction: column;
   gap: 48px;
-  padding-block: 40px 64px;
+  padding-block: 44px 72px;
 }
 .channelAbout {
   display: grid;
   gap: 12px;
+  padding: 28px 32px;
+  background: var(--color-tv-panel);
+  border: 1px solid var(--color-tv-line);
+  border-radius: 10px;
 }
 .channelAbout h2 {
   margin: 0;
-  font-size: 22px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-tv-lime);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .channelAbout p {
   margin: 0;
-  max-width: 70ch;
+  max-width: 72ch;
   color: var(--color-tv-muted);
-  line-height: 1.6;
+  line-height: 1.65;
   white-space: pre-line;
 }
 .brandContactPanel:popover-open {
@@ -219,9 +232,12 @@
   margin-bottom: 24px;
 }
 .channelRow h2 {
-  font-size: 24px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-tv-lime);
+  font-size: 22px;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 .channelMore {
@@ -232,8 +248,16 @@
 .channelRow header a,
 .channelMore {
   color: var(--color-tv-lime);
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
+}
+.channelRow header a:hover,
+.channelMore:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .channelTrack {
   display: grid;
@@ -273,6 +297,14 @@
   aspect-ratio: 16/9;
   object-fit: contain;
   display: block;
+  border-radius: 8px;
+  background: var(--color-tv-panel);
+  outline: 1px solid rgb(255 255 255 / 0.08);
+  outline-offset: -1px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+  transition:
+    outline-color 180ms ease,
+    box-shadow 180ms ease;
 }
 /* Films and Stories are videos: a play mark and running time sit on the picture's top-left
    corner, so a Story (9:16 video) never reads as a Flare (4:5 photo post). */
@@ -286,11 +318,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 9px 5px 8px;
+  padding: 5px 10px 5px 8px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(11 12 14 / 0.8);
+  backdrop-filter: blur(8px);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
