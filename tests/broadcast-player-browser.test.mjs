@@ -4,17 +4,21 @@ import test from "node:test";
 import { chromium } from "playwright";
 import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
 import { expectBroadcastPlayback } from "./browser/t7-broadcast-playback.mjs";
-import { launchBrowser } from "./support/browser.mjs";
+import { launchMediaBrowser } from "./support/browser.mjs";
 
 test("Broadcast Studio plays a live feed and its stopped-event recording in TngoPlayer", async (t) => {
   const owner = { route: "/studio/broadcasts" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchMediaBrowser(chromium);
   t.after(() => browser.close());
   const context = await browser.newContext();
   await worker.configure(context, owner);
   const page = await context.newPage();
+  assert.ok(
+    await page.evaluate(() => MediaSource.isTypeSupported('video/mp4; codecs="avc1.64000c"')),
+    "The HLS fixture requires a browser with H.264 playback support",
+  );
 
   // Eight seconds of solid color in four two-second segments, served locally for both modes.
   const fixture = new URL("./fixtures/broadcast-playback/", import.meta.url);
