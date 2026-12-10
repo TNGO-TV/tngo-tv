@@ -344,14 +344,20 @@ function BillingSessionPage(
               </button>
             ) : null}
             {p.scope === "creator-settlements" ? (
-              <button
-                type="button"
-                className="billingStudioBtnPrimary"
-                onClick={() => void mutate({ action: "connect" })}
-                disabled={busy}
-              >
-                Connect
-              </button>
+              <div>
+                <p>
+                  Connect your Stripe Express payout account to receive creator settlement payouts
+                  and view invoice statements.
+                </p>
+                <button
+                  type="button"
+                  className="billingStudioBtnPrimary"
+                  onClick={() => void mutate({ action: "connect" })}
+                  disabled={busy}
+                >
+                  Connect Stripe payout account
+                </button>
+              </div>
             ) : null}
           </div>
         ) : null}
