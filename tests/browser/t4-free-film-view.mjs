@@ -2,14 +2,31 @@
 import { expect } from "playwright/test";
 
 export async function playSignedOutFilm(page, filmUrl, { confirmAge }) {
-  await page.goto(filmUrl);
+  await page.bringToFront();
+  await page.goto(filmUrl, { waitUntil: "networkidle" });
   const ageGate = page.getByRole("button", { name: /I am 18 or older/ });
   if (confirmAge) await ageGate.click();
   await page.getByRole("button", { name: "Play", exact: true }).first().click();
-  await page.waitForFunction(() => {
-    const video = document.querySelector('.tngoPlayer[data-phase="playing"] video');
-    return video && video.readyState >= 2 && video.videoWidth > 0 && video.currentTime >= 1;
-  });
+  await page
+    .waitForFunction(() => {
+      const video = document.querySelector('.tngoPlayer[data-phase="playing"] video');
+      return video && video.readyState >= 2 && video.videoWidth > 0 && video.currentTime >= 1;
+    })
+    .catch(async (error) => {
+      const state = await page
+        .locator(".tngoPlayer")
+        .first()
+        .evaluate((player) => {
+          const media = player.querySelector("video");
+          return {
+            phase: player.dataset.phase,
+            mediaReady: media?.readyState,
+            time: media?.currentTime,
+            paused: media?.paused,
+          };
+        });
+      throw new Error("Film did not advance: " + JSON.stringify(state), { cause: error });
+    });
 }
 
 export async function expectChannelViewCounts(page, studioUrl, { free, member }) {
