@@ -939,9 +939,6 @@ export function HomepageView(props: {
         <section id="how-it-works" className="border-t border-tv-line bg-tv-panel py-14 lg:py-16">
           <div className="tv-container">
             <div className="border-b border-tv-line pb-5">
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                BUILT FOR EVERY FORMAT
-              </p>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Films, Stories, and Flares
               </h2>
