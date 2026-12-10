@@ -1,1 +1,1 @@
-export { default } from "../brand-access/page";
+export { default } from "./access-admin";

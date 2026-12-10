@@ -932,7 +932,7 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
     read("lib/server/request.ts"),
     read("app/api/studio/brand-access/route.ts"),
     read("app/api/brand-studio/invitations/accept/route.ts"),
-    read("app/brand-access/access-client.tsx"),
+    read("app/channel-access/access-client.tsx"),
     read("app/api/v1/channels/[slug]/social-links/route.ts"),
   ]);
 

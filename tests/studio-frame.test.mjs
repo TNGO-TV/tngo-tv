@@ -120,15 +120,14 @@ test("one Studio for every channel, with no Figma frame data", async () => {
   await assert.rejects(
     access(new URL("../app/brand-studio/founding-overview.tsx", import.meta.url)),
   );
-  const layout = await read("app/brand-studio/layout.tsx");
+  const layout = await read("app/channel-studio/layout.tsx");
   assert.doesNotMatch(
     layout,
     /Founding|founding|launchManufacturerChannels|LegacyBrandStudioFrame/,
   );
-  assert.match(await read("app/brand-studio/page.tsx"), /<StudioApp kind="brand" \/>/);
-  assert.match(await read("app/channel-studio/page.tsx"), /<StudioApp kind="channel" \/>/);
+  await assert.rejects(access(new URL("../app/brand-studio/page.tsx", import.meta.url)));
+  assert.match(await read("app/channel-studio/page.tsx"), /<StudioApp \/>/);
   for (const file of [
-    "app/brand-studio/page.tsx",
     "app/channel-studio/page.tsx",
     "app/brand-studio/studio-frame.tsx",
     "app/brand-studio/studio-app.tsx",

@@ -11,7 +11,7 @@ test("brand invitations remain owner-issued, channel-scoped and one-time", async
       read("../app/api/studio/brand-access/invitations/[invitationId]/route.ts"),
       read("../app/api/studio/brand-access/memberships/[membershipId]/route.ts"),
       read("../app/api/brand-studio/invitations/accept/route.ts"),
-      read("../app/brand-access/access-client.tsx"),
+      read("../app/channel-access/access-client.tsx"),
     ]);
 
   assert.match(collection, /requireStudioOwner\(request, \{ sameOrigin: true \}\)/);

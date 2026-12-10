@@ -232,41 +232,9 @@
       "route": "/advertise",
       "source": "app/advertise/page.tsx"
     },
-    "/brand-access": {
-      "route": "/brand-access",
-      "source": "app/brand-access/page.tsx"
-    },
     "/brand-channel-guide": {
       "route": "/brand-channel-guide",
       "source": "app/brand-channel-guide/page.tsx"
-    },
-    "/brand-studio": {
-      "route": "/brand-studio",
-      "source": "app/brand-studio/studio-app.tsx",
-      "fixture": "tests/fixtures/pages/brand-studio.sql",
-      "identity": {
-        "email": "owner@tngo.test",
-        "id": "fixture_owner"
-      },
-      "checkPath": "/brand-studio?channel=local-other-brand",
-      "states": [
-        {
-          "state": "studio.zinzanOffered",
-          "checkPath": "/brand-studio?channel=pof-usa"
-        },
-        {
-          "state": "studio.zinzanSelected",
-          "checkPath": "/brand-studio?channel=pof-usa",
-          "steps": [
-            {
-              "click": {
-                "role": "button",
-                "name": "Zin.Zan"
-              }
-            }
-          ]
-        }
-      ]
     },
     "/brands": {
       "route": "/brands",
@@ -310,7 +278,31 @@
     },
     "/channel-studio": {
       "route": "/channel-studio",
-      "source": "app/channel-studio/page.tsx"
+      "source": "app/channel-studio/page.tsx",
+      "fixture": "tests/fixtures/pages/brand-studio.sql",
+      "identity": {
+        "email": "owner@tngo.test",
+        "id": "fixture_owner"
+      },
+      "checkPath": "/channel-studio?channel=local-other-brand",
+      "states": [
+        {
+          "state": "studio.zinzanOffered",
+          "checkPath": "/channel-studio?channel=pof-usa"
+        },
+        {
+          "state": "studio.zinzanSelected",
+          "checkPath": "/channel-studio?channel=pof-usa",
+          "steps": [
+            {
+              "click": {
+                "role": "button",
+                "name": "Zin.Zan"
+              }
+            }
+          ]
+        }
+      ]
     },
     "/channel-studio/settlements": {
       "route": "/channel-studio/settlements",
@@ -454,10 +446,6 @@
       "route": "/studio/advertising",
       "source": "app/studio/advertising/page.tsx",
       "colorScheme": "dark"
-    },
-    "/studio/brand-access": {
-      "route": "/studio/brand-access",
-      "source": "app/studio/brand-access/page.tsx"
     },
     "/studio/brands": {
       "route": "/studio/brands",

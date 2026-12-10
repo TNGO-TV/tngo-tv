@@ -516,7 +516,6 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   const [
     canonicalPage,
     canonicalLayout,
-    legacyLayout,
     studioPage,
     appearance,
     specs,
@@ -527,7 +526,6 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   ] = await Promise.all([
     read("app/channel-studio/page.tsx"),
     read("app/channel-studio/layout.tsx"),
-    read("app/brand-studio/layout.tsx"),
     read("app/brand-studio/studio-app.tsx"),
     read("app/brand-studio/channel-appearance.tsx"),
     read("lib/domain/channel-studio.ts"),
@@ -539,10 +537,9 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
 
   // One Studio app for every channel.
   assert.match(canonicalPage, /import StudioApp from "\.\.\/brand-studio\/studio-app"/);
-  assert.match(canonicalPage, /<StudioApp kind="channel" \/>/);
+  assert.match(canonicalPage, /<StudioApp \/>/);
   assert.match(canonicalLayout, /Channel Studio \| TNGO TV/);
   assert.match(canonicalLayout, /requireCustomerUser\("\/channel-studio"\)/);
-  assert.match(legacyLayout, /Channel Studio \| TNGO TV/);
   const studioFrame = await read("app/brand-studio/studio-frame.tsx");
   assert.match(
     studioPage,

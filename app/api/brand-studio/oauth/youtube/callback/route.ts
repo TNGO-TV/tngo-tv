@@ -252,8 +252,7 @@ export async function GET(request: Request) {
 
 function redirectResult(returnTo: string, key: string, value: string) {
   const safe =
-    (returnTo.startsWith("/channel-studio") || returnTo.startsWith("/brand-studio")) &&
-    !returnTo.startsWith("//")
+    returnTo.startsWith("/channel-studio") && !returnTo.startsWith("//")
       ? new URL(returnTo, "https://tngo.tv")
       : new URL("/channel-studio", "https://tngo.tv");
   safe.searchParams.set(key, value);

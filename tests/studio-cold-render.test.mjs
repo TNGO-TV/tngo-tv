@@ -21,7 +21,7 @@ test("a cold Studio document resolves only its Flight references", async () => {
   );
   for (const pathname of [
     "/studio",
-    "/studio/brand-access",
+    "/studio/channel-access",
     "/studio/channel-access",
     "/studio-other",
     "/watch",
