@@ -522,10 +522,6 @@
         "id": "fixture-newsroom"
       }
     },
-    "/studio/partners": {
-      "route": "/studio/partners",
-      "source": "app/studio/partners/page.tsx"
-    },
     "/studio/processing": {
       "route": "/studio/processing",
       "source": "app/studio/processing/page.tsx"

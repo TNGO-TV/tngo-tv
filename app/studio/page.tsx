@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { OwnersPanel } from "./owners-panel";
 
@@ -85,15 +85,6 @@ type Overview = {
 
 const PAGE_SIZE = 10;
 
-const classifications = [
-  ["tngo_original", "TNGO Original"],
-  ["independent_editorial", "Independent Editorial"],
-  ["creator_published", "Creator Published"],
-  ["manufacturer_published", "Official Brand Channel"],
-  ["sponsored", "Sponsored"],
-  ["firearms_101", "Firearms 101 / Safety"],
-];
-
 const emptyOverview: Overview = {
   initialized: false,
   stats: {
@@ -141,10 +132,6 @@ export default function StudioPage() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [channelId, setChannelId] = useState("");
-  const [title, setTitle] = useState("");
-  const [classification, setClassification] = useState("tngo_original");
-  const [synopsis, setSynopsis] = useState("");
 
   const [pipelineSearch, setPipelineSearch] = useState("");
   const [pipelineType, setPipelineType] = useState("all");
@@ -178,7 +165,6 @@ export default function StudioPage() {
       audit: Array.isArray(payload.audit) ? payload.audit : [],
     };
     setOverview(normalized);
-    setChannelId((current) => current || normalized.channels[0]?.id || "");
     if (featuredResponse?.ok) {
       const featuredBody = (await featuredResponse.json()) as { mediaId?: string | null };
       setFeaturedWatchId(featuredBody.mediaId ?? "");
@@ -226,33 +212,6 @@ export default function StudioPage() {
       setNotice("TNGO Studio foundations and official channel media are in sync.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Studio setup failed.");
-    } finally {
-      setWorking(false);
-    }
-  };
-
-  const createProgramme = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setWorking(true);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch("/api/studio/programmes", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ channelId, title, classification, synopsis }),
-      });
-      const payload = (await response.json()) as {
-        programme?: { title: string };
-        message?: string;
-      };
-      if (!response.ok) throw new Error(payload.message ?? "Programme creation failed.");
-      setTitle("");
-      setSynopsis("");
-      await loadOverview();
-      setNotice(`${payload.programme?.title ?? "Programme"} was created as an auditable draft.`);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Programme creation failed.");
     } finally {
       setWorking(false);
     }
@@ -365,12 +324,6 @@ export default function StudioPage() {
             <Link className="livingRoomLink" href="/studio/media-review">
               Review media
             </Link>
-            <Link className="livingRoomLink" href="/studio/partners">
-              Manage placements
-            </Link>
-            <button form="programme-form" type="submit" disabled={!overview.initialized || working}>
-              Create programme
-            </button>
           </div>
         </header>
 
@@ -486,7 +439,7 @@ export default function StudioPage() {
               </div>
             </section>
 
-            <section className="studioGrid">
+            <section className="studioGrid single">
               <div className="studioPanel pipeline" id="pipeline">
                 <div className="studioPanelHead">
                   <div>
@@ -598,71 +551,6 @@ export default function StudioPage() {
                   </div>
                 )}
               </div>
-
-              <form
-                className="studioPanel createPanel"
-                id="programme-form"
-                onSubmit={createProgramme}
-              >
-                <div className="studioPanelHead">
-                  <div>
-                    <p className="studioKicker">NEW RECORD</p>
-                    <h2>Create programme</h2>
-                  </div>
-                </div>
-                <label>
-                  Channel
-                  <select
-                    value={channelId}
-                    onChange={(event) => setChannelId(event.target.value)}
-                    required
-                  >
-                    {overview.channels.map((channel) => (
-                      <option value={channel.id} key={channel.id}>
-                        {channel.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Programme title
-                  <input
-                    value={title}
-                    onChange={(event) => setTitle(event.target.value)}
-                    maxLength={160}
-                    required
-                  />
-                </label>
-                <label>
-                  Locked classification
-                  <select
-                    value={classification}
-                    onChange={(event) => setClassification(event.target.value)}
-                  >
-                    {classifications.map(([value, label]) => (
-                      <option value={value} key={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Synopsis
-                  <textarea
-                    value={synopsis}
-                    onChange={(event) => setSynopsis(event.target.value)}
-                    maxLength={2000}
-                    rows={4}
-                  />
-                </label>
-                <p className="formNote">
-                  Classification permissions are enforced by the server. Manufacturer channels
-                  cannot mark their own work as independent editorial.
-                </p>
-                <button type="submit" disabled={!channelId || !title.trim() || working}>
-                  {working ? "Saving…" : "Create auditable draft"}
-                </button>
-              </form>
             </section>
 
             <section className="studioGrid lower">

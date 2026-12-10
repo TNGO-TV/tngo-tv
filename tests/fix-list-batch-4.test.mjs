@@ -13,9 +13,9 @@ test("PH1 & PH4: worker scheduled() runs media recovery and account purge batche
   assert.match(src, /publishScheduledNews\(env\.DB\)/);
 });
 
-test("SO3: Studio partners labels active legacy placements as Not shown on the site", () => {
-  const src = read("app/studio/partners/page.tsx");
-  assert.match(src, /Not shown on the site/);
+test("D5 & D6: Create Programme API and legacy /studio/partners page are retired", () => {
+  assert.equal(fs.existsSync(path.join(root, "app/api/studio/programmes/route.ts")), false);
+  assert.equal(fs.existsSync(path.join(root, "app/studio/partners/page.tsx")), false);
 });
 
 test("SO4: Homepage Studio does not ask for a raw MP4 video path", () => {
