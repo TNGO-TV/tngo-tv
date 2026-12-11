@@ -345,6 +345,8 @@ const DEFAULT_HOME_VIDEOS: Readonly<Record<string, string>> = {
   "channel-brands": "/homepage/channel-brands.mp4",
   "channel-creators": "/homepage/channel-creators.mp4",
   films: "/homepage/films.mp4",
+  stories: "/homepage/stories.mp4",
+  "stories-mobile": "/homepage/stories-mobile.mp4",
 };
 
 const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
@@ -393,6 +395,39 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     published: 1,
   },
   {
+    slot: "stories",
+    image: "/homepage/stories-poster.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1920,
+    title: "Stories",
+    alt: "ARCHON Firearms TNGO Story",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "stories-mobile",
+    image: "/homepage/stories-mobile-poster.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1920,
+    title: "Stories",
+    alt: "TNGO TV Home Story Mobile View",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "format-flares",
+    image: "/homepage/tab-flare.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "Flares",
+    alt: "TNGO TV Tab Flare",
+    href: "",
+    published: 1,
+  },
+  {
     slot: "flares",
     image: "/homepage/flares.webp",
     muxPlaybackId: null,
@@ -433,17 +468,6 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     height: 1080,
     title: "Creators",
     alt: "TNGO Creators Tab",
-    href: "",
-    published: 1,
-  },
-  {
-    slot: "channel-social",
-    image: "/homepage/channel-social.webp",
-    muxPlaybackId: null,
-    width: 1080,
-    height: 1350,
-    title: "TNGO Social Platform",
-    alt: "TNGO Tab Flare",
     href: "",
     published: 1,
   },
@@ -1108,27 +1132,15 @@ export function HomepageView(props: {
               </div>
 
               <div className="p-6 sm:p-8 lg:col-span-7">
-                {activePillar.id === "social" ? (
-                  <div className="flex items-center justify-center border border-tv-line bg-[#080A09] p-4">
-                    <div className="mx-auto w-full max-w-[340px]">
-                      <SlotVisual
-                        record={activePillarMedia}
-                        fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
-                        aspectClass="aspect-[4/5]"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <SlotVisual
-                    record={activePillarMedia}
-                    videoSrc={
-                      d1SlotMap.has(activePillar.slot)
-                        ? undefined
-                        : DEFAULT_HOME_VIDEOS[activePillar.slot]
-                    }
-                    fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
-                  />
-                )}
+                <SlotVisual
+                  record={activePillarMedia}
+                  videoSrc={
+                    d1SlotMap.has(activePillar.slot)
+                      ? undefined
+                      : DEFAULT_HOME_VIDEOS[activePillar.slot]
+                  }
+                  fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
+                />
                 <div className="mt-5">
                   <span className="tv-mono text-xs font-semibold text-tv-lime">
                     {activePillar.code} / {activePillar.name}
@@ -1166,6 +1178,10 @@ export function HomepageView(props: {
                     : fmt.key === "flares"
                       ? { aspectClass: "aspect-[4/5]", frameClass: "w-[235px]", badge: "4:5" }
                       : { aspectClass: "aspect-video", frameClass: "w-full", badge: "16:9" };
+                const fmtRecord =
+                  fmt.key === "flares"
+                    ? (d1SlotMap.get("flares") ?? defaultSlotMap.get("format-flares"))
+                    : slotMap.get(fmt.slot);
                 return (
                   <article
                     key={fmt.key}
@@ -1178,7 +1194,7 @@ export function HomepageView(props: {
                         </span>
                         <div className={`mx-auto ${ratioConfig.frameClass}`}>
                           <SlotVisual
-                            record={slotMap.get(fmt.slot)}
+                            record={fmtRecord}
                             videoSrc={
                               d1SlotMap.has(fmt.slot) ? undefined : DEFAULT_HOME_VIDEOS[fmt.slot]
                             }
@@ -1339,9 +1355,18 @@ export function HomepageView(props: {
                       </div>
 
                       <SlotVisual
-                        record={slotMap.get("stories") ?? appScreenRecord}
-                        fallbackLabel="Upload a 9:16 vertical video to the Stories slot in /studio/homepage"
-                        aspectClass="aspect-[9/15]"
+                        record={
+                          d1SlotMap.get("stories") ??
+                          appScreenRecord ??
+                          defaultSlotMap.get("stories-mobile")
+                        }
+                        videoSrc={
+                          d1SlotMap.has("stories")
+                            ? undefined
+                            : DEFAULT_HOME_VIDEOS["stories-mobile"]
+                        }
+                        fallbackLabel="TNGO TV Home Story Mobile View"
+                        aspectClass="aspect-[9/16]"
                       />
 
                       {/* Right-rail Stories vertical icon stack */}
