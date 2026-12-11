@@ -325,8 +325,8 @@ export default function ChannelAppearance({
       </div>
       <div className="bsArtworkIntro">
         <p>
-          Drop any PNG, JPG, WebP or SVG — TNGO auto-frames and compresses it in your browser.{" "}
-          {"TNGO keeps the interface, verified badge and play icon separate from supplied artwork."}
+          Drop any raw PNG, JPG, WebP or SVG — TNGO automatically optimizes and compresses it in
+          your browser while keeping the interface, verified badge and play icon separate.
         </p>
         <a href="/brand-channel-guide">Channel setup guide and specifications</a>
         <a href={channelArtworkTemplatePath("channel_hero")} download>

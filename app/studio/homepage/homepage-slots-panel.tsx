@@ -18,6 +18,20 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     height: 1080,
     ratio: "16:9",
   },
+  {
+    slot: "intro",
+    label: "Featured Athlete / Shooter",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
+  },
+  {
+    slot: "product-spotlight",
+    label: "Product Spotlight",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
+  },
   { slot: "films", label: "Films Format Card", width: 1920, height: 1080, ratio: "16:9" },
   {
     slot: "stories",
@@ -47,6 +61,13 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     width: 1920,
     height: 1080,
     ratio: "16:9",
+  },
+  {
+    slot: "channel-social",
+    label: "Ecosystem: Social Tab",
+    width: 1080,
+    height: 1350,
+    ratio: "4:5",
   },
   {
     slot: "academy-firearms-101",
@@ -86,23 +107,23 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
   {
     slot: "opportunity-brands",
     label: "Opportunity: For Brands",
-    width: 1080,
-    height: 1350,
-    ratio: "4:5",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
   },
   {
     slot: "opportunity-creators",
     label: "Opportunity: For Creators",
-    width: 1080,
-    height: 1350,
-    ratio: "4:5",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
   },
   {
     slot: "opportunity-advertise",
     label: "Opportunity: Advertise",
-    width: 1080,
-    height: 1350,
-    ratio: "4:5",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
   },
 ];
 
