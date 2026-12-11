@@ -276,6 +276,11 @@
       "fixture": "tests/fixtures/pages/calendar-event.sql",
       "checkPath": "/calendar/fixture-event"
     },
+    "/calendar/submit": {
+      "route": "/calendar/submit",
+      "source": "app/calendar/submit/page.tsx",
+      "alsoSignedIn": true
+    },
     "/channel-access": {
       "route": "/channel-access",
       "source": "app/channel-access/page.tsx"
