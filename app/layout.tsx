@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
 import { CustomerSession } from "./account/account-panel";
 import type { Metadata, Viewport } from "next";
+import { ReferralOrigin } from "./outbound-link";
 import { SiteAnalytics } from "./analytics/site-analytics";
 import { PolicyFooter } from "./legal/policy-footer";
 import { AppLifecycle } from "./install/app-lifecycle";
@@ -69,6 +70,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </DeviceHintProvider>
     </AgeConfirmationProvider>
   );
+  const host = requestHeaders.get("host");
+  const framedContent =
+    host === "shop.tngo.tv" || host === "www.tngo.tv" ? (
+      <ReferralOrigin origin={`https://${host}`}>{content}</ReferralOrigin>
+    ) : (
+      content
+    );
   return (
     <html lang="en">
       <head>
@@ -85,9 +93,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         {config.enabled ? (
-          <CustomerSession publishableKey={config.publishableKey}>{content}</CustomerSession>
+          <CustomerSession publishableKey={config.publishableKey}>{framedContent}</CustomerSession>
         ) : (
-          content
+          framedContent
         )}
       </body>
     </html>

@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../../outbound-link";
 import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/react";
 import { useCustomerSessionEnabled } from "../../account/account-panel";
@@ -558,14 +559,15 @@ export function MerchandiseView({
                               {product.status === "published" ? "Archive" : "Publish"}
                             </button>
                             {product.status === "published" && (
-                              <a
+                              <OutboundLink
+                                section="merchandise_studio"
                                 href={`${SHOP_ORIGIN}/shop/${encodeURIComponent(product.slug)}`}
                                 target="_blank"
-                                rel="noopener noreferrer"
+
                                 className="ps-btn ps-btn-sm"
                               >
                                 Live ↗
-                              </a>
+                              </OutboundLink>
                             )}
                           </div>
                         </td>

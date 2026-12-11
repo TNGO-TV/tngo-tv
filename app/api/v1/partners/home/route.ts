@@ -10,6 +10,7 @@ type LivePartnerRow = {
   version: number;
   slotKey: "home_after_origin" | "home_after_hunting" | "home_before_events";
   disclosureLabel: "partner_message" | "presented_by" | "tngo_house_message";
+  paidPlacement: number;
   partnerName: string;
   headline: string;
   body: string;
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
       pm.id,
       pm.version,
       pm.slot_key AS slotKey,
-      pm.disclosure_label AS disclosureLabel,
+      pm.disclosure_label AS disclosureLabel, pm.paid_placement AS paidPlacement,
       pm.partner_name AS partnerName,
       pm.headline,
       pm.body,
@@ -71,6 +72,7 @@ export async function GET(request: Request) {
     version: Number(row.version),
     slotKey: row.slotKey,
     disclosureLabel: row.disclosureLabel,
+    paidPlacement: row.paidPlacement === 1,
     partnerName: row.partnerName,
     headline: row.headline,
     body: row.body,

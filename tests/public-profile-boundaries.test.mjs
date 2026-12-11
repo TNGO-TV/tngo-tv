@@ -1,3 +1,4 @@
+import { fixtureOutboundLink } from "./helpers/outbound-link.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -17,8 +18,11 @@ async function load(file, deps = {}) {
       "lib/server/creator-channel-presentation.ts",
       { ...media, getPublishedCreatorProfile: deps.getPublishedCreatorProfile },
     );
-    const { ChannelLinkIcons } = await load("app/channels/channel-link-icons.tsx");
+    const { ChannelLinkIcons } = await load("app/channels/channel-link-icons.tsx", {
+      OutboundLink: await fixtureOutboundLink(),
+    });
     const { ChannelView } = await load("app/channels/channel-view.tsx", {
+      OutboundLink: await fixtureOutboundLink(),
       ChannelLinkIcons,
       ChannelRow: ({ title, items }) =>
         items.length ? React.createElement("section", { "aria-label": title }) : null,
@@ -128,7 +132,10 @@ test("published Creator renders only reviewed identity, links and updates withou
   assert.doesNotMatch(html, /<script/);
   assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/logo_compact"/);
   assert.match(html, /src="\/api\/v1\/creator-artwork\/reviewed\/channel_hero"/);
-  assert.match(html, /href="https:\/\/creator.example"/);
+  assert.match(
+    html,
+    /href="https:\/\/creator\.example\/\?utm_source=tngo.tv&amp;utm_medium=referral&amp;utm_campaign=partner_directory"/,
+  );
   assert.doesNotMatch(
     html,
     /Reviewed news|Read more|No films have been published|Merchandise|Hidden when/,

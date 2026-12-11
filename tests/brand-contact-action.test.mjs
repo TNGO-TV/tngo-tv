@@ -58,11 +58,20 @@ const links = [
   { label: "Instagram", href: "https://instagram.com/pofusa" },
   { label: "Contact", href: "mailto:info@pof-usa.com" },
 ];
-const props = (action, list = links) => ({ action, links: list, owner: "POF USA", panelId: "p1" });
+const props = (action, list = links) => ({
+  action,
+  links: list,
+  owner: "POF USA",
+  slug: "pof-usa",
+  panelId: "p1",
+});
 
 test("members: Website opens the site and Contact opens the other links", () => {
   const website = render(props("Website"));
-  assert.match(website, /<a [^>]*href="https:\/\/pof-usa\.com"/);
+  assert.match(
+    website,
+    /<a [^>]*href="https:\/\/pof-usa\.com\/\?utm_source=tngo.tv&amp;utm_medium=referral&amp;utm_campaign=brand_page"/,
+  );
   assert.match(website, /target="_blank"/);
   assert.match(website, />Website</);
   const contact = render(props("Contact"));
@@ -70,7 +79,7 @@ test("members: Website opens the site and Contact opens the other links", () => 
   assert.match(contact, /id="p1"/);
   assert.match(contact, /instagram\.com\/pofusa/);
   assert.match(contact, /mailto:info@pof-usa\.com/);
-  assert.doesNotMatch(contact, /href="https:\/\/pof-usa\.com"/);
+  assert.doesNotMatch(contact, /href="https:\/\/pof-usa\.com[/?"]/);
 });
 
 test("without destinations neither button is drawn", () => {

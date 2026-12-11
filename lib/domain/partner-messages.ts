@@ -30,6 +30,7 @@ export type PartnerMessageInput = {
   internalName: string;
   partnerName: string;
   disclosureLabel: PartnerDisclosure;
+  paidPlacement?: boolean;
   headline: string;
   body: string;
   ctaLabel: string;
@@ -245,6 +246,8 @@ export function validatePartnerMessageInput(
       error: "One or more partner-message fields exceed their maximum length.",
     };
   }
+  if (payload.paidPlacement !== undefined && typeof payload.paidPlacement !== "boolean")
+    return { value: null, error: "Invalid paid placement flag." };
   if (!isPartnerDisclosure(disclosureLabel)) {
     return { value: null, error: "Select a supported disclosure label." };
   }
@@ -287,6 +290,7 @@ export function validatePartnerMessageInput(
       internalName,
       partnerName,
       disclosureLabel,
+      ...(payload.paidPlacement === true ? { paidPlacement: true } : {}),
       headline,
       body,
       ctaLabel,

@@ -2,6 +2,8 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import Link from "next/link";
+import { OutboundLink, useSiteOrigin } from "./outbound-link";
+import { externalUrl, type ReferralPlacement } from "../lib/domain/outbound-link";
 import { routeAccess } from "../lib/domain/access";
 
 const Visitor = createContext<(() => void) | null>(null);
@@ -25,12 +27,13 @@ export function visitorDestination(value: string) {
   return routeAccess(url.pathname) === "visitor" ? "allow" : "join";
 }
 
-type AnchorProps = React.ComponentProps<"a"> & {
-  href: string;
-  prefetch?: boolean;
-  lockedText?: string;
-  forceJoin?: boolean;
-};
+type AnchorProps = React.ComponentProps<"a"> &
+  ReferralPlacement & {
+    href: string;
+    prefetch?: boolean;
+    lockedText?: string;
+    forceJoin?: boolean;
+  };
 export function PublicAnchor(props: AnchorProps) {
   return <NavigationControl {...props} native />;
 }
@@ -44,9 +47,16 @@ function NavigationControl({
   lockedText,
   forceJoin,
   children,
+  section = "site_link",
+  linkType,
+  entityId,
+  entityName,
+  paidPlacement,
+  privateDestination,
   ...props
 }: AnchorProps & { native?: boolean }) {
   const visitor = useVisitor();
+  const siteOrigin = useSiteOrigin();
   const decision = visitor ? (forceJoin ? "join" : visitorDestination(href)) : "allow";
   if (decision !== "allow") {
     delete props.target;
@@ -64,6 +74,21 @@ function NavigationControl({
       </a>
     );
   }
+  if (externalUrl(href, siteOrigin))
+    return (
+      <OutboundLink
+        {...props}
+        href={href}
+        section={section}
+        linkType={linkType}
+        entityId={entityId}
+        entityName={entityName}
+        paidPlacement={paidPlacement}
+        privateDestination={privateDestination}
+      >
+        {children}
+      </OutboundLink>
+    );
   if (native)
     return (
       <a {...props} href={href}>

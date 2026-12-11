@@ -1,3 +1,4 @@
+import { OutboundLink } from "../outbound-link";
 import "./channel-link-icons.css";
 
 export type ChannelLink = { label: string; href: string };
@@ -106,20 +107,32 @@ export function ChannelLinkIcon({ link, size = 22 }: { link: ChannelLink; size?:
  * long company name or URL never shows as text, so the page never stops or
  * overflows; the label is the accessible name and the hover title.
  */
-export function ChannelLinkIcons({ links, owner }: { links: ChannelLink[]; owner: string }) {
+export function ChannelLinkIcons({
+  links,
+  owner,
+  slug,
+  brand,
+}: {
+  links: ChannelLink[];
+  owner: string;
+  slug?: string;
+  brand?: boolean;
+}) {
   if (!links.length) return null;
   return (
     <nav className="channelLinkIcons" aria-label={`${owner} links`}>
       {links.map((link) => {
         const kind = kindOf(link);
-        const external = /^https?:\/\//.test(link.href);
         return (
-          <a
+          <OutboundLink
             key={`${link.label}-${link.href}`}
             href={link.href}
             title={link.label}
             aria-label={`${owner}: ${link.label}`}
-            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            section={brand ? "brand_page" : "partner_directory"}
+            linkType={brand ? "brand_website" : "org_website"}
+            entityId={slug ? `channel:${slug}` : undefined}
+            entityName={owner}
           >
             <svg
               width="22"
@@ -134,7 +147,7 @@ export function ChannelLinkIcons({ links, owner }: { links: ChannelLink[]; owner
             >
               {ICONS[kind]}
             </svg>
-          </a>
+          </OutboundLink>
         );
       })}
     </nav>

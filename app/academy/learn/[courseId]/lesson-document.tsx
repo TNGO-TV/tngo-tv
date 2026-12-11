@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../../../outbound-link";
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -100,9 +101,9 @@ export function LessonDocument({
             </button>
           </>
         )}
-        <a href={source} target="_blank" rel="noreferrer">
+        <OutboundLink privateDestination href={source} target="_blank">
           Download
-        </a>
+        </OutboundLink>
       </div>
       {error && <p role="alert">{error}</p>}
     </section>
@@ -171,9 +172,9 @@ export function LessonImage({ source, title }: { source: string; title: string }
         />
       )}
       {failed && <p role="alert">Image unavailable</p>}
-      <a href={source} target="_blank" rel="noreferrer">
+      <OutboundLink privateDestination href={source} target="_blank">
         Download
-      </a>
+      </OutboundLink>
     </section>
   );
 }

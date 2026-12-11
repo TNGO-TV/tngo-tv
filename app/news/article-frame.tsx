@@ -115,8 +115,9 @@ export async function ArticleFrame({
             {series?.sponsor ? (
               <PublicAnchor
                 href={series.sponsor.url}
-                target="_blank"
-                rel="sponsored noopener noreferrer"
+                entityName={series.sponsor.name}
+                section="news"
+
                 className="nw-sponsor-lockup"
               >
                 <span>Sponsored by</span>

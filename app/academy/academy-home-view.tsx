@@ -75,6 +75,7 @@ export function AcademyHomeView({
                   <Link
                     prefetch={false}
                     href={featureBanner.destination}
+                    section="academy"
                     className="block overflow-hidden border border-tv-line bg-tv-ink"
                   >
                     <div className="aspect-video overflow-hidden">
@@ -327,6 +328,8 @@ export function AcademyHomeView({
               <Link
                 prefetch={false}
                 href={sponsorBanner.destination}
+                section="academy"
+                paidPlacement={sponsorBanner.slot === "academy_sponsor"}
                 className="block overflow-hidden border border-tv-line bg-tv-ink"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}

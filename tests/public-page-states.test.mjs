@@ -1,3 +1,4 @@
+import { fixtureOutboundLink } from "./helpers/outbound-link.mjs";
 import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
 import { embedRequest } from "../lib/server/embed-client.ts";
@@ -95,7 +96,9 @@ const brandPresentation = await load("lib/domain/brand-presentation.ts");
 // The brand page renders through the real ChannelView; its client rows draw plain tiles here.
 async function brandPageDeps() {
   const anchor = ({ children, ...props }) => React.createElement("a", props, children);
-  const linkIcons = await load("app/channels/channel-link-icons.tsx");
+  const linkIcons = await load("app/channels/channel-link-icons.tsx", {
+    OutboundLink: await fixtureOutboundLink(),
+  });
   const row = ({ title, items }) =>
     items.length
       ? React.createElement(
@@ -112,6 +115,7 @@ async function brandPageDeps() {
         )
       : null;
   const { ChannelView } = await load("app/channels/channel-view.tsx", {
+    OutboundLink: await fixtureOutboundLink(),
     ChannelLinkIcons: linkIcons.ChannelLinkIcons,
     ChannelRow: row,
     ChannelFlares: ({ items }) => row({ title: "Flares", items }),
@@ -564,7 +568,8 @@ test("the desktop brand Contact button opens its links without an enclosing navi
     assert.equal(await panel.count(), 1);
     assert.equal(
       await panel.locator("a").first().getAttribute("href"),
-      channel.contact.officialUrl,
+      channel.contact.officialUrl +
+        "?utm_source=tngo.tv&utm_medium=referral&utm_campaign=brand_page",
     );
   } finally {
     await browser.close();

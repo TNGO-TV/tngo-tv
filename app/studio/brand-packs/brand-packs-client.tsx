@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../../outbound-link";
 import { useEffect, useState } from "react";
 import type { BrandOnboardingPackView } from "../../../lib/server/brand-onboarding-packs";
 import { shopMoney } from "../../../lib/domain/shop-money";
@@ -311,14 +312,15 @@ export function BrandPacksClient() {
                       {pack.featuredVideoUrl && (
                         <p style={{ margin: "8px 0 0", fontSize: 12 }}>
                           Film link:{" "}
-                          <a
+                          <OutboundLink
+                            section="brand_studio"
                             href={pack.featuredVideoUrl}
                             target="_blank"
-                            rel="noopener noreferrer"
+
                             style={{ color: "var(--color-tv-lime)" }}
                           >
                             {pack.featuredVideoUrl}
-                          </a>
+                          </OutboundLink>
                         </p>
                       )}
                     </div>

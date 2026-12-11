@@ -1,3 +1,4 @@
+import { OutboundLink } from "../outbound-link";
 import type { ReactNode } from "react";
 import type { BrandMediaTile } from "../../lib/domain/brand-presentation";
 import type { PublicFlare } from "../../lib/server/brand-flares";
@@ -145,9 +146,13 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                 </a>
               ))}
               {featuredProducts.length > 0 ? (
-                <a href={storeSearchHref} className="channelSubnavCta" rel="noopener noreferrer">
+                <OutboundLink
+                  section="brand_page"
+                  href={storeSearchHref}
+                  className="channelSubnavCta"
+                >
                   Visit {data.name} Store ↗
-                </a>
+                </OutboundLink>
               ) : null}
             </div>
           </nav>
@@ -219,11 +224,15 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                 <p className="channelShopEyebrow">SHOP.TNGO.TV · FEATURED GEAR</p>
                 <h2>Featured from {data.name}</h2>
               </div>
-              <a href={storeSearchHref} className="channelShopAllBtn" rel="noopener noreferrer">
+              <OutboundLink
+                section="brand_page"
+                href={storeSearchHref}
+                className="channelShopAllBtn"
+              >
                 {data.totalStoreProducts && data.totalStoreProducts > featuredProducts.length
                   ? `Shop All ${data.totalStoreProducts} Items on shop.tngo.tv →`
                   : `Shop Full ${data.name} Range on shop.tngo.tv →`}
-              </a>
+              </OutboundLink>
             </header>
             <div className="channelShopGrid">
               {featuredProducts.map((product) => {
@@ -237,7 +246,8 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                 );
                 const productHref = `${SHOP_ORIGIN}/shop/${encodeURIComponent(product.slug)}`;
                 return (
-                  <a
+                  <OutboundLink
+                    section="brand_page"
                     key={product.id}
                     href={productHref}
                     className="channelShopCard"
@@ -267,7 +277,7 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                         Member <strong>{shopMoney(memberMinor, product.currency)}</strong>
                       </p>
                     </div>
-                  </a>
+                  </OutboundLink>
                 );
               })}
             </div>
@@ -333,7 +343,12 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
             {data.about ? <p>{data.about}</p> : null}
             {data.contact ??
               (data.links.length ? (
-                <ChannelLinkIcons links={data.links} owner={data.name} />
+                <ChannelLinkIcons
+                  links={data.links}
+                  owner={data.name}
+                  slug={data.slug}
+                  brand={data.kind === "Brand"}
+                />
               ) : null)}
           </section>
         ) : null}

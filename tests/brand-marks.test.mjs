@@ -11,5 +11,5 @@ test("the site header keeps the wordmark at every width and small spaces use the
   ]);
   assert.match(header, /src="\/branding\/tngo-white-380\.webp"/);
   assert.match(header, /alt="TNGO"/);
-  assert.match(partner, /className="partnerHouseMark" src="\/branding\/tngo-icon\.png"/);
+  assert.match(partner, /className="partnerHouseMark"\s+src="\/branding\/tngo-icon\.png"/);
 });

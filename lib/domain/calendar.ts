@@ -5,6 +5,10 @@ export type CalendarEvent = {
   name: string;
   discipline: string;
   location: string;
+  venueName?: string;
+  organizerName?: string;
+  organizerUrl?: string;
+  registrationUrl?: string;
   image: string;
   imageWidth: number | null;
   imageHeight: number | null;
@@ -67,7 +71,24 @@ export function validateCalendarEvent(
     throw new CalendarInputError("Reload the event before saving.");
   const imageWidth = image ? Number(p.imageWidth) : null,
     imageHeight = image ? Number(p.imageHeight) : null;
+  const optional = (key: string, max: number) =>
+    p[key] === undefined ? undefined : text(key, max);
+  const website = (key: string) => {
+    const value = optional(key, 2000);
+    if (!value) return value;
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && !url.username && !url.password) return url.href;
+    } catch {
+      /* Report the field below. */
+    }
+    throw new CalendarInputError(`Enter an official HTTPS address for ${key}.`);
+  };
   const event = {
+    venueName: optional("venueName", 200),
+    organizerName: optional("organizerName", 200),
+    organizerUrl: website("organizerUrl"),
+    registrationUrl: website("registrationUrl"),
     id,
     date,
     name,
@@ -88,4 +109,40 @@ export function validateCalendarEvent(
   )
     throw new CalendarInputError("The event image must be 16:9.");
   return event;
+}
+
+export function eventDirections(event: Pick<CalendarEvent, "location" | "venueName">) {
+  const place = [...new Set([event.venueName, event.location].filter(Boolean))].join(", ");
+  if (!place) return null;
+  const maps = new URL("https://www.google.com/maps/search/");
+  maps.searchParams.set("api", "1");
+  maps.searchParams.set("query", place);
+  return maps.href;
+}
+
+export function eventSchema(event: CalendarEvent) {
+  return {
+    "@type": "Event",
+    url: `https://tngo.tv/calendar/${encodeURIComponent(event.id)}`,
+    name: event.name,
+    startDate: event.date,
+    ...(event.venueName || event.location
+      ? {
+          location: {
+            "@type": "Place",
+            name: event.venueName || undefined,
+            address: event.location || undefined,
+          },
+        }
+      : {}),
+    ...(event.organizerName || event.organizerUrl
+      ? {
+          organizer: {
+            "@type": "Organization",
+            name: event.organizerName || undefined,
+            url: event.organizerUrl || undefined,
+          },
+        }
+      : {}),
+  };
 }

@@ -66,6 +66,13 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
         ...(channel.websiteUrl ? { sameAs: [channel.websiteUrl] } : {}),
         ...(data.about ? { description: data.about.slice(0, 300) } : {}),
       },
+      {
+        "@type": "Organization",
+        "@id": `https://tngo.tv${channel.channelPath}#organization`,
+        name,
+        ...(channel.websiteUrl ? { url: channel.websiteUrl, sameAs: [channel.websiteUrl] } : {}),
+        brand: { "@id": `https://tngo.tv${channel.channelPath}#brand` },
+      },
       ...(storeShowcase.products.length
         ? [
             {
@@ -88,7 +95,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(brandJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(brandJsonLd).replace(/</g, "\\u003c") }}
       />
       <ChannelView
         data={{
@@ -115,6 +122,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
                 href: link.profileUrl,
               }))}
               owner={name}
+              slug={channel.slug}
             />
           ),
           contact: links.length ? (
@@ -123,12 +131,14 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
                 action="Website"
                 links={links}
                 owner={name}
+                slug={channel.slug}
                 panelId="brand-website"
               />
               <BrandContactAction
                 action="Contact"
                 links={links}
                 owner={name}
+                slug={channel.slug}
                 panelId="brand-contact"
               />
             </div>

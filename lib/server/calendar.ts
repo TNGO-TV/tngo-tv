@@ -2,7 +2,7 @@ import { getD1 } from "../../db";
 import { CalendarInputError, validateCalendarEvent, type CalendarEvent } from "../domain/calendar";
 import { publicTitle } from "../domain/home-editorial";
 const columns =
-  "id,date,name,discipline,location,image,image_width AS imageWidth,image_height AS imageHeight,link,published,version";
+  "id,date,name,discipline,location,venue_name AS venueName,organizer_name AS organizerName,organizer_url AS organizerUrl,registration_url AS registrationUrl,image,image_width AS imageWidth,image_height AS imageHeight,link,published,version";
 export async function listCalendarEvents(
   options: {
     month?: string;
@@ -47,6 +47,10 @@ export async function saveCalendarEvent(input: unknown, actor: string) {
     e.name,
     e.discipline,
     e.location,
+    e.venueName ?? null,
+    e.organizerName ?? null,
+    e.organizerUrl ?? null,
+    e.registrationUrl ?? null,
     e.image,
     e.imageWidth,
     e.imageHeight,
@@ -59,12 +63,12 @@ export async function saveCalendarEvent(input: unknown, actor: string) {
     e.expectedVersion === 0
       ? db
           .prepare(
-            "INSERT OR IGNORE INTO events(date,name,discipline,location,image,image_width,image_height,link,published,updated_at,updated_by,id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
+            "INSERT OR IGNORE INTO events(date,name,discipline,location,venue_name,organizer_name,organizer_url,registration_url,image,image_width,image_height,link,published,updated_at,updated_by,id) VALUES(?,?,?,?,COALESCE(?,''),COALESCE(?,''),COALESCE(?,''),COALESCE(?,''),?,?,?,?,?,?,?,?) RETURNING id",
           )
           .bind(...values, e.id)
       : db
           .prepare(
-            "UPDATE events SET date=?,name=?,discipline=?,location=?,image=?,image_width=?,image_height=?,link=?,published=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND version=? RETURNING id",
+            "UPDATE events SET date=?,name=?,discipline=?,location=?,venue_name=COALESCE(?,venue_name),organizer_name=COALESCE(?,organizer_name),organizer_url=COALESCE(?,organizer_url),registration_url=COALESCE(?,registration_url),image=?,image_width=?,image_height=?,link=?,published=?,updated_at=?,updated_by=?,version=version+1 WHERE id=? AND version=? RETURNING id",
           )
           .bind(...values, e.id, e.expectedVersion);
   const result = await db.batch([

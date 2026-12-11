@@ -179,6 +179,7 @@ test("partner draft, explicit placement, pause and delete keep public projection
   const payload = {
     ...domain.housePartnerMessages[0],
     internalName: "CP4 isolated placement",
+    paidPlacement: true,
     status: "draft",
   };
   const submit = (body) =>
@@ -202,6 +203,7 @@ test("partner draft, explicit placement, pause and delete keep public projection
     200,
   );
   assert.equal((await publicMessages())[0].id, message.id);
+  assert.equal((await publicMessages())[0].paidPlacement, true);
   assert.equal(
     (await update.PATCH(request("PATCH", { version: 1, status: "paused" }), ctx)).status,
     409,
