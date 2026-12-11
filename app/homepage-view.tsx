@@ -9,6 +9,7 @@ import type { HomepageContent } from "../lib/domain/homepage";
 import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
 import { TngoActionIcon, type TngoActionKind } from "./ui/tngo-action-icons";
+import { CalendarShowcase } from "./calendar/calendar-showcase";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -984,97 +985,68 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 4. UPCOMING EVENTS (Wired to Live D1 Calendar) */}
+        {/* 4. EVENT CALENDAR — Sponsored by Shot Bonus (Jan–Feb 2027 BETA Launch Window) */}
         <section
           id="sporting-calendar"
           className="border-t border-tv-line bg-tv-panel py-14 lg:py-16"
         >
           <div className="tv-container">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
-              <div className="flex items-center gap-3">
-                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  {customSectionTitle(eventsSection, "Events") || "UPCOMING EVENTS"}
-                </h2>
-                {events.length > 0 ? (
-                  <span className="tv-mono border border-tv-lime/50 bg-tv-ink px-2.5 py-0.5 text-xs font-bold text-tv-lime">
-                    {events.length}
-                  </span>
-                ) : null}
-              </div>
-              <Link
-                prefetch={false}
-                href="/calendar"
-                className="tv-btn-ghost !min-h-[40px] !text-xs"
-              >
-                FULL CALENDAR
-              </Link>
-            </div>
+            <CalendarShowcase mode="home" />
 
             {events.length > 0 ? (
-              <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {events.slice(0, 3).map((ev) => (
-                  <article
-                    key={ev.id}
-                    className="flex flex-col justify-between border border-tv-line bg-tv-ink"
-                  >
-                    <div>
-                      <div className="relative aspect-video overflow-hidden border-b border-tv-line bg-tv-panel">
-                        {ev.image ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={ev.image}
-                            alt={ev.name}
-                            className="h-full w-full object-cover object-center"
-                          />
-                        ) : (
-                          <div className="homeCardBackdrop h-full w-full" aria-hidden="true" />
-                        )}
-                      </div>
-                      <div className="p-5">
-                        <p className="tv-mono text-xs font-semibold text-tv-lime">
-                          {formatDate(ev.date)}
-                          {ev.discipline ? ` · ${ev.discipline.toUpperCase()}` : ""}
-                        </p>
-                        <h3 className="mt-1.5 text-lg font-bold leading-snug text-white">
-                          {ev.name}
-                        </h3>
-                        {ev.location ? (
-                          <p className="mt-1.5 text-xs text-tv-muted">{ev.location}</p>
-                        ) : null}
-                      </div>
-                    </div>
-                    <div className="border-t border-tv-line px-5 py-4">
-                      <Link
-                        prefetch={false}
-                        href={ev.link || `/calendar/${ev.id}`}
-                        className="tv-btn-lime w-full !min-h-[40px] !text-xs"
-                      >
-                        VIEW EVENT
-                      </Link>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-ink p-6">
-                <div>
-                  <p className="tv-mono text-xs font-semibold text-tv-lime">
-                    {eventsSection?.label?.trim() || "MATCH & TRADE SHOW SCHEDULE"}
-                  </p>
-                  <p className="mt-1 text-sm text-tv-muted">
-                    {eventsSection?.text?.trim() ||
-                      "Upcoming PRS, NRL, 3-Gun, IPSC, Clay Shooting, and trade show fixtures appear here as they are published in the calendar."}
-                  </p>
+              <div className="mt-10 border-t border-tv-line pt-8">
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="text-lg font-bold tracking-tight text-white">
+                    Additional Studio Fixtures
+                  </h3>
+                  <span className="tv-mono text-xs text-tv-lime">{events.length}</span>
                 </div>
-                <Link
-                  prefetch={false}
-                  href="/calendar"
-                  className="tv-btn-lime !min-h-[40px] !text-xs"
-                >
-                  BROWSE CALENDAR
-                </Link>
+                <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {events.slice(0, 3).map((ev) => (
+                    <article
+                      key={ev.id}
+                      className="flex flex-col justify-between border border-tv-line bg-tv-ink"
+                    >
+                      <div>
+                        <div className="relative aspect-video overflow-hidden border-b border-tv-line bg-tv-panel">
+                          {ev.image ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={ev.image}
+                              alt={ev.name}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <div className="homeCardBackdrop h-full w-full" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="p-5">
+                          <p className="tv-mono text-xs font-semibold text-tv-lime">
+                            {formatDate(ev.date)}
+                            {ev.discipline ? ` · ${ev.discipline.toUpperCase()}` : ""}
+                          </p>
+                          <h4 className="mt-1.5 text-lg font-bold leading-snug text-white">
+                            {ev.name}
+                          </h4>
+                          {ev.location ? (
+                            <p className="mt-1.5 text-xs text-tv-muted">{ev.location}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div className="border-t border-tv-line px-5 py-4">
+                        <Link
+                          prefetch={false}
+                          href={ev.link || `/calendar/${ev.id}`}
+                          className="tv-btn-lime w-full !min-h-[40px] !text-xs"
+                        >
+                          VIEW EVENT
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
-            )}
+            ) : null}
           </div>
         </section>
 
