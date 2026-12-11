@@ -562,7 +562,7 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.match(studioPage, /submitted for screening and TNGO owner review\. Nothing has been sent/);
   assert.match(
     appearance,
-    /keeping the interface, verified badge and play\s+icon separate/,
+    /TNGO keeps the interface, verified badge and play icon\s+separate from supplied artwork/,
   );
   assert.match(appearance, /archived privately for channel review/);
 
