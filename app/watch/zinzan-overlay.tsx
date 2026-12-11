@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../outbound-link";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { dotAt, type ZinzanMoment } from "./zinzan-moment";
 import "./zinzan-overlay.css";
@@ -261,9 +262,15 @@ export function ZinzanOverlay({
           {cart === "added" &&
             startCheckout &&
             (checkoutUrl ? (
-              <a ref={checkoutLink} href={checkoutUrl} className="tv-btn-lime" data-tv-focus="">
+              <OutboundLink
+                privateDestination
+                ref={checkoutLink}
+                href={checkoutUrl}
+                className="tv-btn-lime"
+                data-tv-focus=""
+              >
                 Continue to checkout
-              </a>
+              </OutboundLink>
             ) : (
               <button
                 type="button"

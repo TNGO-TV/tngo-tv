@@ -182,11 +182,12 @@ test(
         "/brands/visitor-test",
         'a[title="Contact"]',
         {
-          href: "https://fixture.test/contact",
+          href: "https://fixture.test/contact?utm_source=tngo.tv&utm_medium=referral&utm_campaign=brand_page",
+          referrerpolicy: "origin",
           title: "Contact",
           "aria-label": "Fixture visitor-test: Contact",
           target: "_blank",
-          rel: "noopener noreferrer",
+          rel: "noopener",
         },
       ],
     ];

@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../../../../../outbound-link";
 import { useEffect, useState } from "react";
 import { LessonDocument, LessonImage } from "../../../../learn/[courseId]/lesson-document";
 import { LessonQuiz, type LessonContent } from "../../../../learn/[courseId]/lesson-player";
@@ -56,9 +57,9 @@ export function PreviewContent({
           <h2>Resources</h2>
           {content.resources.map((resource) => (
             <p key={resource.id}>
-              <a href={resource.href} target="_blank" rel="noreferrer">
+              <OutboundLink section="academy" href={resource.href} target="_blank">
                 {resource.name}
-              </a>
+              </OutboundLink>
             </p>
           ))}
         </section>

@@ -1,5 +1,6 @@
+import { CalendarSchema, EventLinks } from "../event-links";
 import React from "react";
-import Link, { PublicAnchor } from "../../visitor-navigation";
+import Link from "../../visitor-navigation";
 import { eventHasImage, type CalendarEvent } from "../../../lib/domain/calendar";
 
 function formatEventDate(iso: string): string {
@@ -34,6 +35,7 @@ export function CalendarEventView({
 }) {
   return (
     <main id="main-content" className="tv-surface">
+      <CalendarSchema events={[event]} />
       <article className="py-10 lg:py-14">
         <div className="tv-container max-w-4xl">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-4">
@@ -89,23 +91,14 @@ export function CalendarEventView({
                     LOCATION
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
-                    {event.location || "TBA"}
+                    {[event.venueName, event.location].filter(Boolean).join(" · ") || "TBA"}
                   </dd>
                 </div>
               </dl>
 
-              {event.link ? (
-                <div className="mt-8 border-t border-tv-line pt-6">
-                  <PublicAnchor
-                    href={event.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="tv-btn-lime"
-                  >
-                    Official Match Information ↗
-                  </PublicAnchor>
-                </div>
-              ) : null}
+              <div className="mt-8">
+                <EventLinks event={event} />
+              </div>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { CalendarSchema, EventLinks } from "./event-links";
 import React from "react";
 import Link from "../visitor-navigation";
 import type { Metadata } from "next";
@@ -40,6 +41,7 @@ export default async function CalendarPage() {
 
   return (
     <main id="main-content" className="tv-surface">
+      <CalendarSchema events={d1Events} />
       <section className="border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
           <CalendarShowcase mode="page" />
@@ -56,37 +58,41 @@ export default async function CalendarPage() {
               </div>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {d1Events.map((event) => (
-                  <Link
-                    key={event.id}
-                    href={`/calendar/${encodeURIComponent(event.id)}`}
-                    className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-                  >
-                    <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
-                      {eventHasImage(event) ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={event.image}
-                          alt={event.name}
-                          loading="lazy"
-                          className="h-full w-full object-contain"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                      <div>
-                        <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                          {formatEventDate(event.date)}
-                        </span>
-                        <h3 className="mt-2 text-lg font-bold leading-snug text-white group-hover:text-tv-lime">
-                          {event.name}
-                        </h3>
+                  <article key={event.id} className="flex flex-col border border-tv-line bg-tv-panel">
+                    <Link
+                      href={`/calendar/${encodeURIComponent(event.id)}`}
+                      className="group flex flex-1 flex-col transition-colors hover:border-tv-lime"
+                    >
+                      <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+                        {eventHasImage(event) ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={event.image}
+                            alt={event.name}
+                            loading="lazy"
+                            className="h-full w-full object-contain"
+                          />
+                        ) : null}
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-tv-line pt-3 text-xs text-tv-muted">
-                        <span>{event.discipline || "Shooting Sports"}</span>
-                        <span>{event.location}</span>
+                      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                        <div>
+                          <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                            {formatEventDate(event.date)}
+                          </span>
+                          <h3 className="mt-2 text-lg font-bold leading-snug text-white group-hover:text-tv-lime">
+                            {event.name}
+                          </h3>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-tv-line pt-3 text-xs text-tv-muted">
+                          <span>{event.discipline || "Shooting Sports"}</span>
+                          <span>{event.location}</span>
+                        </div>
                       </div>
+                    </Link>
+                    <div className="px-5 pb-5">
+                      <EventLinks event={event} />
                     </div>
-                  </Link>
+                  </article>
                 ))}
               </div>
             </div>

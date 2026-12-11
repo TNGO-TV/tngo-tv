@@ -1,5 +1,6 @@
 "use client";
 
+import { OutboundLink } from "../outbound-link";
 import Image from "next/image";
 import { use, useRef, useState } from "react";
 import type { ProductMoment } from "../../lib/domain/product-moment";
@@ -54,9 +55,9 @@ export function ProductMoments({
             )}
             <strong id="embed-product-name">
               {product.detail_url ? (
-                <a href={product.detail_url} target="_blank" rel="noopener noreferrer">
+                <OutboundLink section="video_showcase" href={product.detail_url} target="_blank">
                   {product.name}
-                </a>
+                </OutboundLink>
               ) : (
                 product.name
               )}
@@ -68,12 +69,12 @@ export function ProductMoments({
               }).format(Number(product.price.amount))}
             </span>
             <span>{product.delivery}</span>
-            <a
+            <OutboundLink
+              section="video_showcase"
               className="embedCart"
               aria-describedby="embed-product-name"
               href={opened.add_to_cart_url}
               target="_blank"
-              rel="noopener noreferrer"
             >
               <svg
                 aria-hidden="true"
@@ -91,7 +92,7 @@ export function ProductMoments({
                 />
               </svg>
               Cart
-            </a>
+            </OutboundLink>
           </>
         )}
       </dialog>

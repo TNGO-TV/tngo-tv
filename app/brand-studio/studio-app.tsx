@@ -1,5 +1,6 @@
 "use client";
 
+import { OutboundLink } from "../outbound-link";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ChannelAppearance from "./channel-appearance";
@@ -1321,9 +1322,9 @@ export default function StudioApp() {
                             {humanize(link.provider)} · {link.label}
                           </b>{" "}
                           {url ? (
-                            <a href={url} target="_blank" rel="noreferrer">
+                            <OutboundLink section="brand_studio" href={url} target="_blank">
                               {link.handle || url.replace(/^https:\/\//, "")}
-                            </a>
+                            </OutboundLink>
                           ) : (
                             <small>{link.handle || "Profile URL held for review"}</small>
                           )}
@@ -1611,13 +1612,13 @@ export default function StudioApp() {
                           {destination.label || destination.name || humanize(destination.provider)}
                         </b>
                         {safeProfileUrl(destination.profileUrl) ? (
-                          <a
+                          <OutboundLink
+                            section="brand_studio"
                             href={safeProfileUrl(destination.profileUrl) || undefined}
                             target="_blank"
-                            rel="noreferrer"
                           >
                             Review official account ↗
-                          </a>
+                          </OutboundLink>
                         ) : null}
                         <small>{humanize(destination.status)}</small>
                       </span>

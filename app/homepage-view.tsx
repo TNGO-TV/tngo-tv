@@ -930,6 +930,7 @@ export function HomepageView(props: {
                       key={title}
                       prefetch={false}
                       href={href}
+                      section="homepage"
                       className="flex flex-col justify-center border border-tv-line bg-tv-panel p-5 transition-colors hover:border-tv-lime"
                     >
                       <span className="tv-mono text-xs font-semibold text-tv-lime">
@@ -1036,7 +1037,11 @@ export function HomepageView(props: {
                       <div className="border-t border-tv-line px-5 py-4">
                         <Link
                           prefetch={false}
-                          href={ev.link || `/calendar/${ev.id}`}
+                          href={ev.registrationUrl || ev.link || `/calendar/${ev.id}`}
+                          section="homepage"
+                          linkType={ev.registrationUrl ? "event_registration" : "org_website"}
+                          entityId={ev.registrationUrl ? ev.id : undefined}
+                          entityName={ev.registrationUrl ? ev.name : undefined}
                           className="tv-btn-lime w-full !min-h-[40px] !text-xs"
                         >
                           VIEW EVENT
@@ -1190,6 +1195,7 @@ export function HomepageView(props: {
                       <Link
                         prefetch={false}
                         href={fmt.href}
+                        section="homepage"
                         className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                       >
                         {fmt.cta} →
@@ -1253,6 +1259,7 @@ export function HomepageView(props: {
                         key={badge.slot}
                         prefetch={false}
                         href={badge.href}
+                        section="homepage"
                         data-slot={badge.slot}
                       >
                         {badge.image ? (
@@ -1526,6 +1533,7 @@ export function HomepageView(props: {
                     <Link
                       prefetch={false}
                       href={opp.href}
+                      section="homepage"
                       className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                     >
                       {opp.cta} →

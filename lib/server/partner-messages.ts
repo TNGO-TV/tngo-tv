@@ -1,6 +1,7 @@
 export type OwnerPartnerMessageRow = {
   id: string;
   internalName: string;
+  paidPlacement: number;
   partnerName: string;
   disclosureLabel: "partner_message" | "presented_by" | "tngo_house_message";
   headline: string;
@@ -31,7 +32,7 @@ export const ownerPartnerMessageSelect = `
     pm.id,
     pm.internal_name AS internalName,
     pm.partner_name AS partnerName,
-    pm.disclosure_label AS disclosureLabel,
+    pm.disclosure_label AS disclosureLabel, pm.paid_placement AS paidPlacement,
     pm.headline,
     pm.body,
     pm.cta_label AS ctaLabel,

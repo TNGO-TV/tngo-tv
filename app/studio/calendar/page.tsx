@@ -9,6 +9,10 @@ const blank = {
   name: "",
   discipline: "",
   location: "",
+  venueName: "",
+  organizerName: "",
+  organizerUrl: "",
+  registrationUrl: "",
   image: "",
   imageWidth: 0,
   imageHeight: 0,
@@ -56,6 +60,7 @@ export default function CalendarStudio() {
       const saved = (data as CalendarEvent[]).find((x) => x.id === draft.id);
       if (saved)
         setDraft({
+          ...blank,
           ...saved,
           published: saved.published === 1,
           imageWidth: saved.imageWidth || 0,
@@ -86,6 +91,7 @@ export default function CalendarStudio() {
                 aria-pressed={event.id === draft.id}
                 onClick={() =>
                   setDraft({
+                    ...blank,
                     ...event,
                     imageWidth: event.imageWidth || 0,
                     imageHeight: event.imageHeight || 0,
@@ -146,9 +152,19 @@ export default function CalendarStudio() {
               <details className="calendarOptions">
                 <summary>Event settings</summary>
                 <div className="calendarOptionFields">
-                  {(["discipline", "image", "link"] as const).map((key) => (
+                  {(
+                    [
+                      ["discipline", "Discipline"],
+                      ["image", "Image"],
+                      ["link", "Official match information URL"],
+                      ["venueName", "Venue name"],
+                      ["organizerName", "Organizer or tour name"],
+                      ["organizerUrl", "Official organizer or tour URL"],
+                      ["registrationUrl", "Registration URL"],
+                    ] as const
+                  ).map(([key, label]) => (
                     <label key={key}>
-                      {key}
+                      {label}
                       <input
                         value={draft[key]}
                         onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}

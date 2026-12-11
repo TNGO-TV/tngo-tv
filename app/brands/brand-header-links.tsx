@@ -10,10 +10,12 @@ export function BrandHeaderLinks({
   shop,
   social,
   owner,
+  slug,
 }: {
   shop: readonly ChannelLink[];
   social: readonly ChannelLink[];
   owner: string;
+  slug: string;
 }) {
   if (!shop.length && !social.length) return null;
   return (
@@ -25,8 +27,10 @@ export function BrandHeaderLinks({
               key={link.label}
               className="tv-btn-ghost"
               href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              section="brand_page"
+              linkType="brand_website"
+              entityName={owner}
+              entityId={`channel:${slug}`}
               forceJoin
               aria-label={`${owner}: ${link.label}`}
             >
@@ -41,8 +45,10 @@ export function BrandHeaderLinks({
             <PublicAnchor
               key={link.label}
               href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              section="brand_page"
+              linkType="brand_website"
+              entityName={owner}
+              entityId={`channel:${slug}`}
               forceJoin
               title={link.label}
               aria-label={`${owner} on ${link.label}`}

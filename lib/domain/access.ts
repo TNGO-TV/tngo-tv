@@ -244,6 +244,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/prerolls": "studio",
   "/api/studio/prerolls/[spotId]": "studio",
   "/api/studio/settings-check": "studio",
+  "/api/studio/referrals": "studio",
+  "/api/v1/analytics/outbound": "visitor",
   "/api/v1/analytics/config": publicRead,
   "/api/v1/brand-artwork/[slug]/[slot]": publicRead,
   "/api/v1/brand-still/[slug]": publicRead,

@@ -7,20 +7,18 @@ const media = await load("lib/domain/home-editorial.ts");
 const calendar = await load("lib/domain/calendar.ts", media);
 async function setup() {
   const raw = new DatabaseSync(":memory:");
-  for (const f of [
-    "0072_news_articles",
-    "0073_news_hero_images",
-    "0078_home_news_calendar",
-  ])
-    raw.exec(
-      await readFile(
-        new URL("../drizzle/" + f + ".sql", import.meta.url),
-        "utf8",
-      ),
-    );
+  for (const f of ["0072_news_articles", "0073_news_hero_images", "0078_home_news_calendar"])
+    raw.exec(await readFile(new URL("../drizzle/" + f + ".sql", import.meta.url), "utf8"));
   raw.exec(
     "CREATE TABLE audit_events(id TEXT,organization_id TEXT,actor_email TEXT,action TEXT,entity_type TEXT,entity_id TEXT,request_id TEXT,payload_json TEXT,created_at TEXT)",
   );
+  const referralMigration = await readFile(
+    new URL("../drizzle/0234_outbound_referrals.sql", import.meta.url),
+    "utf8",
+  );
+  for (const statement of referralMigration.split("--> statement-breakpoint")) {
+    if (/ALTER TABLE events/.test(statement)) raw.exec(statement);
+  }
   const revisions = await readFile(
     new URL("../drizzle/0155_public_page_revisions.sql", import.meta.url),
     "utf8",
@@ -95,30 +93,28 @@ const draft = {
 test("calendar: drafts private; publish, next five, month, edit/unpublish, optimistic concurrency and audit", async () => {
   const { raw, service } = await setup();
   try {
-    await service.saveCalendarEvent(draft, "owner");
-    assert.deepEqual(await service.listCalendarEvents(), []);
-    assert.equal(await service.getCalendarEvent(draft.id), null);
     await service.saveCalendarEvent(
-      { ...draft, published: true, expectedVersion: 1 },
+      {
+        ...draft,
+        organizerUrl: "https://tour.example/",
+        registrationUrl: "https://tour.example/registration",
+      },
       "owner",
     );
-    assert.equal(
-      (await service.listCalendarEvents({ month: "2099-10" })).length,
-      1,
-    );
-    assert.equal(
-      (await service.listCalendarEvents({ month: "2099-11" })).length,
-      0,
-    );
-    assert.equal((await service.getCalendarEvent(draft.id)).version, 2);
+    assert.deepEqual(await service.listCalendarEvents(), []);
+    assert.equal(await service.getCalendarEvent(draft.id), null);
+    await service.saveCalendarEvent({ ...draft, published: true, expectedVersion: 1 }, "owner");
+    assert.equal((await service.listCalendarEvents({ month: "2099-10" })).length, 1);
+    assert.equal((await service.listCalendarEvents({ month: "2099-11" })).length, 0);
+    const saved = await service.getCalendarEvent(draft.id);
+    assert.equal(saved.version, 2);
+    assert.equal(saved.organizerUrl, "https://tour.example/");
+    assert.equal(saved.registrationUrl, "https://tour.example/registration");
     await assert.rejects(
       service.saveCalendarEvent({ ...draft, expectedVersion: 1 }, "owner"),
       (e) => e.status === 409,
     );
-    assert.equal(
-      raw.prepare("SELECT COUNT(*) AS n FROM audit_events").get().n,
-      2,
-    );
+    assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM audit_events").get().n, 2);
     for (let i = 0; i < 6; i++)
       await service.saveCalendarEvent(
         {
@@ -173,17 +169,10 @@ test("owner calendar API denies unauthenticated and cross-origin writes before D
       touched = true;
     },
   });
+  assert.equal((await route.GET(new Request("https://tngo.tv/api/studio/calendar"))).status, 401);
   assert.equal(
-    (await route.GET(new Request("https://tngo.tv/api/studio/calendar")))
+    (await route.POST(new Request("https://tngo.tv/api/studio/calendar", { method: "POST" })))
       .status,
-    401,
-  );
-  assert.equal(
-    (
-      await route.POST(
-        new Request("https://tngo.tv/api/studio/calendar", { method: "POST" }),
-      )
-    ).status,
     403,
   );
   assert.equal(touched, false);
@@ -211,15 +200,11 @@ test("home media publication and exact shapes fail closed for every format", () 
   ])
     assert.equal(media.visibleHomeMedia([m]).length, 0);
   assert.equal(
-    media.visibleHomeMedia([
-      { ...base, slot: "stories", width: 1080, height: 1920 },
-    ]).length,
+    media.visibleHomeMedia([{ ...base, slot: "stories", width: 1080, height: 1920 }]).length,
     1,
   );
   assert.equal(
-    media.visibleHomeMedia([
-      { ...base, slot: "flares", width: 1080, height: 1350 },
-    ]).length,
+    media.visibleHomeMedia([{ ...base, slot: "flares", width: 1080, height: 1350 }]).length,
     1,
   );
 });

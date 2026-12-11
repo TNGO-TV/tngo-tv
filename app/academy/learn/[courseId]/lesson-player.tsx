@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../../../outbound-link";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InteractiveLesson } from "./interactive-lesson";
@@ -442,9 +443,9 @@ export function LessonPlayer({
           <ul className="lnResources">
             {content?.resources.map((resource) => (
               <li key={resource.id}>
-                <a href={resource.href} rel="noopener noreferrer" target="_blank">
+                <OutboundLink section="academy" href={resource.href} target="_blank">
                   {resource.name}
-                </a>
+                </OutboundLink>
               </li>
             ))}
           </ul>

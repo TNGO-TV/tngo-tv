@@ -77,6 +77,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const candidate: Record<string, unknown> = {
     internalName: provided(payload, "internalName", current.internalName),
     partnerName: provided(payload, "partnerName", current.partnerName),
+    paidPlacement: provided(payload, "paidPlacement", current.paidPlacement === 1),
     disclosureLabel: provided(payload, "disclosureLabel", current.disclosureLabel),
     headline: provided(payload, "headline", current.headline),
     body: provided(payload, "body", current.body),
@@ -129,7 +130,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       .prepare(
         `
         UPDATE partner_messages SET
-          internal_name = ?, partner_name = ?, disclosure_label = ?,
+          internal_name = ?, partner_name = ?, disclosure_label = ?, paid_placement = ?,
           headline = ?, body = ?, cta_label = ?, desktop_asset_id = ?, alt_text = ?,
           destination_url = ?, destination_host = ?, slot_key = ?, position = ?,
           presentation_theme = ?, status = ?, starts_at = ?, ends_at = ?,
@@ -146,6 +147,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         input.internalName,
         input.partnerName,
         input.disclosureLabel,
+        input.paidPlacement ? 1 : 0,
         input.headline,
         input.body,
         input.ctaLabel,

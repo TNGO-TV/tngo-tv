@@ -1,3 +1,4 @@
+import { fixtureOutboundLink } from "./helpers/outbound-link.mjs";
 import { fixtureRequire } from "./support/fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -28,6 +29,7 @@ async function loadComponent(file, imports, globals = {}) {
 test("film layouts give progress and reactions only to authenticated viewers, including TV playback", async () => {
   const viewer = await loadComponent("film-viewer.tsx", {});
   const overlay = await loadComponent("zinzan-overlay.tsx", {
+    "../outbound-link": { OutboundLink: await fixtureOutboundLink() },
     "./zinzan-moment": await loadComponent("zinzan-moment.ts", {}),
   });
   const film = { title: "Film", filmId: "film", path: "/watch/films/film" };

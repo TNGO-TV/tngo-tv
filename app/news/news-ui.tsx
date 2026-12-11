@@ -70,7 +70,7 @@ function Spans({ spans }: { spans: NewsSpan[] }) {
         if (span.b) node = <strong>{node}</strong>;
         if (span.href)
           node = (
-            <PublicAnchor href={span.href} rel="noopener" target="_blank">
+            <PublicAnchor href={span.href} section="news_article" rel="noopener" target="_blank">
               {node}
             </PublicAnchor>
           );

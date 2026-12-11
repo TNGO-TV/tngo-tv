@@ -11,11 +11,13 @@ export function BrandContactAction({
   action,
   links,
   owner,
+  slug,
   panelId,
 }: {
   action: "Website" | "Contact";
   links: ChannelLink[];
   owner: string;
+  slug: string;
   panelId: string;
 }) {
   if (action === "Website") {
@@ -25,8 +27,10 @@ export function BrandContactAction({
       <PublicAnchor
         className="tv-btn-ghost"
         href={site.href}
-        target="_blank"
-        rel="noopener noreferrer"
+        section="brand_page"
+        linkType="brand_website"
+        entityName={owner}
+        entityId={`channel:${slug}`}
         aria-label={`${owner}: Website`}
       >
         Website
@@ -46,7 +50,7 @@ export function BrandContactAction({
         popover="auto"
         aria-label={`${owner}: Contact`}
       >
-        <ChannelLinkIcons links={contact} owner={owner} />
+        <ChannelLinkIcons links={contact} owner={owner} slug={slug} brand />
       </div>
     </>
   );

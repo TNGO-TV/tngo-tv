@@ -1,4 +1,5 @@
 "use client";
+import { OutboundLink } from "../../outbound-link";
 import { useEffect, useState } from "react";
 import type { membershipAccount } from "../../../lib/server/membership-account";
 import { PlanChoice } from "../../welcome/plan-buttons";
@@ -106,13 +107,24 @@ export default function MembershipPanel() {
               Update payment method
             </button>
           )}
-          {outstanding && outstanding.url && <a href={outstanding.url}>Pay outstanding invoice</a>}
+          {outstanding && outstanding.url && (
+            <OutboundLink privateDestination href={outstanding.url}>
+              Pay outstanding invoice
+            </OutboundLink>
+          )}
           <h3>Invoices</h3>
           {data.invoices.length ? (
             <ul>
               {data.invoices.map((i) => (
                 <li key={i.id}>
-                  {i.url ? <a href={i.url}>{i.number}</a> : i.number} · {date(i.date)} · {i.status}
+                  {i.url ? (
+                    <OutboundLink privateDestination href={i.url}>
+                      {i.number}
+                    </OutboundLink>
+                  ) : (
+                    i.number
+                  )}{" "}
+                  · {date(i.date)} · {i.status}
                 </li>
               ))}
             </ul>

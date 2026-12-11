@@ -139,8 +139,9 @@ export default function LegalIndex() {
                   <strong className="text-white">WARNING:</strong> Cancer and Reproductive Harm —{" "}
                   <PublicAnchor
                     href="https://www.P65Warnings.ca.gov"
+                    section="legal"
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener"
                     className="text-tv-lime underline"
                   >
                     www.P65Warnings.ca.gov

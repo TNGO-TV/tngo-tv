@@ -1,5 +1,6 @@
 "use client";
 
+import { OutboundLink } from "../../outbound-link";
 import Link from "next/link";
 import { TngoPlayer } from "../../player/tngo-player";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -258,9 +259,13 @@ export default function BroadcastStudioPage() {
             </select>
           </label>
           <p className="broadcastServiceHelp">
-            <a href={serviceHelp[provider]?.href} target="_blank" rel="noreferrer">
+            <OutboundLink
+              section="broadcast_studio"
+              href={serviceHelp[provider]?.href}
+              target="_blank"
+            >
               Open {BROADCAST_INGEST[provider]?.label}
-            </a>{" "}
+            </OutboundLink>{" "}
             {serviceHelp[provider]?.where} {serviceHelp[provider]?.note}
           </p>
           <label>

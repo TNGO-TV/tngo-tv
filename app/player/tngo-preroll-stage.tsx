@@ -4,6 +4,7 @@
  * shows the disclosure ("Sponsored" or "From TNGO") for the whole spot, offers Skip after the
  * configured seconds and reports each event once against the server's ticket.
  */
+import { OutboundLink } from "../outbound-link";
 import { MuxVideo } from "@videojs/react/media/mux-video/hls-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TngoPreroll } from "./tngo-player";
@@ -70,15 +71,16 @@ export default function TngoPrerollStage({
         <strong>{preroll.label}</strong> · {preroll.advertiserName}
       </p>
       {preroll.ctaLabel && preroll.destinationUrl ? (
-        <a
+        <OutboundLink
+          section="video_showcase"
+          entityName={preroll.advertiserName}
           className="tngoPrerollCta"
           href={preroll.destinationUrl}
-          target={preroll.destinationUrl.startsWith("/") ? undefined : "_blank"}
-          rel={preroll.kind === "sponsor" ? "sponsored noopener" : "noopener"}
+          paidPlacement={preroll.kind === "sponsor"}
           onClick={() => report(preroll.ticket, "click")}
         >
           {preroll.ctaLabel}
-        </a>
+        </OutboundLink>
       ) : null}
       <button
         type="button"

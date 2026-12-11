@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ReferralCounts } from "./referral-counts";
 import { OwnersPanel } from "./owners-panel";
 
 type Channel = {
@@ -333,6 +334,7 @@ export default function StudioPage() {
           <a href="#pipeline">Content pipeline</a>
           <a href="#channels">Channels</a>
           <a href="#distribution">Distribution</a>
+          <a href="#referrals">Outbound referrals</a>
           <a href="#audit">Audit journal</a>
           {overview.initialized && <a href="#settings">Settings</a>}
         </nav>
@@ -732,6 +734,7 @@ export default function StudioPage() {
                 </div>
               </div>
             </section>
+            {overview.initialized && <ReferralCounts />}
             {overview.initialized && <OwnersPanel />}
           </>
         )}

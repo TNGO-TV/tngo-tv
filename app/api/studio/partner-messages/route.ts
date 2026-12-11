@@ -118,13 +118,13 @@ export async function POST(request: Request) {
       .prepare(
         `
         INSERT OR IGNORE INTO partner_messages
-          (id, organization_id, internal_name, partner_name, disclosure_label,
+          (id, organization_id, internal_name, partner_name, disclosure_label, paid_placement,
            headline, body, cta_label, desktop_asset_id, alt_text,
            destination_url, destination_host, slot_key, position,
            presentation_theme, status, starts_at, ends_at,
            create_idempotency_key, create_request_sha256, version,
            created_by, updated_by, created_at, updated_at, archived_at, deleted_at)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, NULL
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, NULL
         WHERE EXISTS (
           SELECT 1 FROM organization_memberships
           WHERE organization_id = ? AND user_email = ?
@@ -138,6 +138,7 @@ export async function POST(request: Request) {
         input.internalName,
         input.partnerName,
         input.disclosureLabel,
+        input.paidPlacement ? 1 : 0,
         input.headline,
         input.body,
         input.ctaLabel,

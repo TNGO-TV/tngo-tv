@@ -1,3 +1,4 @@
+import { fixtureOutboundLink } from "./helpers/outbound-link.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { d1Fixture, loadD1Module } from "./support/academy-d1-fixture.mjs";
@@ -207,11 +208,12 @@ test("billing panel shows renewal or access end, the matching action and account
       }
       return [initial, () => {}];
     },
+    OutboundLink: await fixtureOutboundLink(),
     PlanChoice: () => React.createElement("div", { "data-plan-choice": "true" }),
   };
   try {
     const js = ts.transpileModule(
-      `const {React,useState,useEffect,PlanChoice}=globalThis[${JSON.stringify(key)}];\n${body}`,
+      `const {React,useState,useEffect,PlanChoice,OutboundLink}=globalThis[${JSON.stringify(key)}];\n${body}`,
       {
         fileName: "membership-panel.tsx",
         compilerOptions: {
