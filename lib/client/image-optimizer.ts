@@ -92,7 +92,7 @@ export async function optimizeImageForSlot(
   const {
     width,
     height,
-    fit = "cover",
+    fit = "contain",
     safeWidth = width,
     safeHeight = height,
     outputMime = "image/webp",
@@ -103,8 +103,21 @@ export async function optimizeImageForSlot(
   const decoded = await decodeImageFile(file);
   try {
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+    const boxW = fit === "contain" ? Math.min(safeWidth, width) : width;
+    const boxH = fit === "contain" ? Math.min(safeHeight, height) : height;
+    const scale = Math.min(1, boxW / decoded.width, boxH / decoded.height);
+    const drawW = Math.max(1, Math.round(decoded.width * scale));
+    const drawH = Math.max(1, Math.round(decoded.height * scale));
+
+    // NEVER crop photos: either preserve exact uncropped aspect ratio or center inside safe canvas with zero clipping.
+    if (fit === "contain") {
+      canvas.width = width;
+      canvas.height = height;
+    } else {
+      canvas.width = drawW;
+      canvas.height = drawH;
+    }
+
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Browser image canvas is unavailable.");
 
@@ -113,36 +126,14 @@ export async function optimizeImageForSlot(
 
     if (outputMime === "image/jpeg") {
       ctx.fillStyle = "#080909";
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else {
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    if (fit === "contain") {
-      const boxW = Math.min(safeWidth, width);
-      const boxH = Math.min(safeHeight, height);
-      const scale = Math.min(boxW / decoded.width, boxH / decoded.height);
-      const drawW = Math.max(1, Math.round(decoded.width * scale));
-      const drawH = Math.max(1, Math.round(decoded.height * scale));
-      const dx = Math.round((width - drawW) / 2);
-      const dy = Math.round((height - drawH) / 2);
-      ctx.drawImage(decoded.source, 0, 0, decoded.width, decoded.height, dx, dy, drawW, drawH);
-    } else {
-      const targetRatio = width / height;
-      const srcRatio = decoded.width / decoded.height;
-      let sx = 0;
-      let sy = 0;
-      let sw = decoded.width;
-      let sh = decoded.height;
-      if (srcRatio > targetRatio) {
-        sw = Math.round(decoded.height * targetRatio);
-        sx = Math.round((decoded.width - sw) / 2);
-      } else {
-        sh = Math.round(decoded.width / targetRatio);
-        sy = Math.round((decoded.height - sh) / 2);
-      }
-      ctx.drawImage(decoded.source, sx, sy, sw, sh, 0, 0, width, height);
-    }
+    const dx = Math.round((canvas.width - drawW) / 2);
+    const dy = Math.round((canvas.height - drawH) / 2);
+    ctx.drawImage(decoded.source, 0, 0, decoded.width, decoded.height, dx, dy, drawW, drawH);
 
     let blob: Blob | null = null;
     if (outputMime === "image/png") {

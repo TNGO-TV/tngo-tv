@@ -39,7 +39,7 @@ const ECOSYSTEM_PILLARS = [
   {
     id: "social",
     code: "03",
-    slot: "flares",
+    slot: "channel-social",
     name: "TNGO Social Platform",
     tagline: "Flares and Stories",
     headline: "Explore TNGO Social",
@@ -176,11 +176,13 @@ function formatDate(iso: string): string {
 
 function SlotVisual({
   record,
+  videoSrc,
   fallbackLabel,
   aspectClass = "aspect-video",
   priority = false,
 }: {
   record?: HomeMediaRecord;
+  videoSrc?: string;
   fallbackLabel: string;
   aspectClass?: string;
   priority?: boolean;
@@ -197,9 +199,28 @@ function SlotVisual({
       </div>
     );
   }
+  if (videoSrc) {
+    return (
+      <div className={`relative ${aspectClass} overflow-hidden bg-[#080A09]`}>
+        <video
+          key={videoSrc}
+          src={videoSrc}
+          poster={record?.image || undefined}
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+          preload="metadata"
+          aria-label={record?.alt || record?.title || fallbackLabel}
+          className="h-full w-full object-contain"
+        />
+      </div>
+    );
+  }
   if (record?.image) {
     return (
-      <div className={`relative ${aspectClass} overflow-hidden bg-tv-ink`}>
+      <div className={`relative ${aspectClass} overflow-hidden bg-[#080A09]`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={record.image}
@@ -207,7 +228,7 @@ function SlotVisual({
           alt={record.alt || record.title || fallbackLabel}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-contain"
         />
       </div>
     );
@@ -319,6 +340,13 @@ function sectionImageRecord(
   };
 }
 
+const DEFAULT_HOME_VIDEOS: Readonly<Record<string, string>> = {
+  "channel-academy": "/homepage/channel-academy.mp4",
+  "channel-brands": "/homepage/channel-brands.mp4",
+  "channel-creators": "/homepage/channel-creators.mp4",
+  films: "/homepage/films.mp4",
+};
+
 const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
   {
     slot: "hero",
@@ -332,13 +360,35 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     published: 1,
   },
   {
+    slot: "intro",
+    image: "/homepage/featured-athlete.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "",
+    alt: "TNGO Featured Athlete",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "product-spotlight",
+    image: "/homepage/product-spotlight.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Product Spotlight",
+    alt: "TNGO Product Spotlight",
+    href: "",
+    published: 1,
+  },
+  {
     slot: "films",
-    image: "/homepage/films.webp",
+    image: "/homepage/films-poster.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
     title: "Films",
-    alt: "TNGO Films widescreen broadcast",
+    alt: "TNGO Widescreen Film",
     href: "",
     published: 1,
   },
@@ -349,40 +399,51 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     width: 1080,
     height: 1350,
     title: "Flares",
-    alt: "TNGO Flares photo stream",
+    alt: "TNGO Homepage Flare",
     href: "",
     published: 1,
   },
   {
     slot: "channel-academy",
-    image: "/homepage/channel-academy.webp",
+    image: "/homepage/channel-academy-poster.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
     title: "TNGO Academy",
-    alt: "TNGO Academy training",
+    alt: "TNGO Academy Tab",
     href: "",
     published: 1,
   },
   {
     slot: "channel-brands",
-    image: "/homepage/channel-brands.webp",
+    image: "/homepage/channel-brands-poster.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
     title: "For Brands",
-    alt: "TNGO Brand product spotlight",
+    alt: "TNGO Brand Tab",
     href: "",
     published: 1,
   },
   {
     slot: "channel-creators",
-    image: "/homepage/channel-creators.webp",
+    image: "/homepage/channel-creators-poster.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
     title: "Creators",
-    alt: "TNGO featured creator and athlete",
+    alt: "TNGO Creators Tab",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "channel-social",
+    image: "/homepage/channel-social.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "TNGO Social Platform",
+    alt: "TNGO Tab Flare",
     href: "",
     published: 1,
   },
@@ -393,7 +454,7 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     width: 1920,
     height: 1080,
     title: "Firearms 101",
-    alt: "Firearms 101 fundamentals",
+    alt: "TNGO TV Firearms 101",
     href: "",
     published: 1,
   },
@@ -404,7 +465,7 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     width: 1920,
     height: 1080,
     title: "Skills & Training",
-    alt: "Skills and training drills",
+    alt: "TNGO TV Skills",
     href: "",
     published: 1,
   },
@@ -415,7 +476,7 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     width: 1920,
     height: 1080,
     title: "Sport Shooting",
-    alt: "Competitive sport shooting",
+    alt: "TNGO TV Sport Shooting",
     href: "",
     published: 1,
   },
@@ -426,7 +487,7 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     width: 1920,
     height: 1080,
     title: "Advanced Skills",
-    alt: "Advanced tactical skills and training",
+    alt: "TNGO TV Advance Skills and Training",
     href: "",
     published: 1,
   },
@@ -437,40 +498,7 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     width: 1920,
     height: 1080,
     title: "Gunsmith",
-    alt: "Gunsmith workshop and builds",
-    href: "",
-    published: 1,
-  },
-  {
-    slot: "opportunity-brands",
-    image: "/homepage/opportunity-brands.webp",
-    muxPlaybackId: null,
-    width: 1080,
-    height: 1350,
-    title: "For Brands",
-    alt: "Partner with TNGO as a brand",
-    href: "",
-    published: 1,
-  },
-  {
-    slot: "opportunity-creators",
-    image: "/homepage/opportunity-creators.webp",
-    muxPlaybackId: null,
-    width: 1080,
-    height: 1350,
-    title: "For Creators",
-    alt: "Join TNGO as a creator",
-    href: "",
-    published: 1,
-  },
-  {
-    slot: "opportunity-advertise",
-    image: "/homepage/opportunity-advertise.webp",
-    muxPlaybackId: null,
-    width: 1080,
-    height: 1350,
-    title: "Advertise",
-    alt: "Advertise across TNGO",
+    alt: "TNGO TV Gunsmith",
     href: "",
     published: 1,
   },
@@ -509,11 +537,15 @@ export function HomepageView(props: {
   const slotMap = new Map<string, HomeMediaRecord>([...defaultSlotMap, ...d1SlotMap]);
   const heroRecord =
     d1SlotMap.get("hero") ?? sectionImageRecord("hero", heroSection) ?? defaultSlotMap.get("hero");
-  const introRecord = d1SlotMap.get("intro") ?? sectionImageRecord("intro", eventsSection);
+  const introRecord =
+    d1SlotMap.get("intro") ??
+    sectionImageRecord("intro", eventsSection) ??
+    defaultSlotMap.get("intro");
   const brandSpotlightRecord =
+    d1SlotMap.get("product-spotlight") ??
     d1SlotMap.get("channel-brands") ??
     sectionImageRecord("channel-brands", brandsSection) ??
-    defaultSlotMap.get("channel-brands");
+    defaultSlotMap.get("product-spotlight");
   const appScreenRecord = d1SlotMap.get("app-screen");
   const appDownloadSlots = (["app-icon", "app-store", "google-play"] as const)
     .map((slot) => d1SlotMap.get(slot))
@@ -1076,10 +1108,27 @@ export function HomepageView(props: {
               </div>
 
               <div className="p-6 sm:p-8 lg:col-span-7">
-                <SlotVisual
-                  record={activePillarMedia}
-                  fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
-                />
+                {activePillar.id === "social" ? (
+                  <div className="flex items-center justify-center border border-tv-line bg-[#080A09] p-4">
+                    <div className="mx-auto w-full max-w-[340px]">
+                      <SlotVisual
+                        record={activePillarMedia}
+                        fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
+                        aspectClass="aspect-[4/5]"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <SlotVisual
+                    record={activePillarMedia}
+                    videoSrc={
+                      d1SlotMap.has(activePillar.slot)
+                        ? undefined
+                        : DEFAULT_HOME_VIDEOS[activePillar.slot]
+                    }
+                    fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
+                  />
+                )}
                 <div className="mt-5">
                   <span className="tv-mono text-xs font-semibold text-tv-lime">
                     {activePillar.code} / {activePillar.name}
@@ -1130,6 +1179,9 @@ export function HomepageView(props: {
                         <div className={`mx-auto ${ratioConfig.frameClass}`}>
                           <SlotVisual
                             record={slotMap.get(fmt.slot)}
+                            videoSrc={
+                              d1SlotMap.has(fmt.slot) ? undefined : DEFAULT_HOME_VIDEOS[fmt.slot]
+                            }
                             fallbackLabel={fmt.title.toUpperCase()}
                             aspectClass={ratioConfig.aspectClass}
                           />
