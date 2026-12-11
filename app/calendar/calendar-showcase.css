@@ -151,16 +151,28 @@
 }
 
 .calShow-eventList {
-  margin-top: 22px;
+  margin-top: 18px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.calShow-eventList::-webkit-scrollbar {
+  display: none;
 }
 
 .calShow-eventRow {
+  flex: 0 0 86%;
+  max-width: 340px;
+  scroll-snap-align: start;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 14px;
   align-items: center;
   border: 1px solid #242926;
   background: #0b0d0c;
@@ -172,11 +184,69 @@
   border-color: #c8e600;
 }
 
+.calShow-mobileNav {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calShow-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.calShow-dot {
+  height: 4px;
+  width: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #2b322e;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    width 180ms ease,
+    background-color 180ms ease;
+}
+
+.calShow-dot[data-active="true"] {
+  width: 28px;
+  background: #c8e600;
+}
+
+.calShow-swipeHint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f9891;
+  white-space: nowrap;
+}
+
 @media (min-width: 960px) {
+  .calShow-eventList {
+    margin-top: 22px;
+    flex-direction: column;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding-bottom: 0;
+  }
+
   .calShow-eventRow {
+    flex: none;
+    max-width: none;
+    scroll-snap-align: none;
     grid-template-columns: 250px minmax(0, 1fr) auto;
     gap: 22px;
     padding: 18px 20px;
+  }
+
+  .calShow-mobileNav {
+    display: none;
   }
 }
 
