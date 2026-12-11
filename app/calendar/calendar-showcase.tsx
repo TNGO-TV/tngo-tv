@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "../visitor-navigation";
 import {
   BETA_JAN_FEB_2027_EVENTS,
@@ -92,6 +92,43 @@ function EventRowCard({ event }: { event: MasterCalendarEvent }) {
 export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) {
   const [filter, setFilter] = useState<FilterTab>("beta");
   const [activeOrg, setActiveOrg] = useState<string>(mode === "home" ? "NRL Hunter" : "ALL");
+  const [activeSlide, setActiveSlide] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  function resetCarousel() {
+    setActiveSlide(0);
+    if (listRef.current) {
+      listRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }
+
+  function selectFilter(next: FilterTab) {
+    setFilter(next);
+    resetCarousel();
+  }
+
+  function selectOrg(next: string) {
+    setActiveOrg(next);
+    resetCarousel();
+  }
+
+  function handleCarouselScroll() {
+    const el = listRef.current;
+    if (!el || el.children.length === 0) return;
+    const firstCard = el.children[0] as HTMLElement;
+    const step = firstCard.offsetWidth + 14;
+    if (step <= 0) return;
+    const idx = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollLeft / step)));
+    setActiveSlide(idx);
+  }
+
+  function scrollToSlide(index: number) {
+    const el = listRef.current;
+    if (!el || !el.children[index]) return;
+    const card = el.children[index] as HTMLElement;
+    el.scrollTo({ left: card.offsetLeft, behavior: "smooth" });
+    setActiveSlide(index);
+  }
 
   // Invite-an-organizer form state
   const [organizerName, setOrganizerName] = useState("");
@@ -379,7 +416,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
                 type="button"
                 role="tab"
                 aria-selected={filter === key}
-                onClick={() => setFilter(key)}
+                onClick={() => selectFilter(key)}
                 className={
                   filter === key
                     ? "tv-btn-lime !min-h-[38px] !px-4 !text-xs"
@@ -408,7 +445,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
             type="button"
             role="tab"
             aria-selected={selectedOrg === "ALL"}
-            onClick={() => setActiveOrg("ALL")}
+            onClick={() => selectOrg("ALL")}
             className={
               selectedOrg === "ALL"
                 ? "tv-btn-lime !min-h-[36px] !px-3.5 !text-[11px]"
@@ -424,7 +461,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
             type="button"
             role="tab"
             aria-selected={selectedOrg === org.name}
-            onClick={() => setActiveOrg(org.name)}
+            onClick={() => selectOrg(org.name)}
             className={
               selectedOrg === org.name
                 ? "tv-btn-lime !min-h-[36px] !px-3.5 !text-[11px]"
@@ -436,11 +473,37 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         ))}
       </div>
 
-      <div className="calShow-eventList">
+      <div
+        ref={listRef}
+        onScroll={handleCarouselScroll}
+        className="calShow-eventList"
+        aria-label="Event schedule"
+      >
         {visibleEvents.map((ev) => (
           <EventRowCard key={ev.id} event={ev} />
         ))}
       </div>
+
+      {visibleEvents.length > 1 ? (
+        <div className="calShow-mobileNav" aria-label="Event slide controls">
+          <div className="calShow-dots">
+            {visibleEvents.map((ev, index) => (
+              <button
+                key={ev.id}
+                type="button"
+                aria-label={`View event ${index + 1} of ${visibleEvents.length}: ${ev.name}`}
+                aria-current={activeSlide === index ? "true" : undefined}
+                data-active={activeSlide === index ? "true" : "false"}
+                className="calShow-dot"
+                onClick={() => scrollToSlide(index)}
+              />
+            ))}
+          </div>
+          <span className="calShow-swipeHint">
+            {Math.min(activeSlide + 1, visibleEvents.length)} / {visibleEvents.length} · Swipe →
+          </span>
+        </div>
+      ) : null}
 
       {mode === "home" ? (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-tv-line pt-5">
