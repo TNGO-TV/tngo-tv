@@ -69,6 +69,9 @@
     "@lumieducation/h5p-server": {
       "image-size": "2.2.0"
     },
-    "miniflare": "$miniflare"
+    "miniflare": "$miniflare",
+    "posthog-js": {
+      "dompurify": "3.5.0"
+    }
   }
 }

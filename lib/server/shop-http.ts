@@ -75,7 +75,13 @@ export async function shopRoute(request: Request, parts: string[]) {
       if (denied) return denied;
     }
     if (request.method === "GET" && path === "products")
-      return json(await shopCatalogue(new URL(request.url).searchParams.get("after") ?? "", db));
+      return json(
+        await shopCatalogue(new URL(request.url).searchParams.get("after") ?? "", db, {
+          query: new URL(request.url).searchParams.get("q") ?? "",
+          collection: new URL(request.url).searchParams.get("collection") ?? "",
+          sort: new URL(request.url).searchParams.get("sort") ?? "",
+        }),
+      );
     if (request.method === "GET" && parts[0] === "products" && parts.length === 2) {
       try {
         return json({ product: await shopProduct(parts[1], db) });

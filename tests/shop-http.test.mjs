@@ -92,7 +92,7 @@ async function fixture(t) {
                   : JSON.stringify(data),
             }),
       }),
-      { params: Promise.resolve({ path: path.split("/") }) },
+      { params: Promise.resolve({ path: path.split("?")[0].split("/") }) },
     );
   return { ...f, shop, dispatch, setUser, stored, providerCalls: () => providerCalls };
 }
@@ -310,4 +310,38 @@ test("missing and unpublished products retain an empty public frame without fail
   assert.equal(draft.status, 200);
   assert.deepEqual(await draft.json(), { product: null });
   assert.equal((await (await f.dispatch("products")).json()).products.length, 0);
+});
+
+test("Studio read tabs authorize every role and omit bulk contact/provider data", async (t) => {
+  const f = await fixture(t);
+  const marker = "PRIVATE_STUDIO_SENTINEL";
+  f.raw
+    .prepare(
+      "INSERT INTO shop_orders(id,account_user_id,checkout_key,amount_minor,currency,status,shipping_json,stripe_session_id) VALUES('read-only-order','clerk:user_a','read-only-key',2500,'USD','paid',?,?)",
+    )
+    .run(JSON.stringify({ name: marker, email: marker, address: { line1: marker } }), marker);
+  f.raw.exec(
+    "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('shop_editor','org_tngo','editor@fixture.test','brand_editor','active')",
+  );
+  for (const identity of [null, "a", "editor", "owner"]) {
+    f.setUser(identity);
+    for (const tab of ["products", "orders", "refunds", "credits"]) {
+      const check = await f.dispatch(`studio?tab=${tab}`);
+      assert.equal(check.status, identity === "owner" ? 200 : identity ? 403 : 401);
+    }
+    const result = await f.dispatch("studio");
+    assert.equal(result.status, identity === "owner" ? 200 : identity ? 403 : 401);
+    if (identity === "owner") {
+      const data = await result.json();
+      assert.deepEqual(Object.keys(data).sort(), ["next", "products", "scope"]);
+      assert.doesNotMatch(JSON.stringify(data), /PRIVATE_STUDIO_SENTINEL|shipping|stripe_/);
+    }
+  }
+  for (const tab of ["products", "orders", "refunds", "credits"]) {
+    const response = await f.dispatch(`studio?tab=${tab}`);
+    const data = await response.json();
+    assert.deepEqual(Object.keys(data).sort(), ["next", "scope", tab].sort());
+    assert.doesNotMatch(JSON.stringify(data), /PRIVATE_STUDIO_SENTINEL|shipping/);
+  }
+  assert.equal(f.providerCalls(), 0);
 });

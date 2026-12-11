@@ -484,7 +484,7 @@ test("merchandise pagination keeps older records reachable with stable cursors",
   const first = await f.shop.shopStudio(f.db);
   assert.equal(first.products.length, 100);
   assert.ok(first.next.products);
-  assert.equal(first.credits.length, 0);
+  assert.equal("credits" in first, false);
   const second = await f.shop.shopStudio(f.db, "products", first.next.products);
   assert.equal(second.products.length, 5);
   assert.equal(second.next.products, null);

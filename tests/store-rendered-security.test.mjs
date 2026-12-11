@@ -1,0 +1,171 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { launchBrowser } from "./support/browser.mjs";
+import { AGE_COOKIE } from "../scripts/acceptance/rendered-pages-rules.mjs";
+
+// Real built entry points; all data and identity live only in the disposable local Worker.
+// No cart, purchase, fulfilment, payment or external provider requests are made.
+test(
+  "store entry points render safe ordinary goods, complete pages and lazy owner tabs",
+  { timeout: 180000 },
+  async () => {
+    const owner = {
+      route: "/studio/merchandise",
+      identity: { id: "fixture_owner", email: "owner@tngo.test" },
+      fixture: "tests/fixtures/pages/store-security.sql",
+    };
+    const worker = await startCheckerWorker(process.cwd(), [owner]);
+    let browser;
+    try {
+      browser = await launchBrowser(chromium);
+      const sanitizerPage = await browser.newPage();
+      await sanitizerPage.addScriptTag({ path: "node_modules/dompurify/dist/purify.js" });
+      const sanitized = await sanitizerPage.evaluate(() => ({
+        version: window.DOMPurify.version,
+        html: window.DOMPurify.sanitize("<p>Cotton cap &amp; tote</p>"),
+      }));
+      assert.equal(sanitized.version, "3.5.0");
+      assert.equal(sanitized.html, "<p>Cotton cap &amp; tote</p>");
+      await sanitizerPage.close();
+      for (const width of [390, 1440, 1920]) {
+        const context = await browser.newContext({ viewport: { width, height: 1000 } });
+        await context.route("**/*", (route) =>
+          new URL(route.request().url()).origin === worker.origin
+            ? route.continue()
+            : route.abort(),
+        );
+        await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
+        const page = await context.newPage();
+        const errors = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        const response = await page.goto(worker.origin + "/shop", { waitUntil: "networkidle" });
+        assert.equal(response.status(), 200);
+        assert.doesNotMatch(
+          await response.text(),
+          /PRIVATE_READ_SENTINEL|987654|PRIVATE_PROVIDER_SENTINEL/,
+        );
+        assert.equal(await page.locator(".storeCard").count(), 24);
+        const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+        assert.doesNotMatch(ld, /[<>&\u2028\u2029]/);
+        assert.ok(JSON.parse(ld)["@graph"]);
+        assert.equal(
+          await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
+          false,
+        );
+        if (width === 390) {
+          const seen = [];
+          while (true) {
+            seen.push(
+              ...(await page
+                .locator(".storeCard")
+                .evaluateAll((cards) => cards.map((c) => c.getAttribute("href")))),
+            );
+            const next = page.getByRole("link", { name: "Next page", exact: true });
+            if (!(await next.count())) break;
+            const target = await next.getAttribute("href");
+            const previousFirst = await page.locator(".storeCard").first().getAttribute("href");
+            await next.click();
+            await page.waitForURL(worker.origin + target);
+            await page.waitForFunction(
+              (previous) => document.querySelector(".storeCard")?.getAttribute("href") !== previous,
+              previousFirst,
+            );
+            await page.waitForLoadState("networkidle");
+          }
+          assert.equal(seen.length, 61);
+          assert.equal(new Set(seen).size, 61);
+          assert.ok(seen.slice(0, 21).every((href) => Number(href.slice(-3)) % 3 === 0));
+          await page.getByRole("link", { name: "First page", exact: true }).click();
+          await page.getByRole("searchbox").fill("Cotton Works");
+          await page.getByRole("combobox", { name: "Sort products" }).selectOption("price-desc");
+          await page.getByRole("button", { name: "Apply", exact: true }).click();
+          await page.waitForLoadState("networkidle");
+          assert.match(page.url(), /sort=price-desc/);
+          assert.equal(await page.locator(".storeCard").count(), 24);
+          await page.getByRole("link", { name: "Next page", exact: true }).click();
+          await page.waitForLoadState("networkidle");
+          await page.waitForFunction(() => document.querySelectorAll(".storeCard").length === 6);
+          assert.equal(await page.locator(".storeCard").count(), 6);
+        }
+        const detail = await page.goto(worker.origin + "/shop/cotton-cap-000", {
+          waitUntil: "networkidle",
+        });
+        assert.equal(detail.status(), 200);
+        assert.doesNotMatch(
+          await detail.text(),
+          /PRIVATE_READ_SENTINEL|PRIVATE_PROVIDER_SENTINEL|987654/,
+        );
+        assert.ok(
+          await page.getByText("Guest checkout is currently unavailable.", { exact: true }).count(),
+        );
+        assert.equal(await page.locator('input[type="email"]').count(), 0);
+        const productLd = await page
+          .locator('script[type="application/ld+json"]')
+          .first()
+          .textContent();
+        assert.doesNotMatch(productLd, /[<>&\u2028\u2029]/);
+        assert.equal(JSON.parse(productLd)["@graph"][0].name, "Limited cotton cap & tote");
+        assert.equal(
+          await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
+          false,
+        );
+        assert.deepEqual(errors, []);
+        await context.close();
+      }
+      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+      await context.route("**/*", (route) =>
+        new URL(route.request().url()).origin === worker.origin ? route.continue() : route.abort(),
+      );
+      await worker.configure(context, owner);
+      // Match the real Clerk browser-readable session cookie. The generic render checker
+      // defaults to HttpOnly because most pages need only server-side authorization.
+      await context.addCookies(
+        (await context.cookies())
+          .filter((cookie) => cookie.name === "__session")
+          .map((cookie) => ({ ...cookie, httpOnly: false })),
+      );
+      await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
+      const page = await context.newPage();
+      const requests = [];
+      page.on("request", (request) => {
+        if (new URL(request.url()).pathname === "/api/shop/studio") requests.push(request.url());
+      });
+      const productsResponse = page.waitForResponse((response) =>
+        response.url().includes("/api/shop/studio?tab=products"),
+      );
+      await page.goto(worker.origin + "/studio/merchandise", { waitUntil: "networkidle" });
+      assert.equal((await productsResponse).status(), 200);
+      await page.waitForFunction(() => document.querySelector(".ps-shell"));
+      assert.ok(requests.length > 0);
+      assert.ok(requests.every((url) => new URL(url).searchParams.get("tab") === "products"));
+      const ordersResponse = page.waitForResponse((response) =>
+        response.url().includes("/api/shop/studio?tab=orders"),
+      );
+      await page.getByRole("tab", { name: /Orders/ }).click();
+      const orders = await ordersResponse;
+      assert.equal(orders.status(), 200);
+      assert.doesNotMatch(
+        await orders.text(),
+        /PRIVATE_READ_SENTINEL|PRIVATE_PROVIDER_SENTINEL|shipping|stripe_/,
+      );
+      for (const path of [
+        "/api/shop/products/cotton-cap-000",
+        "/shop/feed.xml",
+        "/shop/sitemap.xml",
+      ]) {
+        const response = await context.request.get(worker.origin + path);
+        assert.equal(response.status(), 200);
+        assert.doesNotMatch(
+          await response.text(),
+          /PRIVATE_READ_SENTINEL|PRIVATE_PROVIDER_SENTINEL|987654/,
+        );
+      }
+      await context.close();
+    } finally {
+      await browser?.close();
+      await worker.close();
+    }
+  },
+);
