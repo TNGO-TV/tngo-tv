@@ -946,38 +946,54 @@ export function HomepageView(props: {
             </div>
 
             <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {FORMATS.map((fmt) => (
-                <article
-                  key={fmt.key}
-                  className={`edHomeFormat-${fmt.key} flex flex-col justify-between border border-tv-line bg-tv-ink`}
-                >
-                  <div>
-                    <SlotVisual
-                      record={slotMap.get(fmt.slot)}
-                      fallbackLabel={fmt.title.toUpperCase()}
-                    />
-                    <div className="p-5">
-                      <div className="flex items-center justify-between">
-                        <span className="tv-mono text-xs font-semibold text-tv-lime">
-                          {fmt.code}
+              {FORMATS.map((fmt) => {
+                const ratioConfig =
+                  fmt.key === "stories"
+                    ? { aspectClass: "aspect-[9/16]", frameClass: "w-[175px]", badge: "9:16" }
+                    : fmt.key === "flares"
+                      ? { aspectClass: "aspect-[4/5]", frameClass: "w-[235px]", badge: "4:5" }
+                      : { aspectClass: "aspect-video", frameClass: "w-full", badge: "16:9" };
+                return (
+                  <article
+                    key={fmt.key}
+                    className={`edHomeFormat-${fmt.key} flex flex-col justify-between border border-tv-line bg-tv-ink`}
+                  >
+                    <div>
+                      <div className="relative flex min-h-[330px] items-center justify-center border-b border-tv-line bg-[#080A09] p-5">
+                        <span className="tv-mono absolute top-3 right-3 z-10 rounded border border-tv-line bg-tv-ink/90 px-2 py-0.5 text-[10px] font-bold text-tv-lime">
+                          {ratioConfig.badge}
                         </span>
-                        <span className="tv-mono text-xs text-tv-muted">{fmt.meta}</span>
+                        <div className={`mx-auto ${ratioConfig.frameClass}`}>
+                          <SlotVisual
+                            record={slotMap.get(fmt.slot)}
+                            fallbackLabel={fmt.title.toUpperCase()}
+                            aspectClass={ratioConfig.aspectClass}
+                          />
+                        </div>
                       </div>
-                      <h3 className="mt-2 text-xl font-bold text-white">{fmt.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-tv-muted">{fmt.body}</p>
+                      <div className="p-5">
+                        <div className="flex items-center justify-between">
+                          <span className="tv-mono text-xs font-semibold text-tv-lime">
+                            {fmt.code}
+                          </span>
+                          <span className="tv-mono text-xs text-tv-muted">{fmt.meta}</span>
+                        </div>
+                        <h3 className="mt-2 text-xl font-bold text-white">{fmt.title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-tv-muted">{fmt.body}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="border-t border-tv-line px-5 py-4">
-                    <Link
-                      prefetch={false}
-                      href={fmt.href}
-                      className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
-                    >
-                      {fmt.cta} →
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="border-t border-tv-line px-5 py-4">
+                      <Link
+                        prefetch={false}
+                        href={fmt.href}
+                        className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
+                      >
+                        {fmt.cta} →
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
