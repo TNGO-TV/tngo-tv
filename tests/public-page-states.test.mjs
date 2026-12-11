@@ -180,6 +180,7 @@ const loadHomeView = (viewport) =>
     SiteHeader: () => null,
     TngoAgeGate: () => null,
     TngoActionIcon: ({ kind }) => React.createElement("svg", { "data-icon": kind }),
+    CalendarShowcase: () => React.createElement("div", { "data-calendar-showcase": "home" }),
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
     hasCustomerSession: () => false,
     subscribeCustomerSession: () => () => {},
