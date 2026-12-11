@@ -50,11 +50,8 @@ export function PolicyFooter() {
       </div>
       <div className="legalFooterProp65" aria-label="Proposition 65 and Lead Warning">
         <span>
-          <strong>⚠ PROP 65 WARNING:</strong> Cancer and Reproductive Harm —{" "}
-          <a href="https://www.P65Warnings.ca.gov" target="_blank" rel="noopener noreferrer">
-            www.P65Warnings.ca.gov
-          </a>
-          .{" "}
+          <strong>⚠ PROP 65 WARNING:</strong> Cancer and Reproductive Harm —
+          www.P65Warnings.ca.gov.{" "}
         </span>
         <span>
           <strong>LEAD WARNING:</strong> Discharging or cleaning firearms, or handling ammunition,
