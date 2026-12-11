@@ -1,3 +1,10 @@
+import {
+  readTags,
+  readSpecs,
+  readVariants,
+  readGallery,
+  readDimensions,
+} from "../domain/shop-read-dto";
 import { logError } from "./log";
 import { getD1 } from "../../db";
 
@@ -104,14 +111,6 @@ function optionalShopInt(value: unknown, minimum: number, maximum: number): numb
   if (value === undefined || value === null || value === "") return null;
   return shopInteger(value, minimum, maximum);
 }
-function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {
-  if (!raw) return fallback;
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
 export function shopInteger(value: unknown, minimum: number, maximum: number): number {
   if (
     typeof value !== "number" ||
@@ -127,24 +126,137 @@ export function shopKey(value: unknown): string {
   if (!/^[a-zA-Z0-9_-]{8,80}$/.test(text)) throw new ShopError("SHOP_INPUT_INVALID");
   return text;
 }
-export async function shopCatalogue(cursor = "", db: ShopDatabase = getD1()) {
-  if (cursor.length > 200) throw new ShopError("SHOP_INPUT_INVALID");
-  const result = await db
-    .prepare(
-      "SELECT * FROM shop_products WHERE status='published' AND (?='' OR id>?) ORDER BY featured DESC, id LIMIT 25",
-    )
-    .bind(cursor, cursor)
-    .all<ShopProduct>();
-  const products = (result.results ?? []).slice(0, 24);
+const LISTING_FIELDS =
+  "id,slug,title,price_minor,currency,stock,image_key,brand,collection,compare_at_minor,member_discount_pct,loyalty_points_multiplier,badge,image_alt,featured";
+const PUBLIC_FIELDS =
+  "id,slug,title,price_minor,currency,stock,image_key,brand,collection,compare_at_minor,member_discount_pct,loyalty_points_multiplier,badge,image_alt,featured,sku,subtitle,description,category,tags_json,fulfillment_type,requires_ffl,age_gate,requires_adult_signature,gtin,mpn,condition,specs_json,variants_json,video_url,seo_title,seo_description,gallery_json,updated_at";
+const STUDIO_FIELDS =
+  "id,slug,title,price_minor,currency,stock,image_key,brand,collection,compare_at_minor,member_discount_pct,loyalty_points_multiplier,badge,image_alt,featured,sku,subtitle,description,category,tags_json,fulfillment_type,requires_ffl,age_gate,requires_adult_signature,gtin,mpn,condition,specs_json,variants_json,video_url,seo_title,seo_description,gallery_json,updated_at,status,version,cost_minor,weight_grams,dimensions_json,low_stock_threshold,seo_focus_keyword,created_at";
+export type CatalogueOptions = { query?: string; collection?: string; sort?: string };
+export async function shopCatalogue(
+  cursor = "",
+  db: ShopDatabase = getD1(),
+  options: CatalogueOptions = {},
+) {
+  const query = (options.query ?? "").trim().toLowerCase();
+  const collection = options.collection === "tngo-collabs" ? "tngo-collabs" : "all";
+  const sort = ["price-asc", "price-desc"].includes(options.sort ?? "")
+    ? options.sort!
+    : "featured";
+  if (cursor.length > 4000) throw new ShopError("SHOP_INPUT_INVALID");
+  let after: [number, number, string] | null = null;
+  if (cursor) {
+    try {
+      const value = JSON.parse(decodeURIComponent(cursor));
+      if (
+        !Array.isArray(value) ||
+        value.length !== 6 ||
+        value[0] !== query ||
+        value[1] !== collection ||
+        value[2] !== sort ||
+        ![0, 1].includes(value[3]) ||
+        !Number.isSafeInteger(value[4]) ||
+        typeof value[5] !== "string" ||
+        !value[5]
+      )
+        throw new Error();
+      after = [value[3], value[4], value[5]];
+    } catch {
+      throw new ShopError("SHOP_INPUT_INVALID");
+    }
+  }
+  const collabText = "LOWER(title || ' ' || slug || ' ' || COALESCE(badge,''))";
+  const conditions = ["status='published'"];
+  if (collection === "tngo-collabs")
+    conditions.push(
+      `(collection IN ('tngo-collabs','kit-boxes') OR ${["collab", "cerakote", "kit", "box", "limited", "edition"].map((word) => `instr(${collabText}, '${word}') > 0`).join(" OR ")})`,
+    );
+  const order =
+    sort === "featured"
+      ? "COALESCE(featured,0) DESC,id"
+      : `price_minor ${sort === "price-asc" ? "ASC" : "DESC"},COALESCE(featured,0) DESC,id`;
+  const matched: ShopProduct[] = [];
+  // SQLite LOWER is ASCII-only. Filter display text in JS to retain the storefront's
+  // Unicode case-folding and literal substring semantics, scanning only light rows.
+  while (matched.length < 25) {
+    const where = [...conditions],
+      args: (string | number)[] = [];
+    if (after) {
+      const [featured, price, id] = after;
+      const tie = "(COALESCE(featured,0) < ? OR (COALESCE(featured,0) = ? AND id > ?))";
+      if (sort === "featured") {
+        where.push(tie);
+        args.push(featured, featured, id);
+      } else {
+        where.push(
+          `(price_minor ${sort === "price-asc" ? ">" : "<"} ? OR (price_minor = ? AND ${tie}))`,
+        );
+        args.push(price, price, featured, featured, id);
+      }
+    }
+    const batchSize = query ? 100 : 25;
+    const result = await db
+      .prepare(
+        `SELECT ${LISTING_FIELDS} FROM shop_products WHERE ${where.join(" AND ")} ORDER BY ${order} LIMIT ?`,
+      )
+      .bind(...args, batchSize)
+      .all<ShopProduct>();
+    const batch = result.results ?? [];
+    matched.push(
+      ...batch.filter(
+        (row) =>
+          !query ||
+          `${row.title} ${row.slug} ${row.brand ?? ""} ${row.badge ?? ""}`
+            .toLowerCase()
+            .includes(query),
+      ),
+    );
+    const lastScanned = batch.at(-1);
+    if (batch.length < batchSize || !lastScanned) break;
+    after = [lastScanned.featured ?? 0, lastScanned.price_minor, lastScanned.id];
+  }
+  const rows = matched.slice(0, 24),
+    last = rows.at(-1);
   return {
-    products: products.map(publicProduct),
-    next: (result.results ?? []).length > 24 ? products.at(-1)?.id : null,
+    products: rows.map(publicListing),
+    next:
+      matched.length > 24 && last
+        ? encodeURIComponent(
+            JSON.stringify([
+              query,
+              collection,
+              sort,
+              last.featured ?? 0,
+              last.price_minor,
+              last.id,
+            ]),
+          )
+        : null,
+  };
+}
+export function publicListing(row: ShopProduct) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    price_minor: row.price_minor,
+    currency: row.currency,
+    stock: row.stock,
+    image: row.image_key ? `/api/shop/images/${encodeURIComponent(row.id)}` : null,
+    brand: row.brand ?? null,
+    collection: row.collection ?? "all",
+    compare_at_minor: row.compare_at_minor ?? null,
+    member_discount_pct: row.member_discount_pct ?? 10,
+    loyalty_points_multiplier: row.loyalty_points_multiplier ?? 10,
+    badge: row.badge ?? null,
+    featured: Boolean(row.featured),
+    image_alt: row.image_alt ?? null,
   };
 }
 export async function listPublishedShopProductsForSeo(db: ShopDatabase = getD1()) {
   const result = await db
     .prepare(
-      "SELECT * FROM shop_products WHERE status='published' ORDER BY updated_at DESC, id LIMIT 500",
+      `SELECT ${PUBLIC_FIELDS} FROM shop_products WHERE status='published' ORDER BY updated_at DESC, id LIMIT 500`,
     )
     .all<ShopProduct>();
   return (result.results ?? []).map(publicProduct);
@@ -161,7 +273,7 @@ export async function listFeaturedBrandProducts(
   const [rows, countRow] = await Promise.all([
     db
       .prepare(
-        "SELECT * FROM shop_products WHERE status='published' AND LOWER(TRIM(COALESCE(brand,'')))=LOWER(?) ORDER BY featured DESC, updated_at DESC, id LIMIT ?",
+        `SELECT ${LISTING_FIELDS} FROM shop_products WHERE status='published' AND LOWER(TRIM(COALESCE(brand,'')))=LOWER(?) ORDER BY featured DESC, updated_at DESC, id LIMIT ?`,
       )
       .bind(cleaned, cap)
       .all<ShopProduct>(),
@@ -173,7 +285,7 @@ export async function listFeaturedBrandProducts(
       .first<{ count: number }>(),
   ]);
   return {
-    products: (rows.results ?? []).slice(0, 4).map(publicProduct),
+    products: (rows.results ?? []).slice(0, 4).map(publicListing),
     totalCount: Number(countRow?.count ?? 0),
   };
 }
@@ -192,7 +304,7 @@ export function publicProduct(row: ShopProduct) {
     description: row.description ?? null,
     collection: row.collection ?? "all",
     category: row.category ?? null,
-    tags: safeJsonParse<string[]>(row.tags_json, []),
+    tags: readTags(row.tags_json),
     compare_at_minor: row.compare_at_minor ?? null,
     member_discount_pct: row.member_discount_pct ?? 10,
     loyalty_points_multiplier: row.loyalty_points_multiplier ?? 10,
@@ -205,28 +317,19 @@ export function publicProduct(row: ShopProduct) {
     condition: row.condition ?? "new",
     featured: Boolean(row.featured),
     badge: row.badge ?? null,
-    specs: safeJsonParse<Array<{ label: string; value: string }>>(row.specs_json, []),
-    variants: safeJsonParse<
-      Array<{
-        id: string;
-        title: string;
-        sku: string;
-        priceMinor: number;
-        stock: number;
-        options: Record<string, string>;
-      }>
-    >(row.variants_json, []),
+    specs: readSpecs(row.specs_json),
+    variants: readVariants(row.variants_json),
     video_url: row.video_url ?? null,
     seo_title: row.seo_title ?? null,
     seo_description: row.seo_description ?? null,
     image_alt: row.image_alt ?? null,
-    gallery: safeJsonParse<Array<{ id: string; url: string; alt: string }>>(row.gallery_json, []),
+    gallery: readGallery(row.gallery_json),
     updated_at: row.updated_at ?? null,
   };
 }
 export async function shopProduct(slug: string, db: ShopDatabase = getD1()) {
   const row = await db
-    .prepare("SELECT * FROM shop_products WHERE slug=? AND status='published'")
+    .prepare(`SELECT ${PUBLIC_FIELDS} FROM shop_products WHERE slug=? AND status='published'`)
     .bind(shopText(slug))
     .first<ShopProduct>();
   if (!row) throw new ShopError("SHOP_NOT_FOUND", 404);
@@ -773,13 +876,13 @@ export async function syncShopProductGalleryJson(productId: string, db: ShopData
     .run();
   return gallery;
 }
-export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = "") {
+export async function shopStudio(db: ShopDatabase = getD1(), tab = "products", cursor = "") {
   const tables = {
-    products: { table: "shop_products", key: "id", fields: "*" },
+    products: { table: "shop_products", key: "id", fields: STUDIO_FIELDS },
     orders: {
       table: "shop_orders",
       key: "id",
-      fields: "id,amount_minor,currency,status,refunded_minor,created_at,shipping_json",
+      fields: "id,amount_minor,currency,status,refunded_minor,created_at",
     },
     refunds: {
       table: "shop_refund_requests",
@@ -792,8 +895,8 @@ export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = 
       fields: "stripe_refund_id,order_id,amount_minor,currency,created_at",
     },
   };
-  if ((tab && !Object.hasOwn(tables, tab)) || cursor.length > 300 || (cursor && !tab))
-    throw new ShopError("SHOP_INPUT_INVALID");
+  tab = tab || "products";
+  if (!Object.hasOwn(tables, tab) || cursor.length > 300) throw new ShopError("SHOP_INPUT_INVALID");
   let created = "",
     id = "";
   if (cursor) {
@@ -818,7 +921,7 @@ export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = 
     next: Record<string, string | null> = {};
   await Promise.all(
     Object.entries(tables)
-      .filter(([name]) => !tab || name === tab)
+      .filter(([name]) => name === tab)
       .map(async ([name, source]) => {
         const { results } = await db
           .prepare(
@@ -840,18 +943,13 @@ export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = 
             .bind(...rows.map((row) => row.id))
             .all<ShopLine & { order_id: string }>();
           output[name] = rows.map((row) => {
-            const { shipping_json, ...order } = row;
-            let shipping: unknown = {};
-            try {
-              shipping = JSON.parse(String(shipping_json));
-            } catch (error) {
-              if (error instanceof SyntaxError) error.message = "Invalid stored JSON";
-              if (!(error instanceof Error && error.name === "AbortError"))
-                logError("payments.shop.shipping", error);
-            }
             return {
-              ...order,
-              shipping,
+              id: row.id,
+              amount_minor: row.amount_minor,
+              currency: row.currency,
+              status: row.status,
+              refunded_minor: row.refunded_minor,
+              created_at: row.created_at,
               items: (lines ?? [])
                 .filter((line) => line.order_id === row.id)
                 .map((line) => ({
@@ -862,7 +960,22 @@ export async function shopStudio(db: ShopDatabase = getD1(), tab = "", cursor = 
                 })),
             };
           });
-        } else output[name] = rows;
+        } else if (name === "products")
+          output[name] = rows.map((row) => {
+            const dto = Object.fromEntries(STUDIO_FIELDS.split(",").map((key) => [key, row[key]]));
+            return {
+              ...dto,
+              tags_json: JSON.stringify(readTags(row.tags_json as string)),
+              specs_json: JSON.stringify(readSpecs(row.specs_json as string)),
+              variants_json: JSON.stringify(readVariants(row.variants_json as string)),
+              gallery_json: JSON.stringify(readGallery(row.gallery_json as string)),
+              dimensions_json: JSON.stringify(readDimensions(row.dimensions_json as string)),
+            };
+          });
+        else
+          output[name] = rows.map((row) =>
+            Object.fromEntries(source.fields.split(",").map((key) => [key, row[key]])),
+          );
       }),
   );
   return { ...output, next };

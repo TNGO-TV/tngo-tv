@@ -1,5 +1,4 @@
 "use client";
-import { useMemo, useState } from "react";
 import Link from "next/link";
 import { shopMoney } from "../../lib/domain/shop-money";
 
@@ -30,33 +29,27 @@ function pointsEarned(priceMinor: number, multiplier = 10) {
   return Math.floor((priceMinor / 100) * Math.max(0, multiplier));
 }
 
-export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) {
-  const [query, setQuery] = useState("");
-  const [collection, setCollection] = useState<"all" | "tngo-collabs">("all");
-  const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc">("featured");
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let list = [...products];
-    if (collection === "tngo-collabs") {
-      list = list.filter(
-        (p) =>
-          p.collection === "tngo-collabs" ||
-          p.collection === "kit-boxes" ||
-          /collab|cerakote|kit|box|limited|edition/i.test(`${p.title} ${p.slug} ${p.badge ?? ""}`),
-      );
-    }
-    if (q) {
-      list = list.filter((p) =>
-        `${p.title} ${p.slug} ${p.brand ?? ""} ${p.badge ?? ""}`.toLowerCase().includes(q),
-      );
-    }
-    if (sort === "price-asc") list.sort((a, b) => a.price_minor - b.price_minor);
-    if (sort === "price-desc") list.sort((a, b) => b.price_minor - a.price_minor);
-    return list;
-  }, [products, query, collection, sort]);
-
-  if (products.length === 0) {
+export function StoreCatalogue({
+  products,
+  query = "",
+  collection = "all",
+  sort = "featured",
+  after = "",
+  next = null,
+}: {
+  products: StorefrontProduct[];
+  query?: string;
+  collection?: string;
+  sort?: string;
+  after?: string;
+  next?: string | null;
+}) {
+  const pageHref = (cursor = "", selectedCollection = collection) => {
+    const params = new URLSearchParams({ q: query, collection: selectedCollection, sort });
+    if (cursor) params.set("after", cursor);
+    return `/shop?${params.toString()}`;
+  };
+  if (products.length === 0 && !query && collection !== "tngo-collabs" && !after) {
     return (
       <div className="storeEmpty">
         <h2>Store catalogue is preparing for launch</h2>
@@ -78,26 +71,28 @@ export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) 
 
   return (
     <div>
-      <div className="storeControls">
-        <div className="storeFilterTabs" role="tablist" aria-label="Store collections">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={collection === "all"}
+      <form
+        key={`${query}:${collection}:${sort}`}
+        action="/shop"
+        method="get"
+        className="storeControls"
+      >
+        <div className="storeFilterTabs" aria-label="Store collections">
+          <Link
             className="storeFilterTab"
-            onClick={() => setCollection("all")}
+            aria-current={collection !== "tngo-collabs" ? "page" : undefined}
+            href={pageHref("", "all")}
           >
             All Gear
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={collection === "tngo-collabs"}
+          </Link>
+          <Link
             className="storeFilterTab"
-            onClick={() => setCollection("tngo-collabs")}
+            aria-current={collection === "tngo-collabs" ? "page" : undefined}
+            href={pageHref("", "tngo-collabs")}
           >
             TNGO Collabs
-          </button>
+          </Link>
+          <input type="hidden" name="collection" value={collection} />
         </div>
         <div className="storeSearchWrap">
           <label htmlFor="store-search" className="sr-only">
@@ -108,25 +103,28 @@ export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) 
             type="search"
             className="storeSearchInput"
             placeholder="Search gear, brands, collabs, apparel, kits…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            name="q"
+            defaultValue={query}
           />
         </div>
         <select
           aria-label="Sort products"
           className="storeSortSelect"
-          value={sort}
-          onChange={(e) => setSort(e.target.value as "featured" | "price-asc" | "price-desc")}
+          name="sort"
+          defaultValue={sort}
         >
           <option value="featured">Featured</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
         </select>
-      </div>
+        <button type="submit" className="storeBtnGhost">
+          Apply
+        </button>
+      </form>
 
-      {filtered.length > 0 ? (
+      {products.length > 0 ? (
         <div className="storeGrid">
-          {filtered.map((product) => {
+          {products.map((product) => {
             const discountPct = product.member_discount_pct ?? 10;
             const ptsMultiplier = product.loyalty_points_multiplier ?? 10;
             return (
@@ -192,18 +190,25 @@ export function StoreCatalogue({ products }: { products: StorefrontProduct[] }) 
             Try a different search term or switch back to All Gear to browse the full catalogue.
           </p>
           <div className="storeEmptyActions">
-            <button
-              type="button"
-              className="storeBtnGhost"
-              onClick={() => {
-                setQuery("");
-                setCollection("all");
-              }}
-            >
+            <Link href="/shop" className="storeBtnGhost">
               Show all gear
-            </button>
+            </Link>
           </div>
         </div>
+      )}
+      {(after || next) && (
+        <nav className="storeEmptyActions" aria-label="Catalogue pages">
+          {after && (
+            <Link href={pageHref()} className="storeBtnGhost">
+              First page
+            </Link>
+          )}
+          {next && (
+            <Link href={pageHref(next)} className="storeBtnPrimary">
+              Next page
+            </Link>
+          )}
+        </nav>
       )}
     </div>
   );

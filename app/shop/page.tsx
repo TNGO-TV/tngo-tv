@@ -1,3 +1,4 @@
+import { safeJsonLd } from "../../lib/domain/safe-json-ld";
 import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
@@ -42,20 +43,31 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function ShopPage() {
-  const { products } = await shopCatalogue().catch((error) => {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = (await searchParams) ?? {};
+  const param = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : "");
+  const query = param("q"),
+    collection = param("collection"),
+    sort = param("sort");
+  const after = param("after");
+  const { products, next } = await shopCatalogue(after, undefined, {
+    query,
+    collection,
+    sort,
+  }).catch((error) => {
     if (!(error instanceof Error && error.name === "AbortError"))
       logError("payments.shop.catalogue", error);
-    return { products: [] };
+    return { products: [], next: null };
   });
   const jsonLd = buildCatalogueJsonLd(products);
 
   return (
     <div className="storePage">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <AgeGateBoundary />
       <main id="main-content" className="tv-surface">
         <LoyaltyBar />
@@ -133,7 +145,14 @@ export default async function ShopPage() {
               </div>
             </section>
 
-            <StoreCatalogue products={products} />
+            <StoreCatalogue
+              products={products}
+              query={query}
+              collection={collection}
+              sort={sort}
+              after={after}
+              next={next}
+            />
           </div>
         </section>
       </main>

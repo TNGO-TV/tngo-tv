@@ -16,7 +16,6 @@ type Order = {
   refunded_minor: number;
   status: string;
   currency: string;
-  shipping?: { name?: string; email?: string; phone?: string; address?: Record<string, string> };
   items?: { product_id: string; title: string; quantity: number; price_minor: number }[];
 };
 type Refund = { id: string; order_id: string; amount_minor: number; status: string };
@@ -108,15 +107,18 @@ export function MerchandiseView({
   useEffect(() => {
     if (!authorized || !hasCustomerSession()) return;
     const controller = new AbortController();
-    request<Dashboard>("", { signal: controller.signal })
+    request<Partial<Dashboard>>(`?tab=${tab}`, { signal: controller.signal })
       .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+        if (!controller.signal.aborted) {
+          setError("");
+          setData({ products: [], orders: [], refunds: [], credits: [], ...result });
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setError("Unavailable. Retry.");
       });
     return () => controller.abort();
-  }, [authorized, version]);
+  }, [authorized, version, tab]);
 
   const reload = () => setVersion((value) => value + 1);
 
@@ -327,7 +329,7 @@ export function MerchandiseView({
         </div>
         <div className="ps-kpi">
           <p className="ps-kpi-label">Orders</p>
-          <p className="ps-kpi-value">{data.orders.length}</p>
+          <p className="ps-kpi-value">{tab === "orders" ? data.orders.length : "—"}</p>
           <p className="ps-kpi-sub">2A isolated checkout</p>
         </div>
       </section>
@@ -607,19 +609,6 @@ export function MerchandiseView({
                         <p>{shopMoney(item.price_minor * item.quantity)}</p>
                       </div>
                     ))}
-                    {order.shipping?.name && (
-                      <address>
-                        {order.shipping.name}
-                        <br />
-                        {Object.values(order.shipping.address ?? {})
-                          .filter(Boolean)
-                          .join(", ")}
-                        <br />
-                        {order.shipping.email}
-                        <br />
-                        {order.shipping.phone}
-                      </address>
-                    )}
                   </div>
                 </details>
                 {["paid", "partially_refunded"].includes(order.status) && (

@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { safeJsonLd } from "../../../lib/domain/safe-json-ld";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopShell } from "../shop-shell";
@@ -6,13 +8,15 @@ import { ShopError, shopProduct } from "../../../lib/server/shop";
 import { buildProductJsonLd, SHOP_ORIGIN } from "../../../lib/domain/shop-seo";
 import { getCustomerUser } from "../../customer-auth";
 
+const getProduct = cache((slug: string) => shopProduct(slug));
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ product: string }>;
 }): Promise<Metadata> {
   const { product: slug } = await params;
-  const product = await shopProduct(slug).catch(() => null);
+  const product = await getProduct(slug).catch(() => null);
   if (!product) {
     return {
       title: "Product | TNGO Store",
@@ -61,7 +65,7 @@ export async function generateMetadata({
 export default async function ProductPage({ params }: { params: Promise<{ product: string }> }) {
   const { product: slug } = await params;
   const [product, user] = await Promise.all([
-    shopProduct(slug).catch((error) => {
+    getProduct(slug).catch((error) => {
       if (error instanceof ShopError && error.status === 404) notFound();
       throw error;
     }),
@@ -99,10 +103,7 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
 
   return (
     <ShopShell>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <ShopApp mode="product" id={slug} initialProduct={product} viewer={user?.accountUserId} />
     </ShopShell>
   );

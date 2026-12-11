@@ -295,6 +295,10 @@
   gap: 4px;
 }
 .storeFilterTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid var(--st-line);
@@ -314,7 +318,7 @@
   border-color: var(--st-ink);
   color: var(--st-ink);
 }
-.storeFilterTab[aria-selected="true"] {
+.storeFilterTab[aria-current="page"] {
   border-color: var(--st-ink);
   background: var(--st-ink);
   color: var(--st-lime);
