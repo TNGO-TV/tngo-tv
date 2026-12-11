@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { optimizeImageForSlot } from "../../../lib/client/image-optimizer";
 import "./brand-onboarding.css";
 
 type FeaturedDraft = {
@@ -18,35 +19,43 @@ type PendingImage = {
 };
 
 async function normaliseBanner16x9(file: File): Promise<PendingImage> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1920;
-    canvas.height = 1080;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas unavailable.");
-    const targetRatio = 16 / 9;
-    const srcRatio = bitmap.width / bitmap.height;
-    let sx = 0;
-    let sy = 0;
-    let sw = bitmap.width;
-    let sh = bitmap.height;
-    if (srcRatio > targetRatio) {
-      sw = Math.round(bitmap.height * targetRatio);
-      sx = Math.round((bitmap.width - sw) / 2);
-    } else {
-      sh = Math.round(bitmap.width / targetRatio);
-      sy = Math.round((bitmap.height - sh) / 2);
-    }
-    ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, 1920, 1080);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/webp", 0.92),
-    );
-    if (!blob) throw new Error("Could not process banner image.");
-    return { blob, previewUrl: URL.createObjectURL(blob), name: file.name };
-  } finally {
-    bitmap.close();
-  }
+  const optimized = await optimizeImageForSlot(file, {
+    width: 1920,
+    height: 1080,
+    fit: "cover",
+    outputMime: "image/webp",
+    quality: 0.9,
+    maxBytes: 2 * 1024 * 1024,
+  });
+  return { blob: optimized, previewUrl: URL.createObjectURL(optimized), name: optimized.name };
+}
+
+async function normaliseLogo(file: File): Promise<PendingImage> {
+  const optimized = await optimizeImageForSlot(file, {
+    width: 1800,
+    height: 600,
+    safeWidth: 1620,
+    safeHeight: 420,
+    fit: "contain",
+    outputMime: "image/webp",
+    quality: 0.92,
+    maxBytes: 2 * 1024 * 1024,
+  });
+  return { blob: optimized, previewUrl: URL.createObjectURL(optimized), name: optimized.name };
+}
+
+async function normaliseMark(file: File): Promise<PendingImage> {
+  const optimized = await optimizeImageForSlot(file, {
+    width: 1200,
+    height: 1200,
+    safeWidth: 960,
+    safeHeight: 960,
+    fit: "contain",
+    outputMime: "image/webp",
+    quality: 0.92,
+    maxBytes: 2 * 1024 * 1024,
+  });
+  return { blob: optimized, previewUrl: URL.createObjectURL(optimized), name: optimized.name };
 }
 
 function parsePriceToMinor(raw: string): number {
@@ -373,10 +382,11 @@ export function BrandOnboardingForm() {
 
             {/* 2. Artwork Dropzones */}
             <section className="bo-card">
-              <h2 className="bo-card-title">2. Brand Artwork (Auto-Framed)</h2>
+              <h2 className="bo-card-title">2. Brand Artwork (Auto-Framed &amp; Optimized)</h2>
               <p className="bo-card-sub">
-                Drop any landscape hero photo — we automatically frame it to 1920×1080 WebP for both
-                desktop and mobile.
+                Drop any raw PNG, JPG, WebP, or SVG — no resizing or compressing needed. We
+                automatically frame your hero banner, keep your logo crisp and transparent, and
+                optimize every file in your browser.
               </p>
 
               <div className="bo-grid-2">
@@ -384,7 +394,7 @@ export function BrandOnboardingForm() {
                   <input
                     ref={bannerRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/*"
                     hidden
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
@@ -400,7 +410,7 @@ export function BrandOnboardingForm() {
                     {banner ? `✓ Banner: ${banner.name}` : "Upload Hero Banner (16:9)"}
                   </strong>
                   <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
-                    Any landscape JPG/PNG/WebP
+                    Any JPG, PNG or WebP — auto-framed to 1920×1080
                   </p>
                 </div>
 
@@ -408,21 +418,21 @@ export function BrandOnboardingForm() {
                   <input
                     ref={logoRef}
                     type="file"
-                    accept="image/png,image/webp"
+                    accept="image/*,.svg"
                     hidden
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      setLogo({
-                        blob: file,
-                        previewUrl: URL.createObjectURL(file),
-                        name: file.name,
-                      });
+                      try {
+                        setLogo(await normaliseLogo(file));
+                      } catch (err) {
+                        setError((err as Error).message);
+                      }
                     }}
                   />
-                  <strong>{logo ? `✓ Logo: ${logo.name}` : "Upload Horizontal Logo (PNG)"}</strong>
+                  <strong>{logo ? `✓ Logo: ${logo.name}` : "Upload Horizontal Logo"}</strong>
                   <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
-                    Transparent PNG for dark background
+                    Any PNG, WebP or SVG — auto-fitted with transparency
                   </p>
                 </div>
               </div>
@@ -435,21 +445,24 @@ export function BrandOnboardingForm() {
                 <input
                   ref={markRef}
                   type="file"
-                  accept="image/png,image/webp,image/jpeg"
+                  accept="image/*,.svg"
                   hidden
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    setMark({
-                      blob: file,
-                      previewUrl: URL.createObjectURL(file),
-                      name: file.name,
-                    });
+                    try {
+                      setMark(await normaliseMark(file));
+                    } catch (err) {
+                      setError((err as Error).message);
+                    }
                   }}
                 />
                 <strong>
                   {mark ? `✓ Mark: ${mark.name}` : "Optional: Square Avatar / Brand Mark"}
                 </strong>
+                <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
+                  Any PNG, JPG, WebP or SVG — auto-fitted to 1:1
+                </p>
               </div>
             </section>
 

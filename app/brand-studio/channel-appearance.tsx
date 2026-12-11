@@ -7,6 +7,7 @@ import {
   channelArtworkTemplatePath,
   type ChannelArtworkSlot,
 } from "../../lib/domain/channel-studio";
+import { optimizeImageForSlot } from "../../lib/client/image-optimizer";
 import "./appearance-tools.css";
 
 type ArtworkSpec = {
@@ -83,22 +84,6 @@ function ArtworkStatus({ status }: { status: string }) {
       {status.replaceAll("_", " ")}
     </span>
   );
-}
-
-function readImageSize(file: File) {
-  return new Promise<{ width: number; height: number }>((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.onload = () => {
-      resolve({ width: image.naturalWidth, height: image.naturalHeight });
-      URL.revokeObjectURL(url);
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("The selected artwork could not be read as an image."));
-    };
-    image.src = url;
-  });
 }
 
 class ArtworkRequestError extends Error {
@@ -224,22 +209,30 @@ export default function ChannelAppearance({
     setError("");
     setNotice("");
     try {
-      if (!spec.mimeTypes.includes(file.type))
-        throw new Error(`${spec.title} must be ${spec.formatLabel}.`);
-      if (file.size > spec.maxBytes)
-        throw new Error(`${spec.title} must be no larger than ${readableBytes(spec.maxBytes)}.`);
-      const dimensions = await readImageSize(file);
-      if (dimensions.width !== spec.width || dimensions.height !== spec.height) {
-        throw new Error(
-          `${spec.title} must be exactly ${spec.width} × ${spec.height}px. This file is ${dimensions.width} × ${dimensions.height}px.`,
-        );
-      }
+      const isLogoSlot = spec.slot.startsWith("logo_") || spec.slot === "compact_mark";
+      const outputMime: "image/png" | "image/webp" | "image/jpeg" = isLogoSlot
+        ? "image/png"
+        : spec.mimeTypes.includes("image/webp")
+          ? "image/webp"
+          : spec.mimeTypes.includes("image/jpeg")
+            ? "image/jpeg"
+            : "image/png";
+      const optimizedFile = await optimizeImageForSlot(file, {
+        width: spec.width,
+        height: spec.height,
+        fit: isLogoSlot ? "contain" : "cover",
+        safeWidth: spec.safeWidth,
+        safeHeight: spec.safeHeight,
+        outputMime,
+        quality: 0.9,
+        maxBytes: spec.maxBytes,
+      });
 
       if (!current()) return;
       const body = new FormData();
       body.set("slot", spec.slot);
       body.set("expectedVersion", String(bySlot.get(spec.slot)?.version ?? 0));
-      body.set("file", file);
+      body.set("file", optimizedFile);
       const description = submittedDescription.trim();
       if (description) body.set("altText", description);
       const response = await fetch(
@@ -332,8 +325,9 @@ export default function ChannelAppearance({
       </div>
       <div className="bsArtworkIntro">
         <p>
-          Use these exact canvases once. TNGO keeps the interface, verified badge and play icon
-          separate from supplied artwork.
+          Drop any raw PNG, JPG, WebP or SVG — TNGO automatically frames, resizes, and compresses it
+          to the exact canvas in your browser while keeping the interface, verified badge and play
+          icon separate.
         </p>
         <a href="/brand-channel-guide">Channel setup guide and specifications</a>
         <a href={channelArtworkTemplatePath("channel_hero")} download>
@@ -448,16 +442,16 @@ export default function ChannelAppearance({
                     <label className="bsArtworkUpload">
                       <input
                         type="file"
-                        accept={spec.mimeTypes.join(",")}
+                        accept="image/*,.svg"
                         disabled={Boolean(busySlot)}
                         onChange={(event) => void upload(spec, event)}
                       />
                       <span>
                         {busySlot === spec.slot
-                          ? "Validating and saving…"
+                          ? "Optimizing & saving…"
                           : record
-                            ? "Replace exact artwork"
-                            : "Choose exact artwork"}
+                            ? "Replace artwork"
+                            : "Upload artwork"}
                       </span>
                     </label>
                   </>

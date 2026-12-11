@@ -10,6 +10,7 @@ import {
   type HomeImage,
 } from "../../../lib/domain/homepage";
 import { HomepageView } from "../../homepage-view";
+import { HomepageSlotsPanel, compressToSlotWebp } from "./homepage-slots-panel";
 import "./homepage-editor.css";
 type Workspace = {
   draft: HomepageContent;
@@ -214,14 +215,22 @@ export default function HomepageEditor() {
   }
   async function upload(file: File) {
     setBusy(true);
-    setMessage("Uploading…");
+    setMessage("Optimizing & uploading…");
     try {
+      const readyFile =
+        file.size > 2 * 1024 * 1024 || file.type === "image/png"
+          ? await compressToSlotWebp(file, 1920, 1080)
+          : file;
       const form = new FormData();
-      form.set("file", file);
+      form.set("file", readyFile);
       const r = await fetch("/api/studio/partner-assets", { method: "POST", body: form });
       const d = (await r.json()) as Workspace & { message?: string; asset: { id: string } };
       if (!r.ok) throw Error(d.message || "Upload failed.");
-      setMessage("Image uploaded.");
+      setMessage(
+        readyFile !== file
+          ? `Image optimized (${(file.size / 1024 / 1024).toFixed(1)} MB → ${Math.round(readyFile.size / 1024)} KB WebP) and uploaded.`
+          : "Image uploaded.",
+      );
       return "/api/v1/homepage/assets/" + d.asset.id;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Upload failed.");
@@ -625,6 +634,7 @@ export default function HomepageEditor() {
               </button>
             </details>
           </section>
+          <HomepageSlotsPanel />
         </>
       )}
     </main>
