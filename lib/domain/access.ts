@@ -205,6 +205,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/flare-upload-reviews": "studio",
   "/api/studio/funnel": "studio",
   "/api/studio/homepage": "studio",
+  "/api/studio/homepage/slots": "studio",
   "/api/studio/invitations": "studio",
   "/api/studio/invitations/dispatch": "studio",
   "/api/studio/invitations/import": "studio",

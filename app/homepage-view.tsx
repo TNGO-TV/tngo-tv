@@ -319,6 +319,163 @@ function sectionImageRecord(
   };
 }
 
+const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
+  {
+    slot: "hero",
+    image: "/homepage/hero.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "",
+    alt: "TNGO.TV Independent Broadcast Network",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "films",
+    image: "/homepage/films.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Films",
+    alt: "TNGO Films widescreen broadcast",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "flares",
+    image: "/homepage/flares.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "Flares",
+    alt: "TNGO Flares photo stream",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "channel-academy",
+    image: "/homepage/channel-academy.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "TNGO Academy",
+    alt: "TNGO Academy training",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "channel-brands",
+    image: "/homepage/channel-brands.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "For Brands",
+    alt: "TNGO Brand product spotlight",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "channel-creators",
+    image: "/homepage/channel-creators.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Creators",
+    alt: "TNGO featured creator and athlete",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "academy-firearms-101",
+    image: "/homepage/academy-firearms-101.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Firearms 101",
+    alt: "Firearms 101 fundamentals",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "academy-skills-and-training",
+    image: "/homepage/academy-skills-and-training.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Skills & Training",
+    alt: "Skills and training drills",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "academy-sport-shooting",
+    image: "/homepage/academy-sport-shooting.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Sport Shooting",
+    alt: "Competitive sport shooting",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "academy-advanced-skills",
+    image: "/homepage/academy-advanced-skills.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Advanced Skills",
+    alt: "Advanced tactical skills and training",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "academy-gunsmith",
+    image: "/homepage/academy-gunsmith.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "Gunsmith",
+    alt: "Gunsmith workshop and builds",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "opportunity-brands",
+    image: "/homepage/opportunity-brands.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "For Brands",
+    alt: "Partner with TNGO as a brand",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "opportunity-creators",
+    image: "/homepage/opportunity-creators.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "For Creators",
+    alt: "Join TNGO as a creator",
+    href: "",
+    published: 1,
+  },
+  {
+    slot: "opportunity-advertise",
+    image: "/homepage/opportunity-advertise.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "Advertise",
+    alt: "Advertise across TNGO",
+    href: "",
+    published: 1,
+  },
+];
+
 export function HomepageView(props: {
   content: HomepageContent;
   media?: readonly HomeMediaRecord[];
@@ -347,14 +504,19 @@ export function HomepageView(props: {
   const newsSection = sectionById.get("news");
 
   const visibleMedia = visibleHomeMedia(props.media ?? []);
-  const slotMap = new Map(visibleMedia.map((item) => [item.slot, item]));
-  const heroRecord = slotMap.get("hero") ?? sectionImageRecord("hero", heroSection);
-  const introRecord = slotMap.get("intro") ?? sectionImageRecord("intro", eventsSection);
+  const d1SlotMap = new Map(visibleMedia.map((item) => [item.slot, item]));
+  const defaultSlotMap = new Map(DEFAULT_HOME_MEDIA.map((item) => [item.slot, item]));
+  const slotMap = new Map<string, HomeMediaRecord>([...defaultSlotMap, ...d1SlotMap]);
+  const heroRecord =
+    d1SlotMap.get("hero") ?? sectionImageRecord("hero", heroSection) ?? defaultSlotMap.get("hero");
+  const introRecord = d1SlotMap.get("intro") ?? sectionImageRecord("intro", eventsSection);
   const brandSpotlightRecord =
-    slotMap.get("channel-brands") ?? sectionImageRecord("channel-brands", brandsSection);
-  const appScreenRecord = slotMap.get("app-screen");
+    d1SlotMap.get("channel-brands") ??
+    sectionImageRecord("channel-brands", brandsSection) ??
+    defaultSlotMap.get("channel-brands");
+  const appScreenRecord = d1SlotMap.get("app-screen");
   const appDownloadSlots = (["app-icon", "app-store", "google-play"] as const)
-    .map((slot) => slotMap.get(slot))
+    .map((slot) => d1SlotMap.get(slot))
     .filter((item): item is HomeMediaRecord => Boolean(item && item.href));
 
   const heroTitleCustom = heroRecord?.title || customSectionTitle(heroSection, "Card wheel");
@@ -373,7 +535,9 @@ export function HomepageView(props: {
     ECOSYSTEM_PILLARS.find((p) => p.id === activePillarId) ?? ECOSYSTEM_PILLARS[0];
   const activePillarSection = pillarSectionMap[activePillar.id];
   const activePillarMedia =
-    slotMap.get(activePillar.slot) ?? sectionImageRecord(activePillar.slot, activePillarSection);
+    d1SlotMap.get(activePillar.slot) ??
+    sectionImageRecord(activePillar.slot, activePillarSection) ??
+    defaultSlotMap.get(activePillar.slot);
   const activePillarHeadline =
     customSectionTitle(
       activePillarSection,

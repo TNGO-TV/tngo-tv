@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { readImageInfo } from "../../lib/domain/news-image";
-import { uploadStandardProblem } from "../../lib/domain/upload-standard";
+import { optimizeImageForSlot } from "../../lib/client/image-optimizer";
 
 export function BrandFlareComposer({
   channelSlug,
@@ -28,14 +27,18 @@ export function BrandFlareComposer({
     setMessage("");
     try {
       const file = form.get("file");
-      if (!(file instanceof File) || file.size <= 0 || file.size > 25 * 1024 * 1024) {
-        throw new Error("Choose a JPG or PNG under 25 MB.");
+      if (!(file instanceof File) || file.size <= 0) {
+        throw new Error("Choose a photo to post.");
       }
-      const info = readImageInfo(new Uint8Array(await file.arrayBuffer()));
-      const problem = uploadStandardProblem("flare", info?.width ?? null, info?.height ?? null);
-      if (!info || !["image/jpeg", "image/png"].includes(info.type) || problem) {
-        throw new Error(problem || "Choose a JPG or PNG.");
-      }
+      const optimized = await optimizeImageForSlot(file, {
+        width: 1080,
+        height: 1350,
+        fit: "cover",
+        outputMime: "image/jpeg",
+        quality: 0.9,
+        maxBytes: 8 * 1024 * 1024,
+      });
+      form.set("file", optimized);
       const response = await fetch(
         `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/flares`,
         { method: "POST", body: form },
@@ -66,8 +69,9 @@ export function BrandFlareComposer({
     <form onSubmit={(event) => void submit(event)}>
       <h2>Post a Flare</h2>
       <p>
-        Flares are the brand message board. Export the photo at exactly 4:5, 1080×1350 or larger
-        (such as 2160×2700). Hit, Miss, Bunker and Flip are the words visitors see.
+        Flares are the brand message board. Drop any JPG, PNG or WebP — TNGO automatically frames it
+        to 4:5 (1080×1350) and optimizes the file size for you. Hit, Miss, Bunker and Flip are the
+        words visitors see.
       </p>
       <label>
         Message
@@ -92,7 +96,7 @@ export function BrandFlareComposer({
       </label>
       <label>
         Photo
-        <input name="file" type="file" accept="image/jpeg,image/png" required />
+        <input name="file" type="file" accept="image/*" required />
       </label>
       <label>
         <input
@@ -103,7 +107,7 @@ export function BrandFlareComposer({
         <span>The business has the rights to post this photo.</span>
       </label>
       <button type="submit" disabled={working || !rights || !body.trim() || !alt.trim()}>
-        {working ? "Posting…" : "Post Flare"}
+        {working ? "Optimizing & posting…" : "Post Flare"}
       </button>
       {message && <p role="status">{message}</p>}
       {error && (
