@@ -1,0 +1,243 @@
+/* TNGO Live Broadcasts Trailer Showcase — component-owned .lbt-* classes */
+
+.lbt-section {
+  border-top: 1px solid var(--color-tv-line, #23272b);
+  background: #090b0d;
+  padding: 56px 0;
+}
+
+@media (min-width: 1024px) {
+  .lbt-section {
+    padding: 72px 0;
+  }
+}
+
+.lbt-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lbt-eyebrow {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+.lbt-eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-tv-lime, #c8e600);
+  box-shadow: 0 0 10px rgba(200, 230, 0, 0.7);
+  flex-shrink: 0;
+}
+
+.lbt-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.8vw, 3rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.lbt-titleAccent {
+  color: var(--color-tv-lime, #c8e600);
+}
+
+.lbt-stageWrap {
+  position: relative;
+  margin-top: 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #040506;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.lbt-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #040506;
+  overflow: hidden;
+}
+
+.lbt-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #040506;
+}
+
+.lbt-stageEmpty {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(200, 230, 0, 0.045), transparent 58%),
+    linear-gradient(180deg, #07090b 0%, #030405 100%);
+}
+
+.lbt-bracket {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 3;
+  border-color: rgba(200, 230, 0, 0.72);
+  border-style: solid;
+  border-width: 0;
+}
+
+.lbt-bracketTL {
+  top: 16px;
+  left: 16px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.lbt-bracketTR {
+  top: 16px;
+  right: 16px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.lbt-bracketBL {
+  bottom: 16px;
+  left: 16px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.lbt-bracketBR {
+  bottom: 16px;
+  right: 16px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.lbt-soundBtn {
+  position: absolute;
+  right: 28px;
+  bottom: 26px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(9, 11, 13, 0.86);
+  color: #ffffff;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.lbt-soundBtn:hover,
+.lbt-soundBtn:focus-visible {
+  border-color: var(--color-tv-lime, #c8e600);
+  color: var(--color-tv-lime, #c8e600);
+  background: rgba(9, 11, 13, 0.96);
+}
+
+.lbt-pillarsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .lbt-pillarsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .lbt-pillarsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.lbt-pillarCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #111419;
+  transition: border-color 0.18s ease;
+}
+
+.lbt-pillarCard:hover {
+  border-color: rgba(200, 230, 0, 0.32);
+}
+
+.lbt-pillarTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lbt-pillarCode {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #64748b;
+}
+
+.lbt-pillarIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-tv-lime, #c8e600);
+  flex-shrink: 0;
+}
+
+.lbt-pillarName {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.lbt-pillarBody {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-tv-muted, #9ca3af);
+}
+
+.lbt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
