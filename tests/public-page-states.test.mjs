@@ -137,6 +137,7 @@ async function brandPageDeps() {
     homeNewsStory: () => ({}),
     listFeaturedBrandProducts: async () => ({ products: [], totalCount: 0 }),
     SHOP_ORIGIN: "https://shop.tngo.tv",
+    safeJsonLd: (await load("lib/domain/safe-json-ld.ts")).safeJsonLd,
   };
 }
 const { BrandPage } = await load("app/manufacturers/brand-page.tsx", {
