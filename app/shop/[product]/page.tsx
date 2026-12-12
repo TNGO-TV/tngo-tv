@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopShell } from "../shop-shell";
 import { ShopApp } from "../shop-app";
-import { ShopError, shopProduct } from "../../../lib/server/shop";
+import { ShopError, shopCatalogue, shopProduct } from "../../../lib/server/shop";
+import { getPublishedShopCms } from "../../../lib/server/shop-cms";
+import { UpsellRail } from "../upsell-rail";
 import { buildProductJsonLd, SHOP_ORIGIN } from "../../../lib/domain/shop-seo";
 import { getCustomerUser } from "../../customer-auth";
 
@@ -64,12 +66,14 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<{ product: string }> }) {
   const { product: slug } = await params;
-  const [product, user] = await Promise.all([
+  const [product, user, { products }, cms] = await Promise.all([
     getProduct(slug).catch((error) => {
       if (error instanceof ShopError && error.status === 404) notFound();
       throw error;
     }),
     getCustomerUser(),
+    shopCatalogue().catch(() => ({ products: [] })),
+    getPublishedShopCms(),
   ]);
 
   const jsonLd = buildProductJsonLd({
@@ -105,6 +109,9 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
     <ShopShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <ShopApp mode="product" id={slug} initialProduct={product} viewer={user?.accountUserId} />
+      <div className="tv-container py-8">
+        <UpsellRail upsell={cms.upsell} products={products} excludeSlug={product.slug} />
+      </div>
     </ShopShell>
   );
 }

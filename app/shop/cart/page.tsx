@@ -1,10 +1,24 @@
 import { ShopShell } from "../shop-shell";
 import { ShopApp } from "../shop-app";
-export const metadata = { title: "Cart | TNGO TV" };
-export default function CartPage() {
+import { shopCatalogue } from "../../../lib/server/shop";
+import { getPublishedShopCms } from "../../../lib/server/shop-cms";
+import { UpsellRail } from "../upsell-rail";
+
+export const metadata = { title: "Cart | TNGO Store" };
+export const dynamic = "force-dynamic";
+
+export default async function CartPage() {
+  const [{ products }, cms] = await Promise.all([
+    shopCatalogue().catch(() => ({ products: [] })),
+    getPublishedShopCms(),
+  ]);
+
   return (
     <ShopShell>
       <ShopApp mode="cart" />
+      <div className="tv-container py-8">
+        <UpsellRail upsell={cms.upsell} products={products} />
+      </div>
     </ShopShell>
   );
 }

@@ -421,6 +421,15 @@
       "route": "/shop/cart",
       "source": "app/shop/cart/page.tsx"
     },
+    "/shop/cms": {
+      "route": "/shop/cms",
+      "source": "app/shop/cms/page.tsx",
+      "colorScheme": "dark",
+      "identity": {
+        "email": "owner@tngo.test",
+        "id": "fixture_owner"
+      }
+    },
     "/shop/orders": {
       "route": "/shop/orders",
       "source": "app/shop/orders/page.tsx"
@@ -508,11 +517,6 @@
     "/studio/media-review": {
       "route": "/studio/media-review",
       "source": "app/studio/media-review/page.tsx"
-    },
-    "/studio/merchandise": {
-      "route": "/studio/merchandise",
-      "source": "app/studio/merchandise/page.tsx",
-      "colorScheme": "dark"
     },
     "/studio/news": {
       "route": "/studio/news",

@@ -293,7 +293,8 @@ const worker = {
       (url.pathname === "/shop" ||
         (url.pathname.startsWith("/shop/") &&
           !url.pathname.startsWith("/shop/cart") &&
-          !url.pathname.startsWith("/shop/orders")));
+          !url.pathname.startsWith("/shop/orders") &&
+          !url.pathname.startsWith("/shop/cms")));
     // Only the news section of tngo.tv and public shop.tngo.tv pages are indexable; everything else stays noindex.
     // prettier-ignore
     if (!isIndexableNewsPath(url.hostname, url.pathname) && !indexableShop) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
