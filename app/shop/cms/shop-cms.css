@@ -1,0 +1,216 @@
+/* Scoped Luxury Store CMS styles for shop.tngo.tv/cms (scms-* prefix) */
+
+.scms-root {
+  min-height: 100vh;
+  background: #0a0c0b;
+  color: #f3f5f2;
+}
+
+.scms-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid #222824;
+  background: rgba(10, 12, 11, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.scms-topbarInner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.scms-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scms-pill {
+  border: 1px solid #c8e600;
+  background: rgba(200, 230, 0, 0.1);
+  color: #c8e600;
+  padding: 3px 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scms-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scms-tab {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid #2a312d;
+  background: #121614;
+  color: #b7c0b9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.scms-tab[data-active="true"] {
+  border-color: #c8e600;
+  background: #c8e600;
+  color: #0a0c0b;
+}
+
+.scms-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.scms-editorLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 1024px) {
+  .scms-editorLayout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.scms-sidebar {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  gap: 8px;
+  border: 1px solid #222824;
+  background: #101311;
+  padding: 10px;
+}
+
+@media (min-width: 1024px) {
+  .scms-sidebar {
+    flex-direction: column;
+    position: sticky;
+    top: 84px;
+    overflow-x: visible;
+  }
+}
+
+.scms-navBtn {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a9b2ac;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scms-navBtn[data-active="true"] {
+  border-color: #2f3833;
+  background: #171c19;
+  color: #c8e600;
+}
+
+.scms-panel {
+  border: 1px solid #222824;
+  background: #101311;
+  padding: 24px;
+}
+
+.scms-panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #222824;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.scms-grid2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .scms-grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.scms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #aeb7b0;
+}
+
+.scms-input,
+.scms-textarea,
+.scms-select {
+  width: 100%;
+  border: 1px solid #2b332e;
+  background: #090b0a;
+  color: #f3f5f2;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.scms-input:focus,
+.scms-textarea:focus,
+.scms-select:focus {
+  outline: none;
+  border-color: #c8e600;
+}
+
+.scms-cardItem {
+  border: 1px solid #242b27;
+  background: #0c0f0d;
+  padding: 16px;
+}
+
+.scms-skuChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid #2b332e;
+  background: #0a0c0b;
+  color: #c6cec8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scms-skuChip[data-selected="true"] {
+  border-color: #c8e600;
+  background: rgba(200, 230, 0, 0.14);
+  color: #c8e600;
+}
+
+.scms-previewFrame {
+  margin-top: 24px;
+  border: 1px solid #2a322d;
+  background: #ffffff;
+  color: #0e110f;
+  overflow: hidden;
+}

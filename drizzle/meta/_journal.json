@@ -1016,6 +1016,13 @@
       "tag": "0234_outbound_referrals",
       "breakpoints": true,
       "idx": 144
+    },
+    {
+      "version": "6",
+      "when": 1797178100000,
+      "tag": "0235_shop_storefront_cms",
+      "breakpoints": true,
+      "idx": 145
     }
   ]
 }
