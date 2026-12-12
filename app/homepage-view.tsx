@@ -10,6 +10,7 @@ import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
 import { TngoActionIcon, type TngoActionKind } from "./ui/tngo-action-icons";
 import { CalendarShowcase } from "./calendar/calendar-showcase";
+import { LiveBroadcastTrailer, isDirectVideoUrl } from "./homepage/live-broadcast-trailer";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -42,9 +43,10 @@ const ECOSYSTEM_PILLARS = [
     code: "03",
     slot: "channel-social",
     name: "TNGO Social Platform",
-    tagline: "Flares and Stories",
-    headline: "Explore TNGO Social",
-    description: "Browse the member and brand feeds.",
+    tagline: "Social & TV screen interaction",
+    headline: "Social Built for the Big Screen",
+    description:
+      "React with Hit, Miss, Flip, and Bunker from your phone while watching on TV. Companion feeds, creator threads, and brand drops synced across every screen.",
     ctaLabel: "Explore TNGO Social",
     ctaHref: "/social",
   },
@@ -200,13 +202,16 @@ function SlotVisual({
       </div>
     );
   }
-  if (videoSrc) {
+  const directVideoSrc =
+    videoSrc || (record?.image && isDirectVideoUrl(record.image) ? record.image : undefined);
+  const posterImage = record?.image && !isDirectVideoUrl(record.image) ? record.image : undefined;
+  if (directVideoSrc) {
     return (
       <div className={`relative ${aspectClass} overflow-hidden bg-[#080A09]`}>
         <video
-          key={videoSrc}
-          src={videoSrc}
-          poster={record?.image || undefined}
+          key={directVideoSrc}
+          src={directVideoSrc}
+          poster={posterImage}
           autoPlay
           muted
           loop
@@ -985,6 +990,9 @@ export function HomepageView(props: {
             })}
           </div>
         </section>
+
+        {/* 3B. LIVE BROADCASTS TRAILER SHOWCASE */}
+        <LiveBroadcastTrailer record={d1SlotMap.get("live-broadcast-trailer")} mode="home" />
 
         {/* 4. EVENT CALENDAR — Sponsored by Shot Bonus (Jan–Feb 2027 BETA Launch Window) */}
         <section

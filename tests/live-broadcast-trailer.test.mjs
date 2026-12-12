@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { mediaShape, visibleHomeMedia } from "../lib/domain/home-editorial.ts";
+
+test("live-broadcast-trailer and channel-social slots use 16:9 ratio and pass visibleHomeMedia", () => {
+  assert.equal(mediaShape("live-broadcast-trailer"), 16 / 9);
+  assert.equal(mediaShape("channel-social"), 16 / 9);
+
+  const visible = visibleHomeMedia([
+    {
+      slot: "live-broadcast-trailer",
+      muxPlaybackId: null,
+      image: "/homepage/live-broadcast-trailer.mp4",
+      width: 1920,
+      height: 1080,
+      title: "TNGO Live Broadcasts Trailer",
+      alt: "TNGO Live Broadcasts Trailer",
+      href: "",
+      published: 1,
+    },
+    {
+      slot: "channel-social",
+      muxPlaybackId: null,
+      image: "/homepage/channel-social.mp4",
+      width: 1920,
+      height: 1080,
+      title: "TNGO Social + TV Interaction",
+      alt: "TNGO Social + TV Interaction",
+      href: "",
+      published: 1,
+    },
+  ]);
+
+  assert.equal(visible.length, 2);
+  assert.equal(visible[0].slot, "live-broadcast-trailer");
+  assert.equal(visible[1].slot, "channel-social");
+});
+
+test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shooting-sports with zero cropping", () => {
+  const root = process.cwd();
+  const slotsRoute = fs.readFileSync(
+    path.join(root, "app/api/studio/homepage/slots/route.ts"),
+    "utf8",
+  );
+  const slotsPanel = fs.readFileSync(
+    path.join(root, "app/studio/homepage/homepage-slots-panel.tsx"),
+    "utf8",
+  );
+  const homeView = fs.readFileSync(path.join(root, "app/homepage-view.tsx"), "utf8");
+  const shootingSports = fs.readFileSync(path.join(root, "app/shooting-sports/page.tsx"), "utf8");
+  const trailerCss = fs.readFileSync(
+    path.join(root, "app/homepage/live-broadcast-trailer.css"),
+    "utf8",
+  );
+
+  assert.match(slotsRoute, /"live-broadcast-trailer"/);
+  assert.match(slotsPanel, /slot:\s*"live-broadcast-trailer"/);
+  assert.match(slotsPanel, /fit:\s*"contain"/);
+  assert.match(homeView, /<LiveBroadcastTrailer\b/);
+  assert.match(homeView, /Social Built for the Big Screen/);
+  assert.match(shootingSports, /<LiveBroadcastTrailer\b/);
+  assert.match(trailerCss, /object-fit:\s*contain/);
+});

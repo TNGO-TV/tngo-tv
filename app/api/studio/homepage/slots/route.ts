@@ -8,6 +8,7 @@ const ALLOWED_SLOTS = new Set([
   "hero",
   "intro",
   "product-spotlight",
+  "live-broadcast-trailer",
   "films",
   "stories",
   "flares",

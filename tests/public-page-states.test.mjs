@@ -181,6 +181,8 @@ const loadHomeView = (viewport) =>
     TngoAgeGate: () => null,
     TngoActionIcon: ({ kind }) => React.createElement("svg", { "data-icon": kind }),
     CalendarShowcase: () => React.createElement("div", { "data-calendar-showcase": "home" }),
+    LiveBroadcastTrailer: () => React.createElement("section", { "data-live-broadcast-trailer": "home" }),
+    isDirectVideoUrl: (u) => typeof u === "string" && /\.(mp4|webm)(\?|$)/i.test(u),
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
     hasCustomerSession: () => false,
     subscribeCustomerSession: () => () => {},
@@ -723,6 +725,11 @@ test("Shooting Sports is a kit page with valid local destinations and live calen
     Link,
     AgeGateBoundary: () => null,
     PageHead,
+    publishedHomeMedia: async () => [],
+    visibleHomeMedia: homeEditorial.visibleHomeMedia,
+    LiveBroadcastTrailer: () =>
+      React.createElement("section", { "data-live-broadcast-trailer": "shooting-sports" }),
+    isDirectVideoUrl: (u) => typeof u === "string" && /\.(mp4|webm)(\?|$)/i.test(u),
     listCalendarEvents: async () => [
       {
         id: "ev_match_1",
