@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { shopMoney } from "../../lib/domain/shop-money";
 import type { ShopStorefrontCms } from "../../lib/domain/shop-cms";
-import type { StorefrontProduct } from "./store-catalogue";
+import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
 import { UpsellRail } from "./upsell-rail";
+import "./storefront.css";
 import "./store-luxury.css";
 
 function memberPriceMinor(priceMinor: number, discountPct = 10) {
@@ -116,15 +117,21 @@ function LuxuryProductCard({
 export function StoreHomepage({
   cms,
   products,
+  query = "",
+  collection = "all",
+  sort = "featured",
+  after = "",
+  next = null,
 }: {
   cms: ShopStorefrontCms;
   products: StorefrontProduct[];
+  query?: string;
+  collection?: string;
+  sort?: string;
+  after?: string;
+  next?: string | null;
 }) {
   const router = useRouter();
-  const [selectedDept, setSelectedDept] = useState<string>("all");
-  const [selectedBrand, setSelectedBrand] = useState<string>("all");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc">("featured");
   const [quickViewProduct, setQuickViewProduct] = useState<StorefrontProduct | null>(null);
   const [addingId, setAddingId] = useState("");
   const [bagNotice, setBagNotice] = useState("");
@@ -133,14 +140,6 @@ export function StoreHomepage({
     () => cms.departments.filter((d) => d.enabled),
     [cms.departments],
   );
-
-  const brands = useMemo(() => {
-    const set = new Set<string>();
-    for (const p of products) {
-      if (p.brand?.trim()) set.add(p.brand.trim());
-    }
-    return Array.from(set).sort();
-  }, [products]);
 
   const featuredProducts = useMemo(() => {
     if (cms.featuredShelf.productSlugs.length > 0) {
@@ -152,39 +151,7 @@ export function StoreHomepage({
     return products.slice(0, 4);
   }, [cms.featuredShelf.productSlugs, products]);
 
-  const filteredProducts = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let list = [...products];
-    if (selectedDept !== "all") {
-      if (selectedDept === "tngo-collabs") {
-        list = list.filter(
-          (p) =>
-            p.collection === "tngo-collabs" ||
-            p.collection === "kit-boxes" ||
-            /collab|cerakote|kit|box|limited|edition/i.test(
-              `${p.title} ${p.slug} ${p.badge ?? ""}`,
-            ),
-        );
-      } else {
-        list = list.filter((p) =>
-          `${p.title} ${p.slug} ${p.collection ?? ""} ${p.brand ?? ""} ${p.badge ?? ""}`
-            .toLowerCase()
-            .includes(selectedDept.toLowerCase()),
-        );
-      }
-    }
-    if (selectedBrand !== "all") {
-      list = list.filter((p) => (p.brand ?? "").toLowerCase() === selectedBrand.toLowerCase());
-    }
-    if (q) {
-      list = list.filter((p) =>
-        `${p.title} ${p.slug} ${p.brand ?? ""} ${p.badge ?? ""}`.toLowerCase().includes(q),
-      );
-    }
-    if (sort === "price-asc") list.sort((a, b) => a.price_minor - b.price_minor);
-    if (sort === "price-desc") list.sort((a, b) => b.price_minor - a.price_minor);
-    return list;
-  }, [products, query, selectedBrand, selectedDept, sort]);
+  const isDefaultFirstPage = !after && !query && collection !== "tngo-collabs";
 
   async function handleQuickAdd(product: StorefrontProduct) {
     setAddingId(product.id);
@@ -315,47 +282,55 @@ export function StoreHomepage({
                 <p className="sfLux-eyebrow">ARCHITECTURAL DEPARTMENTS</p>
                 <h2 className="sfLux-h2">Shop by Category</h2>
               </div>
-              {selectedDept !== "all" ? (
-                <button
-                  type="button"
-                  onClick={() => setSelectedDept("all")}
+              {query || collection === "tngo-collabs" ? (
+                <Link
+                  href="/shop#catalogue"
                   className="sfLux-btnOutline !min-h-[36px] !px-4 !text-[11px]"
                 >
                   Reset Filter
-                </button>
+                </Link>
               ) : null}
             </div>
             <div className="sfLux-depts">
-              {enabledDepartments.map((dept) => (
-                <button
-                  key={dept.id}
-                  type="button"
-                  data-selected={selectedDept === dept.filterKey ? "true" : "false"}
-                  onClick={() => {
-                    setSelectedDept((prev) => (prev === dept.filterKey ? "all" : dept.filterKey));
-                    document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="sfLux-deptTile"
-                >
-                  {dept.imageUrl ? (
-                    <div className="sfLux-deptMedia">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={dept.imageUrl} alt={dept.title} loading="lazy" />
+              {enabledDepartments.map((dept) => {
+                const isSelected =
+                  (dept.filterKey === "tngo-collabs" && collection === "tngo-collabs") ||
+                  (dept.filterKey !== "tngo-collabs" &&
+                    query.toLowerCase() === dept.filterKey.toLowerCase());
+                return (
+                  <button
+                    key={dept.id}
+                    type="button"
+                    data-selected={isSelected ? "true" : "false"}
+                    onClick={() => {
+                      const target =
+                        dept.filterKey === "tngo-collabs"
+                          ? "/shop?collection=tngo-collabs#catalogue"
+                          : `/shop?q=${encodeURIComponent(dept.filterKey)}#catalogue`;
+                      router.push(isSelected ? "/shop#catalogue" : target);
+                    }}
+                    className="sfLux-deptTile"
+                  >
+                    {dept.imageUrl ? (
+                      <div className="sfLux-deptMedia">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={dept.imageUrl} alt={dept.title} loading="lazy" />
+                      </div>
+                    ) : null}
+                    <div>
+                      <div className="sfLux-deptTitle">{dept.title}</div>
+                      {dept.subtitle ? <div className="sfLux-deptSub">{dept.subtitle}</div> : null}
                     </div>
-                  ) : null}
-                  <div>
-                    <div className="sfLux-deptTitle">{dept.title}</div>
-                    {dept.subtitle ? <div className="sfLux-deptSub">{dept.subtitle}</div> : null}
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
       ) : null}
 
       {/* 4. FEATURED DROPS SHELF */}
-      {cms.featuredShelf.enabled && featuredProducts.length > 0 ? (
+      {isDefaultFirstPage && cms.featuredShelf.enabled && featuredProducts.length > 0 ? (
         <section className="sfLux-section bg-white">
           <div className="tv-container">
             <div className="sfLux-sectionHead">
@@ -417,16 +392,12 @@ export function StoreHomepage({
                   ))}
                 </div>
                 <div className="mt-7">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedDept("tngo-collabs");
-                      document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth" });
-                    }}
+                  <Link
+                    href="/shop?collection=tngo-collabs#catalogue"
                     className="inline-flex min-h-[46px] items-center justify-center bg-[#c8e600] px-6 font-mono text-xs font-bold uppercase tracking-wider text-[#0e110f] hover:bg-[#d8f61f]"
                   >
                     {cms.collabs.ctaLabel} →
-                  </button>
+                  </Link>
                 </div>
               </div>
 
@@ -454,92 +425,30 @@ export function StoreHomepage({
         </section>
       ) : null}
 
-      {/* 6. FULL FILTERABLE CATALOGUE */}
+      {/* 6. FULL SERVER-PAGINATED CATALOGUE */}
       <section id="catalogue" className="sfLux-section bg-[#faf9f6]">
         <div className="tv-container">
           <div className="sfLux-sectionHead">
             <div>
               <p className="sfLux-eyebrow">COMPLETE INVENTORY</p>
               <h2 className="sfLux-h2">
-                {selectedDept === "all" ? "All Gear & Hardware" : `Filtered: ${selectedDept}`}
+                {collection === "tngo-collabs"
+                  ? "TNGO Collabs Collection"
+                  : query
+                    ? `Search: "${query}"`
+                    : "All Gear & Hardware"}
               </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="search"
-                aria-label="Search store catalogue"
-                placeholder="Search rifles, optics, brands…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="min-h-[40px] border border-[#d4d0c5] bg-white px-3 text-sm text-[#0e110f]"
-              />
-              {brands.length > 0 ? (
-                <select
-                  aria-label="Filter by brand"
-                  value={selectedBrand}
-                  onChange={(e) => setSelectedBrand(e.target.value)}
-                  className="min-h-[40px] border border-[#d4d0c5] bg-white px-3 text-xs font-bold text-[#0e110f]"
-                >
-                  <option value="all">All Brands</option>
-                  {brands.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
-              <select
-                aria-label="Sort products"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as "featured" | "price-asc" | "price-desc")}
-                className="min-h-[40px] border border-[#d4d0c5] bg-white px-3 text-xs font-bold text-[#0e110f]"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
             </div>
           </div>
 
-          {filteredProducts.length > 0 ? (
-            <div className="sfLux-productGrid">
-              {filteredProducts.map((product) => (
-                <LuxuryProductCard
-                  key={product.id}
-                  product={product}
-                  adding={addingId === product.id}
-                  onQuickView={setQuickViewProduct}
-                  onQuickAdd={(p) => void handleQuickAdd(p)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="border border-[#e2dfd6] bg-white p-10 text-center">
-              <h3 className="text-xl font-bold text-[#0e110f]">
-                {products.length === 0
-                  ? "Flagship inventory is preparing for drop"
-                  : "No matching products"}
-              </h3>
-              <p className="mx-auto mt-2 max-w-lg text-sm text-[#545c56]">
-                {products.length === 0
-                  ? "Publish products and TNGO Collabs directly from shop.tngo.tv/cms and they appear here immediately."
-                  : "Clear your search or department filter to browse the complete catalogue."}
-              </p>
-              {products.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedDept("all");
-                    setSelectedBrand("all");
-                    setQuery("");
-                  }}
-                  className="sfLux-btnDark mt-5"
-                >
-                  Show All Gear
-                </button>
-              ) : null}
-            </div>
-          )}
+          <StoreCatalogue
+            products={products}
+            query={query}
+            collection={collection}
+            sort={sort}
+            after={after}
+            next={next}
+          />
 
           {/* 7. UPSELL & CROSS-SELL ENGINE */}
           {products.length > 0 ? (

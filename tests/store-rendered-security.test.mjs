@@ -12,7 +12,7 @@ test(
   { timeout: 180000 },
   async () => {
     const owner = {
-      route: "/studio/merchandise",
+      route: "/shop/cms",
       identity: { id: "fixture_owner", email: "owner@tngo.test" },
       fixture: "tests/fixtures/pages/store-security.sql",
     };
@@ -132,10 +132,11 @@ test(
       page.on("request", (request) => {
         if (new URL(request.url()).pathname === "/api/shop/studio") requests.push(request.url());
       });
+      await page.goto(worker.origin + "/shop/cms", { waitUntil: "networkidle" });
       const productsResponse = page.waitForResponse((response) =>
         response.url().includes("/api/shop/studio?tab=products"),
       );
-      await page.goto(worker.origin + "/studio/merchandise", { waitUntil: "networkidle" });
+      await page.getByRole("tab", { name: /Products/ }).click();
       assert.equal((await productsResponse).status(), 200);
       await page.waitForFunction(() => document.querySelector(".ps-shell"));
       assert.ok(requests.length > 0);

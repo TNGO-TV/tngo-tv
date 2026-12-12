@@ -46,7 +46,6 @@ const PILLAR_GROUPS: readonly StudioNavGroup[] = [
       { label: "Advertising", href: "/studio/advertising" },
       { label: "Pre-rolls", href: "/studio/prerolls" },
       { label: "Settlements", href: "/studio/settlements" },
-      { label: "Store CMS", href: "/shop/cms" },
       { label: "Academy", href: "/studio/academy" },
     ],
   },
@@ -168,6 +167,14 @@ export function StudioNavigation() {
         </nav>
 
         <div className="operationsSidebarFoot">
+          <Link
+            onNavigate={guardStudioNavigation}
+            prefetch={false}
+            href="/shop/cms"
+            className="operationsSiteButton"
+          >
+            Open Store CMS ↗
+          </Link>
           <Link
             onNavigate={guardStudioNavigation}
             prefetch={false}
