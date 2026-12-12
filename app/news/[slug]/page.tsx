@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArticleFrame } from "../article-frame";
 import { publicNewsArticle } from "../../../lib/server/home-news";
 import { getNewsArticle } from "../../../lib/server/news";
+import { safeJsonLd } from "../../../lib/domain/safe-json-ld";
 import {
   CANONICAL_ORIGIN,
   hasNewsPhoto,
@@ -84,7 +85,7 @@ export default async function NewsArticlePage({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(newsArticleJsonLd(article)).replace(/</g, "\\u003c"),
+          __html: safeJsonLd(newsArticleJsonLd(article)),
         }}
       />
       <ArticleFrame article={article} />

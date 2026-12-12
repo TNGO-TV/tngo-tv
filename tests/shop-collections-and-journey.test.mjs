@@ -57,15 +57,30 @@ test("SHOP_COLLECTIONS and /shop/ffl-guide are registered in sitemap XML and pub
   assert.match(xml, /\/shop\/collections\/firearms<\/loc>/);
 });
 
-test("new internal shop pages escape JSON-LD via safeJsonLd", () => {
+test("all JSON-LD entry points escape via safeJsonLd", () => {
   const root = process.cwd();
   for (const rel of [
     "app/shop/collections/[slug]/page.tsx",
     "app/shop/ffl-guide/page.tsx",
     "app/shop/[product]/page.tsx",
+    "app/calendar/event-links.tsx",
+    "app/news/[slug]/page.tsx",
+    "app/manufacturers/brand-page.tsx",
   ]) {
     const src = fs.readFileSync(path.join(root, rel), "utf8");
     assert.match(src, /safeJsonLd\(/, `${rel} must use safeJsonLd`);
-    assert.doesNotMatch(src, /JSON\.stringify\(jsonLd\)/, `${rel} must not use raw JSON.stringify`);
+    assert.doesNotMatch(src, /JSON\.stringify\(/, `${rel} must not use raw JSON.stringify`);
   }
+});
+
+test("shop.tngo.tv shorthand rewrites cover /cms, /collections/*, and /ffl-guide and Age Gate enforces high contrast", () => {
+  const root = process.cwd();
+  const workerSrc = fs.readFileSync(path.join(root, "worker/index.ts"), "utf8");
+  assert.match(workerSrc, /url\.pathname === "\/cms"/);
+  assert.match(workerSrc, /url\.pathname\.startsWith\("\/collections\/"\)/);
+  assert.match(workerSrc, /url\.pathname === "\/ffl-guide"/);
+
+  const globalsCss = fs.readFileSync(path.join(root, "app/globals.css"), "utf8");
+  assert.match(globalsCss, /dialog\.age\{[^}]*color:#f4f6f4/);
+  assert.match(globalsCss, /dialog\.age \.ageCard h1\{[^}]*color:#ffffff/);
 });

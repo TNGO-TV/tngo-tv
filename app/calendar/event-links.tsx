@@ -1,13 +1,11 @@
 import { PublicAnchor } from "../visitor-navigation";
 import { eventDirections, eventSchema, type CalendarEvent } from "../../lib/domain/calendar";
+import { safeJsonLd } from "../../lib/domain/safe-json-ld";
 
 export function CalendarSchema({ events }: { events: CalendarEvent[] }) {
   const data = { "@context": "https://schema.org", "@graph": events.map(eventSchema) };
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
-    />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(data) }} />
   );
 }
 
