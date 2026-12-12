@@ -430,6 +430,15 @@
         "id": "fixture_owner"
       }
     },
+    "/shop/collections/[slug]": {
+      "route": "/shop/collections/[slug]",
+      "source": "app/shop/collections/[slug]/page.tsx",
+      "checkPath": "/shop/collections/tngo-collabs"
+    },
+    "/shop/ffl-guide": {
+      "route": "/shop/ffl-guide",
+      "source": "app/shop/ffl-guide/page.tsx"
+    },
     "/shop/orders": {
       "route": "/shop/orders",
       "source": "app/shop/orders/page.tsx"

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import Link from "next/link";
 import { safeJsonLd } from "../../../lib/domain/safe-json-ld";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { getPublishedShopCms } from "../../../lib/server/shop-cms";
 import { UpsellRail } from "../upsell-rail";
 import { buildProductJsonLd, SHOP_ORIGIN } from "../../../lib/domain/shop-seo";
 import { getCustomerUser } from "../../customer-auth";
+import "../shop-internal.css";
 
 const getProduct = cache((slug: string) => shopProduct(slug));
 
@@ -108,8 +110,47 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
   return (
     <ShopShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
+      <div className="si-pdpTopBar">
+        <div className="tv-container">
+          <nav className="si-breadcrumbs !mb-0" aria-label="Breadcrumb">
+            <Link href="/shop" className="si-breadcrumbLink">
+              TNGO Store
+            </Link>
+            {product.collection ? (
+              <>
+                <span aria-hidden="true">/</span>
+                <Link
+                  href={`/shop/collections/${encodeURIComponent(product.collection)}`}
+                  className="si-breadcrumbLink"
+                >
+                  {product.collection === "tngo-collabs" ? "TNGO Collabs" : product.collection}
+                </Link>
+              </>
+            ) : null}
+            <span aria-hidden="true">/</span>
+            <span>{product.title}</span>
+          </nav>
+        </div>
+      </div>
       <ShopApp mode="product" id={slug} initialProduct={product} viewer={user?.accountUserId} />
       <div className="tv-container py-8">
+        <div className="si-pdpTrustBanner">
+          <div>
+            <p className="si-pdpTrustTitle">
+              {product.requires_ffl
+                ? "Welcoming, Tracked Local FFL Delivery"
+                : "Direct-to-Door Insured Shipping"}
+            </p>
+            <p className="si-pdpTrustCopy">
+              {product.requires_ffl
+                ? "Pick your preferred local dealer at checkout — we verify their FFL on file and track every step straight to pickup."
+                : "Ships straight to your door with full tracking, automatic TNGO Member savings, and Loyalty Points on every order."}
+            </p>
+          </div>
+          <Link href="/shop/ffl-guide" className="si-pdpTrustLink">
+            Preview Your State&apos;s Journey →
+          </Link>
+        </div>
         <UpsellRail upsell={cms.upsell} products={products} excludeSlug={product.slug} />
       </div>
     </ShopShell>

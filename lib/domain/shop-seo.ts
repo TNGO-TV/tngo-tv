@@ -515,8 +515,21 @@ export function buildShopSitemapXml(
     updated_at?: string | null;
   }>,
 ): string {
+  const collectionSlugs = [
+    "tngo-collabs",
+    "firearms",
+    "optics",
+    "ammunition",
+    "accessories",
+    "apparel",
+  ];
   const entries = [
     `  <url>\n    <loc>${SHOP_ORIGIN}/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>`,
+    `  <url>\n    <loc>${SHOP_ORIGIN}/shop/ffl-guide</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+    ...collectionSlugs.map(
+      (slug) =>
+        `  <url>\n    <loc>${SHOP_ORIGIN}/shop/collections/${encodeURIComponent(slug)}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>`,
+    ),
     ...products.map((p) => {
       const loc = `${SHOP_ORIGIN}/shop/${encodeURIComponent(p.slug)}`;
       const lastmod = p.updated_at ? new Date(p.updated_at.replace(" ", "T") + "Z") : null;

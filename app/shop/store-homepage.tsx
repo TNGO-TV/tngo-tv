@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { shopMoney } from "../../lib/domain/shop-money";
 import type { ShopStorefrontCms } from "../../lib/domain/shop-cms";
+import { findShopCollection } from "../../lib/domain/shop-state-journey";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
 import { UpsellRail } from "./upsell-rail";
+import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
@@ -212,12 +214,18 @@ export function StoreHomepage({
               >
                 Departments
               </a>
-              <a
-                href="#collabs"
+              <Link
+                href="/shop/collections/tngo-collabs"
                 className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
               >
                 TNGO Collabs
-              </a>
+              </Link>
+              <Link
+                href="/shop/ffl-guide"
+                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
+              >
+                How Buying Works
+              </Link>
               <Link href="/shop/cart" className="sfLux-btnOutline !min-h-[36px] !px-4 !text-[11px]">
                 Bag
               </Link>
@@ -293,6 +301,7 @@ export function StoreHomepage({
             </div>
             <div className="sfLux-depts">
               {enabledDepartments.map((dept) => {
+                const matchedCol = findShopCollection(dept.filterKey);
                 const isSelected =
                   (dept.filterKey === "tngo-collabs" && collection === "tngo-collabs") ||
                   (dept.filterKey !== "tngo-collabs" &&
@@ -303,6 +312,10 @@ export function StoreHomepage({
                     type="button"
                     data-selected={isSelected ? "true" : "false"}
                     onClick={() => {
+                      if (matchedCol) {
+                        router.push(`/shop/collections/${matchedCol.slug}`);
+                        return;
+                      }
                       const target =
                         dept.filterKey === "tngo-collabs"
                           ? "/shop?collection=tngo-collabs#catalogue"
@@ -458,6 +471,9 @@ export function StoreHomepage({
           ) : null}
         </div>
       </section>
+
+      {/* 7B. INTERACTIVE STATE-AWARE BUYER JOURNEY */}
+      <BuyerJourney defaultState="TX" showGuideLink={true} />
 
       {/* 8. TRUST STANDARDS */}
       <section className="storeStandards" aria-label="TNGO Store standards">
