@@ -116,6 +116,12 @@ const worker = {
         request = new Request(url.toString(), request);
       } else if (
         url.pathname === "/cart" ||
+        url.pathname === "/cms" ||
+        url.pathname.startsWith("/cms/") ||
+        url.pathname === "/collections" ||
+        url.pathname.startsWith("/collections/") ||
+        url.pathname === "/ffl-guide" ||
+        url.pathname.startsWith("/ffl-guide/") ||
         url.pathname === "/orders" ||
         url.pathname.startsWith("/orders/")
       ) {

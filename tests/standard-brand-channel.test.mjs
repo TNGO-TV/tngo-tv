@@ -93,6 +93,7 @@ test("every configured brand routes through the same channel component and unkno
     getBrandPresentation: async () => ({ films: [], stories: [], flares: [] }),
     listFeaturedBrandProducts: async () => ({ products: [], totalCount: 0 }),
     SHOP_ORIGIN: "https://shop.tngo.tv",
+    safeJsonLd: (await load("lib/domain/safe-json-ld.ts")).safeJsonLd,
   });
   const { default: Page } = await load("app/brands/[slug]/page.tsx", {
     BrandPage,

@@ -3,6 +3,7 @@ import { listNewsArticles } from "../../lib/server/news";
 import { homeNewsStory } from "../../lib/server/home-news";
 import { listFeaturedBrandProducts } from "../../lib/server/shop";
 import { SHOP_ORIGIN } from "../../lib/domain/shop-seo";
+import { safeJsonLd } from "../../lib/domain/safe-json-ld";
 import { ChannelView } from "../channels/channel-view";
 import { BrandHeaderLinks } from "../brands/brand-header-links";
 import { BrandFollow } from "../brands/visitor-brand-follow";
@@ -95,7 +96,7 @@ export async function BrandPage({ channel }: { channel: VerifiedFoundingBrandCha
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(brandJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(brandJsonLd) }}
       />
       <ChannelView
         data={{
