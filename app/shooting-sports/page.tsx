@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { visibleHomeMedia } from "../../lib/domain/home-editorial";
 import { listCalendarEvents } from "../../lib/server/calendar";
+import { publishedHomeMedia } from "../../lib/server/home-editorial";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { AgeGateBoundary } from "../age-gate";
+import { LiveBroadcastTrailer } from "../homepage/live-broadcast-trailer";
 import "./shooting-sports.css";
 
 export const metadata: Metadata = {
@@ -18,11 +21,15 @@ const AREAS = [
 ] as const;
 
 export default async function ShootingSportsPage() {
-  const [events, newsFeed] = await Promise.all([
+  const [events, newsFeed, homeMedia] = await Promise.all([
     listCalendarEvents({ upcoming: true, limit: 6 }).catch(() => []),
     homepageNewsFeed(true).catch(() => null),
+    publishedHomeMedia().catch(() => []),
   ]);
   const sportStories = (newsFeed?.categories.sport ?? []).slice(0, 6);
+  const trailerRecord = visibleHomeMedia(homeMedia).find(
+    (item) => item.slot === "live-broadcast-trailer",
+  );
 
   return (
     <main id="main-content" className="tv-surface sportsPage">
@@ -39,6 +46,8 @@ export default async function ShootingSportsPage() {
           </div>
         </div>
       </header>
+
+      <LiveBroadcastTrailer record={trailerRecord} mode="shooting-sports" />
 
       <section className="sportsSection" aria-label="Coverage areas">
         <div className="tv-container">

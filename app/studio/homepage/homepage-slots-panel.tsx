@@ -8,6 +8,7 @@ type SlotSpec = {
   width: number;
   height: number;
   ratio: string;
+  acceptsVideo?: boolean;
 };
 
 const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
@@ -32,13 +33,29 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     height: 1080,
     ratio: "16:9",
   },
-  { slot: "films", label: "Films Format Card", width: 1920, height: 1080, ratio: "16:9" },
+  {
+    slot: "live-broadcast-trailer",
+    label: "Live Broadcasts Trailer (Homepage & Shooting Sports)",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
+    acceptsVideo: true,
+  },
+  {
+    slot: "films",
+    label: "Films Format Card",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
+    acceptsVideo: true,
+  },
   {
     slot: "stories",
     label: "Stories Format & Phone View",
     width: 1080,
     height: 1920,
     ratio: "9:16",
+    acceptsVideo: true,
   },
   { slot: "flares", label: "Flares Format & Phone View", width: 1080, height: 1350, ratio: "4:5" },
   {
@@ -47,6 +64,7 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     width: 1920,
     height: 1080,
     ratio: "16:9",
+    acceptsVideo: true,
   },
   {
     slot: "channel-brands",
@@ -54,6 +72,7 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     width: 1920,
     height: 1080,
     ratio: "16:9",
+    acceptsVideo: true,
   },
   {
     slot: "channel-creators",
@@ -61,13 +80,15 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     width: 1920,
     height: 1080,
     ratio: "16:9",
+    acceptsVideo: true,
   },
   {
     slot: "channel-social",
-    label: "Ecosystem: Social Tab",
-    width: 1080,
-    height: 1350,
-    ratio: "4:5",
+    label: "Ecosystem: Social + TV Interaction Tab",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
+    acceptsVideo: true,
   },
   {
     slot: "academy-firearms-101",
@@ -134,7 +155,7 @@ type SavedSlot = {
   published: number;
 };
 
-/** Auto-frames & compresses ANY uploaded image (even 20MB PNGs) to exact slot WebP under 1MB in browser. */
+/** Auto-scales & compresses ANY uploaded image to exact slot WebP under 2MB in browser with zero cropping. */
 export async function compressToSlotWebp(
   file: File,
   targetWidth: number,
@@ -143,7 +164,7 @@ export async function compressToSlotWebp(
   return optimizeImageForSlot(file, {
     width: targetWidth,
     height: targetHeight,
-    fit: "cover",
+    fit: "contain",
     outputMime: "image/webp",
     quality: 0.9,
     maxBytes: 2 * 1024 * 1024,
@@ -152,6 +173,7 @@ export async function compressToSlotWebp(
 
 export function HomepageSlotsPanel() {
   const [savedMap, setSavedMap] = useState<Record<string, SavedSlot>>({});
+  const [videoDrafts, setVideoDrafts] = useState<Record<string, string>>({});
   const [busySlot, setBusySlot] = useState("");
   const [statusNote, setStatusNote] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
@@ -210,6 +232,37 @@ export function HomepageSlotsPanel() {
     }
   }
 
+  async function saveVideoToSlot(spec: SlotSpec) {
+    const raw = (videoDrafts[spec.slot] ?? "").trim();
+    if (!raw) return;
+    setBusySlot(spec.slot);
+    setStatusNote(`Publishing video to ${spec.label}…`);
+    try {
+      const isUrl = raw.startsWith("/") || raw.startsWith("https://");
+      const saveRes = await fetch("/api/studio/homepage/slots", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          slot: spec.slot,
+          image: isUrl ? raw : undefined,
+          muxPlaybackId: isUrl ? undefined : raw,
+          width: spec.width,
+          height: spec.height,
+          alt: spec.label,
+          published: true,
+        }),
+      });
+      if (!saveRes.ok) throw new Error("Could not publish video to slot.");
+      setStatusNote(`✓ ${spec.label} video is now live!`);
+      setVideoDrafts((prev) => ({ ...prev, [spec.slot]: "" }));
+      setReloadTick((t) => t + 1);
+    } catch (err) {
+      setStatusNote(`Error on ${spec.label}: ${(err as Error).message}`);
+    } finally {
+      setBusySlot("");
+    }
+  }
+
   return (
     <section
       style={{
@@ -232,14 +285,14 @@ export function HomepageSlotsPanel() {
             color: "var(--color-tv-lime)",
           }}
         >
-          AUTO-WEBP MEDIA SLOTS · ZERO SIZE REJECTIONS
+          AUTO-WEBP &amp; VIDEO SLOTS · ZERO CROPPING
         </p>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#fff" }}>
-          Drop Raw Photos Straight Into Any Homepage Slot
+          Publish Photos or Videos Straight Into Any Homepage Slot
         </h2>
         <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--color-tv-muted)" }}>
-          Drop any 10–25 MB PNG or JPG — automatically framed to exact 16:9 / 4:5 / 9:16 dimensions,
-          compressed to crisp WebP under 1 MB, and published live in one click.
+          Upload photos (scaled proportionally with zero cropping) or paste a direct MP4 URL / Mux
+          Playback ID into any video slot — live in one click.
         </p>
       </div>
 
@@ -270,6 +323,9 @@ export function HomepageSlotsPanel() {
         {HOMEPAGE_SLOTS.map((spec) => {
           const current = savedMap[spec.slot];
           const isBusy = busySlot === spec.slot;
+          const isVideoImage = Boolean(
+            current?.image && /\.(?:mp4|webm|m4v)(?:\?.*)?$/i.test(current.image),
+          );
           return (
             <div
               key={spec.slot}
@@ -289,7 +345,22 @@ export function HomepageSlotsPanel() {
                   {spec.ratio}
                 </span>
               </div>
-              {current?.image ? (
+              {current?.image && isVideoImage ? (
+                <video
+                  src={current.image}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  style={{
+                    width: "100%",
+                    height: 96,
+                    objectFit: "contain",
+                    background: "#080a09",
+                    borderRadius: 6,
+                    border: "1px solid var(--color-tv-line)",
+                  }}
+                />
+              ) : current?.image ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={current.image}
@@ -297,11 +368,30 @@ export function HomepageSlotsPanel() {
                   style={{
                     width: "100%",
                     height: 96,
-                    objectFit: "cover",
+                    objectFit: "contain",
+                    background: "#080a09",
                     borderRadius: 6,
                     border: "1px solid var(--color-tv-line)",
                   }}
                 />
+              ) : current?.muxPlaybackId ? (
+                <div
+                  style={{
+                    height: 96,
+                    borderRadius: 6,
+                    border: "1px solid rgba(200,230,0,0.4)",
+                    background: "#080a09",
+                    display: "grid",
+                    placeItems: "center",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: "var(--color-tv-lime)",
+                    padding: "0 8px",
+                    textAlign: "center",
+                  }}
+                >
+                  Mux Video Active
+                </div>
               ) : (
                 <div
                   style={{
@@ -329,9 +419,11 @@ export function HomepageSlotsPanel() {
               >
                 {isBusy
                   ? "Optimizing & Publishing…"
-                  : current?.image
+                  : current?.image && !isVideoImage
                     ? "Replace Photo"
-                    : "Upload Photo"}
+                    : spec.acceptsVideo
+                      ? "Upload Poster Photo"
+                      : "Upload Photo"}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/avif"
@@ -344,6 +436,39 @@ export function HomepageSlotsPanel() {
                   }}
                 />
               </label>
+              {spec.acceptsVideo ? (
+                <div style={{ display: "flex", gap: 6 }}>
+                  <input
+                    type="text"
+                    placeholder="MP4 URL or Mux ID"
+                    value={videoDrafts[spec.slot] ?? ""}
+                    onChange={(e) =>
+                      setVideoDrafts((prev) => ({ ...prev, [spec.slot]: e.target.value }))
+                    }
+                    disabled={Boolean(busySlot)}
+                    aria-label={`Video URL or Mux ID for ${spec.label}`}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      padding: "6px 8px",
+                      fontSize: 11,
+                      borderRadius: 6,
+                      border: "1px solid var(--color-tv-line)",
+                      background: "#080a09",
+                      color: "#fff",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="tv-btn-lime"
+                    disabled={Boolean(busySlot) || !(videoDrafts[spec.slot] ?? "").trim()}
+                    onClick={() => void saveVideoToSlot(spec)}
+                    style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }}
+                  >
+                    Set Video
+                  </button>
+                </div>
+              ) : null}
             </div>
           );
         })}
