@@ -1,0 +1,217 @@
+/* Shop Internal Pages (Collections, FFL Guide, PDP Breadcrumb/Trust) — .si-* owned classes */
+
+.si-page {
+  background: #ffffff;
+  color: #0e110f;
+  min-height: 70vh;
+}
+
+.si-hero {
+  background: #faf9f6;
+  border-bottom: 1px solid #e5e2db;
+  padding: 36px 0 44px;
+}
+
+.si-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6a726c;
+  margin-bottom: 16px;
+}
+
+.si-breadcrumbLink {
+  color: #0e110f;
+  text-decoration: none;
+}
+
+.si-breadcrumbLink:hover {
+  text-decoration: underline;
+}
+
+.si-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4b5700;
+}
+
+.si-h1 {
+  margin: 8px 0 0;
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #0e110f;
+}
+
+.si-lede {
+  margin: 12px 0 0;
+  max-width: 64ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #4a524c;
+}
+
+.si-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.si-highlightChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid #d9d5cb;
+  background: #ffffff;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0e110f;
+}
+
+.si-highlightDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #8aa300;
+}
+
+.si-pillNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e2db;
+}
+
+.si-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #d4d0c7;
+  background: #ffffff;
+  color: #0e110f;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.si-pill:hover {
+  border-color: #0e110f;
+}
+
+.si-pill[data-active="true"] {
+  background: #0e110f;
+  border-color: #0e110f;
+  color: #c8e600;
+}
+
+.si-section {
+  padding: 48px 0;
+}
+
+.si-faqGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+@media (min-width: 768px) {
+  .si-faqGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.si-faqCard {
+  border-radius: 12px;
+  border: 1px solid #e5e2db;
+  background: #faf9f6;
+  padding: 22px;
+}
+
+.si-faqTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0e110f;
+}
+
+.si-faqBody {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #4f5751;
+}
+
+.si-pdpTopBar {
+  background: #faf9f6;
+  border-bottom: 1px solid #e5e2db;
+  padding: 14px 0;
+}
+
+.si-pdpTrustBanner {
+  margin: 24px 0 8px;
+  border-radius: 12px;
+  border: 1px solid #d9e58c;
+  background: #f7fbe2;
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.si-pdpTrustTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1c2400;
+}
+
+.si-pdpTrustCopy {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #3a4612;
+}
+
+.si-pdpTrustLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #0e110f;
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  flex-shrink: 0;
+}
