@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../../db";
 import { getCustomerContext } from "../../../../../lib/server/customer-context";
 import { requireSameOrigin } from "../../../../../lib/server/request";
@@ -7,6 +8,7 @@ import {
   authorizeTngoSandboxCharge,
   calculateLoyaltyPointsEarned,
   calculateMemberPriceMinor,
+  resolveTwoAPaymentProvider,
 } from "../../../../../lib/server/shop-payments";
 
 type CartProductRow = {
@@ -32,6 +34,18 @@ export async function POST(request: Request) {
   try {
     const originError = requireSameOrigin(request);
     if (originError) return originError;
+
+    if (
+      resolveTwoAPaymentProvider(env as unknown as Record<string, unknown>) !== "tngo_pay_sandbox"
+    ) {
+      return Response.json(
+        {
+          error: "SANDBOX_DISABLED",
+          message: "Sandbox checkout is disabled while a live payment gateway is active.",
+        },
+        { status: 403, headers: { "cache-control": "private, no-store" } },
+      );
+    }
 
     const customer = getCustomerContext()?.user;
     if (!customer) {
