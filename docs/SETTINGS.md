@@ -20,7 +20,6 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `MUX_WEBHOOK_SECRET`                   | Authenticate Mux webhook callbacks                                           | Mux processing status          | Required                    | Secret   |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`    | Provide the fallback public client key                                       | Customer sign-in               | Optional                    | Plain    |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`       | Render the browser verification widget at build time                         | Submissions, free viewing      | Optional                    | Plain    |
-| `NOTION_TOKEN`                         | Authorize editorial source reads                                             | News import                    | Required                    | Secret   |
 | `POSTHOG_PROJECT_KEY`                  | Identify the event ingestion project                                         | Product analytics              | Required                    | Plain    |
 | `SHOP_2A_API_KEY`                      | Authenticate the dedicated 2A store payment gateway                          | Store 2A checkout              | Optional                    | Secret   |
 | `SHOP_2A_PAYMENT_PROVIDER`             | Select the dedicated 2A store payment gateway (authorize_net, nmi, fortis)   | Store 2A checkout              | Optional                    | Plain    |
