@@ -124,6 +124,7 @@ const worker = {
         url.pathname.startsWith("/configurator/") ||
         url.pathname === "/dealers" ||
         url.pathname.startsWith("/dealers/") ||
+        url.pathname === "/feed.xml" ||
         url.pathname === "/ffl-guide" ||
         url.pathname.startsWith("/ffl-guide/") ||
         url.pathname === "/orders" ||
