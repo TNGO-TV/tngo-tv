@@ -435,6 +435,10 @@
       "source": "app/shop/collections/[slug]/page.tsx",
       "checkPath": "/shop/collections/tngo-collabs"
     },
+    "/shop/configurator": {
+      "route": "/shop/configurator",
+      "source": "app/shop/configurator/page.tsx"
+    },
     "/shop/dealers": {
       "route": "/shop/dealers",
       "source": "app/shop/dealers/page.tsx"

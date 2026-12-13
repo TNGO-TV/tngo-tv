@@ -343,6 +343,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/shop/cart": "member_unverified",
   "/shop/cms": "studio",
   "/shop/collections/[slug]": "visitor",
+  "/shop/configurator": "visitor",
   "/shop/dealers": "visitor",
   "/shop/feed.xml": "visitor",
   "/shop/ffl-guide": "visitor",

@@ -120,6 +120,8 @@ const worker = {
         url.pathname.startsWith("/cms/") ||
         url.pathname === "/collections" ||
         url.pathname.startsWith("/collections/") ||
+        url.pathname === "/configurator" ||
+        url.pathname.startsWith("/configurator/") ||
         url.pathname === "/dealers" ||
         url.pathname.startsWith("/dealers/") ||
         url.pathname === "/ffl-guide" ||
