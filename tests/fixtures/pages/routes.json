@@ -421,6 +421,10 @@
       "route": "/shop/cart",
       "source": "app/shop/cart/page.tsx"
     },
+    "/shop/checkout": {
+      "route": "/shop/checkout",
+      "source": "app/shop/checkout/page.tsx"
+    },
     "/shop/cms": {
       "route": "/shop/cms",
       "source": "app/shop/cms/page.tsx",

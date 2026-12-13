@@ -1,0 +1,349 @@
+/* TNGO Store Flagship Checkout & Sandbox Pay Screen — component-owned .chk-* classes */
+
+.chk-page {
+  background: #faf9f6;
+  color: #0e110f;
+  min-height: 75vh;
+  padding: 28px 0 64px;
+}
+
+.chk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5e2db;
+  margin-bottom: 28px;
+}
+
+.chk-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4b5700;
+}
+
+.chk-h1 {
+  margin: 6px 0 0;
+  font-size: clamp(1.625rem, 3.2vw, 2.375rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #0e110f;
+}
+
+.chk-sandboxPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  background: #0e110f;
+  color: #c8e600;
+  padding: 6px 14px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chk-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .chk-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  }
+}
+
+.chk-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chk-card {
+  border-radius: 14px;
+  border: 1px solid #e5e2db;
+  background: #ffffff;
+  padding: 22px;
+}
+
+.chk-stepHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.chk-stepNum {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #0e110f;
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chk-stepTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0e110f;
+}
+
+.chk-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .chk-fieldsTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chk-fieldsThree {
+    grid-template-columns: 1.2fr 1fr 0.7fr;
+  }
+}
+
+.chk-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #363d38;
+}
+
+.chk-input {
+  min-height: 42px;
+  border-radius: 8px;
+  border: 1px solid #cfc9bc;
+  background: #ffffff;
+  color: #0e110f;
+  font-size: 14px;
+  padding: 0 12px;
+}
+
+.chk-stateHint {
+  margin-top: 12px;
+  border-radius: 8px;
+  border: 1px solid #d9e58c;
+  background: #f7fbe2;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #2b3508;
+}
+
+.chk-ageCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #2b312d;
+  cursor: pointer;
+}
+
+.chk-fflBox {
+  border-radius: 10px;
+  border: 1px solid #dcd8ce;
+  background: #faf9f6;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chk-fflTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0e110f;
+}
+
+.chk-fflSub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #4f5751;
+}
+
+.chk-gatewayCard {
+  border-radius: 12px;
+  background: #141715;
+  color: #f8f8f5;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chk-cardPreview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0b0d0c;
+  padding: 12px 14px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 13px;
+}
+
+.chk-scenarioRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chk-scenarioBtn {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: rgba(248, 248, 245, 0.78);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.chk-scenarioBtn[data-active="true"] {
+  background: #c8e600;
+  border-color: #c8e600;
+  color: #0e110f;
+}
+
+.chk-summaryCard {
+  border-radius: 14px;
+  border: 1px solid #e5e2db;
+  background: #ffffff;
+  padding: 22px;
+}
+
+@media (min-width: 1024px) {
+  .chk-summaryCard {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+.chk-lineItems {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid #e5e2db;
+  padding-bottom: 14px;
+}
+
+.chk-lineItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.chk-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.chk-totalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #4a524c;
+}
+
+.chk-totalRowGrand {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  margin-top: 6px;
+  border-top: 1.5px solid #0e110f;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0e110f;
+}
+
+.chk-pointsRow {
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #f7fbe2;
+  border: 1px solid #d9e58c;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2b3508;
+}
+
+.chk-payBtn {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 0;
+  background: #0e110f;
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chk-payBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chk-error {
+  margin-top: 12px;
+  border-radius: 8px;
+  border: 1px solid #f5b8b8;
+  background: #fff1f1;
+  color: #8b1e1e;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chk-successCard {
+  border-radius: 14px;
+  border: 1.5px solid #0e110f;
+  background: #ffffff;
+  padding: 28px;
+  max-width: 680px;
+  margin: 0 auto;
+}
