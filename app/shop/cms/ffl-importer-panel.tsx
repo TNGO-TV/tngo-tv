@@ -94,7 +94,7 @@ export function FflImporterPanel() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6 text-white">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6 text-white">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <p className="tv-mono text-xs font-bold tracking-widest text-[#c8e600]">
