@@ -59,7 +59,14 @@ test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shoo
   assert.match(slotsPanel, /slot:\s*"live-broadcast-trailer"/);
   assert.match(slotsPanel, /fit:\s*"contain"/);
   assert.match(homeView, /<LiveBroadcastTrailer\b/);
+  assert.match(homeView, /<SocialMultiDeviceStage\s*\/>/);
   assert.match(homeView, /Social Built for the Big Screen/);
   assert.match(shootingSports, /<LiveBroadcastTrailer\b/);
   assert.match(trailerCss, /object-fit:\s*contain/);
+
+  const multiDeviceCss = fs.readFileSync(
+    path.join(root, "app/homepage/social-multi-device-stage.css"),
+    "utf8",
+  );
+  assert.match(multiDeviceCss, /object-fit:\s*contain/);
 });
