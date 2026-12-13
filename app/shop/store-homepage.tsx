@@ -221,6 +221,12 @@ export function StoreHomepage({
                 TNGO Collabs
               </Link>
               <Link
+                href="/shop/configurator"
+                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
+              >
+                Rifle Configurator
+              </Link>
+              <Link
                 href="/shop/ffl-guide"
                 className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
               >
