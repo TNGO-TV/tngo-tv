@@ -116,6 +116,8 @@ const worker = {
         request = new Request(url.toString(), request);
       } else if (
         url.pathname === "/cart" ||
+        url.pathname === "/checkout" ||
+        url.pathname.startsWith("/checkout/") ||
         url.pathname === "/cms" ||
         url.pathname.startsWith("/cms/") ||
         url.pathname === "/collections" ||
@@ -304,6 +306,7 @@ const worker = {
       (url.pathname === "/shop" ||
         (url.pathname.startsWith("/shop/") &&
           !url.pathname.startsWith("/shop/cart") &&
+          !url.pathname.startsWith("/shop/checkout") &&
           !url.pathname.startsWith("/shop/orders") &&
           !url.pathname.startsWith("/shop/cms")));
     // Only the news section of tngo.tv and public shop.tngo.tv pages are indexable; everything else stays noindex.

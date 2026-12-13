@@ -643,25 +643,35 @@ function ShopView({
                     </strong>
                   </p>
                   <p className="text-xs leading-relaxed text-[#4B534C]">
-                    Fast, respectful checkout. Shipping and any applicable FFL transfer details are
-                    confirmed clearly before payment.
+                    Fast, respectful checkout via TNGO Group Pay. Shipping and any applicable FFL
+                    transfer details are confirmed clearly before payment.
                   </p>
-                  <button
-                    type="button"
-                    className="storeBtnPrimary w-full justify-center"
-                    disabled={
-                      busy ||
-                      !signedIn ||
-                      !data.scope ||
-                      cartUnavailable ||
-                      total > 99999999 ||
-                      (!lines.length && !data.pendingOrderId)
-                    }
-                    onClick={() => void checkout()}
-                    data-tv-focus=""
-                  >
-                    {busy ? "Starting Checkout…" : "Checkout"}
-                  </button>
+                  {lines.length > 0 && signedIn && !cartUnavailable ? (
+                    <Link
+                      href="/shop/checkout"
+                      className="storeBtnPrimary w-full justify-center no-underline"
+                      data-tv-focus=""
+                    >
+                      Proceed to Checkout →
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="storeBtnPrimary w-full justify-center"
+                      disabled={
+                        busy ||
+                        !signedIn ||
+                        !data.scope ||
+                        cartUnavailable ||
+                        total > 99999999 ||
+                        (!lines.length && !data.pendingOrderId)
+                      }
+                      onClick={() => void checkout()}
+                      data-tv-focus=""
+                    >
+                      {busy ? "Starting Checkout…" : "Checkout"}
+                    </button>
+                  )}
                 </aside>
               </div>
             ) : null}

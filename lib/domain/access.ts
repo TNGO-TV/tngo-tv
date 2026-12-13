@@ -172,6 +172,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/search": "visitor",
   "/api/shop/[...path]": (path) =>
     path.split("/")[3] === "studio" ? "studio" : "member_unverified",
+  "/api/shop/checkout/sandbox": "member_unverified",
   "/api/shop/cms": "studio",
   "/api/shop/cms/dealers": "studio",
   "/api/shop/dealers": "visitor",
@@ -341,6 +342,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/shop": "visitor",
   "/shop/[product]": "visitor",
   "/shop/cart": "member_unverified",
+  "/shop/checkout": "member_unverified",
   "/shop/cms": "studio",
   "/shop/collections/[slug]": "visitor",
   "/shop/configurator": "visitor",

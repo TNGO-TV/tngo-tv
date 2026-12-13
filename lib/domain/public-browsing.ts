@@ -21,6 +21,7 @@ export function publicBrowsingPage(path: string) {
   if (/^\/(?:shop|creators)(?:\/[^/]+)?$/.test(path)) {
     return ![
       "/shop/cart",
+      "/shop/checkout",
       "/shop/orders",
       "/shop/cms",
       "/creators/sign-up",
