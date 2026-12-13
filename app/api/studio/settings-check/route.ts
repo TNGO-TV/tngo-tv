@@ -20,7 +20,6 @@ const names = [
   "MUX_WEBHOOK_SECRET",
   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
-  "NOTION_TOKEN",
   "POSTHOG_PROJECT_KEY",
   "SHOP_2A_API_KEY",
   "SHOP_2A_PAYMENT_PROVIDER",
@@ -85,5 +84,8 @@ export async function GET(request: Request) {
     typeof bindings.MUX_TOKEN_ID === "string" ? bindings.MUX_TOKEN_ID : undefined,
     typeof bindings.MUX_TOKEN_SECRET === "string" ? bindings.MUX_TOKEN_SECRET : undefined,
   );
-  return Response.json({ settings, muxTokenShape }, { headers: { "cache-control": "private, no-store" } });
+  return Response.json(
+    { settings, muxTokenShape },
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }
