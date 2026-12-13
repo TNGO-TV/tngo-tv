@@ -1,0 +1,368 @@
+/* TNGO Interactive FFL Dealer Map — component-owned .dm-* classes */
+
+.dm-page {
+  background: #ffffff;
+  color: #0e110f;
+  min-height: 75vh;
+}
+
+.dm-hero {
+  background: #faf9f6;
+  border-bottom: 1px solid #e5e2db;
+  padding: 28px 0 32px;
+}
+
+.dm-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4b5700;
+}
+
+.dm-h1 {
+  margin: 6px 0 0;
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #0e110f;
+}
+
+.dm-lede {
+  margin: 8px 0 0;
+  max-width: 62ch;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #4f5751;
+}
+
+.dm-searchBar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (min-width: 768px) {
+  .dm-searchBar {
+    grid-template-columns: 1.6fr 0.9fr auto auto;
+    align-items: center;
+  }
+}
+
+.dm-input {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid #cfc9bc;
+  background: #ffffff;
+  color: #0e110f;
+  font-size: 14px;
+  padding: 0 14px;
+}
+
+.dm-select {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid #cfc9bc;
+  background: #ffffff;
+  color: #0e110f;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+}
+
+.dm-checkLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0e110f;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dm-searchBtn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 0;
+  background: #0e110f;
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.dm-body {
+  padding: 28px 0 56px;
+}
+
+.dm-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .dm-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.dm-mapCard {
+  border-radius: 14px;
+  background: #0d100e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f8f8f5;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(14, 17, 15, 0.14);
+}
+
+.dm-mapHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dm-mapTitle {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.dm-mapCount {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  color: #c8e600;
+}
+
+.dm-mapCanvas {
+  width: 100%;
+  background: #090b0a;
+}
+
+.dm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dm-stateDot {
+  cursor: pointer;
+}
+
+.dm-pin {
+  cursor: pointer;
+}
+
+.dm-stateBanner {
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(200, 230, 0, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dm-stateBannerText {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e6e8e2;
+}
+
+.dm-guideLink {
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dm-guideLink:hover {
+  text-decoration: underline;
+}
+
+.dm-listCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dm-selectedBanner {
+  border-radius: 10px;
+  border: 1.5px solid #0e110f;
+  background: #f7fbe2;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dm-selectedTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0e110f;
+}
+
+.dm-selectedSub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #3a4612;
+}
+
+.dm-dealerCard {
+  border-radius: 12px;
+  border: 1.5px solid #e5e2db;
+  background: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.dm-dealerCard[data-active="true"] {
+  border-color: #0e110f;
+  background: #faf9f6;
+}
+
+.dm-dealerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dm-dealerName {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0e110f;
+}
+
+.dm-dealerDba {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #545c56;
+}
+
+.dm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dm-badgeLime {
+  border-radius: 999px;
+  background: #0e110f;
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  text-transform: uppercase;
+}
+
+.dm-badgeNeutral {
+  border-radius: 999px;
+  background: #ece9e2;
+  color: #0e110f;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 9px;
+  text-transform: uppercase;
+}
+
+.dm-dealerAddr {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #3e4540;
+}
+
+.dm-dealerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dm-btnDark {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 0;
+  background: #0e110f;
+  color: #c8e600;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.dm-btnOutline {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid #cfc9bc;
+  background: #ffffff;
+  color: #0e110f;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.dm-btnOutline:hover {
+  border-color: #0e110f;
+}
+
+.dm-emptyBox {
+  border-radius: 12px;
+  border: 1px solid #e5e2db;
+  background: #faf9f6;
+  padding: 24px;
+}
+
+.dm-emptyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0e110f;
+}
+
+.dm-emptyCopy {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #4f5751;
+}

@@ -439,6 +439,10 @@
       "route": "/shop/configurator",
       "source": "app/shop/configurator/page.tsx"
     },
+    "/shop/dealers": {
+      "route": "/shop/dealers",
+      "source": "app/shop/dealers/page.tsx"
+    },
     "/shop/ffl-guide": {
       "route": "/shop/ffl-guide",
       "source": "app/shop/ffl-guide/page.tsx"

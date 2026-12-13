@@ -5,10 +5,11 @@ import Link from "next/link";
 import type { StorefrontProduct } from "../store-catalogue";
 import { StorefrontCmsEditor } from "./storefront-cms-editor";
 import { MerchandiseApp } from "./merchandise-app";
+import { FflImporterPanel } from "./ffl-importer-panel";
 import "./shop-cms.css";
 
 export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
-  const [workspace, setWorkspace] = useState<"storefront" | "products">("storefront");
+  const [workspace, setWorkspace] = useState<"storefront" | "products" | "dealers">("storefront");
 
   return (
     <div className="scms-root">
@@ -42,6 +43,16 @@ export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
             >
               Products, Inventory &amp; CSV ({products.length})
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspace === "dealers"}
+              data-active={workspace === "dealers" ? "true" : "false"}
+              onClick={() => setWorkspace("dealers")}
+              className="scms-tab"
+            >
+              FFL Dealer Directory
+            </button>
             <Link href="/shop" className="scms-tab inline-flex items-center">
               View Live Store ↗
             </Link>
@@ -52,8 +63,10 @@ export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
       <main id="main-content" className="scms-main">
         {workspace === "storefront" ? (
           <StorefrontCmsEditor products={products} />
-        ) : (
+        ) : workspace === "products" ? (
           <MerchandiseApp />
+        ) : (
+          <FflImporterPanel />
         )}
       </main>
     </div>

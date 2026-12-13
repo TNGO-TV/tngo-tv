@@ -227,6 +227,12 @@ export function StoreHomepage({
                 Rifle Configurator
               </Link>
               <Link
+                href="/shop/dealers"
+                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
+              >
+                Dealer Map
+              </Link>
+              <Link
                 href="/shop/ffl-guide"
                 className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
               >
