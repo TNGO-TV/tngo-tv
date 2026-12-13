@@ -1,0 +1,284 @@
+/* TNGO Social Multi-Device Stage (TV + Laptop + Phone) — component-owned .smd-* classes */
+
+.smd-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(200, 230, 0, 0.11), transparent 58%),
+    linear-gradient(180deg, #0e1110 0%, #070908 100%);
+  overflow: hidden;
+  padding: clamp(12px, 2.2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.smd-topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 4;
+}
+
+.smd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 230, 0, 0.35);
+  background: rgba(11, 13, 12, 0.85);
+  padding: 3px 10px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.smd-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #c8e600;
+}
+
+.smd-hint {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.smd-devices {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-top: 8px;
+}
+
+/* 1. LIVING-ROOM TV (Center-Back) */
+.smd-tv {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 76%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1;
+}
+
+.smd-tvBezel {
+  position: relative;
+  width: 100%;
+  height: 90%;
+  border-radius: 8px;
+  border: 2px solid #2b312d;
+  background: #050606;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+}
+
+.smd-tvStand {
+  width: 34%;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d211f, #3a403c, #1d211f);
+}
+
+.smd-tvBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  border-radius: 4px;
+  background: rgba(11, 13, 12, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 2px 7px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.smd-tvToast {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: #c8e600;
+  color: #0b0d0c;
+  padding: 3px 9px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(200, 230, 0, 0.35);
+}
+
+/* 2. LAPTOP — SOCIAL FLARES (Bottom-Left) */
+.smd-laptop {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  height: 62%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.smd-laptopScreen {
+  position: relative;
+  width: 92%;
+  height: 88%;
+  border-radius: 7px 7px 0 0;
+  border: 2px solid #353b37;
+  background: #101312;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+}
+
+.smd-laptopBase {
+  width: 100%;
+  height: 9px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #434945 0%, #242826 100%);
+}
+
+.smd-deviceHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 7px;
+  background: #171b19;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.smd-mediaBox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #060807;
+  overflow: hidden;
+}
+
+.smd-mediaImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 3. SMARTPHONE — VERTICAL STORIES (Bottom-Right) */
+.smd-phone {
+  position: absolute;
+  right: 2%;
+  bottom: 0;
+  width: 24%;
+  height: 84%;
+  border-radius: 14px;
+  border: 2px solid #3c433e;
+  background: #0a0c0b;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+}
+
+.smd-storyBars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 6px 6px 4px;
+  background: rgba(8, 10, 9, 0.9);
+}
+
+.smd-storyBar {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.smd-storyBarActive {
+  background: #c8e600;
+}
+
+.smd-actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 5px 4px;
+  background: #111413;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.smd-actionBtn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.smd-actionBtn:hover,
+.smd-actionBtn[data-active="true"] {
+  background: rgba(200, 230, 0, 0.16);
+  color: #c8e600;
+}
+
+@media (max-width: 560px) {
+  .smd-hint {
+    display: none;
+  }
+  .smd-tv {
+    left: 6%;
+    right: 6%;
+  }
+  .smd-laptop {
+    width: 48%;
+  }
+  .smd-phone {
+    width: 28%;
+  }
+}

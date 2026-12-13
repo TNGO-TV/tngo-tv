@@ -11,6 +11,7 @@ import { AgeGateBoundary } from "./age-gate";
 import { TngoActionIcon, type TngoActionKind } from "./ui/tngo-action-icons";
 import { CalendarShowcase } from "./calendar/calendar-showcase";
 import { LiveBroadcastTrailer, isDirectVideoUrl } from "./homepage/live-broadcast-trailer";
+import { SocialMultiDeviceStage } from "./homepage/social-multi-device-stage";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -1162,15 +1163,21 @@ export function HomepageView(props: {
               </div>
 
               <div className="p-6 sm:p-8 lg:col-span-7">
-                <SlotVisual
-                  record={activePillarMedia}
-                  videoSrc={
-                    d1SlotMap.has(activePillar.slot)
-                      ? undefined
-                      : DEFAULT_HOME_VIDEOS[activePillar.slot]
-                  }
-                  fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
-                />
+                {activePillar.slot === "channel-social" &&
+                !d1SlotMap.has("channel-social") &&
+                !activePillarMedia ? (
+                  <SocialMultiDeviceStage />
+                ) : (
+                  <SlotVisual
+                    record={activePillarMedia}
+                    videoSrc={
+                      d1SlotMap.has(activePillar.slot)
+                        ? undefined
+                        : DEFAULT_HOME_VIDEOS[activePillar.slot]
+                    }
+                    fallbackLabel={`${activePillar.code} · ${activePillar.name.toUpperCase()}`}
+                  />
+                )}
                 <div className="mt-5">
                   <span className="tv-mono text-xs font-semibold text-tv-lime">
                     {activePillar.code} / {activePillar.name}
