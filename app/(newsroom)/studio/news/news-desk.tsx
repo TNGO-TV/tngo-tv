@@ -221,70 +221,40 @@ export function NewsDesk({
             Refresh articles
           </button>
           {owner && (
-            <>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void task(async () => {
-                    const r = await request<{
-                      imported: string[];
-                      skipped: { reason: string }[];
-                      error?: string;
-                      writeBackFailed: string[];
-                    }>("/api/studio/news/import", { method: "POST" });
-                    await refresh();
-                    setMessage(
-                      [
-                        r.imported.length + " published",
-                        ...r.skipped.map((s) => s.reason),
-                        ...r.writeBackFailed.map((s) => "Notion update failed for " + s),
-                        r.error,
-                      ]
-                        .filter(Boolean)
-                        .join(" · "),
-                    );
-                  })
-                }
-              >
-                Import approved Notion articles
-              </button>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const fields = Object.fromEntries(new FormData(e.currentTarget));
-                  void task(async () => {
-                    await request("/api/studio/news/access", {
-                      method: "POST",
-                      headers: { "content-type": "application/json" },
-                      body: JSON.stringify(fields),
-                    });
-                    setMessage("Newsroom access updated. Reload the desk to use the new role.");
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fields = Object.fromEntries(new FormData(e.currentTarget));
+                void task(async () => {
+                  await request("/api/studio/news/access", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify(fields),
                   });
-                }}
-              >
-                <label>
-                  Team member’s account ID
-                  <input name="accountId" required defaultValue={accountId} />
-                </label>
-                <label>
-                  Newsroom access
-                  <select name="role" defaultValue="writer">
-                    <option value="writer">Writer</option>
-                    <option value="editor">Editor</option>
-                    <option value="remove">Remove access</option>
-                  </select>
-                </label>
-                <button type="submit" disabled={busy}>
-                  Update access
-                </button>
-              </form>
-            </>
+                  setMessage("Newsroom access updated. Reload the desk to use the new role.");
+                });
+              }}
+            >
+              <label>
+                Team member’s account ID
+                <input name="accountId" required defaultValue={accountId} />
+              </label>
+              <label>
+                Newsroom access
+                <select name="role" defaultValue="writer">
+                  <option value="writer">Writer</option>
+                  <option value="editor">Editor</option>
+                  <option value="remove">Remove access</option>
+                </select>
+              </label>
+              <button type="submit" disabled={busy}>
+                Update access
+              </button>
+            </form>
           )}
         </details>
         {current && (
           <p>
-            {current.source === "notion" ? "Notion · " : ""}
             {current.state}
             {current.scheduledAt &&
               " · Scheduled " + new Date(current.scheduledAt).toLocaleString()}

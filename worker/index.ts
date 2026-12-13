@@ -22,7 +22,6 @@ import {
   handleCustomerAuthentication,
   ownerBackup,
 } from "./render-modules";
-import { triggersNewsSync } from "../lib/server/news-sync";
 import { isIndexableNewsPath } from "../lib/domain/news";
 
 import type { ClerkEnvironment } from "../lib/server/clerk-configuration";
@@ -37,7 +36,6 @@ interface Env extends OwnerBackupEnv, ClerkEnvironment {
   STRIPE_TEST_SECRET_KEY?: string;
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
-  NOTION_TOKEN?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -57,27 +55,6 @@ interface ExecutionContext {
 // To route SVGs through the optimizer (with security headers), set
 // dangerouslyAllowSVG: true in next.config.js and uncomment below:
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
-
-/** Imports approved TNGO News from Notion in the background, at most once per interval. */
-async function syncNews(env: Env, minIntervalSeconds: number) {
-  if (!env.NOTION_TOKEN) return;
-  const [{ syncNewsFromNotion }, { prepareNewsPhoto, backfillNewsPhoto }] = await Promise.all([
-    import("../lib/server/news-sync"),
-    import("../lib/server/news-photo"),
-  ]);
-  return syncNewsFromNotion({
-    db: env.DB,
-    token: env.NOTION_TOKEN,
-    minIntervalSeconds,
-    mode: "live",
-    preparePhoto: (slug, bytes, focal) => prepareNewsPhoto(env, slug, bytes, focal),
-    storeImage: async (key, bytes, contentType) => {
-      await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } });
-    },
-  }).then(async (result) => {
-    if (result.ran) await backfillNewsPhoto(env);
-  });
-}
 
 export function stripIdentityHeaders(request: Request) {
   const names = [...request.headers.keys()].filter((name) => name.startsWith("oai-authenticated-"));
@@ -168,9 +145,6 @@ const worker = {
     };
     const anonymous = anonymousPageRequest(request);
     const privatePage = () => !anonymous || (PAYWALL_ENFORCED && requiredLevel() !== "visitor");
-    // Preserve the news scheduling source contract.
-    // prettier-ignore
-    if (request.method === "GET" && triggersNewsSync(url.pathname)) ctx.waitUntil(syncNews(env, 15 * 60));
     const cache =
       typeof caches === "undefined"
         ? undefined
@@ -322,12 +296,8 @@ const worker = {
     return personalize ? personalize(delivery) : delivery;
   },
 
-  /** Scheduled cron handler: news sync, scheduled news publish, media recovery, account purge, and H5P draft cleanup. */
+  /** Scheduled cron handler: scheduled news publish, media recovery, account purge, and H5P draft cleanup. */
   async scheduled(event: { cron: string }, env: Env, ctx: ExecutionContext): Promise<void> {
-    if (event.cron === "0 10 * * 1" || event.cron === "*/30 4-9 * * 1") {
-      ctx.waitUntil(syncNews(env, 10 * 60).catch((error) => logError("cron.syncNews", error)));
-      return;
-    }
     if (event.cron !== "*/15 * * * *") return;
     ctx.waitUntil(
       import("../lib/server/news-schedule")

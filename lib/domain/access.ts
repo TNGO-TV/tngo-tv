@@ -229,7 +229,6 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/media-uploads/[uploadId]/verify-archive": "studio",
   "/api/studio/news": "studio",
   "/api/studio/news/access": "studio",
-  "/api/studio/news/import": "studio",
   "/api/studio/news/photo": "studio",
   "/api/studio/official-channel-media/[mediaId]/attach-upload": "studio",
   "/api/studio/official-channel-media/[mediaId]/release": "studio",

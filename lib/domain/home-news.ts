@@ -1,7 +1,5 @@
-// Homepage News model. Each category is fed by one news series (news_articles.series).
-// Monday MUSE is live today; Industry Watch, Brand Spotlight and Sport plug in when their
-// series is imported from the "TNGO News — Series" Notion database. A category with no
-// published stories is hidden.
+// Homepage News model. Each category is fed by one news series (news_articles.series)
+// published through the TNGO Studio Newsroom. A category with no published stories is hidden.
 
 export type HomeNewsCategoryId = "monday-muse" | "industry-watch" | "brand-spotlight" | "sport";
 

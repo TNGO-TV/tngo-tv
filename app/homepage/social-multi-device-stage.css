@@ -268,17 +268,58 @@
 }
 
 @media (max-width: 560px) {
+  .smd-stage {
+    aspect-ratio: auto;
+    padding: 12px;
+  }
   .smd-hint {
     display: none;
   }
+  .smd-devices {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .smd-tv,
+  .smd-laptop,
+  .smd-phone {
+    position: static;
+    inset: auto;
+    height: auto;
+  }
   .smd-tv {
-    left: 6%;
-    right: 6%;
+    width: 100%;
+  }
+  .smd-tvBezel {
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
   .smd-laptop {
-    width: 48%;
+    width: 100%;
+  }
+  .smd-laptopScreen {
+    width: 96%;
+    height: auto;
+  }
+  .smd-laptop .smd-mediaBox {
+    aspect-ratio: 16 / 10;
   }
   .smd-phone {
-    width: 28%;
+    width: min(210px, 70%);
+    margin: 0 auto;
+  }
+  .smd-phone .smd-mediaBox {
+    aspect-ratio: 9 / 14;
+  }
+  .smd-actionRow {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px;
+  }
+  .smd-actionBtn {
+    font-size: 9px;
+    padding: 4px 6px;
   }
 }

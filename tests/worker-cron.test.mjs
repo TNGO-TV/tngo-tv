@@ -2,17 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 
-test("Worker cron dispatch keeps the Monday newsroom sync separate from maintenance", async () => {
+test("Worker cron dispatch runs maintenance jobs on the 15-minute schedule only", async () => {
   const calls = [];
   const worker = (
     await loadD1Module("worker/index.ts", {
       then: undefined, // Dynamic import promises inspect the module namespace for a then method.
-      syncNewsFromNotion: async () => {
-        calls.push("news");
-        return { ran: false };
-      },
-      prepareNewsPhoto: () => {},
-      backfillNewsPhoto: () => {},
       publishScheduledNews: async () => calls.push("publish"),
       recoverMediaJobs: async () => calls.push("recover"),
       runAccountPurgeBatch: async () => calls.push("purge"),
@@ -21,8 +15,8 @@ test("Worker cron dispatch keeps the Monday newsroom sync separate from maintena
     })
   ).default;
   for (const [cron, expected] of [
-    ["0 10 * * 1", ["news"]],
-    ["*/30 4-9 * * 1", ["news"]],
+    ["0 10 * * 1", []],
+    ["*/30 4-9 * * 1", []],
     ["*/15 * * * *", ["drafts", "publish", "purge", "recover"]],
     ["0 0 * * *", []],
   ]) {
@@ -30,7 +24,7 @@ test("Worker cron dispatch keeps the Monday newsroom sync separate from maintena
     calls.length = 0;
     await worker.scheduled(
       { cron },
-      { DB: {}, BUCKET: {}, NOTION_TOKEN: "fixture", CLERK_SECRET_KEY: "fixture" },
+      { DB: {}, BUCKET: {}, CLERK_SECRET_KEY: "fixture" },
       { waitUntil: (job) => work.push(job) },
     );
     await Promise.all(work);
