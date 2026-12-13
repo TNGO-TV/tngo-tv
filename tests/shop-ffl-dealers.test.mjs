@@ -76,8 +76,16 @@ test("/shop/dealers is public, indexed in sitemap, rewritten on shop.tngo.tv, an
   const root = process.cwd();
   const workerSrc = fs.readFileSync(path.join(root, "worker/index.ts"), "utf8");
   assert.match(workerSrc, /url\.pathname === "\/dealers"/);
+  assert.match(workerSrc, /url\.pathname === "\/feed\.xml"/);
 
   const pageSrc = fs.readFileSync(path.join(root, "app/shop/dealers/page.tsx"), "utf8");
   assert.match(pageSrc, /safeJsonLd\(/);
   assert.doesNotMatch(pageSrc, /JSON\.stringify\(/);
+
+  const cartSrc = fs.readFileSync(path.join(root, "app/shop/cart/page.tsx"), "utf8");
+  assert.match(cartSrc, /<SelectedFflBanner\s*\/>/);
+
+  const homeSrc = fs.readFileSync(path.join(root, "app/homepage-view.tsx"), "utf8");
+  assert.match(homeSrc, /function LazyAutoplayVideo/);
+  assert.match(homeSrc, /IntersectionObserver/);
 });

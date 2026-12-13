@@ -150,6 +150,12 @@ export default async function ShopCollectionPage({
                   {item.title}
                 </Link>
               ))}
+              <Link href="/shop/configurator" className="si-pill" data-active="false">
+                Rifle Configurator
+              </Link>
+              <Link href="/shop/dealers" className="si-pill" data-active="false">
+                Dealer Map
+              </Link>
               <Link href="/shop/ffl-guide" className="si-pill" data-active="false">
                 How Buying &amp; FFL Works
               </Link>

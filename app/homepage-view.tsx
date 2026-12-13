@@ -177,6 +177,59 @@ function formatDate(iso: string): string {
     .toUpperCase();
 }
 
+function LazyAutoplayVideo({
+  src,
+  poster,
+  label,
+}: {
+  src: string;
+  poster?: string;
+  label: string;
+}) {
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const [activated, setActivated] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = videoRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setActivated(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setActivated(true);
+          if (el.paused) void el.play().catch(() => {});
+        } else if (!el.paused) {
+          el.pause();
+        }
+      },
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      key={src}
+      src={activated ? src : undefined}
+      poster={poster}
+      autoPlay={activated}
+      muted
+      loop
+      playsInline
+      controls
+      preload={activated ? "metadata" : "none"}
+      aria-label={label}
+      className="h-full w-full object-contain"
+    />
+  );
+}
+
 function SlotVisual({
   record,
   videoSrc,
@@ -208,18 +261,10 @@ function SlotVisual({
   if (directVideoSrc) {
     return (
       <div className={`relative ${aspectClass} overflow-hidden bg-[#080A09]`}>
-        <video
-          key={directVideoSrc}
+        <LazyAutoplayVideo
           src={directVideoSrc}
           poster={posterImage}
-          autoPlay
-          muted
-          loop
-          playsInline
-          controls
-          preload="metadata"
-          aria-label={record?.alt || record?.title || fallbackLabel}
-          className="h-full w-full object-contain"
+          label={record?.alt || record?.title || fallbackLabel}
         />
       </div>
     );
