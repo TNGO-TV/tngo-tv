@@ -93,6 +93,8 @@ export function heroProblem(info: ImageInfo | null, byteLength: number): string 
 }
 
 export const heroImagePath = (key: string, width?: number) =>
-  `/news/images/${key}${width ? `?w=${width}` : ""}`;
+  key.startsWith("/") ? key : `/news/images/${key}${width ? `?w=${width}` : ""}`;
 export const heroSrcSet = (key: string) =>
-  HERO_WIDTHS.map((w) => `${heroImagePath(key, w)} ${w}w`).join(", ");
+  key.startsWith("/")
+    ? undefined
+    : HERO_WIDTHS.map((w) => `${heroImagePath(key, w)} ${w}w`).join(", ");

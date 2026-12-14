@@ -163,7 +163,7 @@ export async function ArticleFrame({
                   height={article.heroHeight || 1080}
                   loading="eager"
                   fetchPriority="high"
-                  className="h-full w-full object-cover object-center"
+                  className="h-full w-full object-contain object-center"
                 />
               </div>
               {article.imageCredit ? (
