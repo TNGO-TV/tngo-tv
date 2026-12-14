@@ -18,17 +18,31 @@
   pointer-events: auto;
   cursor: pointer;
 }
+/* The marker is the Zin.Zan mark's top block: a light rounded diamond holding a teal one
+   (brand teal #03B3AB, light #F2F2F2, slate #404F57). */
 .zinzanDot {
+  position: relative;
   display: block;
-  width: 26px;
-  height: 26px;
-  border: 2px solid var(--color-tv-lime);
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--color-tv-lime) 0 5px, rgb(0 0 0 / 0.35) 6px);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+  width: 22px;
+  height: 22px;
+  border-radius: 32%;
+  background: #f2f2f2;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px rgb(64 79 87 / 0.7), 0 2px 6px rgb(0 0 0 / 0.45);
+  transition: transform 120ms ease-out;
+}
+.zinzanDot::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 32%;
+  background: #03b3ab;
+}
+.zinzanDots button:hover .zinzanDot {
+  transform: rotate(45deg) scale(1.12);
 }
 .zinzanDots button:focus-visible {
-  outline: 2px solid var(--color-tv-lime);
+  outline: 2px solid #03b3ab;
   outline-offset: 2px;
 }
 
