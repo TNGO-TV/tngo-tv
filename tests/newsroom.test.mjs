@@ -93,11 +93,12 @@ test("an incomplete workflow migration never exposes Studio drafts through a leg
   assert.deepEqual(await f.reads.listNewsArticles(), []);
 });
 
-test("the approved copy deck opens as four private Studio drafts without retired brand photos", async (t) => {
+test("the approved copy deck opens as four private Studio drafts and three launch news articles publish with 16:9 photos", async (t) => {
   const f = await setup(t);
   const deck = await readFile(new URL("../docs/copy/tngo-copy-deck.md", import.meta.url), "utf8");
   assert.match(deck, /^Status: Approved\b/);
-  const drafts = await f.studio.studioArticles();
+  const all = await f.studio.studioArticles();
+  const drafts = all.filter((article) => article.state === "Draft");
   assert.deepEqual(drafts.map((d) => d.brandSlug).sort(), [
     "archon-firearms",
     "grayboe-rifle-stocks",
@@ -116,12 +117,18 @@ test("the approved copy deck opens as four private Studio drafts without retired
     }
     assert.match(article.editorNote, /Lead photo:/);
     assert.equal(await f.reads.getNewsArticle(article.slug), null);
-  }
-  for (const article of await f.studio.studioArticles()) {
     assert.equal(article.heroImageKey, null);
-    assert.equal(article.state, "Draft");
   }
-  assert.deepEqual(await f.reads.listNewsSlugs(), []);
+  const publishedSlugs = await f.reads.listNewsSlugs();
+  assert.deepEqual(publishedSlugs, [
+    "shot-show-2027-schedule-dates-hours",
+    "springfield-model-2020-boundary-7mm-backcountry",
+    "how-to-zero-a-rifle-scope-100-yards",
+  ]);
+  const lead = await f.reads.getNewsArticle("shot-show-2027-schedule-dates-hours");
+  assert.ok(lead);
+  assert.equal(news.hasNewsPhoto(lead), true);
+  assert.equal(news.articleImage(lead, 1280), "/news/launch/shot-show-2027-with-tngo-tv.webp");
 });
 
 test("Studio photo processing stores a 3:2 original and three 16:9 WebPs, rejects portraits, and repairs stored originals", async (t) => {
@@ -201,7 +208,10 @@ test("drafts and reviews stay private through pages, feeds and cache transitions
   };
   const visible = async (yes) => {
     assert.equal(!!(await f.reads.getNewsArticle(input.slug)), yes);
-    assert.equal((await f.reads.listNewsArticles()).length, Number(yes));
+    assert.equal(
+      (await f.reads.listNewsArticles()).some((a) => a.slug === input.slug),
+      yes,
+    );
     assert.equal((await f.reads.listNewsSlugs()).includes(input.slug), yes);
     assert.equal(
       (await (await f.rss.GET(new Request("https://tngo.tv/news/rss.xml"))).text()).includes(
@@ -342,16 +352,22 @@ test("the newsroom keeps the shared revision triggers and scheduled publication 
       ),
     );
   const before = await revisions();
-  assert.deepEqual(await f.reads.listHomeNewsArticles(), []);
+  assert.equal(
+    (await f.reads.listHomeNewsArticles()).some((row) => row.slug === draft.slug),
+    false,
+  );
   now = due;
   const after = await revisions();
   assert.ok(after.every((revision, i) => revision !== before[i]));
   assert.equal(generation(), start + 2);
-  assert.deepEqual(
-    (await f.reads.listHomeNewsArticles()).map((row) => row.slug),
-    [draft.slug],
+  assert.equal(
+    (await f.reads.listHomeNewsArticles()).some((row) => row.slug === draft.slug),
+    true,
   );
   f.raw.prepare("DELETE FROM news_articles WHERE slug=?").run(draft.slug);
   assert.equal(generation(), start + 3);
-  assert.deepEqual(await f.reads.listHomeNewsArticles(), []);
+  assert.equal(
+    (await f.reads.listHomeNewsArticles()).some((row) => row.slug === draft.slug),
+    false,
+  );
 });
