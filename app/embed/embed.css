@@ -11,8 +11,11 @@
   height: 100%;
 }
 .embedSkin {
+  /* A footer element: override the site footer's phone column and top rule. */
   display: flex;
+  flex-direction: row;
   align-items: center;
+  border-top: 0;
   gap: 12px;
   padding: 8px 12px;
   min-width: 0;
