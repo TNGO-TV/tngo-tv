@@ -1,7 +1,5 @@
-import { env } from "cloudflare:workers";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { embedClient, embedRequest, type EmbedClient } from "@/lib/server/embed-client";
+import { embedRequest, type EmbedClient } from "@/lib/server/embed-client";
 import { publishedFilm } from "@/lib/server/published-film";
 import { getD1 } from "@/db";
 import { issueMuxPlayback } from "@/lib/server/mux-playback";
@@ -15,9 +13,10 @@ export default async function EmbedPage({
 }: {
   params: Promise<{ key: string; video: string }>;
 }) {
-  const { key, video } = await params;
-  const client = embedClient(env.TNGO_EMBED_CLIENTS, key, await headers());
+  const { video } = await params;
+  // The Worker authorized this request (the iframe document or its RSC follow-up) for one client.
   const request = embedRequest.getStore();
+  const client = request?.client;
   if (!client || !request) notFound();
   // RSC and HTML rendering share this request's one authorized film lookup and signature.
   const media = await (request.media ??= loadMedia(video, client));

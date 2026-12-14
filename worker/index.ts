@@ -1,5 +1,11 @@
 import { logError } from "../lib/server/log";
-import { embedClient, embedRequest, EMBED_REFUSAL_MESSAGE } from "../lib/server/embed-client";
+import {
+  embedClient,
+  embedFollowUp,
+  embedRequest,
+  EMBED_REFUSAL_MESSAGE,
+  type EmbedClient,
+} from "../lib/server/embed-client";
 import { PAYWALL_ENFORCED, routeAccess } from "../lib/domain/access";
 import {
   type PageMeasure,
@@ -114,9 +120,15 @@ const worker = {
       }
     }
     let embedOrigin: string | undefined;
+    let embedFor: EmbedClient | null = null;
     if (url.pathname.startsWith("/embed/")) {
-      const match = /^\/embed\/([\w-]+)\/([\w-]+)\/?$/.exec(url.pathname);
-      const client = match && embedClient(env.TNGO_EMBED_CLIENTS, match[1], request.headers);
+      // The iframe document, or its player's own RSC request (/embed/<key>/<video>.rsc).
+      const match = /^\/embed\/([\w-]+)\/([\w-]+?)(\.rsc)?\/?$/.exec(url.pathname);
+      const client =
+        match &&
+        (match[3]
+          ? embedFollowUp(env.TNGO_EMBED_CLIENTS, match[1], match[2], request)
+          : embedClient(env.TNGO_EMBED_CLIENTS, match[1], request.headers));
       if (!client || request.method !== "GET") {
         // Only this inert refusal can be framed by an unapproved site.
         return new Response(
@@ -133,6 +145,7 @@ const worker = {
         );
       }
       embedOrigin = client.origin;
+      embedFor = client;
     }
 
     const publicPage = isPublicPageRequest(request);
@@ -247,7 +260,7 @@ const worker = {
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
     const response = embedOrigin
-      ? await embedRequest.run({}, render)
+      ? await embedRequest.run({ client: embedFor! }, render)
       : !publicPage || privatePage()
         ? timing
           ? await timing.measure("render", render)
