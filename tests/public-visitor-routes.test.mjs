@@ -175,7 +175,7 @@ test(
         {
           href: "/news/fixture-article",
           class:
-            "group flex h-full flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime",
+            "group flex items-center gap-4 border border-tv-line bg-tv-panel p-3 transition-colors hover:border-tv-lime",
         },
       ],
       [

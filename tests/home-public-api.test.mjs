@@ -415,6 +415,7 @@ test("public Home adapters fail closed with generic 503 errors, never database d
 test("News list and latest serialize actual classification with Feature/empty subcategory fallbacks and old fields intact", async () => {
   const f = await fixture();
   try {
+    f.raw.exec("DELETE FROM news_articles");
     for (const section of ["feature", "sport", "brand-spotlight", "industry-watch"])
       f.article("article-" + section, section, "Actual category");
     f.article("article-legacy", "", "");
