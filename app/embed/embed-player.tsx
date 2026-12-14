@@ -63,7 +63,7 @@ function EmbedSkin({
 }) {
   return (
     <footer className="embedSkin">
-      <a className="embedSkinTngo" href="https://tngo.tv" target="_blank" rel="noopener">
+      <a className="embedSkinTngo" href="/" target="_blank" rel="noopener">
         <img src="/branding/tngo-white-160.webp" alt="TNGO TV" width={160} height={63} />
       </a>
       <span className="embedSkinPowered">
