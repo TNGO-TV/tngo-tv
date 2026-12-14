@@ -21,7 +21,7 @@ export default async function EmbedPage({
   // RSC and HTML rendering share this request's one authorized film lookup and signature.
   const media = await (request.media ??= loadMedia(video, client));
   if (!media) notFound();
-  return <EmbedPlayer {...media} />;
+  return <EmbedPlayer {...media} client={{ name: client.name, logo: client.logo }} />;
 }
 
 async function loadMedia(video: string, client: EmbedClient) {

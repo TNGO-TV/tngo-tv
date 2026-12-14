@@ -10,19 +10,45 @@
   min-height: 0;
   height: 100%;
 }
-.embedMeta {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
+.embedSkin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
   min-width: 0;
+  background: #080a09;
+  color: white;
 }
-.embedMeta small {
+.embedSkin img {
+  display: block;
+  width: auto;
+}
+.embedSkinTngo img {
+  height: 34px;
+}
+.embedSkinPowered {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.embedSkinPowered small {
   color: var(--muted);
-}
-.embedMeta strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 11px;
   white-space: nowrap;
+}
+.embedSkinPowered img {
+  height: 22px;
+}
+.embedSkinClient {
+  height: 40px;
+  margin-left: auto;
+  flex: none;
+}
+@media (max-width: 360px) {
+  .embedSkinPowered img {
+    height: 16px;
+  }
 }
 .tngoEmbed .ageCard {
   max-width: 100%;

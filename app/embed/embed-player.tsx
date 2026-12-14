@@ -13,11 +13,13 @@ export function EmbedPlayer({
   channel,
   source,
   moments,
+  client,
 }: {
   title: string;
   channel: string;
   source?: string;
   moments: Promise<ProductMoment[]>;
+  client?: { name?: string; logo?: string };
 }) {
   const { accepted, accept } = useTngoAgeGate();
   const productPins = useCallback(
@@ -26,7 +28,7 @@ export function EmbedPlayer({
   );
   if (!source) return <p role="status">Playback is temporarily unavailable</p>;
   return (
-    <main className="tngoEmbed">
+    <main className="tngoEmbed" data-skin="zinzan">
       {accepted ? (
         <>
           <TngoPlayer
@@ -37,15 +39,46 @@ export function EmbedPlayer({
             productPins={productPins}
             productPinsEnabled
           />
-          <div className="embedMeta">
-            <small>{channel}</small>
-            <strong>{title}</strong>
-          </div>
+          <EmbedSkin channel={channel} client={client} />
         </>
       ) : (
         <TngoAgeGate accepted={accepted} onAccept={accept} />
       )}
     </main>
+  );
+}
+
+/**
+ * The Zin.Zan skin of TNGO's player, in the frame below the picture (never over the video):
+ * the TNGO icon, "powered by" the full Zin.Zan logo, and the client's logo on the right.
+ * TNGO is the player on every site that embeds it; Zin.Zan is the shopping software inside it.
+ */
+function EmbedSkin({
+  channel,
+  client,
+}: {
+  channel: string;
+  client?: { name?: string; logo?: string };
+}) {
+  return (
+    <footer className="embedSkin">
+      <a className="embedSkinTngo" href="/" target="_blank" rel="noopener">
+        <img src="/branding/tngo-icon-96.webp" alt="TNGO TV" width={51} height={96} />
+      </a>
+      <span className="embedSkinPowered">
+        <small>powered by</small>
+        <img src="/branding/zinzan-logo.webp" alt="Zin.Zan" width={463} height={96} />
+      </span>
+      {client?.logo ? (
+        <img
+          className="embedSkinClient"
+          src={client.logo}
+          alt={client.name ?? channel}
+          width={200}
+          height={96}
+        />
+      ) : null}
+    </footer>
   );
 }
 
