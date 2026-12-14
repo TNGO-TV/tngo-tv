@@ -39,7 +39,7 @@ export function EmbedPlayer({
             productPins={productPins}
             productPinsEnabled
           />
-          <EmbedSkin channel={channel} title={title} client={client} />
+          <EmbedSkin channel={channel} client={client} />
         </>
       ) : (
         <TngoAgeGate accepted={accepted} onAccept={accept} />
@@ -49,30 +49,25 @@ export function EmbedPlayer({
 }
 
 /**
- * The Zin.Zan skin of TNGO's player: TNGO TV, powered by Zin.Zan, then the client's logo.
+ * The Zin.Zan skin of TNGO's player, in the frame below the picture (never over the video):
+ * the TNGO icon, "powered by" the full Zin.Zan logo, and the client's logo on the right.
  * TNGO is the player on every site that embeds it; Zin.Zan is the shopping software inside it.
  */
 function EmbedSkin({
   channel,
-  title,
   client,
 }: {
   channel: string;
-  title: string;
   client?: { name?: string; logo?: string };
 }) {
   return (
     <footer className="embedSkin">
       <a className="embedSkinTngo" href="/" target="_blank" rel="noopener">
-        <img src="/branding/tngo-white-160.webp" alt="TNGO TV" width={160} height={63} />
+        <img src="/branding/tngo-icon-96.webp" alt="TNGO TV" width={51} height={96} />
       </a>
       <span className="embedSkinPowered">
         <small>powered by</small>
         <img src="/branding/zinzan-logo.webp" alt="Zin.Zan" width={463} height={96} />
-      </span>
-      <span className="embedMeta">
-        <small>{channel}</small>
-        <strong>{title}</strong>
       </span>
       {client?.logo ? (
         <img

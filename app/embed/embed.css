@@ -24,7 +24,7 @@
   width: auto;
 }
 .embedSkinTngo img {
-  height: 30px;
+  height: 34px;
 }
 .embedSkinPowered {
   display: flex;
@@ -38,31 +38,17 @@
   white-space: nowrap;
 }
 .embedSkinPowered img {
-  height: 16px;
+  height: 22px;
 }
 .embedSkinClient {
   height: 40px;
   margin-left: auto;
   flex: none;
 }
-.embedMeta {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
-}
-@media (max-width: 480px) {
-  .embedSkin .embedMeta {
-    display: none;
+@media (max-width: 360px) {
+  .embedSkinPowered img {
+    height: 16px;
   }
-}
-.embedMeta small {
-  color: var(--muted);
-}
-.embedMeta strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tngoEmbed .ageCard {
   max-width: 100%;
