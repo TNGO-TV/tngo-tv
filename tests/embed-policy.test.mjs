@@ -13,7 +13,7 @@ async function load(relative) {
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 }
-const { embedClient } = await load("../lib/server/embed-client.ts");
+const { embedClient, embedFollowUp } = await load("../lib/server/embed-client.ts");
 const { confirmedMoments, env } = await load("../lib/server/zinzan-timeline.ts");
 const client = {
   channelId: "channel",
@@ -39,6 +39,50 @@ test("embed authorization requires the configured key and the iframe's exact HTT
   for (const key of ["unknown", "constructor", "__proto__"]) {
     assert.equal(embedClient(registry, key, new Headers(headers)), null);
   }
+});
+
+test("the player's own RSC request is allowed only from that same embed document", () => {
+  const own = "https://tngo.tv/embed/first/film";
+  const follow = (changes = {}, url = own + ".rsc?_rsc=") =>
+    embedFollowUp(
+      registry,
+      "first",
+      "film",
+      new Request(url, {
+        headers: {
+          referer: own,
+          "sec-fetch-site": "same-origin",
+          "sec-fetch-dest": "empty",
+          ...changes,
+        },
+      }),
+    );
+  assert.deepEqual(follow(), client);
+  for (const changes of [
+    { referer: "https://tngo.tv/embed/first/other" },
+    { referer: "https://tngo.tv/watch" },
+    { referer: "https://client.example/embed/first/film" },
+    { referer: "" },
+    { "sec-fetch-site": "cross-site" },
+    { "sec-fetch-dest": "iframe" },
+  ]) {
+    assert.equal(follow(changes), null);
+  }
+  assert.equal(
+    embedFollowUp(
+      registry,
+      "unknown",
+      "film",
+      new Request(own + ".rsc", {
+        headers: {
+          referer: "https://tngo.tv/embed/unknown/film",
+          "sec-fetch-site": "same-origin",
+          "sec-fetch-dest": "empty",
+        },
+      }),
+    ),
+    null,
+  );
 });
 
 test("shopping contacts the configured endpoint only for literal true and a provisioned store", async (t) => {
