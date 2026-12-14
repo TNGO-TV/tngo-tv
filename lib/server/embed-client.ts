@@ -21,7 +21,12 @@ export type EmbedClient = {
   origin: string;
   storeOrigin?: string;
   zinzanKeySetting?: string;
+  /** The client's name and its logo, served by TNGO under /branding/clients/, shown in the skin. */
+  name?: string;
+  logo?: string;
 };
+
+const CLIENT_LOGO = /^\/branding\/clients\/[a-z0-9-]{1,80}\.(?:webp|png|svg)$/;
 
 function registered(settings: string | undefined, key: string, origin: string) {
   if (!settings || !/^[\w-]{1,120}$/.test(key)) return null;
@@ -42,6 +47,12 @@ function registered(settings: string | undefined, key: string, origin: string) {
       origin,
       storeOrigin: entry.storeOrigin,
       zinzanKeySetting: entry.zinzanKeySetting,
+      ...(typeof entry.name === "string" && entry.name.trim()
+        ? { name: entry.name.trim().slice(0, 80) }
+        : {}),
+      ...(typeof entry.logo === "string" && CLIENT_LOGO.test(entry.logo)
+        ? { logo: entry.logo }
+        : {}),
     } as EmbedClient;
   } catch {
     return null;

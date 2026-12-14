@@ -13,11 +13,13 @@ export function EmbedPlayer({
   channel,
   source,
   moments,
+  client,
 }: {
   title: string;
   channel: string;
   source?: string;
   moments: Promise<ProductMoment[]>;
+  client?: { name?: string; logo?: string };
 }) {
   const { accepted, accept } = useTngoAgeGate();
   const productPins = useCallback(
@@ -26,7 +28,7 @@ export function EmbedPlayer({
   );
   if (!source) return <p role="status">Playback is temporarily unavailable</p>;
   return (
-    <main className="tngoEmbed">
+    <main className="tngoEmbed" data-skin="zinzan">
       {accepted ? (
         <>
           <TngoPlayer
@@ -37,15 +39,51 @@ export function EmbedPlayer({
             productPins={productPins}
             productPinsEnabled
           />
-          <div className="embedMeta">
-            <small>{channel}</small>
-            <strong>{title}</strong>
-          </div>
+          <EmbedSkin channel={channel} title={title} client={client} />
         </>
       ) : (
         <TngoAgeGate accepted={accepted} onAccept={accept} />
       )}
     </main>
+  );
+}
+
+/**
+ * The Zin.Zan skin of TNGO's player: TNGO TV, powered by Zin.Zan, then the client's logo.
+ * TNGO is the player on every site that embeds it; Zin.Zan is the shopping software inside it.
+ */
+function EmbedSkin({
+  channel,
+  title,
+  client,
+}: {
+  channel: string;
+  title: string;
+  client?: { name?: string; logo?: string };
+}) {
+  return (
+    <footer className="embedSkin">
+      <a className="embedSkinTngo" href="https://tngo.tv" target="_blank" rel="noopener">
+        <img src="/branding/tngo-white-160.webp" alt="TNGO TV" width={160} height={63} />
+      </a>
+      <span className="embedSkinPowered">
+        <small>powered by</small>
+        <img src="/branding/zinzan-logo.webp" alt="Zin.Zan" width={463} height={96} />
+      </span>
+      <span className="embedMeta">
+        <small>{channel}</small>
+        <strong>{title}</strong>
+      </span>
+      {client?.logo ? (
+        <img
+          className="embedSkinClient"
+          src={client.logo}
+          alt={client.name ?? channel}
+          width={200}
+          height={96}
+        />
+      ) : null}
+    </footer>
   );
 }
 

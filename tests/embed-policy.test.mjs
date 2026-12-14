@@ -141,3 +141,27 @@ test("timeline rejects foreign video, malformed intervals and off-store cart des
   );
   assert.deepEqual(await confirmedMoments("film", client), [moment]);
 });
+
+test("the skin shows a client's name and logo only from TNGO's own client logo folder", () => {
+  const withLogo = (logo, name = "Custom Nation") =>
+    embedClient(
+      JSON.stringify({ first: { ...client, origins: [client.origin], name, logo } }),
+      "first",
+      new Headers(headers),
+    );
+  assert.deepEqual(withLogo("/branding/clients/custom-nation.webp"), {
+    ...client,
+    name: "Custom Nation",
+    logo: "/branding/clients/custom-nation.webp",
+  });
+  for (const logo of [
+    "https://evil.example/logo.png",
+    "//evil.example/logo.png",
+    "/branding/clients/../secret.png",
+    "/branding/clients/logo.js",
+    "javascript:alert(1)",
+  ]) {
+    assert.equal(withLogo(logo).logo, undefined);
+  }
+  assert.equal(withLogo("/branding/clients/x.png", "  ").name, undefined);
+});
