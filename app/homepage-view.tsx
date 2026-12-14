@@ -310,7 +310,7 @@ function NewsStoryCard({ story, compact = false }: { story: HomeNewsStory; compa
                 srcSet={story.srcSet ?? `${story.image} 1x`}
                 alt={story.alt || story.headline}
                 loading="lazy"
-                className="h-full w-full object-cover object-center"
+                className="h-full w-full object-contain object-center"
               />
             </div>
           ) : (
@@ -657,12 +657,6 @@ export function HomepageView(props: {
     ) || activePillar.headline;
   const activePillarDescription = activePillarSection?.text?.trim() || activePillar.description;
 
-  const categoryRows = [
-    { id: "sport" as const, title: "Sport", sponsored: false },
-    { id: "brand-spotlight" as const, title: "Brand Spotlight", sponsored: true },
-    { id: "industry-watch" as const, title: "Industry Watch", sponsored: false },
-  ];
-
   return (
     <div id="home-exact" className="tv-surface">
       <AgeGateBoundary />
@@ -894,7 +888,7 @@ export function HomepageView(props: {
                           src={feed.lead.image}
                           srcSet={feed.lead.srcSet ?? `${feed.lead.image} 1x`}
                           alt={feed.lead.alt || feed.lead.headline}
-                          className="h-full w-full object-cover object-center"
+                          className="h-full w-full object-contain object-center"
                         />
                       </div>
                     ) : (
@@ -994,46 +988,6 @@ export function HomepageView(props: {
                 </div>
               </div>
             )}
-
-            {/* Category rows: a row with no published articles is not drawn. */}
-            {categoryRows.map((row) => {
-              const rowStories = (feed.categories[row.id] ?? []).slice(0, 3);
-              if (rowStories.length === 0) return null;
-              return (
-                <div key={row.id} className="mt-12 border-t border-tv-line pt-8">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h3 className="text-xl font-bold text-white">{row.title}</h3>
-                      {row.sponsored ? (
-                        <span className="inline-flex items-center gap-2 border border-tv-line bg-tv-panel px-2.5 py-1 text-[11px] text-tv-muted">
-                          <span>Sponsored by</span>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src="/sponsors/shotbonus/shotbonus-lockup.png"
-                            alt="ShotBonus"
-                            width={84}
-                            height={20}
-                            className="h-4 w-auto"
-                          />
-                        </span>
-                      ) : null}
-                    </div>
-                    <Link
-                      prefetch={false}
-                      href={`/news#${row.id}`}
-                      className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
-                    >
-                      More →
-                    </Link>
-                  </div>
-                  <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-                    {rowStories.map((story) => (
-                      <NewsStoryCard key={story.slug} story={story} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </section>
 
