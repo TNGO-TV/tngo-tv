@@ -174,7 +174,7 @@ export async function ArticleFrame({
               ))}
             </div>
             <div className="nw-desk-links">
-              <Link prefetch={false} href="/events" className="nw-desk-pill">
+              <Link prefetch={false} href="/calendar" className="nw-desk-pill">
                 2027 Calendar
               </Link>
               <a href="/news/rss.xml" className="nw-desk-pill">
@@ -385,17 +385,12 @@ export async function ArticleFrame({
                 <section className="nw-rail-card">
                   <h2 className="nw-rail-title">TNGO Network</h2>
                   <div className="flex flex-col gap-2">
-                    <Link prefetch={false} href="/events" className="tv-btn-ghost">
+                    <Link prefetch={false} href="/calendar" className="tv-btn-ghost">
                       2027 Event Calendar →
                     </Link>
-                    <a
-                      href="https://shop.tngo.tv"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tv-btn-lime"
-                    >
+                    <Link prefetch={false} href="/shop" className="tv-btn-lime">
                       Visit TNGO Store →
-                    </a>
+                    </Link>
                     <Link prefetch={false} href="/academy" className="tv-btn-ghost">
                       TNGO Academy Courses →
                     </Link>

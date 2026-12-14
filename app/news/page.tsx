@@ -121,7 +121,7 @@ export default async function NewsIndexPage() {
               ))}
             </div>
             <div className="nw-desk-links">
-              <Link prefetch={false} href="/events" className="nw-desk-pill">
+              <Link prefetch={false} href="/calendar" className="nw-desk-pill">
                 2027 Calendar
               </Link>
               <a href="/news/rss.xml" className="nw-desk-pill">
@@ -146,7 +146,7 @@ export default async function NewsIndexPage() {
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/events" className="tv-btn-ghost">
+              <Link href="/calendar" className="tv-btn-ghost">
                 2027 Event Calendar
               </Link>
               <a href="/news/rss.xml" className="tv-btn-ghost">
