@@ -64,7 +64,7 @@ function NewsStoryCard({ story }: { story: HomeNewsStory }) {
             sizes="(max-width: 768px) 100vw, 25vw"
             alt={story.alt}
             loading="lazy"
-            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+            className="h-full w-full object-contain object-center"
           />
         ) : null}
       </div>
@@ -101,6 +101,37 @@ export default async function NewsIndexPage() {
 
   return (
     <main id="main-content" className="tv-surface">
+      {/* NEWSROOM DESK BAR */}
+      <nav aria-label="TNGO Newsroom sections" className="nw-desk-bar">
+        <div className="tv-container">
+          <div className="nw-desk-inner">
+            <div className="nw-desk-links">
+              <Link prefetch={false} href="/news" className="nw-desk-pill nw-desk-pill-active">
+                All News
+              </Link>
+              {NEWS_SERIES.map((item) => (
+                <Link
+                  key={item.id}
+                  prefetch={false}
+                  href={`/news#${item.id}`}
+                  className="nw-desk-pill"
+                >
+                  {item.heading}
+                </Link>
+              ))}
+            </div>
+            <div className="nw-desk-links">
+              <Link prefetch={false} href="/calendar" className="nw-desk-pill">
+                2027 Calendar
+              </Link>
+              <a href="/news/rss.xml" className="nw-desk-pill">
+                RSS
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
       {/* 1. MASTHEAD & FEATURE LEAD + LATEST 4 */}
       <section className="border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
@@ -116,7 +147,7 @@ export default async function NewsIndexPage() {
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/calendar" className="tv-btn-ghost">
-                Sporting Calendar
+                2027 Event Calendar
               </Link>
               <a href="/news/rss.xml" className="tv-btn-ghost">
                 RSS Feed
@@ -143,7 +174,7 @@ export default async function NewsIndexPage() {
                         alt={lead.alt}
                         loading="eager"
                         fetchPriority="high"
-                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="h-full w-full object-contain object-center"
                       />
                     ) : null}
                   </div>
@@ -191,7 +222,7 @@ export default async function NewsIndexPage() {
                             sizes="112px"
                             alt={story.alt}
                             loading="lazy"
-                            className="h-full w-full object-cover object-center"
+                            className="h-full w-full object-contain object-center"
                           />
                         ) : null}
                       </div>
@@ -228,7 +259,7 @@ export default async function NewsIndexPage() {
         );
         if (items.length === 0) return null;
         return (
-          <section key={series.id} className="border-b border-tv-line py-10">
+          <section key={series.id} id={series.id} className="border-b border-tv-line py-10">
             <div className="tv-container">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>

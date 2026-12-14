@@ -59,12 +59,61 @@ export function NewsCard({ article, sizes }: { article: NewsArticleRecord; sizes
     </PublicAnchor>
   );
 }
+function formatRawUrlLabel(raw: string): string {
+  try {
+    const u = new URL(raw);
+    const host = u.hostname.replace(/^www\./, "");
+    const parts = u.pathname
+      .split("/")
+      .filter(Boolean)
+      .filter((p) => p !== "blog" && p !== "articles" && p !== "event");
+    const tail = parts.at(-1);
+    if (!tail) return `${host} ↗`;
+    const clean = decodeURIComponent(tail)
+      .replace(/-\d{6,}$/, "")
+      .replace(/[-_]+/g, " ")
+      .trim();
+    if (!clean || clean.length < 3) return `${host} ↗`;
+    const titled = clean.length > 52 ? `${clean.slice(0, 49).trim()}…` : clean;
+    return `${host} — ${titled} ↗`;
+  } catch {
+    return raw;
+  }
+}
+
+export function articleHeadingId(text: string, index: number): string {
+  const slug = text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return slug ? `section-${slug}` : `section-${index}`;
+}
+
+export function extractArticleHeadings(blocks: NewsBlock[]): { id: string; text: string }[] {
+  const out: { id: string; text: string }[] = [];
+  blocks.forEach((block, index) => {
+    if (block.type !== "h2") return;
+    const text = block.spans
+      .map((s) => s.t)
+      .join("")
+      .trim();
+    if (!text) return;
+    out.push({ id: articleHeadingId(text, index), text });
+  });
+  return out;
+}
+
 // ---------- article body ----------
 function Spans({ spans }: { spans: NewsSpan[] }) {
   return (
     <>
       {spans.map((span, index) => {
-        let node: React.ReactNode = span.t;
+        const displayText =
+          span.href && /^https?:\/\//i.test(span.t.trim())
+            ? formatRawUrlLabel(span.t.trim())
+            : span.t;
+        let node: React.ReactNode = displayText;
         if (span.c) node = <code>{node}</code>;
         if (span.i) node = <em>{node}</em>;
         if (span.b) node = <strong>{node}</strong>;
@@ -115,6 +164,24 @@ export function paragraphRoles(blocks: NewsBlock[]): Array<string | undefined> {
   return roles;
 }
 
+function sourceListIndices(blocks: NewsBlock[]): Set<number> {
+  const indices = new Set<number>();
+  let inSources = false;
+  blocks.forEach((block, index) => {
+    if (block.type === "h2") {
+      const text = block.spans
+        .map((s) => s.t)
+        .join("")
+        .trim()
+        .toLowerCase();
+      inSources = /sources/.test(text);
+    } else if (inSources && (block.type === "ul" || block.type === "ol")) {
+      indices.add(index);
+    }
+  });
+  return indices;
+}
+
 export function NewsStoryBody({
   blocks,
   films = {},
@@ -123,15 +190,21 @@ export function NewsStoryBody({
   films?: Record<string, React.ReactNode>;
 }) {
   const roles = paragraphRoles(blocks);
+  const sources = sourceListIndices(blocks);
   return (
     <div className="edBody nwBody">
       {blocks.map((block, index) => {
-        if (block.type === "h2")
+        if (block.type === "h2") {
+          const text = block.spans
+            .map((s) => s.t)
+            .join("")
+            .trim();
           return (
-            <h2 key={index}>
+            <h2 key={index} id={articleHeadingId(text, index)}>
               <Spans spans={block.spans} />
             </h2>
           );
+        }
         if (block.type === "h3" || block.type === "h4")
           return (
             <h3 key={index}>
@@ -167,7 +240,7 @@ export function NewsStoryBody({
         if (block.type !== "ul" && block.type !== "ol") return <hr key={index} />;
         const List = block.type;
         return (
-          <List key={index}>
+          <List key={index} className={sources.has(index) ? "nw-sources-list" : undefined}>
             {block.items.map((item, i) => (
               <li key={i}>
                 <Spans spans={item} />
