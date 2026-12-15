@@ -1,3 +1,4 @@
+import { studioSourceHref } from "../domain/news-source";
 import { getD1 } from "../../db";
 import { NEWS_COLUMNS } from "./news";
 import {
@@ -83,6 +84,12 @@ export function studioBody(value: unknown): NewsBlock[] {
     if (["p", "quote", "h2", "h3"].includes(block.type)) {
       const text = stringField(block.text, 16000);
       if (!text) throw new NewsInputError("Remove or fill in empty text blocks.");
+      if (block.sourceHref !== undefined) {
+        const href = studioSourceHref(block.sourceHref);
+        if (block.type !== "p" || !href)
+          throw new NewsInputError("Use a private Studio source link.");
+        return { type: "p", spans: [{ t: text, href }] };
+      }
       return { type: block.type, spans: [{ t: text }] };
     }
     if (block.type === "image") {

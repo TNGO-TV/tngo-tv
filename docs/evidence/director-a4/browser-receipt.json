@@ -1,0 +1,371 @@
+{
+  "kind": "built TNGO routes and native newsroom on disposable D1; synthetic worker only; not joined proof",
+  "receipts": [
+    {
+      "gate": "off",
+      "route": "/studio",
+      "status": 200,
+      "directorVisible": false
+    },
+    {
+      "role": "anonymous",
+      "accessStatus": 401,
+      "newsroomStatus": 403,
+      "documentStatus": 200,
+      "denied": true
+    },
+    {
+      "role": "signed-in member",
+      "accessStatus": 403,
+      "newsroomStatus": 403,
+      "documentStatus": 503,
+      "denied": true
+    },
+    {
+      "unsupportedCapabilities": "disabled",
+      "unconfiguredServerBoundary": 503
+    },
+    {
+      "width": 1440,
+      "route": "/studio",
+      "realBuiltRoutes": true,
+      "localIdentity": true,
+      "syntheticRenderWorker": true,
+      "navigationLinks": [
+        "/studio",
+        "/studio/broadcasts",
+        "/studio/intake",
+        "/studio/media-review",
+        "/studio/processing",
+        "/studio/brands",
+        "/studio/brand-packs",
+        "/studio/enquiries",
+        "/studio/channel-access",
+        "/studio/invitations",
+        "/studio/accounts",
+        "/studio/community-verification",
+        "/studio/social-moderation",
+        "/studio/advertising",
+        "/studio/prerolls",
+        "/studio/settlements",
+        "/studio/academy",
+        "/studio/homepage",
+        "/studio/news",
+        "/studio/calendar",
+        "/studio/templates",
+        "#overview",
+        "#needs-action",
+        "#pipeline",
+        "#channels",
+        "#distribution",
+        "#referrals",
+        "#audit",
+        "#settings"
+      ],
+      "overflow": false,
+      "artifacts": 5,
+      "nativeDraft": "director-harbor-r1-da51fefd4fb2034e98ac",
+      "draftState": "Draft",
+      "newsroomDeepLinkOpened": true,
+      "sourceLink": true,
+      "noPublish": true
+    },
+    {
+      "width": 390,
+      "route": "/studio",
+      "realBuiltRoutes": true,
+      "localIdentity": true,
+      "syntheticRenderWorker": true,
+      "navigationLinks": [
+        "/studio",
+        "/studio/broadcasts",
+        "/studio/intake",
+        "/studio/media-review",
+        "/studio/processing",
+        "/studio/brands",
+        "/studio/brand-packs",
+        "/studio/enquiries",
+        "/studio/channel-access",
+        "/studio/invitations",
+        "/studio/accounts",
+        "/studio/community-verification",
+        "/studio/social-moderation",
+        "/studio/advertising",
+        "/studio/prerolls",
+        "/studio/settlements",
+        "/studio/academy",
+        "/studio/homepage",
+        "/studio/news",
+        "/studio/calendar",
+        "/studio/templates",
+        "#overview",
+        "#needs-action",
+        "#pipeline",
+        "#channels",
+        "#distribution",
+        "#referrals",
+        "#audit",
+        "#settings"
+      ],
+      "overflow": false,
+      "artifacts": 5,
+      "nativeDraft": "director-harbor-r1-da51fefd4fb2034e98ac",
+      "draftState": "Draft",
+      "newsroomDeepLinkOpened": true,
+      "sourceLink": true,
+      "noPublish": true
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/studio/director",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_episode",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_episode",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_teaser",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_vertical",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_thumbnail",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_vtt",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/news",
+      "method": "POST",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryqtht8uA8BvuNYkUq"
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_vtt",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/news",
+      "method": "POST",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary5qmbK133YozJbuNl"
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_episode",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_episode",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_teaser",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_vertical",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_thumbnail",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_vtt",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/news",
+      "method": "POST",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundary9f8BD08WuDl8lgdj"
+    },
+    {
+      "path": "/api/studio/director/jobs/harbor/playback",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director/media/artifact_vtt",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/news",
+      "method": "POST",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryO8cnc9q8HrTkIAMP"
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/director",
+      "method": "POST",
+      "status": 200
+    }
+  ]
+}

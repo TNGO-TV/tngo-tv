@@ -1,0 +1,88 @@
+{
+  "base": "43e004e56444f4a13df6c2f40891a2d44a7b14f8",
+  "branch": "codex/a4-director-newsroom-review",
+  "preservedOriginal": "caa196ee1b6afabbc33ad2032a038fbb5037f280",
+  "targetedTests": {
+    "passed": 19,
+    "failed": 0,
+    "command": "node --import=./tests/support/d1-changes.mjs --test tests/access-map.test.mjs tests/content-check.test.mjs tests/director-contract.test.mjs tests/director-newsroom.test.mjs tests/director-opli-contract.test.mjs"
+  },
+  "wholeRepository": {
+    "checks": "passed: type-check, lint, production build",
+    "lintWarnings": 127,
+    "lintErrors": 0,
+    "tests": {
+      "total": 1889,
+      "passed": 1883,
+      "failed": 6,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 616960.114934,
+      "freshSingleRunGreen": false
+    },
+    "testFiles": 385,
+    "concurrency": 4,
+    "timeoutMs": 2400000,
+    "priorRun": "Superseded after one Director button copy-rule failure; text corrected, content-copy tests now pass. Final full rerun uses corrected files and updated Opli state contract.",
+    "failureRecheck": {
+      "passed": 11,
+      "failed": 0,
+      "files": [
+        "tests/original-custody-recovery.test.mjs",
+        "tests/public-navigation-speed.test.mjs",
+        "tests/public-visitor-routes.test.mjs"
+      ],
+      "environment": "Provisioned Cloud; approved local execution permits /var/tmp; XDG_CONFIG_HOME=/tmp/director-a4-config; all new source files staged before Git-index-based fixture copies.",
+      "liveServices": false
+    },
+    "settingsRecheck": {
+      "passed": 2,
+      "failed": 0,
+      "file": "tests/studio-settings.test.mjs",
+      "fix": "Added the Director flag to the documented settings registry and existing owner-only presence check."
+    },
+    "remainingFailedTests": 0,
+    "coverageNote": "The completed full run had six failures; all six passed in focused rechecks. The full suite was not rerun after those fixes, so this is cumulative local proof, not a fresh single green full-suite run."
+  },
+  "nativeBrowser": {
+    "passed": true,
+    "widths": [
+      390,
+      1440
+    ],
+    "entry": "/studio",
+    "newsroom": "/studio/news?draft=director-harbor-r1-da51fefd4fb2034e98ac",
+    "disposableMigratedD1": true,
+    "syntheticWorkerOnly": true,
+    "noPublish": true,
+    "sourceLinkSurvivesNativeEdit": true,
+    "offGatePassed": true,
+    "anonymousAccessStatus": 401,
+    "memberAccessStatus": 403,
+    "memberDocumentStatus": 503,
+    "unconfiguredOpliStatus": 503
+  },
+  "production": false,
+  "joinedOpliProof": false,
+  "remotePush": false,
+  "renderedPages": {
+    "checked": 4,
+    "failed": 0,
+    "widths": [
+      390,
+      1440
+    ],
+    "routes": [
+      "/studio",
+      "/studio/news"
+    ]
+  },
+  "opliContractCommit": "0f035bf72bf66baf6b093f4985bfc3ec98831898",
+  "limitations": [
+    "Opli server session transport is unconfigured; boundary returns 503.",
+    "Resumable/private R2, pre-approval Mux and per-artifact worker approval remain disabled.",
+    "Local signed-in non-owner Studio document returns 503 in the unchanged layout denial path; API access is denied with 403."
+  ],
+  "privateReviewContractCompared": "fa805e71b42509c3ef4e44e6db4636a8438330b5",
+  "privateReviewIntegration": "Not implemented or called; exact closeout contract diff is in README.md."
+}

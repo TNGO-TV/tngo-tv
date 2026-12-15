@@ -1,0 +1,110 @@
+{
+  "recorded_at": "2026-12-15T18:36:43.121300+00:00",
+  "base": "c2399d9cdc6ae892519249d08d8031c6079f11e3",
+  "engine": "cf2f83497626325cbda182fe7153d167669e986f",
+  "contract": "studio.artifact-review.v1",
+  "typecheck": "passed",
+  "lint": {
+    "errors": 0,
+    "warnings": 127,
+    "changed_files_errors": 0
+  },
+  "build": "passed",
+  "focused": {
+    "passed": 27,
+    "failed": 0,
+    "command": "node --import=./tests/support/d1-changes.mjs --test tests/access-map.test.mjs tests/content-check.test.mjs tests/director-contract.test.mjs tests/director-newsroom.test.mjs tests/director-opli-contract.test.mjs tests/director-review-boundary.test.mjs tests/director-artifact-decisions.test.mjs tests/css-ownership.test.mjs tests/studio-settings.test.mjs"
+  },
+  "browser": {
+    "command": "node scripts/acceptance/director-artifact-decisions.mjs",
+    "exit": 0,
+    "real_offline_engine": true,
+    "response_substitution": false,
+    "receipt": "receipt.json"
+  },
+  "affected_pages": {
+    "command": "node scripts/acceptance/rendered-pages-check.mjs --only=/studio,/studio/news",
+    "passed": 4,
+    "failed": 0,
+    "widths": [390, 1440]
+  },
+  "full_suite": "Not repeated. Earlier A4 cumulative coverage and limitations remain preserved; no new full-suite-green claim.",
+  "logs": {
+    "checks": {
+      "path": "/tmp/director-artifacts-checks.log",
+      "sha256": "dc719396514ea6b4a5364a816664d778fbb19eb3c4ba052574d6816080413249",
+      "last_lines": [
+        "[TNGO] All checks passed. No deployment or production data changes were performed."
+      ]
+    },
+    "focused": {
+      "path": "/tmp/director-artifacts-focused.log",
+      "sha256": "f899e29437f2305fb4119ae3db3250bd2c4feb625d1bd972ed2f174f04e93cd0",
+      "last_lines": [
+        "\u2139 tests 27",
+        "\u2139 suites 0",
+        "\u2139 pass 27",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 7594.691004"
+      ]
+    },
+    "final_types": {
+      "path": "/tmp/director-artifacts-final-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "last_lines": []
+    },
+    "scoped_lint": {
+      "path": "/tmp/director-artifacts-scoped-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "last_lines": []
+    },
+    "final_build": {
+      "path": "/tmp/director-artifacts-final-build.log",
+      "sha256": "03b748a1dd20b49cdccb60914eeae99187550bc51aaad485593968e362f208c2",
+      "last_lines": [""]
+    },
+    "browser": {
+      "path": "/tmp/director-artifacts-final-browser.log",
+      "sha256": "69a0fceceb4b8437c0a869ddcad210af5a6294f476817f4d241348c2797a62af",
+      "last_lines": [
+        "Director join passed: desktop/phone decoding, range streaming, stale denial, replacement and explicit bundle approval"
+      ]
+    },
+    "affected_pages": {
+      "path": "/tmp/director-artifacts-rendered.log",
+      "sha256": "f851a957099dd920489e5a0ed4093e86a479e023ab1e80f24c9b10f92149ac97",
+      "last_lines": [
+        "ok   390 /studio",
+        "ok   390 /studio/news",
+        "ok   1440 /studio",
+        "ok   1440 /studio/news",
+        "RENDERED_PAGES {\"checked\":4,\"failed\":0,\"widths\":[390,1440]}"
+      ]
+    }
+  },
+  "preserved_artifacts": {
+    "tngo-director-a4.patch": {
+      "path": "/workspace/tngo-director-a4.patch",
+      "sha256": "5c48f01223340c226a5a2658269b2caf9c7704151389edea96ab542fb5688d6d"
+    },
+    "tngo-director-a4.bundle": {
+      "path": "/workspace/tngo-director-a4.bundle",
+      "sha256": "5671befc8240a942f00b111cc423955a55a54162607209ec53da2312df592847"
+    },
+    "tngo-director-offline-review.patch": {
+      "path": "/workspace/tngo-director-offline-review.patch",
+      "sha256": "b9ca020005ab5373487e99cbabd297bd167059b626ffbf56cd6c49d8fddb90a0"
+    },
+    "tngo-director-offline-review.bundle": {
+      "path": "/workspace/tngo-director-offline-review.bundle",
+      "sha256": "1393330c0f8bac6514cc27a12383fb47e0a17dcd74f689db381165acecebc3c9"
+    }
+  },
+  "production": false,
+  "live_providers": false,
+  "pushed": false,
+  "deployed": false
+}

@@ -1,0 +1,213 @@
+{
+  "engine": "fa805e71b42509c3ef4e44e6db4636a8438330b5",
+  "mode": "real pinned offline engine with synthetic originals and brand",
+  "interceptions": "external requests blocked; no API/media response substitution",
+  "widths": [
+    {
+      "width": 1440,
+      "stage": "before-approval",
+      "version": "daed8924e1b9402c9f531fd05b4f258b",
+      "artifact": "pilot-a12f69af408f-landscape.mp4",
+      "sha256": "4dec457d145b489c2b3cd602e5917182096951fb4322cc3199c01853755242c7",
+      "decoded": true,
+      "readyState": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "stage": "before-approval",
+      "version": "daed8924e1b9402c9f531fd05b4f258b",
+      "artifact": "pilot-a12f69af408f-vertical.mp4",
+      "sha256": "3e8442e4cdf566d419d4a6a4fa67c0520de9f188cdb1359c03441b41b1df0274",
+      "decoded": true,
+      "readyState": 4,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "stage": "replacement-review",
+      "version": "5cef43f653a14272935f4473736c2e1d",
+      "artifact": "pilot-0cb9ab21ef8e-landscape.mp4",
+      "sha256": "d1da9dd3101c09d26023a97cd96a8671ec9c765d921a7a5c31505c841ce5bcf9",
+      "decoded": true,
+      "readyState": 4,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "stage": "replacement-review",
+      "version": "5cef43f653a14272935f4473736c2e1d",
+      "artifact": "pilot-0cb9ab21ef8e-vertical.mp4",
+      "sha256": "55d78db77b36ed3059425143b8a9d43bb8139161f0bd43324b8177ddce9845d3",
+      "decoded": true,
+      "readyState": 4,
+      "overflow": false
+    }
+  ],
+  "ranges": [
+    {
+      "width": 1440,
+      "stage": "before-approval",
+      "status": 206,
+      "contentRange": "bytes 0-1023/574480"
+    },
+    {
+      "width": 390,
+      "stage": "before-approval",
+      "status": 206,
+      "contentRange": "bytes 0-1023/177720"
+    },
+    {
+      "width": 1440,
+      "stage": "replacement-review",
+      "status": 206,
+      "contentRange": "bytes 0-1023/446970"
+    },
+    {
+      "width": 390,
+      "stage": "replacement-review",
+      "status": 206,
+      "contentRange": "bytes 0-1023/174740"
+    }
+  ],
+  "checks": {
+    "offGate": true,
+    "deniedRoles": true,
+    "crossTenantAndForgedHeaders": true,
+    "sameOrigin": true,
+    "staleHandlesRejected": true,
+    "separateVersionWideApproval": true,
+    "browserResponsesContainNoUpstreamCredentials": true,
+    "publicationTransportClosed": true,
+    "noLiveProviders": true
+  },
+  "initialVersion": "daed8924e1b9402c9f531fd05b4f258b",
+  "replacementVersion": "5cef43f653a14272935f4473736c2e1d",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/projects",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/upload",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/brief",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/run",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-landscape.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-landscape.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-landscape.mp4",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-vertical.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-vertical.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-vertical.mp4",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/correct",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-landscape.mp4",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/daed8924e1b9402c9f531fd05b4f258b/files/pilot-a12f69af408f-vertical.mp4",
+      "status": 409
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/5cef43f653a14272935f4473736c2e1d/files/pilot-0cb9ab21ef8e-landscape.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/5cef43f653a14272935f4473736c2e1d/files/pilot-0cb9ab21ef8e-landscape.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/5cef43f653a14272935f4473736c2e1d/files/pilot-0cb9ab21ef8e-landscape.mp4",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/5cef43f653a14272935f4473736c2e1d/files/pilot-0cb9ab21ef8e-vertical.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/5cef43f653a14272935f4473736c2e1d/files/pilot-0cb9ab21ef8e-vertical.mp4",
+      "status": 206
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/review/5cef43f653a14272935f4473736c2e1d/files/pilot-0cb9ab21ef8e-vertical.mp4",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/6fc6effa103d4c10b03bf91a64a61a71/approve",
+      "status": 200
+    }
+  ]
+}

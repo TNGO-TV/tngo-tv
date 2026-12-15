@@ -15,12 +15,18 @@ export const dynamic = "force-dynamic";
 export default async function NewsroomPage({
   searchParams,
 }: {
-  searchParams: Promise<{ preview?: string }>;
+  searchParams: Promise<{ preview?: string; draft?: string }>;
 }) {
   const user = await requireCustomerUser("/studio/news");
   const role = await newsroomRole(user.email, user.accountUserId);
   if (!role) notFound();
-  const { preview } = await searchParams;
+  const { preview, draft } = await searchParams;
+  const initialDraft = draft ? await studioArticle(draft) : null;
+  if (
+    draft &&
+    (!initialDraft || initialDraft.source !== "studio" || initialDraft.state !== "Draft")
+  )
+    notFound();
   if (preview) {
     const article = await studioArticle(preview);
     if (!article) notFound();
@@ -37,6 +43,7 @@ export default async function NewsroomPage({
       role={role}
       owner={owner}
       accountId={user.accountUserId}
+      initialDraft={initialDraft}
     />
   );
   // Owners reach the desk from the Studio sidebar, so they keep it here.

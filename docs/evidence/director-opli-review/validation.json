@@ -1,0 +1,70 @@
+{
+  "recorded_at": "2026-12-15T17:13:59.645622+00:00",
+  "starting_head": "ee81e98886f76d0eef741b984df5bf89440afe5a",
+  "newsroom_base": "43e004e56444f4a13df6c2f40891a2d44a7b14f8",
+  "opli_head": "fa805e71b42509c3ef4e44e6db4636a8438330b5",
+  "opli_receipt_reference": "9693a3a96d4d94cb667790d69cc377b98576d265",
+  "checks": {
+    "command": "TNGO_VERIFY_PART=checks node scripts/cloud-verify.mjs",
+    "exit": 0,
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 127,
+    "build": "passed"
+  },
+  "focused": {
+    "command": "node --import=./tests/support/d1-changes.mjs --test tests/access-map.test.mjs tests/content-check.test.mjs tests/director-contract.test.mjs tests/director-newsroom.test.mjs tests/director-opli-contract.test.mjs tests/director-review-boundary.test.mjs tests/css-ownership.test.mjs tests/studio-settings.test.mjs",
+    "passed": 24,
+    "failed": 0
+  },
+  "browser": {
+    "command": "node scripts/acceptance/director-opli-review.mjs",
+    "exit": 0,
+    "receipt": "receipt.json",
+    "real_engine": true,
+    "response_substitution": false
+  },
+  "affected_pages": {
+    "command": "node scripts/acceptance/rendered-pages-check.mjs --only=/studio,/studio/news",
+    "checked": 4,
+    "failed": 0,
+    "widths": [390, 1440]
+  },
+  "full_repository_test_suite": "Not repeated in this milestone. Prior A4 cumulative coverage and baseline limitations remain in ../director-a4/validation.json and README.md; no new full-suite green claim.",
+  "logs": {
+    "checks": {
+      "path": "/tmp/director-joined-final-checks.log",
+      "sha256": "e643125e0ee8ccdf16879b09e552e7f1d76668ec5adfa5a27f293f231de71031",
+      "last_lines": "[TNGO] All checks passed. No deployment or production data changes were performed."
+    },
+    "focused": {
+      "path": "/tmp/director-joined-final-focused.log",
+      "sha256": "19572d2bfa7ff0d64e9e48cb712e72f79744e7e61f0add68a09c92da4e95e473",
+      "last_lines": "\u2714 settings remain private without a signed-in Studio owner (34.522607ms)"
+    },
+    "browser": {
+      "path": "/tmp/director-joined-final-browser.log",
+      "sha256": "5b1d5f7c31f6c977f6fe3739a8a03b77fe50c4c1ee16e6498fb6ba3c845e6af9",
+      "last_lines": "Director join passed: desktop/phone decoding, range streaming, stale denial, replacement and explicit bundle approval"
+    },
+    "rendered": {
+      "path": "/tmp/director-joined-final-rendered.log",
+      "sha256": "f851a957099dd920489e5a0ed4093e86a479e023ab1e80f24c9b10f92149ac97",
+      "last_lines": "ok   390 /studio"
+    }
+  },
+  "original_a4_artifacts": {
+    "patch": {
+      "path": "/workspace/tngo-director-a4.patch",
+      "sha256": "5c48f01223340c226a5a2658269b2caf9c7704151389edea96ab542fb5688d6d"
+    },
+    "bundle": {
+      "path": "/workspace/tngo-director-a4.bundle",
+      "sha256": "5671befc8240a942f00b111cc423955a55a54162607209ec53da2312df592847"
+    }
+  },
+  "production": false,
+  "live_providers": false,
+  "pushed": false,
+  "deployed": false
+}

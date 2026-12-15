@@ -10,7 +10,15 @@ export async function startCheckerWorker(
   root,
   pages,
   setup = {},
-  { freshInvitees = [], mailDirectory, localStripe, localMux, localDeletion } = {},
+  {
+    freshInvitees = [],
+    mailDirectory,
+    localStripe,
+    localMux,
+    localDeletion,
+    directorEnabled = false,
+    directorService,
+  } = {},
 ) {
   let state, server;
   async function close() {
@@ -168,8 +176,12 @@ export async function startCheckerWorker(
           DB: { type: "d1", id: settings.d1_databases[0].database_id },
           BUCKET: { type: "r2", name: "checker-local" },
           ASSETS: { type: "assets" },
+          ...(directorService
+            ? { TNGO_DIRECTOR_OPLI: { type: "fetcher", handler: directorService } }
+            : {}),
           ...textBindings({
             ...sessions.bindings,
+            ...(directorEnabled ? { TNGO_STUDIO_DIRECTOR_ENABLED: "true" } : {}),
             ...playbackBindings,
             ...localDeletion?.bindings,
             ...localStripe?.bindings,

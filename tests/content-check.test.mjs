@@ -41,7 +41,12 @@ test("no editorial outcome is offered or shown anywhere: no 'changes requested'"
   ];
   for (const file of files) {
     const text = await readFile(file, "utf8");
-    assert.doesNotMatch(text, /changes requested|request changes|"request_changes"/i, file);
+    // Opli's pinned machine contract requires this one enum literal. It is never display copy.
+    const copy =
+      file === path.join(root, "lib/client/director-artifacts.ts")
+        ? text.replace(/^  revise: "request_changes",$/m, "")
+        : text;
+    assert.doesNotMatch(copy, /changes requested|request changes|"request_changes"/i, file);
   }
   const operator = await readFile(
     path.join(root, "app/studio/media-review/upload-reviews.tsx"),
