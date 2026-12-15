@@ -1037,6 +1037,13 @@
       "when": 1797178300000,
       "tag": "0237_launch_news_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "6",
+      "when": 1797178400000,
+      "tag": "0238_news_usa_shooting_la28",
+      "breakpoints": true
     }
   ]
 }
