@@ -122,6 +122,7 @@ test("the approved copy deck opens as four private Studio drafts and three launc
   const publishedSlugs = await f.reads.listNewsSlugs();
   assert.deepEqual(publishedSlugs, [
     "shot-show-2027-schedule-dates-hours",
+    "usa-shooting-la28-olympic-quotas-lima",
     "springfield-model-2020-boundary-7mm-backcountry",
     "how-to-zero-a-rifle-scope-100-yards",
   ]);
@@ -129,6 +130,11 @@ test("the approved copy deck opens as four private Studio drafts and three launc
   assert.ok(lead);
   assert.equal(news.hasNewsPhoto(lead), true);
   assert.equal(news.articleImage(lead, 1280), "/news/launch/shot-show-2027-with-tngo-tv.webp");
+  const la28 = await f.reads.getNewsArticle("usa-shooting-la28-olympic-quotas-lima");
+  assert.ok(la28);
+  assert.equal(la28.series, "sport");
+  assert.equal(la28.section, "sport");
+  assert.equal(news.hasNewsPhoto(la28), true);
 });
 
 test("Studio photo processing stores a 3:2 original and three 16:9 WebPs, rejects portraits, and repairs stored originals", async (t) => {
