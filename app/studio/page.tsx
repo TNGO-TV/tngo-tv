@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ReferralCounts } from "./referral-counts";
+import { DirectorEntry } from "./director/director-entry";
 import { OwnersPanel } from "./owners-panel";
 
 type Channel = {
@@ -313,6 +314,7 @@ export default function StudioPage() {
   return (
     <main className="studioShell">
       <div className="studioMain">
+        <DirectorEntry />
         <header className="studioHeader">
           <div>
             <p>PLATFORM OVERVIEW</p>

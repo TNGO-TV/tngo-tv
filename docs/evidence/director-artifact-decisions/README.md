@@ -1,0 +1,25 @@
+# A4 individual artifact decisions
+
+Continuation base: `c2399d9cdc6ae892519249d08d8031c6079f11e3`. The real offline engine and artifact-review contract are pinned to `cf2f83497626325cbda182fe7153d167669e986f` (`studio.artifact-review.v1`). Earlier evidence under `../director-a4` and `../director-opli-review` remains unchanged.
+
+The existing authenticated `/studio` Director view now reads the real current artifact catalog through the same server service binding. Only recognized, checksum-verified engine artifacts appear: episode and teaser/highlights videos, thumbnails, and available caption formats. No missing product is invented. The server removes tenant identifiers from browser responses and checks tenant/project ownership on the catalog and every recorded event. Existing same-origin writes, Studio owner authorization, offline-only transport and default-off flag remain enforced.
+
+Each decision carries the exact render version, server manifest hash, filename, artifact checksum, fresh request ID and expected prior event ID. The engine atomically validates and appends it. The client always reads authoritative state after a write; after a lost response it compares the request ID rather than replaying. Conflicts clear actionable rows until refreshed. Component state is keyed by project and render version, so replacements cannot inherit UI decisions. Decisions identify the connected tenant's server-assigned reviewer/producer role, not a named human reviewer or new per-user RBAC.
+
+“Approve artifact” and “Needs revision” remain separate from “Approve this render version.” Neither action publishes; individual decisions do not gate or populate the legacy version-wide approval. One precise machine-enum exception in the existing copy test permits the pinned Opli wire value in `lib/client/director-artifacts.ts`; it remains prohibited as UI copy and elsewhere in application source.
+
+## Reproduction
+
+Use the clean Opli checkout at the exact source above (default `/workspace/opli-a4-artifacts`) and the existing Python environment with `studio/requirements.txt` (default `/workspace/opli-a4-venv/bin/python`). FFmpeg, DejaVu Sans and TNGO browser/build dependencies are required. `TNGO_OPLI_CHECKOUT` and `TNGO_OPLI_PYTHON` can override harness paths.
+
+Run `npm run build`, then `node scripts/acceptance/director-artifact-decisions.mjs`. It reuses the prior real-engine journey and writes only this new evidence directory. The original acceptance command retains its original pinned engine and output path. The harness creates neutral footage and a synthetic approved brand, authenticates two synthetic tenant sessions, renders through the real engine API, and enables artifact roles only in that disposable child process (reviewer for tenant A, viewer for tenant B). No engine code, project state or response is substituted. It uses real SQLite decisions and real FFmpeg output; all media/project mutations go through the engine HTTP API. It neither connects to live providers nor inherits their credentials.
+
+`receipt.json` records exact rendered versions, manifest/artifact hashes and sanitized engine calls. Browser assertions cover 390/1440 private playback and ranges; exact UI/catalog rows; decisions across all four real artifact kinds; a revised decision pointing to its previous event; stale prior-event and replay rejection; tenant and role denial; revision and stale media/decision rejection; replacement rows with no inherited decisions; and separate whole-version approval without filling artifact decisions. It also checks default-off, existing Studio roles, same-origin writes, browser credential filtering, closed publication and no horizontal overflow or page JavaScript errors.
+
+Unit fixtures separately cover malformed/mismatched catalogs, tenant metadata removal, lost-response reconciliation, stale checksums/previous decisions and viewer denial. These fixtures are not the joined browser proof. Native newsroom migrated-D1 tests continue to verify source-linked Draft-only creation. `/studio` and `/studio/news` retain their existing off-gate browser check.
+
+## Limits
+
+Private media playback remains MP4-only. Thumbnail/SRT/VTT entries expose real decision metadata; this contract adds no private preview route for those formats. Resumable uploads and persisted viewing time remain unavailable. The service transport is configured only in the offline harness; deployed tenant session ownership, durable grant storage/signing and multi-worker routing remain prerequisites for hosted use. Publication stays closed and the native newsroom implementation is unchanged.
+
+No production test, provider call, worker modification, migration/SQL, deployment configuration, workflow, shared-release action, push, PR, merge or deployment is part of this change. A safe remote draft base and CI trigger/cost conditions remain unestablished, so exact local patch/bundle and native downloadable receipt are the handoff. Independent review, merge and deployment remain with Anti.

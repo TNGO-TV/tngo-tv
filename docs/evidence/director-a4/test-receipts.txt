@@ -1,0 +1,59 @@
+/tmp/director-a4-targeted.log
+✔ Opli conflicts require refresh; failed jobs alone can retry; external artifact paths fail closed (0.573297ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17369.80112
+
+/tmp/director-a4-settings.log
+✔ settings remain private without a signed-in Studio owner (56.201431ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2217.801103
+
+/tmp/director-a4-environment-recheck.log
+✔ paywall-off Home, News and brand pages keep the base anchors (25530.998696ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119917.724821
+
+Completed full suite (before focused corrections)
+ℹ tests 1889
+ℹ suites 0
+ℹ pass 1883
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 616960.114934
+
+Final type-check/lint/build verification (last 15 lines)
+  ├ ƒ /viewers/:slug
+  ├ ? /watch
+  ├ ƒ /watch/films/:itemId
+  └ ƒ /welcome
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+
+[TNGO] All checks passed. No deployment or production data changes were performed.

@@ -51,6 +51,8 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback   | Required                    | Secret   |
 | `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections  | Required                    | Secret   |
 | `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | Override the geographic pricing default                                      | Stripe adaptive pricing        | Optional                    | Plain    |
+| `TNGO_DIRECTOR_OPLI`                   | Trusted offline tenant-session service binding; absent by default            | Studio Director                | Optional                    | Binding  |
+| `TNGO_STUDIO_DIRECTOR_ENABLED`         | Show the owner-only Director view only when true; defaults off               | Studio Director                | Optional                    | Plain    |
 | `TURNSTILE_SECRET_KEY`                 | Verify submission tokens with Siteverify                                     | Submissions, free viewing      | Optional                    | Secret   |
 | `YOUTUBE_OAUTH_CLIENT_ID`              | Identify the OAuth client                                                    | YouTube connection             | Required                    | Plain    |
 | `YOUTUBE_OAUTH_CLIENT_SECRET`          | Exchange OAuth authorization codes                                           | YouTube connection             | Required                    | Secret   |

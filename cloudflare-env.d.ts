@@ -5,6 +5,9 @@ declare global {
       DB: D1Database;
       BUCKET: R2Bucket;
       TNGO_EMBED_CLIENTS?: string;
+      TNGO_STUDIO_DIRECTOR_ENABLED?: string;
+      /** Trusted offline tenant-session gateway; never a browser URL or credential. */
+      TNGO_DIRECTOR_OPLI?: Fetcher;
       TNGO_ZINZAN_ENABLED?: string;
       ZINZAN_TIMELINE_URL?: string;
       TNGO_BOOTSTRAP_OWNER_EMAIL?: string;

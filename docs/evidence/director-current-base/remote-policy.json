@@ -1,0 +1,66 @@
+{
+  "observed_at": "2026-12-15T18:41:19.188537+00:00",
+  "repository": "TNGO-TV/tngo-tv",
+  "visibility": "public",
+  "integration_branch": "claude/integrate-lanes-20261009",
+  "integration_sha": "708723b9c225a4bad9c2c58a6a9bd4510f390f90",
+  "newsroom_ancestor": "43e004e56444f4a13df6c2f40891a2d44a7b14f8",
+  "ahead_count": 9,
+  "default_branch": "main",
+  "default_branch_sha": "ff2acbdae5aa8b8944e17082dd6b97d0cd07980a",
+  "default_branch_workflows": [],
+  "feature_branch": "codex/a4-director-current-base",
+  "feature_push_matches_declared_workflows": false,
+  "pull_request_runs_verify": true,
+  "verify_promote_condition": "github.event_name == 'push' && github.ref == 'refs/heads/claude/integrate-lanes-20261009'",
+  "integration_push_runs_release_production": true,
+  "effective_branch_rules_api": {
+    "status": 200,
+    "rules": []
+  },
+  "classic_branch_protection_api": {
+    "status": 403,
+    "reason": "Resource not accessible by integration"
+  },
+  "repository_webhooks_api": {
+    "status": 403,
+    "reason": "Resource not accessible by integration"
+  },
+  "existing_director_pr_search": [],
+  "workflows": {
+    "verify.yml": {
+      "triggers": "pull_request; integration-branch push; workflow_dispatch",
+      "sha256": "5438c67a9e3bc5a0fec32aab6a7e0fba149976a00f6bda1e0bdfd0a3ed8b3315"
+    },
+    "release-production.yml": {
+      "triggers": "integration-branch push only",
+      "sha256": "54b6d1edb4b65c71e95bb880e0e8aed51b80423609357e63a6c245d0d5d9d7a4"
+    },
+    "deploy-boston.yml": {
+      "triggers": "codex/tngo-next15-integration-20261008 push; workflow_dispatch",
+      "sha256": "1fcd6ba2f38c7d8ecb45173781fc01d1ef11ee3671f2fa46d198afb528139a6e"
+    },
+    "app-journeys.yml": {
+      "triggers": "workflow_dispatch only",
+      "sha256": "1a73f94a8465c440056d896c891a33b94bb02dd4cbce606a1fddf0145e2b301d"
+    },
+    "mobile-preview.yml": {
+      "triggers": "workflow_dispatch only",
+      "sha256": "75f5a58df1a555ff6f71009dca9b5d50c65491d99ee30da28dc807572ac0f3a4"
+    }
+  },
+  "decision": "Do not push or create a draft. The repository is public (no private feature branches), webhook/branch-protection inspection is denied, and external/provider/paid trigger safety cannot be established.",
+  "prerequisites": [
+    "Explicit authorization for a public branch in this repository, or an authorized private destination.",
+    "Read access or trusted exact configuration evidence for repository hooks and classic branch protection, plus confirmation that feature push and PR cannot launch forbidden provider/deployment/paid jobs."
+  ],
+  "not_performed": [
+    "push",
+    "draft PR",
+    "merge",
+    "promotion",
+    "deployment",
+    "provider call",
+    "production test"
+  ]
+}

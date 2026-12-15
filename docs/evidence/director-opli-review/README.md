@@ -1,0 +1,29 @@
+# A4 real offline review acceptance
+
+This continuation joins the built `/studio` Director UI to the unmodified Opli HTTP, SQLite and FFmpeg engine at `fa805e71b42509c3ef4e44e6db4636a8438330b5`. It starts from local A4 `ee81e98886f76d0eef741b984df5bf89440afe5a`, whose newsroom base is `43e004e56444f4a13df6c2f40891a2d44a7b14f8`. The upstream receipt reference is `9693a3a96d4d94cb667790d69cc377b98576d265`.
+
+This is joined **local offline** proof. It is not production, live Mux/R2, durable multi-worker, or complete Drop & Close proof. Original A4 evidence in `../director-a4/` and its external patch/bundle remain unchanged. Its earlier fixture limitations describe that earlier milestone; this directory records the distinct real-engine milestone.
+
+## Boundary and scope
+
+The optional `TNGO_DIRECTOR_OPLI` service binding is absent by default and no deployment configuration was added. `TNGO_STUDIO_DIRECTOR_ENABLED` must also equal `true`. Existing server Studio owner authorization and same-origin write checks apply to every route. The normal Studio navigation and `/studio/news` remain in place.
+
+The binding is a trusted server transport, not a browser URL. It accepts Requests at the fixed logical origin `https://opli.internal`. `GET /scope` maps the server-derived `organizationId:actorUserId` principal from `x-tngo-principal` to `{tenantId, mode: "offline"}`. Subsequent allowlisted `/api/projects` requests carry that principal and the server-selected `x-opli-tenant`. The transport must own its tenant session and reject mismatches. In this acceptance harness it maps two explicit synthetic principals to two separately authenticated loopback Opli tenant sessions. Neither browser headers nor payload fields can select a tenant or upstream host.
+
+Review uses the current `job.review_artifacts` SHA-256 map and POSTs the exact version, MP4 filename, checksum and TTL. The server validates every returned grant field and the exact relative private-review path, retaining the signed URL only in memory. Browser handles are random IDs bound to both principal and tenant, expire with the grant, and are bounded to 32 per principal / 256 total. They fail closed after isolate loss. Every media request rechecks authentication and tenant scope, then streams the engine response; the engine rechecks current version and hashes on each read. Single byte ranges are supported. No redirects, arbitrary media paths/hosts, browser credentials, upstream cookies or upstream tokens are forwarded to the browser. Responses are private/no-store and no-referrer.
+
+Project JSON is a whitelist projection. Corrections accept one caption change for the exact current EDL revision; author identity comes from the server. Approval is a separate exact-version action followed by an authoritative refresh. There is no publication route. Resumable private upload, live providers, per-artifact approval and persisted review timing remain unavailable in the connected UI. Private review currently covers MP4s only; thumbnail/VTT need a separate supported worker contract. The native newsroom draft implementation is unchanged and covered by the migrated-D1 tests; this milestone does not introduce an Opli-to-newsroom recap converter.
+
+## Reproduction and proof
+
+Use a clean Opli checkout at the exact SHA above (default `/workspace/opli-a4-offline`), a Python environment with that checkout's `studio/requirements.txt` (default `/workspace/opli-a4-venv/bin/python`), FFmpeg, DejaVu Sans, and the installed TNGO browser/build dependencies. `TNGO_OPLI_CHECKOUT` and `TNGO_OPLI_PYTHON` override the two harness paths only.
+
+Run `npm run build`, then `node scripts/acceptance/director-opli-review.mjs`. The harness verifies Opli HEAD and a clean tree; launches it on a dynamic loopback port with fresh synthetic tenant keys; creates neutral test-pattern footage and a checksum-pinned synthetic brand; and uploads, briefs and renders through its real HTTP API. It injects only the documented `OfflineReviewGateway`. Rendering, project responses, review responses and media bytes are not substituted. Python blocks non-loopback sockets, browser external requests are blocked, and no provider credentials enter the child environment. Disposable projects and sessions are deleted on completion.
+
+`receipt.json` records the actual versions, artifact checksums and sanitized engine request paths. Four captures show before-approval and replacement viewing at 1440 and 390 pixels. The browser proves actual video decoding, dimensions, full-file hash equality, 206 byte ranges, no horizontal overflow, and no page JavaScript errors. Both widths view each version before approval. A UI caption correction invokes the real renderer; both old handles then return 409. Both widths view the replacement, then a separate UI action approves the exact replacement version and its whole artifact manifest. The off gate, denied roles, cross-tenant/forged-header denial, same-origin denial, credential-free browser JSON and closed publication transport are also asserted.
+
+Additional unit tests exercise invalid hashes, arbitrary paths, external grants, cross-principal media, tenant reassignment and response-header filtering. These are fixture unit tests, distinct from the joined browser proof.
+
+## Limits and handoff
+
+The service binding is connected only by the local acceptance harness. A deployed service transport, persistent signing/session ownership, shared durable grant storage and multi-isolate routing are prerequisites for any separately authorized hosted integration. No production test, provider call, worker change, SQL/migration, workflow change, push, PR, merge or deployment was performed. This continuation preserves the earlier local-only publication decision: exact remote PR base and CI cost/trigger safety are not established. Independent review, merge and deployment remain with Anti.

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { studioSourceHref } from "../../../../lib/domain/news-source";
 import { NEWS_SERIES, NEWS_SECTIONS, parseBody } from "../../../../lib/domain/news";
 import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-channels";
 import type { StudioArticle, NewsRole } from "../../../../lib/server/newsroom";
@@ -11,6 +12,7 @@ type Block = {
   file?: File;
   type: string;
   text?: string;
+  sourceHref?: string;
   src?: string;
   alt?: string;
   credit?: string;
@@ -39,26 +41,44 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     );
   return data as T;
 }
+function articleBlocks(article: StudioArticle | null): Block[] {
+  return parseBody(article?.bodyJson).map((b) =>
+    "spans" in b
+      ? {
+          type: b.type,
+          text: b.spans.map((s) => s.t).join(""),
+          ...(b.type === "p" && b.spans.length === 1 && studioSourceHref(b.spans[0].href)
+            ? { sourceHref: studioSourceHref(b.spans[0].href) }
+            : {}),
+        }
+      : b.type === "film" || b.type === "image"
+        ? b
+        : blank("p"),
+  );
+}
+
 export function NewsDesk({
   initial,
   role,
   owner,
   accountId,
+  initialDraft = null,
 }: {
   initial: StudioArticle[];
   role: NewsRole;
   owner: boolean;
   accountId: string;
+  initialDraft?: StudioArticle | null;
 }) {
   const [articles, setArticles] = useState(initial),
-    [current, setCurrent] = useState<StudioArticle | null>(null);
-  const [blocks, setBlocks] = useState<Block[]>([]),
+    [current, setCurrent] = useState<StudioArticle | null>(initialDraft);
+  const [blocks, setBlocks] = useState<Block[]>(() => articleBlocks(initialDraft)),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [schedule, setSchedule] = useState(""),
     [session, setSession] = useState(0);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(Boolean(initialDraft));
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (opened && !dialog.current?.open) dialog.current?.showModal();
@@ -81,15 +101,7 @@ export function NewsDesk({
     setSchedule("");
     setMessage("");
     setSession((n) => n + 1);
-    setBlocks(
-      parseBody(article?.bodyJson).map((b) =>
-        "spans" in b
-          ? { type: b.type, text: b.spans.map((s) => s.t).join("") }
-          : b.type === "film" || b.type === "image"
-            ? b
-            : blank("p"),
-      ),
-    );
+    setBlocks(articleBlocks(article));
     setOpened(true);
   }
   async function refresh() {
@@ -351,6 +363,7 @@ export function NewsDesk({
                       onChange={(e) => changeBlock(i, { text: e.target.value })}
                     />
                   )}
+                  {b.sourceHref && <a href={b.sourceHref}>Open private source</a>}
                   <button
                     type="button"
                     onClick={() => {
