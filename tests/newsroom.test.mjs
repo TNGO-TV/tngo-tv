@@ -135,6 +135,9 @@ test("the approved copy deck opens as four private Studio drafts and three launc
   assert.equal(la28.series, "sport");
   assert.equal(la28.section, "sport");
   assert.equal(news.hasNewsPhoto(la28), true);
+  assert.doesNotMatch(la28.bodyJson, /one man and one woman/i);
+  assert.match(la28.bodyJson, /up to 12 fallback places total/);
+  assert.match(la28.bodyJson, /SHO-LA28-Qualification-System\.pdf/);
 });
 
 test("Studio photo processing stores a 3:2 original and three 16:9 WebPs, rejects portraits, and repairs stored originals", async (t) => {
