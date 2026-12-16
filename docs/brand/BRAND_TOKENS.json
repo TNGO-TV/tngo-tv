@@ -2,7 +2,6 @@
   "$schema": "https://tngo.tv/schemas/brand-tokens.v1.json",
   "version": "2026-12-16",
   "sourceOfTruth": "https://tngo.tv",
-  "activeBranch": "claude/integrate-lanes-20261009",
   "productionBranch": "release/tngo-tv",
   "logo": {
     "primaryUrl": "https://tngo.tv/branding/tngo-white-380.webp",
