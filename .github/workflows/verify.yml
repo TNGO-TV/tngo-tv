@@ -13,7 +13,7 @@ on:
   pull_request:
   push:
     branches:
-      - claude/integrate-lanes-20261009
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -185,7 +185,7 @@ jobs:
   # a push to the live branch. Fast-forward only: an older run never moves it backwards.
   promote:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/integrate-lanes-20261009'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

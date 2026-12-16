@@ -15,7 +15,7 @@ name: Release TNGO to tngo.tv
 on:
   push:
     branches:
-      - claude/integrate-lanes-20261009
+      - main
 
 concurrency:
   group: tngo-production-release
