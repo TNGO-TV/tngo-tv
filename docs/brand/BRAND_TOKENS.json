@@ -1,0 +1,47 @@
+{
+  "$schema": "https://tngo.tv/schemas/brand-tokens.v1.json",
+  "version": "2026-12-16",
+  "sourceOfTruth": "https://tngo.tv",
+  "productionBranch": "release/tngo-tv",
+  "logo": {
+    "primaryUrl": "https://tngo.tv/branding/tngo-white-380.webp",
+    "primaryPath": "/branding/tngo-white-380.webp",
+    "compactPath": "/branding/tngo-white-160.webp",
+    "pngPath": "/branding/tngo-white.png",
+    "tvBadge": {
+      "text": "TV",
+      "color": "#C8E600",
+      "background": "#0B0C0E",
+      "border": "#262A30",
+      "style": "subtle-dark-bordered"
+    },
+    "forbidden": ["olive TN mark", "red TV block", "outdated pre-redesign main branch CSS"]
+  },
+  "colors": {
+    "darkBroadcast": {
+      "ink": "#0B0C0E",
+      "panel": "#141619",
+      "border": "#262A30",
+      "textPrimary": "#FFFFFF",
+      "textMuted": "#9CA3AF",
+      "accentLime": "#C8E600"
+    },
+    "lightStorefront": {
+      "surface": "#F8F8F6",
+      "ink": "#0B0D0C",
+      "accentLime": "#C8E600"
+    }
+  },
+  "broadcastHudRules": {
+    "bottomBarMaxHeightPct": 12,
+    "imageFit": "contain",
+    "cropAllowed": false,
+    "safeMarginPct": 4,
+    "noClippedEdges": true,
+    "noTruncatedTitles": true,
+    "noOverlappingLabels": true,
+    "backgroundPolicy": "Use real 4K footage/frames or matte #0B0C0E charcoal — never cartoon or synthetic placeholder landscapes.",
+    "visualInspectionRequired": true
+  },
+  "productTerms": ["Flares", "Flip", "Hit", "Miss", "Bunker"]
+}
