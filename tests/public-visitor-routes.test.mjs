@@ -162,13 +162,27 @@ test(
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.
     const anchors = [
       // One site header on every page (app/site-header.tsx).
-      ["/", '.tngoHeaderNav a[href="/news"]', { href: "/news" }],
+      [
+        "/",
+        '.tngoHeaderNav a[href="/news?category=sport"]',
+        { href: "/news?category=sport", class: "tngoHeaderDropLink" },
+      ],
       [
         "/",
         '.tngoHeader a[href="/search"]',
         { href: "/search", "aria-label": "Search TNGO", class: "tngoHeaderIcon" },
       ],
-      ["/news", '.tngoHeaderNav a[href="/news"]', { href: "/news", "aria-current": "page" }],
+      [
+        "/news",
+        '.tngoHeaderNav button[aria-controls="tngo-nav-panel-news"]',
+        {
+          type: "button",
+          class: "tngoHeaderDropTrigger",
+          "aria-expanded": "false",
+          "aria-controls": "tngo-nav-panel-news",
+          "data-active": "true",
+        },
+      ],
       [
         "/news",
         'a[href="/news/fixture-article"]',

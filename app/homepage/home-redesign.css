@@ -1,4 +1,4 @@
-/* The homepage on the shared kit (app/ui/kit.css): its own backdrops, tabs and app badges. */
+/* TNGO Homepage — pure matte broadcast surfaces (#0B0C0E, #141619, 1px solid #262A30). Zero gradients or glow. */
 
 #home-exact {
   position: relative;
@@ -6,58 +6,389 @@
   line-height: 1.55;
   min-height: 100dvh;
   isolation: isolate;
+  background: #0b0c0e;
+  color: #ffffff;
 }
+
 #home-exact a {
   text-decoration: none;
 }
+
 #home-exact :focus-visible {
-  outline: 2px solid var(--color-tv-lime);
+  outline: 2px solid #c8e600;
   outline-offset: 2px;
 }
 
-/* A dark canvas where a CMS slot has no media yet. */
+/* Matte empty media slots — zero gradients or radial glow */
 .homeStageBackdrop {
-  background:
-    radial-gradient(
-      circle at 78% 36%,
-      rgba(200, 230, 0, 0.08) 0%,
-      rgba(20, 22, 25, 0.2) 42%,
-      rgba(11, 12, 14, 0.96) 78%
-    ),
-    linear-gradient(135deg, #0d0f12 0%, #141619 52%, #0b0c0e 100%);
-}
-.homeCardBackdrop {
-  background:
-    radial-gradient(
-      circle at 80% 25%,
-      rgba(200, 230, 0, 0.07) 0%,
-      rgba(20, 22, 25, 0.1) 50%,
-      rgba(11, 12, 14, 0.92) 100%
-    ),
-    linear-gradient(145deg, #16191e 0%, #0e1013 100%);
+  background: #141619;
 }
 
-/* Ecosystem switchboard tabs */
-.homeEcoTab {
-  text-align: left;
-  background: transparent;
-  border-left: 2px solid transparent;
-  cursor: pointer;
+.homeCardBackdrop {
+  background: #141619;
+}
+
+/* Tight broadcast hero masthead */
+.homeHeroBand {
+  background: #0b0c0e;
+  border-bottom: 1px solid #262a30;
+  padding: 24px 0 28px;
+}
+
+@media (min-width: 1024px) {
+  .homeHeroBand {
+    padding: 28px 0 32px;
+  }
+}
+
+.homeHeroGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .homeHeroGrid.hasHeroMedia {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 28px;
+  }
+}
+
+.homeLiveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid #262a30;
+  background: #141619;
+  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.homeLiveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #c8e600;
+  flex-shrink: 0;
+}
+
+.homeHeroTitle {
+  margin: 12px 0 0;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.homeHeroCopy {
+  margin: 10px 0 0;
+  max-width: 58ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #9ca3af;
+}
+
+.homeHeroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.homeHeroMediaFrame {
+  border: 1px solid #262a30;
+  background: #141619;
+  overflow: hidden;
+}
+
+/* Shared matte section rhythm */
+.homeBand {
+  border-top: 1px solid #262a30;
+  padding: 44px 0;
+}
+
+@media (min-width: 1024px) {
+  .homeBand {
+    padding: 56px 0;
+  }
+}
+
+.homeBandInk {
+  background: #0b0c0e;
+}
+
+.homeBandPanel {
+  background: #141619;
+}
+
+.homeBandHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #262a30;
+}
+
+.homeBandEyebrow {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.homeBandTitle {
+  margin: 6px 0 0;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.homeBandActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Now Streaming 16:9 founding brand rail */
+.homeStreamGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .homeStreamGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .homeStreamGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.homeStreamCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #262a30;
+  background: #0b0c0e;
+  transition: border-color 140ms ease;
+}
+
+.homeStreamCard:hover {
+  border-color: #c8e600;
+}
+
+.homeStreamFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid #262a30;
+  background: #0b0c0e;
+  overflow: hidden;
+}
+
+.homeStreamImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.homeStreamBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+}
+
+.homeStreamTag {
+  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.homeStreamName {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.homeStreamCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid #262a30;
+  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.homeOriginalsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 16px 20px;
+  border: 1px solid #262a30;
+  background: #0b0c0e;
+}
+
+.homeOriginalsCopy {
+  margin: 0;
+  font-size: 14px;
+  color: #d1d5db;
+}
+
+/* Live Shopping & TNGO Store matte showcase */
+.homeStorePanel {
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 1px solid #262a30;
+  background: #141619;
+}
+
+@media (min-width: 1024px) {
+  .homeStorePanel {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.homeStoreContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px 24px;
+}
+
+@media (min-width: 1024px) {
+  .homeStoreContent {
+    padding: 36px 40px;
+    border-right: 1px solid #262a30;
+  }
+}
+
+.homeStoreSpecs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 639px) {
+  .homeStoreSpecs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.homeStoreSpec {
+  padding: 12px;
+  border: 1px solid #262a30;
+  background: #0b0c0e;
+}
+
+.homeStoreSpecLabel {
+  display: block;
+  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8e600;
+}
+
+.homeStoreSpecValue {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.homeStoreVisual {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0b0c0e;
+  border-top: 1px solid #262a30;
+  overflow: hidden;
+}
+
+.homeStoreVisual img {
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .homeStoreVisual {
+    aspect-ratio: auto;
+    min-height: 300px;
+    border-top: 0;
+  }
+}
+
+/* News filter strip */
+.homeDeskLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.homeDeskLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #262a30;
+  background: #0b0c0e;
+  color: #d1d5db;
+  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
   transition:
-    background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease;
 }
-.homeEcoTab[aria-selected="true"] {
-  background: var(--color-tv-panel);
-  border-left-color: var(--color-tv-lime);
-  color: #ffffff;
-}
-@media (max-width: 1023px) {
-  .homeEcoTab[aria-selected="true"] {
-    border-left-color: transparent;
-    border-bottom: 2px solid var(--color-tv-lime);
-  }
+
+.homeDeskLink:hover {
+  border-color: #c8e600;
+  color: #c8e600;
 }
 
 .homeAppBadges {
@@ -66,11 +397,13 @@
   align-items: center;
   gap: 12px;
 }
+
 .homeAppBadges > a[data-slot="app-icon"] {
   width: 64px;
   height: 64px;
   display: inline-flex;
 }
+
 .homeAppBadges > a[data-slot="app-store"],
 .homeAppBadges > a[data-slot="google-play"] {
   height: 44px;

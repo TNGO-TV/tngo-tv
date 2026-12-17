@@ -448,14 +448,17 @@ export function headerSignInHref(pathname: string) {
 function SignedOutHeaderAccount() {
   const pathname = usePathname() ?? "/";
   return (
-    <>
-      <a className="tngoHeaderGhost" href={headerSignInHref(pathname)}>
-        Sign in
-      </a>
+    <div className="tngoHeaderAuth">
       <a className="tngoHeaderJoin" href="/sign-up">
-        Join TNGO
+        Join
       </a>
-    </>
+      <span className="tngoHeaderAuthSep" aria-hidden="true">
+        |
+      </span>
+      <a className="tngoHeaderGhost" href={headerSignInHref(pathname)}>
+        Sign In
+      </a>
+    </div>
   );
 }
 

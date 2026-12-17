@@ -5,6 +5,7 @@ import { publicHomepage } from "../lib/server/homepage";
 import { publishedHomeMedia } from "../lib/server/home-editorial";
 import { listCalendarEvents } from "../lib/server/calendar";
 import { homepageNewsFeed } from "../lib/server/home-news";
+import { getVerifiedFoundingBrandChannels } from "../lib/server/founding-brand-channels";
 import { HomepageView } from "./homepage-view";
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const [content, media, news, events] = await Promise.all([
+  const [content, media, news, events, brands] = await Promise.all([
     publicHomepage().catch((error) => {
       const failure = error as { name?: string; status?: number } | null;
       if (
@@ -44,6 +45,18 @@ export default async function Home() {
       }
       return [];
     }),
+    getVerifiedFoundingBrandChannels().catch((error) => {
+      const failure = error as { name?: string; status?: number } | null;
+      if (
+        failure?.name !== "AbortError" &&
+        !(failure?.status !== undefined && failure.status >= 400 && failure.status < 500)
+      ) {
+        logError("public.home.brands", error);
+      }
+      return [];
+    }),
   ]);
-  return <HomepageView content={content} media={media} news={news} events={events} />;
+  return (
+    <HomepageView content={content} media={media} news={news} events={events} brands={brands} />
+  );
 }

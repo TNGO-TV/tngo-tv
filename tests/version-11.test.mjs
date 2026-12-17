@@ -269,25 +269,15 @@ test("Version 11 homepage implements the supplied brief and recorded adjustments
       read("../contracts/tngo-platform.openapi.yaml"),
     ]);
 
-  // One site header (8 Dec): the homepage redesign's nine destinations, no Community or Explore.
-  const expectedNavigation = [
-    "Home",
-    "Watch",
-    "Brands",
-    "Academy",
-    "Creators",
-    "Social",
-    "News",
-    "Advertise",
-    "Contact",
-  ];
+  // One site header: 5 broadcast dropdown menus, no Community or Explore.
+  const expectedNavigation = ["Watch", "Academy", "News", "Shop Now", "Contact"];
   let previous = -1;
   for (const label of expectedNavigation) {
     const position = siteHeader.indexOf(`label: "${label}"`);
     assert.ok(position > previous, `${label} must appear in the required navigation order`);
     previous = position;
   }
-  assert.match(siteHeader, /\{ label: "Academy", href: "\/academy" \}/);
+  assert.match(siteHeader, /\{ label: "Courses", href: "\/academy" \}/);
   assert.doesNotMatch(siteHeader, /Community|Explore|My library|<summary>/);
   assert.doesNotMatch(
     homepage,

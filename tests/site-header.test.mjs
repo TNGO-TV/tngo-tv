@@ -1,5 +1,5 @@
-// The one site header: Antigravity's homepage design, rendered once by the root page frame for
-// every page except Operations Studio, aware of the signed-in member.
+// The one site header: 5 matte broadcast dropdown menus, Join | Sign In, Search icon,
+// and matching mobile accordion drawer rendered once by the root page frame.
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
@@ -20,71 +20,158 @@ function find(tree, predicate) {
 }
 
 async function header({ pathname = "/brands", signedIn = false, workspaces = [] } = {}) {
-  let openOn = null;
-  let focused = false;
-  const toggleRef = {
-    current: {
-      focus() {
-        focused = true;
+  const states = [];
+  let stateCursor = 0;
+  let refCursor = 0;
+  const refs = [];
+  let focusedToggle = false;
+  let focusedTrigger = null;
+
+  const HeaderAccount = () => React.createElement("span", { "data-account": "" });
+  const { SiteHeader, SITE_NAVIGATION, currentSection, activeNavGroup } = await load(
+    "app/site-header.tsx",
+    {
+      React,
+      Link,
+      HeaderAccount,
+      headerSignInHref: (path) => `/sign-in?return_to=${encodeURIComponent(path)}`,
+      useHeaderWorkspaces: (session) => (session ? workspaces : []),
+      hasCustomerSession: () => signedIn,
+      subscribeCustomerSession: () => () => {},
+      usePathname: () => pathname,
+      useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
+      useEffect: () => {},
+      useState: (initial) => {
+        const index = stateCursor++;
+        if (!(index in states)) states[index] = initial;
+        return [
+          states[index],
+          (next) => {
+            states[index] = typeof next === "function" ? next(states[index]) : next;
+          },
+        ];
+      },
+      useRef: (initial) => {
+        const index = refCursor++;
+        if (!(index in refs)) {
+          if (index === 1) {
+            refs[index] = {
+              current: {
+                focus() {
+                  focusedToggle = true;
+                },
+              },
+            };
+          } else if (index === 2) {
+            refs[index] = {
+              current: new Proxy(
+                {},
+                {
+                  get: (_target, prop) => ({
+                    focus() {
+                      focusedTrigger = String(prop);
+                    },
+                  }),
+                },
+              ),
+            };
+          } else {
+            refs[index] = { current: initial };
+          }
+        }
+        return refs[index];
       },
     },
-  };
-  const HeaderAccount = () => React.createElement("span", { "data-account": "" });
-  const { SiteHeader, SITE_NAVIGATION, currentSection } = await load("app/site-header.tsx", {
-    React,
-    Link,
-    HeaderAccount,
-    headerSignInHref: (path) => `/sign-in?return_to=${encodeURIComponent(path)}`,
-    useHeaderWorkspaces: (session) => (session ? workspaces : []),
-    hasCustomerSession: () => signedIn,
-    subscribeCustomerSession: () => () => {},
-    usePathname: () => pathname,
-    useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
-    useState: () => [
-      openOn,
-      (value) => {
-        openOn = value;
-      },
-    ],
-    useRef: () => toggleRef,
-  });
+  );
   return {
     SITE_NAVIGATION,
     currentSection,
+    activeNavGroup,
     HeaderAccount,
-    render: () => SiteHeader(),
-    get open() {
-      return openOn === pathname;
+    render: () => {
+      stateCursor = 0;
+      refCursor = 0;
+      return SiteHeader();
     },
-    get focused() {
-      return focused;
+    get open() {
+      return states[0] === pathname;
+    },
+    get desktopMenu() {
+      return states[1];
+    },
+    get mobileGroup() {
+      return states[2];
+    },
+    get focusedToggle() {
+      return focusedToggle;
+    },
+    get focusedTrigger() {
+      return focusedTrigger;
     },
   };
 }
 
-test("the header carries the homepage's nine destinations and nothing called Community or Explore", async () => {
+test("the header carries the five dropdown menus and exact destinations with zero blur or glow", async () => {
   const fixture = await header();
   assert.deepEqual(
-    fixture.SITE_NAVIGATION.map((item) => item.label),
-    ["Home", "Watch", "Brands", "Academy", "Creators", "Social", "News", "Advertise", "Contact"],
+    fixture.SITE_NAVIGATION.map((group) => group.label),
+    ["Watch", "Academy", "News", "Shop Now", "Contact"],
+  );
+  assert.deepEqual(
+    fixture.SITE_NAVIGATION.map((group) => group.items.map((item) => [item.label, item.href])),
+    [
+      [
+        ["Feature Originals", "/watch"],
+        ["Live Broadcasts", "/shooting-sports"],
+        ["Brand Channels", "/brands"],
+        ["Creators", "/creators"],
+      ],
+      [
+        ["On The Range", "/academy/skills-and-training"],
+        ["Courses", "/academy"],
+        ["Be an Instructor", "/academy/teach"],
+      ],
+      [
+        ["Sport Shooting", "/news?category=sport"],
+        ["Product Spotlights", "/news?category=products"],
+        ["Industry Watch", "/news?category=industry"],
+      ],
+      [
+        ["Live Shopping", "/shop"],
+        ["Our Store", "/shop"],
+      ],
+      [
+        ["Support", "/enquire"],
+        ["Join Us", "/sign-up"],
+        ["Advertise", "/advertise"],
+        ["Pro Squad", "/creators/onboarding"],
+        ["Contact", "/enquire"],
+      ],
+    ],
   );
   const html = renderToStaticMarkup(fixture.render());
   assert.doesNotMatch(html, /Community|Explore/);
   assert.match(html, /href="\/search"/);
   assert.match(html, /aria-label="TNGO TV home"/);
+
+  const css = await readFile(new URL("../app/site-header.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /backdrop-filter|radial-gradient|linear-gradient|text-shadow/);
+  assert.match(css, /--th-panel:\s*#111317/i);
+  assert.match(css, /--th-border:\s*#262a30/i);
 });
 
-test("the current section is marked on the desktop nav and the phone menu", async () => {
+test("the current section is marked on the desktop dropdown trigger, active link, and phone drawer", async () => {
   const fixture = await header({ pathname: "/brands/hardy-rifles" });
   const html = renderToStaticMarkup(fixture.render());
-  assert.equal(html.match(/href="\/brands" aria-current="page"/g)?.length, 2);
-  assert.doesNotMatch(html, /href="\/" aria-current="page"/);
+  assert.equal(html.match(/href="\/brands"[^>]*aria-current="page"/g)?.length, 2);
+  assert.match(html, /aria-controls="tngo-nav-panel-watch"[^>]*data-active="true"/);
   assert.equal(fixture.currentSection("/", "/"), true);
   assert.equal(fixture.currentSection("/watch", "/"), false);
   assert.equal(fixture.currentSection("/newsroom", "/news"), false);
+  assert.equal(fixture.currentSection("/news", "/news?category=sport"), true);
 });
 
-test("the account area is the shared session component, and the phone menu offers Sign in only when signed out", async () => {
+test("the account area is the shared session component, and the phone menu offers Join and Sign In only when signed out", async () => {
   for (const signedIn of [false, true]) {
     const fixture = await header({ pathname: "/news", signedIn });
     const tree = fixture.render();
@@ -92,6 +179,7 @@ test("the account area is the shared session component, and the phone menu offer
     const menu = find(tree, (node) => node.props.id === "tngo-header-menu");
     const html = renderToStaticMarkup(menu);
     assert.equal(html.includes('href="/sign-in?return_to=%2Fnews"'), !signedIn);
+    assert.equal(html.includes('class="tngoHeaderJoin tngoHeaderMenuJoin"'), !signedIn);
   }
 });
 
@@ -111,7 +199,7 @@ test("the phone menu lists the Studio workspaces the signed-in member may open",
   assert.doesNotMatch(visitor, /TNGO Studio/);
 });
 
-test("the account menu puts the member's Studio workspaces first", async () => {
+test("the account menu puts the member's Studio workspaces first and signed-out rail renders Join | Sign In", async () => {
   const source = await readFile(
     new URL("../app/account/account-panel.tsx", import.meta.url),
     "utf8",
@@ -122,23 +210,60 @@ test("the account menu puts the member's Studio workspaces first", async () => {
     /workspaces\.map\(\(workspace\) => \([\s\S]*?className="tngoHeaderWorkspace"[\s\S]*?ACCOUNT_LINKS\.map/,
   );
   assert.match(source, /rememberWorkspaces\(null\);\s*await onSignOut\(\)/);
+  assert.match(
+    source,
+    /className="tngoHeaderJoin"[^>]*href="\/sign-up"[\s\S]*?>\s*Join\s*<\/a>[\s\S]*?className="tngoHeaderGhost"[^>]*href=\{headerSignInHref\(pathname\)\}[\s\S]*?>\s*Sign In\s*<\/a>/,
+  );
 });
 
-test("Menu opens and closes the phone menu; a link or Escape closes it and focus returns", async () => {
+test("desktop dropdowns open on click/hover and close on Escape returning focus to their trigger", async () => {
   const fixture = await header();
-  const toggle = () => find(fixture.render(), (node) => node.type === "button");
+  const watchTrigger = () =>
+    find(
+      fixture.render(),
+      (node) => node.type === "button" && node.props["aria-controls"] === "tngo-nav-panel-watch",
+    );
+  assert.equal(watchTrigger().props["aria-expanded"], false);
+  watchTrigger().props.onClick();
+  assert.equal(watchTrigger().props["aria-expanded"], true);
+  const panel = find(fixture.render(), (node) => node.props.id === "tngo-nav-panel-watch");
+  assert.equal(panel.props.hidden, false);
+  fixture.render().props.onKeyDown({ key: "Escape" });
+  assert.equal(watchTrigger().props["aria-expanded"], false);
+  assert.equal(fixture.focusedTrigger, "watch");
+});
+
+test("Menu opens and closes the phone accordion drawer; a link or Escape closes it and focus returns", async () => {
+  const fixture = await header();
+  const toggle = () =>
+    find(
+      fixture.render(),
+      (node) => node.type === "button" && node.props.className === "tngoHeaderMenuToggle",
+    );
   assert.equal(toggle().props["aria-expanded"], false);
   toggle().props.onClick();
   assert.equal(fixture.open, true);
   assert.equal(toggle().props.children, "Close");
   const menu = find(fixture.render(), (node) => node.props.id === "tngo-header-menu");
   assert.equal(menu.props.hidden, false);
+
+  // Accordion group opens inside the mobile drawer
+  const accBtn = () =>
+    find(
+      fixture.render(),
+      (node) =>
+        node.type === "button" && node.props["aria-controls"] === "tngo-mobile-panel-academy",
+    );
+  assert.equal(accBtn().props["aria-expanded"], false);
+  accBtn().props.onClick();
+  assert.equal(accBtn().props["aria-expanded"], true);
+
   menu.props.onClick({ target: { closest: () => ({ tagName: "A" }) } });
   assert.equal(fixture.open, false);
   toggle().props.onClick();
   fixture.render().props.onKeyDown({ key: "Escape" });
   assert.equal(fixture.open, false);
-  assert.equal(fixture.focused, true);
+  assert.equal(fixture.focusedToggle, true);
 });
 
 test("only the site chrome renders the header, and the old headers are gone", async () => {
