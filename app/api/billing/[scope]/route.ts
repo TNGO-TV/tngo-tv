@@ -21,8 +21,13 @@ async function handle(request: Request, scope: string) {
       const error = requireSameOrigin(request);
       if (error) return error;
     }
-    if (scope === "availability" && !mutation)
-      return json({ rows: await listAvailability(getD1().withSession("first-primary")) });
+    if (scope === "availability" && !mutation) {
+      const rows = await listAvailability(
+        getD1().withSession("first-primary"),
+        new URL(request.url).searchParams.get("cursor"),
+      );
+      return json({ rows, nextCursor: rows.nextCursor });
+    }
     const user = getCustomerContext()?.user;
     if (!user) return json({ code: "ACCOUNT_REQUIRED" }, 401);
     const owner = scope === "advertising-studio" || scope === "enquiries";

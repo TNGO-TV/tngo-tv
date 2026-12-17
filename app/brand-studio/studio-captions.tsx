@@ -11,20 +11,26 @@ export function StudioCaptions({
   canEdit: boolean;
   creator?: boolean;
 }) {
+  const [cursor, setCursor] = useState("");
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const endpoint = `/api/brand-studio/channels/${encodeURIComponent(slug)}/captions`;
   const load = useCallback(async () => {
     try {
-      const response = await fetch(endpoint, { cache: "no-store" });
+      const response = await fetch(
+        endpoint + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+        { cache: "no-store" },
+      );
       if (!response.ok) return;
-      const body = (await response.json()) as { items: Item[] };
+      const body = (await response.json()) as { items: Item[]; nextCursor?: string | null };
       setItems(body.items);
+      setNextCursor(body.nextCursor ?? null);
     } catch {
       setMessage("Captions unavailable.");
     }
-  }, [endpoint]);
+  }, [endpoint, cursor]);
   useEffect(() => {
     const timer = setTimeout(() => void load(), 0);
     return () => clearTimeout(timer);
@@ -118,6 +124,16 @@ export function StudioCaptions({
           )}
         </article>
       ))}
+      {cursor && (
+        <button type="button" disabled={busy} onClick={() => setCursor("")}>
+          First captions
+        </button>
+      )}
+      {nextCursor && (
+        <button type="button" disabled={busy} onClick={() => setCursor(nextCursor)}>
+          Next captions
+        </button>
+      )}
     </section>
   );
 }

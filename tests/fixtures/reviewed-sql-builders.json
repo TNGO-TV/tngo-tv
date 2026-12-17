@@ -1,0 +1,34 @@
+{
+  "lib/server/brand-studio.ts": {
+    "sha256": "291c9f2140ef4fc008ce4591426cd333fea527f42722017dfecddafa069266e8",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  },
+  "lib/server/channel-artwork-mutations.ts": {
+    "sha256": "c6ccb0fb01a5b81fc889c9961991792b8198245ff724ec39193a9282956299a5",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  },
+  "lib/server/channel-social-mutations.ts": {
+    "sha256": "68b4d8a03130b1b2d06fdb7727fbe482731913d50c3925af8dbbf58d76822f6b",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  },
+  "lib/server/shop.ts": {
+    "sha256": "4b39604b5cebe4b3e1dccef431d3c94c1aa9a7736f472b42c7c40319e91f244d",
+    "reason": "Catalogue predicates, sort and placeholders are fixed SQL; request values use bind()."
+  },
+  "app/api/brand-studio/channels/[slug]/social-links/route.ts": {
+    "sha256": "f396080e7c9b969658694b0fdc3ae8993b0c654b7d2d09c35712ba73489c5170",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  },
+  "app/api/brand-studio/channels/[slug]/social-links/[linkId]/route.ts": {
+    "sha256": "dcbf3e6e8bf0b6d9e41455280be58a536def81a8d996f6172ef97f76aa9b6e4f",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  },
+  "app/api/brand-studio/channels/[slug]/artwork/route.ts": {
+    "sha256": "92c92afdf14827e92f32846187e58f3f398a467d8acd29d38c4ef78b8d12480c",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  },
+  "app/api/brand-studio/channels/[slug]/artwork/[slot]/route.ts": {
+    "sha256": "b516de38be9693bc6097515caf8720dc058c340087fdbe685e9cdf3e8b564281",
+    "reason": "Internal mutation authority/receipt guard: fixed SQL clause and separate bound identity values. Not deserialized from browser input."
+  }
+}

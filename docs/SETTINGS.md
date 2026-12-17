@@ -50,6 +50,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TNGO_MEDIA_RECOVERY_TOKEN`            | Authenticate recovery jobs                                                   | Media recovery                 | Required                    | Secret   |
 | `TNGO_MEDIA_SOURCE_SIGNING_SECRET`     | Sign time-limited source URLs                                                | Media ingestion and playback   | Required                    | Secret   |
 | `TNGO_SOCIAL_TOKEN_KEK_V1`             | Encrypt stored provider credentials                                          | Channel and Drive connections  | Required                    | Secret   |
+| `TNGO_SOCIAL_TOKEN_KEK_VERSION`        | Select the current envelope write key version (1–1000, default 1)            | Channel and Drive connections  | Optional                    | Plain    |
 | `TNGO_STRIPE_ADAPTIVE_PRICING_ENABLED` | Override the geographic pricing default                                      | Stripe adaptive pricing        | Optional                    | Plain    |
 | `TNGO_DIRECTOR_OPLI`                   | Trusted offline tenant-session service binding; absent by default            | Studio Director                | Optional                    | Binding  |
 | `TNGO_STUDIO_DIRECTOR_ENABLED`         | Show the owner-only Director view only when true; defaults off               | Studio Director                | Optional                    | Plain    |
@@ -85,3 +86,7 @@ Free viewers see one pre-roll before a full film; members never do. Studio → P
 ## Sponsor reads
 
 Creators mark each in-video sponsor read (start, end and sponsor) when they submit a video, or confirm it has none; a creator video cannot be submitted until they answer. A video shorter than `TNGO_SPONSOR_READS_LONG_MINUTES` may have `TNGO_SPONSOR_READS_SHORT_MAX` reads, a longer one `TNGO_SPONSOR_READS_LONG_MAX`, each at most `TNGO_SPONSOR_READ_MAX_SECONDS` long. TNGO's review must confirm every read is marked before clearing a video; a video with an unmarked read is sent back. Each read shows as "Sponsored" on the player timeline. Paid members can skip a read; free viewers cannot. TNGO's own pre-rolls never play for members.
+
+## Channel credential key rotation
+
+`TNGO_SOCIAL_TOKEN_KEK_VERSION` chooses new writes; each version reads only its matching server-only `TNGO_SOCIAL_TOKEN_KEK_V<n>` binding (1–1000). Retain older keys while their envelopes remain. The settings endpoint reports presence only, never key material; verify the channel connection before rotating writes. Rewrap uses the existing compare-and-swap persistence guard and changes no live settings automatically.

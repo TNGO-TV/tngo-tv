@@ -186,6 +186,7 @@ test("account invoices include the signed-in creator payable records and documen
   const native = await loadD1Module("lib/server/native-billing.ts", policy);
   const route = await loadSplitRoute("app/api/billing/[scope]/route.ts", "lib/server/billing", {
     ...f.core,
+    ...(await loadD1Module("lib/domain/page-cursor.ts")),
     ...docs,
     ...native,
     getD1: () => ({ ...f.db, withSession: () => f.db }),

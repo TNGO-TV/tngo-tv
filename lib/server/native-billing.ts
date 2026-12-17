@@ -1,3 +1,4 @@
+import { readPageCursor, cursorPage } from "../domain/page-cursor";
 import { CommerceError, allocateGrossRevenue } from "../domain/commerce-policy";
 import { billingStripe, stripePaymentUrl } from "./billing-stripe";
 import { retrieveStripeTestObject } from "./stripe-academy";
@@ -31,15 +32,24 @@ export const billingAccount = (v: unknown) =>
     ? v
     : fail("INVALID_ACCOUNT");
 const id = () => `bill_${crypto.randomUUID()}`;
-export async function listAvailability(db: DB) {
-  return (
+export async function listAvailability(db: DB, cursor?: string | null) {
+  const scope = "availability";
+  const after = readPageCursor(cursor, scope, () => fail("INVALID_CURSOR"));
+  const rows = (
     await db
       .prepare(
-        "SELECT id,title,starts_at,ends_at,amount_minor,currency FROM billing_availability WHERE active=1 AND starts_at>? AND NOT EXISTS(SELECT 1 FROM billing_orders WHERE slot_id=billing_availability.id AND status NOT IN('cancelled','refunded','failed','expired')) ORDER BY starts_at,id LIMIT 100",
+        "SELECT id,title,starts_at,ends_at,amount_minor,currency FROM billing_availability WHERE active=1 AND starts_at>? AND NOT EXISTS(SELECT 1 FROM billing_orders WHERE slot_id=billing_availability.id AND status NOT IN('cancelled','refunded','failed','expired')) AND (? IS NULL OR starts_at>? OR (starts_at=? AND id>?)) ORDER BY starts_at,id LIMIT 101",
       )
-      .bind(new Date().toISOString())
-      .all()
+      .bind(
+        new Date().toISOString(),
+        after?.[0] ?? null,
+        after?.[0] ?? null,
+        after?.[0] ?? null,
+        after?.[1] ?? null,
+      )
+      .all<{ id: string; starts_at: string }>()
   ).results;
+  return cursorPage(rows, 100, scope, (row) => [row.starts_at, row.id]);
 }
 export async function addAvailability(db: DB, account: string, input: Record<string, unknown>) {
   billingAccount(account);
@@ -124,17 +134,35 @@ export async function createAdvertisingInvoice(db: DB, input: Record<string, unk
     .run();
   return { id: order };
 }
-export async function billingOrders(db: DB, account: string | null) {
+export async function billingOrders(
+  db: DB,
+  account: string | null,
+  cursor?: string | null,
+  kind?: "booking" | "advertising",
+) {
   if (account) billingAccount(account);
-  return (
+  const scope = `billing:${account ?? "owner"}:${kind ?? "all"}`;
+  const after = readPageCursor(cursor, scope, () => fail("INVALID_CURSOR"));
+  const rows = (
     await db
       .prepare(
-        "SELECT * FROM billing_orders WHERE (? IS NULL OR account_user_id=?) ORDER BY created_at DESC,id LIMIT 100",
+        "SELECT * FROM billing_orders WHERE (? IS NULL OR account_user_id=?) AND (? IS NULL OR kind=?) AND (? IS NULL OR created_at<? OR (created_at=? AND id>?)) ORDER BY created_at DESC,id LIMIT 101",
       )
-      .bind(account, account)
+      .bind(
+        account,
+        account,
+        kind ?? null,
+        kind ?? null,
+        after?.[0] ?? null,
+        after?.[0] ?? null,
+        after?.[0] ?? null,
+        after?.[1] ?? null,
+      )
       .all<BillingOrder>()
   ).results;
+  return cursorPage(rows, 100, scope, (row) => [row.created_at, row.id]);
 }
+
 async function retainBillingPayment(
   db: DB,
   o: BillingOrder,

@@ -1,3 +1,4 @@
+import { readPageCursor, cursorPage } from "../domain/page-cursor";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import {
@@ -304,15 +305,20 @@ async function readRow(db: D1Database, channelId: string, id: string) {
     );
   return row;
 }
-export async function listCreatorSubmissions(channelId: string) {
+export async function listCreatorSubmissions(channelId: string, cursor?: string | null) {
   const db = getD1();
+  const scope = `submissions:${channelId}`;
+  const after = readPageCursor(cursor, scope, () => {
+    throw new BrandStudioInputError("INVALID_CURSOR", "Refresh the submission list.", 400);
+  });
   const rows = await db
     .prepare(
-      `${selectSql} WHERE s.organization_id='org_tngo' AND s.channel_id=? ORDER BY s.updated_at DESC,s.id DESC LIMIT 200`,
+      `${selectSql} WHERE s.organization_id='org_tngo' AND s.channel_id=? AND (? IS NULL OR s.updated_at<? OR (s.updated_at=? AND s.id<?)) ORDER BY s.updated_at DESC,s.id DESC LIMIT 201`,
     )
-    .bind(channelId)
+    .bind(channelId, after?.[0] ?? null, after?.[0] ?? null, after?.[0] ?? null, after?.[1] ?? null)
     .all<Row>();
-  return { items: await itemsWithHistory(db, channelId, rows.results) };
+  const page = cursorPage(rows.results, 200, scope, (row) => [row.updatedAt, row.id]);
+  return { items: await itemsWithHistory(db, channelId, page), nextCursor: page.nextCursor };
 }
 function text(value: unknown, field: string, max: number, fallback = "") {
   if (value === undefined) return fallback;

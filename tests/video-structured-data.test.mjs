@@ -3,7 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
 
-const seo = await load("lib/domain/video-structured-data.ts");
+const seo = await load(
+  "lib/domain/video-structured-data.ts",
+  await load("lib/domain/safe-json-ld.ts"),
+);
 const film = {
   id: "film_1",
   title: "Long range </script> basics",

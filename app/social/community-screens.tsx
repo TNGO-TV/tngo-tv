@@ -30,7 +30,14 @@ export function CommentsScreen({
   type?: string;
   me: SocialProfile;
 }) {
-  const { data, error, reload } = useSocialData("comments/" + targetId + "?type=" + type),
+  const [cursor, setCursor] = useState("");
+  const { data, error, reload } = useSocialData(
+      "comments/" +
+        targetId +
+        "?type=" +
+        type +
+        (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+    ),
     flare = useSocialData(type === "flare" ? "flares/" + targetId : "stories/" + targetId),
     [body, setBody] = useState(""),
     [reply, setReply] = useState<string | null>(null),
@@ -219,6 +226,20 @@ export function CommentsScreen({
             <p className="sx-alert" role="alert">
               {failure.replaceAll("_", " ")}
             </p>
+          )}
+          {cursor && (
+            <button type="button" className="sx-textBtn" onClick={() => setCursor("")}>
+              First comments
+            </button>
+          )}
+          {typeof data?.nextCursor === "string" && (
+            <button
+              type="button"
+              className="sx-textBtn"
+              onClick={() => setCursor(String(data.nextCursor))}
+            >
+              Next comments
+            </button>
           )}
         </section>
       )}

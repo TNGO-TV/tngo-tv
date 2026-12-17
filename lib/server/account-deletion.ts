@@ -1,3 +1,4 @@
+import { redactSharedAccountData, type AccountErasureHooks } from "./account-redaction";
 import { logError } from "./log";
 import {
   accountTables,
@@ -56,6 +57,7 @@ export async function purgeAccountPrivateData(
   db: D1Database,
   userId: string,
   at = new Date().toISOString(),
+  hooks: AccountErasureHooks = {},
 ) {
   const row = await db
     .prepare(
@@ -77,6 +79,12 @@ export async function purgeAccountPrivateData(
         .bind(await sha256Hex(invite.id))
         .run();
   const redacted = `deleted_${await sha256Hex(userId)}`;
+  const externalPending = await redactSharedAccountData(
+    db,
+    { accountUserId: userId, email: row.email },
+    tables,
+    hooks,
+  );
   const scopes = ownedAccountScopes(tables, { accountUserId: userId, email: row.email });
   const statements = privatePurgeOrder.flatMap((table) => {
     const scope = scopes.find((scope) => scope.table === table);
@@ -102,6 +110,7 @@ export async function purgeAccountPrivateData(
     accountUserId: userId,
     email: row.email,
   });
+  pending.push(...externalPending);
   if (pending.length) {
     await db
       .prepare(
@@ -158,6 +167,7 @@ export async function runAccountPurgeBatch(
   db: D1Database,
   deleteClerk: (id: string) => Promise<unknown>,
   at = new Date().toISOString(),
+  hooks: AccountErasureHooks = {},
 ) {
   const pending = await db
     .prepare(
@@ -178,7 +188,7 @@ export async function runAccountPurgeBatch(
   const pendingDomains = new Set<string>();
   for (const row of due.results ?? []) {
     try {
-      const result = await purgeAccountPrivateData(db, row.id, at);
+      const result = await purgeAccountPrivateData(db, row.id, at, hooks);
       if (result.purged) purged++;
       if (result.privateDataPurged) privateDataPurged++;
       for (const domain of result.pendingDomains ?? []) pendingDomains.add(domain);

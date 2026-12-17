@@ -1,3 +1,4 @@
+import { readPageCursor, cursorPage } from "../domain/page-cursor";
 import { logError } from "./log";
 import { getD1 } from "../../db";
 import {
@@ -9,6 +10,7 @@ import { validateVtt } from "./studio-vtt";
 import type { StudioCaptionProvider } from "./studio-mux-captions";
 type Scope = { channel: BrandStudioChannel; principal: BrandStudioPrincipal };
 type Row = {
+  createdAt: string;
   mediaId: string;
   title: string;
   assetId: string;
@@ -21,18 +23,37 @@ type Row = {
   generationKey: string | null;
   generationCount: number | null;
 };
-const sql = `SELECT media.id AS mediaId,media.title,asset.id AS assetId,asset.video_provider AS provider,asset.provider_asset_id AS providerId,
+const sql = `SELECT media.created_at AS createdAt,media.id AS mediaId,media.title,asset.id AS assetId,asset.video_provider AS provider,asset.provider_asset_id AS providerId,
  captions.status,captions.source,captions.vtt,captions.version,captions.generation_key AS generationKey,captions.generation_count AS generationCount
  FROM official_channel_media media JOIN media_assets asset ON asset.id=media.archive_asset_id AND asset.organization_id=media.organization_id
  LEFT JOIN studio_media_captions captions ON captions.media_id=media.id AND captions.asset_id=asset.id AND captions.channel_id=media.channel_id AND captions.organization_id=media.organization_id
  WHERE media.organization_id=? AND media.channel_id=? AND media.media_kind='video' AND media.inclusion_status<>'excluded'`;
-export async function listStudioCaptions(scope: Scope, provider?: StudioCaptionProvider) {
+export async function listStudioCaptions(
+  scope: Scope,
+  provider?: StudioCaptionProvider,
+  cursor?: string | null,
+) {
   const db = getD1();
+  const scopeKey = `captions:${scope.principal.organizationId}:${scope.channel.id}`;
+  const after = readPageCursor(cursor, scopeKey, () => {
+    throw new BrandStudioInputError("INVALID_CURSOR", "Refresh the captions list.", 400);
+  });
   const rows = await db
-    .prepare(sql + " ORDER BY media.created_at DESC LIMIT 200")
-    .bind(scope.principal.organizationId, scope.channel.id)
+    .prepare(
+      sql +
+        " AND (? IS NULL OR media.created_at<? OR (media.created_at=? AND media.id<?)) ORDER BY media.created_at DESC,media.id DESC LIMIT 201",
+    )
+    .bind(
+      scope.principal.organizationId,
+      scope.channel.id,
+      after?.[0] ?? null,
+      after?.[0] ?? null,
+      after?.[0] ?? null,
+      after?.[1] ?? null,
+    )
     .all<Row>();
-  for (const row of rows.results) {
+  const page = cursorPage(rows.results, 200, scopeKey, (row) => [row.createdAt, row.mediaId]);
+  for (const row of page) {
     if (
       provider &&
       row.source === "mux" &&
@@ -70,7 +91,7 @@ export async function listStudioCaptions(scope: Scope, provider?: StudioCaptionP
       }
     }
   }
-  return rows.results.map(({ mediaId, title, status, source, vtt, version }) => ({
+  const items = page.map(({ mediaId, title, status, source, vtt, version }) => ({
     mediaId,
     title,
     status: status ?? "missing",
@@ -78,6 +99,7 @@ export async function listStudioCaptions(scope: Scope, provider?: StudioCaptionP
     vtt: vtt ?? "",
     version: version ?? 0,
   }));
+  return Object.assign(items, { nextCursor: page.nextCursor });
 }
 export async function saveStudioCaptions(
   scope: Scope,
