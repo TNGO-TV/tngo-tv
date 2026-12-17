@@ -1,11 +1,14 @@
 # Manual local load rehearsal
 
-Start the repository's disposable local Worker with synthetic fixtures and provider forwarding disabled. Install k6 separately, then run:
+Build the app and install k6 separately, then run:
 
 ```sh
-TNGO_LOAD_LOCAL=1 TNGO_LOAD_ORIGIN=http://127.0.0.1:3000 k6 run scripts/load/studio-public.js
+npm run build
+node scripts/load/run-local.mjs
 ```
 
-Only loopback HTTP is accepted. Redirects are disabled; no cookies, payment keys or production hosts are accepted by this script. Default: 2 virtual users, 30 seconds, capped at 10 users. Do not point a local reverse proxy at production. The intake scenario checks safe responses and quota saturation; inspect the status distribution to confirm 429 responses after valid intake fixtures. The checkout scenario proves anonymous denial, not paid-order capacity. An authenticated paid-flow load rehearsal requires a separate approved synthetic checkout fixture; this script does not claim one.
+The runner creates a disposable loopback Worker, migrates synthetic fixtures, and issues a run-only synthetic account session. All provider requests use the existing local substitutes or are denied. The session stays in the child environment and is never printed or persisted. The runner accepts no destination URL or real session. Set `TNGO_K6_BINARY` for a separately verified k6 binary outside PATH.
+
+The k6 script checks public pages, anonymous rejection by the actual sandbox checkout route, and authenticated synthetic enquiries until D1 returns its quota response. Enquiries must return 201/202 or 429; authentication/validation errors fail the check. It disables redirects and accepts loopback HTTP only. Default: 2 virtual users, 30 seconds, capped at 10 users. `TNGO_LOAD_VUS` and `TNGO_LOAD_DURATION` adjust the manual rehearsal. This does not measure paid-order capacity or call a payment provider.
 
 Run manually after review, never automatically in PR CI. Record k6 version, fixture revision, duration, VUs, request/status counts and p95 latency. No production measurements were taken.

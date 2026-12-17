@@ -5,6 +5,7 @@ import { check, sleep } from "k6";
 const base = __ENV.TNGO_LOAD_ORIGIN ?? "http://127.0.0.1:3000";
 if (
   __ENV.TNGO_LOAD_LOCAL !== "1" ||
+  !__ENV.TNGO_LOAD_FIXTURE_COOKIE ||
   !/^http:\/\/(?:127\.0\.0\.1|localhost):[1-9][0-9]{1,4}$/.test(base)
 )
   throw Error("Use an explicitly enabled disposable loopback Worker.");
@@ -21,8 +22,8 @@ export default function () {
       "public page responds": (r) => r.status === 200,
     });
   // Anonymous checkout must remain closed; this scenario never supplies payment credentials.
-  check(http.post(base + "/api/shop/checkout", JSON.stringify({}), params), {
-    "anonymous checkout denied": (r) => [400, 401, 403, 404, 503].includes(r.status),
+  check(http.post(base + "/api/shop/checkout/sandbox", JSON.stringify({}), params), {
+    "anonymous checkout denied": (r) => [401, 403].includes(r.status),
   });
   // Exercise the D1 intake quota with synthetic consented enquiries. Run only against a seeded
   // disposable Worker whose outbound services are replaced/disabled by the local harness.
@@ -30,7 +31,7 @@ export default function () {
     http.post(
       base + "/api/v1/tngo-enquiries",
       JSON.stringify({
-        intent: "general",
+        intent: "creator",
         name: "Synthetic Load",
         replyEmail: "load@fixture.invalid",
         subject: "Local load rehearsal",
@@ -39,11 +40,17 @@ export default function () {
         consentConfirmed: true,
         website: "",
       }),
-      { ...params, headers: { ...params.headers, "idempotency-key": `load-${__VU}-${__ITER}` } },
+      {
+        ...params,
+        headers: {
+          ...params.headers,
+          "idempotency-key": `synthetic-load-${__VU}-${__ITER}`,
+          Cookie: __ENV.TNGO_LOAD_FIXTURE_COOKIE,
+        },
+      },
     ),
     {
-      "intake accepts or fails safely": (r) =>
-        [200, 201, 202, 400, 403, 409, 429, 503].includes(r.status),
+      "intake accepts or fails safely": (r) => [201, 202, 429].includes(r.status),
     },
   );
   sleep(1);
