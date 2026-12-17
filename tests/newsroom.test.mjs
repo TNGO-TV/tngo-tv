@@ -121,6 +121,7 @@ test("the approved copy deck opens as four private Studio drafts and three launc
   }
   const publishedSlugs = await f.reads.listNewsSlugs();
   assert.deepEqual(publishedSlugs, [
+    "proof-research-pxt-barrels",
     "austin-buschman-2026-prs-champion-profile",
     "shot-show-2027-schedule-dates-hours",
     "usa-shooting-la28-olympic-quotas-lima",
@@ -148,6 +149,12 @@ test("the approved copy deck opens as four private Studio drafts and three launc
     news.articleImage(buschman, 1280),
     "/news/launch/austin-buschman-2026-prs-champion.webp",
   );
+  const pxt = await f.reads.getNewsArticle("proof-research-pxt-barrels");
+  assert.ok(pxt);
+  assert.equal(pxt.series, "brand-spotlight");
+  assert.equal(pxt.section, "brand-spotlight");
+  assert.equal(news.hasNewsPhoto(pxt), true);
+  assert.equal(news.articleImage(pxt, 1280), "/news/launch/proof-research-pxt-barrels.webp");
 });
 
 test("Studio photo processing stores a 3:2 original and three 16:9 WebPs, rejects portraits, and repairs stored originals", async (t) => {
@@ -292,7 +299,7 @@ test("brand rows are isolated and related news prefers series before brand", asy
   await publish("industry-one", "industry-watch", "");
   assert.deepEqual(
     (await f.reads.relatedNews(current, 3)).map((a) => a.slug),
-    [series.slug, brand.slug],
+    [series.slug, "proof-research-pxt-barrels", brand.slug],
   );
   assert.deepEqual(
     new Set((await f.reads.listNewsArticles({ brandSlug: "pof-usa" })).map((a) => a.slug)),

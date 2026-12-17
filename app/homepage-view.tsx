@@ -826,35 +826,60 @@ export function HomepageView(props: {
               {/* Product Spotlight */}
               <article className="flex flex-col justify-between border border-tv-line bg-tv-panel">
                 <div>
-                  <SlotVisual record={brandSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
+                  {brandSpotlightRecord ? (
+                    <SlotVisual record={brandSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
+                  ) : (
+                    <Link
+                      prefetch={false}
+                      href="/news/proof-research-pxt-barrels"
+                      className="block aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/news/launch/proof-research-pxt-barrels.webp"
+                        alt="PROOF Research PXT Barrel Technology on TNGO.TV"
+                        width={1920}
+                        height={1080}
+                        loading="lazy"
+                        className="h-full w-full object-contain object-center"
+                      />
+                    </Link>
+                  )}
                   <div className="p-6">
                     <span className="tv-mono text-xs font-semibold text-tv-lime">
-                      {brandsSection?.label?.trim() || "PRODUCT SPOTLIGHT"}
+                      PRODUCT SPOTLIGHT · PROOF RESEARCH
                     </span>
                     <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                      {customSectionTitle(brandsSection, "Brands") ||
-                        "Official Manufacturer Hardware & Gear"}
+                      <Link
+                        prefetch={false}
+                        href="/news/proof-research-pxt-barrels"
+                        className="text-white transition-colors hover:text-tv-lime"
+                      >
+                        {customSectionTitle(brandsSection, "Brands") ||
+                          "PROOF Research PXT Barrels: What Exponential Twist Rifling Actually Does"}
+                      </Link>
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                      {brandsSection?.text?.trim() ||
-                        "Explore manufacturer channels in the brand directory."}
+                      Extreme progressive gain-twist rifling, a multi-radius land profile, and a
+                      U.S. Army DEVCOM CRADA for 80,000+ psi barrels—what testing proves and what
+                      still needs proof.
                     </p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 border-t border-tv-line px-6 py-4">
                   <Link
                     prefetch={false}
-                    href="/brands"
+                    href="/news/proof-research-pxt-barrels"
                     className="tv-btn-lime !min-h-[40px] !text-xs"
                   >
-                    Explore Brands
+                    Read Product Spotlight
                   </Link>
                   <Link
                     prefetch={false}
-                    href="/watch"
+                    href="/brands"
                     className="tv-btn-ghost !min-h-[40px] !text-xs"
                   >
-                    Watch Brand Films
+                    Explore Brands
                   </Link>
                 </div>
               </article>
