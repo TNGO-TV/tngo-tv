@@ -474,6 +474,12 @@ test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and om
   assert.match(html, /asset_partner_0123456789abcdef0123456789abcdef/);
   assert.match(html, /Verified Manufacturer Channels/);
   assert.match(html, /Structured Marksmanship Faculty/);
+  assert.match(html, /\/news\/launch\/austin-buschman-2026-prs-champion\.webp/);
+  assert.match(html, /\/news\/launch\/proof-research-pxt-barrels\.webp/);
+  assert.doesNotMatch(
+    html,
+    /\/homepage\/featured-athlete\.webp|\/homepage\/product-spotlight\.webp/,
+  );
   assert.match(html, /id="news"/);
   assert.match(html, /Brand Spotlight/);
   assert.doesNotMatch(html, /@range_captain|MEDIA SPEC|DD MON|brands\.tngo\.tv|academy\.tngo\.tv/);
