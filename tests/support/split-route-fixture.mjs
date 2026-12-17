@@ -25,7 +25,9 @@ export function loadSplitRoute(entry, directory, dependencies) {
       exports,
       fixtureRequire((specifier) => {
         const target = resolve(dirname(path), specifier) + ".ts";
-        return target.startsWith(prefix) ? load(target) : dependencies;
+        return target.startsWith(prefix) || target === resolve("lib/domain/page-cursor.ts")
+          ? load(target)
+          : dependencies;
       }, path),
     );
     return exports;
