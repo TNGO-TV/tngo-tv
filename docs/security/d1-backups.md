@@ -1,4 +1,12 @@
-# Encrypted nightly D1 backups
+# Encrypted D1 backup candidate — activation blocked by FTS
+
+**Keep `TNGO_BACKUP_SCHEDULE_ENABLED` absent/false.** The current schema contains
+the external-content `tngo_search_fts` virtual table (migration `0142`). Cloudflare
+[documents](https://developers.cloudflare.com/d1/best-practices/import-export-data/#known-limitations)
+that export is unsupported for databases containing virtual tables. The workflow
+below has not been verified as a usable backup of this schema. Do not enable it,
+drop production FTS, or substitute sequential pages and call them an atomic backup.
+See [the local recovery proof and hosted recovery design](fts-recovery-design.md).
 
 The dedicated `d1-backup.yml` workflow performs only a D1 export and an encrypted
 backup upload. It does not enable the legacy release workflow, apply migrations,
@@ -7,7 +15,8 @@ uses the same steps and is restricted to the repository default branch.
 
 It remains inactive until the owner sets `TNGO_BACKUP_SCHEDULE_ENABLED=true` and
 configures the `backups` GitHub environment. No hosted settings are changed by the
-implementation or its tests. Require the appropriate environment approvals for
+implementation or its tests. Resolve the FTS snapshot prerequisite before any
+activation. Require the appropriate environment approvals for
 manual/first-run activation and restrict its branch policy to the default branch.
 
 ## Required names
@@ -65,5 +74,8 @@ with a cursor as a whole database. A row too large for a page fails explicitly.
 The 20,000-row / 8 MiB whole-export cap is removed. Schema and row-count changes
 invalidate cursors. Updates that keep row counts unchanged can span pages:
 **D1 session reads are sequentially consistent, not an atomic multi-request
-snapshot.** Use the nightly provider export for the authoritative database backup.
-The paged endpoint is an operational recovery export and does not claim otherwise.
+snapshot.** The nightly provider export is also blocked by the current FTS schema;
+it is not an available authoritative backup path. The paged endpoint is an
+operational recovery export, subject to a separately established write freeze if
+a coherent recovery point is needed. No complete hosted write freeze or supported
+FTS-compatible hosted snapshot acquisition has been verified here.
