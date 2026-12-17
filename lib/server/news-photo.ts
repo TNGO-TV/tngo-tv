@@ -71,7 +71,7 @@ export async function prepareNewsPhoto(
 export async function backfillNewsPhoto(env: NewsPhotoEnv & { DB: D1Database }) {
   const row = await env.DB.prepare(
     `SELECT slug, hero_image_key AS key FROM published_news
-    WHERE hero_image_key IS NOT NULL AND hero_image_key NOT LIKE '%/1920.webp'
+    WHERE hero_image_key IS NOT NULL AND hero_image_key NOT LIKE '%/1920.webp' AND hero_image_key NOT LIKE '/%'
     AND hero_width>=1920 AND hero_width*3>=hero_height*4 AND hero_width*9<=hero_height*16
     ORDER BY published_at LIMIT 1`,
   ).first<{ slug: string; key: string }>();

@@ -279,6 +279,12 @@ export async function attachBrandPackMedia(
   return { saved: true, slot, key };
 }
 
+function packMediaUrl(packId: string, slot: "banner" | "logo" | "mark", key: string | null) {
+  if (!key) return null;
+  if (key.startsWith("/")) return key;
+  return `/api/studio/brand-packs/${encodeURIComponent(packId)}/media/${slot}`;
+}
+
 export function mapBrandPackRow(row: BrandOnboardingPackRow): BrandOnboardingPackView {
   return {
     id: row.id,
@@ -292,15 +298,9 @@ export function mapBrandPackRow(row: BrandOnboardingPackRow): BrandOnboardingPac
     contactEmail: row.contact_email,
     contactPhone: row.contact_phone,
     socialLinks: safeJson<BrandPackSocial[]>(row.social_links_json, []),
-    bannerUrl: row.banner_key
-      ? `/api/studio/brand-packs/${encodeURIComponent(row.id)}/media/banner`
-      : null,
-    logoUrl: row.logo_key
-      ? `/api/studio/brand-packs/${encodeURIComponent(row.id)}/media/logo`
-      : null,
-    markUrl: row.mark_key
-      ? `/api/studio/brand-packs/${encodeURIComponent(row.id)}/media/mark`
-      : null,
+    bannerUrl: packMediaUrl(row.id, "banner", row.banner_key),
+    logoUrl: packMediaUrl(row.id, "logo", row.logo_key),
+    markUrl: packMediaUrl(row.id, "mark", row.mark_key),
     featuredVideoUrl: row.featured_video_url,
     featuredProducts: safeJson<BrandPackFeaturedProduct[]>(row.featured_products_json, []).slice(
       0,

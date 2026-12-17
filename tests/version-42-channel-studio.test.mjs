@@ -253,11 +253,16 @@ test("Version 42 applies the complete chain, seeds the four verified brands, and
     `,
       )
       .all();
-    assert.equal(workspaces.length, 4, "only the four eligible founding brands are seeded");
-    assert.deepEqual(
-      workspaces.map((row) => row.channelId).sort(),
-      foundingBrands.map(([id]) => id).sort(),
+    const expectedSeededWorkspaces = [
+      ...foundingBrands.map(([id]) => id),
+      "channel_manufacturer_berger_bullets",
+    ].sort();
+    assert.equal(
+      workspaces.length,
+      expectedSeededWorkspaces.length,
+      "only the eligible verified brands are seeded",
     );
+    assert.deepEqual(workspaces.map((row) => row.channelId).sort(), expectedSeededWorkspaces);
     for (const workspace of workspaces) {
       assert.equal(workspace.status, "active");
       assert.equal(workspace.templateKey, "standard_channel_v1");
@@ -266,7 +271,7 @@ test("Version 42 applies the complete chain, seeds the four verified brands, and
     }
     assert.equal(
       db.prepare("SELECT COUNT(*) AS count FROM channel_studio_workspaces").get().count,
-      4,
+      expectedSeededWorkspaces.length,
       "migration replay must not duplicate a workspace",
     );
 
@@ -560,10 +565,7 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   );
   assert.match(studioPage, /saved as a draft\. Nothing has been sent/);
   assert.match(studioPage, /submitted for screening and TNGO owner review\. Nothing has been sent/);
-  assert.match(
-    appearance,
-    /keeping the interface, verified badge and play icon separate/,
-  );
+  assert.match(appearance, /keeping the interface, verified badge and play icon separate/);
   assert.match(appearance, /archived privately for channel review/);
 
   for (const type of ["manufacturer", "creator", "range", "instructor"]) {

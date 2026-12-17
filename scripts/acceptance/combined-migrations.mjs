@@ -549,6 +549,7 @@ export async function rehearseCombinedInvitationMigrations() {
       .map((row) => JSON.parse(row));
     assert.deepEqual(addedChannels.map((row) => row.slug).sort(), [
       "advanced-skills",
+      "berger-bullets",
       "firearms-101",
       "gunsmith",
       "skills-and-training",
@@ -556,10 +557,30 @@ export async function rehearseCombinedInvitationMigrations() {
     ]);
     for (const row of addedChannels) {
       assert.equal(row.organization_id, "org_tngo");
-      assert.equal(row.channel_type, "platform");
+      assert.equal(row.channel_type, row.slug === "berger-bullets" ? "manufacturer" : "platform");
       assert.equal(row.publishing_status, "active");
     }
     after.channels = after.channels.filter((row) => before.channels.includes(row));
+    const addedWorkspaces = after.channel_studio_workspaces
+      .filter((row) => !before.channel_studio_workspaces.includes(row))
+      .map((row) => JSON.parse(row));
+    assert.deepEqual(
+      addedWorkspaces.map((row) => row.channel_id),
+      ["channel_manufacturer_berger_bullets"],
+    );
+    after.channel_studio_workspaces = after.channel_studio_workspaces.filter((row) =>
+      before.channel_studio_workspaces.includes(row),
+    );
+    const addedDisclosures = after.channel_relationship_disclosures
+      .filter((row) => !before.channel_relationship_disclosures.includes(row))
+      .map((row) => JSON.parse(row));
+    assert.deepEqual(
+      addedDisclosures.map((row) => row.id),
+      ["authorship_berger-bullets_v1"],
+    );
+    after.channel_relationship_disclosures = after.channel_relationship_disclosures.filter((row) =>
+      before.channel_relationship_disclosures.includes(row),
+    );
     assert.deepEqual(after, before, "Every existing table and row must be preserved by upgrade");
     for (const name of retiredTables)
       assert.equal(tableColumns(upgrade, name).length, 0, `${name} must be dropped by upgrade`);
