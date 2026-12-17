@@ -11,12 +11,22 @@ export function studioSsr(): Plugin {
       if (!id.replaceAll("\\", "/").split("?")[0].endsWith("/vinext/dist/server/app-ssr-entry.js"))
         return null;
       const eager = "await clientReferencePreloader.preload();";
-      if (source.split(eager).length !== 2)
+      const ready = "if (options?.waitForAllReady === true) await htmlStream.allReady;";
+      if (source.split(eager).length !== 2 || source.split(ready).length !== 2)
         throw new Error("Review Studio SSR preloading after the vinext update");
-      return source.replace(
-        eager,
-        `if (navContext?.pathname !== "/studio" && !navContext?.pathname?.startsWith("/studio/")) ${eager}`,
-      );
+      // Initial HTML must remain readable without JavaScript. Otherwise these
+      // loading boundaries leave the resolved page in React's hidden segment.
+      // This hook renders documents only; RSC client navigations still stream
+      // their route loading states normally.
+      return source
+        .replace(
+          eager,
+          `if (navContext?.pathname !== "/studio" && !navContext?.pathname?.startsWith("/studio/")) ${eager}`,
+        )
+        .replace(
+          ready,
+          `if (options?.waitForAllReady === true || ["/watch", "/brands", "/academy", "/news", "/shop", "/studio"].some(route => navContext?.pathname === route || navContext?.pathname?.startsWith(route + "/"))) await htmlStream.allReady;`,
+        );
     },
   };
 }

@@ -93,6 +93,7 @@ test("the Enquire frame is the live form: five fields, the team consent and Send
   const { EnquireFrame } = await load("app/enquire/enquire-frame.tsx", {
     ...domain,
     ...footer,
+    ...(await load("lib/domain/form-validation.ts")),
     useState: React.useState,
     useRef: React.useRef,
     useEffect: () => {},

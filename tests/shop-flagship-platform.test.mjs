@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
+import { load } from "./helpers/studios-fixture.mjs";
+const { indexablePublicRequest } = await load(
+  "lib/domain/public-indexing.ts",
+  await load("lib/domain/public-browsing.ts"),
+);
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -11,7 +16,13 @@ test("shop.tngo.tv host routing, Clerk SSO, HSTS, and SEO indexing are wired cle
   const worker = read("worker/index.ts");
   assert.ok(worker.includes('url.hostname === "shop.tngo.tv"'));
   assert.ok(worker.includes('url.pathname = "/shop"'));
-  assert.ok(worker.includes("indexableShop"));
+  assert.match(
+    worker,
+    /indexablePublicRequest\(url\.hostname, url\.pathname, env\.TNGO_PUBLIC_INDEXING_ENABLED\)/,
+  );
+  assert.equal(indexablePublicRequest("shop.tngo.tv", "/shop"), false);
+  assert.equal(indexablePublicRequest("shop.tngo.tv", "/shop", "true"), true);
+  assert.equal(indexablePublicRequest("shop.tngo.tv", "/shop/checkout", "true"), false);
 
   const clerk = read("lib/server/clerk-customer.ts");
   assert.ok(clerk.includes('"https://shop.tngo.tv"'));

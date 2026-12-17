@@ -28,11 +28,12 @@ import {
   handleCustomerAuthentication,
   ownerBackup,
 } from "./render-modules";
-import { isIndexableNewsPath } from "../lib/domain/news";
+import { indexablePublicRequest } from "../lib/domain/public-indexing";
 
 import type { ClerkEnvironment } from "../lib/server/clerk-configuration";
 
 interface Env extends OwnerBackupEnv, ClerkEnvironment {
+  TNGO_PUBLIC_INDEXING_ENABLED?: string;
   TNGO_EMBED_CLIENTS?: string;
   ASSETS: Fetcher;
   DB: D1Database;
@@ -288,17 +289,8 @@ const worker = {
     )
       headers.set("cache-control", "private, no-store");
     if (timing) headers.set("server-timing", timing.header());
-    const indexableShop =
-      url.hostname === "shop.tngo.tv" &&
-      (url.pathname === "/shop" ||
-        (url.pathname.startsWith("/shop/") &&
-          !url.pathname.startsWith("/shop/cart") &&
-          !url.pathname.startsWith("/shop/checkout") &&
-          !url.pathname.startsWith("/shop/orders") &&
-          !url.pathname.startsWith("/shop/cms")));
-    // Only the news section of tngo.tv and public shop.tngo.tv pages are indexable; everything else stays noindex.
-    // prettier-ignore
-    if (!isIndexableNewsPath(url.hostname, url.pathname) && !indexableShop) headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
+    if (!indexablePublicRequest(url.hostname, url.pathname, env.TNGO_PUBLIC_INDEXING_ENABLED))
+      headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     if (embedOrigin) headers.set("cache-control", "private, no-store");
     const personalize = applySecurityHeaders(headers, request, embedOrigin);
     const delivery = new Response(response.body, {

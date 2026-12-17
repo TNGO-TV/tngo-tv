@@ -16,9 +16,12 @@ test("the site chrome bypasses the public site header on Studio routes and rende
   const frame = await read("../app/site-chrome.tsx");
   assert.match(
     frame,
-    /if \(pathname === "\/studio" \|\| pathname\?\.startsWith\("\/studio\/"\)\) return children;/,
+    /if \(pathname === "\/studio" \|\| pathname\?\.startsWith\("\/studio\/"\)\)\s+return \(\s*<>\s*<span id="tngo-main-content" tabIndex=\{-1\} \/>\s*\{children\}\s*<\/>\s*\);/,
   );
-  assert.match(frame, /<SiteHeader \/>\s*\{children\}/);
+  assert.match(
+    frame,
+    /<SiteHeader \/>\s*<span id="tngo-main-content" tabIndex=\{-1\} \/>\s*\{children\}/,
+  );
 });
 
 test("Studio overview and brand-access loaders normalize missing arrays safely", async () => {

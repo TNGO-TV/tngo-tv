@@ -10,6 +10,11 @@ export async function load(relative, dependencies = {}) {
     const crypto = await load("lib/server/crypto.ts");
     dependencies = { ...(await load("lib/server/account-redaction.ts", crypto)), ...dependencies };
   }
+  if (relative === "worker/index.ts")
+    dependencies = {
+      ...(await load("lib/domain/public-indexing.ts", await load("lib/domain/public-browsing.ts"))),
+      ...dependencies,
+    };
   const source = await readFile(new URL("../../" + relative, import.meta.url), "utf8");
   const ast = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
   const body = ast.statements

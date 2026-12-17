@@ -1,3 +1,8 @@
+import { load as loadDomain } from "./helpers/studios-fixture.mjs";
+const indexing = await loadDomain(
+  "lib/domain/public-indexing.ts",
+  await loadDomain("lib/domain/public-browsing.ts"),
+);
 import { fixtureOutboundLink } from "./helpers/outbound-link.mjs";
 import { brandChannelFixture } from "./helpers/brand-channel-fixture.mjs";
 import { transpileFixture } from "./support/fixture-logger.mjs";
@@ -22,6 +27,9 @@ async function load(file, deps = {}) {
   const key = "__public_page_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = {
     React,
+    publicRobots: indexing.publicRobots,
+    env: {},
+    SkipLink: () => null,
     SiteFrame: ({ children }) => children,
     ...deps,
   };
@@ -182,7 +190,8 @@ const loadHomeView = (viewport) =>
     TngoAgeGate: () => null,
     TngoActionIcon: ({ kind }) => React.createElement("svg", { "data-icon": kind }),
     CalendarShowcase: () => React.createElement("div", { "data-calendar-showcase": "home" }),
-    LiveBroadcastTrailer: () => React.createElement("section", { "data-live-broadcast-trailer": "home" }),
+    LiveBroadcastTrailer: () =>
+      React.createElement("section", { "data-live-broadcast-trailer": "home" }),
     isDirectVideoUrl: (u) => typeof u === "string" && /\.(mp4|webm)(\?|$)/i.test(u),
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
     hasCustomerSession: () => false,
@@ -776,7 +785,7 @@ for (const [file, path, title] of [
     // Query values must not turn filter/tracking variants into separate canonical pages.
     const metadata = mergeMetadata(
       [
-        root.metadata,
+        root.generateMetadata(),
         await resolveModuleMetadata(page, {}, { channel: "hardy-rifles", utm_source: "fixture" }),
       ].filter(Boolean),
     );
