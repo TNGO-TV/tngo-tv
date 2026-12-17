@@ -1072,6 +1072,13 @@
       "when": 1797178800000,
       "tag": "0242_account_redaction_and_catalogue",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "6",
+      "when": 1797178900000,
+      "tag": "0243_payment_mode_readiness",
+      "breakpoints": true
     }
   ]
 }

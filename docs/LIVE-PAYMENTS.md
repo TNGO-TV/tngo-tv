@@ -31,3 +31,28 @@ This checklist is for a future, owner-authorized launch. Today the application a
 ## Membership payment methods
 
 In Stripe Billing Portal settings, configure the default portal for payment-method updates only. Disable subscription changes, cancellations, invoice history and customer profile changes there. Use the Stripe-hosted billing domain and set the return URL to `https://tngo.tv/account/billing`. Configure the test account for the current application and repeat this configuration only for a separately authorized live launch.
+
+## Draft mode-scoped persistence foundation (not activated)
+
+Migration `0243_payment_mode_readiness.sql` adds unused `payment_*_v2` tables. Every customer, order, idempotency key, event receipt and posting is keyed by **mode and merchant account**. Foreign keys reject cross-mode/account references; append-only receipts preserve evidence. No production adapter reads or writes these tables. Existing test tables, history, constraints and `STRIPE_LIVE_KEY_FORBIDDEN` are unchanged. There are no live credentials, new bindings, provider calls or backfills in this draft.
+
+Before using the schema, implement and independently review the adapter described above, including signature/account/mode validation before every receipt, amount reconciliation, cumulative refund bounds, entitlements, transfer reversals and replay handling. The draft schema alone does not authorize or prove a live charge. Do not copy test rows into live contexts or derive live balances from legacy tables. Resolve the migration journal index against the account-hardening slice before merge; both originate from the same base.
+
+## Counsel-approved legal publication command
+
+The current candidate remains unpublished. After counsel approves the **exact document hashes** and the owner approves publication, the release owner can prepare the manifest on a feature branch:
+
+```sh
+node scripts/prepare-legal-publication.mjs --revision=review-20261027-v2 --published-at=YYYY-MM-DDTHH:mm:ss.sssZ --approval-reference=COUNSEL-APPROVAL-REFERENCE --out=/tmp/tngo-approved-legal-manifest.json
+```
+
+Replace the timestamp and approval reference with the actual approved values. The command validates every immutable Markdown SHA-256 and refuses to overwrite the active manifest or an existing output. Review its diff, then the exact source-publication operation is:
+
+```sh
+cp /tmp/tngo-approved-legal-manifest.json app/legal/release-manifest.json
+npm run format -- app/legal/release-manifest.json
+node scripts/cloud-verify.mjs
+npm run build && node scripts/acceptance/rendered-pages-check.mjs
+```
+
+Submit that feature branch for owner review and the normal release process. Do not edit archived document bytes or treat a supplied reference as verification of counsel's authority. This task has not run the publication command, changed `activePublishedRevision`, enabled acceptance requirements, or activated payments.
