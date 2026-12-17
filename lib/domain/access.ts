@@ -310,6 +310,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/brands/[slug]": "visitor",
   "/brands/[slug]/library": "visitor",
   "/brands/onboarding": "visitor",
+  "/broadcast-media/[file]": publicRead,
   "/businesses/[slug]": "visitor",
   "/calendar": "visitor",
   "/calendar/[id]": "visitor",
