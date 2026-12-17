@@ -45,7 +45,10 @@ test("all requested routes have named loading states and respect reduced motion"
 });
 test("public Web Vitals are anonymous, key-gated and strip URL query/fragment data", async () => {
   const source = await readFile("app/analytics/site-analytics.tsx", "utf8");
-  assert.match(source, /publicBrowsingPage\(window.location.pathname\) \? \{ web_vitals: true \}/);
+  assert.match(
+    source,
+    /publicBrowsingPage\(window.location.pathname\)\s*\?\s*\{ web_vitals: true \}/,
+  );
   assert.match(source, /person_profiles: "never"/);
   assert.match(source, /persistence: "memory"/);
   assert.match(source, /ip: false/);

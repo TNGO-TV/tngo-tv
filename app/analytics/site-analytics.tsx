@@ -92,7 +92,11 @@ export function SiteAnalytics() {
             },
           });
           posthog.register({ environment: config.environment });
-          if (resumeRecording.current && !posthog.has_opted_out_capturing())
+          if (
+            resumeRecording.current &&
+            !publicBrowsingPage(window.location.pathname) &&
+            !posthog.has_opted_out_capturing()
+          )
             posthog.startSessionRecording();
           resumeRecording.current = false;
           stopRecording = () => {
