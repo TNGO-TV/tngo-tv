@@ -146,7 +146,7 @@ test("worker: scheduled cron handler and host-based indexing without Notion sync
   assert.match(worker, /async scheduled\(/);
   assert.match(
     worker,
-    /if \(!indexablePublicRequest\(url\.hostname, url\.pathname, env\.TNGO_PUBLIC_INDEXING_ENABLED\)\) headers\.set\("x-robots-tag"/,
+    /if \(!indexablePublicRequest\(url\.hostname, url\.pathname, env\.TNGO_PUBLIC_INDEXING_ENABLED\)\)\s+headers\.set\("x-robots-tag"/,
   );
 });
 
