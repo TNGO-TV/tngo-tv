@@ -1,0 +1,36 @@
+.tngoRouteLoading {
+  max-width: 80rem;
+  margin: 2rem auto;
+  padding: 1rem;
+  min-height: 60vh;
+}
+.tngoRouteLoadingHeading {
+  width: min(24rem, 70%);
+  height: 2rem;
+  margin: 1rem 0 2rem;
+  background: #8b949333;
+}
+.tngoRouteLoadingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.tngoRouteLoadingCard {
+  height: 15rem;
+  background: #8b949333;
+  border-radius: 0.5rem;
+  animation: tngoRouteLoadingPulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes tngoRouteLoadingPulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tngoRouteLoadingCard {
+    animation: none;
+  }
+}

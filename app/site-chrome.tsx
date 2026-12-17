@@ -8,10 +8,17 @@ import { SiteHeader } from "./site-header";
  * Operations Studio supplies its own StudioNavigation shell. */
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/studio" || pathname?.startsWith("/studio/")) return children;
+  if (pathname === "/studio" || pathname?.startsWith("/studio/"))
+    return (
+      <>
+        <span id="tngo-main-content" tabIndex={-1} />
+        {children}
+      </>
+    );
   return (
     <>
       <SiteHeader />
+      <span id="tngo-main-content" tabIndex={-1} />
       {children}
     </>
   );

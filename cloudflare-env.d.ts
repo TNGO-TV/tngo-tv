@@ -1,6 +1,7 @@
 declare global {
   namespace Cloudflare {
     interface Env {
+      TNGO_PUBLIC_INDEXING_ENABLED?: string;
       ASSETS: Fetcher;
       DB: D1Database;
       BUCKET: R2Bucket;

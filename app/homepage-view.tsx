@@ -1132,7 +1132,7 @@ export function HomepageView(props: {
                     >
                       <span
                         className={`tv-mono block text-xs font-semibold ${
-                          selected ? "text-tv-lime" : "text-tv-subdued"
+                          selected ? "text-tv-lime" : "text-tv-muted"
                         }`}
                       >
                         {pillar.code}

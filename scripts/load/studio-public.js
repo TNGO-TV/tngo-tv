@@ -1,0 +1,50 @@
+/* global __ENV, __VU, __ITER */
+// Manual-only local load test. Never accepts a production/preview destination or redirects.
+import http from "k6/http";
+import { check, sleep } from "k6";
+const base = __ENV.TNGO_LOAD_ORIGIN ?? "http://127.0.0.1:3000";
+if (
+  __ENV.TNGO_LOAD_LOCAL !== "1" ||
+  !/^http:\/\/(?:127\.0\.0\.1|localhost):[1-9][0-9]{1,4}$/.test(base)
+)
+  throw Error("Use an explicitly enabled disposable loopback Worker.");
+export const options = {
+  vus: Math.min(Number(__ENV.TNGO_LOAD_VUS ?? 2), 10),
+  duration: __ENV.TNGO_LOAD_DURATION ?? "30s",
+  maxRedirects: 0,
+  thresholds: { checks: ["rate>0.99"], http_req_duration: ["p(95)<2000"] },
+};
+const params = { redirects: 0, headers: { Origin: base, "Content-Type": "application/json" } };
+export default function () {
+  for (const route of ["/", "/news", "/watch", "/shop"])
+    check(http.get(base + route, { redirects: 0 }), {
+      "public page responds": (r) => r.status === 200,
+    });
+  // Anonymous checkout must remain closed; this scenario never supplies payment credentials.
+  check(http.post(base + "/api/shop/checkout", JSON.stringify({}), params), {
+    "anonymous checkout denied": (r) => [400, 401, 403, 404, 503].includes(r.status),
+  });
+  // Exercise the D1 intake quota with synthetic consented enquiries. Run only against a seeded
+  // disposable Worker whose outbound services are replaced/disabled by the local harness.
+  check(
+    http.post(
+      base + "/api/v1/tngo-enquiries",
+      JSON.stringify({
+        intent: "general",
+        name: "Synthetic Load",
+        replyEmail: "load@fixture.invalid",
+        subject: "Local load rehearsal",
+        message: "Neutral synthetic enquiry for local load testing.",
+        country: "US",
+        consentConfirmed: true,
+        website: "",
+      }),
+      { ...params, headers: { ...params.headers, "idempotency-key": `load-${__VU}-${__ITER}` } },
+    ),
+    {
+      "intake accepts or fails safely": (r) =>
+        [200, 201, 202, 400, 403, 409, 429, 503].includes(r.status),
+    },
+  );
+  sleep(1);
+}

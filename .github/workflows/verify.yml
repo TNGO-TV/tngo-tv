@@ -186,7 +186,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [390, 1440]
+        width: [390, 1440, 1920]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -218,16 +218,76 @@ jobs:
 
   # The one required result: the release checks a passing "verify" for its exact commit.
   # It passes only when the checks and all four test shards passed.
+  browser-journeys:
+    name: Offline T4–T9 browser journeys
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - run: npm run install:ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+      - name: Exercise local providers and disposable D1 only
+        env:
+          CLOUDFLARE_CF_FETCH_ENABLED: "false"
+        run: node --import=./tests/support/d1-changes.mjs --test --test-concurrency=2 tests/counted-free-film.test.mjs tests/t5-invited-member.test.mjs tests/t6-academy-journey.test.mjs tests/broadcast-player-browser.test.mjs tests/channel-invite-browser.test.mjs tests/studio-overview-comparison.test.mjs
+
+  browser-accessibility:
+    name: Accessibility and ${{ matrix.browser }} smoke (${{ matrix.width }}px)
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        width: [390, 1440, 1920]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - run: npm run install:ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: verify-build-${{ github.run_id }}
+          path: dist/
+      - run: node scripts/acceptance/browser-smoke.mjs --browser=${{ matrix.browser }} --width=${{ matrix.width }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke-${{ matrix.browser }}-${{ matrix.width }}
+          path: artifacts/browser-smoke/
+
   verify:
-    needs: [checks, tests, rendered-pages, security, static-analysis]
+    needs:
+      [
+        checks,
+        tests,
+        rendered-pages,
+        security,
+        static-analysis,
+        browser-journeys,
+        browser-accessibility,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: All checks and every test shard passed
         run: |
-          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}  pages: ${{ needs.rendered-pages.result }}"
-          test "${{ needs.security.result }}" = success && test "${{ needs.static-analysis.result }}" = success && test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success && test "${{ needs.rendered-pages.result }}" = success
+          echo "checks: ${{ needs.checks.result }}  tests: ${{ needs.tests.result }}  pages: ${{ needs.rendered-pages.result }}  security: ${{ needs.security.result }}  static-analysis: ${{ needs.static-analysis.result }}  journeys: ${{ needs.browser-journeys.result }}  a11y: ${{ needs.browser-accessibility.result }}"
+          test "${{ needs.security.result }}" = success && test "${{ needs.static-analysis.result }}" = success && test "${{ needs.checks.result }}" = success && test "${{ needs.tests.result }}" = success && test "${{ needs.rendered-pages.result }}" = success && test "${{ needs.browser-journeys.result }}" = success && test "${{ needs.browser-accessibility.result }}" = success
 
   # Moves release/tngo-tv (what Cloudflare deploys) to this commit, only after verify passed on
   # a push to the live branch. Fast-forward only: an older run never moves it backwards.

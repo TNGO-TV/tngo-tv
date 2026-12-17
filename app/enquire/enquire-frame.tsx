@@ -1,4 +1,6 @@
 "use client";
+
+import { fieldValidation } from "../../lib/domain/form-validation";
 import { botCheckMessage, useTurnstile, TurnstileField } from "../turnstile-field";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -52,6 +54,7 @@ function EnquiryForm({
   initialIntent,
   verification,
 }: EnquireProps & { verification?: ReturnType<typeof useTurnstile> }) {
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [intent, setIntent] = useState<TngoEnquiryIntent>(initialIntent);
   const [availability, setAvailability] = useState<Partial<
     Record<TngoEnquiryIntent, boolean>
@@ -241,7 +244,12 @@ function EnquiryForm({
                       Name
                     </label>
                     <input
-                      id="enq-name"
+                      {...fieldValidation("enq-name", fieldErrors["enq-name"])}
+                      onInvalid={(event) => {
+                        const message = event.currentTarget.validationMessage;
+                        setFieldErrors((current) => ({ ...current, "enq-name": message }));
+                      }}
+                      onInput={() => setFieldErrors((current) => ({ ...current, "enq-name": "" }))}
                       type="text"
                       form={FORM_ID}
                       name="name"
@@ -251,13 +259,23 @@ function EnquiryForm({
                       placeholder="Your full name"
                       className="enq-input"
                     />
+                    {fieldErrors["enq-name"] && (
+                      <p id="enq-name-error" role="alert">
+                        {fieldErrors["enq-name"]}
+                      </p>
+                    )}
                   </div>
                   <div className="enq-field">
                     <label htmlFor="enq-email" className="enq-label">
                       Email
                     </label>
                     <input
-                      id="enq-email"
+                      {...fieldValidation("enq-email", fieldErrors["enq-email"])}
+                      onInvalid={(event) => {
+                        const message = event.currentTarget.validationMessage;
+                        setFieldErrors((current) => ({ ...current, "enq-email": message }));
+                      }}
+                      onInput={() => setFieldErrors((current) => ({ ...current, "enq-email": "" }))}
                       type="email"
                       form={FORM_ID}
                       name="replyEmail"
@@ -267,6 +285,11 @@ function EnquiryForm({
                       placeholder="you@company.com"
                       className="enq-input"
                     />
+                    {fieldErrors["enq-email"] && (
+                      <p id="enq-email-error" role="alert">
+                        {fieldErrors["enq-email"]}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -275,7 +298,12 @@ function EnquiryForm({
                     Your idea
                   </label>
                   <textarea
-                    id="enq-message"
+                    {...fieldValidation("enq-message", fieldErrors["enq-message"])}
+                    onInvalid={(event) => {
+                      const message = event.currentTarget.validationMessage;
+                      setFieldErrors((current) => ({ ...current, "enq-message": message }));
+                    }}
+                    onInput={() => setFieldErrors((current) => ({ ...current, "enq-message": "" }))}
                     form={FORM_ID}
                     name="message"
                     required
@@ -283,6 +311,11 @@ function EnquiryForm({
                     placeholder="Tell us about your campaign, official channel, film, or course."
                     className="enq-textarea"
                   />
+                  {fieldErrors["enq-message"] && (
+                    <p id="enq-message-error" role="alert">
+                      {fieldErrors["enq-message"]}
+                    </p>
+                  )}
                 </div>
 
                 <div className="enq-field">

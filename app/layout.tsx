@@ -1,3 +1,5 @@
+import { publicRobots } from "../lib/domain/public-indexing";
+import { SkipLink } from "./ui/skip-link";
 import { env } from "cloudflare:workers";
 import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
 import { CustomerSession } from "./account/account-panel";
@@ -25,22 +27,17 @@ const siteIcons = {
   apple: "/icons/apple-touch-icon.png?v=20261008",
 };
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
   description:
     "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    googleBot: {
-      index: false,
-      follow: false,
-      noimageindex: true,
-    },
-  },
+  robots: publicRobots(),
 };
+
+export function generateMetadata(): Metadata {
+  return { ...baseMetadata, robots: publicRobots(env.TNGO_PUBLIC_INDEXING_ENABLED) };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0B0D0C",
@@ -92,6 +89,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
+        <SkipLink />
         {config.enabled ? (
           <CustomerSession publishableKey={config.publishableKey}>{framedContent}</CustomerSession>
         ) : (

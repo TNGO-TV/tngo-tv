@@ -34,6 +34,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
     "@cloudflare/vite-plugin": "1.72.2",
     "@cloudflare/workers-types": "5.20261128.1",
     "@tailwindcss/postcss": "4.2.1",
