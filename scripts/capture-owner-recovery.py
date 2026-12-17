@@ -263,7 +263,7 @@ def seal(source,archive,key):
  # Keep the homedir on a short disk-backed path (AF_UNIX ~108).
  # Shared /tmp can exhaust its per-user tmpfs quota even with free disk space.
  # cloud-verify sets TMPDIR to a deep .sites-runtime path that breaks gpg-agent.
- gh=Path(tempfile.mkdtemp(prefix='tngo-gpg-', dir='/var/tmp'));os.chmod(gh,0o700)
+ gh=Path(tempfile.mkdtemp(prefix='tngo-gpg-'));os.chmod(gh,0o700)
  try:
   hashes={str(f.relative_to(source)):digest(f) for f in source.rglob('*') if f.is_file()}
   (source/'FILE-HASHES.json').write_text(json.dumps(hashes,indent=2))
@@ -337,7 +337,21 @@ def capture(args):
   manifest.append({'metadata':obj,'file':str(file.relative_to(source)),'sha256':digest(file)})
   print('Captured object',index+1,'of',len(objects),flush=True)
  save('objects.json',manifest)
- snapshot=read('database');save('database.json',snapshot);print('Database snapshot captured',flush=True)
+ snapshot=read('database')
+ if snapshot.get('format')=='sqlite-typed-cells-v3-pages':
+  seen=set()
+  while snapshot.get('next_cursor'):
+   cursor=snapshot['next_cursor']
+   if cursor in seen:raise RuntimeError('Repeated database cursor')
+   seen.add(cursor)
+   page=read('database',cursor=cursor)
+   if page.get('fingerprint')!=snapshot['fingerprint'] or page.get('schema')!=snapshot['schema']:raise RuntimeError('Database page binding changed')
+   for original,incoming in zip(snapshot['tables'],page['tables'],strict=True):
+    if original['name']!=incoming['name'] or original['columns']!=incoming['columns']:raise RuntimeError('Database table binding changed')
+    original['rows'].extend(incoming['rows'])
+   snapshot['next_cursor']=page['next_cursor'];snapshot['complete']=page['complete']
+  if not snapshot.get('complete') or [len(t['rows']) for t in snapshot['tables']]!=snapshot['expected_rows']:raise RuntimeError('Incomplete database export')
+ save('database.json',snapshot);print('Database export captured (sequential reads; provider snapshot required for atomic backup)',flush=True)
  if inventory()!=objects:raise RuntimeError('Inventory changed during capture')
  verification=restore_database(snapshot,source/'restored.sqlite')
  custody=verify_original_custody(snapshot,manifest,source)

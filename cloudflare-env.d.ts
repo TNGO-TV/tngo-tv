@@ -20,9 +20,13 @@ declare global {
       MUX_TOKEN_ID?: string;
       MUX_TOKEN_SECRET?: string;
       CLERK_WEBHOOK_SECRET?: string;
+      TURNSTILE_SECRET_KEY?: string;
+      NOTION_TOKEN?: string;
+      POSTHOG_PROJECT_KEY?: string;
+      TNGO_BACKUP_ENABLED?: string;
+      TNGO_BACKUP_SHA256?: string;
+      TNGO_BACKUP_UNTIL?: string;
       MUX_SIGNING_KEY_ID?: string;
-      MUX_TOKEN_ID?: string;
-      MUX_TOKEN_SECRET?: string;
       MUX_SIGNING_PRIVATE_KEY?: string;
       MUX_WEBHOOK_SECRET?: string;
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;

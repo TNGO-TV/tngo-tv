@@ -55,3 +55,19 @@ Cloudflare dashboard → Workers & Pages → **tngo-tv** → Deployments → cho
 
 - Migrations stay applied; they are additive.
 - To restore data: D1 → `tngo-tv` → Time Travel.
+
+## Reviewed hardening settings (not configured by development)
+
+- `TURNSTILE_SECRET_KEY` is required for protected forms on `tngo.tv` and
+  `shop.tngo.tv`; an absent key now fails closed with HTTP 503. Configure the
+  matching public `NEXT_PUBLIC_TURNSTILE_SITE_KEY` through the approved build path.
+- `CLERK_WEBHOOK_SECRET`, `NOTION_TOKEN` and `POSTHOG_PROJECT_KEY` remain separately
+  owned bindings. Declarations do not activate providers or analytics.
+- Expiring owner recovery settings are `TNGO_BACKUP_ENABLED`,
+  `TNGO_BACKUP_SHA256`, `TNGO_BACKUP_UNTIL`; leave them disabled unless explicitly
+  conducting the authorized recovery export.
+- The independent encrypted backup workflow uses a separate GitHub `backups`
+  environment, not Worker secrets. Required names, activation and key custody are
+  in [D1 backups](../security/d1-backups.md). It does not re-enable a deploy job.
+- Proposed edge controls are in [edge rate limits](../security/edge-rate-limits.md).
+  The release owner applies them; this PR does not change live WAF settings.

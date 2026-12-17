@@ -49,9 +49,14 @@ const exec = async (command, args, options = {}) => {
 function binding(raw) {
   const db = {
     prepare(sql) {
+      let values = [];
       return {
+        bind(...args) {
+          values = args;
+          return this;
+        },
         async all() {
-          return { success: true, results: raw.prepare(sql).all() };
+          return { success: true, results: raw.prepare(sql).all(...values) };
         },
       };
     },
@@ -325,8 +330,18 @@ async function fixture({ legacy = false } = {}) {
     });
   const captured = await ownerBackup(request({ action: "database" }), env);
   assert.equal(captured.status, 200);
-  const snapshot = await captured.json(),
-    objects = (await (await ownerBackup(request({ action: "objects" }), env)).json()).objects;
+  const snapshot = await captured.json();
+  let cursor = snapshot.next_cursor;
+  while (cursor) {
+    const response = await ownerBackup(request({ action: "database", cursor }), env);
+    assert.equal(response.status, 200);
+    const page = await response.json();
+    assert.equal(page.fingerprint, snapshot.fingerprint);
+    for (const [index, table] of page.tables.entries())
+      snapshot.tables[index].rows.push(...table.rows);
+    cursor = page.next_cursor;
+  }
+  const objects = (await (await ownerBackup(request({ action: "objects" }), env)).json()).objects;
   await mkdir(join(directory, "objects"));
   const inventory = [];
   for (const [n, object] of objects.entries()) {

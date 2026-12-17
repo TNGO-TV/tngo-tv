@@ -1,0 +1,39 @@
+name: Encrypted nightly D1 backup
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tngo-encrypted-d1-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    # Activation is an explicit owner setting. Never run provider IO for a PR.
+    if: vars.TNGO_BACKUP_SCHEDULE_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
+    environment: backups
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - run: npm run install:ci
+      - name: Install local restore verifier
+        run: sudo apt-get update && sudo apt-get install -y sqlite3 gnupg
+      - name: Export, restore-check, encrypt and upload
+        env:
+          TNGO_BACKUP_CLOUDFLARE_API_TOKEN: ${{ secrets.TNGO_BACKUP_CLOUDFLARE_API_TOKEN }}
+          TNGO_BACKUP_ACCOUNT_ID: ${{ secrets.TNGO_BACKUP_ACCOUNT_ID }}
+          TNGO_BACKUP_DATABASE_ID: ${{ secrets.TNGO_BACKUP_DATABASE_ID }}
+          TNGO_BACKUP_DATABASE_NAME: ${{ vars.TNGO_BACKUP_DATABASE_NAME }}
+          TNGO_BACKUP_GPG_PUBLIC_KEY: ${{ secrets.TNGO_BACKUP_GPG_PUBLIC_KEY }}
+          TNGO_BACKUP_GPG_RECIPIENT: ${{ vars.TNGO_BACKUP_GPG_RECIPIENT }}
+          TNGO_BACKUP_S3_ENDPOINT: ${{ secrets.TNGO_BACKUP_S3_ENDPOINT }}
+          TNGO_BACKUP_S3_BUCKET: ${{ secrets.TNGO_BACKUP_S3_BUCKET }}
+          TNGO_BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.TNGO_BACKUP_S3_ACCESS_KEY_ID }}
+          TNGO_BACKUP_S3_SECRET_ACCESS_KEY: ${{ secrets.TNGO_BACKUP_S3_SECRET_ACCESS_KEY }}
+        run: python3 scripts/security/d1-backup.py

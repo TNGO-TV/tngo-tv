@@ -48,7 +48,7 @@ export function derivedIndexes(
   return { indexes, tables };
 }
 
-async function databaseSnapshot(database: D1Database) {
+async function databaseSnapshot(database: D1Database, cursor?: string) {
   const session = database.withSession("first-primary");
   const before = await session.prepare(SCHEMA_SQL).all<SchemaEntry>();
   if (!before.success) throw Error("Schema unavailable");
@@ -81,60 +81,95 @@ async function databaseSnapshot(database: D1Database) {
       throw Error("Unsupported column layout");
     return { name: s.name, columns, rowid, rows: [] as unknown[][] };
   });
-  const groups: string[][] = [[]];
-  tables.forEach((table, index) => {
+  // Each request returns a bounded page, never a truncated whole-database export.
+  // D1 sessions order reads but do not hold a transaction across HTTP requests.
+  const counts = tables.length
+    ? await session.batch(
+        tables.map((table) => session.prepare(`SELECT COUNT(*) AS n FROM ${quote(table.name)}`)),
+      )
+    : [];
+  if (counts.some((result) => !result.success)) throw Error("Row counts unavailable");
+  const sizes = counts.map((result) => Number((result.results[0] as { n: number }).n));
+  const fingerprint = Array.from(
+    new Uint8Array(
+      await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(JSON.stringify([applicationSchema, sizes])),
+      ),
+    ),
+    (value) => value.toString(16).padStart(2, "0"),
+  ).join("");
+  let tableIndex = 0,
+    offset = 0;
+  if (cursor) {
+    let saved;
+    try {
+      saved = JSON.parse(atob(cursor));
+    } catch {
+      return reply({ error: "Invalid database cursor" }, 400);
+    }
+    if (!saved || typeof saved !== "object" || Array.isArray(saved))
+      return reply({ error: "Invalid database cursor" }, 400);
+    if (saved.fingerprint !== fingerprint)
+      return reply({ error: "Database changed; restart export or use a provider snapshot" }, 409);
+    tableIndex = saved.tableIndex;
+    offset = saved.offset;
+    if (
+      !Number.isSafeInteger(tableIndex) ||
+      tableIndex < 0 ||
+      tableIndex >= tables.length ||
+      !Number.isSafeInteger(offset) ||
+      offset < 0 ||
+      offset >= sizes[tableIndex]
+    )
+      return reply({ error: "Invalid database cursor" }, 400);
+  }
+  while (tableIndex < tables.length && sizes[tableIndex] === 0) tableIndex++;
+  let next: string | null = null;
+  if (tableIndex < tables.length) {
+    const table = tables[tableIndex];
     const names = [...(table.rowid ? [table.rowid] : []), ...table.columns.map((c) => c.name)];
     const cells = names.map((name) => {
       const id = quote(name);
       return `json_array(typeof(${id}),CASE typeof(${id}) WHEN 'integer' THEN CAST(${id} AS TEXT) WHEN 'real' THEN printf('%!.26g',${id}) WHEN 'blob' THEN hex(${id}) ELSE ${id} END)`;
     });
     const parts: string[] = [];
-    for (let offset = 0; offset < cells.length; offset += 24)
-      parts.push(`json_array(${cells.slice(offset, offset + 24).join(",")})`);
-    const sql = `SELECT ${index} AS table_id,json_array(${parts.join(",")}) AS encoded FROM ${quote(table.name)}`;
-    if (new TextEncoder().encode(sql).length > 60000) throw Error("Table query exceeds bound");
-    const group = groups[groups.length - 1];
-    if (
-      group.length === 4 ||
-      new TextEncoder().encode([...group, sql].join(" UNION ALL ")).length > 60000
-    )
-      groups.push([sql]);
-    else group.push(sql);
-  });
-  const budget = 1048576; // Per-group cap; dense groups may use more than an equal share.
-  const statements = groups.map((group) =>
-    session.prepare(
-      `WITH rows AS (${group.join(" UNION ALL ") || "SELECT 0 AS table_id,'' AS encoded WHERE 0"}), limits AS (SELECT COUNT(*) n,COALESCE(SUM(length(CAST(encoded AS BLOB))),0) bytes FROM rows) SELECT n,bytes,CASE WHEN bytes<=${budget} AND n<=20000 THEN (SELECT json_group_array(json_array(table_id,json(encoded))) FROM rows) ELSE NULL END payload FROM limits`,
-    ),
-  );
-  statements.push(session.prepare(SCHEMA_SQL));
-  const batch = await session.batch(statements);
-  if (batch.some((result) => !result.success)) throw Error("Snapshot batch failed");
-  if (JSON.stringify(batch.at(-1)?.results) !== JSON.stringify(before.results))
-    return reply({ error: "Schema changed during capture" }, 409);
-  let total = 0,
-    totalBytes = 0;
-  for (const result of batch.slice(0, -1)) {
-    const record = result.results[0] as { n: number; bytes: number; payload: string | null };
-    total += record.n;
-    totalBytes += record.bytes;
-    if (record.payload === null || total > 20000 || totalBytes > 8388608)
-      return reply(
-        {
-          error: "Snapshot exceeds bounded export capacity",
-          group_bytes: record.bytes,
-          group_limit: budget,
-          total_rows: total,
-          total_bytes: totalBytes,
-        },
-        422,
-      );
-    for (const [index, parts] of JSON.parse(record.payload) as [number, unknown[][]][])
-      tables[index].rows.push(parts.flat());
+    for (let index = 0; index < cells.length; index += 24)
+      parts.push(`json_array(${cells.slice(index, index + 24).join(",")})`);
+    const ordering = table.rowid
+      ? quote(table.rowid)
+      : table.columns
+          .filter((c) => c.pk)
+          .sort((a, b) => a.pk - b.pk)
+          .map((c) => quote(c.name))
+          .join(",");
+    if (!ordering) throw Error("Stable table ordering unavailable");
+    const sql = `WITH page AS (SELECT ROW_NUMBER() OVER (ORDER BY ${ordering}) AS ordinal,json_array(${parts.join(",")}) AS encoded FROM ${quote(table.name)} ORDER BY ${ordering} LIMIT 256 OFFSET ?), measured AS (SELECT ordinal,encoded,SUM(length(CAST(encoded AS BLOB))) OVER (ORDER BY ordinal) AS bytes FROM page) SELECT encoded FROM measured WHERE bytes<=1048576 ORDER BY ordinal`;
+    const page = await session.prepare(sql).bind(offset).all<{ encoded: string }>();
+    if (!page.success) throw Error("Database page unavailable");
+    if (page.results.length === 0)
+      return reply({ error: "A row requires a provider snapshot" }, 422);
+    table.rows = page.results.map((row) => (JSON.parse(row.encoded) as unknown[][]).flat());
+    offset += page.results.length;
+    if (offset >= sizes[tableIndex]) {
+      tableIndex++;
+      offset = 0;
+    }
+    while (tableIndex < tables.length && sizes[tableIndex] === 0) tableIndex++;
+    if (tableIndex < tables.length)
+      next = btoa(JSON.stringify({ fingerprint, tableIndex, offset }));
   }
+  const after = await session.prepare(SCHEMA_SQL).all<SchemaEntry>();
+  if (!after.success || JSON.stringify(after.results) !== JSON.stringify(before.results))
+    return reply({ error: "Schema changed during capture" }, 409);
   return reply({
-    format: "sqlite-typed-cells-v2",
+    format: "sqlite-typed-cells-v3-pages",
+    consistency: "sequential-read; use provider export for an atomic backup",
     captured_at: new Date().toISOString(),
+    fingerprint,
+    complete: next === null,
+    next_cursor: next,
+    expected_rows: sizes,
     schema: applicationSchema,
     tables,
     excluded_provider_internal: before.results
@@ -198,7 +233,7 @@ export async function ownerBackup(request: Request, env: OwnerBackupEnv): Promis
       case "health":
         return reply({ ok: true, read_only: true, expires_at: until });
       case "database":
-        return await databaseSnapshot(env.DB);
+        return await databaseSnapshot(env.DB, input.cursor);
       case "objects": {
         const options: R2ListOptions & { include: ("httpMetadata" | "customMetadata")[] } = {
           limit: 500,
@@ -256,7 +291,6 @@ export async function ownerBackup(request: Request, env: OwnerBackupEnv): Promis
     return reply(
       {
         error: "Read-only backup failed",
-        diagnostic: error instanceof Error ? error.message.slice(0, 500) : "Unknown failure",
       },
       503,
     );

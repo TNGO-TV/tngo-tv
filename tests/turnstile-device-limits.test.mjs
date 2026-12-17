@@ -36,7 +36,8 @@ for (const [path, action] of cases)
       assert.equal((await denied.json()).error, "BOT_CHECK_REQUIRED");
     }
     delete process.env.TURNSTILE_SECRET_KEY;
-    assert.equal(await verifyTurnstile(request, action), null);
+    assert.equal((await verifyTurnstile(request, action)).status, 503);
+    assert.equal(await verifyTurnstile(new Request("http://localhost/contact"), action), null);
   });
 test("device requests count across device IDs, cap streamed bytes, expire after ten minutes and isolate IPs", async () => {
   const f = await studiosFixture();
