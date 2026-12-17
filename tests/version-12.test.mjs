@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { load } from "./helpers/studios-fixture.mjs";
 
 const read = (relative) => readFile(new URL(relative, import.meta.url), "utf8");
 
@@ -19,11 +20,19 @@ test("the public review build is polished, reviewable and protected from indexin
     read("../app/api/v1/channels/founding-brands/route.ts"),
   ]);
 
-  assert.match(
-    layout,
-    /robots:\s*\{[\s\S]*?index:\s*false[\s\S]*?follow:\s*false[\s\S]*?nocache:\s*true/,
+  assert.match(layout, /robots: publicRobots\(env\.TNGO_PUBLIC_INDEXING_ENABLED\)/);
+  const { publicRobots } = await load(
+    "lib/domain/public-indexing.ts",
+    await load("lib/domain/public-browsing.ts"),
   );
-  assert.match(layout, /noimageindex:\s*true/);
+  for (const enabled of [undefined, "false"]) {
+    assert.deepEqual(publicRobots(enabled), {
+      index: false,
+      follow: false,
+      nocache: true,
+      googleBot: { index: false, follow: false, noimageindex: true },
+    });
+  }
   assert.match(robots, /allow:\s*"\/"/);
   assert.match(worker, /x-robots-tag/);
   assert.match(worker, /noindex, nofollow, noarchive, noimageindex/);
