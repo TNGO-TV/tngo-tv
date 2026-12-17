@@ -31,9 +31,14 @@ function binding(sqlite) {
   const result = {
     prepare(sql) {
       assert.ok(Buffer.byteLength(sql) <= 100000);
+      let values = [];
       return {
+        bind(...args) {
+          values = args;
+          return this;
+        },
         async all() {
-          return { success: true, results: sqlite.prepare(sql).all() };
+          return { success: true, results: sqlite.prepare(sql).all(...values) };
         },
       };
     },
@@ -207,4 +212,53 @@ test("TNGO snapshot still refuses virtual tables that hold their own data", asyn
     );
     db.close();
   }
+});
+
+test("owner database pages traverse more than 20,000 rows and 8 MiB without truncation", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  db.exec("CREATE TABLE records(id INTEGER PRIMARY KEY, body TEXT); BEGIN");
+  const add = db.prepare("INSERT INTO records VALUES(?,?)");
+  for (let i = 1; i <= 21001; i++) add.run(i, "neutral ".repeat(60));
+  db.exec("COMMIT");
+  const env = { ...settings(), DB: binding(db) };
+  let cursor,
+    rows = 0,
+    bytes = 0,
+    pages = 0;
+  do {
+    const response = await ownerBackup(request("database", {}, { cursor }), env);
+    assert.equal(response.status, 200);
+    const text = await response.text();
+    bytes += Buffer.byteLength(text);
+    const page = JSON.parse(text);
+    assert.equal(page.format, "sqlite-typed-cells-v3-pages");
+    assert.equal(page.complete, page.next_cursor === null);
+    assert.match(page.consistency, /sequential/);
+    for (const row of page.tables[0].rows) assert.equal(row[0][1], String(++rows));
+    cursor = page.next_cursor;
+    assert.ok(++pages < 200);
+  } while (cursor);
+  assert.equal(rows, 21001);
+  assert.ok(bytes > 8 * 1024 * 1024);
+});
+
+test("owner database cursors fail closed after schema or row-count changes", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  db.exec(
+    "CREATE TABLE records(id INTEGER PRIMARY KEY); WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<300) INSERT INTO records SELECT n FROM seq",
+  );
+  const env = { ...settings(), DB: binding(db) };
+  const first = await (await ownerBackup(request("database"), env)).json();
+  assert.ok(first.next_cursor);
+  db.exec("DELETE FROM records WHERE id=300");
+  assert.equal(
+    (await ownerBackup(request("database", {}, { cursor: first.next_cursor }), env)).status,
+    409,
+  );
+  assert.equal(
+    (await ownerBackup(request("database", {}, { cursor: "bad cursor" }), env)).status,
+    400,
+  );
 });

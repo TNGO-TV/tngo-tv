@@ -7,9 +7,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
-  if (process.env.TURNSTILE_SECRET_KEY) {
-    const denied = await verifyTurnstile(request, "creator_application");
-    if (denied) return denied;
-  }
+  const denied = await verifyTurnstile(request, "creator_application");
+  if (denied) return denied;
   return submitCreatorApplication(request);
 }

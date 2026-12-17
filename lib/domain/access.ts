@@ -28,6 +28,7 @@ function socialAccess(path: string, read: boolean, method: string): RouteLevel {
 // the free rules themselves (daily meter, 720p, network and human checks, Stories for members).
 // Social, Stories, Flares, reactions, comments and paid courses stay with members.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
+  "/api/health": "visitor",
   // Infrastructure endpoint served outside app/: the image optimizer.
   "/_vinext/image": "visitor",
   "/": "visitor",

@@ -34,7 +34,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.70.2",
+    "@cloudflare/vite-plugin": "1.72.2",
     "@cloudflare/workers-types": "5.20261128.1",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
@@ -46,7 +46,7 @@
     "buffer-crc32": "1.0.0",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
-    "miniflare": "5.20261127.0-beta",
+    "miniflare": "5.20261210.1",
     "playwright": "1.56.1",
     "pngjs": "7.0.0",
     "postcss": "8.5.23",
@@ -58,7 +58,7 @@
     "undici": "7.30.2",
     "vinext": "0.0.50",
     "vite": "8.4.0",
-    "wrangler": "4.169.0"
+    "wrangler": "4.175.0"
   },
   "type": "module",
   "displayName": "TNGO TV",
@@ -72,6 +72,15 @@
     "miniflare": "$miniflare",
     "posthog-js": {
       "dompurify": "3.5.0"
-    }
+    },
+    "vinext": {
+      "image-size": "2.4.0"
+    },
+    "brace-expansion@1": "1.1.22",
+    "brace-expansion@5": "5.1.5",
+    "browserslist": "4.29.6",
+    "js-yaml@4": "4.3.3",
+    "ws@8": "8.23.3",
+    "cross-spawn@7": "7.1.2"
   }
 }

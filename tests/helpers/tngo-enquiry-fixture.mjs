@@ -136,6 +136,7 @@ export async function createTngoEnquiryFixture(t, { channel = true, migration = 
     ...testDomain,
     ...helper,
     ...testRequest,
+    verifyTurnstile: async () => null, // Synthetic bot verification; real fail-closed routes are tested separately.
   });
   const post = (changes = {}, key = "synthetic-enquiry-key-0001", options = {}) => {
     const headers = {

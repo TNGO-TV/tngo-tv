@@ -1,7 +1,18 @@
 import { logError } from "./log";
 export async function verifyTurnstile(request: Request, action: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return null;
+  if (!secret) {
+    const host = new URL(request.url).hostname.toLowerCase();
+    if (host === "tngo.tv" || host === "shop.tngo.tv")
+      return Response.json(
+        {
+          error: "BOT_CHECK_UNAVAILABLE",
+          message: "Verification is temporarily unavailable. Please try again later.",
+        },
+        { status: 503, headers: { "cache-control": "no-store" } },
+      );
+    return null;
+  }
   const token = request.headers.get("cf-turnstile-response");
   const denied = () =>
     Response.json(

@@ -1,3 +1,4 @@
+import { allowOutboundRequest } from "../../../../../lib/server/outbound-rate-limit";
 import { getD1 } from "../../../../../db";
 import { isProductionReferralOrigin } from "../../../../../lib/domain/outbound-link";
 import { JsonBodyError, readJsonBody } from "../../../../../lib/server/json-body";
@@ -15,6 +16,11 @@ export async function POST(request: Request) {
   const source = URL.parse(request.headers.get("referer") ?? "");
   if (request.headers.get("origin") !== origin || source?.origin !== origin) return respond(403);
   try {
+    if (!(await allowOutboundRequest(getD1(), request)))
+      return new Response(null, {
+        status: 429,
+        headers: { "cache-control": "no-store", "retry-after": "60" },
+      });
     const click = parseOutboundClick(await readJsonBody(request, 8192), source.pathname, origin);
     if (!click || !(await recordOutboundClick(getD1(), click))) return respond(400);
     return respond(204);
