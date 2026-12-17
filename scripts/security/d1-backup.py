@@ -45,7 +45,7 @@ def export_native(config, target, *, opener=None, clock=time.monotonic, sleep=ti
 
     def open_request(request):
         response = opener.open(request, timeout=remaining())
-        if not 200 <= response.status < 300:
+        if response.status not in (200, 202):
             response.close()
             raise RuntimeError('Native export HTTP failure')
         return response
@@ -73,6 +73,8 @@ def export_native(config, target, *, opener=None, clock=time.monotonic, sleep=ti
                 raise RuntimeError('Native export download origin rejected')
             # Never send the API token to the signed download or follow redirects.
             with open_request(urllib.request.Request(download, headers={'Accept-Encoding': 'identity'})) as response:
+                if response.status != 200 or response.headers.get('Content-Range') is not None:
+                    raise RuntimeError('Partial native export downloads are forbidden')
                 length = response.headers.get('Content-Length', '')
                 if not length.isdecimal() or not 0 < int(length) <= 10 * 1024**3 or response.headers.get('Content-Encoding') not in (None, 'identity'):
                     raise RuntimeError('Native export download length is unverified')

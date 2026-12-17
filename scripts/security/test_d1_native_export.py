@@ -73,7 +73,7 @@ class NativeExport(unittest.TestCase):
         return backup.export_native(config(), self.root/'download.sql', opener=http, sleep=lambda _: None, **kwargs)
 
     def test_polling_and_no_token_on_signed_download(self):
-        http = HTTP([Response(envelope('active', at_bookmark='cursor-one')), Response(envelope()), Response(self.sql)])
+        http = HTTP([Response(envelope('active', at_bookmark='cursor-one'), status=202), Response(envelope()), Response(self.sql)])
         proof = self.export(http)
         self.assertEqual(proof['polls'], 2)
         self.assertEqual(proof['sha256'], hashlib.sha256(self.sql).hexdigest())
@@ -105,7 +105,7 @@ class NativeExport(unittest.TestCase):
         self.assertEqual(len(http.calls), 180)
 
     def test_download_failures(self):
-        for response in (Response(b'error', status=403), TimeoutError(), Response(self.sql[:-1], headers={'Content-Length':str(len(self.sql))}), Response(self.sql, headers={'Content-Length':'0'}), Response(self.sql, headers={'Content-Encoding':'gzip'})):
+        for response in (Response(b'error', status=403), Response(self.sql, status=206), Response(self.sql, headers={'Content-Range':'bytes 0-9/100'}), TimeoutError(), Response(self.sql[:-1], headers={'Content-Length':str(len(self.sql))}), Response(self.sql, headers={'Content-Length':'0'}), Response(self.sql, headers={'Content-Encoding':'gzip'})):
             with self.subTest(kind=type(response).__name__):
                 (self.root/'download.sql').unlink(missing_ok=True)
                 with self.assertRaises(Exception):
