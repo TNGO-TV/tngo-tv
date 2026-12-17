@@ -26,6 +26,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y sqlite3 gnupg
       - name: Export, restore-check, encrypt and upload
         env:
+          TNGO_BACKUP_SCHEDULE_ENABLED: ${{ vars.TNGO_BACKUP_SCHEDULE_ENABLED }}
           TNGO_BACKUP_CLOUDFLARE_API_TOKEN: ${{ secrets.TNGO_BACKUP_CLOUDFLARE_API_TOKEN }}
           TNGO_BACKUP_ACCOUNT_ID: ${{ secrets.TNGO_BACKUP_ACCOUNT_ID }}
           TNGO_BACKUP_DATABASE_ID: ${{ secrets.TNGO_BACKUP_DATABASE_ID }}

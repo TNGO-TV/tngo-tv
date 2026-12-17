@@ -1,102 +1,95 @@
-# FTS recovery proof and blocked hosted snapshot prerequisite
+# Native D1 export and FTS recovery
 
-This is a local recovery candidate, not a production backup implementation or a
-successful hosted backup receipt. The scheduled workflow remains default-off and
-unchanged. No provider export, production SQL, settings, secrets, provisioning,
-dispatch, deployment or remote storage is needed by the proof.
+The hosted backup candidate uses one native provider export, not the paginated
+owner-recovery endpoint. Activation remains default-off. Local tests use mock HTTP
+and storage with real SQLite and GPG; no hosted export, production SQL, provider
+configuration, secret access or deployment has been performed.
 
-## Why the full export is blocked
+## The FTS-compatible contract
 
-Migration `0142_search_fts.sql` creates `tngo_search_fts` with external content in
-`tngo_search_documents`. The owner supplied read-only confirmation of this virtual
-table on active version `61b215c2-036a-4ed6-b979-148b55a37ddf`; this rehearsal does not
-query that deployment or establish its complete migration history.
+The [D1 export API](https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/export/)
+now documents `dump_options.compatibility: "sqlite3_cli_only"`. Unlike the default
+`d1` format, this mode includes virtual tables, including FTS5, and matches SQLite
+`.dump`. Installed Wrangler 4.175.0 and the current
+[Wrangler command documentation](https://developers.cloudflare.com/workers/wrangler/commands/d1/#d1-export)
+confirm this option. The general import/export guide's virtual-table restriction
+applies to the default export format; it does not describe this compatibility mode.
 
-Cloudflare's [D1 export limitations](https://developers.cloudflare.com/d1/best-practices/import-export-data/#known-limitations)
-state: “Export is not supported for virtual tables, including databases with
-virtual tables.” Their documented workaround deletes and recreates virtual
-tables. That production mutation is outside this task and is not an acceptable
-backup procedure here. Neither `--table` exports across separate requests nor D1
-session bookmarks establish a common database snapshot. Encryption and successful
-restore cannot repair an inconsistent acquisition.
+The client requests `output_format: "polling"`, all tables, schema and data, and
+`compatibility: "sqlite3_cli_only"` on every poll. The provider serializes export
+with database requests. A completed export supplies one signed **SQL dump** URL,
+not a SQLite database-file URL. This removes the app-level multi-page consistency
+problem without an application write freeze. Provider export can temporarily block
+database requests; schedule activation must account for that availability cost.
 
-## Reproduce the isolated recovery proof
+The compatibility flag is material: switching from Wrangler to REST with the
+same default options would not solve the FTS restriction. Error responses never
+fall back to a paginated or per-table capture. Polls, wall-clock duration, response
+size, statement size and download size are bounded. HTTP errors, timeouts, missing
+bookmarks, unsupported states, redirects and incomplete downloads fail closed.
+Only Cloudflare R2 export download origins are accepted; the bearer token goes
+only to the fixed Cloudflare API origin. Neither bookmarks nor signed URLs are
+logged or written to the artifact manifest.
 
-Use Node 22.23.4 or later, Python 3 with FTS5 SQLite, and GnuPG. After
-`npm run install:ci`, run:
+## Safe local restore
+
+SQLite `.dump` encodes virtual-table definitions as literal `sqlite_master`
+INSERTs bracketed by `PRAGMA writable_schema` markers. The verifier decodes only
+the exact literal catalog form for an external-content FTS5 table, verifies its
+identity/content table, and executes a normal `CREATE VIRTUAL TABLE` instead.
+**It never enables writable_schema or executes a catalog INSERT.** Other virtual
+modules, self-contained/contentless FTS, malformed catalog entries, incomplete
+transactions and unsupported SQL fail closed.
+
+Owned FTS `_data`, `_idx`, `_docsize`, `_config` and `_content` shadow rows are
+skipped. Ordinary tables merely sharing a suffix are retained. Source tables load
+before triggers to avoid replaying derived writes. The verifier recreates the FTS
+schema, runs `INSERT INTO <fts>(<fts>) VALUES('rebuild')`, and checks external-content
+FTS integrity, `PRAGMA integrity_check` and foreign keys. Rebuild binds the index
+to the restored content rowids; SQLite `.dump` does not promise to preserve hidden
+rowids. Ordinary values and application IDs must survive unchanged.
+
+Raw `sqlite3_cli_only` output **cannot be imported directly into D1**. The artifact
+contains the original SQL, acquisition/checksum metadata and restore verification.
+Use the supplied verifier in an isolated SQLite recovery environment. A future
+hosted recovery must use a reviewed D1-compatible import of ordinary data plus
+schema/index recreation, and needs a separate authorized disposable hosted drill.
+This PR neither provisions a target nor claims a tested hosted restore.
+
+The job encrypts with a public GPG key before upload and reads back ciphertext to
+check its SHA-256 before reporting success. The production private key stays
+outside CI; decryption is verified in the local rehearsal and must be periodically
+verified by its custodian. Provider retention, object-lock, key custody, alerting,
+recovery objectives and media custody are separate operational checks.
+
+## Local evidence and reproduction
+
+The follow-up base is `c9cf50762b3c8e2aebc18616cafdb156df5ab4d7`, including migration
+`0242_account_redaction_and_catalogue.sql`. With Node 22.23.4+, Python SQLite/FTS5
+and GnuPG, after `npm run install:ci`:
 
 ```sh
+node --test tests/native-d1-export.test.mjs tests/d1-changes-guard.test.mjs
 CLOUDFLARE_CF_FETCH_ENABLED=false node --test tests/fts-recovery.test.mjs
 ```
 
-Optionally set `TNGO_FTS_PROOF_RECEIPT` to a local output file. It records migration
-hashes, row counts, artifact hashes and verification results, never keys or row
-contents. All temporary data and the ephemeral synthetic decryption key are
-removed when the test finishes. The encrypted artifact is deliberately disposable;
-its receipt is evidence of a rehearsal, not a retained recovery backup.
+The native test applies every repository migration with real `node:sqlite`, seeds
+a neutral news article and uses Python's real SQLite `.dump` output as the mock
+provider payload. It deliberately corrupts shadow bytes. Eleven Python contract
+checks cover polling, failure/timeout handling, default-off settings, origin and
+redirect rules, catalog spoofing, legacy paginated rejection, encryption,
+ciphertext readback/decryption, exact schema/data restore, FTS search parity and
+integrity. The signed URL and storage service are synthetic; these checks prove
+the client and local restore, not a completed hosted backup.
 
-The test provisions only a local Miniflare D1 binding. It applies every numbered
-repository migration, unchanged and in order, through `node:sqlite` to that
-binding's disposable SQLite storage before reads, matching the existing local
-Worker fixture technique. This is not proof of hosted migration parity. It seeds
-300 neutral news rows and reads the actual authenticated owner-backup Worker route
-against the local D1 binding, with network egress refused. Writers remain stopped
-through the successful capture; this is a harness invariant, not a database lock
-or a new snapshot API. A cold Miniflare session lazily creates `_cf_METADATA`;
-the first capture is rejected by the unchanged schema guard. The proof discards
-that response and starts again from page one after initialization. No partial
-export is accepted and no schema check is relaxed.
+The earlier paginated rehearsal remains as an explicit negative control: frozen
+local pages restore successfully, but same-count edits between pages produce
+mixed generations without changing the cursor fingerprint. Such captures are
+never accepted by hosted mode. Its cold Miniflare metadata/schema rejection is
+retained and the capture restarts from page one; no schema check is relaxed.
+`fts-recovery-receipt.json` records the earlier local-only baseline and its exact
+base, not the follow-up native export verification.
 
-It follows all cursors, verifies the schema fingerprint, complete marker and all
-table counts, and captures FTS source rows without derived shadow-table rows. The
-existing recovery script creates tables, restores typed cells/rowids, adds indexes,
-views and triggers, and rebuilds the FTS index. The proof compares the restored
-schema and every exported table's cells and SQLite storage classes independently
-against the frozen source, checks integrity/foreign keys and exercises restored
-search, including update/delete trigger maintenance. Internal `_cf_` storage is
-excluded, as in the existing export contract; FTS shadow contents are rebuilt,
-not copied or counted as source data.
-
-Before restore, real GPG encrypts the capture using a newly generated local test
-key. A separate local directory stands in for artifact storage; the original
-plaintext and ciphertext are removed, the stored ciphertext is read back and its
-SHA-256 checked, then decrypted and compared byte-for-byte. Changed ciphertext
-fails the checksum check; decryption without the private key fails. This verifies
-the cryptographic/file round trip only, not S3/R2 delivery, key custody, retention,
-object lock, or recoverability after loss of the Cloudflare account.
-
-The test also changes titles without changing row counts between two pages and
-demonstrates that the unchanged fingerprint accepts mixed generations. Such a
-capture is **not atomic**, even if counts and SQLite integrity pass.
-
-## Exact remaining recovery design
-
-Keep both backup activation and production recovery access closed until one of
-these acquisition paths is implemented and independently rehearsed:
-
-1. A documented FTS-compatible, consistent provider snapshot that can be restored
-   or cloned to an isolated database, without changing the source. Verify the
-   exact supported acquisition/clone API, snapshot identity, retention and restore
-   semantics first. No such path was established in this pass. D1 Time Travel
-   should not be presented as an independent encrypted external backup or assumed
-   to support cross-database cloning without verification.
-2. A proven, owner-authorized write-freeze recovery window for the existing typed
-   paged export. Every writer must honor the same durable fence: web requests,
-   queues, crons, webhooks, background work, imports, administrative SQL and schema
-   migrations. Drain in-flight writes, pin a migration/schema epoch, capture and
-   validate all pages, then release the fence. A UI maintenance switch or session
-   bookmark is insufficient. No comprehensive write fence exists in this
-   candidate; do not enable this procedure on production based on the local test.
-
-After acquisition is resolved, reuse the current exact typed restore and FTS
-rebuild rather than writing a parallel recovery format. Encrypt before uploading;
-use a separate private failure domain and an independently held decryption key.
-Record immutable artifact identity, encrypted/plaintext hashes, schema/migration
-identity, all table counts and the acquisition consistency evidence. Read back the
-actual stored object and rehearse decryption, cell-complete restore and search in
-an isolated target. Retention, delete protection, failed/missed-run alerting,
-recovery objectives and key recovery require explicit verification before
-activation. Database recovery alone does not prove private media/original custody.
-
-No production FTS drop, newly granted authority, workflow dispatch, provider
-configuration or release operation is part of this candidate.
+Keep activation off until the owner completes configuration and an authorized
+isolated hosted acquisition/readback/recovery drill. No production FTS drop or
+application-wide write fence is needed by this native export design.
