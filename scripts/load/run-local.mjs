@@ -9,6 +9,7 @@ const map = JSON.parse(
 );
 const paths = ["/", "/news", "/watch", "/shop", "/account"];
 const pages = Object.values(map.pages).filter((p) => paths.includes(p.route));
+pages.push({ route: "/load-fixture", fixture: "tests/fixtures/pages/load-enquiries.sql" });
 const worker = await startCheckerWorker(root, pages);
 try {
   let cookies = [];

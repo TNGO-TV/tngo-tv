@@ -2,6 +2,8 @@
 // Manual-only local load test. Never accepts a production/preview destination or redirects.
 import http from "k6/http";
 import { check, sleep } from "k6";
+import { Counter } from "k6/metrics";
+const intakeStatuses = new Counter("intake_status");
 const base = __ENV.TNGO_LOAD_ORIGIN ?? "http://127.0.0.1:3000";
 if (
   __ENV.TNGO_LOAD_LOCAL !== "1" ||
@@ -50,7 +52,12 @@ export default function () {
       },
     ),
     {
-      "intake accepts or fails safely": (r) => [201, 202, 429].includes(r.status),
+      "intake accepts or fails safely": (r) => {
+        intakeStatuses.add(1, { status: String(r.status) });
+        if (![201, 202, 429].includes(r.status))
+          console.warn("Unexpected synthetic intake status", r.status);
+        return [201, 202, 429].includes(r.status);
+      },
     },
   );
   sleep(1);
