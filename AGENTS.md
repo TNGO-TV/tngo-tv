@@ -5,7 +5,7 @@ Follow the current owner order and your thread's slice queue. Read `docs/handoff
 ## Changes and releases
 
 - Work only in your assigned lane and files explicitly lent to your slice.
-- Start from `claude/integrate-lanes-20261009`. Use one `codex/<slice>-<short-name>` branch and one PR per slice. Prefix its title with the slice ID.
+- Start from `main`. Use one clean `<area>/<short-name>` branch (no AI prefixes) and one PR per slice. Prefix its title with the slice ID or area.
 - Check existing open and merged PRs first. Address Claude's review comments before starting another slice.
 - Use Node.js 22.23.4 or later. Install with `npm run install:ci`. Format changed files with `npm run format -- <files>`.
 - Run `node scripts/cloud-verify.mjs` before each push. Keep every check, test and threshold. Cover new behavior under `tests/*.test.mjs` and use actual migrations for D1 tests.
