@@ -135,7 +135,10 @@ function readMasterKey(version: number) {
   if (!Number.isSafeInteger(version) || version < 1 || version > 1000)
     throw new Error("CHANNEL_SECRET_KEY_VERSION_INVALID");
   const binding = `TNGO_SOCIAL_TOKEN_KEK_V${version}`;
-  const raw = (env as unknown as Record<string, unknown>)[binding];
+  const raw =
+    version === 1
+      ? env.TNGO_SOCIAL_TOKEN_KEK_V1
+      : (env as unknown as Record<string, unknown>)[binding];
   const encoded = typeof raw === "string" ? raw.trim() : "";
   if (!encoded) throw new Error("CHANNEL_SECRET_KEY_UNAVAILABLE");
   const key = base64UrlDecode(encoded);
