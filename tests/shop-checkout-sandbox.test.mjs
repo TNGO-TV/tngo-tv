@@ -10,6 +10,10 @@ import {
   resolveTwoAPaymentProvider,
 } from "../lib/server/shop-payments.ts";
 import { publicBrowsingPage } from "../lib/domain/public-browsing.ts";
+import { load } from "./helpers/studios-fixture.mjs";
+const { indexablePublicRequest } = await load("lib/domain/public-indexing.ts", {
+  publicBrowsingPage,
+});
 
 test("TNGO Group Pay adapter defaults to tngo_pay_sandbox, supports tngo_pay, and simulates approve/decline", () => {
   assert.equal(resolveTwoAPaymentProvider({}), "tngo_pay_sandbox");
@@ -98,5 +102,10 @@ test("/shop/checkout is private (authenticated), noindex, and rewritten on shop.
   assert.equal(publicBrowsingPage("/shop/checkout"), false);
   const workerSrc = fs.readFileSync(path.join(process.cwd(), "worker/index.ts"), "utf8");
   assert.match(workerSrc, /url\.pathname === "\/checkout"/);
-  assert.match(workerSrc, /!url\.pathname\.startsWith\("\/shop\/checkout"\)/);
+  assert.match(
+    workerSrc,
+    /indexablePublicRequest\(url\.hostname, url\.pathname, env\.TNGO_PUBLIC_INDEXING_ENABLED\)/,
+  );
+  for (const enabled of [undefined, "false", "true"])
+    assert.equal(indexablePublicRequest("shop.tngo.tv", "/shop/checkout", enabled), false);
 });
