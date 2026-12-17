@@ -76,7 +76,7 @@ In Stripe Billing Portal settings, configure the default portal for payment-meth
 
 Free viewers (no active membership, once the paywall is on) get a few full films a day, trailers and free Academy lessons. The `TNGO_FREE_*` settings above change the limits without a code change; unset or malformed values keep the owner's decided defaults. Lists are separated by spaces or commas. Setting `TNGO_FREE_STRICT_COUNTRIES` to an empty value turns the every-play check off.
 
-The human check uses the existing Turnstile site key and secret. Create the Turnstile widget in **Invisible** mode (or Managed) for `tngo.tv`; when the secret is absent the check is skipped. In the Cloudflare dashboard keep **Network → IP Geolocation** on. The bot score is read only where the zone has Bot Management; without it the country, network and Turnstile checks still apply.
+The human check uses the existing Turnstile site key and secret. Create the Turnstile widget in **Invisible** mode (or Managed) for `tngo.tv`; when the secret is absent on `tngo.tv` or `shop.tngo.tv`, protected requests return HTTP 503. Local/test hosts retain their bypass. In the Cloudflare dashboard keep **Network → IP Geolocation** on. The bot score is read only where the zone has Bot Management; without it the country, network and Turnstile checks still apply.
 
 ## Pre-rolls
 
