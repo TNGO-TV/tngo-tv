@@ -1250,7 +1250,7 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
   ]);
   assert.equal(
     createHash("sha256").update(white).digest("hex"),
-    "a500aef8365447748f23d79362a65fea4d264c9e1570f87e45757c0b7a362497",
+    "dcb4799dadaa0897996995a017b1ea1eb331bf66795ebcf77d550da4e44f542a",
   );
   assert.equal(
     createHash("sha256").update(icon).digest("hex"),

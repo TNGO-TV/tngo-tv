@@ -339,6 +339,9 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   assert.equal((html.match(/id="academy"[\s\S]*$/)[0].match(/class="edCard/g) ?? []).length, 5);
   assert.match(html, /Join TNGO/);
   assert.match(html, /Built for Independence\./);
+  assert.match(html, /Built for Freedom\./);
+  assert.match(html, /homeHeroAccent[^>]*>Built for Shooters\.</);
+  assert.match(html, /\/homepage\/hero\.webp/);
   assert.match(html, /Live Shopping &amp; TNGO Store/);
   assert.doesNotMatch(
     html,

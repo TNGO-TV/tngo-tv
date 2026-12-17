@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "../visitor-navigation";
 import {
   BETA_JAN_FEB_2027_EVENTS,
@@ -14,121 +14,131 @@ import "./calendar-showcase.css";
 
 type FilterTab = "beta" | "2027-01" | "2027-02" | "all-2027";
 
+type OrganizerGroup = {
+  organization: string;
+  logo: string;
+  organizerUrl: string;
+  events: MasterCalendarEvent[];
+};
+
 function openExternal(url: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
-function EventRowCard({ event }: { event: MasterCalendarEvent }) {
-  const isSoldOut = /sold out/i.test(event.status);
+function groupEventsByOrganization(events: readonly MasterCalendarEvent[]): OrganizerGroup[] {
+  const map = new Map<string, OrganizerGroup>();
+  for (const ev of events) {
+    const existing = map.get(ev.organization);
+    if (existing) {
+      existing.events.push(ev);
+    } else {
+      map.set(ev.organization, {
+        organization: ev.organization,
+        logo: ev.logo,
+        organizerUrl: ev.organizerUrl,
+        events: [ev],
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
+function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
   return (
-    <article className="calShow-eventRow">
-      {/* Exact 500x200 (5:2) Organization Logo container — ZERO CROPPING */}
-      <div className="calShow-logoBox">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={event.logo}
-          alt={event.organization}
-          width={500}
-          height={200}
-          loading="lazy"
-          className="calShow-logoImg"
-        />
-      </div>
+    <section className="calShow-orgGroup" aria-label={`${group.organization} upcoming events`}>
+      {/* SINGLE Organization Logo Identity Column — NEVER repeated per event row */}
+      <div className="calShow-orgRail">
+        <div className="calShow-orgRailSticky">
+          <div className="calShow-orgLogoFrame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={group.logo}
+              alt={group.organization}
+              width={500}
+              height={200}
+              loading="lazy"
+              className="calShow-logoImg"
+            />
+          </div>
 
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-lime">
-            {event.dateDisplay}
-          </span>
-          <span className="tv-mono text-[11px] text-tv-muted">· {event.organization}</span>
-          <span
-            className={`tv-mono rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-              isSoldOut
-                ? "border-red-500/40 bg-red-950/40 text-red-300"
-                : "border-tv-line bg-tv-panel text-tv-muted"
-            }`}
-          >
-            {event.status}
-          </span>
+          <div className="calShow-orgMeta">
+            <h4 className="calShow-orgName">{group.organization}</h4>
+            <p className="calShow-orgCount">
+              {group.events.length} Upcoming {group.events.length === 1 ? "Event" : "Events"}
+            </p>
+            <button
+              type="button"
+              className="calShow-orgSiteLink"
+              onClick={() => openExternal(group.organizerUrl)}
+            >
+              Official Organizer Site ↗
+            </button>
+          </div>
         </div>
-        <h3 className="mt-1.5 text-lg font-bold leading-snug text-white sm:text-xl">
-          {event.name}
-        </h3>
-        <p className="mt-1 text-sm text-tv-muted">{event.venue}</p>
       </div>
 
-      <div className="calShow-actions">
-        <button
-          type="button"
-          className="calShow-blockBtn"
-          onClick={() => openExternal(event.organizerUrl)}
-        >
-          Organizer Page ↗
-        </button>
-        <button
-          type="button"
-          className="calShow-mapBtn"
-          onClick={() => openExternal(event.mapsUrl)}
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            aria-hidden="true"
-          >
-            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
-            <circle cx="12" cy="11" r="2.2" />
-          </svg>
-          Google Maps ↗
-        </button>
+      {/* Upcoming Events List for this Organization */}
+      <div className="calShow-fixtureList">
+        {group.events.map((event) => {
+          const isSoldOut = /sold out/i.test(event.status);
+          return (
+            <article key={event.id} className="calShow-fixtureRow">
+              <div className="calShow-fixtureInfo">
+                <div className="calShow-fixtureTop">
+                  <span className="calShow-fixtureDate">{event.dateDisplay}</span>
+                  <span
+                    className={
+                      isSoldOut
+                        ? "calShow-fixtureStatus calShow-fixtureStatusSoldOut"
+                        : "calShow-fixtureStatus"
+                    }
+                  >
+                    {event.status}
+                  </span>
+                </div>
+                <h5 className="calShow-fixtureTitle">{event.name}</h5>
+                <p className="calShow-fixtureVenue">{event.venue}</p>
+              </div>
+
+              <div className="calShow-actions">
+                <button
+                  type="button"
+                  className="calShow-blockBtn"
+                  onClick={() => openExternal(event.organizerUrl)}
+                >
+                  Organizer Page ↗
+                </button>
+                <button
+                  type="button"
+                  className="calShow-mapBtn"
+                  onClick={() => openExternal(event.mapsUrl)}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                    <circle cx="12" cy="11" r="2.2" />
+                  </svg>
+                  Maps ↗
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
-    </article>
+    </section>
   );
 }
 
 export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) {
   const [filter, setFilter] = useState<FilterTab>("beta");
   const [activeOrg, setActiveOrg] = useState<string>(mode === "home" ? "NRL Hunter" : "ALL");
-  const [activeSlide, setActiveSlide] = useState(0);
-  const listRef = useRef<HTMLDivElement>(null);
-
-  function resetCarousel() {
-    setActiveSlide(0);
-    if (listRef.current) {
-      listRef.current.scrollTo({ left: 0, behavior: "auto" });
-    }
-  }
-
-  function selectFilter(next: FilterTab) {
-    setFilter(next);
-    resetCarousel();
-  }
-
-  function selectOrg(next: string) {
-    setActiveOrg(next);
-    resetCarousel();
-  }
-
-  function handleCarouselScroll() {
-    const el = listRef.current;
-    if (!el || el.children.length === 0) return;
-    const firstCard = el.children[0] as HTMLElement;
-    const step = firstCard.offsetWidth + 14;
-    if (step <= 0) return;
-    const idx = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollLeft / step)));
-    setActiveSlide(idx);
-  }
-
-  function scrollToSlide(index: number) {
-    const el = listRef.current;
-    if (!el || !el.children[index]) return;
-    const card = el.children[index] as HTMLElement;
-    el.scrollTo({ left: card.offsetLeft, behavior: "smooth" });
-    setActiveSlide(index);
-  }
 
   // Invite-an-organizer form state
   const [organizerName, setOrganizerName] = useState("");
@@ -175,6 +185,8 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         : windowEvents.filter((ev) => ev.organization === selectedOrg);
     return mode === "home" ? filtered.slice(0, 5) : filtered;
   }, [mode, selectedOrg, windowEvents]);
+
+  const organizerGroups = useMemo(() => groupEventsByOrganization(visibleEvents), [visibleEvents]);
 
   const totalInSelectedOrg = useMemo(
     () =>
@@ -242,128 +254,133 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
     }
   }
 
-  // Duplicate logos once for seamless infinite scroll track
   const marqueeItems = [...CALENDAR_ORGANIZER_LOGOS, ...CALENDAR_ORGANIZER_LOGOS];
 
   return (
     <div>
-      {/* HEADER + SHOT BONUS SPONSOR */}
+      {/* HEADER + PROUD SHOT BONUS SPONSOR LOCKUP */}
       <div className="calShow-header">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="tv-mono text-xs font-bold tracking-wider text-tv-lime">
-              EVENT CALENDAR
-            </span>
-            <span className="calShow-sponsor">
-              <span className="calShow-sponsorLabel">Sponsored by</span>
+        <div className="calShow-headerMain">
+          <div className="calShow-headerTop">
+            <span className="calShow-eyebrow">EVENT CALENDAR</span>
+            <div className="calShow-sponsor">
+              <span className="calShow-sponsorLabel">SPONSORED BY</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={SHOT_BONUS_SPONSOR.logo}
                 alt={SHOT_BONUS_SPONSOR.name}
+                width={816}
+                height={116}
                 className="calShow-sponsorLogo"
               />
-            </span>
+            </div>
           </div>
           {mode === "page" ? (
-            <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
-              Event Calendar
-            </h1>
+            <h1 className="calShow-titlePage">Event Calendar</h1>
           ) : (
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Event Calendar
-            </h2>
+            <h2 className="calShow-titleHome">Event Calendar</h2>
           )}
           <p className="calShow-copy">{EVENT_CALENDAR_COPY}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            prefetch={false}
-            href="/calendar/submit"
-            className="tv-btn-lime !min-h-[40px] !text-xs"
-          >
+        <div className="calShow-headerCtas">
+          <Link prefetch={false} href="/calendar/submit" className="tv-btn-lime">
             SUBMIT AN EVENT
           </Link>
           {mode === "home" ? (
-            <Link prefetch={false} href="/calendar" className="tv-btn-ghost !min-h-[40px] !text-xs">
+            <Link prefetch={false} href="/calendar" className="tv-btn-ghost">
               FULL CALENDAR
             </Link>
           ) : null}
         </div>
       </div>
 
-      {/* EMAIL A LINK TO AN ORGANIZER FORM */}
+      {/* HIGH-TRUST, CLEARLY LABELED INVITE AN ORGANIZER CARD */}
       <div className="calShow-inviteBox">
         <div className="calShow-inviteHead">
-          <div>
-            <p className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-lime">
-              INVITE AN ORGANIZER, CLUB OR RANGE
-            </p>
-            <p className="mt-1 text-sm text-tv-muted">
-              Email a direct link to your local club, match director, or show organizer so they can
-              complete our 2-minute event form and send it straight back to TNGO.
+          <div className="calShow-inviteIntro">
+            <p className="calShow-inviteEyebrow">INVITE A CLUB, RANGE OR MATCH DIRECTOR</p>
+            <h3 className="calShow-inviteTitle">
+              Know a match director or show organizer? Send them a free listing invite.
+            </h3>
+            <p className="calShow-inviteDesc">
+              Enter their club name and email below. TNGO.TV sends one clean email with a direct
+              2-minute event submission link so their 2027 matches, expos, or range days appear on
+              the calendar. No spam, no mailing lists.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void copyFormLink()}
-            className="tv-btn-ghost !min-h-[38px] !text-xs"
-          >
-            {copiedLink ? "✓ FORM LINK COPIED" : "COPY FORM LINK"}
+          <button type="button" onClick={() => void copyFormLink()} className="calShow-copyBtn">
+            {copiedLink ? "✓ Form Link Copied" : "Copy 2-Min Form Link"}
           </button>
         </div>
 
         <form className="calShow-inviteForm" onSubmit={(e) => void handleInviteSubmit(e)}>
-          <input
-            className="calShow-input"
-            type="text"
-            placeholder="Club / Organizer Name"
-            value={organizerName}
-            onChange={(e) => setOrganizerName(e.target.value)}
-            maxLength={120}
-          />
-          <input
-            className="calShow-input"
-            type="email"
-            required
-            placeholder="Organizer Email *"
-            value={organizerEmail}
-            onChange={(e) => setOrganizerEmail(e.target.value)}
-            maxLength={254}
-          />
-          <input
-            className="calShow-input"
-            type="text"
-            placeholder="Your Name (optional)"
-            value={senderName}
-            onChange={(e) => setSenderName(e.target.value)}
-            maxLength={100}
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="tv-btn-lime !min-h-[44px] !px-5 !text-xs"
-          >
-            {busy ? "SENDING…" : "EMAIL INVITE LINK"}
-          </button>
+          <div className="calShow-field">
+            <label htmlFor="calShow-org-name" className="calShow-label">
+              Club, Range or Match Name
+            </label>
+            <input
+              id="calShow-org-name"
+              className="calShow-input"
+              type="text"
+              placeholder="e.g. Desert Ridge Precision Club"
+              value={organizerName}
+              onChange={(e) => setOrganizerName(e.target.value)}
+              maxLength={120}
+            />
+          </div>
+
+          <div className="calShow-field">
+            <label htmlFor="calShow-org-email" className="calShow-label">
+              Organizer Email Address <span className="calShow-req">*</span>
+            </label>
+            <input
+              id="calShow-org-email"
+              className="calShow-input"
+              type="email"
+              required
+              placeholder="director@yourclub.com"
+              value={organizerEmail}
+              onChange={(e) => setOrganizerEmail(e.target.value)}
+              maxLength={254}
+            />
+          </div>
+
+          <div className="calShow-field">
+            <label htmlFor="calShow-sender-name" className="calShow-label">
+              Your Name <span className="calShow-opt">(optional)</span>
+            </label>
+            <input
+              id="calShow-sender-name"
+              className="calShow-input"
+              type="text"
+              placeholder="So they know who referred them"
+              value={senderName}
+              onChange={(e) => setSenderName(e.target.value)}
+              maxLength={100}
+            />
+          </div>
+
+          <div className="calShow-fieldAction">
+            <button type="submit" disabled={busy} className="calShow-submitBtn">
+              {busy ? "Sending Invite…" : "Send Listing Invite →"}
+            </button>
+          </div>
         </form>
 
         {inviteError ? (
-          <p role="alert" className="mt-3 text-xs font-semibold text-red-400">
+          <p role="alert" className="calShow-feedbackError">
             {inviteError}
           </p>
         ) : null}
         {inviteMessage ? (
-          <div
-            role="status"
-            className="mt-3 flex flex-wrap items-center gap-3 text-xs text-tv-lime"
-          >
+          <div role="status" className="calShow-feedbackOk">
             <span>{inviteMessage}</span>
             {fallbackMailto ? (
               <button
                 type="button"
                 onClick={() => openExternal(fallbackMailto)}
-                className="underline font-bold text-white hover:text-tv-lime"
+                className="calShow-feedbackLink"
               >
                 Open in Email App ↗
               </button>
@@ -381,7 +398,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
               type="button"
               title={`Visit ${org.name}`}
               onClick={() => openExternal(org.url)}
-              className="calShow-marqueeItem cursor-pointer transition-colors hover:border-[#c8e600]"
+              className="calShow-marqueeItem"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={org.logo} alt={org.name} loading="lazy" className="calShow-marqueeLogo" />
@@ -391,18 +408,14 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
       </div>
 
       {/* FEATURED EVENTS: JAN – FEB 2027 (BETA LAUNCH) */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="calShow-schedHead">
         <div>
-          <span className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-lime">
-            FEATURED EVENTS · BETA LAUNCH
-          </span>
-          <h3 className="mt-1 text-2xl font-bold tracking-tight text-white">
-            Jan – Feb 2027 Schedule
-          </h3>
+          <span className="calShow-eyebrow">FEATURED EVENTS · BETA LAUNCH</span>
+          <h3 className="calShow-schedTitle">Jan – Feb 2027 Schedule</h3>
         </div>
 
         {mode === "page" ? (
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Calendar filter">
+          <div className="calShow-tabRow" role="tablist" aria-label="Calendar filter">
             {(
               [
                 ["beta", `Jan – Feb 2027 (${BETA_JAN_FEB_2027_EVENTS.length})`],
@@ -416,11 +429,9 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
                 type="button"
                 role="tab"
                 aria-selected={filter === key}
-                onClick={() => selectFilter(key)}
+                onClick={() => setFilter(key)}
                 className={
-                  filter === key
-                    ? "tv-btn-lime !min-h-[38px] !px-4 !text-xs"
-                    : "tv-btn-ghost !min-h-[38px] !px-4 !text-xs"
+                  filter === key ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
                 }
               >
                 {label}
@@ -428,28 +439,22 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
             ))}
           </div>
         ) : (
-          <span className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
+          <span className="calShow-schedCount">
             {BETA_JAN_FEB_2027_EVENTS.length} CONFIRMED JAN–FEB 2027 EVENTS
           </span>
         )}
       </div>
 
-      {/* ORGANIZATION TABS — clean tab switcher instead of a long vertical list */}
-      <div
-        className="mt-5 flex flex-wrap gap-2 border-b border-tv-line pb-4"
-        role="tablist"
-        aria-label="Filter events by organization"
-      >
+      {/* ORGANIZATION TABS */}
+      <div className="calShow-orgTabs" role="tablist" aria-label="Filter events by organization">
         {mode === "page" ? (
           <button
             type="button"
             role="tab"
             aria-selected={selectedOrg === "ALL"}
-            onClick={() => selectOrg("ALL")}
+            onClick={() => setActiveOrg("ALL")}
             className={
-              selectedOrg === "ALL"
-                ? "tv-btn-lime !min-h-[36px] !px-3.5 !text-[11px]"
-                : "tv-btn-ghost !min-h-[36px] !px-3.5 !text-[11px]"
+              selectedOrg === "ALL" ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
             }
           >
             All Organizations ({windowEvents.length})
@@ -461,11 +466,9 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
             type="button"
             role="tab"
             aria-selected={selectedOrg === org.name}
-            onClick={() => selectOrg(org.name)}
+            onClick={() => setActiveOrg(org.name)}
             className={
-              selectedOrg === org.name
-                ? "tv-btn-lime !min-h-[36px] !px-3.5 !text-[11px]"
-                : "tv-btn-ghost !min-h-[36px] !px-3.5 !text-[11px]"
+              selectedOrg === org.name ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
             }
           >
             {org.name} ({org.count})
@@ -473,45 +476,20 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         ))}
       </div>
 
-      <div
-        ref={listRef}
-        onScroll={handleCarouselScroll}
-        className="calShow-eventList"
-        aria-label="Event schedule"
-      >
-        {visibleEvents.map((ev) => (
-          <EventRowCard key={ev.id} event={ev} />
+      {/* ORGANIZER-GROUPED SCHEDULE: SINGLE LOGO + UPCOMING EVENTS LIST */}
+      <div className="calShow-groupStack" aria-label="Event schedule">
+        {organizerGroups.map((group) => (
+          <OrganizerScheduleGroup key={group.organization} group={group} />
         ))}
       </div>
 
-      {visibleEvents.length > 1 ? (
-        <div className="calShow-mobileNav" aria-label="Event slide controls">
-          <div className="calShow-dots">
-            {visibleEvents.map((ev, index) => (
-              <button
-                key={ev.id}
-                type="button"
-                aria-label={`View event ${index + 1} of ${visibleEvents.length}: ${ev.name}`}
-                aria-current={activeSlide === index ? "true" : undefined}
-                data-active={activeSlide === index ? "true" : "false"}
-                className="calShow-dot"
-                onClick={() => scrollToSlide(index)}
-              />
-            ))}
-          </div>
-          <span className="calShow-swipeHint">
-            {Math.min(activeSlide + 1, visibleEvents.length)} / {visibleEvents.length} · Swipe →
-          </span>
-        </div>
-      ) : null}
-
       {mode === "home" ? (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-tv-line pt-5">
-          <span className="tv-mono text-xs text-tv-muted">
+        <div className="calShow-homeFooter">
+          <span className="calShow-homeFooterMeta">
             Showing {visibleEvents.length} of {totalInSelectedOrg} {selectedOrg} events (Jan–Feb
             2027)
           </span>
-          <Link prefetch={false} href="/calendar" className="tv-btn-lime !min-h-[42px] !text-xs">
+          <Link prefetch={false} href="/calendar" className="tv-btn-lime">
             OPEN FULL 2027 CALENDAR ({MASTER_CALENDAR_2027_EVENTS.length}) →
           </Link>
         </div>
