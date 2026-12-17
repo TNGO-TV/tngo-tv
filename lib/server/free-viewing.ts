@@ -187,7 +187,7 @@ async function countMemberView(
 
 /**
  * The human check. A browser passes once a day (every play in strict countries) by sending an
- * invisible Turnstile token; without a Turnstile secret configured the check is skipped.
+ * invisible Turnstile token. Missing production configuration is refused by screenFree.
  */
 async function humanChecked(
   request: Request,
@@ -196,7 +196,7 @@ async function humanChecked(
   deviceHash: string,
   everyPlay: boolean,
 ) {
-  // Same switch as verifyTurnstile: no secret configured means no check.
+  // Only local/test requests reach this bypass; screenFree rejects missing production config.
   if (!process.env.TURNSTILE_SECRET_KEY) return true;
   const sent = request.headers.has("cf-turnstile-response");
   if (!sent) {
@@ -220,6 +220,11 @@ async function humanChecked(
 
 /** Checks a free play against the network screen and the human check. */
 async function screenFree(request: Request, headers: Headers, rules: FreeViewingSettings) {
+  if (!process.env.TURNSTILE_SECRET_KEY) {
+    const unavailable = await verifyTurnstile(request, FREE_PLAY_TURNSTILE_ACTION);
+    if (unavailable)
+      return { ok: false, refusal: "FREE_CHECK_REQUIRED", response: unavailable } as const;
+  }
   const signals = readEdgeSignals(request);
   const screened = screenFreeRequest(signals, rules);
   if (screened) return { ok: false, refusal: screened } as const;
@@ -252,7 +257,8 @@ export async function authorizeFullPlayback(
     return { response: freeRefusal("MEMBERS_ONLY") };
   const rules = settings();
   const screened = await screenFree(request, headers, rules);
-  if (!screened.ok) return { response: freeRefusal(screened.refusal, headers) };
+  if (!screened.ok)
+    return { response: screened.response ?? freeRefusal(screened.refusal, headers) };
   const { db, day, deviceHash } = screened;
   const network = freeViewingNetworkKey(request.headers.get("cf-connecting-ip"));
   if (!network) return { response: freeRefusal("FREE_NETWORK_UNAVAILABLE", headers) };
@@ -333,7 +339,8 @@ export async function authorizeFilmPlayback(
   if (film.membersOnly || !(await isFreePreview(film.mediaKey, film.durationMs)))
     return authorizeFullPlayback(request, film);
   const screened = await screenFree(request, headers, settings());
-  if (!screened.ok) return { response: freeRefusal(screened.refusal, headers) };
+  if (!screened.ok)
+    return { response: screened.response ?? freeRefusal(screened.refusal, headers) };
   await countView(screened.db, {
     day: screened.day,
     viewerHash: screened.deviceHash,

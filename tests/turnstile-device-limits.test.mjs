@@ -37,6 +37,7 @@ for (const [path, action] of cases)
     }
     delete process.env.TURNSTILE_SECRET_KEY;
     assert.equal((await verifyTurnstile(request, action)).status, 503);
+    assert.equal((await route.POST(request)).status, 503);
     assert.equal(await verifyTurnstile(new Request("http://localhost/contact"), action), null);
   });
 test("device requests count across device IDs, cap streamed bytes, expire after ten minutes and isolate IPs", async () => {

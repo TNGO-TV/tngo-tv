@@ -137,6 +137,7 @@ async function setup({
   paywall = true,
   env = {},
   turnstile = null,
+  verify = null,
   user = null,
 } = {}) {
   const raw = new DatabaseSync(":memory:");
@@ -172,6 +173,7 @@ async function setup({
     getAccess: async () => ({ level, user }),
     verifyTurnstile: async (request, action) => {
       turnstileCalls.push(action);
+      if (verify) return verify(request, action);
       return request.headers.get("cf-turnstile-response") === "good" ? null : turnstile;
     },
   });
@@ -486,5 +488,27 @@ test("verified paid members and free viewers are counted as separate lines", asy
     );
   } finally {
     free.raw.close();
+  }
+});
+
+test("missing production Turnstile config returns 503 before creating a free playback grant", async (t) => {
+  const prior = process.env.TURNSTILE_SECRET_KEY;
+  delete process.env.TURNSTILE_SECRET_KEY;
+  t.after(() => {
+    if (prior === undefined) delete process.env.TURNSTILE_SECRET_KEY;
+    else process.env.TURNSTILE_SECRET_KEY = prior;
+  });
+  const { verifyTurnstile } = await load("lib/server/turnstile.ts");
+  const f = await setup({ verify: verifyTurnstile });
+  try {
+    const result = await f.service.authorizeFullPlayback(
+      viewer({ device: deviceA })(),
+      film("film"),
+    );
+    assert.equal(result.grant, undefined);
+    assert.equal(result.response.status, 503);
+    assert.equal(f.raw.prepare("SELECT count(*) n FROM film_view_totals").get().n, 0);
+  } finally {
+    f.raw.close();
   }
 });

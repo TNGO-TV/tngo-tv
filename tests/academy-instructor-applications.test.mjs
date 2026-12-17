@@ -300,6 +300,7 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
     ...requests,
     getCustomerContext,
     InstructorApplicationError,
+    verifyTurnstile: async () => null, // Successful synthetic bot verification; failures have route tests.
     readInstructorApplicationRequest: async (request) => ({
       fields: await request.json(),
       files: [],

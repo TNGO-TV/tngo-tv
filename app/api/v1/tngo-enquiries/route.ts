@@ -27,10 +27,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
-  if (process.env.TURNSTILE_SECRET_KEY) {
-    const denied = await verifyTurnstile(request, "enquire");
-    if (denied) return denied;
-  }
+  const denied = await verifyTurnstile(request, "enquire");
+  if (denied) return denied;
   if (!(await tngoEnquiryIntakeAvailable())) {
     return apiError("ENQUIRY_UNAVAILABLE", "TNGo enquiries are not available at the moment.", 503);
   }
