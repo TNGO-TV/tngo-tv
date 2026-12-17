@@ -319,28 +319,27 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
     React.createElement(HomepageView, { content: domain.defaultHomepage }),
   );
   assert.match(html, /edHomeHero/);
-  for (const id of [
-    "about",
-    "news",
-    "sporting-calendar",
-    "channels",
-    "how-it-works",
-    "flares-app",
-    "opportunities",
-    "academy",
-  ]) {
+  assert.match(html, /data-live-broadcast-trailer="home"/);
+  for (const id of ["channels", "shop", "news", "sporting-calendar", "academy"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  assert.equal((html.match(/edHomeFormat-/g) ?? []).length, 3);
-  assert.equal((html.match(/edOpportunity/g) ?? []).length, 3);
-  assert.equal(
-    (html.match(/id="academy"[\s\S]*?edJoin/)[0].match(/class="edCard/g) ?? []).length,
-    5,
-  );
+  for (const retired of ["about", "how-it-works", "flares-app", "opportunities"]) {
+    assert.doesNotMatch(html, new RegExp(`id="${retired}"`));
+  }
+  for (const brandHref of [
+    "/brands/berger-bullets",
+    "/brands/pof-usa",
+    "/brands/archon-firearms",
+    "/brands/proof-research",
+    "/watch",
+    "/shop",
+  ]) {
+    assert.ok(html.includes(`href="${brandHref}"`), `missing ${brandHref}`);
+  }
+  assert.equal((html.match(/id="academy"[\s\S]*$/)[0].match(/class="edCard/g) ?? []).length, 5);
   assert.match(html, /Join TNGO/);
   assert.match(html, /Built for Independence\./);
-  assert.match(html, /TNGO SOCIAL PLATFORM/);
-  assert.match(html, /PLATFORM INTEGRITY/);
+  assert.match(html, /Live Shopping &amp; TNGO Store/);
   assert.doesNotMatch(
     html,
     /isEmpty|homeWheel|TNGO Test|MEDIA SPEC|1920×1080|Verified 18\+|Kids and Teens|13 years or older/i,
@@ -351,16 +350,18 @@ for (const [device, width] of [
   ["desktop", 1440],
   ["tv", 1920],
 ]) {
-  test(`the redesigned homepage introduction renders the broadcast headline at ${width}px`, async () => {
+  test(`the redesigned homepage leads with the broadcast hero and live stage at ${width}px`, async () => {
     const { HomepageView } = await loadHomeView({ device, width });
     const html = renderToStaticMarkup(
       React.createElement(HomepageView, {
         content: domain.defaultHomepage,
       }),
     );
-    const section = html.match(/id="about"[\s\S]*?id="news"/)?.[0];
-    assert.ok(section, "spotlights section exists before news");
-    assert.match(section, /The range, the workshop, the field\. On screen\./);
+    const heroIdx = html.indexOf("edHomeHero");
+    const trailerIdx = html.indexOf('data-live-broadcast-trailer="home"');
+    const channelsIdx = html.indexOf('id="channels"');
+    assert.ok(heroIdx > 0 && trailerIdx > heroIdx && channelsIdx > trailerIdx);
+    assert.match(html, /Now Streaming — Founding Brands &amp; Originals/);
   });
 }
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
@@ -869,15 +870,12 @@ test("Homepage uses the redesigned master section order without the superseded w
   );
   const order = [
     "edHomeHero",
-    'id="about"',
+    'data-live-broadcast-trailer="home"',
+    'id="channels"',
+    'id="shop"',
     'id="news"',
     'id="sporting-calendar"',
-    'id="channels"',
-    'id="how-it-works"',
-    'id="flares-app"',
-    'id="opportunities"',
     'id="academy"',
-    "edJoin",
   ].map((marker) => html.indexOf(marker));
   // The site footer comes from the root layout; the homepage draws none of its own.
   assert.doesNotMatch(html, /<footer/);

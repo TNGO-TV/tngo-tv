@@ -38,7 +38,7 @@ test("live-broadcast-trailer and channel-social slots use 16:9 ratio and pass vi
   assert.equal(visible[1].slot, "channel-social");
 });
 
-test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shooting-sports with zero cropping", () => {
+test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shooting-sports with zero cropping and below-stage sound bar", () => {
   const root = process.cwd();
   const slotsRoute = fs.readFileSync(
     path.join(root, "app/api/studio/homepage/slots/route.ts"),
@@ -50,19 +50,35 @@ test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shoo
   );
   const homeView = fs.readFileSync(path.join(root, "app/homepage-view.tsx"), "utf8");
   const shootingSports = fs.readFileSync(path.join(root, "app/shooting-sports/page.tsx"), "utf8");
+  const trailerTsx = fs.readFileSync(
+    path.join(root, "app/homepage/live-broadcast-trailer.tsx"),
+    "utf8",
+  );
   const trailerCss = fs.readFileSync(
     path.join(root, "app/homepage/live-broadcast-trailer.css"),
     "utf8",
   );
+  const homeCss = fs.readFileSync(path.join(root, "app/homepage/home-redesign.css"), "utf8");
 
   assert.match(slotsRoute, /"live-broadcast-trailer"/);
   assert.match(slotsPanel, /slot:\s*"live-broadcast-trailer"/);
   assert.match(slotsPanel, /fit:\s*"contain"/);
   assert.match(homeView, /<LiveBroadcastTrailer\b/);
-  assert.match(homeView, /<SocialMultiDeviceStage\s*\/>/);
-  assert.match(homeView, /Social Built for the Big Screen/);
   assert.match(shootingSports, /<LiveBroadcastTrailer\b/);
   assert.match(trailerCss, /object-fit:\s*contain/);
+
+  // Sound toggle lives in a thin matte bar immediately below .lbt-stage, never overlaid on the 16:9 frame.
+  const stageIdx = trailerTsx.indexOf('className="lbt-stage"');
+  const barIdx = trailerTsx.indexOf('className="lbt-controlBar"');
+  const soundBtnIdx = trailerTsx.indexOf('className="lbt-soundBtn"');
+  assert.ok(stageIdx > 0 && barIdx > stageIdx && soundBtnIdx > barIdx);
+  const soundBtnCss = trailerCss.match(/\.lbt-soundBtn\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.doesNotMatch(soundBtnCss, /position:\s*(?:absolute|fixed)/);
+
+  // Pure matte broadcast surfaces only — zero AI sheen/gradients/glow.
+  for (const css of [trailerCss, homeCss]) {
+    assert.doesNotMatch(css, /radial-gradient|linear-gradient|background-clip:\s*text|text-shadow/);
+  }
 
   const multiDeviceCss = fs.readFileSync(
     path.join(root, "app/homepage/social-multi-device-stage.css"),

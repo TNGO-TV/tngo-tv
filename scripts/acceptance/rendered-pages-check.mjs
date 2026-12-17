@@ -108,10 +108,7 @@ try {
         });
         // Client-side navigation from the header (how the owner hit the error on 8 Dec).
         if (entry.signedInPass && width >= 1024 && !result.problems.length) {
-          await page
-            .locator("header.tngoHeader a", { hasText: /^Home$/ })
-            .first()
-            .click();
+          await page.locator('header.tngoHeader a[href="/"]').first().click();
           await page.waitForURL(worker.origin + "/", { timeout: 15000 }).catch(() => {});
           await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
           if (await page.getByText(/This page could not load\./).count())
