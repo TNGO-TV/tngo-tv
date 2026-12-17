@@ -10,6 +10,7 @@ import { billingSignInDestination } from "../lib/auth/billing-return";
 import { PageHead } from "./ui/page-head";
 type Row = {
   id: string;
+  page_key?: string;
   title?: string;
   starts_at?: string;
   ends_at?: string;
@@ -107,7 +108,8 @@ function BillingSessionPage(
         setRows((previous) =>
           cursor
             ? [...previous, ...(data.rows ?? [])].filter(
-                (row, index, all) => all.findIndex((r) => r.id === row.id) === index,
+                (row, index, all) =>
+                  all.findIndex((r) => (r.page_key ?? r.id) === (row.page_key ?? row.id)) === index,
               )
             : (data.rows ?? []),
         );
@@ -320,7 +322,7 @@ function BillingSessionPage(
                   .filter(Boolean)
                   .join(" · ");
                 return (
-                  <article key={row.id} className="billingStudioRow">
+                  <article key={row.page_key ?? row.id} className="billingStudioRow">
                     <div className="billingStudioRowMeta">
                       <h3>{heading}</h3>
                       {details ? <p>{details}</p> : null}
@@ -421,7 +423,7 @@ function BillingSessionPage(
             <ul className="grid gap-3">
               {listed.map((row) => (
                 <li
-                  key={row.id}
+                  key={row.page_key ?? row.id}
                   className="tv-panel flex flex-wrap items-center justify-between gap-4"
                 >
                   <div>

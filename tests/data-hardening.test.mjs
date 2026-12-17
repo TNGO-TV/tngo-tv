@@ -344,3 +344,36 @@ test("hot News, comment, submission and caption keyset orders use their migrated
     f.raw.close();
   }
 });
+
+test("mixed invoice sources retain distinct continuation keys when native IDs collide", async () => {
+  const f = await studiosFixture();
+  try {
+    f.raw.exec(
+      "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor,beneficiary_account_user_id,status) VALUES('same-native-id','advertising','clerk:user_Paged','Neutral invoice',100,'clerk:user_Paged','paid')",
+    );
+    insert(f.raw, "billing_settlements", {
+      id: "same-native-id",
+      order_id: "same-native-id",
+      account_user_id: "clerk:user_Paged",
+      amount_minor: 50,
+    });
+    const service = await load("lib/server/billing/invoices.ts", {
+      ...(await load("lib/domain/page-cursor.ts")),
+      ...(await load("lib/domain/commerce-policy.ts")),
+      json: (value) => Response.json(value),
+    });
+    const response = await service.invoices({
+      db: f.db,
+      user: { accountUserId: "clerk:user_Paged" },
+      request: new Request("http://localhost/api/billing/invoices"),
+    });
+    const { rows } = await response.json();
+    assert.equal(rows.length, 2);
+    assert.deepEqual(
+      new Set(rows.map((r) => r.page_key)),
+      new Set(["order:same-native-id", "settlement:same-native-id"]),
+    );
+  } finally {
+    f.raw.close();
+  }
+});

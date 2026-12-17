@@ -4,7 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { readFile, readdir } from "node:fs/promises";
 import ts from "typescript";
 export async function load(relative, dependencies = {}) {
-  dependencies = { ...(await import("../../lib/domain/page-cursor.ts")), ...dependencies };
+  if (relative !== "lib/domain/page-cursor.ts")
+    dependencies = { ...(await import("../../lib/domain/page-cursor.ts")), ...dependencies };
   if (relative === "lib/server/account-deletion.ts") {
     const crypto = await load("lib/server/crypto.ts");
     dependencies = { ...(await load("lib/server/account-redaction.ts", crypto)), ...dependencies };

@@ -27,5 +27,5 @@ export async function invoices({ db, user, request }: BillingRequest) {
       .all<{ id: string; created_at: string; page_key: string }>()
   ).results;
   const page = cursorPage(rows, 100, scope, (row) => [row.created_at, row.page_key]);
-  return json({ rows: page.map(({ page_key: _key, ...row }) => row), nextCursor: page.nextCursor });
+  return json({ rows: page, nextCursor: page.nextCursor });
 }
