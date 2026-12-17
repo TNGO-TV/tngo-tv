@@ -17,7 +17,7 @@ export type ChannelSecretContext = {
 
 export type ChannelSecretEnvelope = {
   algorithm: typeof algorithm;
-  keyVersion: 1;
+  keyVersion: number;
   salt: string;
   iv: string;
   ciphertext: string;
@@ -26,7 +26,7 @@ export type ChannelSecretEnvelope = {
 
 export function channelSecretEncryptionConfigured() {
   try {
-    return readMasterKey().byteLength === 32;
+    return readMasterKey(currentKeyVersion()).byteLength === 32;
   } catch (error) {
     if (!(error instanceof Error && error.name === "AbortError"))
       logError("studio.encryption.configure", error);
@@ -38,6 +38,7 @@ export function channelSecretEncryptionConfigured() {
 export async function sealChannelSecret(
   context: ChannelSecretContext,
   value: Record<string, unknown>,
+  keyVersion = currentKeyVersion(),
 ): Promise<ChannelSecretEnvelope> {
   const plaintext = encoder.encode(JSON.stringify(value));
   if (plaintext.byteLength > 64 * 1024) throw new Error("CHANNEL_SECRET_TOO_LARGE");
@@ -45,7 +46,7 @@ export async function sealChannelSecret(
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const aad = encoder.encode(canonicalAad(context));
-  const key = await deriveKey(context, salt);
+  const key = await deriveKey(context, salt, keyVersion);
   const ciphertext = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv: exactBuffer(iv), additionalData: exactBuffer(aad) },
     key,
@@ -54,7 +55,7 @@ export async function sealChannelSecret(
 
   return {
     algorithm,
-    keyVersion: 1,
+    keyVersion,
     salt: base64UrlEncode(salt),
     iv: base64UrlEncode(iv),
     ciphertext: base64UrlEncode(new Uint8Array(ciphertext)),
@@ -66,7 +67,12 @@ export async function openChannelSecret<T extends Record<string, unknown>>(
   context: ChannelSecretContext,
   envelope: ChannelSecretEnvelope,
 ): Promise<T> {
-  if (envelope.algorithm !== algorithm || envelope.keyVersion !== 1) {
+  if (
+    envelope.algorithm !== algorithm ||
+    !Number.isSafeInteger(envelope.keyVersion) ||
+    envelope.keyVersion < 1 ||
+    envelope.keyVersion > 1000
+  ) {
     throw new Error("CHANNEL_SECRET_ALGORITHM_UNSUPPORTED");
   }
   const salt = base64UrlDecode(envelope.salt);
@@ -75,7 +81,7 @@ export async function openChannelSecret<T extends Record<string, unknown>>(
   if ((await sha256Hex(aad.buffer)) !== envelope.aadSha256) {
     throw new Error("CHANNEL_SECRET_CONTEXT_MISMATCH");
   }
-  const key = await deriveKey(context, salt);
+  const key = await deriveKey(context, salt, envelope.keyVersion);
   const plaintext = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: exactBuffer(iv), additionalData: exactBuffer(aad) },
     key,
@@ -84,8 +90,8 @@ export async function openChannelSecret<T extends Record<string, unknown>>(
   return JSON.parse(decoder.decode(plaintext)) as T;
 }
 
-async function deriveKey(context: ChannelSecretContext, salt: Uint8Array) {
-  const master = readMasterKey();
+async function deriveKey(context: ChannelSecretContext, salt: Uint8Array, keyVersion: number) {
+  const master = readMasterKey(keyVersion);
   const baseKey = await crypto.subtle.importKey("raw", exactBuffer(master), "HKDF", false, [
     "deriveKey",
   ]);
@@ -107,11 +113,33 @@ async function deriveKey(context: ChannelSecretContext, salt: Uint8Array) {
   );
 }
 
-function readMasterKey() {
-  const encoded = env.TNGO_SOCIAL_TOKEN_KEK_V1?.trim();
-  if (!encoded) throw new Error("TNGO_SOCIAL_TOKEN_KEK_V1_UNAVAILABLE");
+/** Re-encrypt in memory; callers must persist with their existing compare-and-swap guard. */
+export async function rewrapChannelSecret(
+  context: ChannelSecretContext,
+  envelope: ChannelSecretEnvelope,
+  targetKeyVersion = currentKeyVersion(),
+): Promise<ChannelSecretEnvelope> {
+  const value = await openChannelSecret(context, envelope);
+  return sealChannelSecret(context, value, targetKeyVersion);
+}
+
+function currentKeyVersion() {
+  const value = env.TNGO_SOCIAL_TOKEN_KEK_VERSION;
+  const version = value === undefined || value === "" ? 1 : Number(value);
+  if (!Number.isSafeInteger(version) || version < 1 || version > 1000)
+    throw new Error("CHANNEL_SECRET_KEY_VERSION_INVALID");
+  return version;
+}
+
+function readMasterKey(version: number) {
+  if (!Number.isSafeInteger(version) || version < 1 || version > 1000)
+    throw new Error("CHANNEL_SECRET_KEY_VERSION_INVALID");
+  const binding = `TNGO_SOCIAL_TOKEN_KEK_V${version}`;
+  const raw = (env as unknown as Record<string, unknown>)[binding];
+  const encoded = typeof raw === "string" ? raw.trim() : "";
+  if (!encoded) throw new Error("CHANNEL_SECRET_KEY_UNAVAILABLE");
   const key = base64UrlDecode(encoded);
-  if (key.byteLength !== 32) throw new Error("TNGO_SOCIAL_TOKEN_KEK_V1_INVALID");
+  if (key.byteLength !== 32) throw new Error("CHANNEL_SECRET_KEY_INVALID");
   return key;
 }
 

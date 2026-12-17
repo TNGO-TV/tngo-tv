@@ -1,3 +1,4 @@
+import { safeJsonLd } from "./safe-json-ld";
 /**
  * schema.org VideoObject for public film pages. Search engines read the page's title, description,
  * poster and dates, which every visitor's page carries in its HTML under the 18+ notice. The video
@@ -70,5 +71,5 @@ export function videoObjectJsonLd(film: StructuredFilm) {
 
 /** The JSON-LD text, safe to place inside a script element. */
 export function jsonLdText(data: unknown) {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+  return safeJsonLd(data);
 }

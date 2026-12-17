@@ -1,4 +1,5 @@
 import { allowOutboundRequest } from "../../../../../lib/server/outbound-rate-limit";
+import { requireSameOrigin } from "../../../../../lib/server/request";
 import { getD1 } from "../../../../../db";
 import { isProductionReferralOrigin } from "../../../../../lib/domain/outbound-link";
 import { JsonBodyError, readJsonBody } from "../../../../../lib/server/json-body";
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
     new Response(null, { status, headers: { "cache-control": "no-store" } });
   const origin = new URL(request.url).origin;
   if (!isProductionReferralOrigin(origin)) return respond(404);
+  const originError = requireSameOrigin(request);
+  if (originError) return originError;
   const source = URL.parse(request.headers.get("referer") ?? "");
   if (request.headers.get("origin") !== origin || source?.origin !== origin) return respond(403);
   try {

@@ -1,3 +1,4 @@
+import { readPageCursor, cursorPage } from "../domain/page-cursor";
 import { logError } from "./log";
 import { socialDeletionConfigured } from "./social-account-deletion";
 import { getD1 } from "../../db";
@@ -32,9 +33,18 @@ async function commentTarget(viewer: string, type: string, target: string) {
   if (type === "story") return (await visibleSocialStory(viewer, target)).profile_id;
   throw new SocialError("INVALID_TARGET");
 }
-export async function listSocialComments(viewer: string, type: string, target: string) {
+export async function listSocialComments(
+  viewer: string,
+  type: string,
+  target: string,
+  cursor?: string | null,
+) {
   await commentTarget(viewer, type, target);
   const column = type === "flare" ? "flare_id" : "story_id";
+  const scope = `comments:${viewer}:${type}:${target}`;
+  const after = readPageCursor(cursor, scope, () => {
+    throw new SocialError("INVALID_CURSOR", 400);
+  });
   const result = await getD1()
     .prepare(
       `WITH viewer AS(SELECT ? id) SELECT c.id,c.profile_id,c.parent_id,c.status,c.created_at,p.name,
@@ -42,11 +52,18 @@ export async function listSocialComments(viewer: string, type: string, target: s
  (SELECT count(*) FROM social_comment_reactions WHERE comment_id=c.id AND kind='hit') hit,
  (SELECT count(*) FROM social_comment_reactions WHERE comment_id=c.id AND kind='miss') miss,
  (SELECT kind FROM social_comment_reactions WHERE comment_id=c.id AND profile_id=(SELECT id FROM viewer)) mine
- FROM social_comments c JOIN social_profiles p ON p.id=c.profile_id WHERE c.${column}=? AND ${visibleProfile} ORDER BY c.created_at,c.id LIMIT 400`,
+ FROM social_comments c JOIN social_profiles p ON p.id=c.profile_id WHERE c.${column}=? AND ${visibleProfile} AND (? IS NULL OR c.created_at>? OR (c.created_at=? AND c.id>?)) ORDER BY c.created_at,c.id LIMIT 101`,
     )
-    .bind(viewer, target)
-    .all();
-  return result.results ?? [];
+    .bind(
+      viewer,
+      target,
+      after?.[0] ?? null,
+      after?.[0] ?? null,
+      after?.[0] ?? null,
+      after?.[1] ?? null,
+    )
+    .all<{ id: string; created_at: string }>();
+  return cursorPage(result.results ?? [], 100, scope, (row) => [row.created_at, row.id]);
 }
 export async function getSocialComment(viewer: string, commentId: string) {
   const c = await getD1()
@@ -410,14 +427,15 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
         }
       }
       if (area === "comments") {
-        if (!write && target)
-          return {
-            comments: await listSocialComments(
-              viewer.id,
-              url.searchParams.get("type") ?? "flare",
-              opaqueId(target),
-            ),
-          };
+        if (!write && target) {
+          const comments = await listSocialComments(
+            viewer.id,
+            url.searchParams.get("type") ?? "flare",
+            opaqueId(target),
+            url.searchParams.get("cursor"),
+          );
+          return { comments, nextCursor: comments.nextCursor };
+        }
         if (write && !target) return addSocialComment(viewer.id, await socialJson(request));
         if (write && target && operation === "delete") {
           const result = await db

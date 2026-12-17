@@ -1,0 +1,11 @@
+# Data hardening review
+
+The catalogue migration adds three expression indexes matching featured, ascending-price and descending-price ordering. Migrated SQLite `EXPLAIN QUERY PLAN` must use these indexes without a temporary sorting B-tree. Public newsroom reads continue to use the published view; no draft becomes reachable through pagination.
+
+API continuation is `?cursor=…`. Submissions, captions, comments and billing responses include `nextCursor`; the News feed preserves its existing array body and supplies `Link: …; rel="next"` plus `X-Next-Cursor`. Cursors carry ordered keys and a scope, not authority. Every page rechecks existing account/channel visibility. Tied timestamps use a stable ID; a changed sort key can move a row during concurrent edits, so these lists are not snapshots. The sitemap reader follows News continuations instead of stopping at 500 slugs.
+
+The browser-origin test follows exported write handlers and their called helpers to `requireSameOrigin`. Signed webhook endpoints and the dedicated authenticated media-recovery machine route are explicit exceptions. This is a structural regression guard, not proof of all control-flow paths; existing denial integration tests remain required.
+
+The SQL guard propagates request-derived identifiers into template interpolations. Fixed conditional SQL branches and literal placeholder lists are accepted. Eight existing internal SQL-guard builders need exact-file review receipts because the conservative scanner cannot infer a guard object's provenance; any edit expires that receipt. The receipts authorize no request-built SQL. This complements bound-parameter tests and code review, not a general taint-analysis proof.
+
+KEK selection defaults to version 1. Set `TNGO_SOCIAL_TOKEN_KEK_VERSION` only after provisioning the matching server-only `TNGO_SOCIAL_TOKEN_KEK_VN` binding. Readers choose the envelope's version and fail closed if its key is missing. `rewrapChannelSecret` verifies the old context and returns a freshly encrypted envelope; the caller must persist it with its existing compare-and-swap version check. Retain old keys until all relevant envelopes and retained recovery requirements have been reconciled. No secret, rotation or live setting was changed here.

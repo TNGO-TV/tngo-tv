@@ -17,7 +17,12 @@ export async function GET(request: Request, context: RouteContext) {
   const auth = await requireBrandChannel(request, slug);
   if (auth.response) return auth.response;
   try {
-    return creatorSubmissionResponse(await listCreatorSubmissions(auth.channel.id));
+    return creatorSubmissionResponse(
+      await listCreatorSubmissions(
+        auth.channel.id,
+        new URL(request.url).searchParams.get("cursor"),
+      ),
+    );
   } catch (reason) {
     const failureResponse = brandStudioError(reason);
     if (

@@ -5,13 +5,16 @@ import {
   startBillingPayment,
   cancelBillingOrder,
 } from "../native-billing";
-export async function advertising({ db, user, mutation, owner, input }: BillingRequest) {
-  if (!mutation)
-    return json({
-      rows: (await billingOrders(db, owner ? null : user.accountUserId)).filter(
-        (o) => o.kind === "advertising",
-      ),
-    });
+export async function advertising({ db, user, mutation, owner, input, request }: BillingRequest) {
+  if (!mutation) {
+    const rows = await billingOrders(
+      db,
+      owner ? null : user.accountUserId,
+      new URL(request.url).searchParams.get("cursor"),
+      "advertising",
+    );
+    return json({ rows, nextCursor: rows.nextCursor });
+  }
   if (input.action === "create" && owner) return json(await createAdvertisingInvoice(db, input));
   if (input.action === "pay" && !owner)
     return json(await startBillingPayment(db, String(input.id), user.accountUserId, user.email));

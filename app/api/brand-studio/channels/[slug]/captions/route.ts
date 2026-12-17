@@ -20,7 +20,12 @@ export async function GET(request: Request, context: Context) {
   const auth = await requireBrandChannel(request, (await context.params).slug);
   if (auth.response) return auth.response;
   try {
-    return Response.json({ items: await listStudioCaptions(auth, provider()) }, { headers });
+    const items = await listStudioCaptions(
+      auth,
+      provider(),
+      new URL(request.url).searchParams.get("cursor"),
+    );
+    return Response.json({ items, nextCursor: items.nextCursor }, { headers });
   } catch (error) {
     const failureResponse = brandStudioError(error);
     if (

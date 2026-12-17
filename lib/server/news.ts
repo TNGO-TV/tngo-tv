@@ -1,3 +1,4 @@
+import { readPageCursor, cursorPage } from "../domain/page-cursor";
 import { getD1 } from "../../db";
 import { HEADLINE_SERIES, type NewsArticleRecord, type NewsSeries } from "../domain/news";
 
@@ -24,8 +25,14 @@ export async function readPublishedNews<T>(read: (table: string) => Promise<T>):
 }
 
 export async function listNewsArticles(
-  options: { limit?: number; brandSlug?: string; series?: string; section?: string } = {},
-): Promise<NewsArticleRecord[]> {
+  options: {
+    limit?: number;
+    brandSlug?: string;
+    series?: string;
+    section?: string;
+    cursor?: string | null;
+  } = {},
+) {
   const limit = Math.min(Math.max(Math.trunc(options.limit ?? 20) || 20, 1), 50);
   const filter = options.brandSlug
     ? ["brand_slug", options.brandSlug]
@@ -34,13 +41,29 @@ export async function listNewsArticles(
       : options.series
         ? ["series", options.series]
         : null;
-  const where = filter ? `WHERE ${filter[0]}=?` : "";
+  const scope = `news:${filter?.join(":") ?? "all"}`;
+  const after = readPageCursor(options.cursor, scope, () => {
+    throw new Error("INVALID_CURSOR");
+  });
+  const where = filter ? `WHERE ${filter[0]}=? AND` : "WHERE";
   return readPublishedNews(async (table) => {
     const query = getD1().prepare(
-      `SELECT ${NEWS_COLUMNS} FROM ${table} ${where} ORDER BY published_at DESC, slug LIMIT ?`,
+      `SELECT ${NEWS_COLUMNS} FROM ${table} ${where} (? IS NULL OR published_at<? OR (published_at=? AND slug>?)) ORDER BY published_at DESC, slug LIMIT ?`,
     );
-    const statement = filter ? query.bind(filter[1], limit) : query.bind(limit);
-    return (await statement.all<NewsArticleRecord>()).results ?? [];
+    const statement = query.bind(
+      ...(filter ? [filter[1]] : []),
+      after?.[0] ?? null,
+      after?.[0] ?? null,
+      after?.[0] ?? null,
+      after?.[1] ?? null,
+      limit + 1,
+    );
+    return cursorPage(
+      (await statement.all<NewsArticleRecord>()).results ?? [],
+      limit,
+      scope,
+      (row) => [row.publishedAt, row.slug],
+    );
   });
 }
 
@@ -76,12 +99,14 @@ export async function getLatestHeadlineArticle(): Promise<NewsArticleRecord | nu
 }
 
 export async function listNewsSlugs(): Promise<string[]> {
-  const result = await readPublishedNews((table) =>
-    getD1()
-      .prepare(`SELECT slug FROM ${table} ORDER BY edition_date DESC LIMIT 500`)
-      .all<{ slug: string }>(),
-  );
-  return result.results.map((row) => row.slug);
+  const slugs: string[] = [];
+  let cursor: string | null = null;
+  do {
+    const page = await listNewsArticles({ limit: 50, cursor });
+    slugs.push(...page.map((row) => row.slug));
+    cursor = page.nextCursor;
+  } while (cursor);
+  return slugs;
 }
 
 export type NewsSeriesRow = { series: NewsSeries; articles: NewsArticleRecord[] };

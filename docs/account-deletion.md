@@ -33,3 +33,11 @@ Needs from thread 3: erasure/redaction hooks for instructor-owned courses/shared
 ## Export
 
 `/api/account/export` returns a ZIP containing account JSON, account-owned records and the existing Social export. Related Academy records use the same enrolment ownership predicates. Internal credentials, raw provider payloads and private storage/delivery keys are excluded. Large accounts fail explicitly rather than silently truncating above 10,000 rows per table or 20 MB JSON; streaming/batched exports for those accounts remain a limitation.
+
+## Account hardening review candidate
+
+Migration 0240 permits identity-only redaction in reviewed membership, publication attribution and commerce tables. Each exception requires a due deletion acknowledged by Clerk and an internally recorded digest tombstone. Every tenant, relation key, status, content field and financial term must remain unchanged. Normal writes retain the original trigger rules. Instructor names are replaced while shared courses and other learners' entitlements remain intact.
+
+`redactSharedAccountData` handles these local references. External newsletter and commerce erasure uses explicit `AccountErasureHooks` acknowledgements, accepted by the existing purge batch. No provider adapter or acknowledgement is invented: without one the request stays pending. Unrecognized identities in immutable JSON snapshots, rights evidence or other domains also remain pending for their owning service. A digest pointer is pseudonymization, not proof of complete provider erasure. Do not mark these requests complete manually.
+
+The HTTP account download now streams ZIP64 from 256-row reads, including Social data, without the old per-table/20 MiB limits. Cancellation closes the iterator; a mid-stream failure leaves an invalid/incomplete ZIP rather than a successful truncated archive. Reads are sequential and can observe concurrent edits; the download is not an atomic database backup. Internal secret/storage columns remain excluded. Tests independently verify ZIP CRC and content beyond both old limits.

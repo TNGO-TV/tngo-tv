@@ -1,3 +1,5 @@
+import { readPageCursor, cursorPage } from "../../domain/page-cursor";
+import { CommerceError } from "../../domain/commerce-policy";
 import { json, type BillingRequest } from "./response";
 import {
   billingOrders,
@@ -6,40 +8,53 @@ import {
   startBillingPayment,
   cancelBillingOrder,
 } from "../native-billing";
-export async function bookings({ db, user, scope, input, instructor, mutation }: BillingRequest) {
+export async function bookings({
+  db,
+  user,
+  scope,
+  input,
+  instructor,
+  mutation,
+  request,
+}: BillingRequest) {
   if (!mutation) {
-    if (instructor)
-      return json({
-        rows: [
-          ...(
-            await db
-              .prepare(
-                "SELECT o.* FROM billing_orders o WHERE o.beneficiary_account_user_id=? ORDER BY o.created_at DESC LIMIT 100",
-              )
-              .bind(user.accountUserId)
-              .all()
-          ).results,
-          ...(
-            await db
-              .prepare(
-                "SELECT id,title,starts_at,ends_at,amount_minor,currency,'available' AS status FROM billing_availability s WHERE instructor_account_user_id=? AND active=1 AND NOT EXISTS(SELECT 1 FROM billing_orders o WHERE o.slot_id=s.id AND o.status NOT IN('cancelled','refunded','failed','expired')) ORDER BY starts_at LIMIT 100",
-              )
-              .bind(user.accountUserId)
-              .all()
-          ).results,
-        ],
-        availability: (
-          await db
-            .prepare(
-              "SELECT * FROM billing_availability WHERE instructor_account_user_id=? ORDER BY starts_at DESC LIMIT 100",
-            )
-            .bind(user.accountUserId)
-            .all()
-        ).results,
+    if (instructor) {
+      const key = `instructor:${user.accountUserId}`;
+      const after = readPageCursor(new URL(request.url).searchParams.get("cursor"), key, () => {
+        throw new CommerceError("INVALID_CURSOR", 400);
       });
-    return json({
-      rows: (await billingOrders(db, user.accountUserId)).filter((o) => o.kind === "booking"),
-    });
+      const found = (
+        await db
+          .prepare(
+            `SELECT * FROM (
+        SELECT id,title,amount_minor,currency,status,created_at AS page_at,'order:'||id AS page_key,NULL starts_at,NULL ends_at FROM billing_orders WHERE beneficiary_account_user_id=?
+        UNION ALL SELECT id,title,amount_minor,currency,'available',starts_at,'slot:'||id,starts_at,ends_at FROM billing_availability s WHERE instructor_account_user_id=? AND active=1 AND NOT EXISTS(SELECT 1 FROM billing_orders o WHERE o.slot_id=s.id AND o.status NOT IN('cancelled','refunded','failed','expired'))
+      ) WHERE (? IS NULL OR page_at<? OR (page_at=? AND page_key>?)) ORDER BY page_at DESC,page_key LIMIT 101`,
+          )
+          .bind(
+            user.accountUserId,
+            user.accountUserId,
+            after?.[0] ?? null,
+            after?.[0] ?? null,
+            after?.[0] ?? null,
+            after?.[1] ?? null,
+          )
+          .all<{ page_at: string; page_key: string; status: string }>()
+      ).results;
+      const rows = cursorPage(found, 100, key, (row) => [row.page_at, row.page_key]);
+      return json({
+        rows,
+        availability: rows.filter((row) => row.status === "available"),
+        nextCursor: rows.nextCursor,
+      });
+    }
+    const rows = await billingOrders(
+      db,
+      user.accountUserId,
+      new URL(request.url).searchParams.get("cursor"),
+      "booking",
+    );
+    return json({ rows, nextCursor: rows.nextCursor });
   }
   if (input.action === "availability" && instructor)
     return json(await addAvailability(db, user.accountUserId, input));

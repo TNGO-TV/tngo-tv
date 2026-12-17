@@ -154,6 +154,7 @@ export default function CreatorSubmissions({
   openContent: () => void;
 }) {
   const endpoint = `/api/brand-studio/channels/${encodeURIComponent(channelSlug)}/submissions`;
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [items, setItems] = useState<Submission[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -192,24 +193,36 @@ export default function CreatorSubmissions({
     selected && draft && JSON.stringify(draft) !== JSON.stringify(draftOf(selected)),
   );
 
-  const load = useCallback(async () => {
-    const token = ++sequence.current;
-    setLoading(true);
-    setError("");
-    try {
-      const payload = await request<{ items: Submission[] }>(endpoint);
-      if (!alive.current || token !== sequence.current) return;
-      if (!Array.isArray(payload.items))
-        throw new Error("The submission response was incomplete. Please retry.");
-      setItems(payload.items);
-      setLoaded(true);
-    } catch (reason) {
-      if (alive.current && token === sequence.current)
-        setError(reason instanceof Error ? reason.message : "Submissions could not be loaded.");
-    } finally {
-      if (alive.current && token === sequence.current) setLoading(false);
-    }
-  }, [endpoint]);
+  const load = useCallback(
+    async (cursor?: string) => {
+      const token = ++sequence.current;
+      setLoading(true);
+      setError("");
+      try {
+        const payload = await request<{ items: Submission[]; nextCursor?: string | null }>(
+          endpoint + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+        );
+        if (!alive.current || token !== sequence.current) return;
+        if (!Array.isArray(payload.items))
+          throw new Error("The submission response was incomplete. Please retry.");
+        setItems((previous) =>
+          cursor
+            ? [...previous, ...payload.items].filter(
+                (item, index, all) => all.findIndex((row) => row.id === item.id) === index,
+              )
+            : payload.items,
+        );
+        setNextCursor(payload.nextCursor ?? null);
+        setLoaded(true);
+      } catch (reason) {
+        if (alive.current && token === sequence.current)
+          setError(reason instanceof Error ? reason.message : "Submissions could not be loaded.");
+      } finally {
+        if (alive.current && token === sequence.current) setLoading(false);
+      }
+    },
+    [endpoint],
+  );
 
   useEffect(() => {
     alive.current = true;
@@ -383,6 +396,15 @@ export default function CreatorSubmissions({
             </button>
           )}
         </div>
+      )}
+      {nextCursor && (
+        <button
+          type="button"
+          disabled={loading || Boolean(busy)}
+          onClick={() => void load(nextCursor)}
+        >
+          Load more submissions
+        </button>
       )}
       {notice && <div role="status">{notice}</div>}
       {loading ? (

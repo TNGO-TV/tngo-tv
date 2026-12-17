@@ -4,6 +4,11 @@ import { DatabaseSync } from "node:sqlite";
 import { readFile, readdir } from "node:fs/promises";
 import ts from "typescript";
 export async function load(relative, dependencies = {}) {
+  dependencies = { ...(await import("../../lib/domain/page-cursor.ts")), ...dependencies };
+  if (relative === "lib/server/account-deletion.ts") {
+    const crypto = await load("lib/server/crypto.ts");
+    dependencies = { ...(await load("lib/server/account-redaction.ts", crypto)), ...dependencies };
+  }
   const source = await readFile(new URL("../../" + relative, import.meta.url), "utf8");
   const ast = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
   const body = ast.statements
@@ -138,23 +143,43 @@ export async function studiosFixture() {
   ])
     Object.assign(deps, await load(file, deps));
   // Exercise the enquiry flow using test addresses and the migrated channel identity.
-  const enquiryChannel = raw.prepare(
-    "SELECT id, slug, name FROM channels WHERE slug = 'pof-usa'",
-  ).get();
-  const disclosure = raw.prepare(
-    "SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id = ? AND disclosure_kind = 'official_channel_authorship' AND status = 'active' ORDER BY version DESC LIMIT 1",
-  ).get(enquiryChannel.id);
-  deps.launchManufacturerChannels = [{
-    ...enquiryChannel,
-    channelPath: "/brands/" + enquiryChannel.slug,
-    officialChannelDisclosure: disclosure.disclosure_text,
-    contact: { officialUrl: "https://example.test", recipients: [{ id: "sales", label: "Sales", email: "sales@fixture.test" }] },
-    hero: { image: "/brands/pof/media/synthetic-fixture.webp", alt: "Fixture artwork", position: "center" },
-    logo: { card: "", hero: "", compact: "", alt: "", surface: "light" },
-  }];
+  const enquiryChannel = raw
+    .prepare("SELECT id, slug, name FROM channels WHERE slug = 'pof-usa'")
+    .get();
+  const disclosure = raw
+    .prepare(
+      "SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id = ? AND disclosure_kind = 'official_channel_authorship' AND status = 'active' ORDER BY version DESC LIMIT 1",
+    )
+    .get(enquiryChannel.id);
+  deps.launchManufacturerChannels = [
+    {
+      ...enquiryChannel,
+      channelPath: "/brands/" + enquiryChannel.slug,
+      officialChannelDisclosure: disclosure.disclosure_text,
+      contact: {
+        officialUrl: "https://example.test",
+        recipients: [{ id: "sales", label: "Sales", email: "sales@fixture.test" }],
+      },
+      hero: {
+        image: "/brands/pof/media/synthetic-fixture.webp",
+        alt: "Fixture artwork",
+        position: "center",
+      },
+      logo: { card: "", hero: "", compact: "", alt: "", surface: "light" },
+    },
+  ];
   const second = raw.prepare("SELECT id, slug, name FROM channels WHERE slug='hardy-rifles'").get();
-  const secondDisclosure = raw.prepare("SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id=? AND disclosure_kind='official_channel_authorship' AND status='active' ORDER BY version DESC LIMIT 1").get(second.id);
-  deps.launchManufacturerChannels.push({...deps.launchManufacturerChannels[0], ...second, channelPath: "/brands/"+second.slug, officialChannelDisclosure: secondDisclosure.disclosure_text});
+  const secondDisclosure = raw
+    .prepare(
+      "SELECT disclosure_text FROM channel_relationship_disclosures WHERE channel_id=? AND disclosure_kind='official_channel_authorship' AND status='active' ORDER BY version DESC LIMIT 1",
+    )
+    .get(second.id);
+  deps.launchManufacturerChannels.push({
+    ...deps.launchManufacturerChannels[0],
+    ...second,
+    channelPath: "/brands/" + second.slug,
+    officialChannelDisclosure: secondDisclosure.disclosure_text,
+  });
   const profileStudio = await load("lib/server/brand-studio.ts", deps);
   Object.assign(
     deps,

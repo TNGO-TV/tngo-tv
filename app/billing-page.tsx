@@ -90,16 +90,29 @@ function BillingSessionPage(
   );
   const router = useRouter();
   const pathname = usePathname() || "/account";
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>([]),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
-  async function refresh(signal?: AbortSignal) {
+  async function refresh(signal?: AbortSignal, cursor?: string) {
     if (p.scope !== "availability" && !current()) return;
-    const res = await fetch("/api/billing/" + p.scope, { cache: "no-store", signal });
+    const res = await fetch(
+      "/api/billing/" + p.scope + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+      { cache: "no-store", signal },
+    );
     if (!mounted.current || (p.scope !== "availability" && !current())) return;
     if (res.ok) {
-      const data = (await res.json()) as { rows?: Row[] };
-      if (mounted.current && (p.scope === "availability" || current())) setRows(data.rows ?? []);
+      const data = (await res.json()) as { rows?: Row[]; nextCursor?: string | null };
+      if (mounted.current && (p.scope === "availability" || current())) {
+        setRows((previous) =>
+          cursor
+            ? [...previous, ...(data.rows ?? [])].filter(
+                (row, index, all) => all.findIndex((r) => r.id === row.id) === index,
+              )
+            : (data.rows ?? []),
+        );
+        setNextCursor(data.nextCursor ?? null);
+      }
     } else setNotice(res.status === 403 ? "Access required" : "Unavailable");
   }
   useEffect(() => {
@@ -109,9 +122,11 @@ function BillingSessionPage(
         .then(async (res) => {
           if (!controller.signal.aborted && (p.scope === "availability" || current())) {
             if (res.ok) {
-              const data = (await res.json()) as { rows?: Row[] };
-              if (!controller.signal.aborted && (p.scope === "availability" || current()))
+              const data = (await res.json()) as { rows?: Row[]; nextCursor?: string | null };
+              if (!controller.signal.aborted && (p.scope === "availability" || current())) {
                 setRows(data.rows ?? []);
+                setNextCursor(data.nextCursor ?? null);
+              }
             } else setNotice(res.status === 403 ? "Access required" : "Unavailable");
           }
         })
@@ -444,6 +459,25 @@ function BillingSessionPage(
             </ul>
           ) : (
             <p className="tv-empty">{p.empty ?? "Nothing here yet."}</p>
+          )}
+          {nextCursor && (
+            <button
+              type="button"
+              className="tv-btn-lime"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await refresh(undefined, nextCursor);
+                } catch {
+                  setNotice("Unavailable");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Load more
+            </button>
           )}
         </div>
       </section>

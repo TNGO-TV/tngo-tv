@@ -30,6 +30,9 @@ declare global {
       MUX_SIGNING_PRIVATE_KEY?: string;
       MUX_WEBHOOK_SECRET?: string;
       TNGO_SOCIAL_TOKEN_KEK_V1?: string;
+      /** Current write version; older configured KEKs remain read-only for rotation. */
+      TNGO_SOCIAL_TOKEN_KEK_VERSION?: string;
+      TNGO_SOCIAL_TOKEN_KEK_V2?: string;
       YOUTUBE_OAUTH_CLIENT_ID?: string;
       YOUTUBE_OAUTH_CLIENT_SECRET?: string;
       SOCIAL_DISPATCH_ENABLED?: string;
