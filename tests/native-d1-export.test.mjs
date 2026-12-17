@@ -12,7 +12,7 @@ test(
   "native export HTTP contract and full 0242 SQL recovery with real encryption",
   { timeout: 180000 },
   () => {
-    const root = mkdtempSync(join(tmpdir(), "tngo-native-export-"));
+    const root = mkdtempSync(join(tmpdir(), "d1-export-"));
     const source = new DatabaseSync(join(root, "source.sqlite"));
     try {
       source.exec("PRAGMA foreign_keys=ON");

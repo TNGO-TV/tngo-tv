@@ -29,7 +29,9 @@ def main(root, source_path):
     spec.loader.exec_module(recovery)
     plaintext = root / 'database.json'
     plaintext_hash = sha(plaintext)
-    keyhome = root / 'ephemeral-proof-key'
+    # Keep all GnuPG Unix socket names below sockaddr_un's length limit,
+    # including when cloud-verify supplies a longer workspace TMPDIR.
+    keyhome = root / 'gpg'
     keyhome.mkdir(mode=0o700)
     # This identity and private key exist only in the disposable synthetic proof.
     gpg = ['gpg', '--batch', '--homedir', str(keyhome)]
