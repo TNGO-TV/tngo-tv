@@ -270,16 +270,7 @@ jobs:
           path: artifacts/browser-smoke/
 
   verify:
-    needs:
-      [
-        checks,
-        tests,
-        rendered-pages,
-        security,
-        static-analysis,
-        browser-journeys,
-        browser-accessibility,
-      ]
+    needs: [checks, tests, rendered-pages, security, static-analysis, browser-journeys, browser-accessibility]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
