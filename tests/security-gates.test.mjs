@@ -70,7 +70,16 @@ test("security jobs gate promotion and the backup workflow never triggers on pul
   assert.match(verify, /npm audit --omit=dev --audit-level=high/);
   assert.match(verify, /gitleaks_8\.30\.1_linux_x64\.tar\.gz/);
   assert.match(verify, /sha256sum -c/);
-  assert.match(verify, /needs: \[checks, tests, rendered-pages, security, static-analysis\]/);
+  const gates = [...verify.matchAll(/needs: \[([^\]]+)\]/g)].map((m) =>
+    m[1].split(",").map((v) => v.trim()),
+  );
+  assert.ok(
+    gates.some((gate) =>
+      ["checks", "tests", "rendered-pages", "security", "static-analysis"].every((job) =>
+        gate.includes(job),
+      ),
+    ),
+  );
   assert.match(verify, /needs.security.result/);
   assert.match(verify, /needs.static-analysis.result/);
   const backup = readFileSync(".github/workflows/d1-backup.yml", "utf8");
