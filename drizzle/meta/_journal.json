@@ -1051,6 +1051,13 @@
       "when": 1797178500000,
       "tag": "0239_fix_la28_host_places_copy",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "6",
+      "when": 1797178600000,
+      "tag": "0240_news_austin_buschman_spotlight",
+      "breakpoints": true
     }
   ]
 }

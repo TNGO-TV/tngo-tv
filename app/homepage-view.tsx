@@ -782,36 +782,43 @@ export function HomepageView(props: {
             </div>
 
             <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {/* Featured Shooter */}
+              {/* Player Spotlight / Featured Shooter */}
               <article className="flex flex-col justify-between border border-tv-line bg-tv-panel">
                 <div>
-                  <SlotVisual record={introRecord} fallbackLabel="FEATURED SHOOTER" />
+                  <SlotVisual record={introRecord} fallbackLabel="PLAYER SPOTLIGHT" />
                   <div className="p-6">
                     <span className="tv-mono text-xs font-semibold text-tv-lime">
-                      FEATURED SHOOTER
+                      PLAYER SPOTLIGHT · 2026 PRS CHAMPION
                     </span>
                     <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                      Competitors, Builders &amp; Field Marksmen
+                      <Link
+                        prefetch={false}
+                        href="/news/austin-buschman-2026-prs-champion-profile"
+                        className="text-white transition-colors hover:text-tv-lime"
+                      >
+                        Austin Buschman: The Left-Handed Engineer Who Ran the Table
+                      </Link>
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                      Explore TNGO Social and the sporting calendar.
+                      A perfect 500-point season, a second Golden Bullet, and a third straight IPRF
+                      world title—from a shooter who relearned the rifle on his weak side.
                     </p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 border-t border-tv-line px-6 py-4">
                   <Link
                     prefetch={false}
-                    href="/social"
+                    href="/news/austin-buschman-2026-prs-champion-profile"
                     className="tv-btn-lime !min-h-[40px] !text-xs"
                   >
-                    Follow on Social
+                    Read Full Profile
                   </Link>
                   <Link
                     prefetch={false}
-                    href="/calendar"
+                    href="/events"
                     className="tv-btn-ghost !min-h-[40px] !text-xs"
                   >
-                    Match Schedule
+                    2027 Match Schedule
                   </Link>
                 </div>
               </article>
