@@ -78,7 +78,11 @@ test("Brand Onboarding Pack creates D1 record, caps featured products at 4, stor
   assert.equal(stored.size, 1);
 
   const list = await packs.listBrandOnboardingPacks(db);
-  assert.ok(list.some((item) => item.id === "pack_berger_bullets"));
+  const berger = list.find((item) => item.id === "pack_berger_bullets");
+  assert.ok(berger);
+  assert.equal(berger.bannerUrl, "/branding/channels/berger-bullets/hero.webp");
+  assert.equal(berger.logoUrl, "/branding/channels/berger-bullets/logo.webp");
+  assert.equal(berger.markUrl, "/branding/channels/berger-bullets/logo.webp");
   const found = list.find((item) => item.id === created.id);
   assert.ok(found);
   // Strictly capped at 4 featured products

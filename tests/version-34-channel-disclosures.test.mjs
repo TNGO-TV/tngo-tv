@@ -86,6 +86,12 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
       status: "active",
     },
     {
+      slug: "berger-bullets",
+      disclosureText: "Official Berger Bullets manufacturer channel on TNGO.TV.",
+      version: 1,
+      status: "active",
+    },
+    {
       slug: "grayboe-rifle-stocks",
       disclosureText: "From Grayboe Rifle Stocks’ official channel.",
       version: 3,

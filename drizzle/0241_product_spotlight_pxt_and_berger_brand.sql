@@ -76,7 +76,7 @@ SELECT
   'active',
   'standard_channel_v1',
   1,
-  'brand-studio-v1',
+  'manufacturer_media_terms_v1',
   'system:launch',
   'system:launch',
   1,
