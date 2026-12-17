@@ -415,24 +415,24 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
   },
   {
     slot: "intro",
-    image: "/homepage/featured-athlete.webp",
+    image: "/news/launch/austin-buschman-2026-prs-champion.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
     title: "",
-    alt: "TNGO Featured Athlete",
-    href: "",
+    alt: "Austin Buschman — 2026 PRS Champion Player Spotlight",
+    href: "/news/austin-buschman-2026-prs-champion-profile",
     published: 1,
   },
   {
     slot: "product-spotlight",
-    image: "/homepage/product-spotlight.webp",
+    image: "/news/launch/proof-research-pxt-barrels.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
     title: "Product Spotlight",
-    alt: "TNGO Product Spotlight",
-    href: "",
+    alt: "PROOF Research PXT Barrel Technology on TNGO.TV",
+    href: "/news/proof-research-pxt-barrels",
     published: 1,
   },
   {
@@ -826,25 +826,7 @@ export function HomepageView(props: {
               {/* Product Spotlight */}
               <article className="flex flex-col justify-between border border-tv-line bg-tv-panel">
                 <div>
-                  {brandSpotlightRecord ? (
-                    <SlotVisual record={brandSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
-                  ) : (
-                    <Link
-                      prefetch={false}
-                      href="/news/proof-research-pxt-barrels"
-                      className="block aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/news/launch/proof-research-pxt-barrels.webp"
-                        alt="PROOF Research PXT Barrel Technology on TNGO.TV"
-                        width={1920}
-                        height={1080}
-                        loading="lazy"
-                        className="h-full w-full object-contain object-center"
-                      />
-                    </Link>
-                  )}
+                  <SlotVisual record={brandSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
                   <div className="p-6">
                     <span className="tv-mono text-xs font-semibold text-tv-lime">
                       PRODUCT SPOTLIGHT · PROOF RESEARCH
