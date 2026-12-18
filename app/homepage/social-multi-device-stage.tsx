@@ -52,8 +52,8 @@ export function SocialMultiDeviceStage() {
             </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/homepage/hero.webp"
-              alt="TNGO widescreen film playing on TV"
+              src="/homepage/tv-stage-film.webp"
+              alt="TNGO widescreen sport shooting film playing on TV"
               loading="lazy"
               className="smd-mediaImg"
             />

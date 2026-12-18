@@ -169,94 +169,96 @@ export function LiveBroadcastTrailer({
           </h2>
         </div>
 
-        <div className="lbt-stageWrap">
-          <div className="lbt-stage">
-            {record?.playbackEndpoint ? (
-              <FilmPlayer
-                title={record.title || "TNGO Live Broadcasts Trailer"}
-                endpoint={record.playbackEndpoint}
-                poster={resolvedPoster}
-              />
-            ) : resolvedVideoSrc ? (
-              <video
-                ref={videoRef}
-                key={resolvedVideoSrc}
-                src={resolvedVideoSrc}
-                poster={resolvedPoster}
-                autoPlay
-                muted={muted}
-                loop
-                playsInline
-                preload="metadata"
-                aria-label={record?.alt || record?.title || "TNGO Live Broadcasts Trailer"}
-                className="lbt-media"
-              />
-            ) : resolvedPoster ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={resolvedPoster}
-                alt={record?.alt || record?.title || "TNGO Live Broadcasts"}
-                loading="lazy"
-                className="lbt-media"
-              />
-            ) : (
-              <div className="lbt-stageEmpty" aria-hidden="true" />
-            )}
+        <div className="lbt-grid">
+          <div className="lbt-stageWrap">
+            <div className="lbt-stage">
+              {record?.playbackEndpoint ? (
+                <FilmPlayer
+                  title={record.title || "TNGO Live Broadcasts Trailer"}
+                  endpoint={record.playbackEndpoint}
+                  poster={resolvedPoster}
+                />
+              ) : resolvedVideoSrc ? (
+                <video
+                  ref={videoRef}
+                  key={resolvedVideoSrc}
+                  src={resolvedVideoSrc}
+                  poster={resolvedPoster}
+                  autoPlay
+                  muted={muted}
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={record?.alt || record?.title || "TNGO Live Broadcasts Trailer"}
+                  className="lbt-media"
+                />
+              ) : resolvedPoster ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={resolvedPoster}
+                  alt={record?.alt || record?.title || "TNGO Live Broadcasts"}
+                  loading="lazy"
+                  className="lbt-media"
+                />
+              ) : (
+                <div className="lbt-stageEmpty" aria-hidden="true" />
+              )}
+            </div>
+
+            {resolvedVideoSrc && !record?.playbackEndpoint ? (
+              <div className="lbt-controlBar">
+                <span className="lbt-barMeta">
+                  <span className="lbt-barDot" aria-hidden="true" />
+                  <span>BROADCAST TELEMETRY FEED · 16:9 HD</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  className="lbt-soundBtn"
+                  aria-pressed={!muted}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    {muted ? (
+                      <>
+                        <line x1="22" y1="9" x2="16" y2="15" />
+                        <line x1="16" y1="9" x2="22" y2="15" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                      </>
+                    )}
+                  </svg>
+                  <span>{muted ? "Sound Off · Tap to Unmute" : "Sound On · Mute"}</span>
+                </button>
+              </div>
+            ) : null}
           </div>
 
-          {resolvedVideoSrc && !record?.playbackEndpoint ? (
-            <div className="lbt-controlBar">
-              <span className="lbt-barMeta">
-                <span className="lbt-barDot" aria-hidden="true" />
-                <span>BROADCAST TELEMETRY FEED · 16:9 HD</span>
-              </span>
-              <button
-                type="button"
-                onClick={toggleSound}
-                className="lbt-soundBtn"
-                aria-pressed={!muted}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  {muted ? (
-                    <>
-                      <line x1="22" y1="9" x2="16" y2="15" />
-                      <line x1="16" y1="9" x2="22" y2="15" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                    </>
-                  )}
-                </svg>
-                <span>{muted ? "Sound Off · Tap to Unmute" : "Sound On · Mute"}</span>
-              </button>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="lbt-pillarsGrid">
-          {BROADCAST_TELEMETRY_PILLARS.map((pillar) => (
-            <article key={pillar.code} className="lbt-pillarCard">
-              <div className="lbt-pillarTop">
-                <p className="lbt-pillarCode">{pillar.code}</p>
-                <TelemetryIcon kind={pillar.icon} />
-              </div>
-              <h3 className="lbt-pillarName">{pillar.title}</h3>
-              <p className="lbt-pillarBody">{pillar.body}</p>
-            </article>
-          ))}
+          <div className="lbt-pillarsGrid">
+            {BROADCAST_TELEMETRY_PILLARS.map((pillar) => (
+              <article key={pillar.code} className="lbt-pillarCard">
+                <div className="lbt-pillarTop">
+                  <p className="lbt-pillarCode">{pillar.code}</p>
+                  <TelemetryIcon kind={pillar.icon} />
+                </div>
+                <h3 className="lbt-pillarName">{pillar.title}</h3>
+                <p className="lbt-pillarBody">{pillar.body}</p>
+              </article>
+            ))}
+          </div>
         </div>
 
         <div className="lbt-actions">

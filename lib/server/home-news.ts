@@ -18,6 +18,7 @@ export function homeNewsStory(a: NewsArticleRecord): HomeNewsStory {
     slug: a.slug,
     series: a.series,
     headline: a.headline,
+    blurb: a.blurb || a.leadStory || undefined,
     date: a.editionDate,
     href: articlePath(a.slug),
     image: hasNewsPhoto(a) ? articleImage(a, 1280) : null,
