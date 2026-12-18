@@ -243,36 +243,29 @@ function SlotVisual({
 
 function NewsStoryRow({ story }: { story: HomeNewsStory }) {
   return (
-    <article className="grid grid-cols-1 gap-4 py-4 first:pt-0 last:pb-0 sm:grid-cols-[176px_1fr] sm:items-start">
-      <Link
-        prefetch={false}
-        href={story.href}
-        className="block overflow-hidden border border-tv-line bg-tv-ink"
-      >
+    <article className="homeNewsRow">
+      <Link prefetch={false} href={story.href} className="homeNewsThumb">
         {story.image ? (
-          <div className="aspect-video overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={story.image}
-              srcSet={story.srcSet ?? `${story.image} 1x`}
-              alt={story.alt || story.headline}
-              loading="lazy"
-              className="h-full w-full object-contain object-center"
-            />
-          </div>
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={story.image}
+            srcSet={story.srcSet ?? `${story.image} 1x`}
+            alt={story.alt || story.headline}
+            loading="lazy"
+            className="homeNewsThumbImg"
+          />
         ) : (
-          <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
+          <div className="homeCardBackdrop h-full w-full" aria-hidden="true" />
         )}
       </Link>
-      <div className="min-w-0">
-        <p className="tv-mono text-[11px] font-semibold text-tv-lime">{formatDate(story.date)}</p>
-        <Link
-          prefetch={false}
-          href={story.href}
-          className="mt-1 block text-base font-bold leading-snug text-white transition-colors hover:text-tv-lime"
-        >
-          {story.headline}
-        </Link>
+      <div className="homeNewsRowBody">
+        <h3 className="homeNewsRowTitle">
+          <Link prefetch={false} href={story.href}>
+            {story.headline}
+          </Link>
+        </h3>
+        <p className="homeNewsRowDate">{formatDate(story.date)}</p>
+        {story.blurb ? <p className="homeNewsRowExcerpt">{story.blurb}</p> : null}
       </div>
     </article>
   );
@@ -684,8 +677,8 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 4. NEWS & SPOTLIGHTS */}
-        <section id="news" className="homeBand homeBandPanel">
+        {/* 4. LATEST NEWS — SPACIOUS 2-COLUMN EDITORIAL SHOWCASE */}
+        <section id="news" className="homeBand homeBandPanel homeNewsBand">
           <div className="tv-container">
             <div className="homeBandHead">
               <div>
@@ -705,173 +698,122 @@ export function HomepageView(props: {
                   Industry Watch
                 </Link>
                 <Link prefetch={false} href="/news" className="tv-btn-ghost !min-h-[36px] !text-xs">
-                  All News
+                  View All News
                 </Link>
               </div>
             </div>
 
-            {/* Flagship Spotlights: Austin Buschman + PROOF Research PXT */}
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <article className="flex flex-col justify-between border border-tv-line bg-tv-ink">
-                <div>
-                  <SlotVisual record={introRecord} fallbackLabel="PLAYER SPOTLIGHT" />
-                  <div className="p-6">
-                    <span className="tv-mono text-xs font-semibold text-tv-lime">
-                      PLAYER SPOTLIGHT · 2026 PRS CHAMPION
-                    </span>
-                    <h3 className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+            {(() => {
+              const proofStory: HomeNewsStory = {
+                slug: "proof-research-pxt-barrels",
+                series: "products",
+                headline:
+                  "PROOF Research PXT Barrels: What Exponential Twist Rifling Actually Does",
+                blurb:
+                  "Extreme progressive gain-twist rifling, a multi-radius land profile, and a U.S. Army DEVCOM CRADA for 80,000+ psi barrels—what testing proves and what still needs proof.",
+                date: "2026-12-17",
+                href: "/news/proof-research-pxt-barrels",
+                image:
+                  productSpotlightRecord?.image || "/news/launch/proof-research-pxt-barrels.webp",
+                srcSet: productSpotlightRecord?.srcSet,
+                alt: productSpotlightRecord?.alt || "PROOF Research PXT Barrels",
+              };
+              const feedStories = [...(feed.lead ? [feed.lead] : []), ...feed.side].filter(
+                (story) =>
+                  story.slug !== "austin-buschman-2026-prs-champion-profile" &&
+                  story.slug !== "proof-research-pxt-barrels",
+              );
+              const sideStories: HomeNewsStory[] = [proofStory, ...feedStories.slice(0, 2)];
+
+              return (
+                <>
+                  <div className="homeNewsGrid">
+                    {/* LEFT COLUMN: Lead Editorial Feature — Austin Buschman */}
+                    <article className="homeNewsLead">
                       <Link
                         prefetch={false}
                         href="/news/austin-buschman-2026-prs-champion-profile"
-                        className="text-white transition-colors hover:text-tv-lime"
+                        className="homeNewsLeadMedia"
                       >
-                        Austin Buschman: The Left-Handed Engineer Who Ran the Table
+                        {introRecord?.image ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={introRecord.image}
+                            srcSet={introRecord.srcSet ?? `${introRecord.image} 1x`}
+                            alt={
+                              introRecord.alt ||
+                              "Austin Buschman — 2026 PRS Champion shooting left-handed"
+                            }
+                            loading="lazy"
+                            className="homeNewsLeadImg"
+                          />
+                        ) : (
+                          <div className="homeCardBackdrop h-full w-full" aria-hidden="true" />
+                        )}
                       </Link>
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                      A perfect 500-point season, a second Golden Bullet, and a third straight IPRF
-                      world title—from a shooter who relearned the rifle on his weak side.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-3 border-t border-tv-line px-6 py-4">
-                  <Link
-                    prefetch={false}
-                    href="/news/austin-buschman-2026-prs-champion-profile"
-                    className="tv-btn-lime !min-h-[40px] !text-xs"
-                  >
-                    Read Full Profile
-                  </Link>
-                  <Link
-                    prefetch={false}
-                    href="/news?category=sport"
-                    className="tv-btn-ghost !min-h-[40px] !text-xs"
-                  >
-                    Sport Shooting
-                  </Link>
-                </div>
-              </article>
-
-              <article className="flex flex-col justify-between border border-tv-line bg-tv-ink">
-                <div>
-                  <SlotVisual record={productSpotlightRecord} fallbackLabel="PRODUCT SPOTLIGHT" />
-                  <div className="p-6">
-                    <span className="tv-mono text-xs font-semibold text-tv-lime">
-                      PRODUCT SPOTLIGHT · PROOF RESEARCH
-                    </span>
-                    <h3 className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
-                      <Link
-                        prefetch={false}
-                        href="/news/proof-research-pxt-barrels"
-                        className="text-white transition-colors hover:text-tv-lime"
-                      >
-                        PROOF Research PXT Barrels: What Exponential Twist Rifling Actually Does
-                      </Link>
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                      Extreme progressive gain-twist rifling, a multi-radius land profile, and a
-                      U.S. Army DEVCOM CRADA for 80,000+ psi barrels—what testing proves and what
-                      still needs proof.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-3 border-t border-tv-line px-6 py-4">
-                  <Link
-                    prefetch={false}
-                    href="/news/proof-research-pxt-barrels"
-                    className="tv-btn-lime !min-h-[40px] !text-xs"
-                  >
-                    Read Product Spotlight
-                  </Link>
-                  <Link
-                    prefetch={false}
-                    href="/brands/proof-research"
-                    className="tv-btn-ghost !min-h-[40px] !text-xs"
-                  >
-                    PROOF Channel
-                  </Link>
-                </div>
-              </article>
-            </div>
-
-            {/* Latest Sport Shooting & Industry Watch Stories */}
-            {feed.lead ? (
-              <div className="mt-8 grid grid-cols-1 gap-8 border-t border-tv-line pt-8 lg:grid-cols-12 lg:items-start">
-                <article className="lg:col-span-6">
-                  <Link
-                    prefetch={false}
-                    href={feed.lead.href}
-                    className="block overflow-hidden border border-tv-line bg-tv-ink"
-                  >
-                    {feed.lead.image ? (
-                      <div className="aspect-video overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={feed.lead.image}
-                          srcSet={feed.lead.srcSet ?? `${feed.lead.image} 1x`}
-                          alt={feed.lead.alt || feed.lead.headline}
-                          className="h-full w-full object-contain object-center"
-                        />
+                      <h3 className="homeNewsLeadTitle">
+                        <Link
+                          prefetch={false}
+                          href="/news/austin-buschman-2026-prs-champion-profile"
+                        >
+                          Austin Buschman: The Left-Handed Engineer Who Ran the Table
+                        </Link>
+                      </h3>
+                      <p className="homeNewsLeadDate">
+                        DEC 17, 2026 · PLAYER SPOTLIGHT · 2026 PRS CHAMPION
+                      </p>
+                      <p className="homeNewsLeadCopy">
+                        A perfect 500-point season, a second Golden Bullet, and a third straight
+                        IPRF world title—from a shooter who relearned the rifle on his weak side.
+                      </p>
+                      <div className="homeNewsLeadActions">
+                        <Link
+                          prefetch={false}
+                          href="/news/austin-buschman-2026-prs-champion-profile"
+                          className="tv-btn-lime"
+                        >
+                          Read Article
+                        </Link>
                       </div>
-                    ) : (
-                      <div className="homeCardBackdrop aspect-video" aria-hidden="true" />
-                    )}
-                  </Link>
-                  <p className="tv-mono mt-4 text-xs font-semibold text-tv-lime">
-                    {formatDate(feed.lead.date)}
-                  </p>
-                  <h3 className="mt-1.5 text-xl font-bold leading-snug text-white">
-                    <Link
-                      prefetch={false}
-                      href={feed.lead.href}
-                      className="text-white transition-colors hover:text-tv-lime"
-                    >
-                      {feed.lead.headline}
-                    </Link>
-                  </h3>
-                  <div className="mt-4">
-                    <Link
-                      prefetch={false}
-                      href={feed.lead.href}
-                      className="tv-btn-lime !min-h-[40px] !text-xs"
-                    >
-                      Read Article
-                    </Link>
-                  </div>
-                </article>
+                    </article>
 
-                <div className="flex flex-col lg:col-span-6">
-                  {feed.side.slice(0, 4).map((story) => (
-                    <div key={story.slug} className="border-t border-tv-line first:border-t-0">
-                      <NewsStoryRow story={story} />
+                    {/* RIGHT COLUMN: 3 Spacious Stacked Editorial Rows (Zero Duplicates) */}
+                    <div className="homeNewsStack">
+                      {sideStories.map((story) => (
+                        <NewsStoryRow key={story.slug} story={story} />
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="mt-6 grid grid-cols-1 gap-4 border-t border-tv-line pt-6 md:grid-cols-3">
-                {NEWS_DESKS.map((desk) => (
-                  <Link
-                    key={desk.title}
-                    prefetch={false}
-                    href={desk.href}
-                    section="homepage"
-                    className="flex flex-col justify-between border border-tv-line bg-tv-ink p-5 transition-colors hover:border-tv-lime"
-                  >
-                    <div>
-                      <span className="tv-mono text-[11px] font-semibold text-tv-lime">
-                        {desk.eyebrow}
-                      </span>
-                      <h3 className="mt-1.5 text-base font-bold text-white">{desk.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">{desk.desc}</p>
+                  </div>
+
+                  {feedStories.length === 0 ? (
+                    <div className="mt-10 grid grid-cols-1 gap-4 border-t border-tv-line pt-8 md:grid-cols-3">
+                      {NEWS_DESKS.map((desk) => (
+                        <Link
+                          key={desk.title}
+                          prefetch={false}
+                          href={desk.href}
+                          section="homepage"
+                          className="flex flex-col justify-between border border-tv-line bg-tv-ink p-5 transition-colors hover:border-tv-lime"
+                        >
+                          <div>
+                            <span className="tv-mono text-[11px] font-semibold text-tv-lime">
+                              {desk.eyebrow}
+                            </span>
+                            <h3 className="mt-1.5 text-base font-bold text-white">{desk.title}</h3>
+                            <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
+                              {desk.desc}
+                            </p>
+                          </div>
+                          <span className="tv-mono mt-4 text-[11px] font-semibold text-tv-lime">
+                            Open Desk →
+                          </span>
+                        </Link>
+                      ))}
                     </div>
-                    <span className="tv-mono mt-4 text-[11px] font-semibold text-tv-lime">
-                      Open Desk →
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
+                  ) : null}
+                </>
+              );
+            })()}
           </div>
         </section>
 

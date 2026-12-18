@@ -48,11 +48,25 @@
   color: #ffffff;
 }
 
+.lbt-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+@media (min-width: 1024px) {
+  .lbt-grid {
+    grid-template-columns: minmax(0, 1fr) 336px;
+    gap: 16px;
+    align-items: stretch;
+  }
+}
+
 .lbt-stageWrap {
-  margin-top: 14px;
-  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: min(100%, calc((100svh - 210px) * 16 / 9));
   border: 1px solid #262a30;
   background: #0b0c0e;
   overflow: hidden;
@@ -89,6 +103,7 @@
   padding: 10px 16px;
   border-top: 1px solid #262a30;
   background: #141619;
+  margin-top: auto;
 }
 
 .lbt-barMeta {
@@ -152,27 +167,21 @@
 .lbt-pillarsGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 10px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 640px) and (max-width: 1023px) {
   .lbt-pillarsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .lbt-pillarsGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .lbt-pillarCard {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 16px;
   border: 1px solid #262a30;
   background: #141619;
   transition: border-color 0.15s ease;

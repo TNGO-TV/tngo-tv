@@ -60,6 +60,7 @@ export type HomeNewsStory = {
   slug: string;
   series: string;
   headline: string;
+  blurb?: string;
   date: string;
   href: string;
   image: string | null;
