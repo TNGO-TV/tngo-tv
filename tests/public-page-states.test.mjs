@@ -192,6 +192,8 @@ const loadHomeView = (viewport) =>
     CalendarShowcase: () => React.createElement("div", { "data-calendar-showcase": "home" }),
     LiveBroadcastTrailer: () =>
       React.createElement("section", { "data-live-broadcast-trailer": "home" }),
+    SocialMultiDeviceStage: () =>
+      React.createElement("div", { "data-social-multi-device-stage": "home" }),
     isDirectVideoUrl: (u) => typeof u === "string" && /\.(mp4|webm)(\?|$)/i.test(u),
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
     hasCustomerSession: () => false,

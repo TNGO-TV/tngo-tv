@@ -7,10 +7,8 @@
 .sportsHero {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(56px, 8vw, 96px) clamp(44px, 6vw, 72px);
-  background:
-    radial-gradient(ellipse 70% 80% at 80% 15%, rgb(197 218 32 / 0.1) 0%, transparent 62%),
-    linear-gradient(180deg, var(--color-tv-panel) 0%, var(--color-tv-ink) 100%);
+  padding-block: clamp(40px, 6vw, 64px) clamp(32px, 5vw, 52px);
+  background: var(--color-tv-ink);
   border-bottom: 1px solid var(--color-tv-line);
 }
 .sportsHeroInner {
@@ -44,12 +42,12 @@
   line-height: 1.6;
 }
 .sportsSection {
-  padding-block: clamp(40px, 5vw, 64px);
-  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  padding-block: clamp(32px, 4vw, 52px);
+  border-bottom: 1px solid #262a30;
 }
 .sportsSection:last-child {
   border-bottom: 0;
-  padding-bottom: 84px;
+  padding-bottom: 72px;
 }
 .sportsSectionHead {
   display: flex;
@@ -71,27 +69,21 @@
 .sportsPillarGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 .sportsPillarCard {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
-  padding: 28px;
-  border: 1px solid var(--color-tv-line);
-  border-top: 2px solid rgb(197 218 32 / 0.55);
-  border-radius: 10px;
-  background: var(--color-tv-panel);
-  transition:
-    border-color 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid #262a30;
+  border-radius: 0;
+  background: #141619;
+  transition: border-color 140ms ease;
 }
 .sportsPillarCard:hover {
   border-color: var(--color-tv-lime);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgb(0 0 0 / 0.35);
 }
 .sportsPillarCard h2 {
   margin: 0 0 10px;
@@ -107,22 +99,22 @@
 .sportsCardGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 .sportsItemCard {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 22px 24px;
-  border: 1px solid var(--color-tv-line);
-  border-radius: 10px;
-  background: var(--color-tv-panel);
+  border: 1px solid #262a30;
+  border-radius: 0;
+  background: #141619;
   transition:
-    border-color 180ms ease,
-    background-color 180ms ease;
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 .sportsItemCard:hover {
-  border-color: rgb(197 218 32 / 0.65);
+  border-color: var(--color-tv-lime);
   background: var(--color-tv-raised);
 }
 .sportsItemMeta {

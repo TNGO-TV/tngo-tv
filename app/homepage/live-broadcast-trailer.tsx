@@ -43,69 +43,78 @@ export const BROADCAST_TELEMETRY_PILLARS: ReadonlyArray<{
 function TelemetryIcon({ kind }: { kind: TelemetryIconKind }) {
   if (kind === "biometrics") {
     return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="lbt-pillarIcon"
-        aria-hidden="true"
-      >
-        <path d="M2 12h4l2.5-6 4 12 2.5-6H22" />
+      <svg viewBox="0 0 28 28" fill="none" className="lbt-pillarIcon" aria-hidden="true">
+        <rect
+          x="2"
+          y="2"
+          width="24"
+          height="24"
+          rx="5"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          opacity="0.35"
+        />
+        <path
+          d="M5 15h4l2.2-6 3.1 11 2.5-6.5L18.5 15H23"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+        />
+        <rect x="20.5" y="13.5" width="3" height="3" rx="0.8" fill="currentColor" />
       </svg>
     );
   }
   if (kind === "split-cam") {
     return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="lbt-pillarIcon"
-        aria-hidden="true"
-      >
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <circle cx="16.5" cy="12" r="2" />
+      <svg viewBox="0 0 28 28" fill="none" className="lbt-pillarIcon" aria-hidden="true">
+        <rect x="2" y="4" width="11" height="20" rx="3" stroke="currentColor" strokeWidth="1.8" />
+        <rect x="15" y="4" width="11" height="20" rx="3" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="20.5" cy="14" r="2.6" stroke="currentColor" strokeWidth="1.7" />
+        <path
+          d="M20.5 9v2M20.5 17v2M17 14h1.5M22.5 14H24"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <rect x="5.5" y="11" width="4" height="6" rx="1" fill="currentColor" />
       </svg>
     );
   }
   if (kind === "shot-tracer") {
     return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="lbt-pillarIcon"
-        aria-hidden="true"
-      >
-        <path d="M3 17c4.5-9.5 10.5-10 15.5-3.5" strokeDasharray="3 2.5" />
-        <circle cx="19.5" cy="14.5" r="2.2" />
+      <svg viewBox="0 0 28 28" fill="none" className="lbt-pillarIcon" aria-hidden="true">
+        <path
+          d="M3 20C8.5 9.5 15.5 8 22 13.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="square"
+        />
+        <circle cx="22.5" cy="14" r="3.2" fill="currentColor" />
+        <path
+          d="M22.5 7.5v2.5M22.5 18v2.5M16 14h2.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          opacity="0.65"
+        />
+        <rect x="2.5" y="19" width="3.5" height="3.5" rx="0.8" fill="currentColor" />
       </svg>
     );
   }
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="lbt-pillarIcon"
-      aria-hidden="true"
-    >
-      <rect x="2.5" y="4.5" width="14" height="10" rx="1.5" />
-      <line x1="7" y1="18" x2="12" y2="18" />
-      <rect x="16.5" y="10" width="5" height="9.5" rx="1" />
+    <svg viewBox="0 0 28 28" fill="none" className="lbt-pillarIcon" aria-hidden="true">
+      <rect x="2" y="4" width="17" height="12" rx="3" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="6" y="19" width="9" height="2" rx="0.8" fill="currentColor" opacity="0.55" />
+      <rect
+        x="17"
+        y="11"
+        width="9"
+        height="14"
+        rx="2.5"
+        fill="#141619"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect x="20" y="21.5" width="3" height="1.4" rx="0.5" fill="currentColor" />
     </svg>
   );
 }
