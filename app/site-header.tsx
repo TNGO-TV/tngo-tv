@@ -193,12 +193,11 @@ export function SiteHeader() {
           <img
             src="/branding/tngo-white-380.webp"
             srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
-            sizes="96px"
+            sizes="112px"
             alt="TNGO"
-            width={96}
-            height={38}
+            width={112}
+            height={45}
           />
-          <span aria-hidden="true">TV</span>
         </Link>
 
         <nav className="tngoHeaderNav" aria-label="Primary">

@@ -307,6 +307,17 @@ function sectionImageRecord(
 
 const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
   {
+    slot: "hero",
+    image: "/homepage/hero.webp",
+    muxPlaybackId: null,
+    width: 1920,
+    height: 1080,
+    title: "",
+    alt: "TNGO.TV — Built for Independence. Built for Freedom. Built for Shooters.",
+    href: "/watch",
+    published: 1,
+  },
+  {
     slot: "intro",
     image: "/news/launch/austin-buschman-2026-prs-champion.webp",
     muxPlaybackId: null,
@@ -330,7 +341,7 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
   },
   {
     slot: "shop-showcase",
-    image: "/homepage/hero.webp",
+    image: "/branding/channels/berger-bullets/flare-1.webp",
     muxPlaybackId: null,
     width: 1920,
     height: 1080,
@@ -423,7 +434,8 @@ export function HomepageView(props: {
   const defaultSlotMap = new Map(DEFAULT_HOME_MEDIA.map((item) => [item.slot, item]));
   const slotMap = new Map<string, HomeMediaRecord>([...defaultSlotMap, ...d1SlotMap]);
 
-  const heroRecord = d1SlotMap.get("hero") ?? sectionImageRecord("hero", heroSection);
+  const heroRecord =
+    d1SlotMap.get("hero") ?? sectionImageRecord("hero", heroSection) ?? defaultSlotMap.get("hero");
   const introRecord =
     d1SlotMap.get("intro") ??
     sectionImageRecord("intro", eventsSection) ??
@@ -452,7 +464,7 @@ export function HomepageView(props: {
       <AgeGateBoundary />
 
       <main id="main-content">
-        {/* 1. TIGHT BROADCAST HERO LEADING STRAIGHT INTO LIVE BROADCASTS STAGE */}
+        {/* 1. BROADCAST HEAD HERO WITH FULL TNGO MANTRA + HERO PHOTOGRAPHY */}
         <section className="edHomeHero homeHeroBand">
           <div className="tv-container">
             <div className={heroRecord ? "homeHeroGrid hasHeroMedia" : "homeHeroGrid"}>
@@ -464,15 +476,23 @@ export function HomepageView(props: {
 
                 <h1 className="homeHeroTitle">
                   {heroTitleCustom ? (
-                    heroTitleCustom.split(/\r?\n/).map((line, idx) => (
-                      <span key={`${line}-${idx}`} className="block">
+                    heroTitleCustom.split(/\r?\n/).map((line, idx, all) => (
+                      <span
+                        key={`${line}-${idx}`}
+                        className={
+                          idx === all.length - 1 && all.length > 1
+                            ? "block homeHeroAccent"
+                            : "block"
+                        }
+                      >
                         {line}
                       </span>
                     ))
                   ) : (
                     <>
                       <span className="block">Built for Independence.</span>
-                      <span className="block">Built for Shooters.</span>
+                      <span className="block">Built for Freedom.</span>
+                      <span className="block homeHeroAccent">Built for Shooters.</span>
                     </>
                   )}
                 </h1>

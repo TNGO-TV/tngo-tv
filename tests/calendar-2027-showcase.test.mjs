@@ -35,3 +35,17 @@ test("2027 Event Calendar assets, Shot Bonus sponsor, and Jan-Feb 2027 schedule 
     assert.match(ev.mapsUrl, /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
   }
 });
+
+test("CalendarShowcase groups events under one organization logo, labels the invite form, and sizes Shot Bonus cleanly", () => {
+  const tsx = fs.readFileSync(path.join(root, "app/calendar/calendar-showcase.tsx"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app/calendar/calendar-showcase.css"), "utf8");
+
+  assert.match(tsx, /function OrganizerScheduleGroup/);
+  assert.match(tsx, /className="calShow-orgGroup"/);
+  assert.match(tsx, /className="calShow-orgLogoFrame"/);
+  assert.match(tsx, /className="calShow-fixtureRow"/);
+  assert.match(tsx, /htmlFor="calShow-org-email"/);
+  assert.match(tsx, /className="calShow-label"/);
+  assert.match(css, /\.calShow-sponsorLogo[\s\S]*height:\s*44px/);
+  assert.match(css, /\.calShow-input[\s\S]*font-size:\s*16px/);
+});
