@@ -82,6 +82,15 @@
   display: inline-flex;
   flex: none;
   align-items: center;
+  padding: 2px 0;
+  border: 0;
+  outline: none;
+}
+
+.tngoHeaderBrand:focus,
+.tngoHeaderBrand:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--th-lime);
 }
 
 .tngoHeaderBrand img {
@@ -308,12 +317,15 @@
 .tngoHeaderAvatar {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  background: var(--th-lime);
-  color: var(--th-lime-ink);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1.5px solid var(--th-lime);
+  background: var(--th-panel);
+  color: var(--th-lime);
   font-size: 11px;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .tngoHeaderAccountName {

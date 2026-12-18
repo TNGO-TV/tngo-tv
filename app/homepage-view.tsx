@@ -10,6 +10,7 @@ import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
 import { CalendarShowcase } from "./calendar/calendar-showcase";
 import { LiveBroadcastTrailer, isDirectVideoUrl } from "./homepage/live-broadcast-trailer";
+import { SocialMultiDeviceStage } from "./homepage/social-multi-device-stage";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -464,70 +465,81 @@ export function HomepageView(props: {
       <AgeGateBoundary />
 
       <main id="main-content">
-        {/* 1. BROADCAST HEAD HERO WITH FULL TNGO MANTRA + HERO PHOTOGRAPHY */}
-        <section className="edHomeHero homeHeroBand">
-          <div className="tv-container">
-            <div className={heroRecord ? "homeHeroGrid hasHeroMedia" : "homeHeroGrid"}>
-              <div>
-                <div className="homeLiveBadge">
-                  <span className="homeLiveDot" aria-hidden="true" />
-                  <span>{heroKicker}</span>
-                </div>
-
-                <h1 className="homeHeroTitle">
-                  {heroTitleCustom ? (
-                    heroTitleCustom.split(/\r?\n/).map((line, idx, all) => (
-                      <span
-                        key={`${line}-${idx}`}
-                        className={
-                          idx === all.length - 1 && all.length > 1
-                            ? "block homeHeroAccent"
-                            : "block"
-                        }
-                      >
-                        {line}
-                      </span>
-                    ))
-                  ) : (
-                    <>
-                      <span className="block">Built for Independence.</span>
-                      <span className="block">Built for Freedom.</span>
-                      <span className="block homeHeroAccent">Built for Shooters.</span>
-                    </>
-                  )}
-                </h1>
-
-                <p className="homeHeroCopy">{heroIntro}</p>
-
-                <div className="homeHeroActions">
-                  {signedIn ? null : (
-                    <Link prefetch={false} href="/sign-up" className="tv-btn-lime">
-                      Join TNGO
-                    </Link>
-                  )}
-                  <Link
-                    prefetch={false}
-                    href="/watch"
-                    className={signedIn ? "tv-btn-lime" : "tv-btn-ghost"}
-                  >
-                    Watch Now
-                  </Link>
-                  <Link prefetch={false} href="/shop" className="tv-btn-ghost">
-                    Shop Now
-                  </Link>
-                </div>
-              </div>
-
-              {heroRecord ? (
-                <div className="homeHeroMediaFrame">
-                  <SlotVisual record={heroRecord} fallbackLabel="TNGO Broadcast Feature" priority />
-                </div>
+        {/* 1. FULL-BLEED CINEMATIC HERO (MATCHES /WATCH BROADCAST QUALITY) */}
+        <section className="edHomeHero homeHeroBand" aria-label="TNGO TV">
+          {heroRecord ? (
+            <div className="homeHeroBackdrop" aria-hidden="true">
+              {heroRecord.playbackEndpoint || isDirectVideoUrl(heroRecord.image) ? (
+                <SlotVisual
+                  record={heroRecord}
+                  fallbackLabel="TNGO Broadcast Feature"
+                  aspectClass="h-full w-full"
+                  priority
+                />
+              ) : heroRecord.image ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={heroRecord.image}
+                  srcSet={heroRecord.srcSet ?? `${heroRecord.image} 1x`}
+                  alt=""
+                  loading="eager"
+                  fetchPriority="high"
+                  className="homeHeroBackdropImg"
+                />
               ) : null}
+              <div className="homeHeroScrim" />
+            </div>
+          ) : null}
+
+          <div className="tv-container">
+            <div className="homeHeroInner">
+              <p className="homeHeroKicker">{heroKicker}</p>
+
+              <h1 className="homeHeroTitle">
+                {heroTitleCustom ? (
+                  heroTitleCustom.split(/\r?\n/).map((line, idx, all) => (
+                    <span
+                      key={`${line}-${idx}`}
+                      className={
+                        idx === all.length - 1 && all.length > 1 ? "block homeHeroAccent" : "block"
+                      }
+                    >
+                      {line}
+                    </span>
+                  ))
+                ) : (
+                  <>
+                    <span className="block">Built for Independence.</span>
+                    <span className="block">Built for Freedom.</span>
+                    <span className="block homeHeroAccent">Built for Shooters.</span>
+                  </>
+                )}
+              </h1>
+
+              <p className="homeHeroCopy">{heroIntro}</p>
+
+              <div className="homeHeroActions">
+                {signedIn ? null : (
+                  <Link prefetch={false} href="/sign-up" className="tv-btn-lime">
+                    Join TNGO
+                  </Link>
+                )}
+                <Link
+                  prefetch={false}
+                  href="/watch"
+                  className={signedIn ? "tv-btn-lime" : "tv-btn-ghost"}
+                >
+                  Watch Now
+                </Link>
+                <Link prefetch={false} href="/shop" className="tv-btn-ghost">
+                  Shop Now
+                </Link>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 1B. LIVE BROADCASTS STAGE (PRS TEASER RIGHT NEAR THE TOP OF THE PAGE) */}
+        {/* 1B. LIVE BROADCASTS STAGE (FITS ONE WIDESCREEN LAPTOP VIEWPORT WITH ZERO SCROLL) */}
         <LiveBroadcastTrailer record={d1SlotMap.get("live-broadcast-trailer")} mode="home" />
 
         {/* 2. NOW STREAMING — FOUNDING BRANDS & ORIGINALS */}
@@ -599,6 +611,30 @@ export function HomepageView(props: {
               <Link prefetch={false} href="/watch" className="tv-btn-ghost !min-h-[38px] !text-xs">
                 Browse All Films →
               </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 2B. ACROSS EVERY SCREEN — TV, POF FLARES & ARCHON MOBILE STORIES */}
+        <section id="every-screen" className="homeBand homeBandInk">
+          <div className="tv-container">
+            <div className="homeBandHead">
+              <div>
+                <p className="homeBandEyebrow">TV · FLARES · MOBILE STORIES</p>
+                <h2 className="homeBandTitle">Built for TV, Desktop, and Mobile</h2>
+              </div>
+              <div className="homeBandActions">
+                <Link
+                  prefetch={false}
+                  href="/social"
+                  className="tv-btn-lime !min-h-[40px] !text-xs"
+                >
+                  Open Social Feed
+                </Link>
+              </div>
+            </div>
+            <div className="mt-6">
+              <SocialMultiDeviceStage />
             </div>
           </div>
         </section>

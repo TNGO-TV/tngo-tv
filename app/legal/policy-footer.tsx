@@ -20,28 +20,10 @@ export function PolicyFooter() {
             Terms
           </Link>
           <Link prefetch={false} href="/legal/privacy">
-            Privacy &amp; Cookies
-          </Link>
-          <Link prefetch={false} href="/legal/community">
-            Community &amp; Content
-          </Link>
-          <Link prefetch={false} href="/legal/copyright">
-            Copyright &amp; Reporting
-          </Link>
-          <Link prefetch={false} href="/legal/creators">
-            Creator / Brand Agreement
-          </Link>
-          <Link prefetch={false} href="/legal#billing-refunds">
-            Billing &amp; Refunds
-          </Link>
-          <Link prefetch={false} href="/legal#regulated-commerce">
-            ITAR / Regulated Commerce
-          </Link>
-          <Link prefetch={false} href="/legal#accessibility">
-            Accessibility
+            Privacy
           </Link>
           <Link prefetch={false} href="/legal">
-            All Policies
+            Legal &amp; Policies
           </Link>
           <Link prefetch={false} href="/enquire">
             Contact
