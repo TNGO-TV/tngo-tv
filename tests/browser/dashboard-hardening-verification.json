@@ -1,0 +1,6589 @@
+{
+  "scope": "Independent dashboard branch; not integration or GitHub CI",
+  "baseCommit": "be1b8897c6497e8011c9a4c7ab7a1cb51437c708",
+  "implementationCommit": "7f144b1af017cfce161843465c758166cc4e76d2",
+  "latestHarnessCommit": "6c901277a1ac279cc6cbf28fa432749856cd76b3",
+  "generatedAt": "2026-12-19T01:04:59.097136+00:00",
+  "browserEngines": ["chromium", "firefox", "webkit"],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "summary": {
+    "routeCases": 120,
+    "passed": 96,
+    "failed": 24,
+    "inspectedStates": 471,
+    "criticalOrSeriousAxeViolations": 0
+  },
+  "verification": {
+    "checks": "Type-check, lint and production build passed; 125 existing lint warnings, no errors. See PR for final check receipt.",
+    "focusedRegression": {
+      "passed": 14,
+      "failed": 0
+    },
+    "fullRepositoryRunBeforeFinalRepairs": {
+      "tests": 1932,
+      "passed": 1920,
+      "failed": 12,
+      "remainingUnresolved": 9,
+      "finalAggregateRerun": false
+    }
+  },
+  "limitations": [
+    "Records have explicit phases; this is not one all-green final-head matrix.",
+    "Public routes are signed out. /social was rerun after discovering the repository session helper automatically provides a member unless explicitly disabled.",
+    "/brand-studio remains retired (404); active /channel-studio is also tested.",
+    "/contact returns 404.",
+    "/social redirects signed-out visitors to /sign-up.",
+    "Appearance requests unpublished-channel official-media and receives 404.",
+    "An earlier signed-in Social run logged a social.stories.brand Worker exception.",
+    "GitHub CI results and disposable integration evidence are reported separately in the PR body."
+  ],
+  "audit32": {
+    "target": "ephemeral loopback Miniflare with actual migrations and synthetic identities",
+    "k6Version": "1.4.2",
+    "concurrentReaders": 8,
+    "readSeconds": 20,
+    "totalRequestsIncludingSetup": 419,
+    "writesAccepted": 10,
+    "writesRateLimited": 15,
+    "unexpectedErrorRate": 0,
+    "overallMilliseconds": {
+      "p50": 359.634757,
+      "p95": 910.7535281,
+      "p99": 1196.1492657
+    },
+    "thresholdsPassed": true,
+    "productionCapacityClaim": false
+  },
+  "records": [
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-xkIm7RgPF0BWwbdVyiJXS9h0' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-xkIm7RgPF0BWwbdVyiJXS9h0' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-xkIm7RgPF0BWwbdVyiJXS9h0' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-xkIm7RgPF0BWwbdVyiJXS9h0' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-xkIm7RgPF0BWwbdVyiJXS9h0' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+          ],
+          "failures": ["404 /contact"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /contact HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          ],
+          "failures": ["404 /brand-studio"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /brand-studio HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        }
+      ],
+      "status": 200,
+      "error": "AssertionError [ERR_ASSERTION]: Console/page errors\n+ actual - expected\n\n+ [\n+   'Failed to load resource: the server responded with a status of 404 ()'\n+ ]\n- []\n",
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-header-regression"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-nsGjzfEeHP3PSEl88kbuQZCB' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-nsGjzfEeHP3PSEl88kbuQZCB' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-nsGjzfEeHP3PSEl88kbuQZCB' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-nsGjzfEeHP3PSEl88kbuQZCB' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-nsGjzfEeHP3PSEl88kbuQZCB' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+          ],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/sign-up",
+      "error": "AssertionError [ERR_ASSERTION]: Public route must not redirect into authentication\n+ actual - expected\n\n+ '/sign-up'\n- '/social'\n     ^\n",
+      "phase": "explicit-signed-out-rerun"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-A9z43H0l32qDKAAwxw6XpcHb' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-A9z43H0l32qDKAAwxw6XpcHb' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-A9z43H0l32qDKAAwxw6XpcHb' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-A9z43H0l32qDKAAwxw6XpcHb' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-A9z43H0l32qDKAAwxw6XpcHb' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+          ],
+          "failures": ["404 /contact"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /contact HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          ],
+          "failures": ["404 /brand-studio"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /brand-studio HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "workspace-menu",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        }
+      ],
+      "status": 200,
+      "error": "AssertionError [ERR_ASSERTION]: Console/page errors\n+ actual - expected\n\n+ [\n+   'Failed to load resource: the server responded with a status of 404 ()'\n+ ]\n- []\n",
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-header-regression"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-tMZsUeGCGAgZlRCth0jCyewY' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-tMZsUeGCGAgZlRCth0jCyewY' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-tMZsUeGCGAgZlRCth0jCyewY' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-tMZsUeGCGAgZlRCth0jCyewY' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n",
+            "Refused to load the script 'https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js' because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-tMZsUeGCGAgZlRCth0jCyewY' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+          ],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/sign-up",
+      "error": "AssertionError [ERR_ASSERTION]: Public route must not redirect into authentication\n+ actual - expected\n\n+ '/sign-up'\n- '/social'\n     ^\n",
+      "phase": "explicit-signed-out-rerun"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-C00QN0n5N+ssalqH/hiZsZY5' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-C00QN0n5N+ssalqH/hiZsZY5' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-C00QN0n5N+ssalqH/hiZsZY5' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-C00QN0n5N+ssalqH/hiZsZY5' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-C00QN0n5N+ssalqH/hiZsZY5' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]"
+          ],
+          "failures": ["404 /contact"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /contact HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /brand-studio"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /brand-studio HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        }
+      ],
+      "status": 200,
+      "error": "AssertionError [ERR_ASSERTION]: Failed application requests\n+ actual - expected\n\n+ [\n+   '404 /api/v1/channels/pof-usa/official-media'\n+ ]\n- []\n",
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-header-regression"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-ajduSY7K0PTCfdW9SPwGj724' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-ajduSY7K0PTCfdW9SPwGj724' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-ajduSY7K0PTCfdW9SPwGj724' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-ajduSY7K0PTCfdW9SPwGj724' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]"
+          ],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/sign-up",
+      "error": "AssertionError [ERR_ASSERTION]: Public route must not redirect into authentication\n+ actual - expected\n\n+ '/sign-up'\n- '/social'\n     ^\n",
+      "phase": "explicit-signed-out-rerun"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-GoC/9VxTkIGZBlUYnLkaAgdV' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-GoC/9VxTkIGZBlUYnLkaAgdV' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-GoC/9VxTkIGZBlUYnLkaAgdV' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-GoC/9VxTkIGZBlUYnLkaAgdV' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-GoC/9VxTkIGZBlUYnLkaAgdV' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:38659/assets/dist-BJe6vMJR.js\" line: 19}]"
+          ],
+          "failures": ["404 /contact"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /contact HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /brand-studio"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /brand-studio HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "workspace-menu",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        }
+      ],
+      "status": 200,
+      "error": "AssertionError [ERR_ASSERTION]: Failed application requests\n+ actual - expected\n\n+ [\n+   '404 /api/v1/channels/pof-usa/official-media'\n+ ]\n- []\n",
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-header-regression"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-h1gIKAwpen2+usSiEM00fzWg' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-h1gIKAwpen2+usSiEM00fzWg' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-h1gIKAwpen2+usSiEM00fzWg' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-h1gIKAwpen2+usSiEM00fzWg' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]",
+            "[JavaScript Error: \"Content-Security-Policy: The page\u2019s settings blocked a script (script-src-elem) at https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js from being executed because it violates the following directive: \u201cscript-src 'self' 'nonce-h1gIKAwpen2+usSiEM00fzWg' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com\u201d\" {file: \"http://127.0.0.1:36447/assets/dist-BJe6vMJR.js\" line: 19}]"
+          ],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/sign-up",
+      "error": "AssertionError [ERR_ASSERTION]: Public route must not redirect into authentication\n+ actual - expected\n\n+ '/sign-up'\n- '/social'\n     ^\n",
+      "phase": "explicit-signed-out-rerun"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Error: Clerk: Failed to load Clerk JS, failed to load script: https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js\n\n(code=\"failed_to_load_clerk_js\")\n\n"
+          ],
+          "failures": ["404 /contact"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /contact HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          ],
+          "failures": ["404 /brand-studio"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /brand-studio HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        }
+      ],
+      "status": 200,
+      "error": "AssertionError [ERR_ASSERTION]: Console/page errors\n+ actual - expected\n\n+ [\n+   'Failed to load resource: the server responded with a status of 404 ()'\n+ ]\n- []\n",
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-header-regression"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy."
+          ],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/sign-up",
+      "error": "AssertionError [ERR_ASSERTION]: Public route must not redirect into authentication\n+ actual - expected\n\n+ '/sign-up'\n- '/social'\n     ^\n",
+      "phase": "explicit-signed-out-rerun"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Error: Clerk: Failed to load Clerk JS, failed to load script: https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js\n\n(code=\"failed_to_load_clerk_js\")\n\n"
+          ],
+          "failures": ["404 /contact"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /contact HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          ],
+          "failures": ["404 /brand-studio"]
+        }
+      ],
+      "status": 404,
+      "error": "AssertionError [ERR_ASSERTION]: /brand-studio HTTP status\n\n404 !== 200\n",
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "earlier-complete-matrix"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "workspace-menu",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": ["Failed to load resource: the server responded with a status of 404 ()"],
+          "failures": ["404 /api/v1/channels/pof-usa/official-media"]
+        }
+      ],
+      "status": 200,
+      "error": "AssertionError [ERR_ASSERTION]: Console/page errors\n+ actual - expected\n\n+ [\n+   'Failed to load resource: the server responded with a status of 404 ()'\n+ ]\n- []\n",
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-header-regression"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "phase": "final-dashboard-rerun"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy.",
+            "Refused to load https://fixture.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js because it does not appear in the script-src directive of the Content Security Policy."
+          ],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/sign-up",
+      "error": "AssertionError [ERR_ASSERTION]: Public route must not redirect into authentication\n+ actual - expected\n\n+ '/sign-up'\n- '/social'\n     ^\n",
+      "phase": "explicit-signed-out-rerun"
+    }
+  ]
+}
