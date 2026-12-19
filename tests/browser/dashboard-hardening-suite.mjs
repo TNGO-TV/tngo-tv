@@ -34,7 +34,7 @@ const dashboardPaths = [
   ...Object.values(map).filter((entry) => entry.route.startsWith("/account/")),
 ];
 const entries = [
-  ...publicPaths.map((route) => ({ ...(map[route] ?? {}), route })),
+  ...publicPaths.map((route) => ({ ...(map[route] ?? {}), route, identity: undefined })),
   ...dashboardPaths,
 ];
 const engineName = process.argv.find((arg) => arg.startsWith("--browser="))?.split("=")[1];
@@ -186,6 +186,14 @@ test(
                   });
                 }
                 await inspect("entry");
+                record.landedPath = new URL(page.url()).pathname;
+                if (publicPaths.includes(entry.route)) {
+                  assert.equal(
+                    record.landedPath,
+                    entry.route,
+                    "Public route must not redirect into authentication",
+                  );
+                }
                 if (response.status() === 200 && entry.route === "/channel-studio") {
                   for (const days of ["7", "30"]) {
                     await page.getByLabel("Reporting period").selectOption(days);
