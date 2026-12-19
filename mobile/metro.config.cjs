@@ -7,4 +7,9 @@ config.watchFolders = [
   path.resolve(__dirname, "../lib/domain"),
   path.resolve(__dirname, "../lib/icons"),
 ];
+// Shared modules resolve packages from the native app dependency installation.
+config.resolver.nodeModulesPaths = [
+  path.resolve(__dirname, "node_modules"),
+  ...(config.resolver.nodeModulesPaths ?? []),
+];
 module.exports = config;

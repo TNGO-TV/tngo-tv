@@ -1,4 +1,5 @@
 import { logError } from "../../../../lib/server/log";
+import { env } from "cloudflare:workers";
 import {
   socialProfileMedia,
   socialConnections,
@@ -14,6 +15,7 @@ import { getPublishedInstructorProfile } from "../../../../lib/server/instructor
 import { renderSocialImage } from "../../../../lib/server/social-images";
 import { communityReport, handleSocialCommunity } from "../../../../lib/server/social-community";
 import { getD1 } from "../../../../db";
+import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { listBrandFeedFlares, mergeFeed } from "../../../../lib/server/brand-social";
 import { getMediaBucket } from "../../../../lib/server/storage";
 import { requireStudioOwner } from "../../../../lib/server/studio";
@@ -43,6 +45,8 @@ import {
   sendSocialMessage,
   updateMessageRead,
   reportSocialMessage,
+  handleE2eeCommand,
+  type E2eeRelayNamespace,
 } from "../../../../lib/server/social-messages";
 type Context = {
   params: Promise<{
@@ -143,6 +147,54 @@ async function route(request: Request, context: Context): Promise<Response> {
       }
       if (area === "me" && request.method === "POST")
         return { profile: await saveSocialProfile(request, await socialJson(request)) };
+      if (area === "e2ee" && path.length === 1) {
+        // The Worker has already verified this request's Clerk session, issuer,
+        // authorized party and account. Only this exact, cookie-free bearer
+        // endpoint permits native writes without a browser Origin. Header shape
+        // is not authentication: absent/invalid verified context still fails.
+        // Browser and mixed-credential requests retain socialUser's origin guard.
+        const nativeBearer =
+          request.method === "POST" &&
+          url.pathname === "/api/social/e2ee" &&
+          !url.search &&
+          /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? "") &&
+          !["cookie", "origin", "referer", "sec-fetch-site", "sec-fetch-dest"].some((header) =>
+            request.headers.has(header),
+          );
+        const verified = getCustomerContext();
+        const user = nativeBearer
+          ? verified?.clerkSessionPresent && verified.user?.provider === "clerk"
+            ? verified.user
+            : null
+          : socialUser(request);
+        if (!user) throw new SocialError("SIGN_IN_REQUIRED", 401);
+        const viewer = await getD1()
+          .prepare("SELECT id,status FROM social_profiles WHERE account_user_id=?")
+          .bind(user.accountUserId)
+          .first<{ id: string; status: string }>();
+        if (!viewer) throw new SocialError("PROFILE_REQUIRED", 409);
+        if (viewer.status !== "active") throw new SocialError("ACCOUNT_UNAVAILABLE", 403);
+        const bindings = env as unknown as {
+          TNGO_E2EE_ENABLED?: string;
+          E2EE_RELAY?: E2eeRelayNamespace;
+        };
+        const enabled = bindings.TNGO_E2EE_ENABLED === "true" && !!bindings.E2EE_RELAY;
+        if (request.method === "GET")
+          return {
+            enabled,
+            accountId: user.accountUserId,
+            transport: "volatile",
+            ttlSeconds: 60,
+            offlineDelivery: false,
+          };
+        if (!enabled || request.method !== "POST") throw new SocialError("E2EE_UNAVAILABLE", 503);
+        return handleE2eeCommand(
+          user.accountUserId,
+          viewer.id,
+          await socialJson(request, 32768),
+          bindings.E2EE_RELAY!,
+        );
+      }
       const viewer = await currentSocialProfile(request);
       if (area === "messages") {
         if (request.method === "GET" && path.length === 1) return messageInbox(viewer.id);

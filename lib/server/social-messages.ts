@@ -1,6 +1,15 @@
 import { getD1 } from "../../db";
 import { opaqueId, REPORT_REASONS, SocialError, textValue } from "../domain/social";
 import { getSocialFlare, id, now, socialLimit } from "./social";
+import { wroteRow } from "./d1-changes";
+import {
+  verifyBundle,
+  verifyDeviceCommand,
+  membershipDigest,
+  fingerprint,
+  type DeviceBundle,
+  type DeviceCommand,
+} from "../domain/e2ee-crypto";
 
 // This predicate is repeated at the actual read/write, after any preflight.
 // A block or lost follow must take effect even while a request is in flight.
@@ -265,4 +274,575 @@ export async function reportSocialMessage(viewer: string, input: Record<string, 
     if (!prior) throw new SocialError("NOT_FOUND", 404);
   }
   return { status: "Reported" };
+}
+
+/**
+ * Isolated, opt-in E2EE relay building block. No production binding or API route
+ * is enabled by this file. The release Worker must authenticate the signed-in
+ * account AND device before constructing a RelayRecipient or using this store.
+ * Neither D1 nor Durable Object storage is used for envelopes or ACK tombstones.
+ *
+ * Release integration (not performed here): export EphemeralMessageRelay from
+ * the Worker entry; add an E2EE_RELAY namespace/class migration and an explicit
+ * default-off capability flag. DO SQL and KV both have PITR: NEVER add storage
+ * calls. Restrict binding access to the authorized API Worker; no public DO
+ * forwarding endpoint. Disable payload capture in observability/tracing.
+ * Memory is lost on eviction/restart. Accepted != delivered; sender retains an
+ * encrypted local outbox and retries the identical envelope until recipient ACK
+ * or expiry. A retry after restart may redeliver; recipient deduplicates locally.
+ * Live queue deletion does not promise provider-level physical memory erasure.
+ */
+export type RelayEnvelope = {
+  header: {
+    version: 1;
+    kind: "pairwise" | "sender-key";
+    conversationId: string;
+    senderDeviceId: string;
+    recipientDeviceId: string;
+    messageId: string;
+    epoch: number;
+    counter: number;
+    membership: string;
+    expiresAt: number;
+  };
+  ephemeralKey: string;
+  nonce_b64: string;
+  ciphertext_b64: string;
+  signature: string;
+};
+export type RelayRecipient = { accountId: string; deviceId: string };
+export interface RelayEnvelopeStore {
+  put(recipient: RelayRecipient, envelope: RelayEnvelope): "queued" | "acknowledged";
+  receive(recipient: RelayRecipient): RelayEnvelope[];
+  acknowledge(recipient: RelayRecipient, messageId: string): void;
+  expire(): void;
+}
+const RELAY_TTL_MS = 60_000;
+const relayId = (value: unknown): value is string =>
+  typeof value === "string" && /^[A-Za-z0-9_:.-]{1,160}$/.test(value);
+function relayError(): never {
+  throw new SocialError("E2EE_RELAY_REJECTED", 409);
+}
+/** Only call with recipient identity verified by the API's server sign-in
+ * context/device proof. This low-level class is not an authorization service. */
+export class VolatileRelayEnvelopeStore implements RelayEnvelopeStore {
+  private records = new Map<
+    string,
+    { recipient: RelayRecipient; envelope: RelayEnvelope; encoded: string }
+  >();
+  private acknowledged = new Map<string, { recipient: RelayRecipient; expiresAt: number }>();
+  constructor(private clock: () => number = Date.now) {}
+  private key(recipient: RelayRecipient, id: string) {
+    if (!relayId(recipient.accountId) || !relayId(recipient.deviceId) || !relayId(id))
+      return relayError();
+    return JSON.stringify([recipient.accountId, recipient.deviceId, id]);
+  }
+  expire() {
+    const now = this.clock();
+    for (const [key, value] of this.records)
+      if (value.envelope.header.expiresAt <= now) this.records.delete(key);
+    for (const [key, value] of this.acknowledged)
+      if (value.expiresAt <= now) this.acknowledged.delete(key);
+  }
+  put(recipient: RelayRecipient, envelope: RelayEnvelope): "queued" | "acknowledged" {
+    this.expire();
+    const h = envelope?.header;
+    if (
+      !h ||
+      Object.keys(envelope).sort().join(",") !==
+        "ciphertext_b64,ephemeralKey,header,nonce_b64,signature" ||
+      Object.keys(h).sort().join(",") !==
+        "conversationId,counter,epoch,expiresAt,kind,membership,messageId,recipientDeviceId,senderDeviceId,version" ||
+      h.version !== 1 ||
+      !["pairwise", "sender-key"].includes(h.kind) ||
+      ![h.conversationId, h.senderDeviceId, h.recipientDeviceId, h.messageId].every(relayId) ||
+      h.recipientDeviceId !== recipient.deviceId ||
+      !Number.isSafeInteger(h.expiresAt) ||
+      h.expiresAt <= this.clock() ||
+      h.expiresAt > this.clock() + RELAY_TTL_MS ||
+      !Number.isSafeInteger(h.epoch) ||
+      h.epoch < 1 ||
+      !Number.isSafeInteger(h.counter) ||
+      h.counter < 0 ||
+      !/^[0-9a-f]{64}$/.test(h.membership) ||
+      !/^[0-9a-f]{128}$/.test(envelope.signature) ||
+      !/^(?:[0-9a-f]{32}|[0-9a-f]{64})$/.test(envelope.ephemeralKey) ||
+      !/^[A-Za-z0-9+/]{32}$/.test(envelope.nonce_b64) ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(envelope.ciphertext_b64) ||
+      envelope.ciphertext_b64.length < 24 ||
+      envelope.ciphertext_b64.length > 11000
+    )
+      return relayError();
+    const key = this.key(recipient, h.messageId);
+    if (this.acknowledged.has(key)) return "acknowledged";
+    const encoded = JSON.stringify(envelope),
+      existing = this.records.get(key);
+    if (existing) {
+      if (existing.encoded !== encoded) return relayError();
+      return "queued";
+    }
+    if (this.records.size + this.acknowledged.size >= 256)
+      throw new SocialError("E2EE_RELAY_FULL", 429);
+    this.records.set(key, {
+      recipient: { ...recipient },
+      envelope: structuredClone(envelope),
+      encoded,
+    });
+    return "queued";
+  }
+  receive(recipient: RelayRecipient) {
+    this.key(recipient, "validate");
+    this.expire();
+    return [...this.records.values()]
+      .filter(
+        (r) =>
+          r.recipient.accountId === recipient.accountId &&
+          r.recipient.deviceId === recipient.deviceId,
+      )
+      .map((r) => structuredClone(r.envelope));
+  }
+  acknowledge(recipient: RelayRecipient, messageId: string) {
+    this.expire();
+    const key = this.key(recipient, messageId),
+      row = this.records.get(key);
+    // Unknown and repeated ACKs are harmless; never create unbounded tombstones.
+    if (!row) return;
+    this.records.delete(key);
+    this.acknowledged.set(key, {
+      recipient: { ...recipient },
+      expiresAt: row.envelope.header.expiresAt,
+    });
+  }
+}
+/** Binding-only DO using the supported fetch-style class interface. No default
+ * public fetch handler is exported. Release integration must supply authenticated
+ * recipient identity from the API, never forward browser-provided identity.
+ * Each named DO is scoped to one recipient device; all contents are volatile. */
+export class EphemeralMessageRelay {
+  private store = new VolatileRelayEnvelopeStore();
+  private recipient: RelayRecipient | undefined;
+  async fetch(request: Request): Promise<Response> {
+    try {
+      if (request.method !== "POST" || request.headers.get("content-type") !== "application/json")
+        return new Response(null, { status: 405 });
+      const raw = await request.text();
+      if (raw.length > 16000) return new Response(null, { status: 413 });
+      const command = JSON.parse(raw) as {
+        action: string;
+        recipient: RelayRecipient;
+        envelope?: RelayEnvelope;
+        messageId?: string;
+      };
+      const recipient = command.recipient;
+      if (!recipient || !relayId(recipient.accountId) || !relayId(recipient.deviceId))
+        return new Response(null, { status: 400 });
+      if (
+        this.recipient &&
+        (this.recipient.accountId !== recipient.accountId ||
+          this.recipient.deviceId !== recipient.deviceId)
+      )
+        return new Response(null, { status: 403 });
+      this.recipient = { ...recipient };
+      let result: unknown;
+      if (command.action === "put" && command.envelope) {
+        result = { status: this.store.put(recipient, command.envelope), volatile: true };
+        // A timer avoids retaining expired ciphertext in a live isolate. It is
+        // not an alarm and does not persist state or guarantee object lifetime.
+        setTimeout(
+          () => this.store.expire(),
+          Math.max(0, command.envelope.header.expiresAt - Date.now()),
+        );
+      } else if (command.action === "receive")
+        result = { envelopes: this.store.receive(recipient), volatile: true };
+      else if (command.action === "ack" && command.messageId) {
+        this.store.acknowledge(recipient, command.messageId);
+        result = { ok: true };
+      } else return new Response(null, { status: 400 });
+      return Response.json(result, { headers: { "cache-control": "no-store" } });
+    } catch {
+      // Do not log input, ciphertext, signatures, account IDs or raw exceptions.
+      return Response.json(
+        { error: "E2EE_RELAY_REJECTED" },
+        { status: 409, headers: { "cache-control": "no-store" } },
+      );
+    }
+  }
+}
+
+export type E2eeRelayNamespace = {
+  getByName(name: string): { fetch(request: Request): Promise<Response> };
+};
+type DeviceRow = {
+  device_id: string;
+  user_id: string;
+  profile_id: string;
+  identity_pub_key: string;
+  signing_pub_key: string;
+  signed_prekey: string;
+  prekey_signature: string;
+  prekey_expires_at: number;
+};
+const publicBundle = (d: DeviceRow): DeviceBundle => ({
+  version: 1,
+  accountId: d.user_id,
+  deviceId: d.device_id,
+  identityKey: d.identity_pub_key,
+  signingKey: d.signing_pub_key,
+  prekey: d.signed_prekey,
+  expiresAt: d.prekey_expires_at,
+  signature: d.prekey_signature,
+});
+export type E2eeGroupMetadata = {
+  id: string;
+  name: string;
+  kind: string;
+  event_id: string | null;
+  owner_profile_id: string;
+  epoch: number;
+  membership: string;
+  devices: (DeviceBundle & { profileId: string })[];
+  members: { id: string; name: string }[];
+};
+async function e2eeMetadata(viewer: string, groupId: string): Promise<E2eeGroupMetadata> {
+  const db = getD1();
+  let group = await db
+    .prepare(
+      `SELECT g.* FROM e2ee_groups g JOIN e2ee_group_members m ON m.group_id=g.id WHERE g.id=? AND m.profile_id=?`,
+    )
+    .bind(opaqueId(groupId), viewer)
+    .first<Omit<E2eeGroupMetadata, "membership" | "devices" | "members">>();
+  if (!group) throw new SocialError("E2EE_MEMBERSHIP_REQUIRED", 403);
+  if (
+    group.kind === "public" &&
+    !(await db
+      .prepare("SELECT 1 FROM events WHERE id=? AND published=1")
+      .bind(group.event_id)
+      .first())
+  )
+    throw new SocialError("E2EE_EVENT_UNAVAILABLE", 404);
+  const expired = await db
+    .prepare(
+      "UPDATE e2ee_devices SET revoked_at=? WHERE revoked_at IS NULL AND prekey_expires_at<=? AND profile_id IN (SELECT profile_id FROM e2ee_group_members WHERE group_id=?)",
+    )
+    .bind(Date.now(), Date.now(), groupId)
+    .run();
+  if (wroteRow(expired)) {
+    const current = await db
+      .prepare("SELECT epoch FROM e2ee_groups WHERE id=?")
+      .bind(groupId)
+      .first<{ epoch: number }>();
+    if (!current) throw new SocialError("E2EE_MEMBERSHIP_REQUIRED", 403);
+    group = { ...group, epoch: current.epoch };
+  }
+  const rows = await db
+    .prepare(
+      `SELECT p.id,p.name FROM e2ee_group_members m JOIN social_profiles p ON p.id=m.profile_id WHERE m.group_id=? AND p.status='active' ORDER BY p.id`,
+    )
+    .bind(groupId)
+    .all<{ id: string; name: string }>();
+  const blocked = await db
+    .prepare(
+      `SELECT 1 FROM social_blocks b JOIN e2ee_group_members m ON m.group_id=? WHERE (b.blocker_id=? AND b.blocked_id=m.profile_id) OR (b.blocked_id=? AND b.blocker_id=m.profile_id) LIMIT 1`,
+    )
+    .bind(groupId, viewer, viewer)
+    .first();
+  if (blocked) throw new SocialError("E2EE_MEMBERSHIP_REQUIRED", 403);
+  const devices = await db
+    .prepare(
+      `SELECT d.* FROM e2ee_devices d JOIN e2ee_group_members m ON m.profile_id=d.profile_id JOIN social_profiles p ON p.id=d.profile_id WHERE m.group_id=? AND d.revoked_at IS NULL AND d.prekey_expires_at>? AND p.status='active' ORDER BY d.device_id LIMIT 101`,
+    )
+    .bind(groupId, Date.now())
+    .all<DeviceRow>();
+  const bundles = (devices.results ?? []).map((d) => ({
+    ...publicBundle(d),
+    profileId: d.profile_id,
+  }));
+  if (!bundles.length || bundles.length > 100) throw new SocialError("E2EE_DEVICE_LIMIT", 409);
+  return {
+    ...group,
+    members: rows.results ?? [],
+    devices: bundles,
+    membership: membershipDigest(
+      bundles.map((b) => ({ deviceId: b.deviceId, fingerprint: fingerprint(b) })),
+    ),
+  };
+}
+async function relayCommand(
+  namespace: E2eeRelayNamespace,
+  recipient: RelayRecipient,
+  action: string,
+  data: Record<string, unknown> = {},
+) {
+  const response = await namespace
+    .getByName(JSON.stringify([recipient.accountId, recipient.deviceId]))
+    .fetch(
+      new Request("https://e2ee-relay.internal/", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, recipient, ...data }),
+      }),
+    );
+  if (!response.ok) throw new SocialError("E2EE_RELAY_UNAVAILABLE", 503);
+  return (await response.json()) as { status?: string; envelopes?: RelayEnvelope[]; ok?: boolean };
+}
+/** Server sign-in account/profile MUST be supplied by the route, never input. */
+export async function handleE2eeCommand(
+  accountId: string,
+  profileId: string,
+  input: Record<string, unknown>,
+  namespace: E2eeRelayNamespace,
+) {
+  try {
+    const db = getD1();
+    const active = await db
+      .prepare(
+        `SELECT id FROM social_profiles WHERE id=? AND account_user_id=? AND status='active'`,
+      )
+      .bind(profileId, accountId)
+      .first();
+    if (!active) throw new SocialError("E2EE_ACCESS_REQUIRED", 403);
+    await socialLimit(profileId, "e2ee", 3000, 60);
+    if (input.action === "register") {
+      const bundle = verifyBundle(input.bundle as DeviceBundle);
+      if (bundle.accountId !== accountId) throw new SocialError("E2EE_DEVICE_OWNER_REQUIRED", 403);
+      await db
+        .prepare(
+          "UPDATE e2ee_devices SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL AND prekey_expires_at<=?",
+        )
+        .bind(Date.now(), accountId, Date.now())
+        .run();
+      const prior = await db
+        .prepare("SELECT * FROM e2ee_devices WHERE device_id=?")
+        .bind(bundle.deviceId)
+        .first<DeviceRow & { revoked_at: number | null }>();
+      if (prior) {
+        if (
+          prior.user_id !== accountId ||
+          prior.revoked_at !== null ||
+          JSON.stringify(publicBundle(prior)) !== JSON.stringify(bundle)
+        )
+          throw new SocialError("E2EE_NEW_DEVICE_REQUIRED", 409);
+      } else {
+        const result = await db
+          .prepare(
+            `INSERT INTO e2ee_devices(device_id,user_id,profile_id,identity_pub_key,signing_pub_key,signed_prekey,prekey_signature,prekey_expires_at,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM social_profiles WHERE id=? AND account_user_id=? AND status='active')`,
+          )
+          .bind(
+            bundle.deviceId,
+            accountId,
+            profileId,
+            bundle.identityKey,
+            bundle.signingKey,
+            bundle.prekey,
+            bundle.signature,
+            bundle.expiresAt,
+            Date.now(),
+            profileId,
+            accountId,
+          )
+          .run();
+        if (!wroteRow(result)) throw new SocialError("E2EE_ACCESS_REQUIRED", 403);
+      }
+      return { ok: true };
+    }
+    const command = input as unknown as DeviceCommand;
+    const device = await db
+      .prepare("SELECT * FROM e2ee_devices WHERE device_id=? AND user_id=? AND revoked_at IS NULL")
+      .bind(opaqueId(command.deviceId), accountId)
+      .first<DeviceRow>();
+    if (!device) throw new SocialError("E2EE_DEVICE_REQUIRED", 403);
+    verifyDeviceCommand(publicBundle(device), command);
+    const p = command.payload,
+      recipient = { accountId, deviceId: device.device_id };
+    if (command.action === "devices") {
+      const rows = await db
+        .prepare(
+          "SELECT device_id,created_at,revoked_at,prekey_expires_at FROM e2ee_devices WHERE user_id=? ORDER BY created_at DESC LIMIT 100",
+        )
+        .bind(accountId)
+        .all();
+      return { devices: rows.results ?? [] };
+    }
+    if (command.action === "rooms") {
+      const rooms = await db
+        .prepare(
+          "SELECT g.id,g.name,g.event_id FROM e2ee_groups g JOIN events e ON e.id=g.event_id WHERE g.kind='public' AND e.published=1 ORDER BY g.created_at DESC LIMIT 50",
+        )
+        .all();
+      const events = await db
+        .prepare("SELECT id,name FROM events WHERE published=1 ORDER BY date DESC LIMIT 50")
+        .all();
+      return { rooms: rooms.results ?? [], events: events.results ?? [] };
+    }
+    if (command.action === "join") {
+      const groupId = opaqueId(p.groupId);
+      const result = await db
+        .prepare(
+          `INSERT INTO e2ee_group_members(group_id,profile_id,joined_at) SELECT g.id,?,? FROM e2ee_groups g JOIN events e ON e.id=g.event_id WHERE g.id=? AND g.kind='public' AND e.published=1 ON CONFLICT(group_id,profile_id) DO NOTHING`,
+        )
+        .bind(profileId, Date.now(), groupId)
+        .run();
+      if (
+        !wroteRow(result) &&
+        !(await db
+          .prepare(
+            "SELECT 1 FROM e2ee_group_members m JOIN e2ee_groups g ON g.id=m.group_id WHERE m.group_id=? AND m.profile_id=? AND g.kind='public'",
+          )
+          .bind(groupId, profileId)
+          .first())
+      )
+        throw new SocialError("E2EE_ROOM_UNAVAILABLE", 404);
+      return { group: await e2eeMetadata(profileId, groupId) };
+    }
+    if (command.action === "list") {
+      const groups = await db
+        .prepare(
+          "SELECT group_id FROM e2ee_group_members WHERE profile_id=? ORDER BY group_id LIMIT 50",
+        )
+        .bind(profileId)
+        .all<{ group_id: string }>();
+      const available: E2eeGroupMetadata[] = [];
+      for (const g of groups.results ?? []) {
+        try {
+          available.push(await e2eeMetadata(profileId, g.group_id));
+        } catch (error) {
+          if (!(error instanceof SocialError) || ![403, 404].includes(error.status)) throw error;
+        }
+      }
+      return { groups: available };
+    }
+    if (command.action === "create") {
+      const groupId = opaqueId(p.id),
+        name = textValue(p.name, 80),
+        kind = String(p.kind);
+      if (
+        !name ||
+        !["dm", "squad", "team", "public"].includes(kind) ||
+        !Array.isArray(p.members) ||
+        p.members.length > 25
+      )
+        throw new SocialError("E2EE_INVALID_GROUP");
+      const memberIds = [...new Set([profileId, ...p.members.map(opaqueId)])].sort();
+      if (
+        (kind !== "public" && memberIds.length < 2) ||
+        (kind === "dm" && memberIds.length !== 2) ||
+        (kind === "public" && memberIds.length !== 1)
+      )
+        throw new SocialError("E2EE_INVALID_GROUP");
+      for (const member of memberIds) if (member !== profileId) await peerAccess(profileId, member);
+      const eventId = p.eventId == null ? null : opaqueId(p.eventId);
+      if (kind === "public" && !eventId) throw new SocialError("E2EE_EVENT_REQUIRED");
+      if (
+        eventId &&
+        !(await db
+          .prepare("SELECT id FROM events WHERE id=? AND published=1")
+          .bind(eventId)
+          .first())
+      )
+        throw new SocialError("E2EE_EVENT_UNAVAILABLE", 404);
+      const prior = await db
+        .prepare("SELECT owner_profile_id FROM e2ee_groups WHERE id=?")
+        .bind(groupId)
+        .first<{ owner_profile_id: string }>();
+      if (prior) {
+        if (prior.owner_profile_id !== profileId) throw new SocialError("E2EE_GROUP_CONFLICT", 409);
+        const saved = await e2eeMetadata(profileId, groupId);
+        if (
+          saved.name !== name ||
+          saved.kind !== kind ||
+          saved.event_id !== eventId ||
+          JSON.stringify(saved.members.map((m) => m.id).sort()) !== JSON.stringify(memberIds)
+        )
+          throw new SocialError("E2EE_GROUP_CONFLICT", 409);
+        return { group: saved };
+      }
+      const statements = [
+        db
+          .prepare(
+            `INSERT INTO e2ee_groups(id,owner_profile_id,name,kind,event_id,created_at) VALUES(?,?,?,?,?,?)`,
+          )
+          .bind(groupId, profileId, name, kind, eventId, Date.now()),
+        ...memberIds.map((member) =>
+          db
+            .prepare(`INSERT INTO e2ee_group_members(group_id,profile_id,joined_at) VALUES(?,?,?)`)
+            .bind(groupId, member, Date.now()),
+        ),
+      ];
+      await db.batch(statements);
+      return { group: await e2eeMetadata(profileId, groupId) };
+    }
+    if (command.action === "metadata")
+      return { group: await e2eeMetadata(profileId, opaqueId(p.groupId)) };
+    if (command.action === "remove") {
+      const group = await e2eeMetadata(profileId, opaqueId(p.groupId)),
+        member = opaqueId(p.profileId);
+      if (group.owner_profile_id !== profileId || member === profileId)
+        throw new SocialError("E2EE_OWNER_REQUIRED", 403);
+      await db
+        .prepare(
+          `DELETE FROM e2ee_group_members WHERE group_id=? AND profile_id=? AND EXISTS(SELECT 1 FROM e2ee_groups WHERE id=? AND owner_profile_id=?)`,
+        )
+        .bind(group.id, member, group.id, profileId)
+        .run();
+      return { group: await e2eeMetadata(profileId, group.id) };
+    }
+    if (command.action === "revoke") {
+      await db
+        .prepare(
+          "UPDATE e2ee_devices SET revoked_at=? WHERE device_id=? AND user_id=? AND revoked_at IS NULL",
+        )
+        .bind(Date.now(), opaqueId(p.deviceId), accountId)
+        .run();
+      return { ok: true };
+    }
+    if (command.action === "push") {
+      const envelope = p.envelope as RelayEnvelope;
+      if (!envelope?.header || envelope.header.senderDeviceId !== device.device_id)
+        throw new SocialError("E2EE_SENDER_REQUIRED", 403);
+      const group = await e2eeMetadata(profileId, envelope.header.conversationId);
+      if (!group.devices.some((d) => d.deviceId === device.device_id))
+        throw new SocialError("E2EE_DEVICE_REQUIRED", 403);
+      if (group.epoch !== envelope.header.epoch || group.membership !== envelope.header.membership)
+        throw new SocialError("E2EE_ROTATION_REQUIRED", 409);
+      const target = group.devices.find((d) => d.deviceId === envelope.header.recipientDeviceId);
+      if (!target) throw new SocialError("E2EE_RECIPIENT_REQUIRED", 403);
+      return await relayCommand(
+        namespace,
+        { accountId: target.accountId, deviceId: target.deviceId },
+        "put",
+        { envelope },
+      );
+    }
+    if (command.action === "pull") {
+      const response = await relayCommand(namespace, recipient, "receive");
+      const envelopes: RelayEnvelope[] = [];
+      for (const envelope of response.envelopes ?? []) {
+        try {
+          const group = await e2eeMetadata(profileId, envelope.header.conversationId);
+          if (
+            group.epoch === envelope.header.epoch &&
+            group.membership === envelope.header.membership &&
+            group.devices.some((d) => d.deviceId === envelope.header.senderDeviceId)
+          )
+            envelopes.push(envelope);
+          else
+            await relayCommand(namespace, recipient, "ack", {
+              messageId: envelope.header.messageId,
+            });
+        } catch (error) {
+          if (!(error instanceof SocialError) || ![403, 404].includes(error.status)) throw error;
+          await relayCommand(namespace, recipient, "ack", { messageId: envelope.header.messageId });
+        }
+      }
+      return { envelopes };
+    }
+    if (command.action === "ack") {
+      return await relayCommand(namespace, recipient, "ack", { messageId: opaqueId(p.messageId) });
+    }
+    throw new SocialError("E2EE_INVALID_ACTION");
+  } catch (error) {
+    if (error instanceof SocialError) throw error;
+    // Never expose or log crypto input/provider response/error details.
+    throw new SocialError("E2EE_REQUEST_REJECTED", 409);
+  }
 }
