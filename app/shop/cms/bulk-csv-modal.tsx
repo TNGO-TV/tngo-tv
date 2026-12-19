@@ -517,7 +517,7 @@ export function BulkCsvModal({
                         ) : null}
                       </td>
                       <td>{String(r.payload.stock ?? 0)}</td>
-                      <td style={{ fontSize: 12, color: r.error ? "#fca5a5" : "#c5da20" }}>
+                      <td style={{ fontSize: 12, color: r.error ? "#fca5a5" : "#c6d92c" }}>
                         {r.error
                           ? r.error
                           : ["Ready", r.payload.requiresFfl ? "FFL" : "", ...r.warnings]

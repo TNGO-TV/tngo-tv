@@ -9,7 +9,7 @@ test("broadcast typefaces are locally licensed WOFF2s at every required weight",
   assert.match(css, /--display:\s*"Barlow Condensed"/);
   assert.match(css, /--body:\s*"Barlow"/);
   assert.doesNotMatch(css, /Plus Jakarta|ui-monospace|fonts\.googleapis|fonts\.gstatic/);
-  assert.match(css, /--accent:\s*#C5DA20/i);
+  assert.match(css, /--accent:\s*#C6D92C/i);
   assert.match(css, /--page:\s*#0B0D0C/i);
   assert.match(css, /--text:\s*#F4F5EF/i);
   for (const [family, weights] of [

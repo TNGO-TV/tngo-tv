@@ -166,7 +166,7 @@ test("tools render in the Studio panel with the site colour tokens", async () =>
     border: "#303630",
     text: "#f4f5ef",
     muted: "#a5ada5",
-    accent: "#c5da20",
+    accent: "#c6d92c",
   })) {
     assert.ok(shared.includes(`var(--${token})`), `Studio uses the ${token} token`);
     assert.match(foundation, new RegExp(`--${token}:\\s*${color}`), `Approved ${token} colour`);

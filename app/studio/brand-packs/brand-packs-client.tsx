@@ -137,8 +137,8 @@ export function BrandPacksClient() {
               padding: "12px 16px",
               borderRadius: 10,
               marginBottom: 16,
-              background: "rgba(197,218,32,0.14)",
-              border: "1px solid rgba(197,218,32,0.45)",
+              background: "rgba(198,217,44,0.14)",
+              border: "1px solid rgba(198,217,44,0.45)",
               color: "#e4f56b",
               fontSize: 13,
               fontWeight: 600,
@@ -203,9 +203,9 @@ export function BrandPacksClient() {
                         borderRadius: 999,
                         background:
                           pack.status === "published"
-                            ? "rgba(197,218,32,0.18)"
+                            ? "rgba(198,217,44,0.18)"
                             : "rgba(255,255,255,0.1)",
-                        color: pack.status === "published" ? "#c5da20" : "#ffffff",
+                        color: pack.status === "published" ? "#c6d92c" : "#ffffff",
                         marginBottom: 6,
                       }}
                     >

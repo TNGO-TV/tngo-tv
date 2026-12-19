@@ -20,7 +20,7 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 .bo-title {
   margin: 0;
@@ -108,9 +108,9 @@
 }
 .bo-input:focus,
 .bo-textarea:focus {
-  outline: 2px solid #c5da20;
+  outline: 2px solid #c6d92c;
   outline-offset: 1px;
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 .bo-textarea {
   min-height: 96px;
@@ -118,16 +118,16 @@
   line-height: 1.5;
 }
 .bo-dropzone {
-  border: 2px dashed rgba(197, 218, 32, 0.35);
+  border: 2px dashed rgba(198, 217, 44, 0.35);
   border-radius: 10px;
   padding: 16px;
   text-align: center;
-  background: rgba(197, 218, 32, 0.03);
+  background: rgba(198, 217, 44, 0.03);
   cursor: pointer;
 }
 .bo-dropzone:hover {
-  border-color: #c5da20;
-  background: rgba(197, 218, 32, 0.08);
+  border-color: #c6d92c;
+  background: rgba(198, 217, 44, 0.08);
 }
 .bo-product-box {
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -143,7 +143,7 @@
   margin-bottom: 10px;
   font-size: 12px;
   font-weight: 800;
-  color: #c5da20;
+  color: #c6d92c;
 }
 .bo-btn {
   display: inline-flex;
@@ -161,8 +161,8 @@
   color: #ffffff;
 }
 .bo-btn-primary {
-  background: #c5da20;
-  border-color: #c5da20;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0b0d0c;
 }
 .bo-btn-sm {
@@ -220,6 +220,6 @@
 .bo-success {
   padding: 28px;
   border-radius: 14px;
-  background: rgba(197, 218, 32, 0.1);
-  border: 1px solid rgba(197, 218, 32, 0.45);
+  background: rgba(198, 217, 44, 0.1);
+  border: 1px solid rgba(198, 217, 44, 0.45);
 }
