@@ -173,6 +173,7 @@ function ActiveStoryPlayer({
       <StoryWindow player={player} edit={edit} label="Story player" />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         <Action
+          mode="dark"
           label={isPlaying ? "Pause Story" : "Play Story"}
           onPress={() => {
             if (active.current !== player) return;
@@ -187,6 +188,7 @@ function ActiveStoryPlayer({
           }}
         />
         <Action
+          mode="dark"
           label={subtitleTrack ? "Hide captions" : "Show captions"}
           secondary
           disabled={!availableSubtitleTracks.length}

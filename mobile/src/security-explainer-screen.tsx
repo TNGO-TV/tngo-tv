@@ -1,7 +1,11 @@
 import React from "react";
 import { View } from "react-native";
-import { Copy } from "./foundations.tsx";
+import { Copy as BaseCopy, palette } from "./foundations.tsx";
 import { privateMessaging } from "./e2ee-crypto.ts";
+
+function Copy(props: React.ComponentProps<typeof BaseCopy>) {
+  return <BaseCopy {...props} style={{ color: palette.light.text, ...props.style }} />;
+}
 
 export function SecurityExplainerScreen() {
   return (

@@ -64,12 +64,19 @@ import {
 
 const FeedAppearance = createContext<Mode>("dark");
 function Copy(props: React.ComponentProps<typeof BaseCopy>) {
-  const mode = useContext(FeedAppearance);
-  return <BaseCopy mode={mode} {...props} />;
+  const appearance = useContext(FeedAppearance);
+  const mode = props.mode ?? appearance;
+  return (
+    <BaseCopy
+      {...props}
+      mode={mode}
+      style={{ color: palette[mode][props.muted ? "muted" : "text"], ...props.style }}
+    />
+  );
 }
 function Action(props: React.ComponentProps<typeof BaseAction>) {
   const mode = useContext(FeedAppearance);
-  if (mode === "dark") return <BaseAction {...props} />;
+  if (mode === "dark") return <BaseAction mode="dark" {...props} />;
   return (
     <Pressable
       accessibilityRole="button"
