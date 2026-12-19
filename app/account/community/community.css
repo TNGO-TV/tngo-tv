@@ -87,7 +87,7 @@
 }
 
 .cm-field small {
-  color: var(--ax-subtle);
+  color: #b5beb7;
   font-weight: 500;
 }
 
@@ -134,7 +134,7 @@
 
 .cm-interests legend span {
   margin-left: 6px;
-  color: var(--ax-subtle);
+  color: #b5beb7;
   font-weight: 500;
 }
 

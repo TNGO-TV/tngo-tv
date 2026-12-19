@@ -90,6 +90,7 @@ export default function BrandPublicProfile({
   const [stale, setStale] = useState(false);
   const [publicVideos, setPublicVideos] = useState<Array<{ id: string; title: string }>>([]);
   const [videoError, setVideoError] = useState(false);
+  const published = profile?.published === true;
   const identityReady = profile?.channel
     ? profile.channel.verificationStatus === "verified"
     : identityVerified;
@@ -129,7 +130,8 @@ export default function BrandPublicProfile({
   }, [endpoint]);
 
   useEffect(() => {
-    if (isIndependent) return;
+    // Public delivery intentionally excludes unpublished profiles and private assets.
+    if (isIndependent || !published) return;
     const controller = new AbortController();
     fetch(`/api/v1/channels/${encodeURIComponent(channelSlug)}/official-media`, {
       signal: controller.signal,
@@ -162,7 +164,7 @@ export default function BrandPublicProfile({
         if (!controller.signal.aborted) setVideoError(true);
       });
     return () => controller.abort();
-  }, [channelSlug, isIndependent]);
+  }, [channelSlug, isIndependent, published]);
 
   const dirty = Boolean(profile && JSON.stringify(draft) !== JSON.stringify(profile.draft));
   const requiredArtwork = CHANNEL_ARTWORK_SPECS.filter((spec) => spec.required);
@@ -428,12 +430,18 @@ export default function BrandPublicProfile({
                     Select up to three approved customer videos. Confirm the contributor’s
                     permission before publishing.
                   </p>
-                  {videoError && (
+                  {!published && (
+                    <p role="status">
+                      Released customer videos will be available after this public profile is
+                      published. Saved selections are retained.
+                    </p>
+                  )}
+                  {published && videoError && (
                     <p role="alert">
                       The video list could not load. Saved selections are retained.
                     </p>
                   )}
-                  {publicVideos.map((video) => (
+                  {(published ? publicVideos : []).map((video) => (
                     <label key={video.id}>
                       <input
                         type="checkbox"

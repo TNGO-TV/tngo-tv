@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { expect } from "playwright/test";
+import {
+  openChannelNavigation,
+  closeChannelNavigation,
+} from "../browser/dashboard-hardening-navigation.mjs";
 
 // Enter the owner-approved state through the same fields an operator uses.
 export async function editStudioOverview(page, channel, offersZinzan) {
@@ -16,7 +20,9 @@ export async function editStudioOverview(page, channel, offersZinzan) {
   await description.fill("");
   await description.blur();
   await expect(save).toBeEnabled();
+  await openChannelNavigation(page);
   await expect(page.getByRole("button", { name: "Zin.Zan", exact: true })).toHaveCount(
     offersZinzan ? 1 : 0,
   );
+  await closeChannelNavigation(page);
 }

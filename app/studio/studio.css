@@ -2,15 +2,15 @@
    studioMain, studioHeader, studioAlert and the --studio-* tokens.
    The Studio sidebar lives in studio-navigation.css; pages draw no rail of their own. */
 .studioShell {
-  --studio-bg: var(--color-tv-ink);
-  --studio-panel: var(--color-tv-panel);
-  --studio-raised: var(--color-tv-raised);
+  --studio-bg: #0b0d0c;
+  --studio-panel: #151816;
+  --studio-raised: #1e221f;
   --studio-line: var(--color-tv-line);
-  --studio-muted: var(--color-tv-muted);
-  --studio-subdued: var(--color-tv-subdued);
+  --studio-muted: #b5beb7;
+  --studio-subdued: #b5beb7;
   --studio-green: var(--color-tv-lime);
   --studio-red: var(--color-tv-lime);
-  --studio-mono: var(--font-tv-mono);
+  --studio-mono: var(--body);
   min-height: 100vh;
   background: var(--studio-bg);
   color: #fff;
@@ -38,7 +38,7 @@
 .studioKicker {
   margin: 0 0 10px;
   font-family: var(--studio-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -46,7 +46,7 @@
 }
 .studioHeader h1 {
   margin: 0;
-  font-size: clamp(28px, 2.6vw, 38px);
+  font-size: clamp(28px, 2.6vw, 32px);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -208,7 +208,7 @@
 }
 .studioMetrics span {
   font-family: var(--studio-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0.1em;
@@ -265,7 +265,7 @@
 .studioPanelHead > span {
   flex: 0 0 auto;
   font-family: var(--studio-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--studio-muted);
 }
 .studioEmpty {
@@ -323,7 +323,7 @@
 }
 .studioTableHead > span {
   font-family: var(--studio-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -340,7 +340,7 @@
   border: 1px solid var(--studio-line);
   color: var(--studio-muted);
   font-family: var(--studio-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 700;
   line-height: 1;
@@ -661,7 +661,7 @@
 .channelPublicState {
   display: inline-block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--studio-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -669,4 +669,20 @@
 }
 .channelPublicState.isLive {
   color: var(--studio-green);
+}
+
+.studioHeader > div > p {
+  font: 400 15px/1.5 var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #b5beb7;
+  margin: 10px 0 0;
+}
+.studioOverviewNote {
+  font-size: 14px;
+  color: #b5beb7;
+  margin: 0 0 28px;
+}
+.studioShell :is(th, td) {
+  padding: 16px 12px;
 }

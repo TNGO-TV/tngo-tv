@@ -2,6 +2,7 @@
 import { type RefObject, useEffect, useState } from "react";
 import { contentCheckLabel } from "../../lib/domain/content-check";
 import "./studio-tools.css";
+import { ChannelDashboardReport } from "./channel-dashboard-report";
 
 type Overview = {
   name: string;
@@ -73,6 +74,7 @@ export function useStudioOverview({
   channels,
   changeChannel,
   openUpload,
+  openFlare,
   openProfile,
   profileRevision,
   authoritySequence,
@@ -85,6 +87,7 @@ export function useStudioOverview({
   channels: Array<{ slug: string; name: string }>;
   changeChannel: (slug: string) => void;
   openUpload: () => void;
+  openFlare: () => void;
   openProfile: () => void;
   profileRevision: number;
   authoritySequence: RefObject<number>;
@@ -93,7 +96,8 @@ export function useStudioOverview({
   /** Brands review their submissions here; other channels use the Submissions tab. */
   review: boolean;
 }) {
-  const [data, setData] = useState<Overview | null>(null);
+  const [result, setResult] = useState<{ slug: string; data: Overview } | null>(null);
+  const data = result?.slug === slug ? result.data : null;
   const [loaded, setLoaded] = useState<{ endpoint: string; profile: Profile } | null>(null);
   const [description, setDescription] = useState("");
   const [query, setQuery] = useState("");
@@ -107,7 +111,7 @@ export function useStudioOverview({
     void readJson<Overview>(`/api/brand-studio/channels/${encodeURIComponent(slug)}/overview`, {
       signal: abort.signal,
     })
-      .then((value) => !abort.signal.aborted && setData(value))
+      .then((value) => !abort.signal.aborted && setResult({ slug, data: value }))
       .catch(() => undefined);
     if (endpoint)
       void readJson<{ profile: Profile }>(endpoint, { signal: abort.signal })
@@ -161,6 +165,13 @@ export function useStudioOverview({
             : "Save draft";
   return (
     <>
+      <ChannelDashboardReport
+        slug={slug}
+        media={data?.media ?? null}
+        canEdit={canEdit}
+        openUpload={openUpload}
+        openFlare={openFlare}
+      />
       <section className="tv-panel stoPanel" aria-labelledby="studio-your-channel">
         <h2 id="studio-your-channel">Your channel</h2>
         <div className="studioChannelBar">
@@ -273,25 +284,32 @@ export function useStudioOverview({
         <section className="tv-panel stoPanel" aria-labelledby="studio-review">
           <h2 id="studio-review">Submission review</h2>
           {media.length ? (
-            <table className="stoTable">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Rights</th>
-                  <th>State</th>
-                  <th>Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {media.map((item) => (
-                  <tr key={item.id}>
-                    {reviewRow(item).map((cell, index) => (
-                      <td key={index}>{cell}</td>
-                    ))}
+            <div
+              className="stoTableScroll"
+              role="region"
+              aria-labelledby="studio-review"
+              tabIndex={0}
+            >
+              <table className="stoTable">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Rights</th>
+                    <th>State</th>
+                    <th>Updated</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {media.map((item) => (
+                    <tr key={item.id}>
+                      {reviewRow(item).map((cell, index) => (
+                        <td key={index}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <p className="tv-empty">Nothing is waiting for review.</p>
           )}

@@ -1,0 +1,7396 @@
+{
+  "scope": "Combined candidates, separately verified from PR #508 head CI",
+  "generatedAt": "2026-12-19T02:15:39.236131+00:00",
+  "base": "be1b8897c6497e8011c9a4c7ab7a1cb51437c708",
+  "inputHeads": {
+    "dashboard": "f1a0b9c68a31b2a3b5bf12981b9b2a9c2f2e5351",
+    "homepage506": "d560c59313fea2e74980eeab9cf7432880182da0",
+    "social507": "b931c927b3b6c71806f1749f0df816af5e2b9612"
+  },
+  "integrationHead": "b71abe6c34930cc83fa3154ba737e7b12f9ec1d7",
+  "integrationTree": "927e1b4cc09869c2b0eb3a7a429dc8daaf3c9df3",
+  "applicationBuildSource": "0d6ba169465b791ded6956fdf08caedd0ac26011",
+  "subsequentChanges": "Only WCAG rule selection and the no-duplicate-page test assertion changed; no application or build inputs changed.",
+  "nonOverlappingInputBlobsMatch": true,
+  "sharedFiles": [
+    "lib/domain/access.ts",
+    "lib/domain/public-browsing.ts",
+    "tests/fixtures/pages/routes.json"
+  ],
+  "construction": "Detached disposable checkout from dashboard source; full verified candidate diffs applied with git apply --check and --index. No merge commits. The composed tree is published only on a temporary verification ref for the existing manual Verify workflow; no additional PR was created.",
+  "hostedRun": {
+    "conclusion": "",
+    "databaseId": 50429973827,
+    "event": "workflow_dispatch",
+    "headBranch": "work/tngo-dashboards-visual-e2e-integration-check",
+    "headSha": "b71abe6c34930cc83fa3154ba737e7b12f9ec1d7",
+    "status": "in_progress",
+    "url": "https://github.com/TNGO-TV/tngo-tv/actions/runs/50429973827"
+  },
+  "axeTags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+  "localChecks": {
+    "typecheck": "pass",
+    "lintErrors": 0,
+    "lintWarnings": 129,
+    "build": "pass",
+    "accessAndRetirementTests": 49,
+    "singleWorkspaceStrengtheningTests": 7
+  },
+  "summary": {
+    "routeCases": 120,
+    "passed": 120,
+    "failed": 0,
+    "inspectedStates": 504,
+    "criticalOrSeriousAxeViolations": 0,
+    "geometryFailures": 0,
+    "protectedEntryProbes": 24,
+    "browserConsoleErrors": 0,
+    "failedApplicationRequests": 0
+  },
+  "fixtureLimitations": [
+    "No local Mux signing configuration: Social safely renders its unavailable Story-source state and logs SHORT_FORM_PLAYBACK_UNAVAILABLE. Signed Story playback and a populated Story catalogue are outside this browse-only matrix.",
+    "Public routes browse only; no live checkout, publication, production data or shared credentials."
+  ],
+  "entryBoundary": [
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "cases": [
+        {
+          "label": "signed-out",
+          "status": 307,
+          "location": "http://127.0.0.1:33663/sign-in?return_to=%2Fchannel-studio"
+        },
+        {
+          "label": "unauthorized",
+          "status": 404,
+          "location": null
+        },
+        {
+          "label": "assigned-viewer",
+          "status": 307,
+          "location": "http://127.0.0.1:33663/channel-studio?channel=pof-usa"
+        },
+        {
+          "label": "other-channel",
+          "status": 404,
+          "location": null
+        }
+      ]
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "cases": [
+        {
+          "label": "signed-out",
+          "status": 307,
+          "location": "http://127.0.0.1:33663/sign-in?return_to=%2Fchannel-studio"
+        },
+        {
+          "label": "unauthorized",
+          "status": 404,
+          "location": null
+        },
+        {
+          "label": "assigned-viewer",
+          "status": 307,
+          "location": "http://127.0.0.1:33663/channel-studio?channel=pof-usa"
+        },
+        {
+          "label": "other-channel",
+          "status": 404,
+          "location": null
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "cases": [
+        {
+          "label": "signed-out",
+          "status": 307,
+          "location": "http://127.0.0.1:46287/sign-in?return_to=%2Fchannel-studio"
+        },
+        {
+          "label": "unauthorized",
+          "status": 404,
+          "location": null
+        },
+        {
+          "label": "assigned-viewer",
+          "status": 307,
+          "location": "http://127.0.0.1:46287/channel-studio?channel=pof-usa"
+        },
+        {
+          "label": "other-channel",
+          "status": 404,
+          "location": null
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "cases": [
+        {
+          "label": "signed-out",
+          "status": 307,
+          "location": "http://127.0.0.1:46287/sign-in?return_to=%2Fchannel-studio"
+        },
+        {
+          "label": "unauthorized",
+          "status": 404,
+          "location": null
+        },
+        {
+          "label": "assigned-viewer",
+          "status": 307,
+          "location": "http://127.0.0.1:46287/channel-studio?channel=pof-usa"
+        },
+        {
+          "label": "other-channel",
+          "status": 404,
+          "location": null
+        }
+      ]
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "cases": [
+        {
+          "label": "signed-out",
+          "status": 307,
+          "location": "http://127.0.0.1:37927/sign-in?return_to=%2Fchannel-studio"
+        },
+        {
+          "label": "unauthorized",
+          "status": 404,
+          "location": null
+        },
+        {
+          "label": "assigned-viewer",
+          "status": 307,
+          "location": "http://127.0.0.1:37927/channel-studio?channel=pof-usa"
+        },
+        {
+          "label": "other-channel",
+          "status": 404,
+          "location": null
+        }
+      ]
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "cases": [
+        {
+          "label": "signed-out",
+          "status": 307,
+          "location": "http://127.0.0.1:37927/sign-in?return_to=%2Fchannel-studio"
+        },
+        {
+          "label": "unauthorized",
+          "status": 404,
+          "location": null
+        },
+        {
+          "label": "assigned-viewer",
+          "status": 307,
+          "location": "http://127.0.0.1:37927/channel-studio?channel=pof-usa"
+        },
+        {
+          "label": "other-channel",
+          "status": 404,
+          "location": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/watch"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/academy"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/news"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/shop"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/social"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/brands/berger-bullets"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/contact"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio",
+      "unpublishedPublicMediaRequests": 0
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/studio"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/advertising"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/billing"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/bookings"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/community"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/invoices"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/orders"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/settings"
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/templates"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/watch"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/academy"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/news"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/shop"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/social"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/brands/berger-bullets"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/contact"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "workspace-menu",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio",
+      "unpublishedPublicMediaRequests": 0
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/studio"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/advertising"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/billing"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/bookings"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/community"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/invoices"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/orders"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/settings"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/templates"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/watch"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/academy"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/news"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/shop"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/social"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/brands/berger-bullets"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/contact"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio",
+      "unpublishedPublicMediaRequests": 0
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/studio"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/advertising"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/billing"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/bookings"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/community"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/invoices"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/orders"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/settings"
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/templates"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/watch"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/academy"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/news"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/shop"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/social"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/brands/berger-bullets"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/contact"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "workspace-menu",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio",
+      "unpublishedPublicMediaRequests": 0
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/studio"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/advertising"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/billing"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/bookings"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/community"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/invoices"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/orders"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/settings"
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/templates"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/watch"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/academy"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/news"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/shop"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/social"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/brands/berger-bullets"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-1",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-2",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-3",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-4",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/contact"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio",
+      "unpublishedPublicMediaRequests": 0
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/studio"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/advertising"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/billing"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/bookings"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/community"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/invoices"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/orders"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/settings"
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/templates"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/watch",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/watch"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/academy",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/academy"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/news",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/news"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/shop",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/shop"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/social",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/social"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/brands/berger-bullets",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/brands/berger-bullets"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/contact",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "navigation-0",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "authenticated": false,
+      "status": 200,
+      "landedPath": "/contact"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/brand-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/channel-studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-7",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "period-30",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "workspace-menu",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Overview",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Content",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Submissions",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Appearance",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Distribution",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Team",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-Analytics",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-ZinZan",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "upload-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "flare-action",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/channel-studio",
+      "unpublishedPublicMediaRequests": 0
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/studio",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-studio",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-broadcasts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-intake",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-media-review",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-processing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brands",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-brand-packs",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-enquiries",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-channel-access",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-invitations",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-accounts",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-community-verification",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-social-moderation",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-prerolls",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-settlements",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-academy",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-homepage",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-news",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-calendar",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "tab-templates",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/studio"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-settings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-orders",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-billing",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-community",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-invoices",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-bookings",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        },
+        {
+          "state": "sidebar-advertising",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/advertising",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/advertising"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/billing",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/billing"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/bookings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/bookings"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/community",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/community"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/invoices",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/invoices"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/orders",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/orders"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/settings",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/settings"
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "route": "/account/templates",
+      "checks": [
+        {
+          "state": "entry",
+          "geometry": {
+            "overflow": false,
+            "clipped": false,
+            "titleClipped": false,
+            "distorted": 0
+          },
+          "violations": [],
+          "errors": [],
+          "failures": []
+        }
+      ],
+      "status": 200,
+      "landedPath": "/account/templates"
+    }
+  ]
+}

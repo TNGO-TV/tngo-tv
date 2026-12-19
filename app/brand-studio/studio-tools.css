@@ -81,6 +81,8 @@
 
 /* Fields: the frame's label above its Input. */
 .studioTool label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   color: var(--text);
   display: grid;
   font:
@@ -112,6 +114,8 @@
   outline: none;
 }
 .studioTool input[type="file"] {
+  min-width: 0;
+  width: 100%;
   color: var(--muted);
   max-width: 100%;
 }
@@ -258,10 +262,9 @@
 
 /* Studio shell (studio-frame.tsx): title, tab row and the overview or tool panels. */
 .studioTabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
 }
 .studioBody {
   display: grid;
@@ -343,4 +346,20 @@
   .studioChannelBar {
     grid-template-columns: 1fr;
   }
+}
+
+.execDashboard .stoPanel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 26px;
+  margin-bottom: 24px;
+}
+
+.stoTableScroll {
+  overflow-x: auto;
+  min-width: 0;
+}
+.stoTableScroll .stoTable {
+  min-width: 560px;
 }

@@ -1,7 +1,73 @@
 "use client";
-import type { ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import Link from "next/link";
 import "./studio-tools.css";
+import "./executive-dashboard.css";
+
+export function DashboardShell({
+  name,
+  navigation,
+  children,
+  nestedContent = false,
+}: {
+  name: string;
+  navigation: ReactNode;
+  children: ReactNode;
+  nestedContent?: boolean;
+}) {
+  const drawer = React.useRef<HTMLDialogElement>(null);
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  return (
+    <div className="execDashboard">
+      <aside className="execSidebar">
+        <div className="execSidebarHeading">
+          <strong>TNGO</strong>
+          <span>{name}</span>
+        </div>
+        {navigation}
+      </aside>
+      <div className="execMobileBar">
+        <span>{name}</span>
+        <button
+          type="button"
+          aria-expanded={drawerOpen}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setDrawerOpen(true);
+            drawer.current?.showModal();
+          }}
+        >
+          Open workspace menu
+        </button>
+      </div>
+      <dialog
+        className="execDrawer"
+        aria-label={`${name} navigation`}
+        ref={drawer}
+        onClose={() => setDrawerOpen(false)}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a, button[aria-pressed]"))
+            drawer.current?.close();
+        }}
+      >
+        <div className="execSidebarHeading">
+          <strong>{name}</strong>
+          <button type="button" onClick={() => drawer.current?.close()}>
+            Close menu
+          </button>
+        </div>
+        {drawerOpen ? navigation : null}
+      </dialog>
+      {nestedContent ? (
+        <div className="execNestedContent">{children}</div>
+      ) : (
+        <main className="execMain" id="main-content">
+          {children}
+        </main>
+      )}
+    </div>
+  );
+}
 
 /** The Studio areas, in the order of the tab row. "Invoices and payouts" is a link, not an
  * area. Zin.Zan shows only for channels TNGO has switched it on for (channels.zinzan_enabled). */
@@ -47,50 +113,57 @@ export function StudioFrame({
   tool?: { heading?: string; body: ReactNode };
 }) {
   const areas = studioAreas.filter(([id]) => id !== "zinzan" || (kind === "brand" && tabs.zinzan));
-  return (
-    <div className="tv-surface">
-      <section className="tv-section">
-        <div className="tv-container">
-          <p className="tv-eyebrow">
-            {channelName ? `TNGO Studio · ${channelName}` : "TNGO Studio"}
-          </p>
-          <h1 className="tv-h1">Channel Studio</h1>
-          <nav className="studioTabs" aria-label="Studio areas">
-            {areas.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className="tv-chip"
-                aria-pressed={tabs.area === id}
-                onClick={() => tabs.select(id)}
-              >
-                {label}
+  const navigation = (
+    <div className="execNavigation">
+      <nav className="studioTabs" aria-label="Studio areas">
+        <p>WORKSPACE</p>
+        {areas.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className="tv-chip"
+            aria-pressed={tabs.area === id}
+            onClick={() => tabs.select(id)}
+          >
+            {label}
+          </button>
+        ))}
+        {kind === "channel" ? (
+          <>
+            <p>ACCOUNT</p>
+            {tabs.invoices ? (
+              <Link className="tv-chip" href={tabs.invoices} prefetch={false}>
+                Invoices and payouts
+              </Link>
+            ) : (
+              <button type="button" className="tv-chip" disabled>
+                Invoices and payouts
               </button>
-            ))}
-            {kind === "channel" ? (
-              tabs.invoices ? (
-                <Link className="tv-chip" href={tabs.invoices} prefetch={false}>
-                  Invoices and payouts
-                </Link>
-              ) : (
-                <button type="button" className="tv-chip" disabled>
-                  Invoices and payouts
-                </button>
-              )
-            ) : null}
-          </nav>
-        </div>
-      </section>
-      <main className="tv-container studioBody">
-        {tool ? (
-          <section key={tabs.area} className="tv-panel stoPanel" aria-labelledby="studio-tool">
-            <h2 id="studio-tool">{tool.heading ?? labelForArea.get(tabs.area)}</h2>
-            <div className="studioTool">{tool.body}</div>
-          </section>
-        ) : (
-          <div key="overview">{overview}</div>
-        )}
-      </main>
+            )}
+          </>
+        ) : null}
+      </nav>
     </div>
+  );
+  return (
+    <DashboardShell
+      name={kind === "brand" ? "Brand Studio" : "Channel Studio"}
+      navigation={navigation}
+    >
+      <header className="execHeader">
+        <div>
+          <h1 className="tv-h1">Channel Studio</h1>
+          <p>{channelName ? `TNGO Studio · ${channelName}` : "TNGO Studio"}</p>
+        </div>
+      </header>
+      {tool ? (
+        <section key={tabs.area} className="tv-panel stoPanel" aria-labelledby="studio-tool">
+          <h2 id="studio-tool">{tool.heading ?? labelForArea.get(tabs.area)}</h2>
+          <div className="studioTool">{tool.body}</div>
+        </section>
+      ) : (
+        <div key="overview">{overview}</div>
+      )}
+    </DashboardShell>
   );
 }

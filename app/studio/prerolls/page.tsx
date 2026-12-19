@@ -287,7 +287,7 @@ export default function PrerollStudio() {
             </div>
             <span>{spots.length} booked</span>
           </div>
-          <table>
+          <table tabIndex={0}>
             <thead>
               <tr>
                 <th>Spot</th>
