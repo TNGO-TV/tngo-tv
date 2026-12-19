@@ -107,7 +107,7 @@ export function BrandPacksClient() {
                 fontWeight: 800,
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                color: "var(--color-tv-lime)",
+                color: "#4b5700",
               }}
             >
               OPERATIONS · 3-MINUTE CLOUD LAUNCHPAD
@@ -141,9 +141,9 @@ export function BrandPacksClient() {
               padding: "12px 16px",
               borderRadius: 10,
               marginBottom: 16,
-              background: "rgba(198,217,44,0.14)",
+              background: "#f5f9e6",
               border: "1px solid rgba(198,217,44,0.45)",
-              color: "#e4f56b",
+              color: "#3b4600",
               fontSize: 13,
               fontWeight: 600,
             }}
@@ -159,9 +159,9 @@ export function BrandPacksClient() {
               padding: "12px 16px",
               borderRadius: 10,
               marginBottom: 16,
-              background: "rgba(239,68,68,0.15)",
+              background: "#fef2f2",
               border: "1px solid rgba(239,68,68,0.45)",
-              color: "#fecaca",
+              color: "#991b1b",
               fontSize: 13,
             }}
           >
@@ -321,7 +321,7 @@ export function BrandPacksClient() {
                             href={pack.featuredVideoUrl}
                             target="_blank"
 
-                            style={{ color: "var(--color-tv-lime)" }}
+                            style={{ color: "#4b5700" }}
                           >
                             {pack.featuredVideoUrl}
                           </OutboundLink>
@@ -345,12 +345,12 @@ export function BrandPacksClient() {
                         style={{
                           padding: 12,
                           borderRadius: 8,
-                          background: "rgba(255,255,255,0.04)",
+                          background: "#f7f7f7",
                           border: "1px solid var(--color-tv-line)",
                         }}
                       >
                         <div style={{ fontWeight: 700, fontSize: 13 }}>{prod.title}</div>
-                        <div style={{ fontSize: 13, color: "var(--color-tv-lime)", marginTop: 4 }}>
+                        <div style={{ fontSize: 13, color: "#4b5700", marginTop: 4 }}>
                           {shopMoney(prod.priceMinor)}
                           {prod.sku ? ` · ${prod.sku}` : ""}
                           {prod.requiresFfl ? " · FFL" : ""}
