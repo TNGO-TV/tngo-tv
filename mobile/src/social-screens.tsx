@@ -1,5 +1,6 @@
 import { createNativeMutationControl } from "./native-mutation.ts";
 import React, {
+  createContext,
   useCallback,
   useContext,
   useLayoutEffect,
@@ -12,29 +13,37 @@ import {
   ScrollView,
   Modal,
   Pressable,
+  PanResponder,
   Share,
   TextInput,
   View,
+  useColorScheme,
+  useWindowDimensions,
 } from "react-native";
 import { randomUUID } from "expo-crypto";
 import {
-  Action,
-  Copy,
-  EmptyMedia,
+  Action as BaseAction,
+  Copy as BaseCopy,
+  palette,
+  type Mode,
+  EmptyMedia as BaseEmptyMedia,
   FoundationIcon,
   Picture,
   type as typography,
 } from "./foundations.tsx";
-import { colors } from "./theme.ts";
+import { colors, useThemeMode, resolveTheme, type ThemePreference } from "./theme.ts";
+import { TngoIcon, TNGO_ICON_ACTIVE_LIME, type TngoIconName } from "./icons/tngo-icons.tsx";
+import { SecurityExplainerScreen } from "./security-explainer-screen.tsx";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppError, errorMessage } from "./contracts.ts";
 import { NativeAccess } from "./native-access.ts";
 import { usePublicResource } from "./public-resource.ts";
-import { SocialImage } from "./social-media.tsx";
+import { SocialImage, SocialStoryPlayer } from "./social-media.tsx";
 import { SITE } from "./runtime.ts";
-import { Player } from "./player.tsx";
+import { storyProgress, storyDestination, storyPlaybackDuration } from "./story-data.ts";
 import { parseStoryEdit } from "../../lib/domain/story-edit.ts";
-import { parseManifest } from "./catalogue.ts";
-import { object, text } from "./site-data.ts";
+import { parseManifest, parseBrands, parseBrand } from "./catalogue.ts";
+import { object, text, siteImage } from "./site-data.ts";
 import {
   socialFlarePagePath,
   type SocialCursor,
@@ -57,6 +66,129 @@ import {
   type SocialFlare,
   type SocialProfile,
 } from "./social-data.ts";
+
+const FeedAppearance = createContext<Mode | undefined>(undefined);
+function useFeedMode() {
+  const local = useContext(FeedAppearance);
+  const inherited = useThemeMode();
+  return local ?? inherited;
+}
+function Copy(props: React.ComponentProps<typeof BaseCopy>) {
+  const appearance = useFeedMode();
+  const mode = props.mode ?? appearance;
+  return (
+    <BaseCopy
+      {...props}
+      mode={mode}
+      style={{ color: palette[mode][props.muted ? "muted" : "text"], ...props.style }}
+    />
+  );
+}
+function Action({
+  icon,
+  ...props
+}: React.ComponentProps<typeof BaseAction> & { icon?: TngoIconName }) {
+  const inherited = useFeedMode();
+  const mode = props.mode ?? inherited;
+  const surface = palette[mode];
+  const plain = props.raised || props.secondary;
+  const ink = plain ? surface.text : "#0B0D0C";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      accessibilityState={{ disabled: props.disabled }}
+      disabled={props.disabled}
+      onPress={props.onPress}
+      testID={props.testID}
+      style={{
+        minHeight: 44,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 4,
+        flexDirection: "row",
+        gap: 8,
+        justifyContent: "center",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: surface.border,
+        backgroundColor: plain ? surface.panel : TNGO_ICON_ACTIVE_LIME,
+        opacity: props.disabled ? 0.5 : 1,
+      }}
+    >
+      {icon && <TngoIcon name={icon} color={ink} size={20} />}
+      <Copy kind="nav" style={{ color: ink }}>
+        {props.label}
+      </Copy>
+    </Pressable>
+  );
+}
+function EmptyMedia(props: React.ComponentProps<typeof BaseEmptyMedia>) {
+  const surface = useFeedColors();
+  return (
+    <View
+      accessible
+      accessibilityLabel="Media unavailable"
+      style={{
+        width: props.width,
+        aspectRatio: props.ratio,
+        borderRadius: 4,
+        backgroundColor: surface.border,
+      }}
+    />
+  );
+}
+function useFeedColors() {
+  const mode = useFeedMode();
+  return { ...colors, ...palette[mode], accent: TNGO_ICON_ACTIVE_LIME };
+}
+function ReactionAction({
+  name,
+  label,
+  active,
+  disabled,
+  onPress,
+}: {
+  name: "hit" | "miss" | "flip" | "bunker";
+  label: string;
+  active: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const mode = useFeedMode(),
+    surface = useFeedColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 58,
+        borderRadius: 4,
+        gap: 4,
+        paddingVertical: 8,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: active ? "#0B0D0C" : surface.panel,
+        opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      <TngoIcon
+        name={name}
+        active={active}
+        color={active || mode === "dark" ? TNGO_ICON_ACTIVE_LIME : "#4B5700"}
+        size={24}
+      />
+      <Copy kind="small" style={{ color: active ? TNGO_ICON_ACTIVE_LIME : surface.text }}>
+        {label}
+      </Copy>
+    </Pressable>
+  );
+}
 
 type Navigate = {
   createStory: () => void;
@@ -85,8 +217,7 @@ export function useSocialMutation(epoch = 0) {
     signal: AbortSignal;
     error?: unknown;
   }>();
-  const current =
-    state?.source === control && !state.signal.aborted ? state : undefined;
+  const current = state?.source === control && !state.signal.aborted ? state : undefined;
   useLayoutEffect(() => {
     control.activate();
     return () => control.cancel();
@@ -122,9 +253,7 @@ export function useSocialMutation(epoch = 0) {
     cancel: control.cancel,
     reset: () =>
       setState((previous) =>
-        previous?.source === control
-          ? { ...previous, error: undefined }
-          : previous,
+        previous?.source === control ? { ...previous, error: undefined } : previous,
       ),
   };
 }
@@ -135,6 +264,7 @@ export function SocialStatus({
   resource: { data?: unknown; error?: unknown; retry: () => void };
   signIn?: () => void;
 }) {
+  const colors = useFeedColors();
   return resource.error ? (
     <View style={{ gap: 12 }}>
       <Copy>
@@ -143,11 +273,9 @@ export function SocialStatus({
           : errorMessage.UNAVAILABLE}
       </Copy>
       <Action label="Reload" secondary small onPress={resource.retry} />
-      {signIn &&
-        resource.error instanceof AppError &&
-        resource.error.code === "AUTH_REQUIRED" && (
-          <Action label="Sign in" small onPress={signIn} />
-        )}
+      {signIn && resource.error instanceof AppError && resource.error.code === "AUTH_REQUIRED" && (
+        <Action label="Sign in" small onPress={signIn} />
+      )}
     </View>
   ) : resource.data === undefined ? (
     <ActivityIndicator color={colors.accent} accessibilityLabel="Loading" />
@@ -170,6 +298,7 @@ export function SocialInput({
   testID?: string;
   disabled?: boolean;
 }) {
+  const colors = useFeedColors();
   return (
     <View style={{ gap: 8 }}>
       <Copy kind="small">{label}</Copy>
@@ -226,11 +355,14 @@ export function SocialTab({
   selected: boolean;
   onPress: () => void;
 }) {
+  const colors = useFeedColors();
+  const mode = useFeedMode();
   return (
     <Pressable
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
+      aria-selected={selected}
       onPress={onPress}
       style={{
         gap: 8,
@@ -247,7 +379,11 @@ export function SocialTab({
           width: 24,
           height: 3,
           borderRadius: 2,
-          backgroundColor: selected ? colors.accent : "transparent",
+          backgroundColor: selected
+            ? mode === "light"
+              ? "#4B5700"
+              : colors.accent
+            : "transparent",
         }}
       />
     </Pressable>
@@ -271,13 +407,7 @@ export function AddIcon() {
     </View>
   );
 }
-export function SocialBar({
-  active,
-  go,
-}: {
-  active: string;
-  go: (name: string) => void;
-}) {
+export function SocialBar({ active, go }: { active: string; go: (name: string) => void }) {
   return (
     <View
       style={{
@@ -289,50 +419,48 @@ export function SocialBar({
         justifyContent: "space-between",
       }}
     >
-      {["Feed", "Discover", "New Flare", "Notifications", "Profile"].map(
-        (label) => (
-          <Pressable
-            key={label}
-            testID={label === "New Flare" ? "new-flare" : undefined}
-            accessibilityRole="tab"
-            accessibilityLabel={label}
-            accessibilityState={{ selected: active === label }}
-            onPress={() => go(label)}
+      {["Feed", "Discover", "New Flare", "Notifications", "Profile"].map((label) => (
+        <Pressable
+          key={label}
+          testID={label === "New Flare" ? "new-flare" : undefined}
+          accessibilityRole="tab"
+          accessibilityLabel={label}
+          accessibilityState={{ selected: active === label }}
+          onPress={() => go(label)}
+          style={{
+            alignItems: "center",
+            gap: 4,
+            minHeight: 44,
+            justifyContent: "center",
+          }}
+        >
+          {label === "New Flare" ? (
+            <AddIcon />
+          ) : (
+            <FoundationIcon
+              name={
+                label === "Feed"
+                  ? "Home"
+                  : label === "Discover"
+                    ? "Search"
+                    : label === "Notifications"
+                      ? "News"
+                      : "Account"
+              }
+              selected={active === label}
+            />
+          )}
+          <Copy
+            kind="small"
             style={{
-              alignItems: "center",
-              gap: 4,
-              minHeight: 44,
-              justifyContent: "center",
+              fontSize: 12,
+              color: active === label ? colors.accent : colors.muted,
             }}
           >
-            {label === "New Flare" ? (
-              <AddIcon />
-            ) : (
-              <FoundationIcon
-                name={
-                  label === "Feed"
-                    ? "Home"
-                    : label === "Discover"
-                      ? "Search"
-                      : label === "Notifications"
-                        ? "News"
-                        : "Account"
-                }
-                selected={active === label}
-              />
-            )}
-            <Copy
-              kind="small"
-              style={{
-                fontSize: 12,
-                color: active === label ? colors.accent : colors.muted,
-              }}
-            >
-              {label}
-            </Copy>
-          </Pressable>
-        ),
-      )}
+            {label}
+          </Copy>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -347,6 +475,7 @@ function Identity({
   verified?: boolean;
   onPress: () => void;
 }) {
+  const surface = useFeedColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -359,7 +488,18 @@ function Identity({
         minHeight: 47,
       }}
     >
-      <FoundationIcon name="Account" />
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: surface.border,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Copy kind="small">{name.slice(0, 2).toUpperCase()}</Copy>
+      </View>
       <View style={{ flex: 1, gap: 4 }}>
         <Copy kind="title">{name}</Copy>
         {!!type && (
@@ -381,13 +521,14 @@ export function ReportButton({
   type: "flare" | "profile" | "comment" | "message";
   id: string;
 }) {
+  const colors = useFeedColors();
   const [visible, setVisible] = useState(false),
     [reason, setReason] = useState<string>(),
     [details, setDetails] = useState("");
   const mutation = useSocialMutation();
   return (
     <>
-      <Action label="Report" secondary small onPress={() => setVisible(true)} />
+      <Action label="Report" icon="report-flag" secondary small onPress={() => setVisible(true)} />
       <Modal
         visible={visible && mutation.allowed}
         transparent
@@ -420,10 +561,7 @@ export function ReportButton({
               multiline
               maxLength={2000}
             />
-            <MutationError
-              mutation={mutation}
-              reload={() => setVisible(false)}
-            />
+            <MutationError mutation={mutation} reload={() => setVisible(false)} />
             <Action
               label="Send report"
               disabled={!reason || mutation.blocked}
@@ -443,11 +581,7 @@ export function ReportButton({
                 })
               }
             />
-            <Action
-              label="Cancel"
-              secondary
-              onPress={() => setVisible(false)}
-            />
+            <Action label="Cancel" secondary onPress={() => setVisible(false)} />
           </View>
         </View>
       </Modal>
@@ -469,8 +603,11 @@ export function FlareCard({
   reload: () => void;
   detail?: boolean;
 }) {
+  const appearance = useFeedMode();
+  const colors = useFeedColors();
   const mutation = useSocialMutation(),
-    [flip, setFlip] = useState(false);
+    [flip, setFlip] = useState(false),
+    [more, setMore] = useState(false);
   const react = (action: "hit" | "miss" | "flip" | "bunker", on: boolean) =>
     mutation.run(async (signal) => {
       const updated = await api.request(
@@ -486,10 +623,8 @@ export function FlareCard({
     });
   return (
     <View
-      style={{ width, gap: 16 }}
-      testID={
-        detail && flare.status === "published" ? "published-flare" : undefined
-      }
+      style={{ width, gap: 16, paddingBottom: 24 }}
+      testID={detail && flare.status === "published" ? "published-flare" : undefined}
     >
       <Identity
         name={flare.name}
@@ -517,66 +652,94 @@ export function FlareCard({
             accessibilityLabel="Open Flare"
             onPress={() => !detail && navigate.flare(flare.id)}
           >
-            <SocialImage api={api} image={item} width={width} />
+            <SocialImage api={api} image={item} width={width} mode={appearance} />
           </Pressable>
         )}
         ListEmptyComponent={<EmptyMedia width={width} ratio={4 / 5} />}
       />
-      <ReportButton api={api} type="flare" id={flare.id} />
-      {!!flare.caption && <Copy>{flare.caption}</Copy>}
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Action
+      <View style={{ flexDirection: "row", gap: 4 }} accessibilityLabel="Flare reactions">
+        <ReactionAction
+          name="hit"
           label={`Hit${flare.hit ? " " + flare.hit : ""}`}
-          raised={flare.mine !== "hit"}
-          small
+          active={flare.mine === "hit"}
           disabled={mutation.blocked || flare.status !== "published"}
           onPress={() => void react("hit", flare.mine !== "hit")}
         />
-        <Action
+        <ReactionAction
+          name="miss"
           label={`Miss${flare.miss ? " " + flare.miss : ""}`}
-          raised={flare.mine !== "miss"}
-          small
+          active={flare.mine === "miss"}
           disabled={mutation.blocked || flare.status !== "published"}
           onPress={() => void react("miss", flare.mine !== "miss")}
         />
-        <Action
-          label="Reply"
-          raised
-          small
-          onPress={() => navigate.flare(flare.id)}
-        />
-        <Action
+        <ReactionAction
+          name="flip"
           label="Flip"
-          raised
-          small
+          active={flare.flipped}
           disabled={mutation.blocked || flare.status !== "published"}
           onPress={() => setFlip(true)}
         />
-        <Action
+        <ReactionAction
+          name="bunker"
           label="Bunker"
-          raised={!flare.saved}
-          small
+          active={flare.saved}
           disabled={mutation.blocked || flare.status !== "published"}
           onPress={() => void react("bunker", !flare.saved)}
         />
       </View>
+      {!!flare.caption && <Copy>{flare.caption}</Copy>}
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <Action label="Reply" secondary small onPress={() => navigate.flare(flare.id)} />
+        <Action
+          label="Share"
+          icon="share"
+          secondary
+          small
+          onPress={() => void Share.share({ message: `${SITE}/social/flares/${flare.id}` })}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More actions"
+          accessibilityState={{ expanded: more }}
+          onPress={() => setMore((value) => !value)}
+          style={{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" }}
+        >
+          <TngoIcon name="more-menu" color={colors.text} />
+        </Pressable>
+      </View>
+      {more && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <ReportButton api={api} type="flare" id={flare.id} />
+          <Action
+            label="Block profile"
+            icon="block-user"
+            secondary
+            small
+            disabled={mutation.blocked}
+            onPress={() =>
+              void mutation.run(async (signal) => {
+                await api.request(`/api/social/profiles/${flare.profileId}/block`, socialOK, {
+                  body: { on: true },
+                  idempotencyKey: randomUUID(),
+                  signal,
+                });
+                if (!signal.aborted) {
+                  setMore(false);
+                  reload();
+                }
+              })
+            }
+          />
+        </View>
+      )}
       {flare.status === "draft" && (
         <>
           <Copy kind="label">Draft</Copy>
-          <Action
-            label="Edit draft"
-            secondary
-            small
-            onPress={() => navigate.editDraft(flare.id)}
-          />
+          <Action label="Edit draft" secondary small onPress={() => navigate.editDraft(flare.id)} />
         </>
       )}
       <MutationError mutation={mutation} reload={reload} />
-      <Modal
-        visible={flip && mutation.allowed}
-        transparent
-        onRequestClose={() => setFlip(false)}
-      >
+      <Modal visible={flip && mutation.allowed} transparent onRequestClose={() => setFlip(false)}>
         <View
           style={{
             flex: 1,
@@ -591,9 +754,17 @@ export function FlareCard({
               disabled={mutation.blocked}
               onPress={() => void react("flip", !flare.flipped)}
             />
-            <Action label="Send in a message" secondary onPress={() => { setFlip(false);navigate.messages(undefined, flare.id); }}/>
+            <Action
+              label="Send in a message"
+              secondary
+              onPress={() => {
+                setFlip(false);
+                navigate.messages(undefined, flare.id);
+              }}
+            />
             <Action
               label="Share"
+              icon="share"
               secondary
               onPress={() =>
                 void Share.share({
@@ -637,13 +808,7 @@ function FlareRow({
         disableIntervalMomentum
         ItemSeparatorComponent={() => <View style={{ width: 24 }} />}
         renderItem={({ item }) => (
-          <FlareCard
-            api={api}
-            flare={item}
-            width={width}
-            navigate={navigate}
-            reload={reload}
-          />
+          <FlareCard api={api} flare={item} width={width} navigate={navigate} reload={reload} />
         )}
         ListEmptyComponent={<EmptyMedia width={width} ratio={4 / 5} />}
       />
@@ -666,19 +831,14 @@ function ProfileSetup({
   const channels = usePublicResource(
     useCallback(
       async (signal) =>
-        creating
-          ? api.request("/api/social/me", parseSocialOwnedChannels, { signal })
-          : [],
+        creating ? api.request("/api/social/me", parseSocialOwnedChannels, { signal }) : [],
       [api, creating],
     ),
   );
   const mutation = useSocialMutation();
   const unavailable =
     creating &&
-    (!channels.data ||
-      !!(
-        channelId && !channels.data.some((channel) => channel.id === channelId)
-      ));
+    (!channels.data || !!(channelId && !channels.data.some((channel) => channel.id === channelId)));
   return (
     <View style={{ gap: 20 }}>
       <Copy kind="h2" style={{ color: colors.accent }}>
@@ -761,123 +921,353 @@ export function SocialFeedScreen({
   signIn: () => void;
   bunker?: boolean;
 }) {
+  const systemMode = useColorScheme();
+  const [appearance, setAppearance] = useState<ThemePreference>("light");
+  const modeColor = resolveTheme(appearance, systemMode),
+    surface = palette[modeColor];
+  const [options, setOptions] = useState(false),
+    [security, setSecurity] = useState(false),
+    [openStory, setOpenStory] = useState<string>();
+  const [filter, setFilter] = useState<"All" | "Flares" | "Stories" | "Videos">("All");
   const [mode, setMode] = useState<"following" | "discover">("discover");
   const [cursors, setCursors] = useState<SocialCursor[]>([]);
   const cursor = cursors.at(-1),
-    feedPath = bunker
-      ? "/api/social/bunker"
-      : socialFlarePagePath(null, mode, cursor);
+    feedPath = bunker ? "/api/social/bunker" : socialFlarePagePath(null, mode, cursor);
   const me = usePublicResource(
-    useCallback(
-      (signal) => api.request("/api/social/me", parseSocialMe, { signal }),
-      [api],
-    ),
+    useCallback((signal) => api.request("/api/social/me", parseSocialMe, { signal }), [api]),
   );
   const resource = usePublicResource(
     useCallback(
-      async (signal) => {
-        const [items, stories] = await Promise.all([
-          api.request(feedPath, parseSocialFeed, { signal }),
-          api.request(
-            `/api/social/stories?mode=${bunker ? "bunker" : mode}`,
-            parseSocialStories,
-            {
-              signal,
-            },
-          ),
-        ]);
-        return { items, stories };
-      },
-      [api, mode, bunker, feedPath],
+      async (signal) => ({
+        items: await api.request(feedPath, parseSocialFeed, { signal }),
+      }),
+      [api, feedPath],
     ),
   );
+  const storyResource = usePublicResource(
+    useCallback(
+      (signal) =>
+        api.request(`/api/social/stories?mode=${bunker ? "bunker" : mode}`, parseSocialStories, {
+          signal,
+        }),
+      [api, bunker, mode],
+    ),
+  );
+  const videos = usePublicResource(
+    useCallback(
+      async (signal) => {
+        if ((filter !== "Videos" && filter !== "All") || bunker) return [];
+        const brands = await api.request("/api/mobile/v1/catalogue", parseBrands, {
+          signal,
+          auth: "optional",
+        });
+        const pages = await Promise.all(
+          brands.slice(0, 24).map((brand) =>
+            api.request(`/api/mobile/v1/brands/${brand.slug}`, parseBrand, {
+              signal,
+              auth: "optional",
+            }),
+          ),
+        );
+        return pages.flatMap((page) => [...page.films, ...page.stories]);
+      },
+      [api, filter, bunker],
+    ),
+  );
+  const stories = storyResource.data ?? [];
+  const flares = resource.data?.items ?? [];
   return (
-    <View style={{ padding: 20, paddingTop: 24, gap: 32 }} testID="social-feed">
-      <View style={{ flexDirection: "row", gap: 24, alignItems: "center" }}>
-        <Copy kind="h2" style={{ color: colors.accent }}>
-          {bunker ? "Bunker" : "Feed"}
-        </Copy>
-        <Action label="New Flare" small onPress={navigate.create} />
-        <Action label="New Story" small raised onPress={navigate.createStory} />
-      </View>
-      {!bunker && (
-        <View style={{ flexDirection: "row", gap: 24 }}>
-          {(["following", "discover"] as const).map((value) => (
+    <FeedAppearance.Provider value={modeColor}>
+      <View
+        style={{ padding: 20, paddingTop: 24, gap: 24, backgroundColor: surface.page }}
+        testID="social-feed"
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 12,
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Copy kind="h2">{bunker ? "Bunker" : "Feed"}</Copy>
+          <Action label="New Flare" small onPress={navigate.create} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Feed options"
+            accessibilityState={{ expanded: options }}
+            onPress={() => setOptions((value) => !value)}
+            style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
+          >
+            <TngoIcon name="more-menu" color={surface.text} />
+          </Pressable>
+        </View>
+        {options && (
+          <View style={{ gap: 12 }}>
+            <Copy kind="small">Appearance</Copy>
+            <View style={{ flexDirection: "row", gap: 16, flexWrap: "wrap" }}>
+              {(["light", "dark", "system"] as const).map((value) => (
+                <SocialTab
+                  key={value}
+                  label={value[0].toUpperCase() + value.slice(1)}
+                  selected={appearance === value}
+                  onPress={() => setAppearance(value)}
+                />
+              ))}
+            </View>
+          </View>
+        )}
+        <Action
+          label="Privacy explained"
+          icon="e2ee-lock"
+          secondary
+          small
+          onPress={() => setSecurity(true)}
+        />
+        <Modal
+          visible={security}
+          presentationStyle="fullScreen"
+          onRequestClose={() => setSecurity(false)}
+        >
+          <SafeAreaView style={{ flex: 1, backgroundColor: surface.page }}>
+            <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
+              <Action label="Back to Feed" secondary onPress={() => setSecurity(false)} />
+              <SecurityExplainerScreen mode={modeColor} />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+        <Modal
+          visible={!!openStory}
+          presentationStyle="fullScreen"
+          statusBarTranslucent
+          onRequestClose={() => setOpenStory(undefined)}
+        >
+          <SafeAreaView style={{ flex: 1, backgroundColor: "#0B0D0C" }}>
+            <FeedAppearance.Provider value="dark">
+              <Action label="Close Story" secondary onPress={() => setOpenStory(undefined)} />
+              <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+                {openStory && <SocialStoryScreen api={api} id={openStory} />}
+              </ScrollView>
+            </FeedAppearance.Provider>
+          </SafeAreaView>
+        </Modal>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 16 }}
+          accessibilityLabel="Stories and Flares"
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Create a Story"
+            onPress={navigate.createStory}
+            style={{ width: 76, alignItems: "center", gap: 8 }}
+          >
+            <View
+              style={{
+                height: 64,
+                width: 64,
+                borderRadius: 32,
+                backgroundColor: surface.panel,
+                borderWidth: 2,
+                borderColor: surface.border,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Copy kind="h2">+</Copy>
+            </View>
+            <Copy kind="small">Your Story</Copy>
+          </Pressable>
+          {stories.map((story) => (
+            <Pressable
+              key={story.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Story by ${story.name}`}
+              onPress={() => setOpenStory(story.id)}
+              style={{ width: 76, alignItems: "center", gap: 8 }}
+            >
+              <View
+                style={{
+                  height: 64,
+                  width: 64,
+                  borderRadius: 32,
+                  borderWidth: 3,
+                  borderColor: modeColor === "dark" ? TNGO_ICON_ACTIVE_LIME : "#4B5700",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: surface.panel,
+                }}
+              >
+                <Copy kind="title">{story.name.slice(0, 2).toUpperCase()}</Copy>
+              </View>
+              <Copy kind="small" lines={1}>
+                {story.name}
+              </Copy>
+            </Pressable>
+          ))}
+          {flares.slice(0, 6).map((flare) => (
+            <Pressable
+              key={flare.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Flare by ${flare.name}`}
+              onPress={() => navigate.flare(flare.id)}
+              style={{ width: 76, alignItems: "center", gap: 8 }}
+            >
+              <View
+                style={{
+                  height: 64,
+                  width: 64,
+                  borderRadius: 32,
+                  borderWidth: 2,
+                  borderColor: surface.border,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: surface.panel,
+                }}
+              >
+                <Copy kind="title">{flare.name.slice(0, 2).toUpperCase()}</Copy>
+              </View>
+              <Copy kind="small" lines={1}>
+                {flare.name}
+              </Copy>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <View
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: 20 }}
+          accessibilityLabel="Feed format"
+        >
+          {(["All", "Flares", "Stories", "Videos"] as const).map((value) => (
             <SocialTab
               key={value}
-              label={value === "following" ? "Following" : "Discover"}
-              selected={mode === value}
-              onPress={() => {
-                setCursors([]);
-                setMode(value);
-              }}
+              label={value}
+              selected={filter === value}
+              onPress={() => setFilter(value)}
             />
           ))}
         </View>
-      )}
-      <SocialStatus resource={resource} signIn={signIn} />
-      {me.data === null && (
-        <ProfileSetup
-          api={api}
-          done={() => {
-            me.retry();
-            resource.retry();
-          }}
-        />
-      )}
-      <View style={{ gap: 32 }}>
-        <Copy kind="h3">Stories</Copy>
-        <FlatList
-          horizontal
-          data={resource.data?.stories ?? []}
-          keyExtractor={(s) => s.id}
-          initialNumToRender={1}
-          windowSize={3}
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={width + 24}
-          decelerationRate="fast"
-          ItemSeparatorComponent={() => <View style={{ width: 24 }} />}
-          renderItem={({ item }) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={item.caption || item.name}
-              onPress={() => navigate.story(item.id)}
-              style={{ width, gap: 12 }}
-            >
-              <Picture
-                uri={item.poster}
-                width={width}
-                ratio={9 / 16}
-                alt={item.caption || item.name}
+        {!bunker && (
+          <View style={{ flexDirection: "row", gap: 24 }}>
+            {(["discover", "following"] as const).map((value) => (
+              <SocialTab
+                key={value}
+                label={value === "following" ? "Following" : "For you"}
+                selected={mode === value}
+                onPress={() => {
+                  setCursors([]);
+                  setMode(value);
+                }}
               />
-              {!!item.name && <Copy kind="title">{item.name}</Copy>}
-            </Pressable>
-          )}
-          ListEmptyComponent={<EmptyMedia width={width} ratio={9 / 16} />}
-        />
+            ))}
+          </View>
+        )}
+        <SocialStatus resource={resource} signIn={signIn} />
+        {me.data === null && (
+          <ProfileSetup
+            api={api}
+            done={() => {
+              me.retry();
+              resource.retry();
+            }}
+          />
+        )}
+        {(filter === "All" || filter === "Flares") && (
+          <View style={{ gap: 28 }}>
+            {flares.map((flare) => (
+              <View
+                key={flare.id}
+                style={{
+                  backgroundColor: surface.panel,
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  paddingTop: 16,
+                }}
+              >
+                <FlareCard
+                  api={api}
+                  flare={flare}
+                  width={width}
+                  navigate={navigate}
+                  reload={resource.retry}
+                />
+              </View>
+            ))}
+            {resource.data && !flares.length && (
+              <>
+                <EmptyMedia width={width} ratio={4 / 5} />
+                <Copy muted>No Flares here yet.</Copy>
+              </>
+            )}
+            {!bunker && (
+              <FlarePageControls
+                items={resource.data?.items}
+                cursor={cursor}
+                back={cursors.length ? () => setCursors((value) => value.slice(0, -1)) : undefined}
+                more={(next) => setCursors((value) => [...value, next])}
+              />
+            )}
+          </View>
+        )}
+        {(filter === "All" || filter === "Stories" || filter === "Videos") && (
+          <View style={{ gap: 24 }}>
+            <SocialStatus resource={storyResource} signIn={signIn} />
+            {(filter === "Videos" || filter === "All") && (
+              <>
+                <SocialStatus resource={videos} signIn={signIn} />
+                {videos.data?.map((video) => (
+                  <Pressable
+                    key={video.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Play ${video.title}`}
+                    onPress={() => navigate.film(video.id)}
+                    style={{ gap: 12 }}
+                  >
+                    <Picture
+                      uri={siteImage(video.artworkPath)}
+                      width={video.orientation === "portrait" ? Math.min(width, 300) : width}
+                      ratio={video.orientation === "portrait" ? 9 / 16 : 16 / 9}
+                      alt={video.title}
+                    />
+                    <Copy kind="title">{video.title}</Copy>
+                  </Pressable>
+                ))}
+              </>
+            )}
+            {stories.map((story) => (
+              <Pressable
+                key={story.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Play Story by ${story.name}`}
+                onPress={() => setOpenStory(story.id)}
+                style={{ gap: 12 }}
+              >
+                <Picture
+                  uri={story.poster}
+                  width={Math.min(width, 300)}
+                  ratio={9 / 16}
+                  alt={story.caption || story.name}
+                />
+                <Copy kind="title">{story.name}</Copy>
+                <Copy>{story.caption}</Copy>
+              </Pressable>
+            ))}
+            {storyResource.data &&
+              !stories.length &&
+              (filter !== "Videos" || videos.data?.length === 0) && (
+                <>
+                  <EmptyMedia width={Math.min(width, 300)} ratio={9 / 16} />
+                  <Copy muted>No {filter === "Videos" ? "videos" : "Stories"} here yet.</Copy>
+                </>
+              )}
+          </View>
+        )}
       </View>
-      <FlareRow
-        api={api}
-        items={resource.data?.items ?? []}
-        width={width}
-        navigate={navigate}
-        reload={resource.retry}
-      />
-      {!bunker && (
-        <FlarePageControls
-          items={resource.data?.items}
-          cursor={cursor}
-          back={
-            cursors.length
-              ? () => setCursors((value) => value.slice(0, -1))
-              : undefined
-          }
-          more={(next) => setCursors((value) => [...value, next])}
-        />
-      )}
-    </View>
+    </FeedAppearance.Provider>
   );
 }
+
 function Comments({
   api,
   id,
@@ -892,11 +1282,9 @@ function Comments({
   const resource = usePublicResource(
     useCallback(
       (signal) =>
-        api.request(
-          `/api/social/comments/${socialId(id)}?type=flare`,
-          parseSocialComments,
-          { signal },
-        ),
+        api.request(`/api/social/comments/${socialId(id)}?type=flare`, parseSocialComments, {
+          signal,
+        }),
       [api, id],
     ),
   );
@@ -941,26 +1329,17 @@ function Comments({
                 disabled={mutation.blocked}
                 onPress={() =>
                   void mutation.run(async (signal) => {
-                    await api.request(
-                      `/api/social/comments/${comment.id}/reaction`,
-                      socialOK,
-                      {
-                        body: { action, on: comment.mine !== action },
-                        idempotencyKey: randomUUID(),
-                        signal,
-                      },
-                    );
+                    await api.request(`/api/social/comments/${comment.id}/reaction`, socialOK, {
+                      body: { action, on: comment.mine !== action },
+                      idempotencyKey: randomUUID(),
+                      signal,
+                    });
                     if (!signal.aborted) resource.retry();
                   })
                 }
               />
             ))}
-            <Action
-              label="Reply"
-              raised
-              small
-              onPress={() => setParent(comment.id)}
-            />
+            <Action label="Reply" raised small onPress={() => setParent(comment.id)} />
             <ReportButton api={api} type="comment" id={comment.id} />
             {comment.profileId === me?.id && (
               <Action
@@ -970,11 +1349,11 @@ function Comments({
                 disabled={mutation.blocked}
                 onPress={() =>
                   void mutation.run(async (signal) => {
-                    await api.request(
-                      `/api/social/comments/${comment.id}/delete`,
-                      socialOK,
-                      { body: {}, idempotencyKey: randomUUID(), signal },
-                    );
+                    await api.request(`/api/social/comments/${comment.id}/delete`, socialOK, {
+                      body: {},
+                      idempotencyKey: randomUUID(),
+                      signal,
+                    });
                     if (!signal.aborted) resource.retry();
                   })
                 }
@@ -983,21 +1362,8 @@ function Comments({
           </View>
         </View>
       ))}
-      {parent && (
-        <Action
-          label="Cancel reply"
-          secondary
-          small
-          onPress={() => setParent(null)}
-        />
-      )}
-      <SocialInput
-        label="Reply"
-        value={body}
-        onChange={setBody}
-        multiline
-        maxLength={2000}
-      />
+      {parent && <Action label="Cancel reply" secondary small onPress={() => setParent(null)} />}
+      <SocialInput label="Reply" value={body} onChange={setBody} multiline maxLength={2000} />
       <MutationError mutation={mutation} reload={resource.retry} />
       <Action
         label="Reply"
@@ -1048,10 +1414,7 @@ export function SocialFlareScreen({
     ),
   );
   const me = usePublicResource(
-    useCallback(
-      (signal) => api.request("/api/social/me", parseSocialMe, { signal }),
-      [api],
-    ),
+    useCallback((signal) => api.request("/api/social/me", parseSocialMe, { signal }), [api]),
   );
   return (
     <View style={{ padding: 20, paddingTop: 24, gap: 32 }}>
@@ -1116,15 +1479,11 @@ function Person({
           disabled={mutation.blocked}
           onPress={() =>
             void mutation.run(async (signal) => {
-              await api.request(
-                `/api/social/profiles/${profile.id}/follow`,
-                socialOK,
-                {
-                  body: { on: !profile.following },
-                  idempotencyKey: randomUUID(),
-                  signal,
-                },
-              );
+              await api.request(`/api/social/profiles/${profile.id}/follow`, socialOK, {
+                body: { on: !profile.following },
+                idempotencyKey: randomUUID(),
+                signal,
+              });
               if (!signal.aborted) reload();
             })
           }
@@ -1161,12 +1520,7 @@ export function SocialDiscoverScreen({
       <Copy kind="h2" style={{ color: colors.accent }}>
         Discover
       </Copy>
-      <SocialInput
-        label="Search people"
-        value={query}
-        onChange={setQuery}
-        maxLength={100}
-      />
+      <SocialInput label="Search people" value={query} onChange={setQuery} maxLength={100} />
       <View style={{ flexDirection: "row", gap: 20 }}>
         {(["discover", "following", "followers"] as const).map((value) => (
           <SocialTab
@@ -1231,10 +1585,7 @@ function ProfileFlares({
     cursor = cursors.at(-1),
     path = socialFlarePagePath(id, "discover", cursor);
   const resource = usePublicResource(
-    useCallback(
-      (signal) => api.request(path, parseSocialFeed, { signal }),
-      [api, path],
-    ),
+    useCallback((signal) => api.request(path, parseSocialFeed, { signal }), [api, path]),
   );
   return (
     <View style={{ gap: 24 }}>
@@ -1249,11 +1600,7 @@ function ProfileFlares({
       <FlarePageControls
         items={resource.data}
         cursor={cursor}
-        back={
-          cursors.length
-            ? () => setCursors((value) => value.slice(0, -1))
-            : undefined
-        }
+        back={cursors.length ? () => setCursors((value) => value.slice(0, -1)) : undefined}
         more={(next) => setCursors((value) => [...value, next])}
       />
     </View>
@@ -1302,12 +1649,7 @@ function ProfileMedia({
               onPress={() => navigate.film(item.id)}
               style={{ gap: 12 }}
             >
-              <Picture
-                uri={item.image}
-                ratio={16 / 9}
-                width={width}
-                alt={item.title}
-              />
+              <Picture uri={item.image} ratio={16 / 9} width={width} alt={item.title} />
               <Copy kind="title">{item.title}</Copy>
             </Pressable>
           ))
@@ -1328,9 +1670,7 @@ function ProfileMedia({
               {!!item.caption && <Copy>{item.caption}</Copy>}
             </Pressable>
           ))}
-      {!(kind === "films"
-        ? resource.data?.films.length
-        : resource.data?.stories.length) && (
+      {!(kind === "films" ? resource.data?.films.length : resource.data?.stories.length) && (
         <EmptyMedia width={width} ratio={kind === "films" ? 16 / 9 : 9 / 16} />
       )}
     </View>
@@ -1357,10 +1697,7 @@ function ProfileConnections({
       ? `&beforeName=${encodeURIComponent(cursor.name)}&beforeId=${encodeURIComponent(cursor.id)}`
       : "");
   const resource = usePublicResource(
-    useCallback(
-      (signal) => api.request(path, parseSocialConnections, { signal }),
-      [api, path],
-    ),
+    useCallback((signal) => api.request(path, parseSocialConnections, { signal }), [api, path]),
   );
   return (
     <View style={{ gap: 24 }}>
@@ -1392,8 +1729,7 @@ function ProfileConnections({
             small
             onPress={() => {
               const next = resource.data?.next;
-              if (next && next.id !== cursor?.id)
-                setCursors((value) => [...value, next]);
+              if (next && next.id !== cursor?.id) setCursors((value) => [...value, next]);
             }}
           />
         )}
@@ -1414,36 +1750,28 @@ export function SocialProfileScreen({
   navigate: Navigate;
 }) {
   const me = usePublicResource(
-    useCallback(
-      (signal) => api.request("/api/social/me", parseSocialMe, { signal }),
-      [api],
-    ),
+    useCallback((signal) => api.request("/api/social/me", parseSocialMe, { signal }), [api]),
   );
   const target = id ?? me.data?.id;
   const resource = usePublicResource(
     useCallback(
       async (signal) =>
         target
-          ? api.request(
-              `/api/social/profiles/${socialId(target)}`,
-              parseSocialProfilePage,
-              { signal },
-            )
+          ? api.request(`/api/social/profiles/${socialId(target)}`, parseSocialProfilePage, {
+              signal,
+            })
           : null,
       [api, target],
     ),
   );
-  const [tab, setTab] = useState<
-    "Flares" | "Films" | "Stories" | "Followers" | "Following"
-  >("Flares");
+  const [tab, setTab] = useState<"Flares" | "Films" | "Stories" | "Followers" | "Following">(
+    "Flares",
+  );
   const [editing, setEditing] = useState(false),
     mutation = useSocialMutation();
   const p = resource.data?.profile;
   return (
-    <View
-      style={{ padding: 20, paddingTop: 24, gap: 32 }}
-      testID="social-profile"
-    >
+    <View style={{ padding: 20, paddingTop: 24, gap: 32 }} testID="social-profile">
       <Copy kind="h2" style={{ color: colors.accent }}>
         Profile
       </Copy>
@@ -1470,12 +1798,7 @@ export function SocialProfileScreen({
                   onPress={() => {}}
                 />
               </View>
-              <Identity
-                name={p.name}
-                type={p.type}
-                verified={p.verified}
-                onPress={() => {}}
-              />
+              <Identity name={p.name} type={p.type} verified={p.verified} onPress={() => {}} />
               <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
                 {p.id !== me.data?.id ? (
                   <>
@@ -1486,20 +1809,22 @@ export function SocialProfileScreen({
                       disabled={mutation.blocked}
                       onPress={() =>
                         void mutation.run(async (signal) => {
-                          await api.request(
-                            `/api/social/profiles/${p.id}/follow`,
-                            socialOK,
-                            {
-                              body: { on: !p.following },
-                              idempotencyKey: randomUUID(),
-                              signal,
-                            },
-                          );
+                          await api.request(`/api/social/profiles/${p.id}/follow`, socialOK, {
+                            body: { on: !p.following },
+                            idempotencyKey: randomUUID(),
+                            signal,
+                          });
                           if (!signal.aborted) resource.retry();
                         })
                       }
                     />
-                    <Action label="Message" secondary small disabled={!p.mutual} onPress={() => navigate.messages(p.id)}/>
+                    <Action
+                      label="Message"
+                      secondary
+                      small
+                      disabled={!p.mutual}
+                      onPress={() => navigate.messages(p.id)}
+                    />
                     <Action
                       label="Block"
                       secondary
@@ -1507,15 +1832,11 @@ export function SocialProfileScreen({
                       disabled={mutation.blocked}
                       onPress={() =>
                         void mutation.run(async (signal) => {
-                          await api.request(
-                            `/api/social/profiles/${p.id}/block`,
-                            socialOK,
-                            {
-                              body: { on: true },
-                              idempotencyKey: randomUUID(),
-                              signal,
-                            },
-                          );
+                          await api.request(`/api/social/profiles/${p.id}/block`, socialOK, {
+                            body: { on: true },
+                            idempotencyKey: randomUUID(),
+                            signal,
+                          });
                           if (!signal.aborted) navigate.feed();
                         })
                       }
@@ -1524,25 +1845,15 @@ export function SocialProfileScreen({
                   </>
                 ) : (
                   <>
-                    <Action
-                      label="Edit profile"
-                      secondary
-                      small
-                      onPress={() => setEditing(true)}
-                    />
+                    <Action label="Edit profile" secondary small onPress={() => setEditing(true)} />
                     <Action
                       label="Settings"
                       secondary
                       small
                       onPress={() => navigate.website("/account/settings")}
                     />
-                    <Action label="Messages" secondary small onPress={() => navigate.messages()}/>
-                    <Action
-                      label="Bunker"
-                      secondary
-                      small
-                      onPress={navigate.bunker}
-                    />
+                    <Action label="Messages" secondary small onPress={() => navigate.messages()} />
+                    <Action label="Bunker" secondary small onPress={navigate.bunker} />
                   </>
                 )}
               </View>
@@ -1569,32 +1880,20 @@ export function SocialProfileScreen({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ gap: 24 }}
               >
-                {(
-                  [
-                    "Flares",
-                    "Films",
-                    "Stories",
-                    "Followers",
-                    "Following",
-                  ] as const
-                ).map((label) => (
-                  <SocialTab
-                    key={label}
-                    label={label}
-                    selected={tab === label}
-                    onPress={() => setTab(label)}
-                  />
-                ))}
+                {(["Flares", "Films", "Stories", "Followers", "Following"] as const).map(
+                  (label) => (
+                    <SocialTab
+                      key={label}
+                      label={label}
+                      selected={tab === label}
+                      onPress={() => setTab(label)}
+                    />
+                  ),
+                )}
               </ScrollView>
               <MutationError mutation={mutation} reload={resource.retry} />
               {tab === "Flares" && (
-                <ProfileFlares
-                  key={p.id}
-                  api={api}
-                  id={p.id}
-                  width={width}
-                  navigate={navigate}
-                />
+                <ProfileFlares key={p.id} api={api} id={p.id} width={width} navigate={navigate} />
               )}
               {(tab === "Films" || tab === "Stories") && (
                 <ProfileMedia
@@ -1627,18 +1926,11 @@ export function SocialProfileScreen({
                       onPress={() => navigate.course(course.id, course.slug)}
                       style={{ gap: 12 }}
                     >
-                      <Picture
-                        uri={course.cover}
-                        width={width}
-                        ratio={16 / 9}
-                        alt={course.title}
-                      />
+                      <Picture uri={course.cover} width={width} ratio={16 / 9} alt={course.title} />
                       <Copy kind="title">{course.title}</Copy>
                     </Pressable>
                   ))}
-                  {!resource.data?.courses.length && (
-                    <EmptyMedia width={width} ratio={16 / 9} />
-                  )}
+                  {!resource.data?.courses.length && <EmptyMedia width={width} ratio={16 / 9} />}
                 </View>
               )}
             </>
@@ -1663,8 +1955,7 @@ export function SocialNotificationsScreen({
           "/api/social/notifications",
           (value) => {
             const items = object(value).notifications;
-            if (!Array.isArray(items) || items.length > 100)
-              throw new AppError("INVALID_RESPONSE");
+            if (!Array.isArray(items) || items.length > 100) throw new AppError("INVALID_RESPONSE");
             return items.map((entry) => {
               const n = object(entry);
               return {
@@ -1720,6 +2011,48 @@ export function SocialNotificationsScreen({
   );
 }
 export function SocialStoryScreen({ api, id }: { api: SocialApi; id: string }) {
+  return (
+    <FeedAppearance.Provider value="dark">
+      <StorySequence key={id} api={api} initialId={id} />
+    </FeedAppearance.Provider>
+  );
+}
+function StorySequence({ api, initialId }: { api: SocialApi; initialId: string }) {
+  const [selected, setSelected] = useState(initialId);
+  const sequence = usePublicResource(
+    useCallback(
+      (signal) => api.request("/api/social/stories?mode=discover", parseSocialStories, { signal }),
+      [api],
+    ),
+  );
+  const ids = sequence.data?.map((story) => story.id) ?? [];
+  if (!ids.includes(initialId)) ids.unshift(initialId);
+  const previous = storyDestination(ids, selected, -1);
+  const next = storyDestination(ids, selected, 1);
+  return (
+    <StoryPlayback
+      key={selected}
+      api={api}
+      id={selected}
+      ids={ids}
+      previous={previous ? () => setSelected(previous) : undefined}
+      next={next ? () => setSelected(next) : undefined}
+    />
+  );
+}
+function StoryPlayback({
+  api,
+  id,
+  ids,
+  previous,
+  next,
+}: {
+  api: SocialApi;
+  id: string;
+  ids: string[];
+  previous?: () => void;
+  next?: () => void;
+}) {
   const resource = usePublicResource(
     useCallback(
       (signal) =>
@@ -1727,13 +2060,22 @@ export function SocialStoryScreen({ api, id }: { api: SocialApi; id: string }) {
           `/api/social/stories/${socialId(id)}/play`,
           (value) => {
             const story = object(object(value).story);
+            if (
+              story.id !== id ||
+              typeof story.duration !== "number" ||
+              !Number.isFinite(story.duration) ||
+              story.duration <= 0 ||
+              story.duration > 180
+            )
+              throw new AppError("INVALID_RESPONSE");
+            const edit = parseStoryEdit(story.edit);
+            if (story.edit != null && !edit) throw new AppError("INVALID_RESPONSE");
             return {
-              manifest: parseManifest({
-                kind: "stream_hls",
-                manifestUrl: story.url,
-              }),
+              manifest: parseManifest({ kind: "stream_hls", manifestUrl: story.url }),
               caption: text(story.caption),
-              edit: parseStoryEdit(story.edit),
+              name: text(story.name),
+              duration: storyPlaybackDuration(story.duration, edit),
+              edit,
             };
           },
           { body: {}, idempotencyKey: randomUUID(), signal },
@@ -1741,37 +2083,118 @@ export function SocialStoryScreen({ api, id }: { api: SocialApi; id: string }) {
       [api, id],
     ),
   );
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(false),
+    [progress, setProgress] = useState(0);
+  const gesture = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_event, state) =>
+          Math.abs(state.dx) > 24 && Math.abs(state.dx) > Math.abs(state.dy) * 1.5,
+        onPanResponderRelease: (_event, state) => {
+          if (state.dx < -50) next?.();
+          else if (state.dx > 50) previous?.();
+        },
+      }),
+    [previous, next],
+  );
+  const index = Math.max(0, ids.indexOf(id));
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const frameWidth = Math.max(
+    120,
+    Math.min(window.width - 32, 420, ((window.height - insets.top - insets.bottom - 320) * 9) / 16),
+  );
   return (
-    <View style={{ gap: 20, padding: 20 }}>
-      <SocialStatus
-        resource={
-          failed
-            ? {
-                error: new AppError("UNAVAILABLE"),
-                retry: () => {
-                  setFailed(false);
-                  resource.retry();
-                },
-              }
-            : resource
-        }
-      />
-      {resource.data && !failed && (
-        <>
-          <Player
-            manifest={resource.data.manifest}
-            portrait
-            edit={resource.data.edit}
-            onPlay={() => {}}
-            onEnd={() => {}}
-            onFail={() => setFailed(true)}
-            onFlip={() => {}}
-            flipReady={false}
+    <View
+      style={{
+        backgroundColor: "#0B0D0C",
+        padding: 16,
+        gap: 16,
+        width: "100%",
+        alignItems: "center",
+      }}
+      testID="story-viewer"
+    >
+      <View style={{ width: frameWidth, gap: 12 }} {...gesture.panHandlers}>
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Story ${index + 1} of ${ids.length}`}
+          accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+          style={{ flexDirection: "row", gap: 4 }}
+        >
+          {ids.map((storyId, i) => (
+            <View
+              key={storyId}
+              style={{
+                flex: 1,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: "#525252",
+                overflow: "hidden",
+              }}
+            >
+              <View
+                style={{
+                  width: `${(i < index ? 1 : i === index ? progress : 0) * 100}%`,
+                  height: 4,
+                  backgroundColor: "#FFFFFF",
+                }}
+              />
+            </View>
+          ))}
+        </View>
+        <SocialStatus
+          resource={
+            failed
+              ? {
+                  error: new AppError("UNAVAILABLE"),
+                  retry: () => {
+                    setFailed(false);
+                    setProgress(0);
+                    resource.retry();
+                  },
+                }
+              : resource
+          }
+        />
+        {resource.data && !failed && (
+          <>
+            <Copy kind="title" lines={1}>
+              {resource.data.name}
+            </Copy>
+            <SocialStoryPlayer
+              manifest={resource.data.manifest}
+              edit={resource.data.edit}
+              onEnd={() => {
+                setProgress(1);
+                next?.();
+              }}
+              onFail={() => setFailed(true)}
+              onTime={(seconds) => setProgress(storyProgress(seconds, resource.data!.duration))}
+            />
+            {!!resource.data.caption && <Copy lines={2}>{resource.data.caption}</Copy>}
+          </>
+        )}
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <Action
+            label="Previous Story"
+            secondary
+            disabled={!previous}
+            onPress={() => previous?.()}
           />
-          {!!resource.data.caption && <Copy>{resource.data.caption}</Copy>}
-        </>
-      )}
+          <Action label="Next Story" secondary disabled={!next} onPress={() => next?.()} />
+        </View>
+      </View>
     </View>
   );
 }

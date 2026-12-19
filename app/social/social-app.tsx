@@ -16,6 +16,7 @@ import { ProfileStep, SocialOnboarding, SocialStart } from "./social-start";
 import { EmptyState, PageHead } from "./social-ui";
 import { StoriesRow, StoryViewer } from "./story-screens";
 import { StoryComposer } from "./story-composer";
+import { EncryptionExplainer } from "./encryption-explainer";
 export { DataState, socialApi, useSocialData } from "./social-data";
 export { FlareCard, ReportButton, SocialEmptyTile, SocialModal } from "./social-ui";
 
@@ -168,6 +169,14 @@ function SocialScreen({
   }, []);
   const status = error === "PROFILE_REQUIRED" || (data && !me);
   const profileHref = me ? "/social/profiles/" + me.id : "/social/profile";
+  if (page === "security" && !target)
+    return (
+      <SocialChrome active="Feed" profileHref={profileHref} initial={me?.name}>
+        <main className="sx socialMain" id="social-main">
+          <EncryptionExplainer />
+        </main>
+      </SocialChrome>
+    );
   if (status)
     return (
       <SocialChrome active="Profile" profileHref={profileHref}>

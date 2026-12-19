@@ -26,6 +26,7 @@ import {
 } from "./social-ui";
 import { DiscoveryRail, usePublicSocial } from "./social-public";
 import { StoriesRow } from "./story-screens";
+import { TngoE2eeLockIcon } from "../../components/icons/tngo-icons";
 
 /** One page: the main column and, on wide screens, a side rail. */
 export function SocialPage({
@@ -239,6 +240,9 @@ export function FeedPage({
         </div>
         <span>Beyond the broadcast</span>
       </header>
+      <SocialLink className="sx-btn ghost" href="/social/security">
+        <TngoE2eeLockIcon size={20} /> Privacy explained
+      </SocialLink>
       <StoriesRow mode={mode === "following" ? "following" : "discover"} />
       <Tabs
         label="Feed"
