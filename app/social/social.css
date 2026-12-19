@@ -2949,7 +2949,7 @@
 }
 .sp-join .sp-joinPrimary {
   background: var(--sc-lime);
-  color: var(--sc-bg);
+  color: var(--sc-lime-ink);
   border-radius: 5px;
   padding: 0 16px;
 }
