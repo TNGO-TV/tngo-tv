@@ -34,7 +34,12 @@ const dashboardPaths = [
   ...Object.values(map).filter((entry) => entry.route.startsWith("/account/")),
 ];
 const entries = [
-  ...publicPaths.map((route) => ({ ...(map[route] ?? {}), route, identity: undefined })),
+  ...publicPaths.map((route) => ({
+    ...(map[route] ?? {}),
+    route,
+    identity: undefined,
+    signedOut: true,
+  })),
   ...dashboardPaths,
 ];
 const engineName = process.argv.find((arg) => arg.startsWith("--browser="))?.split("=")[1];
@@ -90,6 +95,10 @@ test(
               const record = { browser: name, width, route: entry.route, checks: [] };
               receipt.push(record);
               try {
+                if (publicPaths.includes(entry.route)) {
+                  record.authenticated = worker.hasIdentity(entry);
+                  assert.equal(record.authenticated, false, "Public journeys must be signed out");
+                }
                 await worker.configure(context, entry);
                 await context.addCookies([{ name: "tngo_age", value: "1", url: worker.origin }]);
                 const page = await context.newPage();

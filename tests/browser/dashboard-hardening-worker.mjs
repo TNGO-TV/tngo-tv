@@ -12,6 +12,10 @@ import {
   checkerIdentity,
   checkerAccountId,
 } from "../../scripts/local-sessions.mjs";
+function dashboardIdentity(page) {
+  return page.signedOut === true ? null : checkerIdentity(page);
+}
+
 export async function startDashboardWorker(
   root,
   pages,
@@ -48,7 +52,7 @@ export async function startDashboardWorker(
       process.env.TNGO_CHECKER_TMPDIR ?? path.join(root, ".sites-runtime/checker-tmp");
     await mkdir(temporaryRoot, { recursive: true });
     state = await mkdtemp(path.join(temporaryRoot, "tngo-checker-"));
-    const identities = pages.map((page) => checkerIdentity(page)).filter(Boolean);
+    const identities = pages.map((page) => dashboardIdentity(page)).filter(Boolean);
     const sessions = checkerSessions(identities, localDeletion);
     const filmFixture = pages.some(
       (page) => page.fixture === "tests/fixtures/pages/zinzan-film.sql",
@@ -240,9 +244,9 @@ export async function startDashboardWorker(
             localMedia: await server.getR2Bucket("BUCKET"),
           }
         : {}),
-      hasIdentity: (page) => Boolean(checkerIdentity(page)),
+      hasIdentity: (page) => Boolean(dashboardIdentity(page)),
       configure: (context, page) =>
-        sessions.configure(context, origin, checkerIdentity(page), Boolean(mailDirectory)),
+        sessions.configure(context, origin, dashboardIdentity(page), Boolean(mailDirectory)),
     };
   } catch (error) {
     await close();
