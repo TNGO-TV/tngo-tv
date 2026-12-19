@@ -61,7 +61,7 @@ const SUPPLEMENTAL_NOTICES = [
 
 export default function LegalIndex() {
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <section className="py-10 lg:py-14">
         <div className="tv-container">
           <header className="border-b border-tv-line pb-8">
@@ -69,7 +69,7 @@ export default function LegalIndex() {
               <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
               <span>THE TACTICAL NATION, INC.</span>
             </div>
-            <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
               Legal &amp; Policies
             </h1>
             <p className="mt-3 max-w-2xl text-base text-tv-muted">

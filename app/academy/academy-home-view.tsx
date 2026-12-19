@@ -39,13 +39,13 @@ export function AcademyHomeView({
   );
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       {/* 1. HERO */}
       <section className="border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
           <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
+              <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
                 TNGO Academy
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
@@ -112,9 +112,7 @@ export function AcademyHomeView({
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 FIVE TRAINING CHANNELS
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Choose Your Track
-              </h2>
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Choose Your Track</h2>
             </div>
             <form
               action="/search"
@@ -193,16 +191,14 @@ export function AcademyHomeView({
       </section>
 
       {/* 3. PUBLISHED COURSE CATALOGUE */}
-      <section id="catalogue" className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
+      <section id="catalogue" className="border-b border-tv-line bg-tv-raised py-12 lg:py-16">
         <div className="tv-container">
           <div className="flex flex-col gap-4 border-b border-tv-line pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 COURSE CATALOGUE
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Published Courses
-              </h2>
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Published Courses</h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">

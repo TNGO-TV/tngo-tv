@@ -1,4 +1,4 @@
-/* TNGO Homepage — pure matte broadcast surfaces (#0B0C0E, #111412, 1px solid #262A30). Zero gradients or glow. */
+/* TNGO Homepage — TNGO Logo Charcoal (#333333 / #2A2A2A) + Pure Crisp White (#FFFFFF) + Exact Lime (#C6D92C). Zero gradients or glow. */
 
 #home-exact {
   position: relative;
@@ -6,7 +6,7 @@
   line-height: 1.55;
   min-height: 100dvh;
   isolation: isolate;
-  background: #0b0d0c;
+  background: #333333;
   color: #ffffff;
 }
 
@@ -21,11 +21,11 @@
 
 /* Matte empty media slots — zero gradients or radial glow */
 .homeStageBackdrop {
-  background: #111412;
+  background: #2a2a2a;
 }
 
 .homeCardBackdrop {
-  background: #111412;
+  background: #2a2a2a;
 }
 
 /* Full-bleed cinematic hero — matches /watch edge-to-edge broadcast standard */
@@ -35,8 +35,8 @@
   min-height: clamp(460px, 68svh, 640px);
   display: flex;
   align-items: flex-end;
-  background: #0b0d0c;
-  border-bottom: 1px solid #2e3430;
+  background: #2a2a2a;
+  border-bottom: 1px solid #4a4a4a;
   overflow: hidden;
   padding: 56px 0 48px;
 }
@@ -54,7 +54,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #0b0d0c;
+  background: #2a2a2a;
 }
 
 .homeHeroBackdropImg {
@@ -69,7 +69,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgba(11, 12, 14, 0.58);
+  background: rgba(34, 34, 34, 0.56);
   pointer-events: none;
 }
 
@@ -84,7 +84,7 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #c6d92c;
 }
@@ -92,9 +92,9 @@
 .homeHeroTitle {
   margin: 12px 0 0;
   font-size: clamp(2.4rem, 4.8vw, 4rem);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.005em;
   color: #ffffff;
 }
 
@@ -107,7 +107,7 @@
   max-width: 52ch;
   font-size: 16px;
   line-height: 1.55;
-  color: #e5e7eb;
+  color: #f0f2f0;
 }
 
 .homeHeroActions {
@@ -128,7 +128,7 @@
 
 /* Shared matte section rhythm */
 .homeBand {
-  border-top: 1px solid #2e3430;
+  border-top: 1px solid #4a4a4a;
   padding: 44px 0;
 }
 
@@ -139,11 +139,11 @@
 }
 
 .homeBandInk {
-  background: #0b0d0c;
+  background: #333333;
 }
 
 .homeBandPanel {
-  background: #111412;
+  background: #2a2a2a;
 }
 
 .homeBandHead {
@@ -153,7 +153,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #2e3430;
+  border-bottom: 1px solid #4a4a4a;
 }
 
 .homeBandEyebrow {
@@ -164,7 +164,7 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #c6d92c;
 }
@@ -172,9 +172,9 @@
 .homeBandTitle {
   margin: 6px 0 0;
   font-size: clamp(1.45rem, 2.6vw, 2rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.005em;
   color: #ffffff;
 }
 
@@ -209,8 +209,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
+  border: 1px solid #4a4a4a;
+  background: #333333;
   transition: border-color 140ms ease;
 }
 
@@ -222,8 +222,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-bottom: 1px solid #2e3430;
-  background: #0b0d0c;
+  border-bottom: 1px solid #4a4a4a;
+  background: #333333;
   overflow: hidden;
 }
 
@@ -264,7 +264,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  border-top: 1px solid #2e3430;
+  border-top: 1px solid #4a4a4a;
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
@@ -281,8 +281,8 @@
   gap: 16px;
   margin-top: 18px;
   padding: 16px 20px;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
+  border: 1px solid #4a4a4a;
+  background: #333333;
 }
 
 .homeOriginalsCopy {
@@ -304,8 +304,8 @@
   align-items: center;
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
+  border: 1px solid #4a4a4a;
+  background: #333333;
   color: #d1d5db;
   font-family: var(--body);
   font-size: 14px;
@@ -358,8 +358,8 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
+  border: 1px solid #4a4a4a;
+  background: #333333;
   overflow: hidden;
   transition: border-color 140ms ease;
 }
@@ -430,7 +430,7 @@
   grid-template-columns: 1fr;
   gap: 16px;
   padding: 24px 0;
-  border-top: 1px solid #2e3430;
+  border-top: 1px solid #4a4a4a;
 }
 
 .homeNewsRow:first-child {
@@ -454,8 +454,8 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
+  border: 1px solid #4a4a4a;
+  background: #333333;
   overflow: hidden;
   transition: border-color 140ms ease;
 }
@@ -576,8 +576,8 @@
 }
 
 .homeFlaresActionCard {
-  border: 1px solid #2e3430;
-  background: #111412;
+  border: 1px solid #4a4a4a;
+  background: #2b2b2b;
   padding: 16px;
 }
 
@@ -605,8 +605,8 @@
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
+  border: 1px solid #4a4a4a;
+  background: #333333;
   color: #c6d92c;
   flex-shrink: 0;
 }
@@ -971,27 +971,27 @@
   color: #0b0d0c;
 }
 
-/* Light editorial bands alternate with the cinema stages. */
+/* Pure crisp white editorial bands alternate with TNGO charcoal stages. */
 .homeBandLight {
-  --color-tv-ink: #111412;
+  --color-tv-ink: #333333;
   --color-tv-panel: #ffffff;
-  --color-tv-muted: #2e3430;
-  --color-tv-line: #dfe3dc;
-  background: #f4f5ef;
-  color: #111412;
-  border-color: #dfe3dc;
+  --color-tv-muted: #525754;
+  --color-tv-line: #e2e4e2;
+  background: #ffffff;
+  color: #333333;
+  border-color: #e2e4e2;
 }
 .homeBandLight :is(h2, h3, h4, strong) {
-  color: #111412;
+  color: #333333;
 }
 .homeBandLight :is(p, .homeFlaresActionDesc) {
-  color: #2e3430;
+  color: #4b504d;
 }
 .homeBandLight :is(.homeBandHead, .homeNewsRow, .homeNewsThumb, .homeNewsLeadMedia) {
-  border-color: #dfe3dc;
+  border-color: #e2e4e2;
 }
 .homeBandLight :is(.homeNewsRowTitle, .homeNewsLeadTitle) a {
-  color: #111412;
+  color: #333333;
 }
 .homeBandLight
   :is(
@@ -1005,18 +1005,23 @@
 }
 .homeBandLight .homeDeskLink {
   background: #ffffff;
-  color: #2e3430;
-  border-color: #dfe3dc;
+  color: #333333;
+  border-color: #d6dad6;
 }
 .homeBandLight .homeFlaresActionCard {
   background: #ffffff;
-  border-color: #dfe3dc;
+  border-color: #e2e4e2;
 }
 .homeBandLight .homeFlaresActionName {
-  color: #111412;
+  color: #333333;
+}
+.homeBandLight .homeFlaresActionBadge {
+  background: #333333;
+  border-color: #333333;
+  color: #c6d92c;
 }
 .homeBandLight .homeFlaresDevice {
-  color: #f4f5ef;
+  color: #ffffff;
 }
 .homeBandLight .homeFlaresDevice :is(p, span) {
   color: inherit;
@@ -1028,21 +1033,21 @@
   color: #c5cbd3;
 }
 .homeBandLight .homeFlaresCaptionCopy {
-  color: #f4f5ef;
+  color: #ffffff;
 }
 .homeChannelEmpty {
   padding-block: 24px;
-  color: #f4f5ef;
+  color: #ffffff;
 }
 #home-exact :where(.tv-btn-lime) {
   background: #c6d92c;
-  color: #111412;
+  color: #222222;
   border-color: #c6d92c;
 }
 .homeBandLight :where(.tv-btn-ghost) {
-  color: #111412;
-  border-color: #2e3430;
-  background: transparent;
+  color: #333333;
+  border-color: #cfd3cf;
+  background: #ffffff;
 }
 
 .homeFlaresEditorial {
@@ -1051,8 +1056,8 @@
   justify-content: center;
   min-height: 100%;
   aspect-ratio: 4 / 5;
-  background: #111412;
-  color: #f4f5ef;
+  background: #2b2b2b;
+  color: #ffffff;
 }
 .homeFlaresEditorial img {
   display: block;
@@ -1065,7 +1070,7 @@
 .homeFlaresEditorial h3 {
   margin: 8px 0;
   font-size: 28px;
-  color: #f4f5ef;
+  color: #ffffff;
 }
 .homeFlaresEditorial span {
   font-size: 14px;

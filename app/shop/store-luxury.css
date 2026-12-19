@@ -3,7 +3,11 @@
 .sfLux-announce {
   width: 100%;
   padding: 10px 16px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -23,7 +27,7 @@
 }
 
 .sfLux-announce[data-tone="lime"] {
-  background: #c8e600;
+  background: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -71,9 +75,13 @@
   gap: 8px;
   border: 1px solid #161a17;
   background: #161a17;
-  color: #c8e600;
+  color: #c6d92c;
   padding: 5px 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -82,7 +90,11 @@
 
 .sfLux-heroKicker {
   margin: 14px 0 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -123,7 +135,11 @@
   background: #0e110f;
   color: #f7f8f5;
   border: 1px solid #0e110f;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -136,8 +152,8 @@
 }
 
 .sfLux-btnDark:hover {
-  background: #c8e600;
-  border-color: #c8e600;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0e110f;
 }
 
@@ -150,7 +166,11 @@
   background: transparent;
   color: #0e110f;
   border: 1px solid #1e2320;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -207,7 +227,11 @@
 
 .sfLux-eyebrow {
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -366,7 +390,11 @@
   background: #0e110f;
   color: #f7f8f5;
   padding: 4px 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -376,9 +404,13 @@
 .sfLux-badgeFfl {
   background: #eef5c9;
   color: #243000;
-  border: 1px solid #c8e600;
+  border: 1px solid #c6d92c;
   padding: 4px 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -394,7 +426,11 @@
 }
 
 .sfLux-cardBrand {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -428,7 +464,11 @@
   background: #0e110f;
   color: #ffffff;
   border: 1px solid #0e110f;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -437,8 +477,8 @@
 }
 
 .sfLux-quickAdd:hover {
-  background: #c8e600;
-  border-color: #c8e600;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0e110f;
 }
 
@@ -448,7 +488,11 @@
   background: #f5f4ef;
   color: #0e110f;
   border: 1px solid #d7d3c8;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;

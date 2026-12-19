@@ -61,7 +61,7 @@ try {
     assert.deepEqual(requests, [], "No external font requests");
     assert.match(
       await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily),
-      /Barlow Condensed/,
+      /Barlow/,
     );
     assert.match(
       await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily),

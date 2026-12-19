@@ -1,17 +1,17 @@
 /* TNGO Flagship Light Architectural Storefront (shop.tngo.tv / /shop).
-   Swiss-grid precision: Warm Alabaster #F5F6F1 canvas, pure white #FFFFFF gallery plinths,
-   #D8DCD2 1px hairlines, #0B0D0C obsidian ink, restrained #C6D92C lime accents. */
+   Swiss-grid precision: Pure Crisp White #FFFFFF canvas, #F7F7F7 subtle plinths,
+   #E2E4E2 1px hairlines, TNGO Logo Charcoal #333333 ink, exact #C6D92C lime accents. */
 
 .storePage {
-  --st-canvas: #f5f6f1;
+  --st-canvas: #ffffff;
   --st-white: #ffffff;
-  --st-stone: #eceee7;
-  --st-line: #d8dcd2;
-  --st-ink: #0b0d0c;
-  --st-slate: #4b534c;
-  --st-muted: #6c756d;
+  --st-stone: #f7f7f7;
+  --st-line: #e2e4e2;
+  --st-ink: #333333;
+  --st-slate: #4b504d;
+  --st-muted: #636965;
   --st-lime: #c6d92c;
-  --st-lime-ink: #0b0d0c;
+  --st-lime-ink: #222222;
   min-height: 100dvh;
   background: var(--st-canvas);
   color: var(--st-ink);

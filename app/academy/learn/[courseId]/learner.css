@@ -1,18 +1,18 @@
 .lnPage {
   --color-tv-panel: #ffffff;
-  --color-tv-raised: #f6f7f4;
-  --color-tv-line: #dfe3dc;
-  --color-tv-muted: #2e3430;
+  --color-tv-raised: #f7f7f7;
+  --color-tv-line: #e2e4e2;
+  --color-tv-muted: #4b504d;
   --color-tv-lime: #c6d92c;
-  --color-tv-ink: #111412;
+  --color-tv-ink: #333333;
   --panel: #ffffff;
-  --raised: #f6f7f4;
-  --border: #dfe3dc;
-  --text: #111412;
-  --muted: #2e3430;
+  --raised: #f7f7f7;
+  --border: #e2e4e2;
+  --text: #333333;
+  --muted: #4b504d;
   --accent: #4b5700;
-  background: #f4f5ef;
-  color: #111412;
+  background: #ffffff;
+  color: #333333;
   font-size: 16px;
 }
 /* Academy learner page: lesson stage, tools and tabs beside the course outline. Kit: app/ui/kit.css. */

@@ -1,4 +1,4 @@
-/* Course page: the main column and the buy card side by side from 1024px. */
+/* Course page: pure crisp white reading surface with TNGO Logo Charcoal (#333333) ink. */
 .cdGrid {
   display: grid;
   gap: 40px;
@@ -21,7 +21,7 @@
   gap: 6px;
   overflow-x: auto;
   border-bottom: 1px solid var(--color-tv-line);
-  background-color: rgb(11 12 14 / 0.92);
+  background-color: rgb(255 255 255 / 0.96);
   backdrop-filter: blur(10px);
 }
 .cdTabs a {
@@ -37,8 +37,8 @@
     border-color 160ms ease;
 }
 .cdTabs a:hover {
-  color: #ffffff;
-  border-bottom-color: var(--color-tv-lime);
+  color: #333333;
+  border-bottom-color: #c6d92c;
 }
 .cdBlock {
   padding: 36px 0;
@@ -50,9 +50,9 @@
 }
 .cdText {
   margin: 12px 0 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.72;
-  color: #d1d5db;
+  color: #4b504d;
   white-space: pre-line;
 }
 .cdOutcomes {
@@ -70,9 +70,9 @@
 .cdOutcomes li {
   position: relative;
   padding-left: 22px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
-  color: #d1d5db;
+  color: #4b504d;
 }
 .cdOutcomes li::before {
   content: "";
@@ -82,7 +82,7 @@
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background-color: var(--color-tv-lime);
+  background-color: #c6d92c;
 }
 .cdModules {
   display: grid;
@@ -99,14 +99,14 @@
 }
 .cdModules details[open],
 .cdFaq details[open] {
-  border-color: rgb(200 230 0 / 0.4);
+  border-color: #4b5700;
 }
 .cdModules summary,
 .cdFaq summary {
   padding: 15px 20px;
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: #333333;
   cursor: pointer;
   transition: background-color 160ms ease;
 }
@@ -126,11 +126,11 @@
   gap: 12px;
   padding: 13px 20px;
   font-size: 14px;
-  color: #d1d5db;
+  color: #4b504d;
   transition: background-color 140ms ease;
 }
 .cdModules li:hover {
-  background-color: rgb(255 255 255 / 0.02);
+  background-color: #f7f7f7;
 }
 .cdModules li + li {
   border-top: 1px solid var(--color-tv-line);
@@ -139,14 +139,18 @@
   flex: 1;
 }
 .cdModules li small {
-  font-family: var(--font-tv-mono);
-  font-size: 12px;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
   color: var(--color-tv-subdued);
 }
 .cdModules li a {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--color-tv-lime);
+  color: #4b5700;
   text-decoration: none;
 }
 .cdModules li a:hover {
@@ -161,9 +165,9 @@
 .cdFaq p {
   margin: 0;
   padding: 0 20px 18px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.65;
-  color: #d1d5db;
+  color: #4b504d;
 }
 .cdReviews {
   display: grid;
@@ -176,7 +180,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-tv-mono);
-  font-size: 12px;
+  font-family:
+    var(--body),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
   color: var(--color-tv-muted);
 }

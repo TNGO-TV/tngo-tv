@@ -79,7 +79,7 @@ export async function AcademyChannelPage({
     </label>
   );
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: channel.name }]}
         eyebrow="Academy channel"

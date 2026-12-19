@@ -1,31 +1,31 @@
 @import "tailwindcss" source("./");
 /* TNGO design tokens (app/ui/kit.css). Utilities: bg-tv-ink, bg-tv-panel, border-tv-line, text-tv-lime … */
 @theme {
-  --color-tv-ink: #0b0c0e;
-  --color-tv-panel: #141619;
-  --color-tv-raised: #1a1d22;
-  --color-tv-line: #262a30;
-  --color-tv-lime: #c8e600;
-  --color-tv-lime-hover: #d6f51a;
-  --color-tv-muted: #9ca3af;
-  --color-tv-subdued: #6b7280;
+  --color-tv-ink: #333333;
+  --color-tv-panel: #2b2b2b;
+  --color-tv-raised: #3d3d3d;
+  --color-tv-line: #4a4a4a;
+  --color-tv-lime: #c6d92c;
+  --color-tv-lime-hover: #d4e63b;
+  --color-tv-muted: #d4d7d4;
+  --color-tv-subdued: #a3a8a3;
   --text-xs: 0.875rem;
   --text-sm: 1rem;
 }
 /* Homepage hero colour. */
 :root {
-  --home-hero-surface: #2a2e2b;
+  --home-hero-surface: #333333;
 }
-/* Builder A: exact TNGO colour variables for light Shop/Account and dark Studio. */
+/* Builder A: exact TNGO colour variables for pure crisp white Shop/Account and charcoal Studio. */
 :root {
-  --shop-light-page: #f5f6f1;
+  --shop-light-page: #ffffff;
   --shop-light-deep: #ffffff;
-  --shop-light-raised: #eceee7;
-  --shop-light-border: #d8dcd2;
-  --shop-light-text: #0b0d0c;
-  --shop-light-muted: #4b534c;
-  --shop-light-subdued: #7a837b;
-  --shop-placeholder: #e2e5dd;
+  --shop-light-raised: #f7f7f7;
+  --shop-light-border: #e2e4e2;
+  --shop-light-text: #333333;
+  --shop-light-muted: #525754;
+  --shop-light-subdued: #6a706c;
+  --shop-placeholder: #eceeec;
   --shop-dark-page: #0b0d0c;
   --shop-dark-deep: #050605;
   --shop-dark-panel: #151816;
@@ -271,6 +271,7 @@
   --lime: var(--accent);
   --display: "Barlow Condensed", Arial, sans-serif;
   --body: "Barlow", Arial, sans-serif;
+  --font-tv-mono: "Barlow", Arial, sans-serif;
   --site-header-height: 88px;
   --page-gutter: clamp(24px, 4.445vw, 80px);
 }
@@ -1123,8 +1124,9 @@ body
 }
 body :is(h1, h2, h3, h4, h5, h6),
 body :is(h1, h2, h3, h4, h5, h6) * {
-  font-family: var(--display) !important;
+  font-family: var(--body) !important;
   font-weight: 700;
+  letter-spacing: 0.005em !important;
 }
 body :is(p, input, select, textarea) {
   font-size: max(16px, 1em) !important;
