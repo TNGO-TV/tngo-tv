@@ -327,9 +327,10 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
     assert.doesNotMatch(html, new RegExp(`id="${retired}"`));
   }
   assert.match(html, /Posts \(Flares\)/);
-  assert.match(html, /Stories \(Still preview\)/);
-  assert.match(html, /homeFlaresEditorial/);
-  assert.doesNotMatch(html, /\/homepage\/tab-flare\.webp|\/homepage\/stories-mobile\.mp4/);
+  assert.match(html, /Stories \(Video\)/);
+  assert.match(html, /\/homepage\/tab-flare\.webp/);
+  assert.doesNotMatch(html, /homeFlaresEditorial|homeFlaresRail|Stories \(Still preview\)/);
+  assert.doesNotMatch(html, /For a Like|For a dud|Save for later/);
   assert.match(html, /Open TNGO Social/);
   assert.match(html, /Claim Your @Handle/);
   assert.ok(html.includes('href="/watch"'));
