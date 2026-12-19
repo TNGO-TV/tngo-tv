@@ -1,0 +1,23 @@
+[
+  {
+    "width": 390,
+    "documentStatus": 200,
+    "withoutJavaScript": "visible",
+    "hiddenSegments": 0,
+    "hydratedRoundTrip": "pass"
+  },
+  {
+    "width": 1440,
+    "documentStatus": 200,
+    "withoutJavaScript": "visible",
+    "hiddenSegments": 0,
+    "hydratedRoundTrip": "pass"
+  },
+  {
+    "width": 1920,
+    "documentStatus": 200,
+    "withoutJavaScript": "visible",
+    "hiddenSegments": 0,
+    "hydratedRoundTrip": "pass"
+  }
+]

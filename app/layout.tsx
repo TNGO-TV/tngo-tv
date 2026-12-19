@@ -62,7 +62,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <PolicyFooter />
         </SiteFrame>
-        <AppLifecycle />
+        <div className="appLifecycleUpdates">
+          <AppLifecycle />
+        </div>
         <SiteAnalytics />
       </DeviceHintProvider>
     </AgeConfirmationProvider>
@@ -85,7 +87,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
-          href="/fonts/PlusJakartaSans-LatinSymbols.woff2"
+          href="/fonts/Barlow-400-latin.woff2"
+        />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+          href="/fonts/BarlowCondensed-700-latin.woff2"
         />
       </head>
       <body>

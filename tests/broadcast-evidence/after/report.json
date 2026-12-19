@@ -1,0 +1,86 @@
+[
+  {
+    "route": "/",
+    "width": 1440,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/contact",
+    "width": 1440,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/shooting-sports",
+    "width": 1440,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/watch",
+    "width": 1440,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/academy",
+    "width": 1440,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/news",
+    "width": 1440,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/contact",
+    "width": 390,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/shooting-sports",
+    "width": 390,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/watch",
+    "width": 390,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/academy",
+    "width": 390,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  },
+  {
+    "route": "/news",
+    "width": 390,
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
+  }
+]

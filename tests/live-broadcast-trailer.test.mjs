@@ -80,9 +80,5 @@ test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shoo
     assert.doesNotMatch(css, /radial-gradient|linear-gradient|background-clip:\s*text|text-shadow/);
   }
 
-  const multiDeviceCss = fs.readFileSync(
-    path.join(root, "app/homepage/social-multi-device-stage.css"),
-    "utf8",
-  );
-  assert.match(multiDeviceCss, /object-fit:\s*contain/);
+  assert.match(homeCss, /\.homePhoneArtwork img\s*\{[^}]*object-fit:\s*contain/);
 });

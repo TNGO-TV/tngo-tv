@@ -10,7 +10,7 @@ import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
 import { CalendarShowcase } from "./calendar/calendar-showcase";
 import { LiveBroadcastTrailer, isDirectVideoUrl } from "./homepage/live-broadcast-trailer";
-import { SocialMultiDeviceStage } from "./homepage/social-multi-device-stage";
+import { BroadcastPhoneStage as SocialMultiDeviceStage } from "./homepage/broadcast-phone-stage";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -96,19 +96,16 @@ const STORE_SPECS = [
 
 const NEWS_DESKS = [
   {
-    eyebrow: "SPORT SHOOTING",
     title: "Sport Shooting",
     desc: "Competition coverage across PRS, NRL, 3-Gun, IPSC, and Clay Shooting.",
     href: "/news?category=sport",
   },
   {
-    eyebrow: "BRAND SPOTLIGHT",
     title: "Brand Spotlight",
     desc: "New product launches, technical field testing, and engineering dispatches.",
     href: "/news?category=products",
   },
   {
-    eyebrow: "INDUSTRY WATCH",
     title: "Industry Watch",
     desc: "Trade show reporting, manufacturing updates, and policy briefs.",
     href: "/news?category=industry",
@@ -540,23 +537,19 @@ export function HomepageView(props: {
           <div className="tv-container">
             <div className="homeBandHead">
               <div>
-                <p className="homeBandEyebrow">
-                  <span className="homeLiveDot" aria-hidden="true" />
-                  <span>NOW STREAMING · FOUNDING CHANNELS</span>
-                </p>
                 <h2 className="homeBandTitle">
                   {customSectionTitle(brandsSection, "Brands") ||
                     "Now Streaming — Founding Brands & Originals"}
                 </h2>
               </div>
               <div className="homeBandActions">
-                <Link prefetch={false} href="/watch" className="tv-btn-lime !min-h-[40px] !text-xs">
+                <Link prefetch={false} href="/watch" className="tv-btn-lime !min-h-[40px] !text-sm">
                   Watch Originals
                 </Link>
                 <Link
                   prefetch={false}
                   href="/brands"
-                  className="tv-btn-ghost !min-h-[40px] !text-xs"
+                  className="tv-btn-ghost !min-h-[40px] !text-sm"
                 >
                   All Brand Channels
                 </Link>
@@ -601,7 +594,7 @@ export function HomepageView(props: {
                 <strong className="text-white">TNGO Feature Originals:</strong> Widescreen broadcast
                 films, factory tours, and match coverage streaming on demand.
               </p>
-              <Link prefetch={false} href="/watch" className="tv-btn-ghost !min-h-[38px] !text-xs">
+              <Link prefetch={false} href="/watch" className="tv-btn-ghost !min-h-[38px] !text-sm">
                 Browse All Films →
               </Link>
             </div>
@@ -613,14 +606,13 @@ export function HomepageView(props: {
           <div className="tv-container">
             <div className="homeBandHead">
               <div>
-                <p className="homeBandEyebrow">TV · FLARES · MOBILE STORIES</p>
-                <h2 className="homeBandTitle">Built for TV, Desktop, and Mobile</h2>
+                <h2 className="homeBandTitle">Flares & Stories</h2>
               </div>
               <div className="homeBandActions">
                 <Link
                   prefetch={false}
                   href="/social"
-                  className="tv-btn-lime !min-h-[40px] !text-xs"
+                  className="tv-btn-lime !min-h-[40px] !text-sm"
                 >
                   Open Social Feed
                 </Link>
@@ -637,10 +629,6 @@ export function HomepageView(props: {
           <div className="tv-container">
             <div className="homeStorePanel">
               <div className="homeStoreContent">
-                <p className="homeBandEyebrow">
-                  <span className="homeLiveDot" aria-hidden="true" />
-                  <span>LIVE SHOPPING · TNGO STORE</span>
-                </p>
                 <h2 className="homeBandTitle">Live Shopping &amp; TNGO Store</h2>
                 <p className="m-0 max-w-xl text-sm leading-relaxed text-tv-muted">
                   Precision gear, TNGO partner collabs, and live broadcast drops—open to every
@@ -697,7 +685,7 @@ export function HomepageView(props: {
                 <Link prefetch={false} href="/news?category=industry" className="homeDeskLink">
                   Industry Watch
                 </Link>
-                <Link prefetch={false} href="/news" className="tv-btn-ghost !min-h-[36px] !text-xs">
+                <Link prefetch={false} href="/news" className="tv-btn-ghost !min-h-[36px] !text-sm">
                   View All News
                 </Link>
               </div>
@@ -796,15 +784,12 @@ export function HomepageView(props: {
                           className="flex flex-col justify-between border border-tv-line bg-tv-ink p-5 transition-colors hover:border-tv-lime"
                         >
                           <div>
-                            <span className="tv-mono text-[11px] font-semibold text-tv-lime">
-                              {desk.eyebrow}
-                            </span>
                             <h3 className="mt-1.5 text-base font-bold text-white">{desk.title}</h3>
-                            <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
+                            <p className="mt-1.5 text-sm leading-relaxed text-tv-muted">
                               {desk.desc}
                             </p>
                           </div>
-                          <span className="tv-mono mt-4 text-[11px] font-semibold text-tv-lime">
+                          <span className="mt-4 text-sm font-semibold text-tv-lime">
                             Open Desk →
                           </span>
                         </Link>
@@ -828,7 +813,7 @@ export function HomepageView(props: {
                   <h3 className="text-lg font-bold tracking-tight text-white">
                     Additional Studio Fixtures
                   </h3>
-                  <span className="tv-mono text-xs text-tv-lime">{events.length}</span>
+                  <span className="text-sm text-tv-lime">{events.length}</span>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {events.slice(0, 3).map((ev) => (
@@ -850,7 +835,7 @@ export function HomepageView(props: {
                           )}
                         </div>
                         <div className="p-4">
-                          <p className="tv-mono text-xs font-semibold text-tv-lime">
+                          <p className="text-sm font-semibold text-tv-lime">
                             {formatDate(ev.date)}
                             {ev.discipline ? ` · ${ev.discipline.toUpperCase()}` : ""}
                           </p>
@@ -858,7 +843,7 @@ export function HomepageView(props: {
                             {ev.name}
                           </h4>
                           {ev.location ? (
-                            <p className="mt-1 text-xs text-tv-muted">{ev.location}</p>
+                            <p className="mt-1 text-sm text-tv-muted">{ev.location}</p>
                           ) : null}
                         </div>
                       </div>
@@ -870,7 +855,7 @@ export function HomepageView(props: {
                           linkType={ev.registrationUrl ? "event_registration" : "org_website"}
                           entityId={ev.registrationUrl ? ev.id : undefined}
                           entityName={ev.registrationUrl ? ev.name : undefined}
-                          className="tv-btn-lime w-full !min-h-[40px] !text-xs"
+                          className="tv-btn-lime w-full !min-h-[40px] !text-sm"
                         >
                           View Event
                         </Link>
@@ -888,7 +873,6 @@ export function HomepageView(props: {
           <div className="tv-container">
             <div className="homeBandHead">
               <div>
-                <p className="homeBandEyebrow">{academySection?.label?.trim() || "TNGO ACADEMY"}</p>
                 <h2 className="homeBandTitle">
                   {customSectionTitle(academySection, "Academy") || "TNGO Academy"}
                 </h2>
@@ -897,14 +881,14 @@ export function HomepageView(props: {
                 <Link
                   prefetch={false}
                   href="/academy"
-                  className="tv-btn-lime !min-h-[40px] !text-xs"
+                  className="tv-btn-lime !min-h-[40px] !text-sm"
                 >
                   Explore Courses
                 </Link>
                 <Link
                   prefetch={false}
                   href="/academy/teach"
-                  className="tv-btn-ghost !min-h-[40px] !text-xs"
+                  className="tv-btn-ghost !min-h-[40px] !text-sm"
                 >
                   Be an Instructor
                 </Link>
@@ -929,9 +913,7 @@ export function HomepageView(props: {
                     </div>
                   </div>
                   <div className="border-t border-tv-line px-4 py-2.5">
-                    <span className="tv-mono text-[11px] font-semibold text-tv-lime">
-                      Explore →
-                    </span>
+                    <span className="text-sm font-semibold text-tv-lime">Explore →</span>
                   </div>
                 </Link>
               ))}

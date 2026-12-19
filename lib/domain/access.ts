@@ -32,6 +32,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   // Infrastructure endpoint served outside app/: the image optimizer.
   "/_vinext/image": "visitor",
   "/": "visitor",
+  "/contact": "visitor",
   "/academy": "visitor",
   "/academy/advanced-skills": "visitor",
   "/academy/certificates/[certificateId]": "member_unverified",

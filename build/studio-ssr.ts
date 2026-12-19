@@ -11,8 +11,13 @@ export function studioSsr(): Plugin {
       if (!id.replaceAll("\\", "/").split("?")[0].endsWith("/vinext/dist/server/app-ssr-entry.js"))
         return null;
       const eager = "await clientReferencePreloader.preload();";
+      const renderOptions = "const htmlStream = await renderToReadableStream(ssrRoot, {";
       const ready = "if (options?.waitForAllReady === true) await htmlStream.allReady;";
-      if (source.split(eager).length !== 2 || source.split(ready).length !== 2)
+      if (
+        source.split(eager).length !== 2 ||
+        source.split(ready).length !== 2 ||
+        source.split(renderOptions).length !== 2
+      )
         throw new Error("Review Studio SSR preloading after the vinext update");
       // Initial HTML must remain readable without JavaScript. Otherwise these
       // loading boundaries leave the resolved page in React's hidden segment.
@@ -22,6 +27,13 @@ export function studioSsr(): Plugin {
         .replace(
           eager,
           `if (navContext?.pathname !== "/studio" && !navContext?.pathname?.startsWith("/studio/")) ${eager}`,
+        )
+        .replace(
+          renderOptions,
+          // React can outline a completed large boundary into a hidden segment
+          // even after allReady. Watch documents must not need JS to reveal it.
+          // Keep every other route's chunk budget and Studio preload policy intact.
+          `${renderOptions}\nprogressiveChunkSize: (navContext?.pathname === "/watch" || navContext?.pathname?.startsWith("/watch/")) ? Number.MAX_SAFE_INTEGER : undefined,`,
         )
         .replace(
           ready,
