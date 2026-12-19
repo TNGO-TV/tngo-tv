@@ -1,21 +1,29 @@
-# Verification record
+# Verification after hosted failure review
 
-Base: `be1b8897c6497e8011c9a4c7ab7a1cb51437c708`. All source changes are on `work/tngo-broadcast-type-home-polish`; there was no merge, deployment, or direct push to main.
+Read the failing jobs in hosted [Verify run 50419585849](https://github.com/TNGO-TV/tngo-tv/actions/runs/50419585849) before rerunning checks. Failures were Contact (access map and all three rendered widths), Watch no-JavaScript first paint, and homepage `aria-prohibited-attr` in all nine accessibility browser/width jobs. Hosted type-check, lint, build, CodeQL, dependency/secret scan, shards 1/4 and 4/4, and offline journeys passed.
 
-- Native Playwright launch: passed. Use system Chromium 154 through `TNGO_CHROMIUM_PATH=/usr/bin/chromium`; the downloaded Chromium 141 lacks H.264/AAC.
-- `TNGO_VERIFY_PART=checks node scripts/cloud-verify.mjs`: passed TypeScript, lint (0 errors, 129 warnings), production build.
-- Latest focused unit/regression run: **78 passed, 0 failed**. Covers typography assets/ranges/preloads, CSS ownership, trailer, header, homepage states, contrast, Studio token contracts and Miniflare guard. Existing style assertions retain exact required values while accepting formatter whitespace.
-- Full unit/browser suite snapshot: **1,906 passed, 27 failed**, with no skips, across 1,933 tests. This was an intermediate revision with the downloaded browser and an unwritable Wrangler registry. Do not treat it as a green final suite.
-- System-browser retry: 7 of 11 passed, including live/recorded video, channel editor invitations, free-film audience counting, Mux telemetry, invited-member checkout/deletion and Academy journey. Three remaining failures were Wrangler registry startup; the fourth was Watch's no-JavaScript first paint.
-- After setting `WRANGLER_REGISTRY_PATH=/workspace/broadcast-wrangler-registry`: **6 of 6 passed** (public first/repeat navigation, public visitor routes and byte-identical Tailwind output).
-- The previous source/harness assertion failures and missing deleted-file guard were fixed and passed in the 78-test focused run.
-- Outstanding reproduced failures: `/contact` access-map registration and the strict real footer-to-Contact browser navigation; `tests/watch-first-paint.test.mjs` still finds `main.wxMain` not visible with JavaScript disabled. Watch and access-map source are outside this lane. The whole 1,933-test suite has not been rerun after all targeted fixes.
-- Diagnostic browser evidence: 1440×900 and 390×844, with explicit Contact failure capture. Homepage, shooting-sports, Watch, Academy and News return 200, no horizontal overflow or browser errors, and visible SVG aspect ratio differences below 0.05. Local fonts load without external font requests. Artwork, selection, keyboard, mouse and native touch swipe pass. Contact returns 404 directly and its footer link opens Members only.
-- Logos/calendar and the Academy route eyebrow remain ownership blockers, not passing acceptance items. `ownership-pending.patch` applies cleanly but is not applied.
+## Implemented fixes and focused proof
 
-Production/live behavior has not been verified or deployed. Screenshots use the local production Worker with migrated fixture/empty data.
+- Five files were explicitly lent: public Contact registration in `lib/domain/access.ts` and `lib/domain/public-browsing.ts`; calendar logo/headings in `app/calendar/calendar-showcase.tsx` and `.css`; Academy eyebrow in `app/academy/academy-home-view.tsx`. The access-map changes are exactly one `/contact` entry in each file, with no private route/API changes.
+- Fixed the owned phone progress bar's prohibited generic-div label. Decorative bars use `aria-hidden`; the existing live counter supplies the accessible position announcement.
+- Native checks: TypeScript, lint (0 errors), and production build passed via `TNGO_VERIFY_PART=checks node scripts/cloud-verify.mjs`.
+- Focused unit tests: 48 passed (typefaces, access-map, calendar, CSS ownership, homepage states) plus 12 passed (Academy home and calendar integration/redesign). Scoped lint passed.
+- Strict phone/homepage/Contact browser acceptance: 12 route/viewport checks passed at 1440×900 and 390×844. Footer and header Contact clicks work; direct Contact returns 200; four categories are present; homepage and Contact axe scans have no WCAG 2.1 AA violations. Fonts stay local, icons retain their proportions, no horizontal clipping, phone controls and native touch swipe work, and logos are static, unique, transparent and capped at 160×44.
+- Existing rendered-page checker: 16 checks passed, zero failed, for the changed homepage, Contact, calendar, shooting-sports and Academy routes at 390/1440 including configured signed-in variants.
+- Existing Chromium 1440 accessibility smoke: all seven public routes report zero violations.
+- No unchanged failing Watch test or hosted job was rerun. The previous full intermediate suite is superseded by the exact hosted failure diagnosis above; no green full-suite claim is made.
 
-## Last 15 lines of final checks verification
+## Remaining unlent fix: completed-document SSR chunking
+
+Base `be1b8897c6497e8011c9a4c7ab7a1cb51437c708` has a green hosted [Verify run 50400192794](https://github.com/TNGO-TV/tngo-tv/actions/runs/50400192794). Its shard 2/4 log explicitly passes Watch first paint, and its downloaded build was independently checked locally: visible Watch main at 390px, 390×201px, no hidden ancestor. The current pre-fix bundle has a 0×0 main under `<div hidden id="S:0">`; computed display remains flex and visibility visible. This is server-rendered markup, not CSS hiding.
+
+React's renderer defaults `progressiveChunkSize` to 12,800 bytes and can outline even completed boundaries when that budget is exceeded. In an isolated copy of the generated bundle, adding `progressiveChunkSize: Number.MAX_SAFE_INTEGER` to the existing document renderer yields a visible Watch main (390×204px) with no hidden ancestor. Source files were not changed for that experiment.
+
+The minimal durable proposal is `watch-document-pending.patch`, which passes `git apply --check` and changes **only `build/studio-ssr.ts`**. It supplies this option only under the same existing complete-document route condition used for `allReady`; normal RSC navigation streaming is untouched. This file is not lent, so the patch is not applied. The existing `tests/watch-first-paint.test.mjs` supplies the focused browser regression check. No Watch route source or shared tests need editing.
+
+No baseline failures are claimed. No social, Brand Studio, Studio or Account source was changed. No merge, main push or deployment was performed.
+
+## Last 15 native verification lines
 
 ```text
   ├ ƒ /viewers/:slug

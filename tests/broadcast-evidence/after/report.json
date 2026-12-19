@@ -9,9 +9,9 @@
   {
     "route": "/contact",
     "width": 1440,
-    "status": 404,
-    "footerNavigation": "blocked",
-    "verified": false
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
   },
   {
     "route": "/shooting-sports",
@@ -51,9 +51,9 @@
   {
     "route": "/contact",
     "width": 390,
-    "status": 404,
-    "footerNavigation": "blocked",
-    "verified": false
+    "status": 200,
+    "svgRatios": "pass",
+    "overflow": "none"
   },
   {
     "route": "/shooting-sports",

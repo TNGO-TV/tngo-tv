@@ -2,13 +2,12 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { AGE_COOKIE } from "../scripts/acceptance/rendered-pages-rules.mjs";
 
 const out = "tests/broadcast-evidence/after";
-// Diagnostic captures keep known ownership blockers visible; default mode remains strict.
-const captureBlockers = process.argv.includes("--capture-blockers");
 await mkdir(out, { recursive: true });
 const worker = await startCheckerWorker(process.cwd(), [{ route: "/" }]);
 const browser = await launchBrowser(chromium);
@@ -145,6 +144,55 @@ try {
       0,
       "Stage is channel navigation only",
     );
+    const artworkAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(artworkAxe.violations, [], "Homepage accessibility, including phone progress");
+    assert.equal(await page.getByText("EVENT CALENDAR", { exact: true }).count(), 0);
+    assert.equal(await page.getByText("FEATURED EVENTS · BETA LAUNCH", { exact: true }).count(), 0);
+    for (const logo of await page
+      .locator(".calShow-marqueeLogo, .calShow-logoImg, .calShow-sponsorLogo")
+      .all()) {
+      await logo.scrollIntoViewIfNeeded();
+      await logo.evaluate((image) => image.decode());
+    }
+    const logoProof = await page.locator(".calShow-marqueeWrap").evaluate((wrap) => {
+      const marks = [...wrap.querySelectorAll("img")];
+      const boxes = [
+        ...document.querySelectorAll(
+          ".calShow-marqueeItem, .calShow-orgLogoFrame, .calShow-orgRail, .calShow-sponsor",
+        ),
+      ];
+      const logos = [
+        ...document.querySelectorAll(
+          ".calShow-marqueeLogo, .calShow-logoImg, .calShow-sponsorLogo",
+        ),
+      ];
+      return {
+        unique: new Set(marks.map((img) => img.src)).size === marks.length,
+        static: getComputedStyle(wrap.firstElementChild).animationName === "none",
+        unboxed: boxes.every((el) => {
+          const c = getComputedStyle(el);
+          return (
+            c.backgroundColor === "rgba(0, 0, 0, 0)" &&
+            [c.borderTopWidth, c.borderBottomWidth, c.borderLeftWidth, c.borderRightWidth].every(
+              (v) => parseFloat(v) === 0,
+            )
+          );
+        }),
+        normalized: logos.every((img) => {
+          const r = img.getBoundingClientRect();
+          return (
+            img.complete &&
+            img.naturalWidth > 0 &&
+            r.height <= 44 &&
+            r.width <= 160 &&
+            getComputedStyle(img).objectFit === "contain"
+          );
+        }),
+      };
+    });
+    assert.deepEqual(logoProof, { unique: true, static: true, unboxed: true, normalized: true });
     for (const [name, selector] of [
       ["logos", ".calShow-marqueeWrap"],
       ["calendar", ".calShow-header"],
@@ -156,30 +204,27 @@ try {
     await checkPage(page, "/", width, errors);
     // The same contact link people use, through client-side navigation from the footer.
     await page.locator("footer").getByRole("link", { name: "Contact", exact: true }).click();
-    if (captureBlockers) {
-      await page.getByRole("heading", { name: "Members only." }).waitFor();
-      await page.screenshot({ path: `${out}/contact-blocked-${width}.png` });
-      const response = await page.goto(worker.origin + "/contact", { waitUntil: "networkidle" });
-      await page.screenshot({ path: `${out}/contact-direct-${width}.png` });
-      results.push({
-        route: "/contact",
-        width,
-        status: response.status(),
-        footerNavigation: "blocked",
-        verified: false,
-      });
-    } else {
-      await page.waitForURL(worker.origin + "/contact").catch(async (error) => {
-        await page.screenshot({ path: `${out}/contact-blocked-${width}.png` });
-        throw error;
-      });
-      await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
-      assert.equal((await context.request.get(worker.origin + "/contact")).status(), 200);
-      for (const name of ["Support", "Advertise", "Pro Squad", "Inquiries"])
-        assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
-      await page.screenshot({ path: `${out}/contact-${width}.png` });
-      await checkPage(page, "/contact", width, errors);
-    }
+    await page.waitForURL(worker.origin + "/contact");
+    await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
+    assert.equal((await context.request.get(worker.origin + "/contact")).status(), 200);
+    for (const name of ["Support", "Advertise", "Pro Squad", "Inquiries"])
+      assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
+    await page.screenshot({ path: `${out}/contact-${width}.png`, fullPage: true });
+    await checkPage(page, "/contact", width, errors);
+    const contactAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(contactAxe.violations, [], "Contact accessibility");
+    await page.goto(worker.origin + "/", { waitUntil: "networkidle" });
+    const header = page.locator("header.tngoHeader");
+    if (width === 390) await header.getByRole("button", { name: "Menu", exact: true }).click();
+    await header.getByRole("button", { name: "Contact", exact: true }).click();
+    await header
+      .getByRole("link", { name: "Contact", exact: true })
+      .filter({ visible: true })
+      .click();
+    await page.waitForURL(worker.origin + "/contact");
+    await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
     for (const route of ["/shooting-sports", "/watch", "/academy", "/news"]) {
       assert.equal(
         (await page.goto(worker.origin + route, { waitUntil: "networkidle" })).status(),
@@ -187,6 +232,8 @@ try {
         route,
       );
       await checkPage(page, route, width, errors);
+      if (route === "/academy")
+        assert.equal(await page.getByText("TNGO ACADEMY", { exact: true }).count(), 0);
     }
     await context.close();
   }

@@ -6,6 +6,7 @@ export function publicBrowsingPage(path: string) {
       "/advertise",
       "/brand-channel-guide",
       "/businesses",
+      "/contact",
       "/enquire",
       "/install",
       "/instructors",

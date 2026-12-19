@@ -39,7 +39,12 @@ test("critical font preloads are same-origin, with no legacy font or remote CDN"
 
 test("owned UI styles have a readable font floor and use body type for labels", async () => {
   const { readdir } = await import("node:fs/promises");
-  const files = ["app/globals.css", "app/site-header.css", "app/channels/channel-link-icons.css"];
+  const files = [
+    "app/globals.css",
+    "app/site-header.css",
+    "app/channels/channel-link-icons.css",
+    "app/calendar/calendar-showcase.css",
+  ];
   for (const dir of ["app/homepage", "app/home-sections", "app/shooting-sports", "app/contact"]) {
     for (const name of await readdir(new URL(dir, root)))
       if (name.endsWith(".css")) files.push(`${dir}/${name}`);

@@ -13,15 +13,15 @@ Implemented in the assigned files:
 - Header/channel icon geometry, homepage redundant headings, footer help-link removal without disabling service-worker updates.
 - Contact page with Support, Advertise, Pro Squad and Inquiries destinations.
 
-## Ownership blockers (not applied)
+## Current status
 
-`ownership-pending.patch` is a reviewable proposed patch, **not part of the running app**. It applies cleanly but requires authorization to extend the assigned paths:
+The coordinator explicitly lent the five previously blocked files. Contact is now registered in the public server access map and visitor navigation list. Calendar logos are static, centered, borderless, and constrained to 160×44; duplicate calendar and Academy headings are removed. The previous unapplied ownership patch has been applied and removed.
 
-1. `lib/domain/access.ts` and `lib/domain/public-browsing.ts`: register `/contact` as a public destination. The real footer click currently opens Members only; the existing access-map test correctly fails on the missing rule.
-2. `app/calendar/calendar-showcase.tsx` and `.css`: replace the duplicate animated logo rail with one static centered wrap, remove logo tiles, cap Shot Bonus and league logos at 160×44, and remove the two redundant headings. These defects actually live in the calendar component, not the owned homepage or shooting-sports files.
-3. `app/academy/academy-home-view.tsx`: remove the repeated TNGO Academy eyebrow.
+Hosted run [50419585849](https://github.com/TNGO-TV/tngo-tv/actions/runs/50419585849) identified a new phone accessibility regression (`aria-prohibited-attr` on `.homePhoneProgress`). The decorative bars are now hidden from screen readers, while the existing live counter announces selection. Native axe smoke is clear.
 
-The calendar screenshots still show those known unimplemented items. They are not evidence that the logo requirements passed. The new Contact route still returns HTTP 404 directly, and cannot pass anonymous footer navigation until its access rules are added. No social, Studio or Account source files have been changed.
+The remaining Watch no-JavaScript failure is **not a baseline failure**: base commit `be1b8897` passed hosted run [50400192794](https://github.com/TNGO-TV/tngo-tv/actions/runs/50400192794), and its downloaded build renders Watch visibly in the same local browser. The current bundle puts Watch in React's hidden `S:0` segment. An isolated generated-bundle experiment with `progressiveChunkSize: Number.MAX_SAFE_INTEGER` renders it visibly without changing CSS. React's default 12,800-byte chunk threshold still outlines completed content despite `allReady`.
+
+`watch-document-pending.patch` is **not applied**. It requires lending `build/studio-ssr.ts` to set that option only for the existing complete-document routes. It leaves RSC navigations and other routes on their existing streaming policy. No Watch source needs changing. No other baseline failure is asserted.
 
 ## Commands
 
@@ -31,27 +31,18 @@ TNGO_CHROMIUM_PATH=/usr/bin/chromium node tests/broadcast-home.browser.mjs
 TNGO_CHROMIUM_PATH=/usr/bin/chromium node scripts/acceptance/rendered-pages-check.mjs --only=/,/contact,/shooting-sports,/watch,/academy,/news
 ```
 
-The browser test deliberately includes the real footer-to-Contact click and fails while the route registration is blocked. It asserts visible SVG aspect ratios, overflow, local fonts, loaded artwork, controls, keyboard and native swipe input at both requested viewports.
-
-Diagnostic screenshot capture (does **not** constitute a green acceptance run):
-
-```sh
-TNGO_CHROMIUM_PATH=/usr/bin/chromium node tests/broadcast-home.browser.mjs --capture-blockers
-```
-
-The diagnostic mode records Contact's blocked click and 404 explicitly, then continues the independent homepage, shooting-sports, Watch, Academy and News checks at both requested sizes. Default mode retains the required successful Contact navigation assertion. System Chromium is required here because the downloaded Playwright browser lacks H.264/AAC decoding.
+The strict browser test clicks Contact through both the footer and the desktop/mobile header, checks direct HTTP 200, all four contact headings, WCAG violations, local fonts, visible SVG aspect ratios, overflow, artwork loading, selection, keyboard, mouse and native touch swipe. It loads the lazy logo images before checking normalized dimensions, transparent backgrounds, zero tile borders, uniqueness and no animation. System Chromium is required locally because the downloaded Playwright browser lacks H.264/AAC decoding.
 
 ## Screenshot index
 
-| View                           | Before desktop                   | After desktop                          | Before mobile                  | After mobile                         |
-| ------------------------------ | -------------------------------- | -------------------------------------- | ------------------------------ | ------------------------------------ |
-| Hero                           | [1440](before/hero-1440.png)     | [1440](after/hero-1440.png)            | [390](before/hero-390.png)     | [390](after/hero-390.png)            |
-| POF Flare                      | [1440](before/phone-1440.png)    | [1440](after/phone-pof-1440.png)       | [390](before/phone-390.png)    | [390](after/phone-pof-390.png)       |
-| Archon Story                   | [1440](before/phone-1440.png)    | [1440](after/phone-archon-1440.png)    | [390](before/phone-390.png)    | [390](after/phone-archon-390.png)    |
-| Berger sports Flare            | [1440](before/phone-1440.png)    | [1440](after/phone-berger-1440.png)    | [390](before/phone-390.png)    | [390](after/phone-berger-390.png)    |
-| League logos (blocked)         | [1440](before/logos-1440.png)    | [1440](after/logos-1440.png)           | [390](before/logos-390.png)    | [390](after/logos-390.png)           |
-| Event Calendar (blocked)       | [1440](before/calendar-1440.png) | [1440](after/calendar-1440.png)        | [390](before/calendar-390.png) | [390](after/calendar-390.png)        |
-| Homepage Academy               | [1440](before/academy-1440.png)  | [1440](after/academy-1440.png)         | [390](before/academy-390.png)  | [390](after/academy-390.png)         |
-| Footer                         | [1440](before/footer-1440.png)   | [1440](after/footer-1440.png)          | [390](before/footer-390.png)   | [390](after/footer-390.png)          |
-| Contact direct (still 404)     | [1440](before/contact-1440.png)  | [1440](after/contact-direct-1440.png)  | [390](before/contact-390.png)  | [390](after/contact-direct-390.png)  |
-| Contact footer click (blocked) | [1440](before/contact-1440.png)  | [1440](after/contact-blocked-1440.png) | [390](before/contact-390.png)  | [390](after/contact-blocked-390.png) |
+| View                | Before desktop                   | After desktop                       | Before mobile                  | After mobile                      |
+| ------------------- | -------------------------------- | ----------------------------------- | ------------------------------ | --------------------------------- |
+| Hero                | [1440](before/hero-1440.png)     | [1440](after/hero-1440.png)         | [390](before/hero-390.png)     | [390](after/hero-390.png)         |
+| POF Flare           | [1440](before/phone-1440.png)    | [1440](after/phone-pof-1440.png)    | [390](before/phone-390.png)    | [390](after/phone-pof-390.png)    |
+| Archon Story        | [1440](before/phone-1440.png)    | [1440](after/phone-archon-1440.png) | [390](before/phone-390.png)    | [390](after/phone-archon-390.png) |
+| Berger sports Flare | [1440](before/phone-1440.png)    | [1440](after/phone-berger-1440.png) | [390](before/phone-390.png)    | [390](after/phone-berger-390.png) |
+| League logos        | [1440](before/logos-1440.png)    | [1440](after/logos-1440.png)        | [390](before/logos-390.png)    | [390](after/logos-390.png)        |
+| Event Calendar      | [1440](before/calendar-1440.png) | [1440](after/calendar-1440.png)     | [390](before/calendar-390.png) | [390](after/calendar-390.png)     |
+| Homepage Academy    | [1440](before/academy-1440.png)  | [1440](after/academy-1440.png)      | [390](before/academy-390.png)  | [390](after/academy-390.png)      |
+| Footer              | [1440](before/footer-1440.png)   | [1440](after/footer-1440.png)       | [390](before/footer-390.png)   | [390](after/footer-390.png)       |
+| Contact             | [1440](before/contact-1440.png)  | [1440](after/contact-1440.png)      | [390](before/contact-390.png)  | [390](after/contact-390.png)      |

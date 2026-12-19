@@ -23,8 +23,8 @@
 }
 
 .calShow-eyebrow {
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -36,14 +36,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
-  border: 1px solid #303740;
-  background: #141619;
-  padding: 12px 20px;
+  border: 0;
+  background: transparent;
+  padding: 0;
 }
 
 .calShow-sponsorLabel {
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -52,18 +52,12 @@
 }
 
 .calShow-sponsorLogo {
-  height: 36px;
-  width: auto;
-  max-width: 240px;
+  height: 44px;
+  width: 160px;
+  max-width: 160px;
+  max-height: 44px;
   object-fit: contain;
   display: block;
-}
-
-@media (min-width: 640px) {
-  .calShow-sponsorLogo {
-    height: 44px;
-    max-width: 300px;
-  }
 }
 
 .calShow-titlePage {
@@ -128,8 +122,8 @@
 
 .calShow-inviteEyebrow {
   margin: 0;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -160,8 +154,8 @@
   border: 1px solid #3a424d;
   background: #0b0c0e;
   color: #ffffff;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -249,8 +243,8 @@
   border: 1px solid #c8e600;
   background: #c8e600;
   color: #0b0c0e;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -297,71 +291,38 @@
   cursor: pointer;
 }
 
-/* PARTICIPATING ORGANIZER LOGO MARQUEE */
+/* Static organizer marks directly on the matte page surface. */
 .calShow-marqueeWrap {
   margin-top: 28px;
-  overflow: hidden;
-  border-top: 1px solid #262a30;
-  border-bottom: 1px solid #262a30;
-  background: #080a09;
-  padding: 18px 0;
-  position: relative;
+  padding-block: 24px;
 }
-
 .calShow-marqueeTrack {
   display: flex;
-  width: max-content;
-  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  animation: calShow-scroll 38s linear infinite;
+  gap: 28px;
+  width: 100%;
 }
-
-.calShow-marqueeWrap:hover .calShow-marqueeTrack {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .calShow-marqueeTrack {
-    animation: none;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-    padding: 0 16px;
-  }
-}
-
-@keyframes calShow-scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
 .calShow-marqueeItem {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 176px;
-  height: 70px;
-  padding: 10px 14px;
-  border: 1px solid #22272c;
-  background: #111417;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: border-color 140ms ease;
+  width: 160px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-
-.calShow-marqueeItem:hover {
-  border-color: #c8e600;
+.calShow-marqueeItem:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
 }
-
 .calShow-marqueeLogo {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+  width: 160px;
+  height: 44px;
+  max-width: 160px;
+  max-height: 44px;
   object-fit: contain;
   display: block;
 }
@@ -385,8 +346,8 @@
 }
 
 .calShow-schedCount {
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -417,8 +378,8 @@
   border: 1px solid #2f363f;
   background: #141619;
   color: #e5e7eb;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -456,8 +417,8 @@
 .calShow-orgGroup {
   display: grid;
   grid-template-columns: 1fr;
-  border: 1px solid #262a30;
-  background: #0d1012;
+  border: 0;
+  background: transparent;
 }
 
 @media (min-width: 960px) {
@@ -468,8 +429,8 @@
 
 .calShow-orgRail {
   padding: 22px;
-  background: #141619;
-  border-bottom: 1px solid #262a30;
+  background: transparent;
+  border: 0;
 }
 
 .calShow-orgRailSticky {
@@ -482,7 +443,7 @@
 @media (min-width: 960px) {
   .calShow-orgRail {
     border-bottom: 0;
-    border-right: 1px solid #262a30;
+    border-right: 0;
     padding: 26px 24px;
   }
 
@@ -493,23 +454,22 @@
 }
 
 .calShow-orgLogoFrame {
-  width: 100%;
-  max-width: 242px;
-  aspect-ratio: 500 / 200;
-  border: 1px solid #262c33;
-  background: #0b0c0e;
+  width: 160px;
+  height: 44px;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 18px;
-  overflow: hidden;
+  padding: 0;
 }
 
 .calShow-logoImg {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+  width: 160px;
+  height: 44px;
+  max-width: 160px;
+  max-height: 44px;
   object-fit: contain;
   display: block;
 }
@@ -530,8 +490,8 @@
 
 .calShow-orgCount {
   margin: 0;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -544,8 +504,8 @@
   border: 0;
   background: transparent;
   padding: 0;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -605,8 +565,8 @@
 }
 
 .calShow-fixtureDate {
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -614,8 +574,8 @@
 }
 
 .calShow-fixtureStatus {
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -661,8 +621,8 @@
   gap: 6px;
   min-height: 40px;
   padding: 8px 16px;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -685,8 +645,8 @@
   gap: 6px;
   min-height: 40px;
   padding: 8px 14px;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -717,7 +677,7 @@
 }
 
 .calShow-homeFooterMeta {
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
+  font-family: var(--body);
+  font-size: 14px;
   color: #b8c0cc;
 }

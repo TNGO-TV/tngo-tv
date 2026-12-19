@@ -142,10 +142,7 @@ export function BroadcastPhoneStage() {
           }
         }}
       >
-        <div
-          className="homePhoneProgress"
-          aria-label={`Featured artwork ${index + 1} of ${FEATURES.length}`}
-        >
+        <div className="homePhoneProgress" aria-hidden="true">
           {FEATURES.map((item, position) => (
             <span key={item.id} data-current={position === index} />
           ))}
