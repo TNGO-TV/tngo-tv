@@ -68,8 +68,7 @@ function bounded(value: unknown, max: number): string {
   return value;
 }
 function count(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
-    invalid();
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) invalid();
   return value;
 }
 function flag(value: unknown): boolean {
@@ -83,8 +82,7 @@ function date(value: unknown): string {
 }
 export function parseSocialProfile(value: unknown): SocialProfile {
   const p = object(value);
-  if (!["viewer", "brand", "creator", "instructor"].includes(text(p.type)))
-    invalid();
+  if (!["viewer", "brand", "creator", "instructor"].includes(text(p.type))) invalid();
   return {
     id: socialId(p.id),
     name: bounded(p.name, 80),
@@ -93,9 +91,7 @@ export function parseSocialProfile(value: unknown): SocialProfile {
     verified: flag(p.verified),
     following: flag(p.following ?? 0),
     ...(p.mutual === undefined ? {} : { mutual: flag(p.mutual) }),
-    channelSlug: /^[a-z0-9-]{1,160}$/.test(text(p.channel_slug))
-      ? text(p.channel_slug)
-      : null,
+    channelSlug: /^[a-z0-9-]{1,160}$/.test(text(p.channel_slug)) ? text(p.channel_slug) : null,
   };
 }
 export function parseSocialMe(value: unknown) {
@@ -111,16 +107,14 @@ export function parseSocialOwnedChannels(value: unknown) {
       const item = object(entry);
       return { id: socialId(item.id), name: bounded(item.name, 200) };
     });
-  if (new Set(channels.map((channel) => channel.id)).size !== channels.length)
-    invalid();
+  if (new Set(channels.map((channel) => channel.id)).size !== channels.length) invalid();
   return channels;
 }
 export function parseSocialImage(value: unknown): SocialImage {
   const i = object(value),
     width = count(i.width),
     height = count(i.height);
-  if (width < 240 || width > 4096 || height > 5120 || width * 5 !== height * 4)
-    invalid();
+  if (width < 240 || width > 4096 || height > 5120 || width * 5 !== height * 4) invalid();
   return {
     id: socialId(i.id),
     width,
@@ -181,15 +175,10 @@ export function parseSocialFlare(value: unknown): SocialFlare {
     flipped: flag(f.flipped),
   };
 }
-export const parseSocialDetail = (value: unknown) =>
-  parseSocialFlare(object(value).flare);
+export const parseSocialDetail = (value: unknown) => parseSocialFlare(object(value).flare);
 export function parseSocialFeed(value: unknown) {
   const items = array(object(value).items).map(parseSocialFlare);
-  if (
-    items.length > 24 ||
-    new Set(items.map((i) => i.id)).size !== items.length
-  )
-    invalid();
+  if (items.length > 24 || new Set(items.map((i) => i.id)).size !== items.length) invalid();
   return items; // Server ordering and visibility remain authoritative.
 }
 export const parseSocialPeople = (value: unknown) =>
@@ -210,10 +199,7 @@ export function parseSocialProfilePage(value: unknown) {
         id,
         slug,
         title: bounded(c.title, 200),
-        cover:
-          cover === `/api/academy/covers/${slug}`
-            ? siteImage(cover)
-            : null,
+        cover: cover === `/api/academy/covers/${slug}` ? siteImage(cover) : null,
       };
     });
   return {
@@ -245,7 +231,7 @@ export function parseSocialComments(value: unknown): SocialComment[] {
 export function parseSocialStories(value: unknown) {
   const list = array(object(value).stories);
   if (list.length > 24) invalid();
-  return list.map((entry) => {
+  const stories = list.map((entry) => {
     const item = object(entry);
     return {
       id: socialId(item.id),
@@ -254,6 +240,8 @@ export function parseSocialStories(value: unknown) {
       poster: siteImage(item.poster),
     };
   });
+  if (new Set(stories.map((story) => story.id)).size !== stories.length) invalid();
+  return stories;
 }
 export function parseSocialFilms(value: unknown) {
   const list = array(object(value).items);
@@ -281,14 +269,10 @@ export function parseSocialConnections(value: unknown) {
   if (profiles.length > 48) invalid();
   const raw = input.next,
     next =
-      raw == null
-        ? null
-        : { id: socialId(object(raw).id), name: bounded(object(raw).name, 80) };
+      raw == null ? null : { id: socialId(object(raw).id), name: bounded(object(raw).name, 80) };
   if (
     next &&
-    (!profiles.length ||
-      profiles.at(-1)?.id !== next.id ||
-      profiles.at(-1)?.name !== next.name)
+    (!profiles.length || profiles.at(-1)?.id !== next.id || profiles.at(-1)?.name !== next.name)
   )
     invalid();
   return { profiles, next };
@@ -316,11 +300,7 @@ export function socialImagePath(id: string, width: number) {
   socialId(id);
   return `/api/social/images/${id}?width=${Math.max(240, Math.min(1440, Math.round(width)))}`;
 }
-export function socialPathAllowed(
-  path: string,
-  write: boolean,
-  method: string,
-) {
+export function socialPathAllowed(path: string, write: boolean, method: string) {
   let url: URL;
   try {
     url = new URL(path, "https://native.invalid");
@@ -335,8 +315,7 @@ export function socialPathAllowed(
   )
     return false;
   const parts = url.pathname.split("/");
-  if (parts[1] !== "api" || parts[2] !== "social" || parts.length > 6)
-    return false;
+  if (parts[1] !== "api" || parts[2] !== "social" || parts.length > 6) return false;
   const area = parts[3],
     target = parts[4],
     action = parts[5];
@@ -344,21 +323,28 @@ export function socialPathAllowed(
   const keys = [...url.searchParams.keys()];
   if (new Set(keys).size !== keys.length) return false;
   if (area === "messages") {
-    if (write) return method === "POST" && !!target && keys.length === 0 && (!action || ["read", "mute"].includes(action));
-    return !action && keys.every(key => key === "before") && (!url.searchParams.has("before") || (!!target && /^[1-9][0-9]*$/.test(url.searchParams.get("before")!) && Number.isSafeInteger(Number(url.searchParams.get("before")))));
+    if (write)
+      return (
+        method === "POST" &&
+        !!target &&
+        keys.length === 0 &&
+        (!action || ["read", "mute"].includes(action))
+      );
+    return (
+      !action &&
+      keys.every((key) => key === "before") &&
+      (!url.searchParams.has("before") ||
+        (!!target &&
+          /^[1-9][0-9]*$/.test(url.searchParams.get("before")!) &&
+          Number.isSafeInteger(Number(url.searchParams.get("before")))))
+    );
   }
   if (write) {
     if (method !== "POST" || keys.length) return false;
     if (!target)
-      return [
-        "me",
-        "flares",
-        "images",
-        "reports",
-        "comments",
-        "notifications",
-        "stories",
-      ].includes(area);
+      return ["me", "flares", "images", "reports", "comments", "notifications", "stories"].includes(
+        area,
+      );
     return (
       (area === "profiles" && ["follow", "block"].includes(action)) ||
       (area === "flares" && action === "reaction") ||
@@ -383,8 +369,7 @@ export function socialPathAllowed(
         return false;
       return (
         !params.has("before") ||
-        (Number.isFinite(Date.parse(params.get("before")!)) &&
-          opaque.test(params.get("beforeId")!))
+        (Number.isFinite(Date.parse(params.get("before")!)) && opaque.test(params.get("beforeId")!))
       );
     }
     if (action === "connections") {
@@ -396,8 +381,7 @@ export function socialPathAllowed(
       if (params.has("beforeName") !== params.has("beforeId")) return false;
       return (
         !params.has("beforeId") ||
-        (opaque.test(params.get("beforeId")!) &&
-          (params.get("beforeName")?.length ?? 81) <= 80)
+        (opaque.test(params.get("beforeId")!) && (params.get("beforeName")?.length ?? 81) <= 80)
       );
     }
     return false;
@@ -413,15 +397,9 @@ export function socialPathAllowed(
     stories: ["mode"],
     notifications: ["kind"],
   };
-  if (
-    !Object.hasOwn(permitted, area) ||
-    keys.some((k) => !permitted[area].includes(k))
-  )
+  if (!Object.hasOwn(permitted, area) || keys.some((k) => !permitted[area].includes(k)))
     return false;
-  if (
-    target &&
-    !["profiles", "flares", "comments", "images", "stories"].includes(area)
-  )
+  if (target && !["profiles", "flares", "comments", "images", "stories"].includes(area))
     return false;
   if (area === "images") {
     const width = Number(url.searchParams.get("width"));
@@ -441,26 +419,15 @@ export function socialPathAllowed(
   if (
     area === "feed" &&
     (url.searchParams.has("before") !== url.searchParams.has("beforeId") ||
-      (url.searchParams.has("beforeId") &&
-        !opaque.test(url.searchParams.get("beforeId")!)))
+      (url.searchParams.has("beforeId") && !opaque.test(url.searchParams.get("beforeId")!)))
   )
     return false;
-  if (
-    url.searchParams.has("q") &&
-    (url.searchParams.get("q")?.length ?? 0) > 100
-  )
-    return false;
+  if (url.searchParams.has("q") && (url.searchParams.get("q")?.length ?? 0) > 100) return false;
   if (
     url.searchParams.has("type") &&
-    ![
-      "viewer",
-      "brand",
-      "creator",
-      "instructor",
-      "flare",
-      "story",
-      "",
-    ].includes(url.searchParams.get("type")!)
+    !["viewer", "brand", "creator", "instructor", "flare", "story", ""].includes(
+      url.searchParams.get("type")!,
+    )
   )
     return false;
   if (

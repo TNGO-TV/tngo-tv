@@ -266,3 +266,18 @@ export async function reportSocialMessage(viewer: string, input: Record<string, 
   }
   return { status: "Reported" };
 }
+
+/** The public relay stays closed until an established protocol is integrated and
+ * verified on both mobile runtimes. No request contents or identifiers are logged.
+ * Legacy helpers above remain solely for existing-record maintenance/tests; no
+ * public route may call them. No existing stored history is deleted by this gate.
+ */
+export function privateMessagingUnavailable() {
+  return Response.json(
+    { error: "PRIVATE_MESSAGING_UNAVAILABLE", status: "unavailable", e2ee: false },
+    {
+      status: 503,
+      headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" },
+    },
+  );
+}
