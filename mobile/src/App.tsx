@@ -28,7 +28,7 @@ import {
 } from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { useAuth, useUser } from "@clerk/expo";
+import { getClerkInstance, useAuth, useUser } from "@clerk/expo";
 import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
 import { PreparedClerkProvider } from "./auth-preparation.tsx";
 import { createTransport } from "./transport.ts";
@@ -103,6 +103,7 @@ import {
 import { initializeLessonFiles } from "./lesson-files.tsx";
 import { HomeScreen } from "./home-screen.tsx";
 import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
+import { AccountComplianceSection } from "./account-compliance.tsx";
 import { publicHref } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
 
@@ -1010,6 +1011,16 @@ function Page({
                 ) : (
                   <Action label="Sign in" onPress={() => navigation.navigate("SignIn")} />
                 )}
+                <AccountComplianceSection
+                  key={
+                    signedIn && clerkReady
+                      ? (getClerkInstance()?.user?.id ?? "account-loading")
+                      : "signed-out"
+                  }
+                  appearance={mode}
+                  signOut={signOut}
+                  openLink={openPublic}
+                />
               </View>
             )}
           </ScrollView>

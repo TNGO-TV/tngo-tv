@@ -568,3 +568,233 @@ test("leaving during account-scoped cleanup prevents a late sign-out", async () 
   await pending;
   assert.equal(signedOut, false);
 });
+
+async function accountRouteHarness() {
+  let mode = "light",
+    accountId = "user_a",
+    instanceReads = 0;
+  const opened = [],
+    signedOut = [];
+  const signOut = async () => {
+    signedOut.push(accountId);
+  };
+  const names = ["Home", "Feed", "Watch", "Store", "Events"];
+  const { Page } = await loadFunctions("App.tsx", ["Page"], {
+    h,
+    Fragment: "Fragment",
+    View: "View",
+    SafeAreaView: "SafeAreaView",
+    ScrollView: "ScrollView",
+    Pressable: "Pressable",
+    Copy: "Copy",
+    Chip: "Chip",
+    Action: "Action",
+    Mark: "Mark",
+    FoundationIcon: "FoundationIcon",
+    HeaderMessages: "HeaderMessages",
+    TngoSearchIcon: "SearchIcon",
+    TngoAlertsIcon: "AlertsIcon",
+    AccountComplianceSection: "AccountComplianceSection",
+    ThemeModeContext: { Provider: "ThemeProvider" },
+    useThemeMode: () => mode,
+    useState: (value) => [value, () => {}],
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
+    useWindowDimensions: () => ({ width: 390, height: 844 }),
+    getClerkInstance: () => {
+      instanceReads++;
+      return accountId ? { user: { id: accountId } } : undefined;
+    },
+    palette: { light: { page: "#F6F7F4" }, dark: { page: "#0B0D0C" } },
+    colors: { cinema: "#0B0D0C", accent: "#C6D92C", navIdle: "#9BA59E", text: "#F4F5EF" },
+    tabs: names,
+    tabIcons: Object.fromEntries(names.map((name) => [name, `${name}Icon`])),
+    tabRoutes: {
+      Home: "Home",
+      Feed: "SocialFeed",
+      Watch: "Watch",
+      Store: "Store",
+      Events: "Calendar",
+    },
+    SITE: "https://tngo.tv",
+    publicHref: (value) => value,
+    academyChannels: [],
+    newsSections: [],
+    Linking: {
+      openURL: async (url) => {
+        opened.push(url);
+      },
+    },
+  });
+  const base = {
+    route: { name: "Account" },
+    navigation: { canGoBack: () => true, navigate() {}, goBack() {} },
+    api: {},
+    width: 390,
+    signedIn: true,
+    clerkReady: true,
+    signOut,
+    profile: { name: "Local account", email: "same@fixture.test" },
+    preference: "system",
+    preferenceReady: true,
+    preferenceError: false,
+    changePreference() {},
+  };
+  return {
+    opened,
+    signedOut,
+    signOut,
+    setMode: (value) => {
+      mode = value;
+    },
+    setAccount: (value) => {
+      accountId = value;
+    },
+    instanceReads: () => instanceReads,
+    render: (props = {}) => Page({ ...base, ...props }),
+  };
+}
+function pathTo(tree, target, path = []) {
+  if (!tree || typeof tree !== "object") return undefined;
+  if (Array.isArray(tree)) {
+    for (const child of tree) {
+      const found = pathTo(child, target, path);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  const next = [...path, tree];
+  if (tree === target) return next;
+  for (const child of tree.children) {
+    const found = pathTo(child, target, next);
+    if (found) return found;
+  }
+  return undefined;
+}
+const complianceMount = (tree) => {
+  const matches = nodes(tree).filter((node) => node.type === "AccountComplianceSection");
+  assert.equal(matches.length, 1);
+  return matches[0];
+};
+
+test("Account route mounts compliance in its resolved theme and forwards existing callbacks without deletion", async () => {
+  const ui = await accountRouteHarness();
+  for (const mode of ["light", "dark"]) {
+    ui.setMode(mode);
+    const tree = ui.render();
+    const section = complianceMount(tree);
+    assert.equal(section.props.appearance, mode);
+    const providers = pathTo(tree, section).filter((node) => node.type === "ThemeProvider");
+    assert.equal(providers.at(-1).props.value, mode);
+    assert.equal(section.props.signOut, ui.signOut);
+    assert.equal(section.props.deletion, undefined);
+    section.props.openLink("/account");
+    assert.equal(ui.opened.at(-1), "https://tngo.tv/account");
+    await section.props.signOut();
+    assert.equal(ui.signedOut.at(-1), "user_a");
+  }
+});
+
+test("Account compliance key follows Clerk identity, remounting across accounts but not profile edits", async () => {
+  const ui = await accountRouteHarness();
+  const first = complianceMount(ui.render());
+  assert.equal(first.props.key, "user_a");
+  const edited = complianceMount(
+    ui.render({ profile: { name: "Renamed", email: "changed@fixture.test" } }),
+  );
+  assert.equal(edited.props.key, first.props.key);
+  ui.setAccount("user_b");
+  const second = complianceMount(ui.render());
+  assert.equal(second.props.key, "user_b");
+  assert.notEqual(second.props.key, first.props.key); // React replaces keyed component state.
+  const signedOut = complianceMount(ui.render({ signedIn: false }));
+  assert.equal(signedOut.props.key, "signed-out");
+  assert.notEqual(signedOut.props.key, second.props.key);
+});
+
+test("unconfigured and signed-out Account mounts do not initialize Clerk; web instance loading remains safe", async () => {
+  const ui = await accountRouteHarness();
+  for (const props of [
+    { signedIn: false, clerkReady: false },
+    { signedIn: false, clerkReady: true },
+  ]) {
+    assert.equal(complianceMount(ui.render(props)).props.key, "signed-out");
+  }
+  assert.equal(ui.instanceReads(), 0);
+  ui.setAccount(undefined);
+  assert.equal(complianceMount(ui.render()).props.key, "account-loading");
+  ui.setAccount("user_ready");
+  assert.equal(complianceMount(ui.render()).props.key, "user_ready");
+});
+
+test("SignedApp keeps the Clerk identity remount boundary and the actual Clerk sign-out callback", async () => {
+  let userId = "user_a";
+  const calls = [];
+  const clerkSignOut = async () => {
+    calls.push(userId);
+  };
+  const { SignedApp } = await loadFunctions("App.tsx", ["SignedApp"], {
+    h,
+    PhoneApp: "PhoneApp",
+    useCallback: (fn) => fn,
+    useAuth: () => ({
+      userId,
+      isSignedIn: !!userId,
+      getToken: async () => null,
+      signOut: clerkSignOut,
+    }),
+    useUser: () => ({
+      user: {
+        fullName: "Same profile",
+        primaryEmailAddress: { emailAddress: "same@fixture.test" },
+      },
+    }),
+  });
+  const first = SignedApp();
+  assert.equal(first.props.key, "user_a");
+  await first.props.signOut();
+  assert.deepEqual(calls, ["user_a"]);
+  userId = "user_b";
+  const second = SignedApp();
+  assert.equal(second.props.key, "user_b");
+  assert.notEqual(first.props.key, second.props.key);
+  userId = null;
+  assert.equal(SignedApp().props.key, "signed-out");
+});
+
+test("mounted Account compliance honestly offers website deletion without creating a native capability", async () => {
+  const ui = await accountRouteHarness();
+  const section = complianceMount(ui.render());
+  const { AccountComplianceSection } = await loadFunctions(
+    "account-compliance.tsx",
+    ["AccountComplianceSection"],
+    {
+      h,
+      Fragment: "Fragment",
+      View: "View",
+      Copy: "Copy",
+      Action: "Action",
+      palette: { light: { page: "#F6F7F4" } },
+      accountPolicyLinks: [],
+      useState: (value) => [typeof value === "function" ? value() : value, () => {}],
+      useEffect() {},
+      createAccountDeletionFlow: () => {
+        throw Error("No deletion capability may be created");
+      },
+    },
+  );
+  const tree = AccountComplianceSection(section.props);
+  assert.match(words(tree), /Account deletion is not available in this build/);
+  assert.match(words(tree), /Open your account on the website/);
+  assert.match(words(tree), /18 and over/);
+  assert.equal(
+    nodes(tree).some((node) =>
+      /^(Delete account|Permanently delete account)$/.test(node.props.label ?? ""),
+    ),
+    false,
+  );
+  const fallback = nodes(tree).find((node) => node.props.label === "Open account on website");
+  assert.ok(fallback);
+  fallback.props.onPress();
+  assert.deepEqual(ui.opened, ["https://tngo.tv/account"]);
+  assert.deepEqual(ui.signedOut, []);
+});
