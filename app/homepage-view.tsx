@@ -430,13 +430,17 @@ export function HomepageView(props: {
   }
 
   function onPhoneKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      setSocialTab("stories");
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      setSocialTab("posts");
-    }
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const tabs = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    );
+    const currentIndex = tabs.indexOf(event.target as HTMLButtonElement);
+    if (currentIndex < 0) return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
+    setSocialTab(nextIndex === 0 ? "posts" : "stories");
+    tabs[nextIndex].focus();
   }
 
   const sectionById = new Map((props.content?.sections ?? []).map((sec) => [sec.id, sec]));
@@ -730,6 +734,7 @@ export function HomepageView(props: {
                       id="flares-tab-posts"
                       role="tab"
                       aria-selected={socialTab === "posts"}
+                      tabIndex={socialTab === "posts" ? 0 : -1}
                       aria-controls="flares-phone-panel"
                       onClick={() => setSocialTab("posts")}
                       className="homeFlaresTab"
@@ -741,17 +746,19 @@ export function HomepageView(props: {
                       id="flares-tab-stories"
                       role="tab"
                       aria-selected={socialTab === "stories"}
+                      tabIndex={socialTab === "stories" ? 0 : -1}
                       aria-controls="flares-phone-panel"
                       onClick={() => setSocialTab("stories")}
                       className="homeFlaresTab"
                     >
-                      Stories (Video)
+                      Stories (Still preview)
                     </button>
                   </div>
 
                   <div
                     id="flares-phone-panel"
                     role="tabpanel"
+                    tabIndex={0}
                     aria-labelledby={
                       socialTab === "stories" ? "flares-tab-stories" : "flares-tab-posts"
                     }
