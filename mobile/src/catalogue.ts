@@ -38,6 +38,12 @@ export type FilmPage = {
 const id = /^[A-Za-z0-9_-]{1,80}$/;
 const slug = /^[a-z0-9-]{1,80}$/;
 
+export function isProofResearchChannel(slug: unknown, name: unknown): boolean {
+  return [slug, name].some(
+    (value) => typeof value === "string" && /^proof[-_\s]*research$/i.test(value.trim()),
+  );
+}
+
 export function parseBrands(data: unknown): BrandCard[] {
   const brands = record(data).brands;
   if (!Array.isArray(brands)) throw new AppError("INVALID_RESPONSE");
@@ -45,7 +51,7 @@ export function parseBrands(data: unknown): BrandCard[] {
     .filter(
       (item) =>
         realTitle(record(item).name) &&
-        !/proof/i.test(String(record(item).slug) + " " + String(record(item).name)),
+        !isProofResearchChannel(record(item).slug, record(item).name),
     )
     .map((item) => {
       const brand = record(item);
@@ -59,7 +65,7 @@ export function parseBrands(data: unknown): BrandCard[] {
 
 export function parseBrand(data: unknown): BrandPage {
   const body = record(data);
-  if (/proof/i.test(String(body.slug) + " " + String(body.name))) throw new AppError("NOT_FOUND");
+  if (isProofResearchChannel(body.slug, body.name)) throw new AppError("NOT_FOUND");
   if (typeof body.slug !== "string" || !slug.test(body.slug))
     throw new AppError("INVALID_RESPONSE");
   if (typeof body.name !== "string" || !body.name.trim()) throw new AppError("INVALID_RESPONSE");
@@ -81,8 +87,7 @@ export function parseBrand(data: unknown): BrandPage {
 
 export function parseFilm(data: unknown): FilmPage {
   const body = record(data);
-  if (/proof/i.test(String(body.brandSlug) + " " + String(body.brandName)))
-    throw new AppError("NOT_FOUND");
+  if (isProofResearchChannel(body.brandSlug, body.brandName)) throw new AppError("NOT_FOUND");
   const filmCard = film(body.film, undefined);
   const upNext = array(body.upNext)
     .filter((item) => realTitle(record(item).title))

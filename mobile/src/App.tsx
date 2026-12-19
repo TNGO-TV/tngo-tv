@@ -35,6 +35,7 @@ import { createTransport } from "./transport.ts";
 import { AppError, errorMessage } from "./contracts.ts";
 import {
   parseBrand,
+  isProofResearchChannel,
   parseFilm,
   parseManifest,
   type BrandPage,
@@ -491,7 +492,6 @@ function Page({
   const search = ["Watch", "News", "Academy", "Brands"].includes(route.name);
   const [query, setQuery] = useState("");
   const openPublic = (value: string) => {
-    if (/proof[- ]?research/i.test(value)) return;
     const href = publicHref(value);
     if (!href) return;
     const url = new URL(href, SITE),
@@ -500,6 +500,7 @@ function Page({
       void Linking.openURL(url.href);
       return;
     }
+    if (path === "/brands/proof-research") return;
     if (path === "/social" || (path === "/watch" && url.searchParams.get("format") === "flares"))
       navigation.navigate("SocialFeed");
     else if (path === "/") navigation.navigate("Home");
@@ -1109,7 +1110,7 @@ function Brands({
   );
   const brands = (resource.data ?? []).filter(
     (brand) =>
-      !/proof/i.test(brand.slug + " " + brand.name) &&
+      !isProofResearchChannel(brand.slug, brand.name) &&
       brand.name.toLowerCase().includes(query.toLowerCase()),
   );
   return (
