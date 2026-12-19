@@ -287,7 +287,7 @@
     },
     "/brand-studio": {
       "route": "/brand-studio",
-      "source": "app/brand-studio/page.tsx",
+      "source": "app/brand-studio/route.ts",
       "fixture": "tests/fixtures/pages/brand-studio.sql",
       "identity": { "email": "owner@tngo.test", "id": "fixture_owner" },
       "checkPath": "/brand-studio?channel=pof-usa"

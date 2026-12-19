@@ -119,7 +119,8 @@ test(
                 if (label === "signed-out")
                   assert.equal(new URL(location, worker.origin).pathname, "/sign-in");
                 if (label === "assigned-viewer") {
-                  assert.equal(location, "/channel-studio?channel=pof-usa");
+                  assert.equal(new URL(location, worker.origin).pathname, "/channel-studio");
+                  assert.equal(new URL(location, worker.origin).search, "?channel=pof-usa");
                   const page = await context.newPage();
                   const landed = await page.goto(worker.origin + "/brand-studio?channel=pof-usa", {
                     waitUntil: "networkidle",

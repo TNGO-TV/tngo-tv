@@ -86,9 +86,9 @@ test("every page in app/ is in the rendered-page check (tests/fixtures/pages/rou
 
 // The owner restored only an authenticated compatibility entry, never a second workspace.
 test("Brand Studio compatibility entry delegates to the sole protected Channel Studio", async () => {
-  const source = await readFile(new URL("app/brand-studio/page.tsx", root), "utf8");
+  const source = await readFile(new URL("app/brand-studio/route.ts", root), "utf8");
   assert.match(source, /requireCustomerUser\("\/channel-studio"\)/);
   assert.match(source, /brandStudioAccessForEmail\(user.email, user.accountUserId\)/);
-  assert.match(source, /redirect\("\/channel-studio"/);
+  assert.match(source, /new URL\("\/channel-studio"/);
   assert.doesNotMatch(source, /StudioApp|<Studio|fetch\(/);
 });
