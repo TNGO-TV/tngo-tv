@@ -25,6 +25,14 @@ function openExternal(url: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
+function splitBroadcastDate(dateDisplay: string): { primary: string; year: string } {
+  const parts = dateDisplay.split(",").map((s) => s.trim());
+  if (parts.length >= 2) {
+    return { primary: parts[0].toUpperCase(), year: parts[1] };
+  }
+  return { primary: dateDisplay.toUpperCase(), year: "2027" };
+}
+
 function groupEventsByOrganization(events: readonly MasterCalendarEvent[]): OrganizerGroup[] {
   const map = new Map<string, OrganizerGroup>();
   for (const ev of events) {
@@ -71,21 +79,26 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
               className="calShow-orgSiteLink"
               onClick={() => openExternal(group.organizerUrl)}
             >
-              Official Organizer Site ↗
+              Official Site ↗
             </button>
           </div>
         </div>
       </div>
 
-      {/* Upcoming Events List for this Organization */}
+      {/* BKFC-Grade Broadcast Fixture Schedule */}
       <div className="calShow-fixtureList">
         {group.events.map((event) => {
           const isSoldOut = /sold out/i.test(event.status);
+          const dateParts = splitBroadcastDate(event.dateDisplay);
           return (
             <article key={event.id} className="calShow-fixtureRow">
+              <div className="calShow-dateBlock" aria-label={event.dateDisplay}>
+                <span className="calShow-datePrimary">{dateParts.primary}</span>
+                <span className="calShow-dateYear">{dateParts.year}</span>
+              </div>
+
               <div className="calShow-fixtureInfo">
                 <div className="calShow-fixtureTop">
-                  <span className="calShow-fixtureDate">{event.dateDisplay}</span>
                   <span
                     className={
                       isSoldOut
@@ -106,26 +119,27 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
                   className="calShow-blockBtn"
                   onClick={() => openExternal(event.organizerUrl)}
                 >
-                  Organizer Page ↗
+                  Event Info ↗
                 </button>
                 <button
                   type="button"
                   className="calShow-mapBtn"
+                  aria-label={`Open ${event.venue} in Maps`}
                   onClick={() => openExternal(event.mapsUrl)}
                 >
                   <svg
-                    width="14"
-                    height="14"
+                    width="15"
+                    height="15"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.2"
+                    strokeWidth="2"
                     aria-hidden="true"
                   >
                     <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
                     <circle cx="12" cy="11" r="2.2" />
                   </svg>
-                  Maps ↗
+                  Map
                 </button>
               </div>
             </article>
@@ -139,6 +153,7 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
 export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) {
   const [filter, setFilter] = useState<FilterTab>("beta");
   const [activeOrg, setActiveOrg] = useState<string>(mode === "home" ? "NRL Hunter" : "ALL");
+  const [inviteOpen, setInviteOpen] = useState<boolean>(mode === "page");
 
   // Invite-an-organizer form state
   const [organizerName, setOrganizerName] = useState("");
@@ -258,7 +273,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
 
   return (
     <div>
-      {/* HEADER + PROUD SHOT BONUS SPONSOR LOCKUP */}
+      {/* BROADCAST HEADER + SHOT BONUS SPONSOR LOCKUP */}
       <div className="calShow-header">
         <div className="calShow-headerMain">
           <div className="calShow-headerTop">
@@ -284,108 +299,14 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
 
         <div className="calShow-headerCtas">
           <Link prefetch={false} href="/calendar/submit" className="tv-btn-lime">
-            SUBMIT AN EVENT
+            Submit an Event
           </Link>
           {mode === "home" ? (
             <Link prefetch={false} href="/calendar" className="tv-btn-ghost">
-              FULL CALENDAR
+              Full Calendar
             </Link>
           ) : null}
         </div>
-      </div>
-
-      {/* HIGH-TRUST, CLEARLY LABELED INVITE AN ORGANIZER CARD */}
-      <div className="calShow-inviteBox">
-        <div className="calShow-inviteHead">
-          <div className="calShow-inviteIntro">
-            <p className="calShow-inviteEyebrow">INVITE A CLUB, RANGE OR MATCH DIRECTOR</p>
-            <h3 className="calShow-inviteTitle">
-              Know a match director or show organizer? Send them a free listing invite.
-            </h3>
-            <p className="calShow-inviteDesc">
-              Enter their club name and email below. TNGO.TV sends one clean email with a direct
-              2-minute event submission link so their 2027 matches, expos, or range days appear on
-              the calendar. No spam, no mailing lists.
-            </p>
-          </div>
-          <button type="button" onClick={() => void copyFormLink()} className="calShow-copyBtn">
-            {copiedLink ? "✓ Form Link Copied" : "Copy 2-Min Form Link"}
-          </button>
-        </div>
-
-        <form className="calShow-inviteForm" onSubmit={(e) => void handleInviteSubmit(e)}>
-          <div className="calShow-field">
-            <label htmlFor="calShow-org-name" className="calShow-label">
-              Club, Range or Match Name
-            </label>
-            <input
-              id="calShow-org-name"
-              className="calShow-input"
-              type="text"
-              placeholder="e.g. Desert Ridge Precision Club"
-              value={organizerName}
-              onChange={(e) => setOrganizerName(e.target.value)}
-              maxLength={120}
-            />
-          </div>
-
-          <div className="calShow-field">
-            <label htmlFor="calShow-org-email" className="calShow-label">
-              Organizer Email Address <span className="calShow-req">*</span>
-            </label>
-            <input
-              id="calShow-org-email"
-              className="calShow-input"
-              type="email"
-              required
-              placeholder="director@yourclub.com"
-              value={organizerEmail}
-              onChange={(e) => setOrganizerEmail(e.target.value)}
-              maxLength={254}
-            />
-          </div>
-
-          <div className="calShow-field">
-            <label htmlFor="calShow-sender-name" className="calShow-label">
-              Your Name <span className="calShow-opt">(optional)</span>
-            </label>
-            <input
-              id="calShow-sender-name"
-              className="calShow-input"
-              type="text"
-              placeholder="So they know who referred them"
-              value={senderName}
-              onChange={(e) => setSenderName(e.target.value)}
-              maxLength={100}
-            />
-          </div>
-
-          <div className="calShow-fieldAction">
-            <button type="submit" disabled={busy} className="calShow-submitBtn">
-              {busy ? "Sending Invite…" : "Send Listing Invite →"}
-            </button>
-          </div>
-        </form>
-
-        {inviteError ? (
-          <p role="alert" className="calShow-feedbackError">
-            {inviteError}
-          </p>
-        ) : null}
-        {inviteMessage ? (
-          <div role="status" className="calShow-feedbackOk">
-            <span>{inviteMessage}</span>
-            {fallbackMailto ? (
-              <button
-                type="button"
-                onClick={() => openExternal(fallbackMailto)}
-                className="calShow-feedbackLink"
-              >
-                Open in Email App ↗
-              </button>
-            ) : null}
-          </div>
-        ) : null}
       </div>
 
       {/* PARTICIPATING ASSOCIATIONS & SANCTIONING SERIES — SEAMLESS INFINITE MARQUEE */}
@@ -437,7 +358,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         </div>
       </div>
 
-      {/* FEATURED EVENTS: JAN – FEB 2027 */}
+      {/* UPCOMING EVENTS SCHEDULE */}
       <div className="calShow-schedHead">
         <div>
           <h3 className="calShow-schedTitle">Jan – Feb 2027 Schedule</h3>
@@ -447,10 +368,10 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
           <div className="calShow-tabRow" role="tablist" aria-label="Calendar filter">
             {(
               [
-                ["beta", `Jan – Feb 2027 (${BETA_JAN_FEB_2027_EVENTS.length})`],
-                ["2027-01", "January 2027 (12)"],
-                ["2027-02", "February 2027 (13)"],
-                ["all-2027", `2027 Master (${MASTER_CALENDAR_2027_EVENTS.length})`],
+                ["beta", `Jan – Feb (${BETA_JAN_FEB_2027_EVENTS.length})`],
+                ["2027-01", "Jan 2027 (12)"],
+                ["2027-02", "Feb 2027 (13)"],
+                ["all-2027", `All 2027 (${MASTER_CALENDAR_2027_EVENTS.length})`],
               ] as const
             ).map(([key, label]) => (
               <button
@@ -469,12 +390,12 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
           </div>
         ) : (
           <span className="calShow-schedCount">
-            {BETA_JAN_FEB_2027_EVENTS.length} CONFIRMED JAN–FEB 2027 EVENTS
+            {BETA_JAN_FEB_2027_EVENTS.length} CONFIRMED EVENTS
           </span>
         )}
       </div>
 
-      {/* ORGANIZATION TABS */}
+      {/* SLEEK BROADCAST UNDERLINE SERIES TABS */}
       <div className="calShow-orgTabs" role="tablist" aria-label="Filter events by organization">
         {mode === "page" ? (
           <button
@@ -486,7 +407,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
               selectedOrg === "ALL" ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
             }
           >
-            All Organizations ({windowEvents.length})
+            All Series <span className="calShow-tabCount">{windowEvents.length}</span>
           </button>
         ) : null}
         {orgTabs.map((org) => (
@@ -500,12 +421,12 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
               selectedOrg === org.name ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
             }
           >
-            {org.name} ({org.count})
+            {org.name} <span className="calShow-tabCount">{org.count}</span>
           </button>
         ))}
       </div>
 
-      {/* ORGANIZER-GROUPED SCHEDULE: SINGLE LOGO + UPCOMING EVENTS LIST */}
+      {/* ORGANIZER-GROUPED SCHEDULE */}
       <div className="calShow-groupStack" aria-label="Event schedule">
         {organizerGroups.map((group) => (
           <OrganizerScheduleGroup key={group.organization} group={group} />
@@ -518,9 +439,114 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
             Showing {visibleEvents.length} of {totalInSelectedOrg} {selectedOrg} events (Jan–Feb
             2027)
           </span>
-          <Link prefetch={false} href="/calendar" className="tv-btn-lime">
-            OPEN FULL 2027 CALENDAR ({MASTER_CALENDAR_2027_EVENTS.length}) →
-          </Link>
+          <div className="calShow-homeFooterActions">
+            <button
+              type="button"
+              className="calShow-inviteToggleBtn"
+              aria-expanded={inviteOpen}
+              onClick={() => setInviteOpen((open) => !open)}
+            >
+              {inviteOpen ? "Close Organizer Invite" : "Invite a Club or Match Director"}
+            </button>
+            <Link prefetch={false} href="/calendar" className="tv-btn-lime">
+              Full 2027 Calendar ({MASTER_CALENDAR_2027_EVENTS.length}) →
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
+      {/* ORGANIZER INVITE BAR — OPEN ON /calendar, ON-DEMAND ON HOMEPAGE */}
+      {inviteOpen ? (
+        <div id="invite" className="calShow-inviteBox">
+          <div className="calShow-inviteHead">
+            <div className="calShow-inviteIntro">
+              <p className="calShow-inviteEyebrow">INVITE A CLUB, RANGE OR MATCH DIRECTOR</p>
+              <h3 className="calShow-inviteTitle">
+                Send a match director or show organizer a free listing invite.
+              </h3>
+              <p className="calShow-inviteDesc">
+                TNGO.TV sends one clean email with a direct 2-minute submission link so their 2027
+                matches, expos, or range days appear on the calendar.
+              </p>
+            </div>
+            <button type="button" onClick={() => void copyFormLink()} className="calShow-copyBtn">
+              {copiedLink ? "✓ Form Link Copied" : "Copy Form Link"}
+            </button>
+          </div>
+
+          <form className="calShow-inviteForm" onSubmit={(e) => void handleInviteSubmit(e)}>
+            <div className="calShow-field">
+              <label htmlFor="calShow-org-name" className="calShow-label">
+                Club, Range or Match Name
+              </label>
+              <input
+                id="calShow-org-name"
+                className="calShow-input"
+                type="text"
+                placeholder="e.g. Desert Ridge Precision Club"
+                value={organizerName}
+                onChange={(e) => setOrganizerName(e.target.value)}
+                maxLength={120}
+              />
+            </div>
+
+            <div className="calShow-field">
+              <label htmlFor="calShow-org-email" className="calShow-label">
+                Organizer Email Address <span className="calShow-req">*</span>
+              </label>
+              <input
+                id="calShow-org-email"
+                className="calShow-input"
+                type="email"
+                required
+                placeholder="director@yourclub.com"
+                value={organizerEmail}
+                onChange={(e) => setOrganizerEmail(e.target.value)}
+                maxLength={254}
+              />
+            </div>
+
+            <div className="calShow-field">
+              <label htmlFor="calShow-sender-name" className="calShow-label">
+                Your Name <span className="calShow-opt">(optional)</span>
+              </label>
+              <input
+                id="calShow-sender-name"
+                className="calShow-input"
+                type="text"
+                placeholder="So they know who referred them"
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                maxLength={100}
+              />
+            </div>
+
+            <div className="calShow-fieldAction">
+              <button type="submit" disabled={busy} className="calShow-submitBtn">
+                {busy ? "Sending Invite…" : "Send Listing Invite →"}
+              </button>
+            </div>
+          </form>
+
+          {inviteError ? (
+            <p role="alert" className="calShow-feedbackError">
+              {inviteError}
+            </p>
+          ) : null}
+          {inviteMessage ? (
+            <div role="status" className="calShow-feedbackOk">
+              <span>{inviteMessage}</span>
+              {fallbackMailto ? (
+                <button
+                  type="button"
+                  onClick={() => openExternal(fallbackMailto)}
+                  className="calShow-feedbackLink"
+                >
+                  Open in Email App ↗
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

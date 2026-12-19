@@ -156,8 +156,8 @@ test("the header carries the five dropdown menus and exact destinations with zer
 
   const css = await readFile(new URL("../app/site-header.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /backdrop-filter|radial-gradient|linear-gradient|text-shadow/);
-  assert.match(css, /--th-panel:\s*#2a2a2a/i);
-  assert.match(css, /--th-border:\s*#4a4a4a/i);
+  assert.match(css, /--th-panel:\s*#181b1e/i);
+  assert.match(css, /--th-border:\s*#262a2f/i);
 });
 
 test("the current section is marked on the desktop dropdown trigger, active link, and phone drawer", async () => {

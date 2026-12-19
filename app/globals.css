@@ -1,20 +1,20 @@
 @import "tailwindcss" source("./");
 /* TNGO design tokens (app/ui/kit.css). Utilities: bg-tv-ink, bg-tv-panel, border-tv-line, text-tv-lime … */
 @theme {
-  --color-tv-ink: #333333;
-  --color-tv-panel: #2b2b2b;
-  --color-tv-raised: #3d3d3d;
-  --color-tv-line: #4a4a4a;
+  --color-tv-ink: #111315;
+  --color-tv-panel: #16191c;
+  --color-tv-raised: #1e2226;
+  --color-tv-line: #272b30;
   --color-tv-lime: #c6d92c;
   --color-tv-lime-hover: #d4e63b;
-  --color-tv-muted: #d4d7d4;
-  --color-tv-subdued: #a3a8a3;
+  --color-tv-muted: #c9cfd4;
+  --color-tv-subdued: #8f98a0;
   --text-xs: 0.875rem;
   --text-sm: 1rem;
 }
 /* Homepage hero colour. */
 :root {
-  --home-hero-surface: #333333;
+  --home-hero-surface: #111315;
 }
 /* Builder A: exact TNGO colour variables for pure crisp white Shop/Account and charcoal Studio. */
 :root {

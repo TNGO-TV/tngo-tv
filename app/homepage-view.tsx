@@ -1170,8 +1170,8 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 5B. TNGO ACADEMY COMPACT ACTION BAND */}
-        <section id="academy" className="homeBand homeBandPanel">
+        {/* 5B. TNGO ACADEMY COMPACT ACTION BAND — PURE CRISP WHITE, ZERO GREY TILES */}
+        <section id="academy" className="homeBand homeBandLight">
           <div className="tv-container">
             <div className="homeBandHead">
               <div>
@@ -1197,25 +1197,24 @@ export function HomepageView(props: {
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="homeAcademyGrid">
               {ACADEMY_TRACKS.map((track) => (
                 <Link
                   key={track.slug}
                   prefetch={false}
                   href={`/academy/${track.slug}`}
-                  className="edCard flex flex-col justify-between border border-tv-line bg-tv-ink transition-colors hover:border-tv-lime"
+                  className="homeAcademyCard"
                 >
-                  <div>
+                  <div className="homeAcademyMedia">
                     <SlotVisual
                       record={slotMap.get(track.slot)}
                       fallbackLabel={track.title.toUpperCase()}
+                      fit="cover"
                     />
-                    <div className="p-4">
-                      <h3 className="text-sm font-bold text-white">{track.title}</h3>
-                    </div>
                   </div>
-                  <div className="border-t border-tv-line px-4 py-2.5">
-                    <span className="text-sm font-semibold text-tv-lime">Explore →</span>
+                  <div className="homeAcademyBody">
+                    <h3 className="homeAcademyTitle">{track.title}</h3>
+                    <span className="homeAcademyCta">Explore track →</span>
                   </div>
                 </Link>
               ))}
