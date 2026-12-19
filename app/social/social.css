@@ -2911,6 +2911,7 @@
   border-radius: 50%;
 }
 .sp-join {
+  --sc-muted: #dfe3dc;
   position: fixed;
   z-index: 90;
   bottom: 20px;
@@ -2921,8 +2922,8 @@
   align-items: center;
   gap: 20px;
   padding: 16px 20px;
-  background: #151816;
-  border: 1px solid #3c443b;
+  background: #0b0d0c;
+  border: 1px solid #2e3430;
   border-radius: 10px;
   color: #f4f5ef;
 }
