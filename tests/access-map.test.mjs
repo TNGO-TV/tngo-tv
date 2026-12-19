@@ -36,6 +36,7 @@ test("every app page and route has one explicit access rule", async () => {
       "/robots.txt",
       "/sitemap.xml",
       "/social",
+      "/social/security",
     ].filter((path) => !seen.has(path)),
   );
   assert.equal(PAYWALL_ENFORCED, true);
@@ -43,6 +44,24 @@ test("every app page and route has one explicit access rule", async () => {
   // No Clerk proxy route: the browser talks to Clerk's own frontend API domain.
   assert.equal(routeAccess("/__clerk/v1/client"), undefined);
   assert.equal(routeAccess("/_vinext/image"), "visitor");
+});
+
+test("the security explainer is public to read without changing Social writes or messaging access", () => {
+  for (const method of ["GET", "HEAD"])
+    assert.equal(routeAccess("/social/security", method), "visitor");
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"])
+    assert.equal(routeAccess("/social/security", method), "member_unverified");
+  for (const path of [
+    "/social/security/extra",
+    "/social/security/messages",
+    "/social/security-other",
+    "/social/messages",
+    "/social/messages/example",
+  ])
+    for (const method of ["GET", "HEAD", "POST"])
+      assert.equal(routeAccess(path, method), "member_unverified");
+  assert.equal(routeAccess("/api/social/messages", "GET"), "member_unverified");
+  assert.equal(routeAccess("/api/social/messages/example", "POST"), "member");
 });
 
 test("public pages, playback, community actions and handler-owned credentials", () => {

@@ -686,6 +686,15 @@
         "id": "fixture_social"
       }
     },
+    "/social/security": {
+      "route": "/social/security",
+      "source": "app/social/[[...path]]/page.tsx",
+      "fixture": "tests/fixtures/pages/social.sql",
+      "identity": {
+        "email": "social@tngo.test",
+        "id": "fixture_social"
+      }
+    },
     "/social/discover": {
       "route": "/social/discover",
       "source": "app/social/[[...path]]/page.tsx",
