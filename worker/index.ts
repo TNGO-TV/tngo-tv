@@ -43,6 +43,10 @@ interface Env extends OwnerBackupEnv, ClerkEnvironment {
   STRIPE_TEST_SECRET_KEY?: string;
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
+  TNGO_E2EE_ENABLED?: string;
+  E2EE_RELAY?: {
+    getByName(name: string): { fetch(request: Request): Promise<Response> };
+  };
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -332,5 +336,7 @@ const worker = {
     );
   },
 };
+
+export { EphemeralMessageRelay } from "../lib/server/social-messages";
 
 export default worker;

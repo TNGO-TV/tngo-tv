@@ -1,9 +1,5 @@
 import { socialPathAllowed } from "./social-data.ts";
-import {
-  isCourseId,
-  isLessonPair,
-  isResourceId,
-} from "./academy-identifiers.ts";
+import { isCourseId, isLessonPair, isResourceId } from "./academy-identifiers.ts";
 import { AppError } from "./contracts.ts";
 import type { ErrorCode } from "./contracts.ts";
 import { publicReadPath } from "./public-content.ts";
@@ -16,22 +12,14 @@ const statusCodes: Partial<Record<number, ErrorCode>> = {
 };
 export type LessonFile = { mime: string; bytes: Uint8Array };
 const maxFileBytes = 24_000_000;
-export async function readLessonFile(
-  response: Response,
-  image = false,
-): Promise<LessonFile> {
+export async function readLessonFile(response: Response, image = false): Promise<LessonFile> {
   const maxBytes = image ? 12 * 1024 * 1024 : maxFileBytes;
   const mime = response.headers.get("content-type")?.split(";")[0].trim() ?? "";
   if (
     !(
       image
         ? ["image/webp", "image/png", "image/jpeg"]
-        : [
-            "application/pdf",
-            "image/png",
-            "image/jpeg",
-            "application/octet-stream",
-          ]
+        : ["application/pdf", "image/png", "image/jpeg", "application/octet-stream"]
     ).includes(mime) ||
     Number(response.headers.get("content-length")) > maxBytes
   )
@@ -65,25 +53,16 @@ export async function readLessonFile(
   if (
     !bytes.length ||
     bytes.length > maxBytes ||
-    (mime === "application/pdf" &&
-      new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") ||
+    (mime === "application/pdf" && new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") ||
     (mime === "image/png" &&
-      ![137, 80, 78, 71, 13, 10, 26, 10].every(
-        (value, i) => bytes[i] === value,
-      )) ||
+      ![137, 80, 78, 71, 13, 10, 26, 10].every((value, i) => bytes[i] === value)) ||
     (mime === "image/webp" &&
       (bytes.length < 20 ||
         new TextDecoder().decode(bytes.slice(0, 4)) !== "RIFF" ||
         new TextDecoder().decode(bytes.slice(8, 12)) !== "WEBP" ||
-        new DataView(
-          bytes.buffer,
-          bytes.byteOffset,
-          bytes.byteLength,
-        ).getUint32(4, true) +
-          8 !==
+        new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true) + 8 !==
           bytes.length)) ||
-    (mime === "image/jpeg" &&
-      !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255))
+    (mime === "image/jpeg" && !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255))
   )
     throw new AppError("INVALID_RESPONSE");
   return { mime, bytes };
@@ -147,11 +126,7 @@ export function createTransport(
       } = {},
     ): Promise<T> {
       if (
-        !allowedPath(
-          path,
-          options.body !== undefined,
-          options.method ?? "POST",
-        ) ||
+        !allowedPath(path, options.body !== undefined, options.method ?? "POST") ||
         (options.method !== undefined && options.body === undefined) ||
         (options.response === "file" &&
           ((!isLessonFilePath(path) && !isPreviewFilePath(path)) ||
@@ -165,9 +140,9 @@ export function createTransport(
         (options.body instanceof FormData &&
           (path !== "/api/feedback" || options.auth === "optional")) ||
         (options.body instanceof Uint8Array &&
-          ((!['/api/social/images', '/api/social/stories'].includes(path)) ||
+          (!["/api/social/images", "/api/social/stories"].includes(path) ||
             options.body.byteLength === 0 ||
-            options.body.byteLength > (path === '/api/social/stories' ? 20 : 12) * 1024 * 1024 ||
+            options.body.byteLength > (path === "/api/social/stories" ? 20 : 12) * 1024 * 1024 ||
             options.auth === "optional")) ||
         path.includes("..") ||
         path.includes("//")
@@ -179,18 +154,17 @@ export function createTransport(
       const abort = () => controller.abort();
       options.signal?.addEventListener("abort", abort, { once: true });
       if (options.signal?.aborted) controller.abort();
-      const timer = setTimeout(abort, path === '/api/social/stories' && options.body instanceof Uint8Array ? 60000 : 15000);
+      const timer = setTimeout(
+        abort,
+        path === "/api/social/stories" && options.body instanceof Uint8Array ? 60000 : 15000,
+      );
       try {
         const bearer = await token();
-        if (current !== generation || controller.signal.aborted)
-          throw new AppError("CANCELLED");
-        if (!bearer && options.auth !== "optional")
-          throw new AppError("AUTH_REQUIRED");
-        if (options.body !== undefined && !options.idempotencyKey)
-          throw new AppError("CONFLICT");
+        if (current !== generation || controller.signal.aborted) throw new AppError("CANCELLED");
+        if (!bearer && options.auth !== "optional") throw new AppError("AUTH_REQUIRED");
+        if (options.body !== undefined && !options.idempotencyKey) throw new AppError("CONFLICT");
         const response = await send(new URL(path, base), {
-          method:
-            options.body === undefined ? "GET" : (options.method ?? "POST"),
+          method: options.body === undefined ? "GET" : (options.method ?? "POST"),
           credentials: "omit",
           redirect: "error",
           cache: "no-store",
@@ -211,7 +185,11 @@ export function createTransport(
                     : {
                         "Content-Type":
                           options.body instanceof Uint8Array
-                            ? path === '/api/social/stories' ? new TextDecoder().decode(options.body.subarray(4, 8)) === 'ftyp' ? 'video/mp4' : 'video/webm' : "image/webp"
+                            ? path === "/api/social/stories"
+                              ? new TextDecoder().decode(options.body.subarray(4, 8)) === "ftyp"
+                                ? "video/mp4"
+                                : "video/webm"
+                              : "image/webp"
                             : "application/json",
                       }),
                   "Idempotency-Key": options.idempotencyKey!,
@@ -234,8 +212,7 @@ export function createTransport(
             response.headers.get("content-type")?.includes("application/json")
           ) {
             const reason = await response.json().catch(() => null);
-            if (reason?.error === "PROFILE_REQUIRED")
-              throw new AppError("PROFILE_REQUIRED");
+            if (reason?.error === "PROFILE_REQUIRED") throw new AppError("PROFILE_REQUIRED");
           }
           throw new AppError(statusCodes[response.status] ?? "UNAVAILABLE");
         }
@@ -252,8 +229,7 @@ export function createTransport(
         } catch {
           throw new AppError("INVALID_RESPONSE");
         }
-        if (current !== generation || controller.signal.aborted)
-          throw new AppError("CANCELLED");
+        if (current !== generation || controller.signal.aborted) throw new AppError("CANCELLED");
         try {
           return validate(data);
         } catch {
@@ -261,9 +237,7 @@ export function createTransport(
         }
       } catch (error) {
         if (error instanceof AppError) throw error;
-        throw new AppError(
-          controller.signal.aborted ? "CANCELLED" : "UNAVAILABLE",
-        );
+        throw new AppError(controller.signal.aborted ? "CANCELLED" : "UNAVAILABLE");
       } finally {
         clearTimeout(timer);
         active.delete(controller);
@@ -276,8 +250,8 @@ export function createTransport(
 /** Exact shared website routes. Never add browser identity/origin headers to native requests. */
 export function allowedPath(path: string, write = false, method = "POST") {
   if (path === "/api/feedback") return write && method === "POST";
-  if (path.startsWith("/api/social/"))
-    return socialPathAllowed(path, write, method);
+  if (path === "/api/account/delete") return write && method === "POST";
+  if (path.startsWith("/api/social/")) return socialPathAllowed(path, write, method);
   if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
@@ -290,18 +264,16 @@ export function allowedPath(path: string, write = false, method = "POST") {
   if (tool)
     return (
       isLessonPair(tool[1], tool[2]) &&
-      (!write ||
-        (method === "POST" && ["content", "notes", "forum"].includes(tool[3])))
+      (!write || (method === "POST" && ["content", "notes", "forum"].includes(tool[3])))
     );
   if (isLessonFilePath(path)) return !write;
   if (isPreviewFilePath(path)) return !write;
   if (path === "/api/academy/learner/courses") return !write;
   const course = /^\/api\/academy\/courses\/([^/]+)$/.exec(path);
   if (course) return !write && isCourseId(course[1]);
-  const preview =
-    /^\/api\/academy\/courses\/([^/]+)\/preview\/([^/]+)(?:\/(content|view))?$/.exec(
-      path,
-    );
+  const preview = /^\/api\/academy\/courses\/([^/]+)\/preview\/([^/]+)(?:\/(content|view))?$/.exec(
+    path,
+  );
   if (preview)
     return (
       isLessonPair(preview[1], preview[2]) &&

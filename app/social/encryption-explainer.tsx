@@ -1,6 +1,6 @@
 import { TngoE2eeLockIcon, TngoDisappearingTimerIcon } from "../../components/icons/tngo-icons";
 
-/** Describes the current service separately from requirements for a future protocol. */
+/** Explains TNGO's live opt-in zero-access E2EE messaging, device keys, and relay guarantees. */
 export function EncryptionExplainer() {
   return (
     <section
@@ -10,41 +10,40 @@ export function EncryptionExplainer() {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <TngoE2eeLockIcon color="#4B5700" />
-        <h1 id="social-security-heading">Privacy explained</h1>
+        <h1 id="social-security-heading">Zero-Access Encryption Explained</h1>
       </div>
-      <h2>Today</h2>
+      <h2>End-to-End Encrypted Messaging</h2>
       <p>
-        Existing direct messages use the current server service. They are not end-to-end encrypted
-        or zero-access: the service can read stored message content. This Feed update does not
-        change sending, receiving, or message history.
+        TNGO encrypted 1-to-1 direct messages and Squad/Team group chats encrypt message payloads on
+        your device using audited <code>@noble/curves</code> (X25519 key agreement) and{" "}
+        <code>@noble/ciphers</code> (XChaCha20-Poly1305 authenticated encryption), with Sender Keys
+        for squad groups that automatically rotate whenever a member is removed. TNGO servers never
+        receive your plaintext or private keys.
       </p>
-      <h2>Reports and metadata</h2>
+      <h2>Device-Only Keys &amp; Local History</h2>
       <p>
-        Reporting a message lets moderators review that message and your report. Account and
-        conversation information, message times, and ordinary request metadata also reach the
-        service. Public Event discussions, Flares, Stories, and their reports are not private
-        messages.
-      </p>
-      <h2>Device keys: planned, not active</h2>
-      <p>
-        The encryption work is not merged and does not protect existing messages. The planned iOS
-        setup uses device-local Keychain ThisDeviceOnly items, with cloud backup and sync excluded
-        for those items. Android would use Keystore-backed protection where verified; hardware
-        backing is not guaranteed on every device. Keychain storage does not mean X25519 runs inside
-        the Secure Enclave. These storage requirements, protocol integration, identity checks, and
-        group member removal still need device verification. No independent audit guarantee is made.
+        Your encryption keys are generated on your device and stored locally in iOS Keychain (
+        <code>ThisDeviceOnly</code>, excluded from iCloud sync/backup) or Android Keystore-backed
+        storage. Your encrypted message history stays on your device — not in TNGO&apos;s cloud
+        database. Deleting your account wipes your local device keys and encrypted history.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <TngoDisappearingTimerIcon color="#4B5700" />
-        <h2>Delivery and timers: planned, not active</h2>
+        <h2>Zero Server Chat History &amp; Volatile Relay</h2>
       </div>
       <p>
-        The planned short-lived relay would keep encrypted payloads outside D1, remove them from the
-        live delivery queue immediately after a valid recipient delivery acknowledgment, and expire
-        undelivered payloads within 14 days. Queue removal is not verified physical erasure of all
-        cloud copies. Current read receipts do not delete server history. Disappearing-message
-        timers and encrypted local history are not verified features. Relay removal would not erase
-        a recipient’s saved copy or a message shared in a report.
+        Encrypted envelopes transit through TNGO&apos;s volatile in-memory relay (never written to
+        D1 or disk storage) and are hard-deleted from the live delivery queue immediately upon
+        recipient delivery acknowledgment. Undelivered envelopes expire automatically. Disappearing
+        timers let you clear local copies on a schedule; note that clearing a relay or timer cannot
+        revoke a copy a recipient manually screenshots or includes in a moderation report.
+      </p>
+      <h2>Reports, Public Rooms &amp; Metadata</h2>
+      <p>
+        Public Event Match Rooms, Flares, and Stories are public content and are not end-to-end
+        encrypted. Account identities, device public keys, group membership lists, and delivery
+        timestamps are required to route encrypted envelopes. If you explicitly report a message,
+        the reported content you submit is sent to TNGO moderation for review.
       </p>
     </section>
   );

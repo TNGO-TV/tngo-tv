@@ -1,0 +1,106 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-android-apk.yml"
+
+concurrency:
+  group: mobile-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Build standalone Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install mobile dependencies
+        run: npm ci
+
+      - name: Run mobile typecheck, lint and tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Resolve public Clerk publishable key for tngo.tv
+        id: clerk
+        env:
+          CONFIGURED_PK: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || '' }}
+        run: |
+          PK="$CONFIGURED_PK"
+          if [ -z "$PK" ]; then
+            PK=$(curl -fsSL -A "Mozilla/5.0" "https://tngo.tv/sign-in" | grep -oE 'pk_live_[A-Za-z0-9_-]+' | head -n 1 || true)
+          fi
+          echo "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=$PK" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_TNGO_API_ORIGIN=https://tngo.tv" >> "$GITHUB_ENV"
+
+      - name: Prebuild Android native project
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Generate preview release signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -storetype PKCS12 \
+            -keystore "$RUNNER_TEMP/tngo-preview.keystore" \
+            -alias tngo \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass tngopreview \
+            -keypass tngopreview \
+            -dname "CN=TNGO TV,O=The Tactical Nation Inc,C=US"
+
+      - name: Assemble signed standalone release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tngo-preview.keystore" \
+            -Pandroid.injected.signing.store.password=tngopreview \
+            -Pandroid.injected.signing.key.alias=tngo \
+            -Pandroid.injected.signing.key.password=tngopreview \
+            --no-daemon
+
+      - name: Verify APK output
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          cp "$APK" "$RUNNER_TEMP/tngo-android.apk"
+          ls -lh "$RUNNER_TEMP/tngo-android.apk"
+          sha256sum "$RUNNER_TEMP/tngo-android.apk"
+
+      - name: Upload installable Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tngo-android-apk
+          path: ${{ runner.temp }}/tngo-android.apk
+          retention-days: 30

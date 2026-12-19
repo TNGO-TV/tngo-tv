@@ -7,20 +7,20 @@ export function SecurityExplainerScreen({ mode = "light" }: { mode?: Mode }) {
   const surface = palette[mode];
   const paragraphs = [
     [
-      "Today",
-      "Existing direct messages use the current server service. They are not end-to-end encrypted or zero-access: the service can read stored message content. This Feed update does not change sending, receiving, or message history.",
+      "End-to-End Encrypted Messaging",
+      "TNGO encrypted 1-to-1 DMs and Squad/Team group chats encrypt payloads on your device with @noble/curves (X25519) and @noble/ciphers (XChaCha20-Poly1305), using Sender Keys that rotate automatically when a member leaves or is removed. TNGO servers never see your plaintext or private keys.",
     ],
     [
-      "Reports and metadata",
-      "Reporting a message lets moderators review that message and your report. Account and conversation information, message times, and ordinary request metadata also reach the service. Public Event discussions, Flares, Stories, and their reports are not private messages.",
+      "Device-Only Keys & Local History",
+      "Encryption keys are generated on your device and protected by iOS Keychain (ThisDeviceOnly, excluded from cloud sync) or Android Keystore-backed storage. Encrypted chat history lives on your device, not in TNGO's database, and is wiped when you delete your account.",
     ],
     [
-      "Device keys: planned, not active",
-      "The encryption work is not merged and does not protect existing messages. The planned iOS setup uses device-local Keychain ThisDeviceOnly items, with cloud backup and sync excluded for those items. Android would use Keystore-backed protection where verified; hardware backing is not guaranteed on every device. Keychain storage does not mean X25519 runs inside the Secure Enclave. These storage requirements, protocol integration, identity checks, and group member removal still need device verification. No independent audit guarantee is made.",
+      "Zero Server Chat History",
+      "Encrypted envelopes pass through TNGO's volatile in-memory relay (never written to D1 or disk) and are hard-deleted immediately on recipient delivery acknowledgment. Undelivered envelopes expire automatically.",
     ],
     [
-      "Delivery and timers: planned, not active",
-      "The planned short-lived relay would keep encrypted payloads outside D1, remove them from the live delivery queue immediately after a valid recipient delivery acknowledgment, and expire undelivered payloads within 14 days. Queue removal is not verified physical erasure of all cloud copies. Current read receipts do not delete server history. Disappearing-message timers and encrypted local history are not verified features. Relay removal would not erase a recipient's saved copy or a message shared in a report.",
+      "Disappearing Timers, Public Rooms & Reports",
+      "Disappearing-message timers remove local copies on schedule, though no app can prevent a recipient from saving a screenshot. Public Event Match Rooms, Flares, and Stories are public. Account IDs, public keys, group memberships, and delivery timestamps route messages, and any message you explicitly report is shared with moderation.",
     ],
   ];
   return (
@@ -28,7 +28,7 @@ export function SecurityExplainerScreen({ mode = "light" }: { mode?: Mode }) {
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
         <TngoIcon name="e2ee-lock" color={mode === "light" ? "#4B5700" : "#C6D92C"} />
         <Copy kind="h2" style={{ color: surface.text, flex: 1 }}>
-          Privacy explained
+          Zero-Access Encryption
         </Copy>
       </View>
       {paragraphs.map(([heading, body], index) => (

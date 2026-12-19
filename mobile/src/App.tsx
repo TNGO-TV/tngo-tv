@@ -103,7 +103,8 @@ import {
 import { initializeLessonFiles } from "./lesson-files.tsx";
 import { HomeScreen } from "./home-screen.tsx";
 import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
-import { AccountComplianceSection } from "./account-compliance.tsx";
+import { AccountComplianceSection, parseDeletionResult } from "./account-compliance.tsx";
+import { clearAccountE2eeData } from "./e2ee-storage.ts";
 import { publicHref } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
 
@@ -1011,16 +1012,32 @@ function Page({
                 ) : (
                   <Action label="Sign in" onPress={() => navigation.navigate("SignIn")} />
                 )}
-                <AccountComplianceSection
-                  key={
-                    signedIn && clerkReady
-                      ? (getClerkInstance()?.user?.id ?? "account-loading")
-                      : "signed-out"
-                  }
-                  appearance={mode}
-                  signOut={signOut}
-                  openLink={openPublic}
-                />
+                {(() => {
+                  const accountId =
+                    signedIn && clerkReady ? getClerkInstance()?.user?.id : undefined;
+                  return (
+                    <AccountComplianceSection
+                      key={signedIn && clerkReady ? (accountId ?? "account-loading") : "signed-out"}
+                      appearance={mode}
+                      deletion={
+                        accountId
+                          ? {
+                              requestDeletion: () =>
+                                api.request("/api/account/delete", parseDeletionResult, {
+                                  method: "POST",
+                                  body: { confirm: "DELETE" },
+                                  idempotencyKey: `account-delete-${accountId}-${Date.now()}`,
+                                  auth: "required",
+                                }),
+                              clearLocalData: () => clearAccountE2eeData(`clerk:${accountId}`),
+                            }
+                          : undefined
+                      }
+                      signOut={signOut}
+                      openLink={openPublic}
+                    />
+                  );
+                })()}
               </View>
             )}
           </ScrollView>

@@ -573,7 +573,9 @@ async function encryptedBrowserWorker() {
     config.env.E2EE_RELAY={type:'durable-object',worker:'',exportName:'EphemeralMessageRelay'};
     config.env.TNGO_E2EE_ENABLED={type:'text',value:'true'};
     config.manifest.modules['e2ee-relay.js']={type:'esm',contents:${JSON.stringify(compiled)}};
-    config.manifest.modules[config.manifest.mainModule].contents+='\\nexport {EphemeralMessageRelay} from "./e2ee-relay.js";';
+    if(!config.manifest.modules[config.manifest.mainModule].contents.includes('EphemeralMessageRelay')){
+      config.manifest.modules[config.manifest.mainModule].contents+='\\nexport {EphemeralMessageRelay} from "./e2ee-relay.js";';
+    }
     return baseCreateWorker(config,options);
   }`;
   const anchor = 'assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);';
