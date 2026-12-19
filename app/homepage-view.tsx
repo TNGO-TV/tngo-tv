@@ -10,7 +10,7 @@ import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
 import { CalendarShowcase } from "./calendar/calendar-showcase";
 import { LiveBroadcastTrailer, isDirectVideoUrl } from "./homepage/live-broadcast-trailer";
-import { BroadcastPhoneStage as SocialMultiDeviceStage } from "./homepage/broadcast-phone-stage";
+import { TngoActionIcon, type TngoActionKind } from "./ui/tngo-action-icons";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -126,14 +126,32 @@ function formatDate(iso: string): string {
     .toUpperCase();
 }
 
+const SOCIAL_ACTIONS: ReadonlyArray<{
+  kind: TngoActionKind;
+  name: string;
+  meaning: string;
+  desc: string;
+}> = [
+  { kind: "hit", name: "Hit", meaning: "Like", desc: "For a Like" },
+  { kind: "miss", name: "Miss", meaning: "Dislike", desc: "For a dud" },
+  { kind: "flip", name: "Flip", meaning: "Share", desc: "Share" },
+  { kind: "bunker", name: "Bunker", meaning: "Save", desc: "Save for later" },
+];
+
+const STORIES_MOBILE_VIDEO = "/homepage/stories-mobile.mp4";
+
 function LazyAutoplayVideo({
   src,
   poster,
   label,
+  fit = "contain",
+  showControls = true,
 }: {
   src: string;
   poster?: string;
   label: string;
+  fit?: "contain" | "cover";
+  showControls?: boolean;
 }) {
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const [activated, setActivated] = React.useState(false);
@@ -171,24 +189,30 @@ function LazyAutoplayVideo({
       muted
       loop
       playsInline
-      controls
+      controls={showControls}
       preload={activated ? "metadata" : "none"}
       aria-label={label}
-      className="h-full w-full object-contain"
+      className={fit === "cover" ? "homeFlaresMedia" : "h-full w-full object-contain"}
     />
   );
 }
 
 function SlotVisual({
   record,
+  videoSrc,
   fallbackLabel,
   aspectClass = "aspect-video",
   priority = false,
+  fit = "contain",
+  showControls = true,
 }: {
   record?: HomeMediaRecord;
+  videoSrc?: string;
   fallbackLabel: string;
   aspectClass?: string;
   priority?: boolean;
+  fit?: "contain" | "cover";
+  showControls?: boolean;
 }) {
   if (record?.playbackEndpoint) {
     return (
@@ -202,7 +226,8 @@ function SlotVisual({
       </div>
     );
   }
-  const directVideoSrc = record?.image && isDirectVideoUrl(record.image) ? record.image : undefined;
+  const directVideoSrc =
+    videoSrc || (record?.image && isDirectVideoUrl(record.image) ? record.image : undefined);
   const posterImage = record?.image && !isDirectVideoUrl(record.image) ? record.image : undefined;
   if (directVideoSrc) {
     return (
@@ -211,6 +236,8 @@ function SlotVisual({
           src={directVideoSrc}
           poster={posterImage}
           label={record?.alt || record?.title || fallbackLabel}
+          fit={fit}
+          showControls={showControls}
         />
       </div>
     );
@@ -225,7 +252,8 @@ function SlotVisual({
           alt={record?.alt || record?.title || fallbackLabel}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
-          className="h-full w-full object-contain"
+          draggable={false}
+          className={fit === "cover" ? "homeFlaresMedia" : "h-full w-full object-contain"}
         />
       </div>
     );
@@ -386,6 +414,28 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     published: 1,
   },
   {
+    slot: "flares",
+    image: "/homepage/tab-flare.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1350,
+    title: "POF USA Flare",
+    alt: "POF USA Phoenix 9mm Flare photo post on TNGO Social",
+    href: "/social",
+    published: 1,
+  },
+  {
+    slot: "stories-mobile",
+    image: "/homepage/stories-mobile-poster.webp",
+    muxPlaybackId: null,
+    width: 1080,
+    height: 1920,
+    title: "Archon Firearms Story",
+    alt: "Archon Firearms vertical 9:16 Story on TNGO Social",
+    href: "/social",
+    published: 1,
+  },
+  {
     slot: "academy-gunsmith",
     image: "/homepage/academy-gunsmith.webp",
     muxPlaybackId: null,
@@ -412,6 +462,38 @@ export function HomepageView(props: {
     hasCustomerSession,
     () => false,
   );
+  const [socialTab, setSocialTab] = React.useState<"posts" | "stories">("posts");
+  const [activeReaction, setActiveReaction] = React.useState<"hit" | "miss" | null>(null);
+  const [flipped, setFlipped] = React.useState(false);
+  const [bunkered, setBunkered] = React.useState(false);
+  const phoneSwipeRef = React.useRef<{ id: number; x: number; y: number } | null>(null);
+
+  function onPhonePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (event.target instanceof Element && event.target.closest("a, button")) return;
+    phoneSwipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function onPhonePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    const start = phoneSwipeRef.current;
+    phoneSwipeRef.current = null;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+      setSocialTab(dx < 0 ? "stories" : "posts");
+    }
+  }
+
+  function onPhoneKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      setSocialTab("stories");
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      setSocialTab("posts");
+    }
+  }
 
   const sectionById = new Map((props.content?.sections ?? []).map((sec) => [sec.id, sec]));
   const heroSection = sectionById.get("hero");
@@ -435,6 +517,7 @@ export function HomepageView(props: {
     d1SlotMap.get("product-spotlight") ?? defaultSlotMap.get("product-spotlight");
   const channelBrandsRecord = d1SlotMap.get("channel-brands");
   const storeRecord = d1SlotMap.get("shop-showcase") ?? defaultSlotMap.get("shop-showcase");
+  const appScreenRecord = d1SlotMap.get("app-screen");
 
   const appDownloadSlots = (["app-icon", "app-store", "google-play"] as const)
     .map((slot) => d1SlotMap.get(slot))
@@ -601,25 +684,310 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 2B. ACROSS EVERY SCREEN — TV, POF FLARES & ARCHON MOBILE STORIES */}
-        <section id="every-screen" className="homeBand homeBandInk">
+        {/* 2B. TNGO SOCIAL PLATFORM INTERACTIVE SHOWCASE (RESTORED FROM 4bf60161) */}
+        <section id="flares-app" className="homeBand homeBandInk">
           <div className="tv-container">
-            <div className="homeBandHead">
-              <div>
-                <h2 className="homeBandTitle">Flares & Stories</h2>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-6">
+                <p className="homeFlaresEyebrow">TNGO SOCIAL PLATFORM</p>
+                <h2 className="homeFlaresTitle">Flares and Stories</h2>
+                <p className="homeFlaresCopy">
+                  Social has two formats, <strong className="text-white">Flares</strong> for photos
+                  and <strong className="text-white">Stories</strong> for vertical video.
+                </p>
+
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  {SOCIAL_ACTIONS.map((act) => (
+                    <div key={act.name} className="homeFlaresActionCard">
+                      <div className="homeFlaresActionHead">
+                        <span className="homeFlaresActionName">
+                          <span className="homeFlaresActionBadge" aria-hidden="true">
+                            <TngoActionIcon kind={act.kind} size={15} />
+                          </span>
+                          {act.name}
+                        </span>
+                        <span className="homeFlaresActionMeaning">{act.meaning}</span>
+                      </div>
+                      <p className="homeFlaresActionDesc">{act.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Link prefetch={false} href="/social" className="tv-btn-lime">
+                    Open TNGO Social
+                  </Link>
+                  <Link prefetch={false} href="/sign-up" className="tv-btn-ghost">
+                    Claim Your @Handle
+                  </Link>
+                </div>
+
+                {appDownloadSlots.length > 0 ? (
+                  <div className="homeAppBadges mt-6">
+                    {appDownloadSlots.map((badge) => (
+                      <Link
+                        key={badge.slot}
+                        prefetch={false}
+                        href={badge.href}
+                        section="homepage"
+                        data-slot={badge.slot}
+                      >
+                        {badge.image ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={badge.image}
+                            alt={badge.alt || badge.title || badge.slot}
+                            className="h-full w-auto object-contain"
+                          />
+                        ) : (
+                          <span className="tv-btn-ghost">{badge.title || badge.slot}</span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-              <div className="homeBandActions">
-                <Link
-                  prefetch={false}
-                  href="/social"
-                  className="tv-btn-lime !min-h-[40px] !text-sm"
+
+              {/* Interactive Social Phone Preview — matches real Flares & Stories mobile UI */}
+              <div className="lg:col-span-6">
+                <div
+                  className="homeFlaresDevice select-none"
+                  role="region"
+                  aria-label="Interactive TNGO Social phone preview"
+                  onDragStart={(event) => event.preventDefault()}
+                  onPointerDown={onPhonePointerDown}
+                  onPointerUp={onPhonePointerUp}
+                  onPointerCancel={() => {
+                    phoneSwipeRef.current = null;
+                  }}
                 >
-                  Open Social Feed
-                </Link>
+                  <div className="homeFlaresDeviceBar">
+                    <span className="homeFlaresDeviceBrand">TNGO SOCIAL</span>
+                    <span className="homeFlaresDeviceFormat">
+                      {socialTab === "stories" ? "STORIES · 9:16" : "FLARES · 4:5"}
+                    </span>
+                  </div>
+
+                  <div
+                    className="homeFlaresTabs"
+                    role="tablist"
+                    aria-label="Switch between Flares and Stories"
+                    onKeyDown={onPhoneKeyDown}
+                  >
+                    <button
+                      type="button"
+                      id="flares-tab-posts"
+                      role="tab"
+                      aria-selected={socialTab === "posts"}
+                      aria-controls="flares-phone-panel"
+                      onClick={() => setSocialTab("posts")}
+                      className="homeFlaresTab"
+                    >
+                      Posts (Flares)
+                    </button>
+                    <button
+                      type="button"
+                      id="flares-tab-stories"
+                      role="tab"
+                      aria-selected={socialTab === "stories"}
+                      aria-controls="flares-phone-panel"
+                      onClick={() => setSocialTab("stories")}
+                      className="homeFlaresTab"
+                    >
+                      Stories (Video)
+                    </button>
+                  </div>
+
+                  <div
+                    id="flares-phone-panel"
+                    role="tabpanel"
+                    aria-labelledby={
+                      socialTab === "stories" ? "flares-tab-stories" : "flares-tab-posts"
+                    }
+                  >
+                    {socialTab === "stories" ? (
+                      /* Full-bleed Archon Firearms 9:16 vertical Story video with overlaid right-rail actions */
+                      <div className="homeFlaresMediaFrame aspect-[9/16]">
+                        {/* Story 3-segment progress bars */}
+                        <div
+                          className="pointer-events-none absolute inset-x-3 top-3 z-20 grid grid-cols-3 gap-1.5"
+                          aria-hidden="true"
+                        >
+                          <span className="h-0.5 rounded-full bg-tv-lime" />
+                          <span className="h-0.5 rounded-full bg-white/35" />
+                          <span className="h-0.5 rounded-full bg-white/35" />
+                        </div>
+
+                        <SlotVisual
+                          record={
+                            d1SlotMap.get("stories") ??
+                            appScreenRecord ??
+                            defaultSlotMap.get("stories-mobile")
+                          }
+                          videoSrc={d1SlotMap.has("stories") ? undefined : STORIES_MOBILE_VIDEO}
+                          fallbackLabel="Archon Firearms vertical 9:16 Story on TNGO Social"
+                          aspectClass="aspect-[9/16]"
+                          fit="cover"
+                          showControls={false}
+                        />
+
+                        {/* Overlaid right-rail vertical Hit / Miss / Flip / Bunker icon stack */}
+                        <div className="homeFlaresRail" aria-label="Story actions">
+                          <button
+                            type="button"
+                            aria-pressed={activeReaction === "hit"}
+                            onClick={() =>
+                              setActiveReaction((prev) => (prev === "hit" ? null : "hit"))
+                            }
+                            className={
+                              activeReaction === "hit"
+                                ? "homeFlaresRailBtn homeFlaresRailBtnLime"
+                                : "homeFlaresRailBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="hit" size={18} />
+                            <span className="text-xs font-bold">Hit</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={activeReaction === "miss"}
+                            onClick={() =>
+                              setActiveReaction((prev) => (prev === "miss" ? null : "miss"))
+                            }
+                            className={
+                              activeReaction === "miss"
+                                ? "homeFlaresRailBtn homeFlaresRailBtnLight"
+                                : "homeFlaresRailBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="miss" size={18} />
+                            <span className="text-xs font-bold">Miss</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={flipped}
+                            onClick={() => setFlipped((prev) => !prev)}
+                            className={
+                              flipped
+                                ? "homeFlaresRailBtn homeFlaresRailBtnLime"
+                                : "homeFlaresRailBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="flip" size={18} />
+                            <span className="text-xs font-bold">
+                              {flipped ? "Flipped" : "Flip"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={bunkered}
+                            onClick={() => setBunkered((prev) => !prev)}
+                            className={
+                              bunkered
+                                ? "homeFlaresRailBtn homeFlaresRailBtnLime"
+                                : "homeFlaresRailBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="bunker" size={18} />
+                            <span className="text-xs font-bold">
+                              {bunkered ? "Saved" : "Bunker"}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Matte bottom Story caption strip */}
+                        <div className="homeFlaresStoryCaption">
+                          <span className="homeFlaresCaptionEyebrow">STORIES · VERTICAL VIDEO</span>
+                          <p className="homeFlaresCaptionCopy">
+                            Vertical video updates from range sessions, matches, and workshops.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      /* Full-bleed POF USA 4:5 Flare post with interactive Hit / Miss / Flip / Bunker bar */
+                      <>
+                        <div className="homeFlaresMediaFrame aspect-[4/5]">
+                          <SlotVisual
+                            record={slotMap.get("flares") ?? appScreenRecord}
+                            fallbackLabel="POF USA Flare photo post"
+                            aspectClass="aspect-[4/5]"
+                            fit="cover"
+                          />
+                        </div>
+                        <div className="homeFlaresPostMeta">
+                          <span className="homeFlaresCaptionEyebrow">FLARES · PHOTO POSTS</span>
+                          <p className="homeFlaresCaptionCopy">
+                            Static photo posts for builds, optics, target groups, and range logs.
+                          </p>
+                        </div>
+
+                        <div className="homeFlaresActionBar" aria-label="Flare post actions">
+                          <button
+                            type="button"
+                            aria-pressed={activeReaction === "hit"}
+                            onClick={() =>
+                              setActiveReaction((prev) => (prev === "hit" ? null : "hit"))
+                            }
+                            className={
+                              activeReaction === "hit"
+                                ? "homeFlaresActionBtn homeFlaresActionBtnActive"
+                                : "homeFlaresActionBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="hit" size={16} />
+                            <span className="text-xs font-bold">Hit</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={activeReaction === "miss"}
+                            onClick={() =>
+                              setActiveReaction((prev) => (prev === "miss" ? null : "miss"))
+                            }
+                            className={
+                              activeReaction === "miss"
+                                ? "homeFlaresActionBtn homeFlaresActionBtnMutedActive"
+                                : "homeFlaresActionBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="miss" size={16} />
+                            <span className="text-xs font-bold">Miss</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={flipped}
+                            onClick={() => setFlipped((prev) => !prev)}
+                            className={
+                              flipped
+                                ? "homeFlaresActionBtn homeFlaresActionBtnTextActive"
+                                : "homeFlaresActionBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="flip" size={16} />
+                            <span className="text-xs font-bold">
+                              {flipped ? "Flipped" : "Flip"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={bunkered}
+                            onClick={() => setBunkered((prev) => !prev)}
+                            className={
+                              bunkered
+                                ? "homeFlaresActionBtn homeFlaresActionBtnTextActive"
+                                : "homeFlaresActionBtn"
+                            }
+                          >
+                            <TngoActionIcon kind="bunker" size={16} />
+                            <span className="text-xs font-bold">
+                              {bunkered ? "Bunkered" : "Bunker"}
+                            </span>
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="mt-6">
-              <SocialMultiDeviceStage />
             </div>
           </div>
         </section>
@@ -918,31 +1286,6 @@ export function HomepageView(props: {
                 </Link>
               ))}
             </div>
-
-            {appDownloadSlots.length > 0 ? (
-              <div className="homeAppBadges mt-8 border-t border-tv-line pt-6">
-                {appDownloadSlots.map((badge) => (
-                  <Link
-                    key={badge.slot}
-                    prefetch={false}
-                    href={badge.href}
-                    section="homepage"
-                    data-slot={badge.slot}
-                  >
-                    {badge.image ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={badge.image}
-                        alt={badge.alt || badge.title || badge.slot}
-                        className="h-full w-auto object-contain"
-                      />
-                    ) : (
-                      <span className="tv-btn-ghost">{badge.title || badge.slot}</span>
-                    )}
-                  </Link>
-                ))}
-              </div>
-            ) : null}
           </div>
         </section>
       </main>
