@@ -11,6 +11,7 @@ export function publicBrowsingPage(path: string) {
       "/instructors",
       "/search",
       "/shooting-sports",
+      "/social",
       "/viewers",
     ].includes(path) ||
     /^\/(?:news|calendar|brands|legal|watch)(?:\/|$)/.test(path)

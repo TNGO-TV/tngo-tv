@@ -870,7 +870,7 @@
   .sc .socialMain {
     padding: 0 0 100px;
   }
-  body:has(.socialShell) [class~="tngoHeader"] {
+  body:has(.socialShell) [class~="tngoHeader"]:not(.sc-mobileHead) {
     display: none;
   }
 }

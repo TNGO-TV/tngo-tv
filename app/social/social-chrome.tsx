@@ -142,7 +142,7 @@ export function SocialChrome({
   ];
   return (
     <div className="socialShell sc">
-      <header className="sc-mobileHead" aria-label="TNGO Social">
+      <header className="tngoHeader sc-mobileHead" aria-label="TNGO Social">
         <SocialLink className="sc-wordmark" href="/social" aria-label="TNGO Social">
           <img src="/branding/tngo-white-160.webp" width={80} height={32} alt="TNGO" />
           <span>Social</span>

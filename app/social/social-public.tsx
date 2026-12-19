@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { BrandFeedFlare, BrandStory } from "../../lib/domain/social";
 import { BrandFollow } from "../brands/brand-follow";
 import { FilmPlayer } from "../watch/film-player";
+import { useOpenJoin } from "../visitor-navigation";
 import { Icon, ICONS } from "./social-chrome";
 import { SocialLink } from "./social-data";
 import { Avatar, BrandFlareCard, EmptyState, Tabs, VerifiedBadge } from "./social-ui";
@@ -361,6 +362,7 @@ export function PublicViewer({
   bodyClassName?: string;
   close: () => void;
 }) {
+  const openJoin = useOpenJoin();
   const [index, setIndex] = useState(initial),
     [progress, setProgress] = useState(0),
     [paused, setPaused] = useState(false);
@@ -486,7 +488,17 @@ export function PublicViewer({
             hold(false);
           }}
         >
-          {entry.endpoint ? (
+          {entry.endpoint && openJoin ? (
+            <div className="sp-storyAccess">
+              {entry.image && <img src={entry.image} alt={entry.caption} draggable={false} />}
+              <div>
+                <p>This Story is for members.</p>
+                <button type="button" className="sx-btn primary" onClick={openJoin}>
+                  Sign in to watch
+                </button>
+              </div>
+            </div>
+          ) : entry.endpoint ? (
             <FilmPlayer
               className="sp-storyPlayer"
               key={entry.id}

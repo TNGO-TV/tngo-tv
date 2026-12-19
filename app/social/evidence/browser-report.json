@@ -9,9 +9,21 @@
     "checks": [
       {
         "state": "signed-out",
-        "status": "blocked",
-        "actualPath": "/sign-up",
-        "reason": "Shared access map redirects before Social renders"
+        "status": "public-preview-passed",
+        "actions": ["approved feed", "public Flare viewer", "reaction Join gate"]
+      },
+      {
+        "state": "signed-out",
+        "status": "rendered",
+        "geometry": {
+          "overflow": false,
+          "canvas": "rgb(11, 13, 12)",
+          "navWidth": 248,
+          "railWidth": 320,
+          "streamWidth": 640,
+          "smallText": [],
+          "distortedIcons": []
+        }
       },
       {
         "state": "signed-in",
@@ -48,28 +60,7 @@
       }
     ],
     "errors": [],
-    "network": [
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      },
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      },
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      },
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      }
-    ],
+    "network": [],
     "stage": "complete"
   },
   {
@@ -82,9 +73,22 @@
     "checks": [
       {
         "state": "signed-out",
-        "status": "blocked",
-        "actualPath": "/sign-up",
-        "reason": "Shared access map redirects before Social renders"
+        "status": "public-preview-passed",
+        "actions": ["approved feed", "public Flare viewer", "reaction Join gate"]
+      },
+      {
+        "state": "signed-out",
+        "status": "rendered",
+        "geometry": {
+          "overflow": false,
+          "canvas": "rgb(11, 13, 12)",
+          "navWidth": 0,
+          "railWidth": 0,
+          "streamWidth": 390,
+          "smallText": [],
+          "distortedIcons": [],
+          "smallTapTargets": []
+        }
       },
       {
         "state": "signed-in",
@@ -121,23 +125,7 @@
       }
     ],
     "errors": [],
-    "network": [
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      },
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      },
-      {
-        "signedIn": false,
-        "path": "/npm/@clerk/clerk-js@6/dist/clerk.browser.js",
-        "failure": "csp"
-      }
-    ],
+    "network": [],
     "stage": "complete"
   },
   {
@@ -150,9 +138,21 @@
     "checks": [
       {
         "state": "signed-out",
-        "status": "blocked",
-        "actualPath": "/sign-up",
-        "reason": "Shared access map redirects before Social renders"
+        "status": "public-preview-passed",
+        "actions": ["approved feed", "public Flare viewer", "reaction Join gate"]
+      },
+      {
+        "state": "signed-out",
+        "status": "rendered",
+        "geometry": {
+          "overflow": false,
+          "canvas": "rgb(11, 13, 12)",
+          "navWidth": 248,
+          "railWidth": 320,
+          "streamWidth": 640,
+          "smallText": [],
+          "distortedIcons": []
+        }
       },
       {
         "state": "signed-in",
@@ -202,9 +202,22 @@
     "checks": [
       {
         "state": "signed-out",
-        "status": "blocked",
-        "actualPath": "/sign-up",
-        "reason": "Shared access map redirects before Social renders"
+        "status": "public-preview-passed",
+        "actions": ["approved feed", "public Flare viewer", "reaction Join gate"]
+      },
+      {
+        "state": "signed-out",
+        "status": "rendered",
+        "geometry": {
+          "overflow": false,
+          "canvas": "rgb(11, 13, 12)",
+          "navWidth": 0,
+          "railWidth": 0,
+          "streamWidth": 390,
+          "smallText": [],
+          "distortedIcons": [],
+          "smallTapTargets": []
+        }
       },
       {
         "state": "signed-in",
@@ -253,9 +266,21 @@
     "checks": [
       {
         "state": "signed-out",
-        "status": "blocked",
-        "actualPath": "/sign-up",
-        "reason": "Shared access map redirects before Social renders"
+        "status": "public-preview-passed",
+        "actions": ["approved feed", "public Flare viewer", "reaction Join gate"]
+      },
+      {
+        "state": "signed-out",
+        "status": "rendered",
+        "geometry": {
+          "overflow": false,
+          "canvas": "rgb(11, 13, 12)",
+          "navWidth": 248,
+          "railWidth": 320,
+          "streamWidth": 640,
+          "smallText": [],
+          "distortedIcons": []
+        }
       },
       {
         "state": "signed-in",
@@ -305,9 +330,22 @@
     "checks": [
       {
         "state": "signed-out",
-        "status": "blocked",
-        "actualPath": "/sign-up",
-        "reason": "Shared access map redirects before Social renders"
+        "status": "public-preview-passed",
+        "actions": ["approved feed", "public Flare viewer", "reaction Join gate"]
+      },
+      {
+        "state": "signed-out",
+        "status": "rendered",
+        "geometry": {
+          "overflow": false,
+          "canvas": "rgb(11, 13, 12)",
+          "navWidth": 0,
+          "railWidth": 0,
+          "streamWidth": 390,
+          "smallText": [],
+          "distortedIcons": [],
+          "smallTapTargets": []
+        }
       },
       {
         "state": "signed-in",

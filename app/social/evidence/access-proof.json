@@ -1,0 +1,162 @@
+{
+  "accessMapChange": "One exact /social read-only exception; all previous rules byte-identical",
+  "publicBrowsingChange": "One exact /social entry; all previous entries byte-identical",
+  "cases": [
+    {
+      "path": "/social",
+      "method": "GET",
+      "level": "visitor"
+    },
+    {
+      "path": "/social",
+      "method": "HEAD",
+      "level": "visitor"
+    },
+    {
+      "path": "/social.rsc",
+      "method": "GET",
+      "level": "visitor"
+    },
+    {
+      "path": "/social/",
+      "method": "GET",
+      "level": "visitor"
+    },
+    {
+      "path": "/social",
+      "method": "POST",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social",
+      "method": "PUT",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social",
+      "method": "PATCH",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social",
+      "method": "DELETE",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/messages",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/notifications",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/profile",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/profiles/fixture_me",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/create",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/flares/fixture_flare_1",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/stories",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/stories/create",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/bunker",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/social/settings",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/me",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/feed",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/messages",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/notifications",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/settings",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/images/fixture_image",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/stories",
+      "method": "GET",
+      "level": "member_unverified"
+    },
+    {
+      "path": "/api/social/flares",
+      "method": "POST",
+      "level": "member"
+    },
+    {
+      "path": "/api/social/comments",
+      "method": "POST",
+      "level": "member"
+    },
+    {
+      "path": "/api/social/stories",
+      "method": "POST",
+      "level": "member"
+    },
+    {
+      "path": "/api/social/stories/fixture_story/publish",
+      "method": "POST",
+      "level": "member"
+    },
+    {
+      "path": "/api/social/messages/fixture_peer",
+      "method": "POST",
+      "level": "member"
+    },
+    {
+      "path": "/api/social/profiles/fixture_peer/follow",
+      "method": "POST",
+      "level": "member"
+    }
+  ],
+  "casesPassed": 31
+}

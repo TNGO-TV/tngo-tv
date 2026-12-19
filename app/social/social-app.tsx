@@ -52,12 +52,18 @@ function AccountWarnings() {
     </>
   );
 }
-export function SocialApp({ path }: { path: string[] }) {
+export function SocialApp({
+  path,
+  landingMember = false,
+}: {
+  path: string[];
+  landingMember?: boolean;
+}) {
   const enabled = useCustomerSessionEnabled();
   return enabled ? (
     <AuthenticatedSocialSession path={path} />
   ) : (
-    <SocialScreen path={path} session="guest" />
+    <SocialScreen path={path} session={landingMember ? "member" : "guest"} />
   );
 }
 function AuthenticatedSocialSession({ path }: { path: string[] }) {

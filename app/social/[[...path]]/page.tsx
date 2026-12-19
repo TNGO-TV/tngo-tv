@@ -1,3 +1,4 @@
+import { getAccess } from "../../../lib/server/access";
 import { publicSocialData } from "../public-social-data";
 import { SocialApp } from "../social-app";
 import { PublicSocialProvider } from "../social-public";
@@ -10,9 +11,10 @@ export default async function SocialPage({
   }>;
 }) {
   const { path = [] } = await params;
+  const landingMember = path.length === 0 && (await getAccess()).level !== "visitor";
   return (
     <PublicSocialProvider data={await publicSocialData()}>
-      <SocialApp path={path} />
+      <SocialApp path={path} landingMember={landingMember} />
     </PublicSocialProvider>
   );
 }

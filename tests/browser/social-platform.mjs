@@ -6,6 +6,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 import { pathToFileURL } from "node:url";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { load } from "../helpers/studios-fixture.mjs";
 import { AGE_COOKIE } from "../../scripts/acceptance/rendered-pages-rules.mjs";
 
 const root = process.cwd();
@@ -35,11 +38,45 @@ const helper = (await readFile(path.join(root, "scripts/local-page-worker.mjs"),
   );
 await writeFile(helperPath, helper);
 const { startCheckerWorker } = await import(pathToFileURL(helperPath).href);
+const { PublicViewer } = await load("app/social/social-public.tsx", {
+  ...React,
+  React,
+  useOpenJoin: () => () => {},
+  Avatar: () => null,
+  Icon: () => null,
+  ICONS: {},
+  FilmPlayer: () => {
+    throw new Error("A visitor Story preview must not mount signed playback");
+  },
+});
+const storyPreview = renderToStaticMarkup(
+  React.createElement(PublicViewer, {
+    entries: [
+      {
+        id: "approved-story-preview",
+        name: "Approved channel",
+        caption: "Public editorial preview",
+        image: "/icons/apple-touch-icon.png",
+        kind: "story",
+        endpoint: "/api/social/stories/member-story/play",
+      },
+    ],
+    close: () => {},
+  }),
+);
+assert.match(storyPreview, /Sign in to watch/);
+assert.ok(!storyPreview.includes("/api/social/stories/member-story/play"));
 const worker = await startCheckerWorker(root, [
   member,
   { route: "/watch", fixture: "tests/fixtures/pages/zinzan-film.sql" },
 ]);
 const report = [];
+const protection = {
+  deniedPages: [],
+  deniedApis: [],
+  publicationChecks: [],
+  visitorStoryPlaybackMounted: false,
+};
 try {
   // Exercise publication filtering through the real server in disposable storage. The image
   // is an existing packaged channel asset; these labelled fixture records never leave this DB.
@@ -63,6 +100,112 @@ try {
     SELECT 'flare_1123456789abcdef0123456789abcdef', channel_id, 'Browser acceptance fixture: second published channel Flare.', image_key, image_width, image_height, image_alt, rights_confirmed, created_by, created_at FROM brand_flares WHERE id='flare_0123456789abcdef0123456789abcdef'`,
     )
     .run();
+  // Negative publication controls stay in disposable D1 and must never enter visitor HTML.
+  await db.prepare("UPDATE channels SET verification_status='pending' WHERE slug='pof-usa'").run();
+  await db
+    .prepare(
+      `INSERT INTO brand_flares (id,channel_id,body,image_key,image_width,image_height,image_alt,rights_confirmed,created_by,created_at,status)
+    SELECT 'flare_2123456789abcdef0123456789abcdef',channel_id,'REMOVED_CHANNEL_FLARE','social-browser/flare.webp',1080,1350,'Removed fixture',1,'browser@tngo.test',created_at,'removed' FROM brand_flares WHERE id='flare_0123456789abcdef0123456789abcdef'`,
+    )
+    .run();
+  await db
+    .prepare(
+      `INSERT INTO brand_flares (id,channel_id,body,image_key,image_width,image_height,image_alt,rights_confirmed,created_by,created_at)
+    SELECT 'flare_3123456789abcdef0123456789abcdef',id,'UNVERIFIED_CHANNEL_FLARE','social-browser/flare.webp',1080,1350,'Unverified fixture',1,'browser@tngo.test',CURRENT_TIMESTAMP FROM channels WHERE slug='pof-usa'`,
+    )
+    .run();
+  await db
+    .prepare(
+      `INSERT INTO social_flares(id,profile_id,caption,status,visibility,created_at,updated_at)
+    SELECT 'fixture_private_draft',profile_id,'PRIVATE_MEMBER_DRAFT','draft','followers',created_at,updated_at FROM social_flares WHERE id='fixture_flare_1'`,
+    )
+    .run();
+  const privateTables = [
+    "social_flares",
+    "social_comments",
+    "social_messages",
+    "social_stories",
+    "social_profiles",
+  ];
+  const counts = async () =>
+    Promise.all(
+      privateTables.map(
+        async (table) => (await db.prepare(`SELECT count(*) AS n FROM ${table}`).first()).n,
+      ),
+    );
+  const beforeDenied = await counts();
+  for (const path of [
+    "/social/messages",
+    "/social/notifications",
+    "/social/profile",
+    "/social/profiles/fixture_me",
+    "/social/create",
+    "/social/flares/fixture_flare_1",
+    "/social/stories",
+    "/social/stories/create",
+  ]) {
+    const response = await fetch(worker.origin + path, { redirect: "manual" });
+    assert.equal(response.status, 307, path);
+    assert.equal(new URL(response.headers.get("location")).pathname, "/sign-up", path);
+    protection.deniedPages.push({ path, status: response.status });
+  }
+  for (const [method, path] of [
+    ...[
+      "me",
+      "feed",
+      "bunker",
+      "messages",
+      "messages/fixture_peer",
+      "notifications",
+      "settings",
+      "profiles/fixture_me",
+      "flares/fixture_flare_1",
+      "comments/fixture_flare_1",
+      "stories",
+      "images/fixture_image",
+    ].map((path) => ["GET", "/api/social/" + path]),
+    ...[
+      "me",
+      "flares",
+      "comments",
+      "messages/fixture_peer",
+      "stories",
+      "stories/fixture_story/publish",
+      "stories/fixture_story/play",
+      "profiles/fixture_peer/follow",
+      "flares/fixture_flare_1/reaction",
+    ].map((path) => ["POST", "/api/social/" + path]),
+    [
+      "POST",
+      "/api/v1/channels/berger-bullets/flares/flare_0123456789abcdef0123456789abcdef/reactions",
+    ],
+  ]) {
+    const response = await fetch(worker.origin + path, {
+      method,
+      headers: { origin: worker.origin, "content-type": "application/json" },
+      ...(method === "GET" ? {} : { body: "{}" }),
+    });
+    assert.equal(response.status, 401, method + " " + path);
+    assert.deepEqual(await response.json(), { error: "AUTHENTICATION_REQUIRED" });
+    assert.match(response.headers.get("cache-control"), /private, no-store/);
+    protection.deniedApis.push({ method, path, status: response.status });
+  }
+  const pageWrite = await fetch(worker.origin + "/social", {
+    method: "POST",
+    redirect: "manual",
+    headers: { origin: worker.origin },
+  });
+  assert.equal(pageWrite.status, 303, "Page writes remain protected");
+  protection.deniedPages.push({ path: "/social", method: "POST", status: pageWrite.status });
+  const unsigned = await fetch(worker.origin + "/api/social/story-source/fixture_story");
+  assert.ok([401, 403, 404].includes(unsigned.status), "Unsigned Story source must remain denied");
+  protection.deniedApis.push({
+    method: "GET",
+    path: "/api/social/story-source/fixture_story",
+    status: unsigned.status,
+  });
+  assert.deepEqual(await counts(), beforeDenied, "Denied writes changed member records");
+  protection.memberRecordsUnchanged = true;
   for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     let browser;
     try {
@@ -122,16 +265,54 @@ try {
               fullPage: false,
             });
             assert.equal(response.status(), 200);
-            if (new URL(page.url()).pathname !== "/social") {
+            assert.equal(new URL(page.url()).pathname, "/social", "Landing page redirected");
+            if (!signedIn) {
+              await page.locator(".sp-join").waitFor();
+              assert.equal(await page.locator(".sx-brandFlare").count(), 2);
+              const html = await page.content();
+              for (const hidden of [
+                "PRIVATE_MEMBER_DRAFT",
+                "REMOVED_CHANNEL_FLARE",
+                "UNVERIFIED_CHANNEL_FLARE",
+                "Range on Saturday?",
+                "Which load?",
+              ])
+                assert.ok(!html.includes(hidden), "Visitor HTML contains " + hidden);
+              protection.publicationChecks.push({
+                engine,
+                width: viewport.width,
+                liveFlares: 2,
+                privateOrRemovedRecords: 0,
+              });
+              await page
+                .getByRole("button", { name: "Open Berger Bullets Flare", exact: true })
+                .first()
+                .click();
+              const viewer = page.getByRole("dialog", {
+                name: "Berger Bullets flare",
+                exact: true,
+              });
+              await viewer.waitFor();
+              await page.screenshot({
+                path: path.join(output, `${engine}-${viewport.width}-visitor-viewer.png`),
+              });
+              await viewer.getByRole("button", { name: "Close viewer", exact: true }).click();
+              await page
+                .locator(".sx-brandFlare")
+                .first()
+                .getByRole("button", { name: "Hit", exact: true })
+                .click();
+              await page.getByRole("dialog", { name: "Members only.", exact: true }).waitFor();
+              await page
+                .getByRole("dialog", { name: "Members only.", exact: true })
+                .getByRole("button", { name: "Close", exact: true })
+                .click();
               row.checks.push({
                 state,
-                status: "blocked",
-                actualPath: new URL(page.url()).pathname,
-                reason: "Shared access map redirects before Social renders",
+                status: "public-preview-passed",
+                actions: ["approved feed", "public Flare viewer", "reaction Join gate"],
               });
-              continue;
             }
-            await page.locator(".sx-feed article").first().waitFor();
             const geometry = await page.evaluate(() => {
               const shell = document.querySelector(".socialShell");
               return {
@@ -338,6 +519,7 @@ try {
   await worker.close();
 }
 await writeFile(path.join(output, "report.json"), JSON.stringify(report, null, 2));
+await writeFile(path.join(output, "protection-report.json"), JSON.stringify(protection, null, 2));
 for (const row of report) console.log(JSON.stringify(row));
 if (
   report.some(
