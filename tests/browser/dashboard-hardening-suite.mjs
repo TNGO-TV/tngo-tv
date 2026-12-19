@@ -243,7 +243,7 @@ test(
                     };
                   });
                   const axe = await new AxeBuilder({ page })
-                    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+                    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
                     .analyze();
                   const violations = axe.violations
                     .filter((v) => ["critical", "serious"].includes(v.impact))
