@@ -1,5 +1,6 @@
 // Built application + disposable migrated D1 + per-run synthetic Clerk identities only.
 import "./dashboard-hardening-data.test.mjs";
+import "./dashboard-hardening-appearance.test.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -91,7 +92,8 @@ test(
                 reducedMotion: "reduce",
               });
               const errors = [],
-                failures = [];
+                failures = [],
+                publicMediaRequests = [];
               const record = { browser: name, width, route: entry.route, checks: [] };
               receipt.push(record);
               try {
@@ -102,6 +104,14 @@ test(
                 await worker.configure(context, entry);
                 await context.addCookies([{ name: "tngo_age", value: "1", url: worker.origin }]);
                 const page = await context.newPage();
+                page.on("request", (request) => {
+                  if (
+                    /^\/api\/v1\/channels\/[^/]+\/official-media$/.test(
+                      new URL(request.url()).pathname,
+                    )
+                  )
+                    publicMediaRequests.push(new URL(request.url()).pathname);
+                });
                 page.on("pageerror", (error) => errors.push(error.message));
                 page.on("console", (message) => {
                   if (message.type() === "error") errors.push(message.text());
@@ -221,6 +231,20 @@ test(
                     const activeNav = width < 1024 ? page.locator("dialog[open] nav") : nav;
                     await activeNav.getByRole("button", { name: tab, exact: true }).click();
                     await page.waitForLoadState("networkidle");
+                    if (tab === "Appearance") {
+                      await expect(
+                        page.getByText(
+                          "Released customer videos will be available after this public profile is published. Saved selections are retained.",
+                          { exact: true },
+                        ),
+                      ).toBeVisible();
+                      assert.deepEqual(
+                        publicMediaRequests,
+                        [],
+                        "Unpublished profile must not request public media",
+                      );
+                      record.unpublishedPublicMediaRequests = publicMediaRequests.length;
+                    }
                     await inspect(`tab-${tab.replaceAll(".", "")}`);
                   }
                 }

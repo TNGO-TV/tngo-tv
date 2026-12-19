@@ -3,6 +3,10 @@ import test from "node:test";
 import { chromium, expect } from "playwright/test";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
 import { launchBrowser } from "../support/browser.mjs";
+import {
+  openChannelNavigation,
+  closeChannelNavigation,
+} from "./dashboard-hardening-navigation.mjs";
 import { AGE_COOKIE } from "../../scripts/acceptance/rendered-pages-rules.mjs";
 
 const operationsHeadings = {
@@ -70,7 +74,7 @@ test("an owner can navigate every Studio area and see only the selected tool", a
     includeHidden: true,
   });
   async function openNavigation() {
-    if (await menu.isVisible()) await menu.click();
+    if ((await menu.isVisible()) && !(await operations.isVisible())) await menu.click();
     await expect(operations).toBeVisible();
   }
   await openNavigation();
@@ -93,18 +97,21 @@ test("an owner can navigate every Studio area and see only the selected tool", a
   }
 
   await page.goto(worker.origin + "/channel-studio?channel=archon-firearms");
-  const nav = page.getByRole("navigation", { name: "Studio areas" });
   await expect(toolBody(page, signatures.Overview)).toBeVisible();
+  const nav = await openChannelNavigation(page);
   const tabs = nav.locator("button[aria-pressed]");
   const names = await tabs.allTextContents();
   for (const required of Object.keys(signatures).filter((name) => name !== "Zin.Zan")) {
     assert.ok(names.includes(required), `Missing tab: ${required}`);
   }
   for (const name of [...names.slice(1), names[0]]) {
+    await openChannelNavigation(page);
     const button = nav.getByRole("button", { name, exact: true });
     await button.click();
+    await openChannelNavigation(page);
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(nav.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await closeChannelNavigation(page);
     await expect(toolBody(page, signatures[name])).toBeVisible();
     for (const [other, signature] of Object.entries(signatures)) {
       if (other !== name) await expect(toolBody(page, signature)).toHaveCount(0);
