@@ -5,12 +5,31 @@ import ts from "typescript";
 import { homeSlots } from "../src/public-content.ts";
 import { academyChannels } from "../src/site-data.ts";
 
+const tngoIcons = Object.fromEntries(
+  [
+    "TngoHomeIcon",
+    "TngoFeedIcon",
+    "TngoWatchIcon",
+    "TngoStoreIcon",
+    "TngoEventsIcon",
+    "TngoSearchIcon",
+    "TngoMessagesIcon",
+    "TngoAlertsIcon",
+    "TngoSquadIcon",
+    "TngoRangeDayIcon",
+    "TngoFeaturedIcon",
+    "TngoAcademyIcon",
+    "TngoExternalHandoffIcon",
+    "TngoFflShieldIcon",
+  ].map((name) => [name, name]),
+);
 async function load(file, deps) {
   deps = {
     useThemeColors: () => colors,
     useThemeMode: () => "light",
     themeColors: { light: colors, dark: colors },
     ThemeModeContext: { Provider: "ThemeProvider" },
+    ...tngoIcons,
     ...deps,
   };
   const source = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
@@ -217,6 +236,13 @@ test("unavailable playback keeps the main media box and Films section without in
   }
 });
 
+const shellColors = {
+  ...colors,
+  cinema: "#0B0D0C",
+  accent: "#C6D92C",
+  navIdle: "#9BA59E",
+  text: "#F4F5EF",
+};
 test("Join TNGO opens canonical web signup while the installed app retains its own sign-in flow", async () => {
   const opened = [],
     routes = [];
@@ -228,7 +254,7 @@ test("Join TNGO opens canonical web signup while the installed app retains its o
     React: { Fragment: "fragment" },
     DarkTheme: { colors: {} },
     createNativeStackNavigator: () => ({}),
-    colors,
+    colors: shellColors,
     View: "View",
     SafeAreaView: "SafeAreaView",
     Pressable: "Pressable",
@@ -278,6 +304,41 @@ test("Join TNGO opens canonical web signup while the installed app retains its o
   assert.equal(opened.length, 1);
   open("/news/proof-research-product-spotlight");
   assert.equal(opened.at(-1), "https://tngo.tv/news/proof-research-product-spotlight");
+
+  // Cinema Black shell: proprietary TNGO icons, lime only for the active tab.
+  const all = nodes(tree);
+  const tablist = all.find((node) => node.props.accessibilityRole === "tablist");
+  assert.equal(tablist.props.style.backgroundColor, "#0B0D0C");
+  const tabs = nodes(tablist).filter((node) => node.props.accessibilityRole === "tab");
+  assert.deepEqual(
+    tabs.map((tab) => tab.props.accessibilityLabel),
+    ["Home", "Feed", "Watch", "Store", "Events"],
+  );
+  const icons = tabs.map((tab) => tab.children.flat().find((n) => n?.type?.startsWith?.("Tngo")));
+  assert.deepEqual(
+    icons.map((icon) => icon.type),
+    ["TngoHomeIcon", "TngoFeedIcon", "TngoWatchIcon", "TngoStoreIcon", "TngoEventsIcon"],
+  );
+  assert.deepEqual(
+    icons.map((icon) => [icon.props.active, icon.props.color]),
+    [
+      [true, "#C6D92C"],
+      [false, "#9BA59E"],
+      [false, "#9BA59E"],
+      [false, "#9BA59E"],
+      [false, "#9BA59E"],
+    ],
+  );
+  for (const name of ["TngoSearchIcon", "TngoAlertsIcon"])
+    assert.ok(
+      all.some((node) => node.type === name),
+      `${name} in the header`,
+    );
+  assert.ok(!all.some((node) => node.type === "FoundationIcon" && node.props.name !== "Account"));
+  const header = all.find(
+    (node) => node.props.style?.minHeight === 64 && node.props.style?.flexDirection === "row",
+  );
+  assert.equal(header.props.style.backgroundColor, "#0B0D0C");
 });
 
 test("failed Brand reads retain every media row, the phone banner and About panel", async () => {
@@ -358,6 +419,18 @@ test("failed Featured Watch preserves tabs, neutral widescreen slot and error st
     tabs.map((n) => n.props.accessibilityState.selected),
     [false, false, true, false],
   );
+  assert.deepEqual(
+    tabs.map((n) => {
+      const icon = n.children.flat().find((c) => c?.type?.startsWith?.("Tngo"));
+      return [icon.type, icon.props.active];
+    }),
+    [
+      ["TngoSquadIcon", false],
+      ["TngoRangeDayIcon", false],
+      ["TngoFeaturedIcon", true],
+      ["TngoAcademyIcon", false],
+    ],
+  );
   assert.equal(nodes(tree).find((n) => n.type === "PublicStatus").props.resource, resource);
   const slots = nodes(tree).filter((n) => n.type === "EmptyMedia");
   assert.equal(slots.length, 1);
@@ -428,4 +501,50 @@ test("Home shows one published News lead and exactly two dispatches before calen
     "https://tngo.tv/news/news-3",
     "/news",
   ]);
+});
+
+test("Store browses every partner brand and TNGO Merch, handing all checkout to shop.tngo.tv", async () => {
+  const opened = [];
+  const { StoreScreen, storeBrands } = await load("store-screen.tsx", {
+    h,
+    React: { Fragment: "fragment" },
+    View: "View",
+    Pressable: "Pressable",
+    Copy: "Copy",
+    Action: "Action",
+  });
+  const tree = StoreScreen({ open: (url) => opened.push(url) });
+  const all = nodes(tree);
+  assert.deepEqual(
+    storeBrands.map((brand) => brand.name),
+    [
+      "POF USA",
+      "Archon",
+      "Grayboe",
+      "MDT",
+      "OA Defense",
+      "Norma Ammunition",
+      "Leupold Optics",
+      "Vortex Optics",
+      "Mission First Tactical",
+    ],
+  );
+  const links = all.filter((node) => node.props.accessibilityRole === "link");
+  for (const brand of storeBrands)
+    assert.ok(links.some((link) => link.props.accessibilityLabel.startsWith(`${brand.name},`)));
+  assert.ok(
+    links.some((link) => link.props.accessibilityLabel.startsWith("TNGO Merch, made in the USA")),
+  );
+  for (const link of links) link.props.onPress();
+  all.find((node) => node.type === "Action").props.onPress();
+  assert.equal(opened.length, links.length + 1);
+  for (const url of opened) assert.equal(new URL(url).origin, "https://shop.tngo.tv");
+  assert.ok(opened.includes("https://shop.tngo.tv/?q=POF+USA"));
+  assert.ok(opened.includes("https://shop.tngo.tv/collections/apparel"));
+  const disclosure = all.find((node) => node.props.testID === "store-handoff-disclosure");
+  assert.match(disclosure.props.accessibilityLabel, /Checkout completes on shop\.tngo\.tv/);
+  assert.ok(nodes(disclosure).some((node) => node.type === "TngoExternalHandoffIcon"));
+  assert.ok(all.some((node) => node.type === "TngoFflShieldIcon"));
+  const text = JSON.stringify(tree);
+  assert.doesNotMatch(text, /\$\d|Add to cart|Buy now|Purchase|In-App/i);
 });

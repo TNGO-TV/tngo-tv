@@ -2383,7 +2383,7 @@
   --sc-ink: #f4f5ef;
   --sc-soft: #f4f5ef;
   --sc-muted: #dfe3dc;
-  --sc-accent-ink: #c5da20;
+  --sc-accent-ink: #c6d92c;
   --sc-surface: #111412;
   color: #f4f5ef;
   background: #0b0d0c;
@@ -2989,16 +2989,16 @@
   height: 3px;
   border: 0;
   background: #262b27;
-  color: #c5da20;
+  color: #c6d92c;
 }
 .sp-progress progress::-webkit-progress-bar {
   background: #262b27;
 }
 .sp-progress progress::-webkit-progress-value {
-  background: #c5da20;
+  background: #c6d92c;
 }
 .sp-progress progress::-moz-progress-bar {
-  background: #c5da20;
+  background: #c6d92c;
 }
 .sp-viewerHead {
   display: flex;
@@ -3163,7 +3163,7 @@
   --sc-ink: #f4f5ef;
   --sc-soft: #f4f5ef;
   --sc-muted: #dfe3dc;
-  --sc-accent-ink: #c5da20;
+  --sc-accent-ink: #c6d92c;
   --sc-surface: #111412;
   color: #f4f5ef;
   background: #0b0d0c;
