@@ -2,12 +2,12 @@ import React from "react";
 import { Pressable, View } from "react-native";
 import { Action, Copy } from "./foundations.tsx";
 import { useThemeColors } from "./theme.ts";
-import { TngoExternalHandoffIcon, TngoFflShieldIcon, TngoStoreIcon } from "./icons/tngo-icons.tsx";
+import { TngoExternalHandoffIcon, TngoStoreIcon } from "./icons/tngo-icons.tsx";
 
-/** Every order, FFL transfer and Tervory Pay checkout completes on the web store. */
+/** Physical merchandise and non-regulated gear orders complete on the web store. */
 export const SHOP_ORIGIN = "https://shop.tngo.tv";
 
-/** A shop.tngo.tv address. The app never builds a cart, price or payment of its own. */
+/** A shop.tngo.tv address. The app never builds an in-app cart, price or IAP flow. */
 export function shopHref(path = "/", query?: Record<string, string>) {
   const url = new URL(path, SHOP_ORIGIN);
   for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, value);
@@ -15,27 +15,22 @@ export function shopHref(path = "/", query?: Record<string, string>) {
 }
 
 export const storeBrands = [
-  { name: "POF USA", category: "Firearms" },
-  { name: "Archon", category: "Firearms" },
-  { name: "Grayboe", category: "Stocks & chassis" },
-  { name: "MDT", category: "Chassis & accessories" },
-  { name: "OA Defense", category: "Firearms" },
-  { name: "Norma Ammunition", category: "Ammunition" },
-  { name: "Leupold Optics", category: "Optics" },
-  { name: "Vortex Optics", category: "Optics" },
-  { name: "Mission First Tactical", category: "Accessories" },
+  { name: "Leupold Optics", category: "Optics & Rangefinders" },
+  { name: "Vortex Optics", category: "Optics & Binoculars" },
+  { name: "Grayboe", category: "Stocks & Gear" },
+  { name: "MDT", category: "Chassis & Range Accessories" },
+  { name: "Mission First Tactical", category: "Bags, Packs & Accessories" },
 ] as const;
 
 export const storeCollections = [
-  { title: "Firearms", slug: "firearms" },
   { title: "Optics & Sights", slug: "optics" },
-  { title: "Ammunition", slug: "ammunition" },
-  { title: "Accessories & Range Kit", slug: "accessories" },
+  { title: "Range Bags & Accessories", slug: "accessories" },
+  { title: "TNGO Apparel & Merch", slug: "apparel" },
 ] as const;
 
 /**
- * Native Store browsing. Nothing is sold in the app: no cart, no prices, no in-app purchase.
- * Each brand, collection and the TNGO Merch shelf hands off to shop.tngo.tv in the browser.
+ * Working Store tab showing non-regulated gear, optics, accessories and USA-made TNGO Merch.
+ * Every order hands off cleanly to shop.tngo.tv in the browser (zero firearm/ammunition links).
  */
 export function StoreScreen({ open }: { open: (url: string) => void }) {
   const colors = useThemeColors();
@@ -57,13 +52,13 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
           TNGO Store
         </Copy>
         <Copy kind="h1">Store</Copy>
-        <Copy muted>Browse TNGO partner brands and USA-made TNGO Merch.</Copy>
+        <Copy muted>Shop optics, range gear, partner accessories and USA-made TNGO Merch.</Copy>
       </View>
 
       <View
         testID="store-handoff-disclosure"
         accessible
-        accessibilityLabel="Checkout completes on shop.tngo.tv. Orders, FFL transfers and Tervory Pay are handled there, not in this app."
+        accessibilityLabel="Checkout completes on shop.tngo.tv. Physical merchandise and gear orders are handled via Tervory Pay on shop.tngo.tv."
         style={{
           flexDirection: "row",
           gap: 12,
@@ -77,7 +72,7 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
         <View style={{ flex: 1, gap: 4 }}>
           <Copy kind="title">Checkout completes on shop.tngo.tv</Copy>
           <Copy kind="small" muted>
-            Orders, FFL transfers and Tervory Pay are handled on shop.tngo.tv, not in this app.
+            Physical merchandise and gear orders are handled via Tervory Pay on shop.tngo.tv.
           </Copy>
         </View>
       </View>
@@ -102,7 +97,7 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
       </View>
 
       <View testID="store-brands" style={{ gap: 12 }}>
-        <Copy kind="h3">Partner brands</Copy>
+        <Copy kind="h3">Partner gear & optics</Copy>
         <View style={{ borderTopWidth: 1, borderColor: colors.border }}>
           {storeBrands.map((brand) => (
             <Pressable
@@ -141,26 +136,6 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
               <TngoExternalHandoffIcon size={20} color={colors.muted} />
             </Pressable>
           ))}
-        </View>
-      </View>
-
-      <View
-        testID="store-ffl"
-        style={{
-          flexDirection: "row",
-          gap: 12,
-          padding: 16,
-          backgroundColor: colors.panel,
-          borderWidth: 1,
-          borderColor: colors.border,
-        }}
-      >
-        <TngoFflShieldIcon color={colors.olive} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Copy kind="title">FFL transfers</Copy>
-          <Copy kind="small" muted>
-            Firearm orders ship to a licensed FFL dealer you choose on shop.tngo.tv.
-          </Copy>
         </View>
       </View>
 

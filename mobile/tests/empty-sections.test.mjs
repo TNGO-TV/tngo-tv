@@ -503,7 +503,7 @@ test("Home shows one published News lead and exactly two dispatches before calen
   ]);
 });
 
-test("Store browses every partner brand and TNGO Merch, handing all checkout to shop.tngo.tv", async () => {
+test("Store hands off non-regulated partner gear, optics and TNGO Merch to shop.tngo.tv without regulated links", async () => {
   const opened = [];
   const { StoreScreen, storeBrands } = await load("store-screen.tsx", {
     h,
@@ -517,17 +517,7 @@ test("Store browses every partner brand and TNGO Merch, handing all checkout to 
   const all = nodes(tree);
   assert.deepEqual(
     storeBrands.map((brand) => brand.name),
-    [
-      "POF USA",
-      "Archon",
-      "Grayboe",
-      "MDT",
-      "OA Defense",
-      "Norma Ammunition",
-      "Leupold Optics",
-      "Vortex Optics",
-      "Mission First Tactical",
-    ],
+    ["Leupold Optics", "Vortex Optics", "Grayboe", "MDT", "Mission First Tactical"],
   );
   const links = all.filter((node) => node.props.accessibilityRole === "link");
   for (const brand of storeBrands)
@@ -543,12 +533,12 @@ test("Store browses every partner brand and TNGO Merch, handing all checkout to 
     const { pathname, search } = new URL(url);
     return pathname + search;
   });
-  assert.ok(targets.includes("/?q=POF+USA"));
+  assert.ok(targets.includes("/?q=Leupold+Optics"));
+  assert.ok(targets.includes("/collections/optics"));
   assert.ok(targets.includes("/collections/apparel"));
   const disclosure = all.find((node) => node.props.testID === "store-handoff-disclosure");
   assert.match(disclosure.props.accessibilityLabel, /Checkout completes on shop\.tngo\.tv/);
   assert.ok(nodes(disclosure).some((node) => node.type === "TngoExternalHandoffIcon"));
-  assert.ok(all.some((node) => node.type === "TngoFflShieldIcon"));
   const text = JSON.stringify(tree);
-  assert.doesNotMatch(text, /\$\d|Add to cart|Buy now|Purchase|In-App/i);
+  assert.doesNotMatch(text, /Firearm|Ammunition|FFL|\$\d|Add to cart|Buy now|Purchase|In-App/i);
 });
