@@ -361,6 +361,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/sign-up": "visitor",
   "/sign-up/checkout": "signed_in",
   "/sitemap.xml": "visitor",
+  "/social": publicRead,
   "/social/[[...path]]": "member_unverified",
   "/studio": "studio",
   "/studio/academy": "studio",

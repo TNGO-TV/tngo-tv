@@ -1,0 +1,198 @@
+{
+  "deniedPages": [
+    {
+      "path": "/social/messages",
+      "status": 307
+    },
+    {
+      "path": "/social/notifications",
+      "status": 307
+    },
+    {
+      "path": "/social/profile",
+      "status": 307
+    },
+    {
+      "path": "/social/profiles/fixture_me",
+      "status": 307
+    },
+    {
+      "path": "/social/create",
+      "status": 307
+    },
+    {
+      "path": "/social/flares/fixture_flare_1",
+      "status": 307
+    },
+    {
+      "path": "/social/stories",
+      "status": 307
+    },
+    {
+      "path": "/social/stories/create",
+      "status": 307
+    },
+    {
+      "path": "/social",
+      "method": "POST",
+      "status": 303
+    }
+  ],
+  "deniedApis": [
+    {
+      "method": "GET",
+      "path": "/api/social/me",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/feed",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/bunker",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/messages",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/messages/fixture_peer",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/notifications",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/settings",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/profiles/fixture_me",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/flares/fixture_flare_1",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/comments/fixture_flare_1",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/stories",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/images/fixture_image",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/me",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/flares",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/comments",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/messages/fixture_peer",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories/fixture_story/publish",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/stories/fixture_story/play",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/profiles/fixture_peer/follow",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/social/flares/fixture_flare_1/reaction",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/channels/berger-bullets/flares/flare_0123456789abcdef0123456789abcdef/reactions",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/social/story-source/fixture_story",
+      "status": 404
+    }
+  ],
+  "publicationChecks": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "liveFlares": 2,
+      "privateOrRemovedRecords": 0
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "liveFlares": 2,
+      "privateOrRemovedRecords": 0
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "liveFlares": 2,
+      "privateOrRemovedRecords": 0
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "liveFlares": 2,
+      "privateOrRemovedRecords": 0
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "liveFlares": 2,
+      "privateOrRemovedRecords": 0
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "liveFlares": 2,
+      "privateOrRemovedRecords": 0
+    }
+  ],
+  "visitorStoryPlaybackMounted": false,
+  "memberRecordsUnchanged": true
+}
