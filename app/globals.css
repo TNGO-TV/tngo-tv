@@ -1145,3 +1145,9 @@ svg {
 .appLifecycleUpdates > aside > a[href="/install"] {
   display: none;
 }
+
+/* Readable policy metadata, owned with the shared footer markup. */
+footer.broadcastPolicyFooter,
+footer.broadcastPolicyFooter > div:last-child {
+  font-size: 14px;
+}

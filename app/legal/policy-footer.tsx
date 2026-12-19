@@ -8,7 +8,7 @@ export function PolicyFooter() {
   const pathname = usePathname();
   if (pathname === "/social" || pathname?.startsWith("/social/")) return null;
   return (
-    <footer className="legalFooter">
+    <footer className="legalFooter broadcastPolicyFooter">
       <div className="legalFooterTop">
         <p className="legalFooterBrand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
