@@ -19,7 +19,7 @@
   text-decoration: none;
 }
 .templateWorkspace .templateJumpLinks a:hover {
-  border-color: var(--color-tv-lime);
+  border-color: #333333;
 }
 .templateWorkspace .templateArea {
   display: grid;
@@ -50,7 +50,7 @@
   width: fit-content;
   min-height: 44px;
   align-content: center;
-  color: var(--color-tv-lime);
+  color: #4b5700;
   cursor: pointer;
 }
 .templateWorkspace .templatePreviewBody {
@@ -70,8 +70,8 @@
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
-  background: var(--color-tv-lime);
-  color: var(--color-tv-ink);
+  background: #333333;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;

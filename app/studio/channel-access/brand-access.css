@@ -196,7 +196,7 @@
   color: var(--muted);
 }
 .assuranceRow.denied b {
-  color: #ff8d7c;
+  color: #991b1b;
 }
 .oneTimeLink {
   display: grid;
@@ -258,13 +258,13 @@
 }
 .accessTable i.suspended,
 .accessTable i.pending {
-  border-color: #8a7132;
-  color: #ffd678;
+  border-color: #d9c27e;
+  color: #78350f;
 }
 .accessTable i.revoked,
 .accessTable i.expired {
   border-color: #fecaca;
-  color: #ff9d8e;
+  color: #991b1b;
 }
 .rowActions {
   display: flex;
@@ -272,14 +272,14 @@
   justify-content: flex-end;
 }
 .rowActions button {
-  color: #f4f6f4;
+  color: #333333;
   padding: 8px 10px;
   background: transparent;
   border-color: var(--border);
 }
 .rowActions button.danger {
   border-color: #fecaca;
-  color: #ffafa3;
+  color: #991b1b;
 }
 .emptyState {
   min-height: 120px;

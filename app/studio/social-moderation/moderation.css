@@ -43,7 +43,7 @@
 }
 .operationsStudio .studioModeration .moderationActions .moderationAction:first-child {
   background: #333333;
-  border-color: #ffffff;
+  border-color: #333333;
   color: #ffffff;
 }
 @media (max-width: 700px) {
