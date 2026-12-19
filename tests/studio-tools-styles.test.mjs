@@ -169,7 +169,7 @@ test("tools render in the Studio panel with the site colour tokens", async () =>
     accent: "#c5da20",
   })) {
     assert.ok(shared.includes(`var(--${token})`), `Studio uses the ${token} token`);
-    assert.ok(foundation.includes(`--${token}:${color}`), `Approved ${token} colour`);
+    assert.match(foundation, new RegExp(`--${token}:\\s*${color}`), `Approved ${token} colour`);
   }
   assert.match(shared, /min-height: 48px/);
   assert.match(shared, /border-radius: 6px/);

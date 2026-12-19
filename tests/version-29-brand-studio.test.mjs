@@ -1230,9 +1230,12 @@ test("the age gate remains usable on short screens and TNGO icon assets are wire
   assert.match(ageGate, /Built for Freedom\./);
   assert.match(ageGate, /I am 18 or older/);
   assert.doesNotMatch(ageGate, /does not facilitate firearm/i);
-  assert.match(globalCss, /\.age\{[^}]*overflow-y:auto/);
-  assert.match(globalCss, /@media\(max-height:640px\)/);
-  assert.match(globalCss, /@media\(max-height:640px\)\{\.age\{place-items:start center\}/);
+  assert.match(globalCss, /\.age\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(globalCss, /@media\s*\(max-height:\s*640px\)/);
+  assert.match(
+    globalCss,
+    /@media\s*\(max-height:\s*640px\)\s*\{\s*\.age\s*\{\s*place-items:\s*start center;?\s*\}/,
+  );
   assert.match(layout, /icon: "\/favicon\.svg\?v=20261008"/);
   assert.ok(
     JSON.parse(manifest).icons.some(
