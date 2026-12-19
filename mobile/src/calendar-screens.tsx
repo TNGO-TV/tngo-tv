@@ -15,6 +15,7 @@ import {
 import { usePublicResource } from "./public-resource.ts";
 import type { createTransport } from "./transport.ts";
 import { colors } from "./theme.ts";
+import { TngoEventsIcon, TngoOfflineSavedIcon, TngoStageGuideIcon } from "./icons/tngo-icons.tsx";
 import { eventPacketStore, packetAsEvent } from "./event-packet-storage.ts";
 
 type Api = ReturnType<typeof createTransport>;
@@ -228,7 +229,12 @@ function CacheStatus({
 }) {
   return (
     <View style={{ gap: 8 }}>
-      <Copy mode="light">{offline ? "Offline copy · may be out of date" : "Latest response"}</Copy>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        {persisted && <TngoOfflineSavedIcon size={24} color={palette.light.text} active />}
+        <Copy mode="light" style={{ flex: 1 }}>
+          {offline ? "Offline copy · may be out of date" : "Latest response"}
+        </Copy>
+      </View>
       {savedAt && (
         <Copy kind="small" mode="light">
           {offline ? "Saved" : "Updated"}: {new Date(savedAt).toLocaleString()}
@@ -316,9 +322,12 @@ export function CalendarScreen({
       style={{ padding: 20, gap: 24, backgroundColor: palette.light.page }}
       testID="calendar-screen"
     >
-      <Copy kind="h1" mode="light">
-        Events
-      </Copy>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <TngoEventsIcon size={32} color={palette.light.text} />
+        <Copy kind="h1" mode="light" style={{ flex: 1 }}>
+          Events
+        </Copy>
+      </View>
       <View accessibilityRole="tablist" style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {(["All", "My Events", "Series"] as const).map((value) => (
           <Pressable
@@ -504,9 +513,12 @@ function EventDetail({
           </View>
           <CacheStatus {...data} />
           <Picture uri={event.image} ratio={16 / 9} width={width} alt={event.name} />
-          <Copy kind="h3" mode="light">
-            Schedule
-          </Copy>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <TngoStageGuideIcon size={24} color={palette.light.text} />
+            <Copy kind="h3" mode="light" style={{ flex: 1 }}>
+              Schedule
+            </Copy>
+          </View>
           <Copy mode="light">{eventDate(event.date)}</Copy>
           <Copy kind="h3" mode="light">
             Venue

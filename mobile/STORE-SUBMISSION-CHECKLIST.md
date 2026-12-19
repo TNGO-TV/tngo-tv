@@ -9,8 +9,8 @@ This checklist is preparation, not a legal classification or a store declaration
 ## Source and integration gates
 
 - [ ] Record the integrated SHA and green repository verification, mobile TypeScript,
-      lint, tests, native exports and rendered entry-point checks. Resolve existing
-      `foundations.tsx` references to the removed placeholder `label` field in Track 1.
+      lint, tests, native exports and rendered entry-point checks. The branch integrates
+      the shell and icon work merged in main at `b3be66f9d266fca9077ca8988470b5d4eb62a231`.
 - [ ] Track 1 mounts `AccountComplianceSection` with `AccountComplianceSectionProps`,
       keyed by account identity. Pass the resolved `appearance: "light" | "dark"`
       matching the surrounding shell theme context, `openLink`, and `signOut`. Its
@@ -19,7 +19,7 @@ This checklist is preparation, not a legal classification or a store declaration
       server also requires authenticated account context, same-origin checks and
       `x-tngo-account-scope`. Do not bypass these protections or equate a website link
       with working native deletion.
-- [ ] Track 2 provides `clearLocalData`, wiping its keys and account caches, and
+- [ ] The messaging/E2EE owner provides `clearLocalData`, wiping account-scoped keys and caches, and
       verifies account-switch isolation. Pass the real Clerk sign-out callback. Confirm
       a deleted result before cleanup; pending, malformed and failed responses must
       never display deletion success. Test cancellation, rapid repeats, failed cleanup,
@@ -45,14 +45,16 @@ This checklist is preparation, not a legal classification or a store declaration
 overrides. Expo introspection generates iOS `UIUserInterfaceStyle: Automatic` and
 Android activity `uiMode` configuration handling. This allows system changes to reach
 the shell; its persisted Light / Dark / System preference chooses content appearance.
-The shell at `b24b5cf34d40c4afd332c72e21a291a27d9a06a4` explicitly provides a light
-theme context for Calendar and CalendarEvent, matching their daylight surfaces.
+The integrated shell explicitly provides a light theme context for Calendar and
+CalendarEvent, including its Back control, matching their daylight surfaces.
 The Home calendar preview keeps explicit dark text on its light date badges in either
 theme. The Account section accepts the shell's resolved appearance, including its modal.
 
-- [ ] Track 1 fixes the shell Back control outside its resolved theme provider in
-      `App.tsx`. At the shell SHA above, Dark/System-dark gives this control light text
-      on the Events light page. The owned Back to Events control has correct contrast.
+The Events, Offline Saved and Stage Guide icon components accompany the Events
+heading, saved-copy status and public Schedule heading respectively. They are
+decorative beside visible text, with dark strokes on light surfaces. No operational
+stage instructions or additional event data are introduced by the icons.
+
 - [ ] Verify Light / Dark / System after restart and OS appearance changes on signed
       iOS and Android device builds. Confirm Events retain readable light surfaces and
       Account text, inputs and confirmation modal match the selected appearance.
@@ -176,6 +178,9 @@ Sources: [Apple account deletion](https://developer.apple.com/help/app-review/gu
 - [ ] Answer App Store Connect's encryption questions using that evidence. Do not
       set `usesNonExemptEncryption`, `ITSAppUsesNonExemptEncryption`, or an export
       compliance code merely to bypass questions. Those declarations remain unset.
+      E2EE is not integrated on this branch's main base. Keep declarations unset until
+      the real E2EE change is merged and evidence for the integrated release is verified;
+      neither this PR nor an unmerged encryption branch establishes export classification.
 - [ ] Determine any BIS classification/reporting requirements from the applicable
       rules; retain the basis and any required receipts. This checklist makes no
       exemption, ECCN, filing-fee, processing-time or waiting-period determination.
