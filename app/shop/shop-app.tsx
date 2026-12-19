@@ -307,17 +307,17 @@ function ShopView({
 
   return (
     <div className={inAccount ? "" : "storePage"}>
-      <main id="main-content" className="tv-surface" aria-busy={busy}>
+      <main id="main-content" className="tv-surface tv-surface-light" aria-busy={busy}>
         {!inAccount ? <LoyaltyBar /> : null}
         <section className="py-10 lg:py-14">
           <div className="tv-container">
-            <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#D8DCD2] pb-6">
+            <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#E2E4E2] pb-6">
               <div>
                 <p className="storeEyebrow">
                   <span className="storeEyebrowDot" aria-hidden="true" />
                   <span>{inAccount ? "MEMBER ACCOUNT" : "SHOP.TNGO.TV · BUILT FOR SHOOTERS"}</span>
                 </p>
-                <h1 className="mt-2 text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[#0B0D0C] sm:text-5xl">
+                <h1 className="mt-2 text-3xl font-extrabold leading-[1.08] text-[#333333] sm:text-5xl">
                   {title}
                 </h1>
               </div>
