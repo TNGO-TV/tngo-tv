@@ -10,7 +10,7 @@ export default async function BrandStudioEntry({
 }: {
   searchParams: Promise<{ channel?: string | string[] }>;
 }) {
-  const user = await requireCustomerUser("/brand-studio");
+  const user = await requireCustomerUser("/channel-studio");
   const access = await brandStudioAccessForEmail(user.email, user.accountUserId);
   if (!access) notFound();
   const { channel } = await searchParams;
