@@ -1,0 +1,60 @@
+# Manually build one platform/profile. Never submits or deploys.
+name: Mobile release build
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Build platform
+        type: choice
+        required: true
+        options: [android, ios]
+      profile:
+        description: EAS profile (use a compatible platform)
+        type: choice
+        required: true
+        options: [development, simulator, internal-android, device-ios, testflight, production]
+permissions:
+  contents: read
+concurrency:
+  group: mobile-build-${{ github.ref }}-${{ inputs.platform }}-${{ inputs.profile }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: mobile-release
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Check platform/profile and configured build inputs
+        env:
+          BUILD_PLATFORM: ${{ inputs.platform }}
+          BUILD_PROFILE: ${{ inputs.profile }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          CLERK_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+        run: |
+          case "$BUILD_PLATFORM:$BUILD_PROFILE" in
+            android:development|ios:development|ios:simulator|android:internal-android|ios:device-ios|ios:testflight|android:production|ios:production) ;;
+            *) echo '::error::Incompatible platform/profile'; exit 1 ;;
+          esac
+          test -n "$EXPO_TOKEN" || { echo '::error::Expo access is not configured'; exit 1; }
+          test -n "$CLERK_KEY" || { echo '::error::Clerk publishable key is not configured'; exit 1; }
+          node -e 'const c = require("./app.json").expo; if (!c.extra?.eas?.projectId) throw Error("EAS project is not linked"); if (["testflight", "production"].includes(process.env.BUILD_PROFILE) && c.extra.releaseReady !== true) throw Error("Integrated release evidence is incomplete; see STORE-SUBMISSION-CHECKLIST.md")'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build only (no submission)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          BUILD_PLATFORM: ${{ inputs.platform }}
+          BUILD_PROFILE: ${{ inputs.profile }}
+        run: npx --yes eas-cli@28.5.0 build --platform "$BUILD_PLATFORM" --profile "$BUILD_PROFILE" --non-interactive --freeze-credentials
