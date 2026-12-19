@@ -25,7 +25,7 @@ export function PolicyFooter() {
           <Link prefetch={false} href="/legal">
             Legal &amp; Policies
           </Link>
-          <Link prefetch={false} href="/enquire">
+          <Link prefetch={false} href="/contact">
             Contact
           </Link>
         </nav>

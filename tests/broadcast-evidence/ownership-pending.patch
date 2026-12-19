@@ -1,0 +1,381 @@
+--- a/lib/domain/access.ts
++++ b/lib/domain/access.ts
+@@ -32,6 +32,7 @@
+   // Infrastructure endpoint served outside app/: the image optimizer.
+   "/_vinext/image": "visitor",
+   "/": "visitor",
++  "/contact": "visitor",
+   "/academy": "visitor",
+   "/academy/advanced-skills": "visitor",
+   "/academy/certificates/[certificateId]": "member_unverified",
+--- a/lib/domain/public-browsing.ts
++++ b/lib/domain/public-browsing.ts
+@@ -6,6 +6,7 @@
+       "/advertise",
+       "/brand-channel-guide",
+       "/businesses",
++      "/contact",
+       "/enquire",
+       "/install",
+       "/instructors",
+--- a/app/calendar/calendar-showcase.tsx
++++ b/app/calendar/calendar-showcase.tsx
+@@ -254,7 +254,7 @@
+     }
+   }
+ 
+-  const marqueeItems = [...CALENDAR_ORGANIZER_LOGOS, ...CALENDAR_ORGANIZER_LOGOS];
++  const organizerItems = CALENDAR_ORGANIZER_LOGOS;
+ 
+   return (
+     <div>
+@@ -262,7 +262,6 @@
+       <div className="calShow-header">
+         <div className="calShow-headerMain">
+           <div className="calShow-headerTop">
+-            <span className="calShow-eyebrow">EVENT CALENDAR</span>
+             <div className="calShow-sponsor">
+               <span className="calShow-sponsorLabel">SPONSORED BY</span>
+               {/* eslint-disable-next-line @next/next/no-img-element */}
+@@ -389,12 +388,12 @@
+         ) : null}
+       </div>
+ 
+-      {/* SCROLLING ASSOCIATION / ORGANIZER LOGOS */}
++      {/* PARTICIPATING ASSOCIATIONS AND ORGANIZERS */}
+       <div className="calShow-marqueeWrap" aria-label="Participating associations and organizers">
+         <div className="calShow-marqueeTrack">
+-          {marqueeItems.map((org, idx) => (
++          {organizerItems.map((org) => (
+             <button
+-              key={`${org.id}-${idx}`}
++              key={org.id}
+               type="button"
+               title={`Visit ${org.name}`}
+               onClick={() => openExternal(org.url)}
+@@ -407,10 +406,9 @@
+         </div>
+       </div>
+ 
+-      {/* FEATURED EVENTS: JAN – FEB 2027 (BETA LAUNCH) */}
++      {/* FEATURED EVENTS: JAN – FEB 2027 */}
+       <div className="calShow-schedHead">
+         <div>
+-          <span className="calShow-eyebrow">FEATURED EVENTS · BETA LAUNCH</span>
+           <h3 className="calShow-schedTitle">Jan – Feb 2027 Schedule</h3>
+         </div>
+ 
+--- a/app/calendar/calendar-showcase.css
++++ b/app/calendar/calendar-showcase.css
+@@ -23,8 +23,8 @@
+ }
+ 
+ .calShow-eyebrow {
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.14em;
+   text-transform: uppercase;
+@@ -32,18 +32,13 @@
+ }
+ 
+ .calShow-sponsor {
+-  display: inline-flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: 16px;
+-  border: 1px solid #303740;
+-  background: #141619;
+-  padding: 12px 20px;
++  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 16px;
++  border: 0; background: transparent; padding: 0;
+ }
+ 
+ .calShow-sponsorLabel {
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.14em;
+   text-transform: uppercase;
+@@ -52,18 +47,15 @@
+ }
+ 
+ .calShow-sponsorLogo {
+-  height: 36px;
+-  width: auto;
+-  max-width: 240px;
+-  object-fit: contain;
+-  display: block;
++  height: 44px; width: 160px; max-width: 160px; max-height: 44px;
++  object-fit: contain; display: block;
+ }
+ 
+ @media (min-width: 640px) {
+   .calShow-sponsorLogo {
+-    height: 44px;
+-    max-width: 300px;
+-  }
++  height: 44px; width: 160px; max-width: 160px; max-height: 44px;
++  object-fit: contain; display: block;
++}
+ }
+ 
+ .calShow-titlePage {
+@@ -128,8 +120,8 @@
+ 
+ .calShow-inviteEyebrow {
+   margin: 0;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.14em;
+   text-transform: uppercase;
+@@ -160,8 +152,8 @@
+   border: 1px solid #3a424d;
+   background: #0b0c0e;
+   color: #ffffff;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 700;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+@@ -249,8 +241,8 @@
+   border: 1px solid #c8e600;
+   background: #c8e600;
+   color: #0b0c0e;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+@@ -297,74 +289,12 @@
+   cursor: pointer;
+ }
+ 
+-/* PARTICIPATING ORGANIZER LOGO MARQUEE */
+-.calShow-marqueeWrap {
+-  margin-top: 28px;
+-  overflow: hidden;
+-  border-top: 1px solid #262a30;
+-  border-bottom: 1px solid #262a30;
+-  background: #080a09;
+-  padding: 18px 0;
+-  position: relative;
+-}
+-
+-.calShow-marqueeTrack {
+-  display: flex;
+-  width: max-content;
+-  gap: 28px;
+-  align-items: center;
+-  animation: calShow-scroll 38s linear infinite;
+-}
+-
+-.calShow-marqueeWrap:hover .calShow-marqueeTrack {
+-  animation-play-state: paused;
+-}
+-
+-@media (prefers-reduced-motion: reduce) {
+-  .calShow-marqueeTrack {
+-    animation: none;
+-    flex-wrap: wrap;
+-    width: auto;
+-    justify-content: center;
+-    padding: 0 16px;
+-  }
+-}
+-
+-@keyframes calShow-scroll {
+-  0% {
+-    transform: translateX(0);
+-  }
+-  100% {
+-    transform: translateX(-50%);
+-  }
+-}
+-
+-.calShow-marqueeItem {
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  width: 176px;
+-  height: 70px;
+-  padding: 10px 14px;
+-  border: 1px solid #22272c;
+-  background: #111417;
+-  flex-shrink: 0;
+-  cursor: pointer;
+-  transition: border-color 140ms ease;
+-}
+-
+-.calShow-marqueeItem:hover {
+-  border-color: #c8e600;
+-}
+-
+-.calShow-marqueeLogo {
+-  max-width: 100%;
+-  max-height: 100%;
+-  width: auto;
+-  height: auto;
+-  object-fit: contain;
+-  display: block;
+-}
++/* Static organizer marks directly on the matte page surface. */
++.calShow-marqueeWrap { margin-top: 28px; padding-block: 24px; }
++.calShow-marqueeTrack { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px; width: 100%; }
++.calShow-marqueeItem { display: flex; align-items: center; justify-content: center; width: 160px; min-height: 44px; padding: 0; border: 0; background: transparent; }
++.calShow-marqueeItem:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
++.calShow-marqueeLogo { width: 160px; height: 44px; max-width: 160px; max-height: 44px; object-fit: contain; display: block; }
+ 
+ /* SCHEDULE HEADER & TABS */
+ .calShow-schedHead {
+@@ -385,8 +315,8 @@
+ }
+ 
+ .calShow-schedCount {
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 700;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+@@ -417,8 +347,8 @@
+   border: 1px solid #2f363f;
+   background: #141619;
+   color: #e5e7eb;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 12px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 700;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+@@ -493,25 +423,12 @@
+ }
+ 
+ .calShow-orgLogoFrame {
+-  width: 100%;
+-  max-width: 242px;
+-  aspect-ratio: 500 / 200;
+-  border: 1px solid #262c33;
+-  background: #0b0c0e;
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  padding: 14px 18px;
+-  overflow: hidden;
++  width: 160px; height: 44px; max-width: 100%; border: 0; background: transparent;
++  display: flex; align-items: center; justify-content: center; padding: 0;
+ }
+ 
+ .calShow-logoImg {
+-  max-width: 100%;
+-  max-height: 100%;
+-  width: auto;
+-  height: auto;
+-  object-fit: contain;
+-  display: block;
++  width: 160px; height: 44px; max-width: 160px; max-height: 44px; object-fit: contain; display: block;
+ }
+ 
+ .calShow-orgMeta {
+@@ -530,8 +447,8 @@
+ 
+ .calShow-orgCount {
+   margin: 0;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 12px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.1em;
+   text-transform: uppercase;
+@@ -544,8 +461,8 @@
+   border: 0;
+   background: transparent;
+   padding: 0;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 12px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 700;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+@@ -605,8 +522,8 @@
+ }
+ 
+ .calShow-fixtureDate {
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+@@ -614,8 +531,8 @@
+ }
+ 
+ .calShow-fixtureStatus {
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 11px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 700;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+@@ -661,8 +578,8 @@
+   gap: 6px;
+   min-height: 40px;
+   padding: 8px 16px;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 12px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 800;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+@@ -685,8 +602,8 @@
+   gap: 6px;
+   min-height: 40px;
+   padding: 8px 14px;
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 12px;
++  font-family: var(--body);
++  font-size: 14px;
+   font-weight: 700;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+@@ -717,7 +634,7 @@
+ }
+ 
+ .calShow-homeFooterMeta {
+-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+-  font-size: 13px;
++  font-family: var(--body);
++  font-size: 14px;
+   color: #b8c0cc;
+ }
+--- a/app/academy/academy-home-view.tsx
++++ b/app/academy/academy-home-view.tsx
+@@ -45,10 +45,6 @@
+         <div className="tv-container">
+           <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+             <div className="lg:col-span-6">
+-              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+-                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
+-                <span>TNGO ACADEMY</span>
+-              </div>
+               <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
+                 TNGO Academy
+               </h1>

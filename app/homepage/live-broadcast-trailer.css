@@ -23,8 +23,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -110,8 +110,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -138,8 +138,8 @@
   border-radius: 0;
   background: #0b0c0e;
   color: #ffffff;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -200,8 +200,8 @@
 
 .lbt-pillarCode {
   margin: 0;
-  font-family: var(--font-tv-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  font-family: var(--body);
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #9ca3af;
@@ -224,7 +224,7 @@
 
 .lbt-pillarBody {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   line-height: 1.5;
   color: #9ca3af;
 }
