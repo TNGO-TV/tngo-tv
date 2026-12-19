@@ -5,7 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { BrandFeedFlare, SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { REPORT_REASONS } from "../../lib/domain/social";
 import { Icon, ICONS } from "./social-chrome";
-import { SocialLink, socialApi } from "./social-data";
+import { ChannelAvatar, PublicViewer, usePublicSocial } from "./social-public";
+import { BrandActions } from "./social-brand-actions";
+import { SocialLink, socialApi, useSocialData } from "./social-data";
 
 const TYPE_LABEL: Record<string, string> = {
   viewer: "Member",
@@ -434,6 +436,9 @@ export function FlareCard({
   onChange?: (f: SocialFlare) => void;
   detail?: boolean;
 }) {
+  const comments = useSocialData(
+    flare.status === "published" ? "comments/" + flare.id + "?type=flare" : null,
+  );
   const [current, setCurrent] = useState(flare),
     [share, setShare] = useState(false),
     [error, setError] = useState(""),
@@ -495,6 +500,12 @@ export function FlareCard({
           </MoreMenu>
         )}
       </header>
+      {current.caption && (
+        <p className="sx-caption socialCaption">
+          <SocialLink href={"/social/profiles/" + current.profile_id}>{current.name}</SocialLink>{" "}
+          {current.caption}
+        </p>
+      )}
       <FlareImages flare={current} detail={detail} />
       {current.status === "published" && (
         <div className="sx-actions socialActions" id={detail ? "flare-actions" : undefined}>
@@ -509,12 +520,16 @@ export function FlareCard({
               onClick={() => act(k, current.mine !== k)}
             >
               <Icon size={20}>{ICONS[k]}</Icon>
-              <span>{current[k] || (k === "hit" ? "Hit" : "Miss")}</span>
+              <span>{current[k]}</span>
             </button>
           ))}
           <SocialLink className="sx-act" href={"/social/comments/" + current.id} aria-label="Reply">
             <Icon size={20}>{ICONS.reply}</Icon>
-            <span>Reply</span>
+            <span>
+              {Array.isArray(comments.data?.comments)
+                ? `${comments.data.comments.length}${comments.data.nextCursor ? "+" : ""}`
+                : "Comment"}
+            </span>
           </SocialLink>
           <button
             type="button"
@@ -524,7 +539,26 @@ export function FlareCard({
             onClick={() => setShare(true)}
           >
             <Icon size={20}>{ICONS.flip}</Icon>
-            <span>{current.flip || "Flip"}</span>
+            <span>{current.flip}</span>
+          </button>
+          <button
+            type="button"
+            className="sx-act"
+            aria-label="Share Flare"
+            onClick={async () => {
+              try {
+                const url = new URL("/social/flares/" + current.id, location.origin).href;
+                if (navigator.share) await navigator.share({ title: current.name, url });
+                else {
+                  await navigator.clipboard.writeText(url);
+                  setCopied(true);
+                }
+              } catch (e) {
+                if ((e as Error).name !== "AbortError") setError("SHARE_UNAVAILABLE");
+              }
+            }}
+          >
+            <Icon size={20}>{ICONS.send}</Icon>
           </button>
           <button
             type="button"
@@ -537,12 +571,6 @@ export function FlareCard({
             <Icon size={20}>{ICONS.save}</Icon>
           </button>
         </div>
-      )}
-      {current.caption && (
-        <p className="sx-caption socialCaption">
-          <SocialLink href={"/social/profiles/" + current.profile_id}>{current.name}</SocialLink>{" "}
-          {current.caption}
-        </p>
       )}
       {current.status === "draft" && (
         <div className="sx-draftBar">
@@ -587,16 +615,17 @@ export function FlareCard({
 
 /**
  * A Flare posted by a verified brand or creator channel. It is the channel's own 4:5 picture and
- * words; Hit, Miss, Reply and Flip belong to member Flares, so the card leads to the channel.
+ * words. Existing channel reaction rules and the publication-gated full-screen viewer stay in Social.
  */
 export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { flares } = usePublicSocial();
+  const collection = flares.some((item) => item.id === flare.id) ? flares : [flare];
   return (
     <article className="sx-flare socialFlare sx-brandFlare">
       <header className="sx-flareHead">
         <SocialLink className="sx-who" href={flare.channel.href}>
-          <Avatar name={flare.channel.name} verified />
+          <ChannelAvatar slug={flare.channel.slug} name={flare.channel.name} />
           <span className="sx-whoText">
             <strong>
               {flare.channel.name}
@@ -609,6 +638,7 @@ export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
           </span>
         </SocialLink>
       </header>
+      {flare.caption && <p className="sx-caption socialCaption">{flare.caption}</p>}
       <div className="sx-flareMedia">
         <button
           type="button"
@@ -627,55 +657,20 @@ export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
           />
         </button>
       </div>
-      {flare.caption && (
-        <p className="sx-caption socialCaption">
-          <SocialLink href={flare.channel.href}>{flare.channel.name}</SocialLink> {flare.caption}
-        </p>
-      )}
-      <div className="sx-brandFlareFoot">
-        <button type="button" className="sx-btn ghost sm" onClick={() => setOpen(true)}>
-          View post
-        </button>
-        <SocialLink className="sx-btn ghost sm" href={flare.channel.href}>
-          Visit {flare.channel.name}
-        </SocialLink>
-      </div>
+      <BrandActions flare={flare} />
       {open && (
-        <SocialModal title={flare.channel.name} close={() => setOpen(false)}>
-          <div className="sx-brandModalBody">
-            <img
-              className="sx-brandModalImage"
-              src={flare.image.src}
-              alt={flare.image.alt}
-              width={1080}
-              height={1350}
-            />
-            {flare.caption && <p className="sx-brandModalCaption">{flare.caption}</p>}
-            <p className="sx-quiet">
-              {flare.channel.type === "creator" ? "Creator channel" : "Brand channel"} ·{" "}
-              <time dateTime={flare.created_at}>{timeAgo(flare.created_at)}</time>
-            </p>
-            <div className="sx-modalActions">
-              <SocialLink className="sx-btn primary" href={flare.channel.href}>
-                Visit {flare.channel.name}
-              </SocialLink>
-              <button
-                type="button"
-                className="sx-btn ghost"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(new URL(flare.href, location.origin).href);
-                    setCopied(true);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-              >
-                {copied ? "Link copied" : "Copy link"}
-              </button>
-            </div>
-          </div>
-        </SocialModal>
+        <PublicViewer
+          bodyClassName="sx-brandModalBody"
+          initial={collection.findIndex((item) => item.id === flare.id)}
+          entries={collection.map((item) => ({
+            id: item.id,
+            name: item.channel.name,
+            caption: item.caption,
+            image: item.image.src,
+            kind: "flare",
+          }))}
+          close={() => setOpen(false)}
+        />
       )}
     </article>
   );

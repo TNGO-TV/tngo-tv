@@ -62,11 +62,11 @@ export const SITE_NAVIGATION: readonly SiteNavGroup[] = [
     label: "Contact",
     alignEnd: true,
     items: [
-      { label: "Support", href: "/enquire" },
+      { label: "Support", href: "/contact#support" },
       { label: "Join Us", href: "/sign-up" },
       { label: "Advertise", href: "/advertise" },
       { label: "Pro Squad", href: "/creators/onboarding" },
-      { label: "Contact", href: "/enquire" },
+      { label: "Contact", href: "/contact" },
     ],
   },
 ] as const;
@@ -87,15 +87,17 @@ function ChevronIcon({ open }: { open: boolean }) {
       className={open ? "tngoHeaderChevron isOpen" : "tngoHeaderChevron"}
       width="12"
       height="12"
-      viewBox="0 0 12 12"
+      viewBox="0 0 24 24"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ flexShrink: 0 }}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M2.5 4.25 6 7.75l3.5-3.5" />
+      <path d="M5 8.5 12 15.5l7-7" />
     </svg>
   );
 }
@@ -284,9 +286,11 @@ export function SiteHeader() {
               width="17"
               height="17"
               viewBox="0 0 24 24"
+              preserveAspectRatio="xMidYMid meet"
+              style={{ flexShrink: 0 }}
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.75"
               strokeLinecap="round"
               aria-hidden="true"
             >

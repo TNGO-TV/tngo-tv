@@ -120,87 +120,83 @@ export function SocialChrome({
   children: ReactNode;
 }) {
   const destinations: Destination[] = [
-    { key: "Feed", label: "Feed", href: "/social", icon: ICONS.feed },
-    { key: "Discover", label: "Discover", href: "/social/discover", icon: ICONS.discover },
-    { key: "Bunker", label: "Bunker", href: "/social/bunker", icon: ICONS.bunker },
+    { key: "Feed", label: "Home Feed", href: "/social", icon: ICONS.feed },
+    { key: "Flares", label: "Flares", href: "/social/flares", icon: ICONS.image },
+    { key: "Stories", label: "Stories", href: "/social/stories", icon: ICONS.video },
+    { key: "Discover", label: "Explore", href: "/social/discover", icon: ICONS.discover },
+    { key: "Messages", label: "Messages", href: "/social/messages", icon: ICONS.messages },
     {
       key: "Notifications",
       label: "Notifications",
       href: "/social/notifications",
       icon: ICONS.notifications,
     },
-    { key: "Messages", label: "Messages", href: "/social/messages", icon: ICONS.messages },
-  ];
-  const phone: Destination[] = [
-    destinations[0],
-    destinations[1],
-    { key: "New Flare", label: "New Flare", href: "/social/create", icon: ICONS.add },
-    destinations[3],
     { key: "Profile", label: "Profile", href: profileHref, icon: ICONS.profile },
+  ];
+  const phone = [
+    { ...destinations[0], label: "Home" },
+    destinations[3],
+    { key: "New Flare", label: "Create", href: "/social/create", icon: ICONS.add },
+    destinations[1],
+    destinations[6],
   ];
   return (
     <div className="socialShell sc">
-      <header className="sc-header" aria-label="Social">
-        <div className="sc-headerInner">
-          <SocialLink className="sc-brand" href="/social" aria-label="Social feed">
-            <span className="sc-brandTag">Social</span>
+      <header className="tngoHeader sc-mobileHead" aria-label="TNGO Social">
+        <SocialLink className="sc-wordmark" href="/social" aria-label="TNGO Social">
+          <img src="/branding/tngo-white-160.webp" width={80} height={32} alt="TNGO" />
+          <span>Social</span>
+        </SocialLink>
+        <div className="sc-mobileActions">
+          {[
+            ["Search", "/social/discover", ICONS.search],
+            ["Notifications", "/social/notifications", ICONS.notifications],
+            ["Messages", "/social/messages", ICONS.messages],
+          ].map(([label, href, icon]) => (
+            <SocialLink key={String(label)} href={String(href)} aria-label={String(label)}>
+              <Icon size={24}>{icon}</Icon>
+            </SocialLink>
+          ))}
+        </div>
+      </header>
+      <div className="sc-workspace">
+        <aside className="sc-sidebar">
+          <SocialLink className="sc-wordmark" href="/social">
+            <img src="/branding/tngo-white-160.webp" width={80} height={32} alt="TNGO" />
+            <span>Social</span>
           </SocialLink>
-          <nav className="sc-nav" aria-label="Social sections">
+          <nav className="sc-sideNav" aria-label="Social sections">
             {destinations.map((item) => (
               <SocialLink
                 key={item.key}
                 href={item.href}
-                className="sc-navLink"
+                className="sc-sideLink"
                 aria-current={active === item.key ? "page" : undefined}
               >
-                <Icon size={20}>{item.icon}</Icon>
-                {item.label}
+                <Icon size={24}>{item.icon}</Icon>
+                <span>{item.label}</span>
               </SocialLink>
             ))}
           </nav>
-          <div className="sc-actions">
-            <SocialLink className="sc-primary sc-desktop" href="/social/create">
-              <Icon>{ICONS.add}</Icon>
-              New Flare
+          <SocialLink className="sc-primary sc-createPost" href="/social/create">
+            <Icon size={24}>{ICONS.add}</Icon>Create Post / Flare
+          </SocialLink>
+          <SocialLink className="sc-sideLink" href="/social/bunker">
+            <Icon size={24}>{ICONS.save}</Icon>Bunker
+          </SocialLink>
+          <SocialLink className="sc-sideLink" href="/social/settings">
+            <Icon size={24}>{ICONS.settings}</Icon>Settings
+          </SocialLink>
+          {initial && (
+            <SocialLink className="sc-sideIdentity" href={profileHref}>
+              <span>{initial.slice(0, 1)}</span>
+              <strong>{initial}</strong>
             </SocialLink>
-            <SocialLink
-              className="sc-iconButton sc-phone"
-              href="/social/messages"
-              aria-label="Messages"
-              aria-current={active === "Messages" ? "page" : undefined}
-            >
-              <Icon>{ICONS.messages}</Icon>
-            </SocialLink>
-            <SocialLink
-              className="sc-iconButton sc-phone"
-              href="/social/bunker"
-              aria-label="Bunker"
-              aria-current={active === "Bunker" ? "page" : undefined}
-            >
-              <Icon>{ICONS.save}</Icon>
-            </SocialLink>
-            <SocialLink
-              className="sc-avatar"
-              href={profileHref}
-              aria-label="Your profile"
-              aria-current={active === "Profile" ? "page" : undefined}
-            >
-              {initial ? (
-                initial
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((part) => part[0])
-                  .join("")
-                  .toUpperCase()
-              ) : (
-                <Icon>{ICONS.profile}</Icon>
-              )}
-            </SocialLink>
-          </div>
-        </div>
-      </header>
-      {children}
+          )}
+          <p className="sc-sideNote">The conversation beyond the broadcast.</p>
+        </aside>
+        {children}
+      </div>
       <nav className="sc-tabbar socialBottom" aria-label="Social phone navigation">
         {phone.map((item) => (
           <SocialLink
@@ -209,7 +205,7 @@ export function SocialChrome({
             className={item.key === "New Flare" ? "sc-tab sc-tabAdd" : "sc-tab"}
             aria-current={active === item.key ? "page" : undefined}
           >
-            <Icon>{item.icon}</Icon>
+            <Icon size={24}>{item.icon}</Icon>
             <span>{item.label}</span>
           </SocialLink>
         ))}

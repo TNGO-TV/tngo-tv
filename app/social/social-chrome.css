@@ -1,20 +1,20 @@
 /* TNGO Social chrome and first run, in the matte broadcast charcoal system. */
 
 .sc {
-  --sc-bg: #0b0c0e;
-  --sc-surface: #141619;
+  --sc-bg: #0b0d0c;
+  --sc-surface: #151816;
   --sc-surface-2: #1b1e23;
   --sc-field: #0e1013;
-  --sc-border: #262a30;
+  --sc-border: #262b27;
   --sc-border-strong: #363c45;
-  --sc-ink: #ffffff;
+  --sc-ink: #f4f5ef;
   --sc-soft: #d1d5db;
   --sc-muted: #9ca3af;
   --sc-subtle: #6b7280;
-  --sc-lime: #c8e600;
+  --sc-lime: #c5da20;
   --sc-lime-hover: #d6f511;
-  --sc-lime-ink: #0b0c0e;
-  --sc-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --sc-lime-ink: #0b0d0c;
+  --sc-mono: var(--body), sans-serif;
   background: var(--sc-bg);
   font-family: "Plus Jakarta Sans", var(--body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -65,7 +65,7 @@
   background: rgb(200 230 0 / 0.08);
   color: var(--sc-lime);
   font-family: var(--sc-mono);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -248,20 +248,20 @@
   gap: 4px;
   min-height: 56px;
   color: var(--sc-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .sc.socialShell .sc-tabbar > a.sc-tab > span {
   width: auto;
   height: auto;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .sc.socialShell .sc-tabbar > a.sc-tab {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .sc.socialShell .sc-tabbar > a.sc-tab[aria-current="page"] {
@@ -269,9 +269,9 @@
 }
 
 .sc .sc-tabAdd .sc-icon {
-  width: 40px;
-  height: 32px;
-  padding: 5px 10px;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
   background: var(--sc-lime);
   color: var(--sc-lime-ink);
 }
@@ -283,8 +283,11 @@
 }
 
 .sc .socialMain {
-  max-width: 1440px;
-  padding: 40px clamp(16px, 3vw, 40px) 64px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 100px;
 }
 
 /* First run */
@@ -309,7 +312,7 @@
   gap: 10px;
   color: var(--sc-lime);
   font-family: var(--sc-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -480,7 +483,7 @@
   height: 22px;
   border: 1px solid currentColor;
   font-family: var(--sc-mono);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .sc-steps li[data-state="current"] > span {
@@ -695,4 +698,185 @@
 .sc-stepActions .sc-ghost {
   min-height: 52px;
   padding: 0 22px;
+}
+
+/* Social's own navigation occupies one grid column, independent of the site header. */
+.sc-workspace {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 988px);
+  justify-content: center;
+  gap: 28px;
+  padding: 28px 0;
+  align-items: start;
+}
+.sc-sidebar {
+  position: sticky;
+  top: calc(var(--site-header-height, 88px) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sc-wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--sc-ink);
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  padding: 8px 14px 24px;
+}
+.sc-wordmark span {
+  font: 500 14px var(--body);
+  color: var(--sc-muted);
+  letter-spacing: 0;
+}
+.sc-sideNav {
+  display: grid;
+  gap: 6px;
+}
+.sc-sideLink {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 16px;
+  color: var(--sc-soft);
+  text-decoration: none;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.sc-sideLink:hover {
+  background: var(--sc-surface);
+}
+.sc-sideLink[aria-current="page"] {
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font-weight: 700;
+}
+.sc-sideLink[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 24px;
+  background: var(--sc-lime);
+}
+.sc-sideLink[aria-current="page"] svg {
+  color: var(--sc-lime);
+}
+.sc .sc-createPost {
+  min-height: 48px;
+  margin: 18px 0 12px;
+  width: 100%;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.sc-sideIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sc-ink);
+  text-decoration: none;
+  padding: 12px 16px;
+  border-top: 1px solid var(--sc-border);
+}
+.sc-sideIdentity span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sc-surface-2);
+}
+.sc-sideNote {
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sc-muted);
+}
+.sc-mobileHead {
+  display: none;
+}
+.sc-mobileActions {
+  display: flex;
+}
+.sc-mobileActions a {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--sc-ink);
+}
+.sc-icon {
+  aspect-ratio: 1;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+@media (min-width: 1080px) and (max-width: 1335px) {
+  .sc-workspace {
+    margin-inline: 24px;
+  }
+}
+@media (max-width: 1079px) {
+  .sc {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+  .sc-workspace {
+    display: block;
+    padding: 0;
+    max-width: 640px;
+  }
+  .sc-sidebar {
+    display: none;
+  }
+  .sc-mobileHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 52px;
+    background: var(--sc-bg);
+    border-bottom: 1px solid var(--sc-border);
+    z-index: 95;
+    padding-inline: 12px 4px;
+  }
+  .sc-mobileHead .sc-wordmark {
+    min-height: 44px;
+    align-items: center;
+    padding: 0;
+    font-size: 24px;
+  }
+  .sc-mobileHead .sc-wordmark span {
+    font-size: 13px;
+  }
+  .sc .sc-tabbar {
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--sc-bg);
+    z-index: 100;
+  }
+  .sc .sc-tab {
+    min-height: 56px;
+    gap: 2px;
+  }
+  .sc .socialMain {
+    padding: 0 0 100px;
+  }
+  body:has(.socialShell) [class~="tngoHeader"]:not(.sc-mobileHead) {
+    display: none;
+  }
+}
+
+.sc-wordmark img {
+  width: 80px;
+  height: auto;
+  object-fit: contain;
 }

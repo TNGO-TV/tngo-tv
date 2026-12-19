@@ -335,7 +335,7 @@ test("all four brand suites inherit the same responsive primary navigation", asy
   assert.doesNotMatch(genericStyles, /(?:officialTopbar|hardyTopbar)[\s\S]{0,80}display:\s*none/);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])header\s*\{/m);
   assert.doesNotMatch(`${globals}\n${styles}`, /(?:^|[}\s])nav\s*\{/m);
-  assert.match(globals, /min-height:44px/);
+  assert.match(globals, /min-height:\s*44px/);
   assert.match(libraryStyles, /\.officialFilmSectionHead[\s\S]*?position:\s*static/);
   assert.match(libraryStyles, /\.officialPlayerHead[\s\S]*?position:\s*static/);
   assert.match(genericPage, /<BrandPage /);

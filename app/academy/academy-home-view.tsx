@@ -45,10 +45,6 @@ export function AcademyHomeView({
         <div className="tv-container">
           <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                <span>TNGO ACADEMY</span>
-              </div>
               <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
                 TNGO Academy
               </h1>

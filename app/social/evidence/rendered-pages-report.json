@@ -1,0 +1,362 @@
+[
+  {
+    "route": "/social",
+    "path": "/social",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_390.png"
+  },
+  {
+    "route": "/social/discover",
+    "path": "/social/discover",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_discover_390.png"
+  },
+  {
+    "route": "/social/flares/[flareId]",
+    "path": "/social/flares/fixture_flare_1",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_flares_flareId__390.png"
+  },
+  {
+    "route": "/social/stories/[storyId]",
+    "path": "/social/stories/fixture_story",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_stories_storyId__390.png"
+  },
+  {
+    "route": "/social/stories/create",
+    "path": "/social/stories/create",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_stories_create_390.png"
+  },
+  {
+    "route": "/social/create",
+    "path": "/social/create",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_create_390.png"
+  },
+  {
+    "route": "/social/profiles/[profileId]",
+    "path": "/social/profiles/fixture_peer",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_profiles_profileId__390.png"
+  },
+  {
+    "route": "/social/followers",
+    "path": "/social/followers",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_followers_390.png"
+  },
+  {
+    "route": "/social/notifications",
+    "path": "/social/notifications",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_notifications_390.png"
+  },
+  {
+    "route": "/social/comments/[targetId]",
+    "path": "/social/comments/fixture_flare_1",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_comments_targetId__390.png"
+  },
+  {
+    "route": "/social/bunker",
+    "path": "/social/bunker",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_bunker_390.png"
+  },
+  {
+    "route": "/social/settings",
+    "path": "/social/settings",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_settings_390.png"
+  },
+  {
+    "route": "/social/onboarding",
+    "path": "/social/onboarding",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_onboarding_390.png"
+  },
+  {
+    "route": "/social/messages",
+    "path": "/social/messages",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_messages_390.png"
+  },
+  {
+    "route": "/social/messages/[profileId]",
+    "path": "/social/messages/fixture_peer",
+    "width": 390,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_messages_profileId__390.png"
+  },
+  {
+    "route": "/social",
+    "path": "/social",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_1440.png"
+  },
+  {
+    "route": "/social/discover",
+    "path": "/social/discover",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_discover_1440.png"
+  },
+  {
+    "route": "/social/flares/[flareId]",
+    "path": "/social/flares/fixture_flare_1",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_flares_flareId__1440.png"
+  },
+  {
+    "route": "/social/stories/[storyId]",
+    "path": "/social/stories/fixture_story",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_stories_storyId__1440.png"
+  },
+  {
+    "route": "/social/stories/create",
+    "path": "/social/stories/create",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_stories_create_1440.png"
+  },
+  {
+    "route": "/social/create",
+    "path": "/social/create",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_create_1440.png"
+  },
+  {
+    "route": "/social/profiles/[profileId]",
+    "path": "/social/profiles/fixture_peer",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_profiles_profileId__1440.png"
+  },
+  {
+    "route": "/social/followers",
+    "path": "/social/followers",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_followers_1440.png"
+  },
+  {
+    "route": "/social/notifications",
+    "path": "/social/notifications",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_notifications_1440.png"
+  },
+  {
+    "route": "/social/comments/[targetId]",
+    "path": "/social/comments/fixture_flare_1",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_comments_targetId__1440.png"
+  },
+  {
+    "route": "/social/bunker",
+    "path": "/social/bunker",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_bunker_1440.png"
+  },
+  {
+    "route": "/social/settings",
+    "path": "/social/settings",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_settings_1440.png"
+  },
+  {
+    "route": "/social/onboarding",
+    "path": "/social/onboarding",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_onboarding_1440.png"
+  },
+  {
+    "route": "/social/messages",
+    "path": "/social/messages",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_messages_1440.png"
+  },
+  {
+    "route": "/social/messages/[profileId]",
+    "path": "/social/messages/fixture_peer",
+    "width": 1440,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_messages_profileId__1440.png"
+  },
+  {
+    "route": "/social",
+    "path": "/social",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_1920.png"
+  },
+  {
+    "route": "/social/discover",
+    "path": "/social/discover",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_discover_1920.png"
+  },
+  {
+    "route": "/social/flares/[flareId]",
+    "path": "/social/flares/fixture_flare_1",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_flares_flareId__1920.png"
+  },
+  {
+    "route": "/social/stories/[storyId]",
+    "path": "/social/stories/fixture_story",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_stories_storyId__1920.png"
+  },
+  {
+    "route": "/social/stories/create",
+    "path": "/social/stories/create",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_stories_create_1920.png"
+  },
+  {
+    "route": "/social/create",
+    "path": "/social/create",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_create_1920.png"
+  },
+  {
+    "route": "/social/profiles/[profileId]",
+    "path": "/social/profiles/fixture_peer",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_profiles_profileId__1920.png"
+  },
+  {
+    "route": "/social/followers",
+    "path": "/social/followers",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_followers_1920.png"
+  },
+  {
+    "route": "/social/notifications",
+    "path": "/social/notifications",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_notifications_1920.png"
+  },
+  {
+    "route": "/social/comments/[targetId]",
+    "path": "/social/comments/fixture_flare_1",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_comments_targetId__1920.png"
+  },
+  {
+    "route": "/social/bunker",
+    "path": "/social/bunker",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_bunker_1920.png"
+  },
+  {
+    "route": "/social/settings",
+    "path": "/social/settings",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_settings_1920.png"
+  },
+  {
+    "route": "/social/onboarding",
+    "path": "/social/onboarding",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_onboarding_1920.png"
+  },
+  {
+    "route": "/social/messages",
+    "path": "/social/messages",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_messages_1920.png"
+  },
+  {
+    "route": "/social/messages/[profileId]",
+    "path": "/social/messages/fixture_peer",
+    "width": 1920,
+    "problems": [],
+    "status": 200,
+    "screenshot": "_social_messages_profileId__1920.png"
+  }
+]
