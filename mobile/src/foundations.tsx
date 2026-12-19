@@ -9,48 +9,35 @@ import {
   type ImageSourcePropType,
   type TextStyle,
 } from "react-native";
-import { colors } from "./theme.ts";
+import { colors, themeColors, useThemeMode, useThemeColors } from "./theme.ts";
 import { matchesPublishedShape } from "./public-content.ts";
-import { mediaPlaceholder, type MediaPlaceholderKind } from '../../lib/domain/media-placeholders.ts';
+import {
+  mediaPlaceholder,
+  type MediaPlaceholderKind,
+} from "../../lib/domain/media-placeholders.ts";
 
-// Dark values mirror app/globals.css; light values are the light theme.
-export const palette = {
-  dark: {
-    page: colors.page,
-    text: colors.text,
-    muted: colors.muted,
-    panel: colors.panel,
-    border: colors.border,
-  },
-  light: {
-    page: "#F5F6F1",
-    text: colors.page,
-    muted: "#4B534C",
-    panel: "#FFFFFF",
-    border: "#D8DCD2",
-  },
-};
+export const palette = themeColors;
 export type Mode = keyof typeof palette;
 export const type = StyleSheet.create({
   h1: {
-    fontFamily: "PlusJakartaBold",
-    fontSize: 48,
+    fontFamily: "BarlowCondensed",
+    fontSize: 44,
     lineHeight: 50.4,
     letterSpacing: -1.5,
   },
   h2: {
-    fontFamily: "PlusJakartaBold",
-    fontSize: 32,
+    fontFamily: "BarlowCondensed",
+    fontSize: 34,
     lineHeight: 36.8,
     letterSpacing: -0.5,
   },
-  h3: { fontFamily: "PlusJakartaBold", fontSize: 24, lineHeight: 28.8 },
-  title: { fontFamily: "PlusJakartaBold", fontSize: 18, lineHeight: 22.5 },
-  body: { fontFamily: "PlusJakarta", fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: "PlusJakartaMedium", fontSize: 14, lineHeight: 19.6 },
-  nav: { fontFamily: "PlusJakartaSemi", fontSize: 15, lineHeight: 18 },
+  h3: { fontFamily: "BarlowCondensed", fontSize: 24, lineHeight: 28.8 },
+  title: { fontFamily: "InterBold", fontWeight: "700", fontSize: 18, lineHeight: 22.5 },
+  body: { fontFamily: "Inter", fontSize: 16, lineHeight: 24 },
+  small: { fontFamily: "InterMedium", fontWeight: "500", fontSize: 14, lineHeight: 19.6 },
+  nav: { fontFamily: "InterSemi", fontWeight: "600", fontSize: 15, lineHeight: 18 },
   label: {
-    fontFamily: "PlusJakartaBold",
+    fontFamily: "JetBrainsMono",
     fontSize: 12,
     lineHeight: 15.6,
     letterSpacing: 1.2,
@@ -59,7 +46,7 @@ export const type = StyleSheet.create({
 export function Copy({
   children,
   kind = "body",
-  mode = "dark",
+  mode,
   muted = false,
   lines,
   style,
@@ -71,12 +58,14 @@ export function Copy({
   lines?: number;
   style?: TextStyle;
 }) {
+  const inheritedMode = useThemeMode();
+  mode = mode === "dark" ? "dark" : inheritedMode;
   return (
     <Text
       numberOfLines={lines}
       style={[
         type[kind],
-        { color: palette[mode][muted ? "muted" : "text"] },
+        { color: palette[mode][muted ? "muted" : kind === "body" ? "body" : "text"] },
         style,
       ]}
     >
@@ -92,7 +81,7 @@ export function Action({
   disabled = false,
   dimDisabled = true,
   small = false,
-  mode = "dark",
+  mode,
   testID,
 }: {
   label: string;
@@ -105,6 +94,8 @@ export function Action({
   small?: boolean;
   mode?: Mode;
 }) {
+  const inheritedMode = useThemeMode();
+  mode = mode === "dark" ? "dark" : inheritedMode;
   return (
     <Pressable
       accessibilityRole="button"
@@ -117,11 +108,11 @@ export function Action({
         minHeight: small ? 36 : 46,
         paddingHorizontal: small ? 16 : 24,
         paddingVertical: small ? 9 : 14,
-        borderRadius: 999,
+        borderRadius: 3,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: raised
-          ? colors.raised
+          ? palette[mode].raised
           : secondary
             ? palette[mode].page
             : colors.accent,
@@ -133,7 +124,7 @@ export function Action({
       <Copy
         kind="nav"
         mode={secondary || raised ? mode : "light"}
-        style={{ fontFamily: "PlusJakartaBold" }}
+        style={{ fontFamily: "InterBold", ...(secondary || raised ? {} : { color: "#111412" }) }}
       >
         {label}
       </Copy>
@@ -147,7 +138,7 @@ export function Picture({
   width,
   alt,
   logo = false,
-  rounded = true,
+  rounded = false,
 }: {
   uri: string | null;
   ratio: number;
@@ -185,19 +176,19 @@ export function Picture({
       accessibilityLabel={alt}
       resizeMode="contain"
       onError={() => setState({ uri, valid: false })}
-      style={{ width, height: width / ratio, borderRadius: logo || !rounded ? 0 : 10 }}
+      style={{ width, height: width / ratio, borderRadius: 0 }}
     />
   );
 }
 export function EmptyMedia({
   width,
   ratio = 16 / 9,
-  rounded = true,
 }: {
   width: number;
   ratio?: number;
   rounded?: boolean;
 }) {
+  const surface = useThemeColors();
   return (
     <View
       testID="empty-media"
@@ -206,20 +197,26 @@ export function EmptyMedia({
       style={{
         width,
         height: width / ratio,
-        borderRadius: rounded ? 12 : 0,
-        backgroundColor: colors.panel,
+        borderRadius: 0,
+        backgroundColor: surface.raised,
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
       }}
-    >
-      <Mark />
-    </View>
+    ></View>
   );
 }
-export function SlotMedia({ width, kind, rounded = true }: { width: number; kind: MediaPlaceholderKind; rounded?: boolean }) {
-  const slot = mediaPlaceholder(kind), [w, h] = slot.aspect.split('/').map(Number);
-  return <View testID="empty-media" accessible accessibilityLabel={slot.label} style={{ width, height: width * h / w, borderRadius: rounded ? 10 : 0, backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}><Copy kind="small" style={{ color: colors.subdued }}>{slot.label}</Copy>{kind === 'story' && <View style={{ position: 'absolute', top: 10, left: 10, borderRadius: 999, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 5 }}><Copy kind="label" mode="light">▶ VIDEO</Copy></View>}</View>;
+export function SlotMedia({
+  width,
+  kind,
+}: {
+  width: number;
+  kind: MediaPlaceholderKind;
+  rounded?: boolean;
+}) {
+  const slot = mediaPlaceholder(kind),
+    [w, h] = slot.aspect.split("/").map(Number);
+  return <EmptyMedia width={width} ratio={w / h} />;
 }
 const icons = {
   Play: require("../assets/foundations/play.png"),
@@ -227,6 +224,11 @@ const icons = {
   ChevronRight: require("../assets/foundations/chevron-right.png"),
   Home: require("../assets/foundations/home.png"),
   Watch: require("../assets/foundations/watch.png"),
+  Feed: require("../assets/foundations/news.png"),
+  Store: require("../assets/foundations/brands.png"),
+  Events: require("../assets/foundations/academy.png"),
+  Messages: require("../assets/foundations/news.png"),
+  Notifications: require("../assets/foundations/news.png"),
   Brands: require("../assets/foundations/brands.png"),
   Academy: require("../assets/foundations/academy.png"),
   News: require("../assets/foundations/news.png"),
@@ -240,6 +242,74 @@ export function FoundationIcon({
   name: keyof typeof icons;
   selected?: boolean;
 }) {
+  const ink = selected ? colors.accent : colors.text;
+  if (name === "Messages")
+    return (
+      <View
+        accessible={false}
+        style={{
+          width: 22,
+          height: 16,
+          borderWidth: 1.5,
+          borderColor: ink,
+          borderRadius: 2,
+          overflow: "hidden",
+        }}
+      >
+        <View
+          style={{
+            width: 13,
+            height: 13,
+            borderRightWidth: 1.5,
+            borderBottomWidth: 1.5,
+            borderColor: ink,
+            transform: [{ rotate: "45deg" }],
+            position: "absolute",
+            top: -7,
+            left: 3,
+          }}
+        />
+      </View>
+    );
+  if (name === "Notifications")
+    return (
+      <View
+        accessible={false}
+        style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}
+      >
+        <View
+          style={{
+            width: 15,
+            height: 16,
+            borderWidth: 1.5,
+            borderColor: ink,
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8,
+          }}
+        />
+        <View style={{ width: 20, height: 1.5, backgroundColor: ink }} />
+        <View
+          style={{
+            width: 5,
+            height: 3,
+            borderBottomLeftRadius: 3,
+            borderBottomRightRadius: 3,
+            backgroundColor: ink,
+            marginTop: 2,
+          }}
+        />
+      </View>
+    );
+  if (name === "Events")
+    return (
+      <View
+        accessible={false}
+        style={{ width: 21, height: 20, borderWidth: 1.5, borderRadius: 2, borderColor: ink }}
+      >
+        <View style={{ height: 5, borderBottomWidth: 1.5, borderColor: ink }} />
+        <View style={{ width: 4, height: 4, backgroundColor: ink, margin: 4 }} />
+      </View>
+    );
   return (
     <Image
       source={icons[name]}
@@ -259,9 +329,7 @@ export function FoundationIcon({
 export function SocialWordmark() {
   return (
     <Image
-      source={
-        require("../assets/foundations/social-wordmark.png") as ImageSourcePropType
-      }
+      source={require("../assets/foundations/social-wordmark.png") as ImageSourcePropType}
       accessibilityLabel="TNGO"
       testID="tngo-mark"
       resizeMode="contain"
@@ -285,13 +353,15 @@ export function Chip({
   label,
   selected = false,
   onPress,
-  mode = "light",
+  mode,
 }: {
   label: string;
   selected?: boolean;
   onPress: () => void;
   mode?: Mode;
 }) {
+  const inheritedMode = useThemeMode();
+  mode = mode === "dark" ? "dark" : inheritedMode;
   return (
     <Pressable
       accessibilityRole="button"
@@ -303,7 +373,7 @@ export function Chip({
         paddingVertical: 9,
         borderWidth: 1.5,
         borderColor: palette[mode].border,
-        borderRadius: 999,
+        borderRadius: 3,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: selected ? colors.accent : palette[mode].page,
@@ -312,7 +382,7 @@ export function Chip({
       <Copy
         kind="nav"
         mode={selected ? "light" : mode}
-        style={{ fontFamily: "PlusJakartaBold" }}
+        style={{ fontFamily: "InterBold", ...(selected ? { color: "#111412" } : {}) }}
       >
         {label}
       </Copy>
@@ -324,7 +394,7 @@ export function Rail({
   items,
   width,
   render,
-  mode = "dark",
+  mode,
   more,
   sponsor,
   ratio = 16 / 9,
@@ -338,11 +408,10 @@ export function Rail({
   sponsor?: string;
   ratio?: number;
 }) {
+  const inheritedMode = useThemeMode();
+  mode = mode === "dark" ? "dark" : inheritedMode;
   return (
-    <View
-      style={{ gap: 16 }}
-      testID={`${title.toLowerCase().replaceAll(" ", "-")}-rail`}
-    >
+    <View style={{ gap: 16 }} testID={`${title.toLowerCase().replaceAll(" ", "-")}-rail`}>
       {Boolean(title || more) && (
         <View
           style={{
@@ -400,7 +469,7 @@ export function Tile({
   ratio = 16 / 9,
   width,
   onPress,
-  mode = "dark",
+  mode,
 }: {
   title: string;
   label?: string;
@@ -410,6 +479,8 @@ export function Tile({
   onPress: () => void;
   mode?: Mode;
 }) {
+  const inheritedMode = useThemeMode();
+  mode = mode === "dark" ? "dark" : inheritedMode;
   return (
     <Pressable
       accessibilityRole="button"
