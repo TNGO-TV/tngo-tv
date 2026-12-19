@@ -11,8 +11,8 @@
   --sc-soft: #2e3430;
   --sc-muted: #2e3430;
   --sc-subtle: #4b5700;
-  --sc-lime: #c5da20;
-  --sc-lime-hover: #c5da20;
+  --sc-lime: #c6d92c;
+  --sc-lime-hover: #c6d92c;
   --sc-lime-ink: #0b0d0c;
   --sc-accent-ink: #4b5700;
   color: var(--sc-ink);
@@ -895,7 +895,7 @@
   --sc-soft: #f4f5ef;
   --sc-muted: #dfe3dc;
   --sc-subtle: #dfe3dc;
-  --sc-accent-ink: #c5da20;
+  --sc-accent-ink: #c6d92c;
   --sc-border: #2e3430;
   background: #0b0d0c;
   color: #f4f5ef;

@@ -6,6 +6,12 @@ import { siteImage } from "./site-data.ts";
 import { usePublicResource } from "./public-resource.ts";
 import { PublicStatus } from "./calendar-screens.tsx";
 import { useThemeColors } from "./theme.ts";
+import {
+  TngoAcademyIcon,
+  TngoFeaturedIcon,
+  TngoRangeDayIcon,
+  TngoSquadIcon,
+} from "./icons/tngo-icons.tsx";
 import type { createTransport } from "./transport.ts";
 
 export function WatchScreen({
@@ -23,6 +29,13 @@ export function WatchScreen({
 }) {
   const colors = useThemeColors();
   const [tab, setTab] = useState("Featured");
+  // Watch sub-tabs in their fixed order; Featured opens by default.
+  const watchTabs = [
+    { name: "Squad", Icon: TngoSquadIcon },
+    { name: "Range Day", Icon: TngoRangeDayIcon },
+    { name: "Featured", Icon: TngoFeaturedIcon },
+    { name: "Academy", Icon: TngoAcademyIcon },
+  ];
   const resource = usePublicResource(
     useCallback(
       async (signal) => {
@@ -54,7 +67,7 @@ export function WatchScreen({
           borderColor: colors.border,
         }}
       >
-        {["Squad", "Range Day", "Featured", "Academy"].map((name) => (
+        {watchTabs.map(({ name, Icon }) => (
           <Pressable
             key={name}
             accessibilityRole="tab"
@@ -64,13 +77,15 @@ export function WatchScreen({
             onPress={() => setTab(name)}
             style={{
               flex: 1,
-              minHeight: 52,
+              minHeight: 60,
               justifyContent: "center",
               alignItems: "center",
+              gap: 4,
               borderBottomWidth: tab === name ? 3 : 0,
               borderColor: colors.olive,
             }}
           >
+            <Icon active={tab === name} color={tab === name ? colors.olive : colors.muted} />
             <Copy
               kind="small"
               style={{ fontSize: 12, color: tab === name ? colors.olive : colors.muted }}

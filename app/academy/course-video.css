@@ -8,7 +8,7 @@
   --panel: #111412;
   --text: #f4f5ef;
   --border: #2e3430;
-  --accent: #c5da20;
+  --accent: #c6d92c;
   background: #0b0d0c;
   color: #f4f5ef;
   padding-inline: 16px;
@@ -112,8 +112,8 @@
 .acVideoStatus button {
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid #c5da20;
-  background: #c5da20;
+  border: 1px solid #c6d92c;
+  background: #c6d92c;
   color: #111412;
   font: inherit;
   cursor: pointer;

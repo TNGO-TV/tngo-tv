@@ -57,6 +57,16 @@ import {
 import * as SecureStore from "expo-secure-store";
 import { WatchScreen } from "./watch-screen.tsx";
 import { StoreScreen } from "./store-screen.tsx";
+import {
+  TngoAlertsIcon,
+  TngoEventsIcon,
+  TngoFeedIcon,
+  TngoHomeIcon,
+  TngoMessagesIcon,
+  TngoSearchIcon,
+  TngoStoreIcon,
+  TngoWatchIcon,
+} from "./icons/tngo-icons.tsx";
 import { parseMessageInbox } from "./messages-data.ts";
 import {
   Action,
@@ -145,6 +155,14 @@ type Props = NativeStackScreenProps<Routes>;
 type Api = ReturnType<typeof createTransport>;
 const Stack = createNativeStackNavigator<Routes>();
 const tabs = ["Home", "Feed", "Watch", "Store", "Events"] as const;
+/** Bottom tab glyphs: proprietary TNGO icons on the Cinema Black bar. */
+const tabIcons = {
+  Home: TngoHomeIcon,
+  Feed: TngoFeedIcon,
+  Watch: TngoWatchIcon,
+  Store: TngoStoreIcon,
+  Events: TngoEventsIcon,
+} as const;
 const tabRoutes = {
   Home: "Home",
   Feed: "SocialFeed",
@@ -539,13 +557,13 @@ function Page({
   };
   return (
     <>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.deep }} edges={["top", "bottom"]}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.cinema }} edges={["top", "bottom"]}>
         <ThemeModeContext.Provider value="dark">
           <View
             style={{
               minHeight: 64,
               paddingHorizontal: 12,
-              backgroundColor: "#000000",
+              backgroundColor: colors.cinema,
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
@@ -579,7 +597,7 @@ function Page({
                 justifyContent: "center",
               }}
             >
-              <FoundationIcon name="Search" />
+              <TngoSearchIcon color={colors.text} />
             </Pressable>
             <HeaderMessages
               api={api}
@@ -597,7 +615,7 @@ function Page({
                 justifyContent: "center",
               }}
             >
-              <FoundationIcon name="Notifications" />
+              <TngoAlertsIcon color={colors.text} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -756,7 +774,7 @@ function Page({
                 play={(id, storyIds) => navigation.navigate("Player", { id, storyIds })}
               />
             )}
-            {route.name === "Store" && <StoreScreen />}
+            {route.name === "Store" && <StoreScreen open={(url) => void Linking.openURL(url)} />}
             {route.name === "Home" && <Home api={api} width={width - 40} open={openPublic} />}
             {route.name === "Watch" && (
               <WatchScreen
@@ -1005,35 +1023,35 @@ function Page({
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              backgroundColor: "#000000",
+              backgroundColor: colors.cinema,
             }}
           >
-            {tabs.map((name) => (
-              <Pressable
-                key={name}
-                onPress={() => navigation.navigate(tabRoutes[name])}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active === name }}
-                aria-selected={active === name}
-                accessibilityLabel={name}
-                style={{
-                  minHeight: 56,
-                  minWidth: 52,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <FoundationIcon name={name} selected={active === name} />
-                <Copy
-                  kind="small"
-                  mode="dark"
-                  style={{ fontSize: 12, color: active === name ? colors.accent : colors.muted }}
+            {tabs.map((name) => {
+              const TabIcon = tabIcons[name];
+              const ink = active === name ? colors.accent : colors.navIdle;
+              return (
+                <Pressable
+                  key={name}
+                  onPress={() => navigation.navigate(tabRoutes[name])}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active === name }}
+                  aria-selected={active === name}
+                  accessibilityLabel={name}
+                  style={{
+                    minHeight: 56,
+                    minWidth: 52,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: 4,
+                  }}
                 >
-                  {name}
-                </Copy>
-              </Pressable>
-            ))}
+                  <TabIcon active={active === name} color={ink} />
+                  <Copy kind="small" mode="dark" style={{ fontSize: 12, color: ink }}>
+                    {name}
+                  </Copy>
+                </Pressable>
+              );
+            })}
           </View>
         </ThemeModeContext.Provider>
       </SafeAreaView>
@@ -1066,7 +1084,7 @@ function HeaderMessages({
       onPress={onPress}
       style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
     >
-      <FoundationIcon name="Messages" />
+      <TngoMessagesIcon color={colors.text} />
       {!!unread && (
         <View
           style={{
@@ -1078,7 +1096,7 @@ function HeaderMessages({
             paddingHorizontal: 4,
           }}
         >
-          <Copy kind="label" style={{ color: "#111412" }}>
+          <Copy kind="label" style={{ color: colors.onAccent }}>
             {unread > 99 ? "99+" : unread}
           </Copy>
         </View>

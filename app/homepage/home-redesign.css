@@ -15,7 +15,7 @@
 }
 
 #home-exact :focus-visible {
-  outline: 2px solid #c5da20;
+  outline: 2px solid #c6d92c;
   outline-offset: 2px;
 }
 
@@ -86,7 +86,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeHeroTitle {
@@ -99,7 +99,7 @@
 }
 
 .homeHeroAccent {
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeHeroCopy {
@@ -122,7 +122,7 @@
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: #c5da20;
+  background: #c6d92c;
   flex-shrink: 0;
 }
 
@@ -166,7 +166,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeBandTitle {
@@ -215,7 +215,7 @@
 }
 
 .homeStreamCard:hover {
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 
 .homeStreamFrame {
@@ -270,7 +270,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeOriginalsBar {
@@ -319,8 +319,8 @@
 }
 
 .homeDeskLink:hover {
-  border-color: #c5da20;
-  color: #c5da20;
+  border-color: #c6d92c;
+  color: #c6d92c;
 }
 
 /* Latest News — spacious 2-column editorial showcase (lead feature + 3 stacked stories) */
@@ -365,7 +365,7 @@
 }
 
 .homeNewsLeadMedia:hover {
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 
 .homeNewsLeadImg {
@@ -391,7 +391,7 @@
 }
 
 .homeNewsLeadTitle a:hover {
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeNewsLeadDate {
@@ -401,7 +401,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeNewsLeadCopy {
@@ -461,7 +461,7 @@
 }
 
 .homeNewsThumb:hover {
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 
 .homeNewsThumbImg {
@@ -493,7 +493,7 @@
 }
 
 .homeNewsRowTitle a:hover {
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeNewsRowDate {
@@ -503,7 +503,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeNewsRowExcerpt {
@@ -553,7 +553,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeFlaresTitle {
@@ -607,7 +607,7 @@
   border-radius: 6px;
   border: 1px solid #2e3430;
   background: #0b0d0c;
-  color: #c5da20;
+  color: #c6d92c;
   flex-shrink: 0;
 }
 
@@ -615,7 +615,7 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeFlaresActionDesc {
@@ -684,7 +684,7 @@
 }
 
 .homeFlaresTab[aria-selected="true"] {
-  border-bottom-color: #c5da20;
+  border-bottom-color: #c6d92c;
   color: #ffffff;
 }
 
@@ -720,7 +720,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeFlaresCaptionCopy {
@@ -771,7 +771,7 @@
 }
 
 .homeFlaresActionBtnActive {
-  background: #c5da20;
+  background: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -785,7 +785,7 @@
 }
 
 .homeFlaresActionBtnTextActive {
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .homeFlaresRail {
@@ -823,13 +823,13 @@
 }
 
 .homeFlaresRailBtn:hover {
-  border-color: #c5da20;
-  color: #c5da20;
+  border-color: #c6d92c;
+  color: #c6d92c;
 }
 
 .homeFlaresRailBtnLime {
-  border-color: #c5da20;
-  background: #c5da20;
+  border-color: #c6d92c;
+  background: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -905,9 +905,9 @@
   color: #f4f5ef;
 }
 #home-exact :where(.tv-btn-lime) {
-  background: #c5da20;
+  background: #c6d92c;
   color: #111412;
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 .homeBandLight :where(.tv-btn-ghost) {
   color: #111412;
@@ -940,7 +940,7 @@
 .homeFlaresEditorial span {
   font-size: 14px;
   font-weight: 700;
-  color: #c5da20;
+  color: #c6d92c;
 }
 .homeFlaresEditorial p {
   margin: 0;

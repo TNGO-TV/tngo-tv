@@ -44,7 +44,7 @@ export function HomeScreen({
         />
       </View>
       <ThemeModeContext.Provider value="dark">
-        <View style={{ padding: 20, gap: 16, backgroundColor: "#000000" }} testID="home-watch">
+        <View style={{ padding: 20, gap: 16, backgroundColor: colors.cinema }} testID="home-watch">
           <Copy kind="label" mode="dark">
             On TNGO
           </Copy>

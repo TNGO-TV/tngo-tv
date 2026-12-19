@@ -3,7 +3,7 @@
   --color-tv-raised: #f6f7f4;
   --color-tv-line: #dfe3dc;
   --color-tv-muted: #2e3430;
-  --color-tv-lime: #c5da20;
+  --color-tv-lime: #c6d92c;
   --color-tv-ink: #111412;
   --panel: #ffffff;
   --raised: #f6f7f4;
@@ -360,9 +360,9 @@
 }
 
 .lnPage :where(.tv-btn-lime) {
-  background: #c5da20;
+  background: #c6d92c;
   color: #111412;
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 .lnPage :where(.tv-btn-ghost) {
   color: #111412;

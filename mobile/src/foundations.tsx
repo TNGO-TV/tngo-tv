@@ -15,6 +15,7 @@ import {
   mediaPlaceholder,
   type MediaPlaceholderKind,
 } from "../../lib/domain/media-placeholders.ts";
+import { TngoIcon, type TngoIconName } from "./icons/tngo-icons.tsx";
 
 export const palette = themeColors;
 export type Mode = keyof typeof palette;
@@ -124,7 +125,10 @@ export function Action({
       <Copy
         kind="nav"
         mode={secondary || raised ? mode : "light"}
-        style={{ fontFamily: "InterBold", ...(secondary || raised ? {} : { color: "#111412" }) }}
+        style={{
+          fontFamily: "InterBold",
+          ...(secondary || raised ? {} : { color: colors.onAccent }),
+        }}
       >
         {label}
       </Copy>
@@ -218,108 +222,53 @@ export function SlotMedia({
     [w, h] = slot.aspect.split("/").map(Number);
   return <EmptyMedia width={width} ratio={w / h} />;
 }
+/** Legacy artwork kept only for glyphs that have no proprietary TNGO icon yet. */
 const icons = {
   Play: require("../assets/foundations/play.png"),
   ChevronLeft: require("../assets/foundations/chevron-left.png"),
   ChevronRight: require("../assets/foundations/chevron-right.png"),
-  Home: require("../assets/foundations/home.png"),
-  Watch: require("../assets/foundations/watch.png"),
-  Feed: require("../assets/foundations/news.png"),
-  Store: require("../assets/foundations/brands.png"),
-  Events: require("../assets/foundations/academy.png"),
-  Messages: require("../assets/foundations/news.png"),
-  Notifications: require("../assets/foundations/news.png"),
   Brands: require("../assets/foundations/brands.png"),
-  Academy: require("../assets/foundations/academy.png"),
   News: require("../assets/foundations/news.png"),
   Account: require("../assets/foundations/account.png"),
-  Search: require("../assets/foundations/search.png"),
 };
+/** Shell glyphs drawn with the proprietary TNGO icon set (mobile/src/icons/tngo-icons.tsx). */
+export const tngoFoundationIcons = {
+  Home: "home",
+  Feed: "feed",
+  Watch: "watch",
+  Store: "store",
+  Events: "events",
+  Messages: "messages",
+  Notifications: "alerts",
+  Search: "search",
+  Academy: "academy",
+} as const satisfies Record<string, TngoIconName>;
+export type FoundationIconName = keyof typeof icons | keyof typeof tngoFoundationIcons;
 export function FoundationIcon({
   name,
   selected = false,
 }: {
-  name: keyof typeof icons;
+  name: FoundationIconName;
   selected?: boolean;
 }) {
-  const ink = selected ? colors.accent : colors.text;
-  if (name === "Messages")
+  if (name in tngoFoundationIcons)
     return (
-      <View
-        accessible={false}
-        style={{
-          width: 22,
-          height: 16,
-          borderWidth: 1.5,
-          borderColor: ink,
-          borderRadius: 2,
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            width: 13,
-            height: 13,
-            borderRightWidth: 1.5,
-            borderBottomWidth: 1.5,
-            borderColor: ink,
-            transform: [{ rotate: "45deg" }],
-            position: "absolute",
-            top: -7,
-            left: 3,
-          }}
-        />
-      </View>
-    );
-  if (name === "Notifications")
-    return (
-      <View
-        accessible={false}
-        style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center" }}
-      >
-        <View
-          style={{
-            width: 15,
-            height: 16,
-            borderWidth: 1.5,
-            borderColor: ink,
-            borderTopLeftRadius: 8,
-            borderTopRightRadius: 8,
-          }}
-        />
-        <View style={{ width: 20, height: 1.5, backgroundColor: ink }} />
-        <View
-          style={{
-            width: 5,
-            height: 3,
-            borderBottomLeftRadius: 3,
-            borderBottomRightRadius: 3,
-            backgroundColor: ink,
-            marginTop: 2,
-          }}
-        />
-      </View>
-    );
-  if (name === "Events")
-    return (
-      <View
-        accessible={false}
-        style={{ width: 21, height: 20, borderWidth: 1.5, borderRadius: 2, borderColor: ink }}
-      >
-        <View style={{ height: 5, borderBottomWidth: 1.5, borderColor: ink }} />
-        <View style={{ width: 4, height: 4, backgroundColor: ink, margin: 4 }} />
-      </View>
+      <TngoIcon
+        name={tngoFoundationIcons[name as keyof typeof tngoFoundationIcons]}
+        active={selected}
+        color={selected ? colors.accent : colors.text}
+      />
     );
   return (
     <Image
-      source={icons[name]}
+      source={icons[name as keyof typeof icons]}
       accessible={false}
       style={{
         width: 24,
         height: 24,
         tintColor: selected
           ? colors.accent
-          : name === "Search" || name === "Play" || name.startsWith("Chevron")
+          : name === "Play" || name.startsWith("Chevron")
             ? colors.text
             : colors.muted,
       }}
@@ -382,7 +331,7 @@ export function Chip({
       <Copy
         kind="nav"
         mode={selected ? "light" : mode}
-        style={{ fontFamily: "InterBold", ...(selected ? { color: "#111412" } : {}) }}
+        style={{ fontFamily: "InterBold", ...(selected ? { color: colors.onAccent } : {}) }}
       >
         {label}
       </Copy>

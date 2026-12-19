@@ -3,13 +3,18 @@ import { StyleSheet } from "react-native";
 
 export type ThemeMode = "light" | "dark";
 export type ThemePreference = ThemeMode | "system";
+/**
+ * Brand tokens. Lime #C6D92C is a fill or a dark-surface accent only: on light surfaces text uses
+ * olive #4B5700 (7.3:1 on #F6F7F4). Ink on lime is #0B0D0C (12.4:1). Cinema Black bars are #0B0D0C
+ * with #9BA59E idle (7.7:1) and #C6D92C active (12.4:1) navigation.
+ */
 export const themeColors = {
   light: {
     page: "#F6F7F4",
     deep: "#000000",
     panel: "#FFFFFF",
     raised: "#EEF0EB",
-    accent: "#C5DA20",
+    accent: "#C6D92C",
     text: "#111412",
     body: "#2E3430",
     muted: "#5C655F",
@@ -18,21 +23,27 @@ export const themeColors = {
     subdued: "#5C655F",
     olive: "#4B5700",
     tint: "#F1F6D4",
+    cinema: "#0B0D0C",
+    navIdle: "#9BA59E",
+    onAccent: "#0B0D0C",
   },
   dark: {
     page: "#0B0D0C",
     deep: "#000000",
     panel: "#141715",
     raised: "#262C28",
-    accent: "#C5DA20",
+    accent: "#C6D92C",
     text: "#F4F5EF",
     body: "#F4F5EF",
     muted: "#BBC3BC",
     border: "#262C28",
     placeholder: "#262C28",
     subdued: "#BBC3BC",
-    olive: "#C5DA20",
+    olive: "#C6D92C",
     tint: "#262C28",
+    cinema: "#0B0D0C",
+    navIdle: "#9BA59E",
+    onAccent: "#0B0D0C",
   },
 };
 // Legacy screens retain their dark tokens until their lane adopts useThemeColors.

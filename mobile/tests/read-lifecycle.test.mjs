@@ -145,6 +145,10 @@ async function screen(name) {
       Status: "Status",
       Failure: "Failure",
       CourseContent: "CourseContent",
+      TngoSquadIcon: "TngoSquadIcon",
+      TngoRangeDayIcon: "TngoRangeDayIcon",
+      TngoFeaturedIcon: "TngoFeaturedIcon",
+      TngoAcademyIcon: "TngoAcademyIcon",
       Animated: {
         Value: class {
           constructor(value) {
