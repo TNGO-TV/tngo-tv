@@ -192,8 +192,6 @@ const loadHomeView = (viewport) =>
     CalendarShowcase: () => React.createElement("div", { "data-calendar-showcase": "home" }),
     LiveBroadcastTrailer: () =>
       React.createElement("section", { "data-live-broadcast-trailer": "home" }),
-    SocialMultiDeviceStage: () =>
-      React.createElement("div", { "data-social-multi-device-stage": "home" }),
     isDirectVideoUrl: (u) => typeof u === "string" && /\.(mp4|webm)(\?|$)/i.test(u),
     useTngoAgeGate: () => ({ accepted: true, accept() {} }),
     hasCustomerSession: () => false,
@@ -322,12 +320,17 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   );
   assert.match(html, /edHomeHero/);
   assert.match(html, /data-live-broadcast-trailer="home"/);
-  for (const id of ["channels", "shop", "news", "sporting-calendar", "academy"]) {
+  for (const id of ["channels", "flares-app", "shop", "news", "sporting-calendar", "academy"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  for (const retired of ["about", "how-it-works", "flares-app", "opportunities"]) {
+  for (const retired of ["about", "how-it-works", "opportunities"]) {
     assert.doesNotMatch(html, new RegExp(`id="${retired}"`));
   }
+  assert.match(html, /Posts \(Flares\)/);
+  assert.match(html, /Stories \(Video\)/);
+  assert.match(html, /\/homepage\/tab-flare\.webp/);
+  assert.match(html, /Open TNGO Social/);
+  assert.match(html, /Claim Your @Handle/);
   for (const brandHref of [
     "/brands/berger-bullets",
     "/brands/pof-usa",

@@ -388,21 +388,52 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         ) : null}
       </div>
 
-      {/* PARTICIPATING ASSOCIATIONS AND ORGANIZERS */}
-      <div className="calShow-marqueeWrap" aria-label="Participating associations and organizers">
-        <div className="calShow-marqueeTrack">
-          {organizerItems.map((org) => (
-            <button
-              key={org.id}
-              type="button"
-              title={`Visit ${org.name}`}
-              onClick={() => openExternal(org.url)}
-              className="calShow-marqueeItem"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={org.logo} alt={org.name} loading="lazy" className="calShow-marqueeLogo" />
-            </button>
-          ))}
+      {/* PARTICIPATING ASSOCIATIONS & SANCTIONING SERIES — SEAMLESS INFINITE MARQUEE */}
+      <div className="calShow-marqueeWrap" aria-label="Sanctioning bodies and series">
+        <p className="calShow-marqueeEyebrow">SANCTIONING BODIES &amp; SERIES</p>
+        <div className="calShow-marqueeViewport">
+          <div className="calShow-marqueeTrack">
+            {[0, 1].map((dupIndex) =>
+              organizerItems.map((org) => {
+                const opticalHeights: Record<string, number> = {
+                  idpa: 32,
+                  "nrl-hunter": 38,
+                  "prs-usa": 38,
+                  "nrl-22": 40,
+                  pcsl: 40,
+                  nra: 42,
+                  "ncsa-nssa": 42,
+                  "ipsc-uspsa": 42,
+                  "nsca-championship": 44,
+                  "tactical-games": 44,
+                };
+                const h = opticalHeights[org.id] ?? 40;
+                const isDup = dupIndex === 1;
+                return (
+                  <button
+                    key={`${org.id}-${dupIndex}`}
+                    type="button"
+                    title={isDup ? undefined : `Visit ${org.name}`}
+                    tabIndex={isDup ? -1 : undefined}
+                    aria-hidden={isDup ? true : undefined}
+                    onClick={() => openExternal(org.url)}
+                    className={
+                      isDup ? "calShow-marqueeItem calShow-marqueeItemDup" : "calShow-marqueeItem"
+                    }
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={org.logo}
+                      alt={isDup ? "" : org.name}
+                      loading="eager"
+                      style={{ height: `${h}px` }}
+                      className="calShow-marqueeLogo"
+                    />
+                  </button>
+                );
+              }),
+            )}
+          </div>
         </div>
       </div>
 

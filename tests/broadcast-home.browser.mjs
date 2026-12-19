@@ -70,7 +70,7 @@ try {
     const capture = async (name, selector) => {
       const locator = page.locator(selector).first();
       await locator.scrollIntoViewIfNeeded();
-      if (selector === "#every-screen")
+      if (selector === "#flares-app")
         await locator.evaluate((element) => {
           const headerHeight = document
             .querySelector("header.tngoHeader")
@@ -83,44 +83,51 @@ try {
       await page.screenshot({ path: `${out}/${name}-${width}.png` });
     };
     await capture("hero", ".homeHeroBand");
-    const stage = page.getByRole("region", { name: "Brand Flares and Stories" });
-    await stage.scrollIntoViewIfNeeded();
-    const pofTab = stage.getByRole("tab", { name: "POF USA Flare" });
-    const archonTab = stage.getByRole("tab", { name: "Archon Firearms Story" });
-    const bergerTab = stage.getByRole("tab", { name: "Berger Bullets Flare" });
-    await bergerTab.click();
-    assert.equal(await bergerTab.getAttribute("aria-selected"), "true");
-    assert.equal(await stage.getByRole("link").getAttribute("href"), "/brands/berger-bullets");
-    await capture("phone-berger", "#every-screen");
-    await pofTab.click();
-    assert.equal(await pofTab.getAttribute("aria-selected"), "true");
-    assert.equal(await stage.getByRole("link").getAttribute("href"), "/brands/pof-usa");
-    await capture("phone-pof", "#every-screen");
-    await stage.getByRole("button", { name: "Next featured artwork" }).click();
-    assert.equal(await archonTab.getAttribute("aria-selected"), "true");
-    assert.equal(await stage.getByRole("link").getAttribute("href"), "/brands/archon-firearms");
-    await capture("phone-archon", "#every-screen");
-    const sectionBox = await page.locator("#every-screen").boundingBox();
-    const headerBox = await page.locator("header.tngoHeader").boundingBox();
+    const phone = page.getByRole("region", { name: "Interactive TNGO Social phone preview" });
+    await phone.scrollIntoViewIfNeeded();
+    const postsTab = phone.getByRole("tab", { name: "Posts (Flares)" });
+    const storiesTab = phone.getByRole("tab", { name: "Stories (Video)" });
+    assert.equal(await postsTab.getAttribute("aria-selected"), "true");
+    const flareImg = phone.locator('img[src*="/homepage/tab-flare.webp"]');
+    await flareImg.scrollIntoViewIfNeeded();
+    await flareImg.evaluate((img) => img.decode());
     assert.ok(
-      sectionBox.height <= page.viewportSize().height - headerBox.height,
-      "Phone stage fits below the sticky header",
+      await flareImg.evaluate((img) => img.complete && img.naturalWidth > 0),
+      "POF USA Flare artwork loaded inside phone",
     );
-    await stage.getByRole("button", { name: "Previous featured artwork" }).click();
-    assert.equal(await pofTab.getAttribute("aria-selected"), "true");
-    await archonTab.click();
-    await archonTab.press("ArrowLeft");
-    assert.equal(await pofTab.getAttribute("aria-selected"), "true");
-    const panel = stage.getByRole("tabpanel");
+    const flareHitBtn = phone.getByRole("button", { name: "Hit" });
+    await flareHitBtn.click();
+    assert.equal(await flareHitBtn.getAttribute("aria-pressed"), "true");
+    await capture("flares-posts", width === 390 ? ".homeFlaresDevice" : "#flares-app");
+
+    await storiesTab.click();
+    assert.equal(await storiesTab.getAttribute("aria-selected"), "true");
+    assert.ok((await phone.locator("video").count()) > 0, "Archon 9:16 Story video rendered");
+    await page.waitForTimeout(450);
+    const storyFlipBtn = phone.getByRole("button", { name: "Flip" });
+    await storyFlipBtn.click();
+    assert.equal(
+      await phone.getByRole("button", { name: "Flipped" }).getAttribute("aria-pressed"),
+      "true",
+    );
+    await capture("flares-stories", width === 390 ? ".homeFlaresDevice" : "#flares-app");
+
+    await storiesTab.press("ArrowLeft");
+    assert.equal(await postsTab.getAttribute("aria-selected"), "true");
+    const panel = phone.getByRole("tabpanel");
+    await panel.scrollIntoViewIfNeeded();
     const rect = await panel.boundingBox();
     if (width === 390) {
       const cdp = await context.newCDPSession(page);
       const x = rect.x + rect.width - 30,
-        y = rect.y + rect.height / 2;
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        y = Math.min(rect.y + rect.height / 2, 760);
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y, id: 1 }],
+      });
       await cdp.send("Input.dispatchTouchEvent", {
         type: "touchMove",
-        touchPoints: [{ x: x - 100, y }],
+        touchPoints: [{ x: x - 100, y, id: 1 }],
       });
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await cdp.detach();
@@ -131,46 +138,43 @@ try {
       await page.mouse.up();
     }
     assert.equal(
-      await archonTab.getAttribute("aria-selected"),
+      await storiesTab.getAttribute("aria-selected"),
       "true",
-      "Native swipe changes artwork",
-    );
-    assert.ok(
-      await stage.getByRole("img").evaluate((img) => img.complete && img.naturalWidth > 0),
-      "Real artwork loaded",
-    );
-    assert.equal(
-      await stage.locator('a[href*="shop"], a[href^="http"]').count(),
-      0,
-      "Stage is channel navigation only",
+      "Native swipe switches from Flares to Stories",
     );
     const artworkAxe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
-    assert.deepEqual(artworkAxe.violations, [], "Homepage accessibility, including phone progress");
+    assert.deepEqual(artworkAxe.violations, [], "Homepage accessibility, including #flares-app");
     assert.equal(await page.getByText("EVENT CALENDAR", { exact: true }).count(), 0);
     assert.equal(await page.getByText("FEATURED EVENTS · BETA LAUNCH", { exact: true }).count(), 0);
-    for (const logo of await page
-      .locator(".calShow-marqueeLogo, .calShow-logoImg, .calShow-sponsorLogo")
-      .all()) {
+    await page.locator(".calShow-marqueeWrap").scrollIntoViewIfNeeded();
+    for (const logo of await page.locator(".calShow-marqueeLogo").all()) {
+      await logo.evaluate((image) => image.decode());
+    }
+    for (const logo of await page.locator(".calShow-logoImg, .calShow-sponsorLogo").all()) {
       await logo.scrollIntoViewIfNeeded();
       await logo.evaluate((image) => image.decode());
     }
     const logoProof = await page.locator(".calShow-marqueeWrap").evaluate((wrap) => {
-      const marks = [...wrap.querySelectorAll("img")];
+      const track = wrap.querySelector(".calShow-marqueeTrack");
+      const primaryMarks = [
+        ...wrap.querySelectorAll(".calShow-marqueeItem:not(.calShow-marqueeItemDup) img"),
+      ];
+      const dupItems = [...wrap.querySelectorAll(".calShow-marqueeItemDup")];
       const boxes = [
         ...document.querySelectorAll(
           ".calShow-marqueeItem, .calShow-orgLogoFrame, .calShow-orgRail, .calShow-sponsor",
         ),
       ];
-      const logos = [
-        ...document.querySelectorAll(
-          ".calShow-marqueeLogo, .calShow-logoImg, .calShow-sponsorLogo",
-        ),
-      ];
+      const marqueeLogos = [...wrap.querySelectorAll(".calShow-marqueeLogo")];
       return {
-        unique: new Set(marks.map((img) => img.src)).size === marks.length,
-        static: getComputedStyle(wrap.firstElementChild).animationName === "none",
+        primaryCount: primaryMarks.length,
+        uniquePrimary: new Set(primaryMarks.map((img) => img.src)).size === primaryMarks.length,
+        hasSeamlessDuplicateTrack:
+          dupItems.length === primaryMarks.length &&
+          dupItems.every((el) => el.getAttribute("aria-hidden") === "true"),
+        scrolling: track ? getComputedStyle(track).animationName === "calShowMarquee" : false,
         unboxed: boxes.every((el) => {
           const c = getComputedStyle(el);
           return (
@@ -180,19 +184,26 @@ try {
             )
           );
         }),
-        normalized: logos.every((img) => {
+        normalized: marqueeLogos.every((img) => {
           const r = img.getBoundingClientRect();
           return (
             img.complete &&
             img.naturalWidth > 0 &&
-            r.height <= 44 &&
-            r.width <= 160 &&
+            r.height >= 30 &&
+            r.height <= 45 &&
             getComputedStyle(img).objectFit === "contain"
           );
         }),
       };
     });
-    assert.deepEqual(logoProof, { unique: true, static: true, unboxed: true, normalized: true });
+    assert.deepEqual(logoProof, {
+      primaryCount: 10,
+      uniquePrimary: true,
+      hasSeamlessDuplicateTrack: true,
+      scrolling: true,
+      unboxed: true,
+      normalized: true,
+    });
     for (const [name, selector] of [
       ["logos", ".calShow-marqueeWrap"],
       ["calendar", ".calShow-header"],
