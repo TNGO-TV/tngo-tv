@@ -32,7 +32,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0;
-  color: #ffffff;
+  color: #333333;
 }
 
 .ps-subtitle {
@@ -129,7 +129,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0;
-  color: #ffffff;
+  color: #333333;
 }
 
 .ps-kpi-sub {
@@ -179,7 +179,7 @@
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #141715;
-  color: #ffffff;
+  color: #333333;
   font-size: 13px;
 }
 
@@ -189,7 +189,7 @@
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #141715;
-  color: #ffffff;
+  color: #333333;
   font-size: 13px;
 }
 
@@ -241,7 +241,7 @@
   font-size: 16px;
   font-weight: 800;
   margin: 0;
-  color: #ffffff;
+  color: #333333;
 }
 
 .ps-card-hint {
@@ -301,7 +301,7 @@
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #0b0d0c;
-  color: #ffffff;
+  color: #333333;
   font-size: 14px;
   padding: 10px 12px;
   font-family: inherit;
@@ -353,7 +353,7 @@
 .ps-econ-item strong {
   display: block;
   font-size: 17px;
-  color: #ffffff;
+  color: #333333;
 }
 
 .ps-econ-item span {
@@ -447,7 +447,7 @@
   top: 6px;
   right: 6px;
   background: rgba(11, 13, 12, 0.85);
-  color: #ffffff;
+  color: #333333;
   border: none;
   width: 24px;
   height: 24px;

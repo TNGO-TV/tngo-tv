@@ -1,7 +1,7 @@
 .operationsStudio .calendarStudio .calendarLine,
 .calendarStudio .calendarField > span {
   font:
-    500 14px/1.4 "Plus Jakarta Sans",
+    500 14px/1.4 var(--body),
     sans-serif;
   min-height: 20px;
   white-space: pre-wrap;
@@ -11,9 +11,9 @@
   width: 100%;
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid #262a30;
-  background: #141619;
-  color: #9ca3af;
+  border: 1px solid #e2e4e2;
+  background: #ffffff;
+  color: #525754;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -35,9 +35,9 @@
 .calendarStudio .calendarField input {
   width: min(100%, 420px);
   min-height: 44px;
-  background: #0b0c0e;
-  border: 1px solid #262a30;
-  color: #ffffff;
+  background: #ffffff;
+  border: 1px solid #e2e4e2;
+  color: #333333;
   padding: 10px 12px;
 }
 .calendarStudio .calendarExtra,
@@ -57,9 +57,9 @@
 }
 .calendarStudio .calendarExtra input {
   min-width: 0;
-  background: #0b0c0e;
-  border: 1px solid #262a30;
-  color: #ffffff;
+  background: #ffffff;
+  border: 1px solid #e2e4e2;
+  color: #333333;
   padding: 9px 12px;
 }
 .calendarStudio .calendarActions {
@@ -72,18 +72,18 @@
   align-items: center;
   min-height: 44px;
   padding: 0 20px;
-  border: 1px solid #262a30;
-  background: #141619;
-  color: #ffffff;
+  border: 1px solid #e2e4e2;
+  background: #ffffff;
+  color: #333333;
   font:
-    700 13px/18px "Plus Jakarta Sans",
+    700 13px/18px var(--body),
     sans-serif;
   cursor: pointer;
 }
 .operationsStudio .calendarStudio .calendarActions button:first-child {
-  background: #c8e600;
-  border-color: #c8e600;
-  color: #0b0c0e;
+  background: #333333;
+  border-color: #333333;
+  color: #ffffff;
 }
 @media (max-width: 700px) {
   .calendarStudio .calendarActions {

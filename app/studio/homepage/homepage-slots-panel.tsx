@@ -282,12 +282,12 @@ export function HomepageSlotsPanel() {
             fontWeight: 800,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "var(--color-tv-lime)",
+            color: "#4b5700",
           }}
         >
           AUTO-WEBP &amp; VIDEO SLOTS · ZERO CROPPING
         </p>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#fff" }}>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#333333" }}>
           Publish Photos or Videos Straight Into Any Homepage Slot
         </h2>
         <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--color-tv-muted)" }}>
@@ -340,8 +340,8 @@ export function HomepageSlotsPanel() {
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
-                <strong style={{ fontSize: 12, color: "#fff" }}>{spec.label}</strong>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-tv-lime)" }}>
+                <strong style={{ fontSize: 12, color: "#333333" }}>{spec.label}</strong>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#4b5700" }}>
                   {spec.ratio}
                 </span>
               </div>
@@ -355,7 +355,7 @@ export function HomepageSlotsPanel() {
                     width: "100%",
                     height: 96,
                     objectFit: "contain",
-                    background: "#080a09",
+                    background: "#f7f7f7",
                     borderRadius: 6,
                     border: "1px solid var(--color-tv-line)",
                   }}
@@ -369,7 +369,7 @@ export function HomepageSlotsPanel() {
                     width: "100%",
                     height: 96,
                     objectFit: "contain",
-                    background: "#080a09",
+                    background: "#f7f7f7",
                     borderRadius: 6,
                     border: "1px solid var(--color-tv-line)",
                   }}
@@ -380,12 +380,12 @@ export function HomepageSlotsPanel() {
                     height: 96,
                     borderRadius: 6,
                     border: "1px solid rgba(200,230,0,0.4)",
-                    background: "#080a09",
+                    background: "#f7f7f7",
                     display: "grid",
                     placeItems: "center",
                     fontSize: 11,
                     fontWeight: 700,
-                    color: "var(--color-tv-lime)",
+                    color: "#4b5700",
                     padding: "0 8px",
                     textAlign: "center",
                   }}
@@ -454,8 +454,8 @@ export function HomepageSlotsPanel() {
                       fontSize: 11,
                       borderRadius: 6,
                       border: "1px solid var(--color-tv-line)",
-                      background: "#080a09",
-                      color: "#fff",
+                      background: "#f7f7f7",
+                      color: "#333333",
                     }}
                   />
                   <button

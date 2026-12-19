@@ -1,6 +1,6 @@
 .operationsStudio .studioModeration .moderationLine {
   font:
-    500 14px/1.4 "Plus Jakarta Sans",
+    500 14px/1.4 var(--body),
     sans-serif;
   min-height: 20px;
   white-space: pre-wrap;
@@ -10,9 +10,9 @@
   width: 100%;
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid #262a30;
-  color: #9ca3af;
-  background: #141619;
+  border: 1px solid #e2e4e2;
+  color: #525754;
+  background: #ffffff;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -20,7 +20,7 @@
   width: calc(100% + 2px);
 }
 .studioModeration button.moderationRow[aria-pressed="true"] {
-  border-color: #c8e600;
+  border-color: #333333;
 }
 .studioModeration .moderationActions {
   display: flex;
@@ -33,18 +33,18 @@
   align-items: center;
   height: 44px;
   padding: 0 20px;
-  border: 1px solid #262a30;
-  background: #141619;
-  color: #ffffff;
+  border: 1px solid #e2e4e2;
+  background: #ffffff;
+  color: #333333;
   font:
-    700 13px/18px "Plus Jakarta Sans",
+    700 13px/18px var(--body),
     sans-serif;
   cursor: pointer;
 }
 .operationsStudio .studioModeration .moderationActions .moderationAction:first-child {
-  background: #c8e600;
-  border-color: #c8e600;
-  color: #0b0c0e;
+  background: #333333;
+  border-color: #333333;
+  color: #ffffff;
 }
 @media (max-width: 700px) {
   .studioModeration .moderationActions {

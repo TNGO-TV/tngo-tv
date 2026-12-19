@@ -394,7 +394,7 @@ function BillingSessionPage(
       .join(" · ");
   const listed = rows.filter((row) => row.title);
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         narrow
         crumbs={[{ label: (p.area ?? AREA)[0], href: (p.area ?? AREA)[1] }, { label: p.title }]}

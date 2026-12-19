@@ -3,8 +3,8 @@
   max-height: 90dvh;
   overflow: auto;
   margin: auto;
-  color: var(--text, #fff);
-  background: var(--surface, #17191b);
+  color: var(--text, #333333);
+  background: var(--panel, #ffffff);
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--border, #555);
   border-radius: 12px;
@@ -29,7 +29,7 @@
   width: 100%;
   box-sizing: border-box;
   color: inherit;
-  background: var(--surface, #202226);
+  background: var(--panel, #ffffff);
   border: 1px solid var(--border, #666);
   border-radius: 0.3rem;
   padding: 0.6rem;
@@ -90,14 +90,14 @@
   padding: 14px 16px;
   border: 1px solid var(--color-tv-line);
   background: var(--color-tv-ink);
-  color: #ffffff;
+  color: #333333;
   font: inherit;
   font-size: 14px;
   text-align: start;
   cursor: pointer;
 }
 .newsDesk .deskList button:hover {
-  border-color: var(--color-tv-lime);
+  border-color: #333333;
 }
 .newsDesk .deskEmpty {
   color: var(--color-tv-muted);
@@ -106,8 +106,8 @@
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  background: var(--color-tv-lime);
-  color: var(--color-tv-ink);
+  background: #333333;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;

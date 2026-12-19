@@ -48,7 +48,7 @@ export default async function StudioLayout({ children }: { children: React.React
     if (!canBootstrap) notFound();
   }
   return (
-    <div className="operationsStudio">
+    <div className="operationsStudio tv-surface-light">
       <StudioNavigation />
       <div className="operationsStudioContent">{children}</div>
     </div>

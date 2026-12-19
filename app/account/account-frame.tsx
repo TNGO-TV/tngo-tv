@@ -50,7 +50,7 @@ const ACCOUNT_DESTINATIONS = [
 
 function AccountHub({ view }: { view: View }) {
   return (
-    <main className="execMain tv-surface" id="main-content">
+    <main className="execMain tv-surface tv-surface-light" id="main-content">
       <header className="execHeader">
         <div>
           <h1>{view.name || "TNGO member"}</h1>

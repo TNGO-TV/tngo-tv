@@ -67,14 +67,14 @@
   font-size: 11px;
 }
 .partnerStudioAlert.error {
-  border-color: #87392e;
-  background: #24110e;
-  color: #ffc5bc;
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
 }
 .partnerStudioAlert.success {
-  border-color: #5e6e32;
-  background: #141c0c;
-  color: #ddff75;
+  border-color: #c8d68a;
+  background: #f5f9e6;
+  color: #3b4600;
 }
 .partnerStudioMetrics {
   display: grid;
@@ -279,8 +279,8 @@
 }
 .partnerRegistryTop i {
   font-style: normal;
-  border: 1px solid #59662f;
-  color: #d8ff55;
+  border: 1px solid #c8d68a;
+  color: #3b4600;
   font-size: 7px;
   letter-spacing: 0.08em;
   padding: 4px 6px;
@@ -289,7 +289,7 @@
 .partnerRegistryTop i.paused,
 .partnerRegistryTop i.archived {
   border-color: #695548;
-  color: #d7a882;
+  color: #78350f;
 }
 .partnerRegistryTop i.draft {
   border-color: var(--border);
@@ -329,8 +329,8 @@
   padding: 7px 9px;
 }
 .partnerRegistryActions button.danger {
-  border-color: #67362f;
-  color: #ff9a8b;
+  border-color: #fecaca;
+  color: #991b1b;
 }
 .partnerRegistryEmpty {
   border: 1px dashed var(--border);

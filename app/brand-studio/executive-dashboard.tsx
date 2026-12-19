@@ -74,8 +74,8 @@ export function MixReport({
                   role="img"
                   aria-label={`${row.label}: ${row.count}, ${percent.toFixed(1)} percent`}
                 >
-                  <rect width="400" height="12" rx="6" fill="#303830" />
-                  <rect width={percent * 4} height="12" rx="6" fill="#d2ef85" />
+                  <rect width="400" height="12" rx="6" fill="#eaedea" />
+                  <rect width={percent * 4} height="12" rx="6" fill="#333333" />
                 </svg>
               </li>
             );

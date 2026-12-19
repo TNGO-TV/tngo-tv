@@ -37,7 +37,7 @@ export default async function PageTemplatesPage() {
     .flatMap((item) => item.channels.flatMap((channel) => channel.actions))
     .find((action) => action.mode === "read");
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         narrow
         crumbs={[{ label: "Account", href: "/account" }, { label: "My pages & templates" }]}

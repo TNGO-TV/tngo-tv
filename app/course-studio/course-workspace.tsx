@@ -458,7 +458,7 @@ export default function CourseWorkspace({
 
   if (!course)
     return (
-      <div className="tv-surface csStudio">
+      <div className="tv-surface tv-surface-light csStudio">
         <PageHead
           eyebrow="TNGO Academy"
           title="Course Studio"
@@ -1324,7 +1324,7 @@ export default function CourseWorkspace({
   );
 
   return (
-    <div className="tv-surface csStudio">
+    <div className="tv-surface tv-surface-light csStudio">
       <section className="tv-section csHead">
         <div className="tv-container">
           <button type="button" className="tv-btn-ghost csBack" onClick={leave}>

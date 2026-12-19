@@ -18,7 +18,7 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
     ? "Account access is unavailable."
     : notice || (isLoaded && isSignedIn && !data ? "Loading settings…" : "");
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         narrow
         crumbs={[{ label: "Account", href: "/account" }, { label: "Settings" }]}

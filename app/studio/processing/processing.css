@@ -106,7 +106,7 @@
 .processingError {
   border-left: 3px solid #ff8e7c;
   padding: 12px;
-  color: #ffb4a7;
+  color: #991b1b;
 }
 .processingPage :focus-visible {
   outline: 3px solid var(--accent);

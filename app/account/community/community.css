@@ -1,9 +1,24 @@
 /* /account/community: profile and verification. Tokens and buttons come from access-kit/access.css (.wl). */
 
-.cm {
+.cm,
+.execDashboard .cm {
+  --ax-bg: #f7f7f7;
+  --ax-surface: #ffffff;
+  --ax-field: #ffffff;
+  --ax-ink: #333333;
+  --ax-soft: #333333;
+  --ax-muted: #525754;
+  --ax-border: #e2e4e2;
+  --ax-border-strong: #cfd3cf;
+  --ax-lime: #333333;
+  --ax-lime-hover: #222222;
+  --ax-lime-ink: #ffffff;
+  --ax-mono: var(--body), system-ui, -apple-system, sans-serif;
   display: block;
   min-height: 70vh;
   padding: 40px 0 72px;
+  background: #f7f7f7;
+  color: #333333;
   font-size: 16px;
   line-height: 1.55;
 }
@@ -15,10 +30,11 @@
 
 .cm-head h1 {
   margin: 0 0 12px;
-  font-size: clamp(32px, 4.6vw, 56px);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  color: #333333;
 }
 
 .cm-head > p:last-child {
@@ -30,14 +46,15 @@
   margin: 0 0 20px;
   padding: 12px 16px;
   border: 1px solid var(--ax-border-strong);
-  border-left: 3px solid var(--ax-lime);
+  border-left: 3px solid #c6d92c;
+  border-radius: 8px;
   background: var(--ax-surface);
   color: var(--ax-soft);
 }
 
 .cm-grid {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
 @media (min-width: 1024px) {
@@ -50,18 +67,19 @@
 .cm-card {
   padding: 24px;
   border: 1px solid var(--ax-border);
+  border-radius: 10px;
   background: var(--ax-surface);
 }
 
 @media (min-width: 768px) {
   .cm-card {
-    padding: 32px;
+    padding: 28px;
   }
 }
 
 .cm-step {
   margin: 0 0 8px;
-  color: var(--ax-lime);
+  color: #4b5700;
   font-family: var(--ax-mono);
   font-size: 12px;
   font-weight: 700;
@@ -69,9 +87,10 @@
 
 .cm-card h2 {
   margin: 0 0 20px;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: #333333;
 }
 
 .cm-form {
@@ -84,10 +103,11 @@
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
+  color: #333333;
 }
 
 .cm-field small {
-  color: #b5beb7;
+  color: #525754;
   font-weight: 500;
 }
 
@@ -97,7 +117,7 @@
   min-height: 48px;
   padding: 12px 14px;
   border: 1px solid var(--ax-border-strong);
-  border-radius: 0;
+  border-radius: 8px;
   background: var(--ax-field);
   color: var(--ax-ink);
   font: inherit;
@@ -130,11 +150,12 @@
   padding: 0;
   font-size: 14px;
   font-weight: 600;
+  color: #333333;
 }
 
 .cm-interests legend span {
   margin-left: 6px;
-  color: #b5beb7;
+  color: #525754;
   font-weight: 500;
 }
 
@@ -151,6 +172,7 @@
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--ax-border-strong);
+  border-radius: 8px;
   background: var(--ax-field);
   color: var(--ax-soft);
   font-size: 14px;
@@ -158,9 +180,9 @@
 }
 
 .cm-interests label[data-checked] {
-  border-color: var(--ax-lime);
-  background: rgba(200, 230, 0, 0.1);
-  color: var(--ax-ink);
+  border-color: #333333;
+  background: #333333;
+  color: #ffffff;
 }
 
 .cm-interests input {
