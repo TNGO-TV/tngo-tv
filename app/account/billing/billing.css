@@ -14,8 +14,9 @@
 }
 .creatorBilling button {
   background: var(--color-tv-lime);
-  color: var(--color-tv-ink);
+  color: #222222;
   border: 1px solid var(--color-tv-lime);
+  border-radius: 8px;
   padding: 11px 16px;
   font: inherit;
   font-weight: 700;

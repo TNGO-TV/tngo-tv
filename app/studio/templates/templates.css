@@ -13,7 +13,7 @@
 .templateWorkspace .templateJumpLinks a {
   padding: 8px 14px;
   border: 1px solid var(--color-tv-line);
-  color: #ffffff;
+  color: #333333;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -43,7 +43,7 @@
 .templateWorkspace .templateCard h3,
 .templateWorkspace .templateCard h4 {
   margin: 0 0 8px;
-  color: #ffffff;
+  color: #333333;
 }
 .templateWorkspace .templatePreview summary {
   display: list-item;

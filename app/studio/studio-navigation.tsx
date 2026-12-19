@@ -135,7 +135,7 @@ export function StudioNavigation() {
             className="operationsMobileBrand"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/tngo-white.png" alt="TNGO" />
+            <img src="/branding/tngo-charcoal.png" alt="TNGO" />
             <span className="operationsBadge">STUDIO</span>
           </Link>
         </div>
@@ -167,10 +167,10 @@ export function StudioNavigation() {
             onClick={() => setDrawerOpen(false)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/tngo-white.png" alt="TNGO" />
+            <img src="/branding/tngo-charcoal.png" alt="TNGO" />
             <span className="operationsBadge">STUDIO</span>
           </Link>
-          <p className="operationsSidebarSub">Operations Control Room</p>
+          <p className="operationsSidebarSub">Production Studio</p>
         </div>
 
         <nav className="operationsSidebarNav" aria-label="Operations Studio areas">

@@ -16,10 +16,8 @@ export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
       <header className="scms-topbar">
         <div className="scms-topbarInner">
           <div className="scms-brand">
-            <span className="scms-pill">SHOP.TNGO.TV / CMS</span>
-            <h1 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-              TNGO Store Control Room
-            </h1>
+            <span className="scms-pill">STORE CMS</span>
+            <h1 className="scms-title">TNGO Store</h1>
           </div>
 
           <div className="scms-tabs" role="tablist" aria-label="Store CMS workspaces">
@@ -31,7 +29,7 @@ export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
               onClick={() => setWorkspace("storefront")}
               className="scms-tab"
             >
-              Storefront Design &amp; Upsells
+              Storefront
             </button>
             <button
               type="button"
@@ -41,7 +39,7 @@ export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
               onClick={() => setWorkspace("products")}
               className="scms-tab"
             >
-              Products, Inventory &amp; CSV ({products.length})
+              Products ({products.length})
             </button>
             <button
               type="button"
@@ -51,10 +49,10 @@ export function ShopCmsShell({ products }: { products: StorefrontProduct[] }) {
               onClick={() => setWorkspace("dealers")}
               className="scms-tab"
             >
-              FFL Dealer Directory
+              FFL Dealers
             </button>
             <Link href="/shop" className="scms-tab inline-flex items-center">
-              View Live Store ↗
+              View Store ↗
             </Link>
           </div>
         </div>

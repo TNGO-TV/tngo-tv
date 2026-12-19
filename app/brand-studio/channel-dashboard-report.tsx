@@ -48,10 +48,10 @@ function Velocity({
             role="img"
             aria-label={`${title}, ${rows[0].day} to ${rows.at(-1)?.day}. Daily values in the table below.`}
           >
-            <path d="M24 30H576M24 90H576M24 150H576" stroke="#333a34" fill="none" />
+            <path d="M24 30H576M24 90H576M24 150H576" stroke="#e2e4e2" fill="none" />
             <polyline
               points={points}
-              stroke="#d2ef85"
+              stroke="#333333"
               strokeWidth="3"
               fill="none"
               strokeLinejoin="round"

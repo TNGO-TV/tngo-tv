@@ -66,7 +66,7 @@ export default async function BillingPage() {
     ];
   }
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         narrow
         crumbs={[{ label: "Account", href: "/account" }, { label: "Billing" }]}

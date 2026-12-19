@@ -13,10 +13,10 @@
   line-height: 1.6;
 }
 .studioOwners p[role="alert"] {
-  color: #ffc4ba;
+  color: #991b1b;
 }
 .studioOwners p[role="status"] {
-  color: #e3f57a;
+  color: #3b4600;
 }
 .studioOwners ul {
   margin: 12px 0 0;
@@ -64,8 +64,10 @@
   padding: 10px 12px;
   border: 1px solid var(--studio-line);
   background: var(--studio-bg);
-  color: #fff;
-  font: 400 14px/1.4 "Plus Jakarta Sans", var(--body);
+  color: #333333;
+  font:
+    400 14px/1.4 var(--body),
+    var(--body);
   outline: none;
 }
 .studioOwners input:focus {
@@ -76,8 +78,10 @@
   padding: 0 16px;
   border: 1px solid var(--studio-line);
   background: var(--studio-panel);
-  color: #fff;
-  font: 600 13px/1 "Plus Jakarta Sans", var(--body);
+  color: #333333;
+  font:
+    600 13px/1 var(--body),
+    var(--body);
   cursor: pointer;
 }
 .studioOwners button:hover:not(:disabled) {

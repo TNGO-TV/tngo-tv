@@ -81,7 +81,11 @@ export function BrandPacksClient() {
   }
 
   return (
-    <main id="main-content" className="tv-surface" style={{ padding: "24px 20px 64px" }}>
+    <main
+      id="main-content"
+      className="tv-surface tv-surface-light"
+      style={{ padding: "24px 20px 64px" }}
+    >
       <div className="tv-container">
         <header
           style={{
@@ -205,7 +209,7 @@ export function BrandPacksClient() {
                           pack.status === "published"
                             ? "rgba(198,217,44,0.18)"
                             : "rgba(255,255,255,0.1)",
-                        color: pack.status === "published" ? "#c6d92c" : "#ffffff",
+                        color: pack.status === "published" ? "#4b5700" : "#333333",
                         marginBottom: 6,
                       }}
                     >

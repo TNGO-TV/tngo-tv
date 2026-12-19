@@ -94,16 +94,16 @@ export function FflImporterPanel() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6 text-white">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6 text-[#333333]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-          <p className="tv-mono text-xs font-bold tracking-widest text-[#c8e600]">
+          <p className="tv-mono text-xs font-bold tracking-widest text-[#4b5700]">
             OWNED US FFL DIRECTORY · ZERO MONTHLY SAAS FEE
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#333333]">
             Monthly ATF FFL Database Importer
           </h2>
-          <p className="mt-1 text-sm text-white/70">
+          <p className="mt-1 text-sm text-[#525754]">
             Drop the official ATF monthly FFL CSV/TXT file (or your custom dealer CSV). Retail
             transfer-eligible Types 01/02/07/08/09 are automatically filtered, deduplicated, and
             published live to the dealer map.
@@ -115,45 +115,47 @@ export function FflImporterPanel() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-lg border border-white/10 bg-[#141715] p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-white/50">
+        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
+          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
             Active Dealers
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-white">
+          <p className="mt-1 text-2xl font-extrabold text-[#333333]">
             {stats ? stats.totalActive.toLocaleString() : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-white/10 bg-[#141715] p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-white/50">
+        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
+          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
             States Covered
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#c8e600]">
+          <p className="mt-1 text-2xl font-extrabold text-[#4b5700]">
             {stats ? stats.stateCount : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-white/10 bg-[#141715] p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-white/50">
+        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
+          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
             FFL On File
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-white">
+          <p className="mt-1 text-2xl font-extrabold text-[#333333]">
             {stats ? stats.onFileCount.toLocaleString() : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-white/10 bg-[#141715] p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-white/50">
+        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
+          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
             Preferred FFLs
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-white">
+          <p className="mt-1 text-2xl font-extrabold text-[#333333]">
             {stats ? stats.preferredCount.toLocaleString() : "—"}
           </p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-dashed border-white/20 bg-[#111412] p-6">
+      <div className="rounded-xl border border-dashed border-[#cfd3cf] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-bold text-white">Select ATF Monthly File (.csv or .txt)</p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="text-sm font-bold text-[#333333]">
+              Select ATF Monthly File (.csv or .txt)
+            </p>
+            <p className="mt-1 text-xs text-[#525754]">
               Supports official ATF columns (LIC_REGN..LIC_SEQN, LICENSE_NAME, BUSINESS_NAME,
               PREMISE_*) and simplified CSVs (license_number, business_name, street, city, state,
               zip, phone, latitude, longitude, ffl_on_file, preferred).
@@ -176,14 +178,14 @@ export function FflImporterPanel() {
         </div>
 
         {statusNote ? (
-          <p className="mt-4 rounded-lg border border-[#c8e600]/40 bg-[#c8e600]/10 px-4 py-3 text-xs font-semibold text-[#e6f76a]">
+          <p className="mt-4 rounded-lg border border-[#c8d68a] bg-[#f5f9e6] px-4 py-3 text-xs font-semibold text-[#3b4600]">
             {statusNote}
           </p>
         ) : null}
 
         {parsed && parsed.dealers.length > 0 ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <span className="text-xs text-white/75">
+            <span className="text-xs text-[#525754]">
               File: <strong>{parsed.fileName}</strong> ·{" "}
               <strong>{parsed.dealers.length.toLocaleString()}</strong> dealers queued
             </span>

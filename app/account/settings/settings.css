@@ -197,23 +197,25 @@
   width: fit-content;
   min-height: 36px;
   padding: 9px 16px;
+  border-radius: 8px;
   font:
-    700 15px/18px "Plus Jakarta Sans",
+    700 15px/18px var(--body),
     sans-serif;
-  border: 0;
-  background: var(--color-tv-lime);
-  color: var(--color-tv-ink);
+  border: 1px solid #333333;
+  background: #333333;
+  color: #ffffff;
   cursor: pointer;
 }
 .settingsExtras .settingsSecondary {
-  background: var(--color-tv-raised);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #cfd3cf;
+  color: #333333;
   text-decoration: none;
 }
 .settingsExtras .settingsOutline {
-  background: none;
-  border: 1.5px solid var(--color-tv-line);
-  color: #ffffff;
+  background: #ffffff;
+  border: 1.5px solid #cfd3cf;
+  color: #333333;
 }
 .settingsExtras .settingsChoice button {
   display: flex;
@@ -224,11 +226,11 @@
   color: var(--color-tv-muted);
   padding: 0;
   font:
-    600 15px/18px "Plus Jakarta Sans",
+    600 15px/18px var(--body),
     sans-serif;
   min-height: 29px;
   cursor: pointer;
 }
 .settingsExtras .settingsChoice button[aria-pressed="true"] {
-  color: #ffffff;
+  color: #333333;
 }
