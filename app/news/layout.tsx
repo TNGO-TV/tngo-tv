@@ -3,7 +3,7 @@ import { EditorialTvNavigation } from "../editorial/tv-navigation";
 
 export default function NewsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div id="ed-surface" className="min-h-screen bg-[#0B0C0E] text-white">
+    <div id="ed-surface" className="min-h-screen bg-white text-[#333333]">
       <AgeGateBoundary />
       {children}
       <EditorialTvNavigation />

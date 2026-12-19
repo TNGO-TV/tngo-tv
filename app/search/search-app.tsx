@@ -50,16 +50,14 @@ export function SearchApp() {
   }, [engaged, query, tab, retry]);
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <section className="tv-container py-10 lg:py-14">
         <header className="border-b border-tv-line pb-8">
           <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
             <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
             <span>TNGO CATALOGUE SEARCH</span>
           </div>
-          <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
-            Search
-          </h1>
+          <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">Search</h1>
 
           <div className="mt-6 max-w-2xl">
             <input
@@ -111,7 +109,7 @@ export function SearchApp() {
             <div className="sr-alert" role="alert">
               {error === "Sign in" ? (
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-sm text-[#D1D5DB]">
+                  <p className="text-sm text-tv-muted">
                     Sign in with your TNGO account to search films, courses, brands, and news.
                   </p>
                   <Link
@@ -124,7 +122,7 @@ export function SearchApp() {
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-sm text-[#D1D5DB]">Search is temporarily unavailable.</p>
+                  <p className="text-sm text-tv-muted">Search is temporarily unavailable.</p>
                   <button
                     type="button"
                     className="tv-btn-lime"

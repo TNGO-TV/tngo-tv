@@ -18,7 +18,7 @@ export default async function AcademyLibraryPage() {
   ]);
   const progress = new Map(courses.map((course) => [course.id, course.progressPercent]));
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: "My learning" }]}
         eyebrow="Academy"

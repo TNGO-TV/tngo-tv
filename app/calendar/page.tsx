@@ -40,7 +40,7 @@ export default async function CalendarPage() {
   });
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <CalendarSchema events={d1Events} />
       <section className="border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
@@ -58,7 +58,10 @@ export default async function CalendarPage() {
               </div>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {d1Events.map((event) => (
-                  <article key={event.id} className="flex flex-col border border-tv-line bg-tv-panel">
+                  <article
+                    key={event.id}
+                    className="flex flex-col border border-tv-line bg-tv-panel"
+                  >
                     <Link
                       href={`/calendar/${encodeURIComponent(event.id)}`}
                       className="group flex flex-1 flex-col transition-colors hover:border-tv-lime"

@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function SearchPage() {
   return (
-    <div className="min-h-screen bg-[#0B0C0E] text-white">
+    <div className="min-h-screen bg-white text-[#333333]">
       <AgeGateBoundary />
       <SearchApp />
     </div>

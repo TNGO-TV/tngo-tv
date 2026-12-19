@@ -151,7 +151,7 @@ export async function ArticleFrame({
       : null;
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       {/* 1. NEWSROOM DESK SUB-NAVIGATION BAR */}
       <nav aria-label="TNGO Newsroom sections" className="nw-desk-bar">
         <div className="tv-container">
@@ -223,7 +223,7 @@ export async function ArticleFrame({
 
               {/* Headline, Standfirst & Byline */}
               <header className="mb-7">
-                <h1 className="text-3xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-4xl">
+                <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl">
                   {article.headline}
                 </h1>
                 {article.blurb ? (

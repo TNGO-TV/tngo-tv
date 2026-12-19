@@ -100,7 +100,7 @@ export default async function NewsIndexPage() {
   const sideStories = feed.side.slice(0, 4);
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       {/* NEWSROOM DESK BAR */}
       <nav aria-label="TNGO Newsroom sections" className="nw-desk-bar">
         <div className="tv-container">
@@ -141,7 +141,7 @@ export default async function NewsIndexPage() {
                 <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                 <span>INDEPENDENT EDITORIAL DESK</span>
               </div>
-              <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl">
+              <h1 className="mt-2 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
                 TNGO Newsroom
               </h1>
             </div>

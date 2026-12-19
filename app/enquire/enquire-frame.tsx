@@ -172,7 +172,7 @@ function EnquiryForm({
           : `Enquiries for ${route.label} are unavailable right now. Please try again later.`);
 
   return (
-    <div className="tv-surface">
+    <div className="tv-surface tv-surface-light">
       <form id={FORM_ID} onSubmit={submit} hidden>
         <input name="website" tabIndex={-1} autoComplete="off" />
       </form>
@@ -184,7 +184,7 @@ function EnquiryForm({
               <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
               <span>TNGO DESK ROUTING · CONTACT</span>
             </div>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <h1 className="mt-2 text-3xl font-bold text-white sm:text-5xl">
               Contact the TNGO Team
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-tv-muted sm:text-base">
@@ -204,8 +204,8 @@ function EnquiryForm({
                   role={reference ? "status" : "alert"}
                   className={`mb-6 border px-4 py-3 text-sm font-medium ${
                     reference
-                      ? "border-tv-lime bg-tv-ink text-tv-lime"
-                      : "border-[#7F1D1D] bg-[#1F1214] text-[#FCA5A5]"
+                      ? "border-tv-lime bg-tv-raised text-tv-lime"
+                      : "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
                   }`}
                 >
                   {status}

@@ -30,7 +30,7 @@ export default async function PolicyPage({ params, searchParams }: Props) {
   return (
     <main
       id="main-content"
-      className="tv-surface"
+      className="tv-surface tv-surface-light"
       data-policy-version={document.version}
       data-policy-status={document.status}
       data-policy-sha256={document.sha256}
@@ -64,7 +64,7 @@ export default async function PolicyPage({ params, searchParams }: Props) {
               <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 {version}
               </div>
-              <h1 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-4xl">
+              <h1 className="mt-2 text-3xl font-bold leading-tight text-white sm:text-4xl">
                 {heading}
               </h1>
             </header>

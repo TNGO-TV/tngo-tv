@@ -1,24 +1,24 @@
 /* TNGO Social chrome and first run, in the matte broadcast charcoal system. */
 
 .sc {
-  --sc-bg: #f4f5ef;
+  --sc-bg: #ffffff;
   --sc-surface: #ffffff;
-  --sc-surface-2: #f6f7f4;
+  --sc-surface-2: #f7f7f7;
   --sc-field: #ffffff;
-  --sc-border: #dfe3dc;
-  --sc-border-strong: #2e3430;
-  --sc-ink: #111412;
-  --sc-soft: #2e3430;
-  --sc-muted: #2e3430;
+  --sc-border: #e2e4e2;
+  --sc-border-strong: #333333;
+  --sc-ink: #333333;
+  --sc-soft: #4b504d;
+  --sc-muted: #525754;
   --sc-subtle: #4b5700;
   --sc-lime: #c6d92c;
-  --sc-lime-hover: #c6d92c;
-  --sc-lime-ink: #0b0d0c;
+  --sc-lime-hover: #d4e63b;
+  --sc-lime-ink: #222222;
   --sc-accent-ink: #4b5700;
   color: var(--sc-ink);
   --sc-mono: var(--body), sans-serif;
   background: var(--sc-bg);
-  font-family: "Plus Jakarta Sans", var(--body), system-ui, sans-serif;
+  font-family: var(--body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   padding-bottom: 0;
 }
@@ -38,9 +38,9 @@
   position: sticky;
   top: var(--site-header-h, 0px);
   z-index: 40;
-  background: rgba(11, 12, 14, 0.92);
+  background: #333333;
   backdrop-filter: none;
-  border-bottom: 1px solid var(--sc-border);
+  border-bottom: 1px solid #4a4a4a;
 }
 
 .sc-headerInner {
@@ -883,20 +883,20 @@
   object-fit: contain;
 }
 
-/* Navigation stays dark independently of the light feed. */
+/* Navigation stays TNGO Logo Charcoal independently of the crisp white feed. */
 .sc-header,
 .sc-tabbar,
 .sc-mobileHead,
 .sc-sidebar {
-  --sc-bg: #0b0d0c;
-  --sc-surface: #111412;
-  --sc-field: #111412;
-  --sc-ink: #f4f5ef;
-  --sc-soft: #f4f5ef;
-  --sc-muted: #dfe3dc;
-  --sc-subtle: #dfe3dc;
+  --sc-bg: #333333;
+  --sc-surface: #2b2b2b;
+  --sc-field: #2b2b2b;
+  --sc-ink: #ffffff;
+  --sc-soft: #f0f2f0;
+  --sc-muted: #e0e2e0;
+  --sc-subtle: #d4d7d4;
   --sc-accent-ink: #c6d92c;
-  --sc-border: #2e3430;
-  background: #0b0d0c;
-  color: #f4f5ef;
+  --sc-border: #4a4a4a;
+  background: #333333;
+  color: #ffffff;
 }

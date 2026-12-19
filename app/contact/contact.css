@@ -1,18 +1,19 @@
 .contactPage {
-  max-width: 1200px;
-  margin: auto;
-  padding: 64px 24px 80px;
-  color: var(--text);
+  width: 100%;
+  background: #ffffff;
+  color: #333333;
+  padding: 64px max(24px, calc((100% - 1200px) / 2)) 80px;
 }
 .contactPage h1 {
-  font-size: clamp(40px, 6vw, 72px);
-  line-height: 1;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.08;
   margin: 0 0 20px;
+  color: #333333;
 }
 .contactPage p {
   font-size: 18px;
   line-height: 1.6;
-  color: var(--muted);
+  color: #4b504d;
   max-width: 60ch;
 }
 .contactGrid {
@@ -22,22 +23,24 @@
   margin-top: 48px;
 }
 .contactGrid section {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid #e2e4e2;
   padding-top: 24px;
 }
 .contactGrid h2 {
-  font-size: 32px;
+  font-size: 28px;
   margin: 0;
+  color: #333333;
 }
 .contactGrid a {
   display: block;
   padding-block: 12px;
-  color: var(--accent);
+  color: #4b5700;
   font-size: 16px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .contactGrid a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #4b5700;
   outline-offset: 4px;
 }
 @media (max-width: 600px) {
@@ -51,6 +54,7 @@
 }
 
 .contactSupportAddress {
-  color: var(--accent);
+  color: #4b5700;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }

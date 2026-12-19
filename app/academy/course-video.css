@@ -5,12 +5,12 @@
   aspect-ratio: 9 / 16;
 }
 .acStudyControls {
-  --panel: #111412;
-  --text: #f4f5ef;
-  --border: #2e3430;
+  --panel: #2a2a2a;
+  --text: #ffffff;
+  --border: #4a4a4a;
   --accent: #c6d92c;
-  background: #0b0d0c;
-  color: #f4f5ef;
+  background: #333333;
+  color: #ffffff;
   padding-inline: 16px;
   font-size: 14px;
   display: grid;

@@ -34,7 +34,7 @@ export function CalendarEventView({
   related: CalendarEvent[];
 }) {
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <CalendarSchema events={[event]} />
       <article className="py-10 lg:py-14">
         <div className="tv-container max-w-4xl">

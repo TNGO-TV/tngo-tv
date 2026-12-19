@@ -43,7 +43,7 @@ export default async function BrandDirectoryPage() {
     });
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       {/* 1. HERO */}
       <section className="border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
@@ -53,7 +53,7 @@ export default async function BrandDirectoryPage() {
                 <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
                 <span>OFFICIAL BRAND CHANNELS</span>
               </div>
-              <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
+              <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
                 Brands
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
@@ -118,14 +118,14 @@ export default async function BrandDirectoryPage() {
       </section>
 
       {/* 2. OFFICIAL BRAND CHANNELS DIRECTORY */}
-      <section id="directory" className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
+      <section id="directory" className="border-b border-tv-line bg-tv-raised py-12 lg:py-16">
         <div className="tv-container">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
             <div>
               <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
                 VERIFIED DIRECTORY
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
                 Official Brand Channels
               </h2>
             </div>

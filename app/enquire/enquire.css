@@ -4,18 +4,18 @@
   gap: 6px;
 }
 .enq-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #d1d5db;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333333;
   letter-spacing: 0.02em;
 }
 .enq-input,
 .enq-select,
 .enq-textarea {
   width: 100%;
-  background-color: #0b0c0e;
-  border: 1px solid #262a30;
-  color: #ffffff;
+  background-color: #ffffff;
+  border: 1px solid #cfd3cf;
+  color: #333333;
   font-family: inherit;
   font-size: 14px;
   padding: 11px 14px;
@@ -25,7 +25,7 @@
 .enq-select:focus,
 .enq-textarea:focus {
   outline: none;
-  border-color: #c8e600;
+  border-color: #4b5700;
 }
 .enq-textarea {
   min-height: 132px;
@@ -35,7 +35,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: #9ca3af;
+  color: #4b504d;
   font-size: 13px;
   line-height: 1.5;
   cursor: pointer;
@@ -45,5 +45,5 @@
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  accent-color: #c8e600;
+  accent-color: #4b5700;
 }

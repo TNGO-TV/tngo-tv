@@ -11,7 +11,7 @@ export const metadata: Metadata = {
  * a visitor creates an account at /sign-up and comes back here. Onboarding follows. */
 export default function TeachOnTngoPage() {
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
         crumbs={[{ label: "Academy", href: "/academy" }, { label: "Teach on TNGO" }]}
         eyebrow="Teach on TNGO"
