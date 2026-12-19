@@ -125,7 +125,9 @@ test("one Studio for every channel, with no Figma frame data", async () => {
     layout,
     /Founding|founding|launchManufacturerChannels|LegacyBrandStudioFrame/,
   );
-  await assert.rejects(access(new URL("../app/brand-studio/page.tsx", import.meta.url)));
+  const compatibility = await read("app/brand-studio/page.tsx");
+  assert.match(compatibility, /redirect\("\/channel-studio"/);
+  assert.doesNotMatch(compatibility, /StudioApp|<Studio/);
   assert.match(await read("app/channel-studio/page.tsx"), /<StudioApp \/>/);
   for (const file of [
     "app/channel-studio/page.tsx",
@@ -151,4 +153,51 @@ test("Zin.Zan: one switch per channel, set by TNGO's owner; never called a Flare
     "drizzle/0214_zinzan_access.sql",
   ])
     assert.doesNotMatch(await read(file), /flare/i, file);
+});
+
+test("Brand Studio redirect authenticates, checks assigned channels and never accepts arbitrary destinations", async () => {
+  const signedOut = new Error("sign in"),
+    denied = new Error("not found");
+  const user = { email: "member@fixture.test", accountUserId: "fixture-member" };
+  let currentUser = user,
+    principal = { channels: [{ slug: "assigned-channel" }] };
+  const calls = [];
+  const entry = await load("app/brand-studio/page.tsx", {
+    requireCustomerUser: async (path) => {
+      calls.push(["authenticate", path]);
+      if (!currentUser) throw signedOut;
+      return currentUser;
+    },
+    brandStudioAccessForEmail: async (email, accountId) => {
+      calls.push(["authorize", email, accountId]);
+      return principal;
+    },
+    notFound: () => {
+      throw denied;
+    },
+    redirect: (path) => {
+      throw new Error("redirect:" + path);
+    },
+  });
+  const visit = (channel) => entry.default({ searchParams: Promise.resolve({ channel }) });
+  await assert.rejects(visit("assigned-channel"), {
+    message: "redirect:/channel-studio?channel=assigned-channel",
+  });
+  assert.deepEqual(calls, [
+    ["authenticate", "/brand-studio"],
+    ["authorize", user.email, user.accountUserId],
+  ]);
+  await assert.rejects(visit(undefined), { message: "redirect:/channel-studio" });
+  for (const channel of [
+    "other-tenant",
+    "https://elsewhere.test",
+    ["assigned-channel", "other-tenant"],
+  ])
+    await assert.rejects(visit(channel), (error) => error === denied);
+  principal = null;
+  await assert.rejects(visit(undefined), (error) => error === denied);
+  currentUser = null;
+  const before = calls.length;
+  await assert.rejects(visit(undefined), (error) => error === signedOut);
+  assert.deepEqual(calls.slice(before), [["authenticate", "/brand-studio"]]);
 });

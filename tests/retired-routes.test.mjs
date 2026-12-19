@@ -9,7 +9,6 @@ import {
 
 const retired = [
   "/brand-access",
-  "/brand-studio",
   "/studio/brand-access",
   "/creators/example",
   "/manufacturers",
@@ -83,4 +82,13 @@ test("every page in app/ is in the rendered-page check (tests/fixtures/pages/rou
     [],
     "Add each new page to routes.json (with checkPath, identity and fixture where it needs them) so the browser check opens it",
   );
+});
+
+// The owner restored only an authenticated compatibility entry, never a second workspace.
+test("Brand Studio compatibility entry delegates to the sole protected Channel Studio", async () => {
+  const source = await readFile(new URL("app/brand-studio/page.tsx", root), "utf8");
+  assert.match(source, /requireCustomerUser\("\/brand-studio"\)/);
+  assert.match(source, /brandStudioAccessForEmail\(user.email, user.accountUserId\)/);
+  assert.match(source, /redirect\("\/channel-studio"/);
+  assert.doesNotMatch(source, /StudioApp|<Studio|fetch\(/);
 });

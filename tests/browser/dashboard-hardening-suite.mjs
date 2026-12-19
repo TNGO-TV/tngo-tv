@@ -17,6 +17,10 @@ const brand = {
   fixture: "tests/fixtures/pages/brand-studio.sql",
   checkPath: "/brand-studio?channel=pof-usa",
 };
+const boundaryIdentities = [
+  { route: "/brand-studio", identity: { id: "fixture_brand_viewer", email: "viewer@tngo.test" } },
+  { route: "/brand-studio", identity: { id: "fixture_outsider", email: "outsider@tngo.test" } },
+];
 const publicPaths = [
   "/",
   "/watch",
@@ -59,6 +63,7 @@ test(
       process.cwd(),
       [
         ...entries,
+        ...boundaryIdentities,
         { route: "/brand-studio/report", fixture: "tests/browser/dashboard-hardening-fixture.sql" },
       ],
       {},
@@ -83,6 +88,56 @@ test(
         const browser = await engine.launch({ timeout: 30000 });
         t.after(() => browser.close());
         for (const width of selectedWidth ? [selectedWidth] : [1440, 390]) {
+          await t.test(`${width} protected compatibility boundary`, async () => {
+            const proofs = [];
+            for (const [label, identity, channel, expected] of [
+              ["signed-out", null, "pof-usa", 307],
+              ["unauthorized", boundaryIdentities[1].identity, "pof-usa", 404],
+              ["assigned-viewer", boundaryIdentities[0].identity, "pof-usa", 307],
+              ["other-channel", boundaryIdentities[0].identity, "archon-firearms", 404],
+            ]) {
+              const context = await browser.newContext({
+                viewport: { width, height: width === 390 ? 844 : 900 },
+              });
+              try {
+                await worker.configure(context, {
+                  route: "/brand-studio",
+                  identity,
+                  signedOut: !identity,
+                });
+                const response = await context.request.get(
+                  worker.origin + "/brand-studio?channel=" + channel,
+                  { maxRedirects: 0 },
+                );
+                assert.equal(response.status(), expected, label);
+                const body = await response.text();
+                assert.ok(
+                  !body.includes('class="execDashboard'),
+                  label + " must not render a duplicate/protected workspace",
+                );
+                const location = response.headers().location;
+                if (label === "signed-out")
+                  assert.equal(new URL(location, worker.origin).pathname, "/sign-in");
+                if (label === "assigned-viewer") {
+                  assert.equal(location, "/channel-studio?channel=pof-usa");
+                  const page = await context.newPage();
+                  const landed = await page.goto(worker.origin + "/brand-studio?channel=pof-usa", {
+                    waitUntil: "networkidle",
+                  });
+                  assert.equal(landed.status(), 200);
+                  assert.equal(new URL(page.url()).pathname, "/channel-studio");
+                  await expect(page.getByLabel("Reporting period")).toBeVisible();
+                }
+                proofs.push({ label, status: response.status(), location: location ?? null });
+              } finally {
+                await context.close();
+              }
+            }
+            await writeFile(
+              `artifacts/dashboard-hardening/${name}-${width}-entry-boundary.json`,
+              JSON.stringify(proofs, null, 2),
+            );
+          });
           for (const entry of entries.filter(
             (entry) => !selectedRoute || entry.route === selectedRoute,
           ))
@@ -206,6 +261,11 @@ test(
                 }
                 await inspect("entry");
                 record.landedPath = new URL(page.url()).pathname;
+                if (entry.route === "/brand-studio") {
+                  assert.equal(record.landedPath, "/channel-studio");
+                  assert.equal(new URL(page.url()).searchParams.get("channel"), "pof-usa");
+                  await expect(page.getByLabel("Reporting period")).toBeVisible();
+                }
                 if (publicPaths.includes(entry.route)) {
                   assert.equal(
                     record.landedPath,

@@ -1048,7 +1048,7 @@ test("new primary domain accepts customer pages directly and rejects lookalike o
 
 test("RSC customer page requests receive the same verified identity and owner boundary", async () => {
   const handler = await mockHandler();
-  for (const retired of ["/brand-studio.rsc", "/brand-access.rsc"]) {
+  for (const retired of ["/brand-access.rsc"]) {
     assert.equal(handler.isCustomerPath(retired), false, retired);
   }
   for (const root of [
@@ -1416,4 +1416,12 @@ test("Studio can refresh a missing session instead of sending an active browser 
     ).handleCustomerAuthentication(request("/studio/channel-access" + suffix), env, showContext);
     assert.equal((await verified.json()).user.accountUserId, "clerk:user_customer1");
   }
+});
+
+test("Brand Studio compatibility session initialization is exact, including RSC", async () => {
+  const { isCustomerPath } = await mockHandler();
+  for (const path of ["/brand-studio", "/brand-studio/", "/brand-studio.rsc"])
+    assert.equal(isCustomerPath(path), true, path);
+  for (const path of ["/brand-studio/private", "/brand-studio-extra"])
+    assert.equal(isCustomerPath(path), false, path);
 });

@@ -316,6 +316,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/calendar/[id]": "visitor",
   "/calendar/submit": "visitor",
   "/channel-access": "studio",
+  "/brand-studio": "studio",
   "/channel-studio": "studio",
   "/channel-studio/settlements": "studio",
   "/course-studio": "studio",

@@ -2,6 +2,7 @@ import { expect } from "playwright/test";
 
 // Exercise the same drawer control an operator uses; hidden desktop tabs do not count.
 export async function openChannelNavigation(page) {
+  await page.waitForLoadState("networkidle");
   const menu = page.getByRole("button", { name: "Open workspace menu", exact: true });
   if (await menu.isVisible()) {
     const dialog = page.locator("dialog.execDrawer");

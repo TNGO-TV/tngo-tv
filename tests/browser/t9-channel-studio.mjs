@@ -6,11 +6,16 @@ import {
 } from "./dashboard-hardening-navigation.mjs";
 
 export async function checkChannelStudio(page, origin) {
-  for (const path of ["/brand-studio", "/brand-access", "/studio/brand-access"]) {
+  for (const path of ["/brand-access", "/studio/brand-access"]) {
     const response = await page.request.get(origin + path, { maxRedirects: 0 });
     assert.equal(response.status(), 404, path);
   }
-  await page.goto(origin + "/channel-studio?channel=archon-firearms");
+  const response = await page.goto(origin + "/brand-studio?channel=archon-firearms", {
+    waitUntil: "networkidle",
+  });
+  assert.equal(response.status(), 200);
+  assert.equal(new URL(page.url()).pathname, "/channel-studio");
+  assert.equal(new URL(page.url()).searchParams.get("channel"), "archon-firearms");
   const navigation = await openChannelNavigation(page);
   const title = page.getByText("TNGO Studio · Archon Firearms", { exact: true });
   await expect(title).toBeVisible();
