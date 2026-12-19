@@ -10,6 +10,9 @@
     "ios": {
       "bundleIdentifier": "tv.tngo.app",
       "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": true
+      },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
           {

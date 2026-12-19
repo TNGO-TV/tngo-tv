@@ -9,12 +9,27 @@ import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 import { readBoundedJson, brandStudioError } from "../../../../lib/server/brand-studio";
 import { requestAccountDeletion } from "../../../../lib/server/account-deletion";
 export async function POST(request: Request) {
-  const denied = requireSameOrigin(request);
-  if (denied) return denied;
-  const user = getCustomerContext()?.user;
+  const url = new URL(request.url);
+  const nativeBearer =
+    url.pathname === "/api/account/delete" &&
+    !url.search &&
+    /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? "") &&
+    !["cookie", "origin", "referer", "sec-fetch-site", "sec-fetch-dest"].some((header) =>
+      request.headers.has(header),
+    );
+  const context = getCustomerContext();
+  if (!nativeBearer) {
+    const denied = requireSameOrigin(request);
+    if (denied) return denied;
+  }
+  const user = nativeBearer
+    ? context?.clerkSessionPresent && context.user?.provider === "clerk"
+      ? context.user
+      : null
+    : context?.user;
   if (!user || !user.accountUserId.startsWith("clerk:"))
     return apiError("SIGN_IN_REQUIRED", "Sign in.", 401);
-  if (!(await accountScopeMatches(request, user.accountUserId)))
+  if (!nativeBearer && !(await accountScopeMatches(request, user.accountUserId)))
     return apiError("ACCOUNT_CHANGED", "Reload your account.", 409);
   try {
     const input = await readBoundedJson<{ confirm?: string }>(request, 1024);

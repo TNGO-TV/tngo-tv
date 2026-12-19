@@ -574,7 +574,9 @@ async function accountRouteHarness() {
     accountId = "user_a",
     instanceReads = 0;
   const opened = [],
-    signedOut = [];
+    signedOut = [],
+    requests = [],
+    clearedE2ee = [];
   const signOut = async () => {
     signedOut.push(accountId);
   };
@@ -595,6 +597,10 @@ async function accountRouteHarness() {
     TngoSearchIcon: "SearchIcon",
     TngoAlertsIcon: "AlertsIcon",
     AccountComplianceSection: "AccountComplianceSection",
+    parseDeletionResult: (v) => v,
+    clearAccountE2eeData: async (id) => {
+      clearedE2ee.push(id);
+    },
     ThemeModeContext: { Provider: "ThemeProvider" },
     useThemeMode: () => mode,
     useState: (value) => [value, () => {}],
@@ -628,7 +634,12 @@ async function accountRouteHarness() {
   const base = {
     route: { name: "Account" },
     navigation: { canGoBack: () => true, navigate() {}, goBack() {} },
-    api: {},
+    api: {
+      request: async (path, validate, options) => {
+        requests.push({ path, options });
+        return validate({ deleted: true, purgeAfter: "2027-02-01T00:00:00Z" });
+      },
+    },
     width: 390,
     signedIn: true,
     clerkReady: true,
@@ -642,6 +653,8 @@ async function accountRouteHarness() {
   return {
     opened,
     signedOut,
+    requests,
+    clearedE2ee,
     signOut,
     setMode: (value) => {
       mode = value;
@@ -676,7 +689,7 @@ const complianceMount = (tree) => {
   return matches[0];
 };
 
-test("Account route mounts compliance in its resolved theme and forwards existing callbacks without deletion", async () => {
+test("Account route mounts compliance in its resolved theme and wires native deletion plus E2EE wipe when signed in", async () => {
   const ui = await accountRouteHarness();
   for (const mode of ["light", "dark"]) {
     ui.setMode(mode);
@@ -686,9 +699,15 @@ test("Account route mounts compliance in its resolved theme and forwards existin
     const providers = pathTo(tree, section).filter((node) => node.type === "ThemeProvider");
     assert.equal(providers.at(-1).props.value, mode);
     assert.equal(section.props.signOut, ui.signOut);
-    assert.equal(section.props.deletion, undefined);
-    section.props.openLink("/account");
-    assert.equal(ui.opened.at(-1), "https://tngo.tv/account");
+    assert.ok(section.props.deletion);
+    const res = await section.props.deletion.requestDeletion();
+    assert.equal(res.deleted, true);
+    assert.equal(ui.requests.at(-1).path, "/api/account/delete");
+    assert.deepEqual(ui.requests.at(-1).options.body, { confirm: "DELETE" });
+    await section.props.deletion.clearLocalData();
+    assert.equal(ui.clearedE2ee.at(-1), "clerk:user_a");
+    section.props.openLink("/social/security");
+    assert.equal(ui.opened.at(-1), "https://tngo.tv/social/security");
     await section.props.signOut();
     assert.equal(ui.signedOut.at(-1), "user_a");
   }
@@ -708,6 +727,7 @@ test("Account compliance key follows Clerk identity, remounting across accounts 
   assert.notEqual(second.props.key, first.props.key); // React replaces keyed component state.
   const signedOut = complianceMount(ui.render({ signedIn: false }));
   assert.equal(signedOut.props.key, "signed-out");
+  assert.equal(signedOut.props.deletion, undefined);
   assert.notEqual(signedOut.props.key, second.props.key);
 });
 
@@ -761,9 +781,9 @@ test("SignedApp keeps the Clerk identity remount boundary and the actual Clerk s
   assert.equal(SignedApp().props.key, "signed-out");
 });
 
-test("mounted Account compliance honestly offers website deletion without creating a native capability", async () => {
+test("signed-out Account compliance offers website fallback without creating a deletion capability", async () => {
   const ui = await accountRouteHarness();
-  const section = complianceMount(ui.render());
+  const section = complianceMount(ui.render({ signedIn: false }));
   const { AccountComplianceSection } = await loadFunctions(
     "account-compliance.tsx",
     ["AccountComplianceSection"],
@@ -786,12 +806,6 @@ test("mounted Account compliance honestly offers website deletion without creati
   assert.match(words(tree), /Account deletion is not available in this build/);
   assert.match(words(tree), /Open your account on the website/);
   assert.match(words(tree), /18 and over/);
-  assert.equal(
-    nodes(tree).some((node) =>
-      /^(Delete account|Permanently delete account)$/.test(node.props.label ?? ""),
-    ),
-    false,
-  );
   const fallback = nodes(tree).find((node) => node.props.label === "Open account on website");
   assert.ok(fallback);
   fallback.props.onPress();

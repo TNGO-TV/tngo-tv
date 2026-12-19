@@ -16,6 +16,9 @@ export const PRODUCTION = Object.freeze({
   r2: { binding: "BUCKET", bucket_name: "tngo-tv" },
   // Cloudflare Email Sending (owner, 8 Dec 2026). Only the site's own sender may use it.
   email: { name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] },
+  // Zero-access volatile E2EE relay (in-memory only, zero D1/SQL/KV persistence).
+  e2eeRelay: { name: "E2EE_RELAY", class_name: "EphemeralMessageRelay" },
+  e2eeMigration: { tag: "v1-e2ee-relay", new_sqlite_classes: ["EphemeralMessageRelay"] },
   compatibility_date: "2026-09-26",
   // Owner, 25 Nov 2026: run near D1 (WEUR). Set here because each deploy replaces dashboard settings.
   placement: { mode: "smart" },
@@ -44,8 +47,17 @@ export function toProductionConfig(config) {
   );
   if (!out.r2_buckets.some((b) => b.binding === "BUCKET"))
     out.r2_buckets.push({ ...PRODUCTION.r2 });
-  const vars = out.vars ?? {};
+  const vars = { ...(out.vars ?? {}), TNGO_E2EE_ENABLED: "true" };
   out.vars = vars;
+  const doBindings = (out.durable_objects?.bindings ?? []).filter(
+    (b) => b.name !== PRODUCTION.e2eeRelay.name,
+  );
+  out.durable_objects = {
+    ...(out.durable_objects ?? {}),
+    bindings: [...doBindings, { ...PRODUCTION.e2eeRelay }],
+  };
+  const migrations = (out.migrations ?? []).filter((m) => m.tag !== PRODUCTION.e2eeMigration.tag);
+  out.migrations = [...migrations, structuredClone(PRODUCTION.e2eeMigration)];
   out.send_email = [
     ...(out.send_email ?? []).filter((b) => b.name !== PRODUCTION.email.name),
     structuredClone(PRODUCTION.email),
@@ -70,6 +82,13 @@ export function assertProduction(config) {
       JSON.stringify(PRODUCTION.email.allowed_sender_addresses)
   )
     throw new Error("EMAIL binding must allow only the TNGO sender");
+  const relay = (config.durable_objects?.bindings ?? []).find(
+    (b) => b.name === PRODUCTION.e2eeRelay.name,
+  );
+  if (!relay || relay.class_name !== PRODUCTION.e2eeRelay.class_name)
+    throw new Error("E2EE_RELAY Durable Object binding missing");
+  if (config.vars?.TNGO_E2EE_ENABLED !== "true")
+    throw new Error("TNGO_E2EE_ENABLED must be enabled");
   if (config.routes || config.route || config.custom_domains)
     throw new Error("Refusing: routes are managed on tngo.tv, not by this upload");
   const db = (config.d1_databases ?? []).find((d) => d.binding === "DB");

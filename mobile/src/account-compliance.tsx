@@ -7,8 +7,7 @@ export const accountPolicyLinks = [
   ["Privacy", "/legal/privacy"],
   ["Terms", "/legal/terms"],
   ["Community", "/legal/community"],
-  // The privacy policy covers safeguards; there is no verified standalone security page.
-  ["Security and data handling", "/legal/privacy"],
+  ["Security and data handling", "/social/security"],
 ] as const;
 export type DeletionResult = { deleted: boolean; pending: boolean; purgeAfter: string };
 export function parseDeletionResult(value: unknown): DeletionResult {

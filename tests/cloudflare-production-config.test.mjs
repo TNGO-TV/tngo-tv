@@ -34,7 +34,13 @@ test("production config points at tngo.tv's own database, bucket and images, wit
   assert.deepEqual(out.r2_buckets, [{ binding: "BUCKET", bucket_name: "tngo-tv" }]);
   assert.deepEqual(out.images, { binding: "IMAGES" });
   assert.equal(out.routes, undefined);
-  assert.deepEqual(out.vars, {});
+  assert.deepEqual(out.vars, { TNGO_E2EE_ENABLED: "true" });
+  assert.deepEqual(out.durable_objects.bindings, [
+    { name: "E2EE_RELAY", class_name: "EphemeralMessageRelay" },
+  ]);
+  assert.deepEqual(out.migrations, [
+    { tag: "v1-e2ee-relay", new_sqlite_classes: ["EphemeralMessageRelay"] },
+  ]);
   // Each deploy replaces dashboard settings, so Smart Placement must be in the config.
   assert.deepEqual(out.placement, { mode: "smart" });
   assert.throws(() => assertProduction({ ...out, placement: undefined }), /Smart Placement/);
