@@ -1,6 +1,7 @@
 /* /account/community: profile and verification. Tokens and buttons come from access-kit/access.css (.wl). */
 
-.cm {
+.cm,
+.execDashboard .cm {
   --ax-bg: #f7f7f7;
   --ax-surface: #ffffff;
   --ax-field: #ffffff;
@@ -9,7 +10,9 @@
   --ax-muted: #525754;
   --ax-border: #e2e4e2;
   --ax-border-strong: #cfd3cf;
-  --ax-lime: #4b5700;
+  --ax-lime: #333333;
+  --ax-lime-hover: #222222;
+  --ax-lime-ink: #ffffff;
   --ax-mono: var(--body), system-ui, -apple-system, sans-serif;
   display: block;
   min-height: 70vh;
@@ -76,7 +79,7 @@
 
 .cm-step {
   margin: 0 0 8px;
-  color: var(--ax-lime);
+  color: #4b5700;
   font-family: var(--ax-mono);
   font-size: 12px;
   font-weight: 700;

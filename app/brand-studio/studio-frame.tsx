@@ -18,7 +18,7 @@ export function DashboardShell({
   const drawer = React.useRef<HTMLDialogElement>(null);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   return (
-    <div className="execDashboard">
+    <div className="execDashboard tv-surface-light">
       <aside className="execSidebar">
         <div className="execSidebarHeading">
           <strong>TNGO</strong>

@@ -4,6 +4,7 @@
    exact #C6D92C brand lime focus/status accents, single Barlow typeface. */
 .execDashboard {
   --page: #f7f7f7;
+  --deep: #ffffff;
   --panel: #ffffff;
   --raised: #f2f4f2;
   --text: #333333;
