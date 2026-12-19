@@ -11,17 +11,17 @@
 }
 
 .tngoHeader {
-  --th-bg: #333333;
-  --th-panel: #2a2a2a;
-  --th-surface: #3d3d3d;
-  --th-surface-2: #474747;
-  --th-border: #4a4a4a;
-  --th-border-strong: #5c5c5c;
+  --th-bg: #111315;
+  --th-panel: #181b1e;
+  --th-surface: #1c2024;
+  --th-surface-2: #252a2f;
+  --th-border: #262a2f;
+  --th-border-strong: #373d44;
   --th-ink: #ffffff;
-  --th-muted: #e0e2e0;
+  --th-muted: #cfd5da;
   --th-lime: #c6d92c;
   --th-lime-hover: #d4e63b;
-  --th-lime-ink: #222222;
+  --th-lime-ink: #111315;
 
   position: sticky;
   top: 0;

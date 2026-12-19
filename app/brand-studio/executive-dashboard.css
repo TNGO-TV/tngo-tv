@@ -94,16 +94,16 @@
   text-decoration: none;
   width: 100%;
   cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease,
-    border-color 140ms ease;
 }
 .execNavigation a:hover,
 .execNavigation button:hover {
   background: var(--raised);
   color: #222222;
 }
+.execNavigation a[aria-current="page"],
+.execNavigation a[aria-current="page"]:hover,
+.execNavigation button[aria-pressed="true"],
+.execNavigation button[aria-pressed="true"]:hover,
 .execNavigation [aria-current="page"],
 .execNavigation [aria-pressed="true"] {
   background: #333333;

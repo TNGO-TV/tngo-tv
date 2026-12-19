@@ -38,9 +38,9 @@
   position: sticky;
   top: var(--site-header-h, 0px);
   z-index: 40;
-  background: #333333;
+  background: #111315;
   backdrop-filter: none;
-  border-bottom: 1px solid #4a4a4a;
+  border-bottom: 1px solid #262a2f;
 }
 
 .sc-headerInner {

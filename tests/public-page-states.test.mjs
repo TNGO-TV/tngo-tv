@@ -354,7 +354,10 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   assert.match(approved, /BRAND CHANNEL/);
   assert.doesNotMatch(approved, /href="\/brands\/proof-research"/);
 
-  assert.equal((html.match(/id="academy"[\s\S]*$/)[0].match(/class="edCard/g) ?? []).length, 5);
+  assert.equal(
+    (html.match(/id="academy"[\s\S]*$/)[0].match(/class="homeAcademyCard/g) ?? []).length,
+    5,
+  );
   assert.match(html, /Join TNGO/);
   assert.match(html, /Built for Independence\./);
   assert.match(html, /Built for Freedom\./);

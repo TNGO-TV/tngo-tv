@@ -9,15 +9,15 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
-  color: #e0e2e0;
-  background: #333333;
+  color: #d5dad7;
+  background: #0e1012;
 }
 .legalFooter {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 28px 5vw 18px;
-  border-top: 1px solid #4a4a4a;
+  gap: 16px;
+  padding: 36px 5vw 24px;
+  border-top: 1px solid #22262b;
 }
 .legalFooterTop {
   display: flex;
@@ -27,11 +27,11 @@
   gap: 12px 32px;
 }
 .legalFooterProp65 {
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 11.5px;
   line-height: 1.5;
-  color: #cfd3cf;
+  color: #9ea5aa;
 }
 .legalFooterProp65 strong {
   color: #ffffff;
@@ -44,7 +44,7 @@
   text-underline-offset: 0.2em;
 }
 .siteFooterHelp {
-  padding: 0 5vw 12px;
+  padding: 0 5vw 14px;
 }
 .legalFooterBrand {
   display: flex;
@@ -52,6 +52,7 @@
   gap: 12px;
   margin: 0;
   font-size: 12px;
+  color: #e4e7e5;
 }
 .legalFooterBrand img {
   display: block;
@@ -61,7 +62,7 @@
 .legalFooter nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 18px;
+  gap: 0 20px;
 }
 .legalFooter a,
 .siteFooterHelp a {
@@ -76,7 +77,7 @@
 }
 .legalFooter a:hover,
 .siteFooterHelp a:hover {
-  color: var(--text);
+  color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

@@ -1,4 +1,4 @@
-/* Scoped styles for TNGO Event Calendar Showcase — Logo Charcoal (#333333) on dark home band,
+/* Scoped styles for TNGO Event Calendar Showcase — Deep Broadcast Obsidian (#111315) on home band,
    Pure Crisp White (#FFFFFF) inside .tv-surface-light (/calendar). All sizes >= 14px, Barlow only. */
 
 .calShow-header {
@@ -7,8 +7,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: 1px solid #4a4a4a;
-  padding-bottom: 26px;
+  padding-bottom: 24px;
 }
 
 .calShow-headerMain {
@@ -23,20 +22,11 @@
   gap: 16px;
 }
 
-.calShow-eyebrow {
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #c6d92c;
-}
-
 .calShow-sponsor {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   border: 0;
   background: transparent;
   padding: 0;
@@ -46,9 +36,9 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #e0e2e0;
+  color: #9ba3ab;
   white-space: nowrap;
 }
 
@@ -62,7 +52,7 @@
 }
 
 .calShow-titlePage {
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   font-size: clamp(2.25rem, 4.2vw, 3.25rem);
   font-weight: 700;
   line-height: 1.08;
@@ -71,20 +61,20 @@
 }
 
 .calShow-titleHome {
-  margin: 14px 0 0;
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  margin: 12px 0 0;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: 0.005em;
   color: #ffffff;
 }
 
 .calShow-copy {
-  margin: 14px 0 0;
-  max-width: 72ch;
+  margin: 12px 0 0;
+  max-width: 68ch;
   font-size: 16px;
-  line-height: 1.65;
-  color: #e0e2e0;
+  line-height: 1.6;
+  color: #c5ccd2;
 }
 
 .calShow-headerCtas {
@@ -94,18 +84,528 @@
   gap: 12px;
 }
 
-/* HIGH-TRUST INVITE AN ORGANIZER CARD */
+/* Broadcast Sanctioning Partners Band — seamless infinite marquee on deep broadcast obsidian */
+.calShow-marqueeWrap {
+  margin-top: 8px;
+  padding: 22px 0 26px;
+  background: #111315;
+  border-top: 1px solid #24282d;
+  border-bottom: 1px solid #24282d;
+}
+
+.calShow-marqueeEyebrow {
+  margin: 0 0 18px;
+  text-align: center;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9ba3ab;
+}
+
+.calShow-marqueeViewport {
+  overflow: hidden;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.calShow-marqueeTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 56px;
+  padding-right: 56px;
+  width: max-content;
+  will-change: transform;
+  animation: calShowMarquee 36s linear infinite;
+}
+
+.calShow-marqueeViewport:hover .calShow-marqueeTrack,
+.calShow-marqueeViewport:focus-within .calShow-marqueeTrack {
+  animation-play-state: paused;
+}
+
+@keyframes calShowMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.calShow-marqueeItem {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 150ms ease;
+}
+
+.calShow-marqueeItem:hover {
+  opacity: 1;
+}
+
+.calShow-marqueeItem:focus-visible {
+  outline: 2px solid #c6d92c;
+  outline-offset: 6px;
+}
+
+.calShow-marqueeLogo {
+  width: auto;
+  height: 40px;
+  max-height: 44px;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calShow-marqueeViewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .calShow-marqueeTrack {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px 48px;
+    padding-right: 0;
+    width: 100%;
+  }
+
+  .calShow-marqueeItemDup {
+    display: none;
+  }
+}
+
+/* SCHEDULE HEADER & CLEAN BROADCAST UNDERLINE TABS */
+.calShow-schedHead {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.calShow-schedTitle {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: #ffffff;
+}
+
+.calShow-schedCount {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9ba3ab;
+}
+
+.calShow-tabRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.calShow-orgTabs {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  border-bottom: 1px solid #262a2f;
+}
+
+.calShow-tabBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 2px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: #9ba3ab;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.calShow-tabBtn:hover {
+  color: #ffffff;
+}
+
+.calShow-tabBtnActive {
+  border-bottom-color: #c6d92c;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.calShow-tabBtnActive:hover {
+  color: #ffffff;
+}
+
+.calShow-tabCount {
+  font-size: 14px;
+  font-weight: 600;
+  color: #8f98a0;
+}
+
+.calShow-tabBtnActive .calShow-tabCount {
+  color: #c6d92c;
+}
+
+/* ORGANIZER-GROUPED SCHEDULE: UNBOXED SERIES RAIL + BKFC BROADCAST FIXTURE ROWS */
+.calShow-groupStack {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.calShow-orgGroup {
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 0;
+  background: transparent;
+}
+
+@media (min-width: 960px) {
+  .calShow-orgGroup {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+.calShow-orgRail {
+  padding: 20px 0 12px;
+  background: transparent;
+  border: 0;
+}
+
+.calShow-orgRailSticky {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+@media (min-width: 960px) {
+  .calShow-orgRail {
+    padding: 26px 0;
+  }
+
+  .calShow-orgRailSticky {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.calShow-orgLogoFrame {
+  width: 160px;
+  height: 44px;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.calShow-logoImg {
+  width: 160px;
+  height: 44px;
+  max-width: 160px;
+  max-height: 44px;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+
+.calShow-orgMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calShow-orgName {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #ffffff;
+}
+
+.calShow-orgCount {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c6d92c;
+}
+
+.calShow-orgSiteLink {
+  align-self: flex-start;
+  margin-top: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #cfd5da;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.calShow-orgSiteLink:hover {
+  color: #c6d92c;
+}
+
+.calShow-fixtureList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.calShow-fixtureRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 22px 12px;
+  border-bottom: 1px solid #23272c;
+  transition: background-color 140ms ease;
+}
+
+.calShow-fixtureRow:hover {
+  background: #171a1e;
+}
+
+@media (min-width: 768px) {
+  .calShow-fixtureRow {
+    grid-template-columns: 152px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 16px;
+  }
+}
+
+/* Bold BKFC-style Date Callout Column */
+.calShow-dateBlock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 3px solid #c6d92c;
+  font-variant-numeric: tabular-nums;
+}
+
+.calShow-datePrimary {
+  font-family: var(--body);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.calShow-dateYear {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #9ba3ab;
+}
+
+.calShow-fixtureInfo {
+  min-width: 0;
+}
+
+.calShow-fixtureTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.calShow-fixtureStatus {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c6d92c;
+}
+
+.calShow-fixtureStatusSoldOut {
+  color: #f87171;
+}
+
+.calShow-fixtureTitle {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: 0.005em;
+  color: #ffffff;
+}
+
+.calShow-fixtureVenue {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #a9b2ba;
+}
+
+.calShow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Restrained high-contrast broadcast button — fills lime on hover/focus (zero neon spam wall) */
+.calShow-blockBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid #3c434a;
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.calShow-blockBtn:hover,
+.calShow-fixtureRow:hover .calShow-blockBtn {
+  border-color: #c6d92c;
+  background: #c6d92c;
+  color: #111315;
+}
+
+.calShow-mapBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+  color: #a9b2ba;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.calShow-mapBtn:hover {
+  color: #ffffff;
+}
+
+.calShow-homeFooter {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.calShow-homeFooterMeta {
+  font-family: var(--body);
+  font-size: 14px;
+  color: #a9b2ba;
+}
+
+.calShow-homeFooterActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.calShow-inviteToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #383e45;
+  border-radius: 4px;
+  background: transparent;
+  color: #e4e8ec;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.calShow-inviteToggleBtn:hover {
+  border-color: #c6d92c;
+  color: #c6d92c;
+}
+
+/* INVITE AN ORGANIZER PANEL */
 .calShow-inviteBox {
   margin-top: 28px;
-  border: 1px solid #4a4a4a;
-  border-left: 4px solid #c6d92c;
-  background: #2b2b2b;
+  border: 1px solid #262a2f;
+  border-left: 3px solid #c6d92c;
+  border-radius: 6px;
+  background: #16191c;
   padding: 24px;
 }
 
 @media (min-width: 768px) {
   .calShow-inviteBox {
-    padding: 30px 32px;
+    padding: 28px 32px;
   }
 }
 
@@ -118,14 +618,14 @@
 }
 
 .calShow-inviteIntro {
-  max-width: 76ch;
+  max-width: 70ch;
 }
 
 .calShow-inviteEyebrow {
   margin: 0;
   font-family: var(--body);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #c6d92c;
@@ -133,33 +633,32 @@
 
 .calShow-inviteTitle {
   margin: 8px 0 0;
-  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
   font-weight: 700;
   line-height: 1.24;
   color: #ffffff;
 }
 
 .calShow-inviteDesc {
-  margin: 10px 0 0;
-  font-size: 16px;
+  margin: 8px 0 0;
+  font-size: 15px;
   line-height: 1.6;
-  color: #e0e2e0;
+  color: #c5ccd2;
 }
 
 .calShow-copyBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
+  min-height: 44px;
   padding: 10px 18px;
-  border: 1px solid #5a5a5a;
-  background: #333333;
+  border: 1px solid #383e45;
+  border-radius: 4px;
+  background: #111315;
   color: #ffffff;
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -211,15 +710,16 @@
 
 .calShow-opt {
   font-weight: 500;
-  color: #cfd3cf;
+  color: #9ba3ab;
 }
 
 .calShow-input {
   width: 100%;
-  min-height: 50px;
-  border: 1px solid #555555;
-  background: #333333;
-  padding: 12px 16px;
+  min-height: 48px;
+  border: 1px solid #343a40;
+  border-radius: 4px;
+  background: #111315;
+  padding: 12px 14px;
   font-size: 16px;
   line-height: 1.4;
   color: #ffffff;
@@ -228,7 +728,7 @@
 }
 
 .calShow-input::placeholder {
-  color: #b4b9b4;
+  color: #8b949c;
 }
 
 .calShow-input:focus {
@@ -239,16 +739,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 50px;
+  min-height: 48px;
   padding: 12px 24px;
   border: 1px solid #c6d92c;
+  border-radius: 4px;
   background: #c6d92c;
-  color: #222222;
+  color: #111315;
   font-family: var(--body);
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 140ms ease;
@@ -292,482 +792,11 @@
   cursor: pointer;
 }
 
-/* Broadcast Sanctioning Partners Band — seamless infinite marquee on TNGO Logo Charcoal */
-.calShow-marqueeWrap {
-  margin-top: 28px;
-  padding: 24px 0 28px;
-  background: #333333;
-  border-top: 1px solid #4a4a4a;
-  border-bottom: 1px solid #4a4a4a;
-}
-
-.calShow-marqueeEyebrow {
-  margin: 0 0 18px;
-  text-align: center;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #e0e2e0;
-}
-
-.calShow-marqueeViewport {
-  overflow: hidden;
-  width: 100%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-}
-
-.calShow-marqueeTrack {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 52px;
-  padding-right: 52px;
-  width: max-content;
-  will-change: transform;
-  animation: calShowMarquee 36s linear infinite;
-}
-
-.calShow-marqueeViewport:hover .calShow-marqueeTrack,
-.calShow-marqueeViewport:focus-within .calShow-marqueeTrack {
-  animation-play-state: paused;
-}
-
-@keyframes calShowMarquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.calShow-marqueeItem {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  opacity: 0.94;
-  transition: opacity 150ms ease;
-}
-
-.calShow-marqueeItem:hover {
-  opacity: 1;
-}
-
-.calShow-marqueeItem:focus-visible {
-  outline: 2px solid #c6d92c;
-  outline-offset: 6px;
-}
-
-.calShow-marqueeLogo {
-  width: auto;
-  height: 40px;
-  max-height: 44px;
-  max-width: 220px;
-  object-fit: contain;
-  display: block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .calShow-marqueeViewport {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .calShow-marqueeTrack {
-    animation: none;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 28px 48px;
-    padding-right: 0;
-    width: 100%;
-  }
-
-  .calShow-marqueeItemDup {
-    display: none;
-  }
-}
-
-/* SCHEDULE HEADER & TABS */
-.calShow-schedHead {
-  margin-top: 32px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.calShow-schedTitle {
-  margin: 6px 0 0;
-  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-  font-weight: 700;
-  letter-spacing: 0.005em;
-  color: #ffffff;
-}
-
-.calShow-schedCount {
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #e0e2e0;
-}
-
-.calShow-tabRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.calShow-orgTabs {
-  margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  border-bottom: 1px solid #4a4a4a;
-  padding-bottom: 16px;
-}
-
-.calShow-tabBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid #4f4f4f;
-  background: #2b2b2b;
-  color: #e5e7eb;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    color 140ms ease,
-    background-color 140ms ease;
-}
-
-.calShow-tabBtn:hover {
-  border-color: #c6d92c;
-  color: #ffffff;
-}
-
-.calShow-tabBtnActive {
-  border-color: #c6d92c;
-  background: #c6d92c;
-  color: #222222;
-  font-weight: 800;
-}
-
-.calShow-tabBtnActive:hover {
-  color: #222222;
-}
-
-/* ORGANIZER-GROUPED SCHEDULE: SINGLE LOGO ONCE + CLEAN UPCOMING FIXTURE ROWS */
-.calShow-groupStack {
-  margin-top: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.calShow-orgGroup {
-  display: grid;
-  grid-template-columns: 1fr;
-  border: 0;
-  background: transparent;
-}
-
-@media (min-width: 960px) {
-  .calShow-orgGroup {
-    grid-template-columns: 290px minmax(0, 1fr);
-  }
-}
-
-.calShow-orgRail {
-  padding: 22px;
-  background: transparent;
-  border: 0;
-}
-
-.calShow-orgRailSticky {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 16px;
-}
-
-@media (min-width: 960px) {
-  .calShow-orgRail {
-    border-bottom: 0;
-    border-right: 0;
-    padding: 26px 24px;
-  }
-
-  .calShow-orgRailSticky {
-    position: sticky;
-    top: 96px;
-  }
-}
-
-.calShow-orgLogoFrame {
-  width: 160px;
-  height: 44px;
-  max-width: 100%;
-  border: 0;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-.calShow-logoImg {
-  width: 160px;
-  height: 44px;
-  max-width: 160px;
-  max-height: 44px;
-  object-fit: contain;
-  display: block;
-}
-
-.calShow-orgMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.calShow-orgName {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.24;
-  color: #ffffff;
-}
-
-.calShow-orgCount {
-  margin: 0;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #c6d92c;
-}
-
-.calShow-orgSiteLink {
-  align-self: flex-start;
-  margin-top: 6px;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #e0e2e0;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.calShow-orgSiteLink:hover {
-  color: #c6d92c;
-}
-
-.calShow-fixtureList {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.calShow-fixtureRow {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px;
-  border-top: 1px solid #4a4a4a;
-  transition: background-color 140ms ease;
-}
-
-.calShow-fixtureRow:first-child {
-  border-top: 0;
-}
-
-.calShow-fixtureRow:hover {
-  background: #2b2b2b;
-}
-
-@media (min-width: 768px) {
-  .calShow-fixtureRow {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 20px 26px;
-  }
-}
-
-.calShow-fixtureInfo {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.calShow-fixtureTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.calShow-fixtureDate {
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #c6d92c;
-}
-
-.calShow-fixtureStatus {
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 3px 9px;
-  border: 1px solid #555555;
-  background: #2b2b2b;
-  color: #e0e2e0;
-}
-
-.calShow-fixtureStatusSoldOut {
-  border-color: rgba(239, 68, 68, 0.45);
-  background: rgba(127, 29, 29, 0.35);
-  color: #fca5a5;
-}
-
-.calShow-fixtureTitle {
-  margin: 6px 0 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #ffffff;
-}
-
-.calShow-fixtureVenue {
-  margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #d4d7d4;
-}
-
-.calShow-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.calShow-blockBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 16px;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border: 1px solid #c6d92c;
-  background: #c6d92c;
-  color: #222222;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 140ms ease;
-}
-
-.calShow-blockBtn:hover {
-  background: #d4e63b;
-}
-
-.calShow-mapBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 14px;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border: 1px solid #555555;
-  background: #2b2b2b;
-  color: #ffffff;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-.calShow-mapBtn:hover {
-  border-color: #c6d92c;
-  color: #c6d92c;
-}
-
-.calShow-homeFooter {
-  margin-top: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  border-top: 1px solid #4a4a4a;
-  padding-top: 20px;
-}
-
-.calShow-homeFooterMeta {
-  font-family: var(--body);
-  font-size: 14px;
-  color: #d4d7d4;
-}
-
-/* Pure Crisp White (/calendar) overrides — keeps white sanctioning logos on logo charcoal */
-.tv-surface-light .calShow-header {
-  border-bottom-color: #e2e4e2;
-}
-
-.tv-surface-light .calShow-eyebrow,
-.tv-surface-light .calShow-inviteEyebrow,
-.tv-surface-light .calShow-orgCount,
-.tv-surface-light .calShow-fixtureDate,
-.tv-surface-light .calShow-req {
-  color: #4b5700;
-}
-
+/* Pure Crisp White (/calendar) overrides — keeps white sanctioning logos on deep obsidian badge */
 .tv-surface-light .calShow-sponsor {
   padding: 8px 14px;
   border-radius: 4px;
-  background: #333333;
+  background: #141618;
 }
 
 .tv-surface-light .calShow-titlePage,
@@ -776,17 +805,102 @@
 .tv-surface-light .calShow-schedTitle,
 .tv-surface-light .calShow-orgName,
 .tv-surface-light .calShow-fixtureTitle,
+.tv-surface-light .calShow-datePrimary,
 .tv-surface-light .calShow-label {
-  color: #333333;
+  color: #141618;
 }
 
 .tv-surface-light .calShow-copy,
 .tv-surface-light .calShow-inviteDesc,
 .tv-surface-light .calShow-schedCount,
 .tv-surface-light .calShow-fixtureVenue,
+.tv-surface-light .calShow-dateYear,
 .tv-surface-light .calShow-opt,
 .tv-surface-light .calShow-homeFooterMeta {
   color: #4b504d;
+}
+
+.tv-surface-light .calShow-orgCount,
+.tv-surface-light .calShow-inviteEyebrow,
+.tv-surface-light .calShow-fixtureStatus,
+.tv-surface-light .calShow-req,
+.tv-surface-light .calShow-tabBtnActive .calShow-tabCount {
+  color: #4b5700;
+}
+
+.tv-surface-light .calShow-fixtureStatusSoldOut {
+  color: #b91c1c;
+}
+
+.tv-surface-light .calShow-dateBlock {
+  border-left-color: #4b5700;
+}
+
+.tv-surface-light .calShow-orgTabs {
+  border-bottom-color: #e2e4e2;
+}
+
+.tv-surface-light .calShow-tabBtn {
+  color: #525754;
+}
+
+.tv-surface-light .calShow-tabBtn:hover,
+.tv-surface-light .calShow-tabBtnActive,
+.tv-surface-light .calShow-tabBtnActive:hover {
+  color: #141618;
+}
+
+.tv-surface-light .calShow-tabBtnActive {
+  border-bottom-color: #141618;
+}
+
+.tv-surface-light .calShow-tabCount {
+  color: #6a706c;
+}
+
+.tv-surface-light .calShow-orgLogoFrame {
+  width: auto;
+  height: auto;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #141618;
+}
+
+.tv-surface-light .calShow-orgSiteLink {
+  color: #141618;
+}
+
+.tv-surface-light .calShow-orgSiteLink:hover {
+  color: #4b5700;
+}
+
+.tv-surface-light .calShow-fixtureRow {
+  border-bottom-color: #e2e4e2;
+}
+
+.tv-surface-light .calShow-fixtureRow:hover {
+  background: #f7f8f7;
+}
+
+.tv-surface-light .calShow-blockBtn {
+  border-color: #cfd3cf;
+  color: #141618;
+  background: #ffffff;
+}
+
+.tv-surface-light .calShow-blockBtn:hover,
+.tv-surface-light .calShow-fixtureRow:hover .calShow-blockBtn {
+  border-color: #c6d92c;
+  background: #c6d92c;
+  color: #111315;
+}
+
+.tv-surface-light .calShow-mapBtn {
+  color: #525754;
+}
+
+.tv-surface-light .calShow-mapBtn:hover {
+  color: #141618;
 }
 
 .tv-surface-light .calShow-inviteBox {
@@ -797,27 +911,16 @@
 
 .tv-surface-light .calShow-copyBtn,
 .tv-surface-light .calShow-input,
-.tv-surface-light .calShow-tabBtn,
-.tv-surface-light .calShow-mapBtn,
-.tv-surface-light .calShow-fixtureStatus {
+.tv-surface-light .calShow-inviteToggleBtn {
   background: #ffffff;
   border-color: #cfd3cf;
-  color: #333333;
+  color: #141618;
 }
 
 .tv-surface-light .calShow-copyBtn:hover,
-.tv-surface-light .calShow-tabBtn:hover,
-.tv-surface-light .calShow-mapBtn:hover {
-  border-color: #333333;
-  color: #333333;
-  background: #f7f7f7;
-}
-
-.tv-surface-light .calShow-tabBtnActive,
-.tv-surface-light .calShow-tabBtnActive:hover {
-  background: #c6d92c;
-  border-color: #c6d92c;
-  color: #222222;
+.tv-surface-light .calShow-inviteToggleBtn:hover {
+  border-color: #141618;
+  color: #141618;
 }
 
 .tv-surface-light .calShow-input::placeholder {
@@ -837,43 +940,5 @@
 }
 
 .tv-surface-light .calShow-feedbackLink {
-  color: #333333;
-}
-
-.tv-surface-light .calShow-orgTabs {
-  border-bottom-color: #e2e4e2;
-}
-
-.tv-surface-light .calShow-orgLogoFrame {
-  width: auto;
-  height: auto;
-  padding: 10px 14px;
-  border-radius: 4px;
-  background: #333333;
-}
-
-.tv-surface-light .calShow-orgSiteLink {
-  color: #333333;
-}
-
-.tv-surface-light .calShow-orgSiteLink:hover {
-  color: #4b5700;
-}
-
-.tv-surface-light .calShow-fixtureRow {
-  border-top-color: #e2e4e2;
-}
-
-.tv-surface-light .calShow-fixtureRow:hover {
-  background: #f7f7f7;
-}
-
-.tv-surface-light .calShow-fixtureStatusSoldOut {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #991b1b;
-}
-
-.tv-surface-light .calShow-homeFooter {
-  border-top-color: #e2e4e2;
+  color: #141618;
 }

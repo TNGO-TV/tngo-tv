@@ -213,9 +213,6 @@
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
 }
 
 .operationsPillarLinks a:hover {
@@ -223,7 +220,8 @@
   color: #222222;
 }
 
-.operationsPillarLinks a[aria-current="page"] {
+.operationsPillarLinks a[aria-current="page"],
+.operationsPillarLinks a[aria-current="page"]:hover {
   background: #333333;
   color: #ffffff;
 }
