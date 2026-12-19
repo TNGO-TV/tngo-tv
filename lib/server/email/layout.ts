@@ -24,7 +24,7 @@ const INK = "#0b0d0c",
   TEXT = "#f4f5ef",
   BODY = "#d4d7cf",
   MUTED = "#8b9088",
-  LIME = "#c5da20",
+  LIME = "#c6d92c",
   FONT = "Arial, Helvetica, sans-serif";
 
 /**

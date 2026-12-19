@@ -28,14 +28,14 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
 }
 
 .lbt-eyebrowDot {
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: #c5da20;
+  background: #c6d92c;
   flex-shrink: 0;
 }
 
@@ -122,7 +122,7 @@
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: #c5da20;
+  background: #c6d92c;
   flex-shrink: 0;
 }
 
@@ -153,14 +153,14 @@
 
 .lbt-soundBtn:hover,
 .lbt-soundBtn:focus-visible {
-  border-color: #c5da20;
-  color: #c5da20;
+  border-color: #c6d92c;
+  color: #c6d92c;
   background: #111412;
 }
 
 .lbt-soundBtn[aria-pressed="true"] {
-  border-color: #c5da20;
-  background: #c5da20;
+  border-color: #c6d92c;
+  background: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -188,7 +188,7 @@
 }
 
 .lbt-pillarCard:hover {
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 
 .lbt-pillarTop {
@@ -210,7 +210,7 @@
 .lbt-pillarIcon {
   width: 18px;
   height: 18px;
-  color: #c5da20;
+  color: #c6d92c;
   flex-shrink: 0;
 }
 

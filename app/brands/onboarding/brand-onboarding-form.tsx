@@ -202,7 +202,7 @@ export function BrandOnboardingForm() {
               Your banner, logo, story, links, and featured products are safely uploaded to TNGO
               Studio. Our team can publish your official brand page in minutes.
             </p>
-            <p style={{ marginTop: 14, fontSize: 13, color: "#c5da20" }}>
+            <p style={{ marginTop: 14, fontSize: 13, color: "#c6d92c" }}>
               Reference ID: <strong>{submitted.id}</strong> · Planned URL:{" "}
               <strong>tngo.tv/brands/{submitted.slug}</strong>
             </p>

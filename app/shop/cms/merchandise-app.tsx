@@ -504,7 +504,7 @@ export function MerchandiseView({
                         </td>
                         <td>
                           <div style={{ fontWeight: 700 }}>{shopMoney(product.price_minor)}</div>
-                          <div style={{ fontSize: 11, color: "#c5da20" }}>
+                          <div style={{ fontSize: 11, color: "#c6d92c" }}>
                             Member {shopMoney(memberPrice)}
                           </div>
                         </td>

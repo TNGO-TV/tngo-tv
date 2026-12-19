@@ -21,7 +21,7 @@
 .sx-state.loading span {
   width: 7px;
   height: 7px;
-  background: #c5da20;
+  background: #c6d92c;
   animation: sx-pulse 900ms ease-in-out infinite;
 }
 .sx-state.loading span:nth-child(2) {
@@ -56,8 +56,8 @@
   text-decoration: none;
 }
 .sx-stateBtn.primary {
-  background: #c5da20;
-  border-color: #c5da20;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0b0c0e;
 }
 @media (prefers-reduced-motion: reduce) {

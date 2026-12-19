@@ -22,7 +22,7 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c5da20;
+  color: #c6d92c;
   font-weight: 700;
   margin: 0 0 6px;
 }
@@ -80,8 +80,8 @@
 }
 
 .ps-btn-primary {
-  background: #c5da20;
-  border-color: #c5da20;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -134,7 +134,7 @@
 
 .ps-kpi-sub {
   font-size: 12px;
-  color: #c5da20;
+  color: #c6d92c;
   margin: 4px 0 0;
 }
 
@@ -159,8 +159,8 @@
 }
 
 .ps-tab[aria-selected="true"] {
-  background: #c5da20;
-  border-color: #c5da20;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -311,9 +311,9 @@
 .ps-textarea:focus,
 .ps-select:focus,
 .ps-search:focus {
-  outline: 2px solid #c5da20;
+  outline: 2px solid #c6d92c;
   outline-offset: 1px;
-  border-color: #c5da20;
+  border-color: #c6d92c;
 }
 
 .ps-textarea {
@@ -345,8 +345,8 @@
   gap: 10px;
   padding: 14px;
   border-radius: 10px;
-  background: rgba(197, 218, 32, 0.07);
-  border: 1px solid rgba(197, 218, 32, 0.25);
+  background: rgba(198, 217, 44, 0.07);
+  border: 1px solid rgba(198, 217, 44, 0.25);
   margin-top: 12px;
 }
 
@@ -365,11 +365,11 @@
 
 /* Smart Media Dropzone */
 .ps-dropzone {
-  border: 2px dashed rgba(197, 218, 32, 0.35);
+  border: 2px dashed rgba(198, 217, 44, 0.35);
   border-radius: 12px;
   padding: 22px;
   text-align: center;
-  background: rgba(197, 218, 32, 0.03);
+  background: rgba(198, 217, 44, 0.03);
   cursor: pointer;
   transition:
     border-color 140ms ease,
@@ -378,8 +378,8 @@
 
 .ps-dropzone:hover,
 .ps-dropzone-active {
-  border-color: #c5da20;
-  background: rgba(197, 218, 32, 0.08);
+  border-color: #c6d92c;
+  background: rgba(198, 217, 44, 0.08);
 }
 
 .ps-mode-pills {
@@ -401,8 +401,8 @@
 }
 
 .ps-mode-pill[data-active="true"] {
-  background: #c5da20;
-  border-color: #c5da20;
+  background: #c6d92c;
+  border-color: #c6d92c;
   color: #0b0d0c;
 }
 
@@ -434,7 +434,7 @@
   top: 6px;
   left: 6px;
   background: #0b0d0c;
-  color: #c5da20;
+  color: #c6d92c;
   font-size: 10px;
   font-weight: 800;
   padding: 2px 6px;
@@ -529,8 +529,8 @@
 }
 
 .ps-seo-score-pill[data-grade="Excellent"] {
-  background: rgba(197, 218, 32, 0.2);
-  color: #c5da20;
+  background: rgba(198, 217, 44, 0.2);
+  color: #c6d92c;
 }
 
 .ps-seo-score-pill[data-grade="Good"] {
@@ -569,7 +569,7 @@
 }
 
 .ps-seo-dot[data-status="pass"] {
-  background: #c5da20;
+  background: #c6d92c;
 }
 
 .ps-seo-dot[data-status="warn"] {
@@ -617,7 +617,7 @@
   top: 10px;
   left: 10px;
   background: #0b0d0c;
-  color: #c5da20;
+  color: #c6d92c;
   font-size: 10px;
   font-weight: 800;
   padding: 4px 8px;
@@ -734,8 +734,8 @@
 }
 
 .ps-status-pill[data-status="published"] {
-  background: rgba(197, 218, 32, 0.18);
-  color: #c5da20;
+  background: rgba(198, 217, 44, 0.18);
+  color: #c6d92c;
 }
 
 .ps-status-pill[data-status="draft"] {
@@ -788,8 +788,8 @@
 .ps-toast {
   padding: 12px 16px;
   border-radius: 10px;
-  background: rgba(197, 218, 32, 0.14);
-  border: 1px solid rgba(197, 218, 32, 0.45);
+  background: rgba(198, 217, 44, 0.14);
+  border: 1px solid rgba(198, 217, 44, 0.45);
   color: #e4f56b;
   margin-bottom: 16px;
   font-size: 13px;
