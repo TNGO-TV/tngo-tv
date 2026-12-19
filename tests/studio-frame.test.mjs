@@ -125,6 +125,7 @@ test("one Studio for every channel, with no Figma frame data", async () => {
     layout,
     /Founding|founding|launchManufacturerChannels|LegacyBrandStudioFrame/,
   );
+  await assert.rejects(access(new URL("../app/brand-studio/page.tsx", import.meta.url)));
   const compatibility = await read("app/brand-studio/route.ts");
   assert.match(compatibility, /new URL\("\/channel-studio"/);
   assert.doesNotMatch(compatibility, /StudioApp|<Studio/);
