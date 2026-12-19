@@ -125,8 +125,8 @@ test("one Studio for every channel, with no Figma frame data", async () => {
     layout,
     /Founding|founding|launchManufacturerChannels|LegacyBrandStudioFrame/,
   );
-  const compatibility = await read("app/brand-studio/page.tsx");
-  assert.match(compatibility, /redirect\("\/channel-studio"/);
+  const compatibility = await read("app/brand-studio/route.ts");
+  assert.match(compatibility, /new URL\("\/channel-studio"/);
   assert.doesNotMatch(compatibility, /StudioApp|<Studio/);
   assert.match(await read("app/channel-studio/page.tsx"), /<StudioApp \/>/);
   for (const file of [
@@ -162,7 +162,7 @@ test("Brand Studio redirect authenticates, checks assigned channels and never ac
   let currentUser = user,
     principal = { channels: [{ slug: "assigned-channel" }] };
   const calls = [];
-  const entry = await load("app/brand-studio/page.tsx", {
+  const entry = await load("app/brand-studio/route.ts", {
     requireCustomerUser: async (path) => {
       calls.push(["authenticate", path]);
       if (!currentUser) throw signedOut;
@@ -175,19 +175,29 @@ test("Brand Studio redirect authenticates, checks assigned channels and never ac
     notFound: () => {
       throw denied;
     },
-    redirect: (path) => {
-      throw new Error("redirect:" + path);
-    },
   });
-  const visit = (channel) => entry.default({ searchParams: Promise.resolve({ channel }) });
-  await assert.rejects(visit("assigned-channel"), {
-    message: "redirect:/channel-studio?channel=assigned-channel",
-  });
+  const visit = (channel) => {
+    const url = new URL("https://tngo.test/brand-studio");
+    if (channel !== undefined)
+      for (const value of Array.isArray(channel) ? channel : [channel])
+        url.searchParams.append("channel", value);
+    return entry.GET(new Request(url));
+  };
+  const response = await visit("assigned-channel");
+  assert.equal(response.status, 307);
+  assert.equal(
+    response.headers.get("location"),
+    "https://tngo.test/channel-studio?channel=assigned-channel",
+  );
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.deepEqual(calls, [
     ["authenticate", "/channel-studio"],
     ["authorize", user.email, user.accountUserId],
   ]);
-  await assert.rejects(visit(undefined), { message: "redirect:/channel-studio" });
+  assert.equal(
+    (await visit(undefined)).headers.get("location"),
+    "https://tngo.test/channel-studio",
+  );
   for (const channel of [
     "other-tenant",
     "https://elsewhere.test",
