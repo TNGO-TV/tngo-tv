@@ -940,6 +940,7 @@ export default function StudioApp() {
     });
   };
 
+  const [contentAction, setContentAction] = useState<"upload" | "flare" | null>(null);
   const [profileRevision, setProfileRevision] = useState(0);
   const kind = selectedChannelType === "manufacturer" ? "brand" : "channel";
   const overview = useStudioOverview({
@@ -952,7 +953,14 @@ export default function StudioApp() {
     canEdit,
     channels: session?.channels ?? [],
     changeChannel,
-    openUpload: () => selectArea("content"),
+    openUpload: () => {
+      setContentAction("upload");
+      selectArea("content");
+    },
+    openFlare: () => {
+      setContentAction("flare");
+      selectArea("content");
+    },
     artwork: (mediaId) => {
       const media = data.media.find((item) => item.id === mediaId);
       return media ? safeArtwork(media, selectedSlug) : null;
@@ -1024,9 +1032,17 @@ export default function StudioApp() {
         return (
           <>
             <UploadReviewStatus key={selectedSlug} slug={selectedSlug} />
-            <MediaManagement key={selectedSlug} slug={selectedSlug} canEdit={canAdminister} />
+            <MediaManagement
+              key={selectedSlug}
+              slug={selectedSlug}
+              canEdit={canAdminister}
+              artwork={(id) => {
+                const media = data.media.find((item) => item.id === id);
+                return media ? safeArtwork(media, selectedSlug) : null;
+              }}
+            />
             {selectedAccess && data.channel.id && (
-              <details className="bsContentDrawer">
+              <details className="bsContentDrawer" open={contentAction === "upload"}>
                 <summary>Upload films &amp; Stories</summary>
                 <ChannelMediaUploader
                   key={selectedAccess.id}
@@ -1041,7 +1057,7 @@ export default function StudioApp() {
               </details>
             )}
             {selectedAccess && (
-              <details className="bsContentDrawer">
+              <details className="bsContentDrawer" open={contentAction === "flare"}>
                 <summary>Post a Flare</summary>
                 <BrandFlareComposer
                   channelSlug={selectedSlug}

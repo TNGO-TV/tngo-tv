@@ -33,7 +33,12 @@ export function ReferralCounts() {
       ) : !rows.length ? (
         <p>No referral destinations yet.</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
+        <div
+          style={{ overflowX: "auto" }}
+          role="region"
+          aria-labelledby="referral-heading"
+          tabIndex={0}
+        >
           <table>
             <thead>
               <tr>

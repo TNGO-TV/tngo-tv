@@ -498,7 +498,7 @@
 }
 .queueEmpty span {
   max-width: 340px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 @media (max-width: 1100px) {

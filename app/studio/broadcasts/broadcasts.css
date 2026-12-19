@@ -124,3 +124,8 @@
   width: 100%;
   min-width: 0;
 }
+
+.broadcastServiceHelp a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -153,9 +153,9 @@
 .invitePanel > button,
 .oneTimeLink button,
 .rowActions button {
-  border: 1px solid var(--red);
-  background: var(--red);
-  color: var(--deep);
+  border: 1px solid #d2ef85;
+  background: #d2ef85;
+  color: #0b0d0c;
   padding: 11px 14px;
   font-weight: 850;
   font-size: 11px;
@@ -272,6 +272,7 @@
   justify-content: flex-end;
 }
 .rowActions button {
+  color: #f4f6f4;
   padding: 8px 10px;
   background: transparent;
   border-color: var(--border);

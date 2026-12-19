@@ -47,7 +47,15 @@ function thumbnailFor(slug: string, item: Item) {
   return `/api/brand-studio/channels/${encodeURIComponent(slug)}/media/${encodeURIComponent(item.id)}/thumbnail`;
 }
 
-export function MediaManagement({ slug, canEdit }: { slug: string; canEdit: boolean }) {
+export function MediaManagement({
+  slug,
+  canEdit,
+  artwork,
+}: {
+  slug: string;
+  canEdit: boolean;
+  artwork: (mediaId: string) => string | null;
+}) {
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -180,6 +188,7 @@ export function MediaManagement({ slug, canEdit }: { slug: string; canEdit: bool
       ) : (
         <ol>
           {visible.map((item) => {
+            const thumbnail = item.kind === "flare" ? thumbnailFor(slug, item) : artwork(item.id);
             const sameKind = items.filter((entry) => entry.kind === item.kind);
             const kindIndex = sameKind.findIndex((entry) => entry.id === item.id);
             return (
@@ -196,7 +205,7 @@ export function MediaManagement({ slug, canEdit }: { slug: string; canEdit: bool
                 <div className="bsManagementRowHead">
                   <div className="bsManagementThumb">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={thumbnailFor(slug, item)} alt="" loading="lazy" />
+                    {thumbnail && <img src={thumbnail} alt="" loading="lazy" />}
                   </div>
                   <div className="bsManagementMeta">
                     <strong>{formatKind(item.kind)}</strong>

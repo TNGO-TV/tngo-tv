@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ReferralCounts } from "./referral-counts";
 import { DirectorEntry } from "./director/director-entry";
 import { OwnersPanel } from "./owners-panel";
+import { MetricStrip, MixReport } from "../brand-studio/executive-dashboard";
 
 type Channel = {
   id: string;
@@ -317,15 +318,15 @@ export default function StudioPage() {
         <DirectorEntry />
         <header className="studioHeader">
           <div>
-            <p>PLATFORM OVERVIEW</p>
             <h1>Operations overview</h1>
+            <p>Publishing and channel activity.</p>
           </div>
           <div className="studioHeaderActions">
             <Link className="livingRoomLink" href="/studio/intake">
-              Upload media
+              + Upload Video
             </Link>
-            <Link className="livingRoomLink" href="/studio/media-review">
-              Review media
+            <Link className="livingRoomLink" href="/studio/broadcasts">
+              + Schedule Live
             </Link>
           </div>
         </header>
@@ -367,23 +368,54 @@ export default function StudioPage() {
           </section>
         ) : (
           <>
-            <section className="studioMetrics" id="overview" aria-label="Platform overview">
-              {[
-                ["Verified channels", overview.stats.channels],
-                ["Films live", overview.stats.films],
-                ["Stories live", overview.stats.stories],
-                ["Flares live", overview.stats.flares],
-                ["In review", overview.stats.inReview],
-                ["Live events", overview.stats.liveEvents],
-                ["Media masters", overview.stats.mediaUploads],
-                ["Processing queue", overview.stats.processingQueue],
-              ].map(([label, value]) => (
-                <article key={String(label)} className={!loading && !value ? "isZero" : undefined}>
-                  <span>{label}</span>
-                  <strong>{loading ? "—" : value}</strong>
-                </article>
-              ))}
-            </section>
+            <div id="overview">
+              <MetricStrip
+                metrics={[
+                  {
+                    label: "Brand channels live",
+                    value: loading || error ? null : overview.stats.channels,
+                    detail: "Published brand channels",
+                  },
+                  {
+                    label: "Films live",
+                    value: loading || error ? null : overview.stats.films,
+                    detail: "Published films",
+                  },
+                  {
+                    label: "Stories live",
+                    value: loading || error ? null : overview.stats.stories,
+                    detail: "Published Stories",
+                  },
+                  {
+                    label: "Flares live",
+                    value: loading || error ? null : overview.stats.flares,
+                    detail: "Published Flares",
+                  },
+                  {
+                    label: "Live events",
+                    value: loading || error ? null : overview.stats.liveEvents,
+                    detail: "Current platform total",
+                  },
+                ]}
+              />
+            </div>
+            {!loading && !error && (
+              <MixReport
+                title="Published content mix"
+                rows={[
+                  { label: "Films", count: overview.stats.films },
+                  { label: "Stories", count: overview.stats.stories },
+                  { label: "Flares", count: overview.stats.flares },
+                ]}
+              />
+            )}
+            <p className="studioOverviewNote">
+              {loading
+                ? "Loading platform totals…"
+                : "Current totals. Previous-period comparisons are not available."}{" "}
+              Media masters: {loading || error ? "—" : overview.stats.mediaUploads} · Processing:{" "}
+              {loading || error ? "—" : overview.stats.processingQueue}
+            </p>
 
             <section className="studioGrid single">
               <div className="studioPanel" id="needs-action">
@@ -493,26 +525,31 @@ export default function StudioPage() {
                 </div>
                 {visiblePipeline.length ? (
                   <>
-                    <div className="studioTable" role="table" aria-label="Content pipeline">
+                    <div
+                      className="studioTable"
+                      role="table"
+                      aria-label="Content pipeline"
+                      tabIndex={0}
+                    >
                       <div className="studioTableRow studioTableHead" role="row">
-                        <span>Name</span>
-                        <span>Type</span>
-                        <span>Status</span>
-                        <span>Rights</span>
+                        <span role="columnheader">Name</span>
+                        <span role="columnheader">Type</span>
+                        <span role="columnheader">Status</span>
+                        <span role="columnheader">Rights</span>
                       </div>
                       {visiblePipeline.map((item) => (
                         <div className="studioTableRow" role="row" key={item.id}>
-                          <span>
+                          <span role="cell">
                             <b>{item.title}</b>
                             <small>{item.channelName}</small>
                           </span>
-                          <span>{item.type}</span>
-                          <span>
+                          <span role="cell">{item.type}</span>
+                          <span role="cell">
                             <i className={`workflowStatus ${item.status}`}>
                               {item.status === "live" ? "Live" : display(item.status)}
                             </i>
                           </span>
-                          <span>{item.rightsConfirmed ? "Confirmed" : "Required"}</span>
+                          <span role="cell">{item.rightsConfirmed ? "Confirmed" : "Required"}</span>
                         </div>
                       ))}
                     </div>

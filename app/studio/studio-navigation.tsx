@@ -78,6 +78,36 @@ function isItemActive(pathname: string, item: StudioNavItem): boolean {
 export function StudioNavigation() {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const pathname = usePathname() ?? "/";
+  const menuButton = React.useRef<HTMLButtonElement>(null);
+  const sidebar = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    if (!drawerOpen || window.matchMedia("(min-width: 1024px)").matches) return;
+    const links = () =>
+      Array.from(sidebar.current?.querySelectorAll<HTMLElement>("a,button") ?? []);
+    links()[0]?.focus();
+    const handle = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+        menuButton.current?.focus();
+      }
+      if (event.key === "Tab") {
+        const items = [menuButton.current, ...links()].filter((item): item is HTMLElement =>
+          Boolean(item),
+        );
+        const first = items[0],
+          last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handle);
+    return () => document.removeEventListener("keydown", handle);
+  }, [drawerOpen]);
 
   const activeItem =
     PILLAR_GROUPS.flatMap((group) => group.items).find((item) => isItemActive(pathname, item)) ??
@@ -90,6 +120,7 @@ export function StudioNavigation() {
         <div className="operationsMobileLeft">
           <button
             type="button"
+            ref={menuButton}
             className="operationsMenuButton"
             aria-expanded={drawerOpen}
             aria-controls="operations-studio-sidebar"
@@ -123,6 +154,7 @@ export function StudioNavigation() {
 
       {/* Grouped 4-Pillar Left Sidebar */}
       <aside
+        ref={sidebar}
         id="operations-studio-sidebar"
         className={`operationsSidebar${drawerOpen ? " isOpen" : ""}`}
       >

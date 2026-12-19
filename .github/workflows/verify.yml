@@ -263,6 +263,13 @@ jobs:
           name: verify-build-${{ github.run_id }}
           path: dist/
       - run: node scripts/acceptance/browser-smoke.mjs --browser=${{ matrix.browser }} --width=${{ matrix.width }}
+      - name: Dashboard and public-route WCAG 2.1 AA gate
+        run: node tests/browser/dashboard-hardening-suite.mjs --browser=${{ matrix.browser }} --width=${{ matrix.width }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-hardening-${{ matrix.browser }}-${{ matrix.width }}
+          path: artifacts/dashboard-hardening/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
