@@ -7,6 +7,8 @@ import { launchBrowser } from "./support/browser.mjs";
 import { AGE_COOKIE } from "../scripts/acceptance/rendered-pages-rules.mjs";
 
 const out = "tests/broadcast-evidence/after";
+// Diagnostic captures keep known ownership blockers visible; default mode remains strict.
+const captureBlockers = process.argv.includes("--capture-blockers");
 await mkdir(out, { recursive: true });
 const worker = await startCheckerWorker(process.cwd(), [{ route: "/" }]);
 const browser = await launchBrowser(chromium);
@@ -154,16 +156,30 @@ try {
     await checkPage(page, "/", width, errors);
     // The same contact link people use, through client-side navigation from the footer.
     await page.locator("footer").getByRole("link", { name: "Contact", exact: true }).click();
-    await page.waitForURL(worker.origin + "/contact").catch(async (error) => {
+    if (captureBlockers) {
+      await page.getByRole("heading", { name: "Members only." }).waitFor();
       await page.screenshot({ path: `${out}/contact-blocked-${width}.png` });
-      throw error;
-    });
-    await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
-    assert.equal((await context.request.get(worker.origin + "/contact")).status(), 200);
-    for (const name of ["Support", "Advertise", "Pro Squad", "Inquiries"])
-      assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
-    await page.screenshot({ path: `${out}/contact-${width}.png` });
-    await checkPage(page, "/contact", width, errors);
+      const response = await page.goto(worker.origin + "/contact", { waitUntil: "networkidle" });
+      await page.screenshot({ path: `${out}/contact-direct-${width}.png` });
+      results.push({
+        route: "/contact",
+        width,
+        status: response.status(),
+        footerNavigation: "blocked",
+        verified: false,
+      });
+    } else {
+      await page.waitForURL(worker.origin + "/contact").catch(async (error) => {
+        await page.screenshot({ path: `${out}/contact-blocked-${width}.png` });
+        throw error;
+      });
+      await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
+      assert.equal((await context.request.get(worker.origin + "/contact")).status(), 200);
+      for (const name of ["Support", "Advertise", "Pro Squad", "Inquiries"])
+        assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
+      await page.screenshot({ path: `${out}/contact-${width}.png` });
+      await checkPage(page, "/contact", width, errors);
+    }
     for (const route of ["/shooting-sports", "/watch", "/academy", "/news"]) {
       assert.equal(
         (await page.goto(worker.origin + route, { waitUntil: "networkidle" })).status(),
