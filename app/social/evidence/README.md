@@ -46,6 +46,6 @@ Run `npm run install:ci`, `node scripts/cloud-verify.mjs`, then `node tests/brow
 
 Live production Mux Story playback is not established by these local captures. No production session, data or credentials were used. The featured-channel rail shows only the existing verified/published channel registry; missing channels and future broadcast dates are not fabricated. The existing Watch destination supplies broadcast discovery.
 
-## Pending shared test lending
+## Landing access regression tests
 
-`pending-shared-test-updates.patch` contains only the matching Social expectations in `tests/access-map.test.mjs` and `tests/member-cache-separation.test.mjs`. These files were not lent with the two shared policy lines, so the patch is proposed and **not applied**. Their three existing assertions still assume the exact landing is private. Temporary isolated copies with this patch pass all four tests and strengthen the checks for root writes, deeper member paths, and signed-in HTML/Flight cache isolation. No API or authorization assertion is removed.
+The owner-authorized Social assertions in `tests/access-map.test.mjs` and `tests/member-cache-separation.test.mjs` cover the exact public GET/HEAD landing, protected root writes and deeper member paths, and signed-in HTML/Flight cache isolation. The Social landing does not enter shared page caching. No API or authorization assertion is removed.
