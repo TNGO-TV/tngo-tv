@@ -4,7 +4,7 @@
   justify-items: center;
   gap: 14px;
   padding: 40px 20px;
-  color: #d1d5db;
+  color: var(--sc-soft, #d1d5db);
   text-align: center;
   font-size: 15px;
 }
@@ -21,7 +21,7 @@
 .sx-state.loading span {
   width: 7px;
   height: 7px;
-  background: #c8e600;
+  background: #c5da20;
   animation: sx-pulse 900ms ease-in-out infinite;
 }
 .sx-state.loading span:nth-child(2) {
@@ -50,14 +50,14 @@
   background: #141619;
   color: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   text-decoration: none;
 }
 .sx-stateBtn.primary {
-  background: #c8e600;
-  border-color: #c8e600;
+  background: #c5da20;
+  border-color: #c5da20;
   color: #0b0c0e;
 }
 @media (prefers-reduced-motion: reduce) {

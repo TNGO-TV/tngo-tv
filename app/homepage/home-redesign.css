@@ -1,4 +1,4 @@
-/* TNGO Homepage — pure matte broadcast surfaces (#0B0C0E, #141619, 1px solid #262A30). Zero gradients or glow. */
+/* TNGO Homepage — pure matte broadcast surfaces (#0B0C0E, #111412, 1px solid #262A30). Zero gradients or glow. */
 
 #home-exact {
   position: relative;
@@ -6,7 +6,7 @@
   line-height: 1.55;
   min-height: 100dvh;
   isolation: isolate;
-  background: #0b0c0e;
+  background: #0b0d0c;
   color: #ffffff;
 }
 
@@ -15,17 +15,17 @@
 }
 
 #home-exact :focus-visible {
-  outline: 2px solid #c8e600;
+  outline: 2px solid #c5da20;
   outline-offset: 2px;
 }
 
 /* Matte empty media slots — zero gradients or radial glow */
 .homeStageBackdrop {
-  background: #141619;
+  background: #111412;
 }
 
 .homeCardBackdrop {
-  background: #141619;
+  background: #111412;
 }
 
 /* Full-bleed cinematic hero — matches /watch edge-to-edge broadcast standard */
@@ -35,8 +35,8 @@
   min-height: clamp(460px, 68svh, 640px);
   display: flex;
   align-items: flex-end;
-  background: #0b0c0e;
-  border-bottom: 1px solid #262a30;
+  background: #0b0d0c;
+  border-bottom: 1px solid #2e3430;
   overflow: hidden;
   padding: 56px 0 48px;
 }
@@ -54,7 +54,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #0b0c0e;
+  background: #0b0d0c;
 }
 
 .homeHeroBackdropImg {
@@ -86,7 +86,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeHeroTitle {
@@ -99,7 +99,7 @@
 }
 
 .homeHeroAccent {
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeHeroCopy {
@@ -122,13 +122,13 @@
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: #c8e600;
+  background: #c5da20;
   flex-shrink: 0;
 }
 
 /* Shared matte section rhythm */
 .homeBand {
-  border-top: 1px solid #262a30;
+  border-top: 1px solid #2e3430;
   padding: 44px 0;
 }
 
@@ -139,11 +139,11 @@
 }
 
 .homeBandInk {
-  background: #0b0c0e;
+  background: #0b0d0c;
 }
 
 .homeBandPanel {
-  background: #141619;
+  background: #111412;
 }
 
 .homeBandHead {
@@ -153,7 +153,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #262a30;
+  border-bottom: 1px solid #2e3430;
 }
 
 .homeBandEyebrow {
@@ -166,7 +166,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeBandTitle {
@@ -201,7 +201,7 @@
 
 @media (min-width: 1024px) {
   .homeStreamGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -209,21 +209,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid #262a30;
-  background: #0b0c0e;
+  border: 1px solid #2e3430;
+  background: #0b0d0c;
   transition: border-color 140ms ease;
 }
 
 .homeStreamCard:hover {
-  border-color: #c8e600;
+  border-color: #c5da20;
 }
 
 .homeStreamFrame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-bottom: 1px solid #262a30;
-  background: #0b0c0e;
+  border-bottom: 1px solid #2e3430;
+  background: #0b0d0c;
   overflow: hidden;
 }
 
@@ -264,13 +264,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  border-top: 1px solid #262a30;
+  border-top: 1px solid #2e3430;
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeOriginalsBar {
@@ -281,99 +281,14 @@
   gap: 16px;
   margin-top: 18px;
   padding: 16px 20px;
-  border: 1px solid #262a30;
-  background: #0b0c0e;
+  border: 1px solid #2e3430;
+  background: #0b0d0c;
 }
 
 .homeOriginalsCopy {
   margin: 0;
   font-size: 14px;
   color: #d1d5db;
-}
-
-/* Live Shopping & TNGO Store matte showcase */
-.homeStorePanel {
-  display: grid;
-  grid-template-columns: 1fr;
-  border: 1px solid #262a30;
-  background: #141619;
-}
-
-@media (min-width: 1024px) {
-  .homeStorePanel {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
-}
-
-.homeStoreContent {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  padding: 28px 24px;
-}
-
-@media (min-width: 1024px) {
-  .homeStoreContent {
-    padding: 36px 40px;
-    border-right: 1px solid #262a30;
-  }
-}
-
-.homeStoreSpecs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@media (max-width: 639px) {
-  .homeStoreSpecs {
-    grid-template-columns: 1fr;
-  }
-}
-
-.homeStoreSpec {
-  padding: 12px;
-  border: 1px solid #262a30;
-  background: #0b0c0e;
-}
-
-.homeStoreSpecLabel {
-  display: block;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #c8e600;
-}
-
-.homeStoreSpecValue {
-  display: block;
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.homeStoreVisual {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  background: #0b0c0e;
-  border-top: 1px solid #262a30;
-  overflow: hidden;
-}
-
-.homeStoreVisual img {
-  object-fit: cover;
-}
-
-@media (min-width: 1024px) {
-  .homeStoreVisual {
-    aspect-ratio: auto;
-    min-height: 300px;
-    border-top: 0;
-  }
 }
 
 /* News filter strip */
@@ -389,8 +304,8 @@
   align-items: center;
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid #262a30;
-  background: #0b0c0e;
+  border: 1px solid #2e3430;
+  background: #0b0d0c;
   color: #d1d5db;
   font-family: var(--body);
   font-size: 14px;
@@ -404,8 +319,8 @@
 }
 
 .homeDeskLink:hover {
-  border-color: #c8e600;
-  color: #c8e600;
+  border-color: #c5da20;
+  color: #c5da20;
 }
 
 /* Latest News — spacious 2-column editorial showcase (lead feature + 3 stacked stories) */
@@ -443,14 +358,14 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid #262a30;
-  background: #0b0c0e;
+  border: 1px solid #2e3430;
+  background: #0b0d0c;
   overflow: hidden;
   transition: border-color 140ms ease;
 }
 
 .homeNewsLeadMedia:hover {
-  border-color: #c8e600;
+  border-color: #c5da20;
 }
 
 .homeNewsLeadImg {
@@ -476,7 +391,7 @@
 }
 
 .homeNewsLeadTitle a:hover {
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeNewsLeadDate {
@@ -486,7 +401,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeNewsLeadCopy {
@@ -515,7 +430,7 @@
   grid-template-columns: 1fr;
   gap: 16px;
   padding: 24px 0;
-  border-top: 1px solid #262a30;
+  border-top: 1px solid #2e3430;
 }
 
 .homeNewsRow:first-child {
@@ -539,14 +454,14 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid #262a30;
-  background: #0b0c0e;
+  border: 1px solid #2e3430;
+  background: #0b0d0c;
   overflow: hidden;
   transition: border-color 140ms ease;
 }
 
 .homeNewsThumb:hover {
-  border-color: #c8e600;
+  border-color: #c5da20;
 }
 
 .homeNewsThumbImg {
@@ -578,7 +493,7 @@
 }
 
 .homeNewsRowTitle a:hover {
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeNewsRowDate {
@@ -588,7 +503,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeNewsRowExcerpt {
@@ -638,7 +553,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeFlaresTitle {
@@ -661,8 +576,8 @@
 }
 
 .homeFlaresActionCard {
-  border: 1px solid #262a30;
-  background: #141619;
+  border: 1px solid #2e3430;
+  background: #111412;
   padding: 16px;
 }
 
@@ -690,9 +605,9 @@
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  border: 1px solid #363c45;
-  background: #0b0c0e;
-  color: #c8e600;
+  border: 1px solid #2e3430;
+  background: #0b0d0c;
+  color: #c5da20;
   flex-shrink: 0;
 }
 
@@ -700,7 +615,7 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeFlaresActionDesc {
@@ -716,8 +631,8 @@
   max-width: 360px;
   overflow: hidden;
   border-radius: 26px;
-  border: 2px solid #363c45;
-  background: #141619;
+  border: 2px solid #2e3430;
+  background: #111412;
   touch-action: pan-y;
   user-select: none;
 }
@@ -727,8 +642,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid #262a30;
-  background: #0b0c0e;
+  border-bottom: 1px solid #2e3430;
+  background: #0b0d0c;
   padding: 12px 16px;
   font-family: var(--body);
   font-size: 14px;
@@ -749,8 +664,8 @@
 .homeFlaresTabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-bottom: 1px solid #262a30;
-  background: #0b0c0e;
+  border-bottom: 1px solid #2e3430;
+  background: #0b0d0c;
 }
 
 .homeFlaresTab {
@@ -769,14 +684,14 @@
 }
 
 .homeFlaresTab[aria-selected="true"] {
-  border-bottom-color: #c8e600;
+  border-bottom-color: #c5da20;
   color: #ffffff;
 }
 
 .homeFlaresMediaFrame {
   position: relative;
   width: 100%;
-  background: #0b0c0e;
+  background: #0b0d0c;
   overflow: hidden;
 }
 
@@ -805,7 +720,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeFlaresCaptionCopy {
@@ -817,8 +732,8 @@
 }
 
 .homeFlaresPostMeta {
-  border-top: 1px solid #262a30;
-  background: #141619;
+  border-top: 1px solid #2e3430;
+  background: #111412;
   padding: 12px 16px;
 }
 
@@ -826,8 +741,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  border-top: 1px solid #262a30;
-  background: #0b0c0e;
+  border-top: 1px solid #2e3430;
+  background: #0b0d0c;
   padding: 8px;
 }
 
@@ -856,21 +771,21 @@
 }
 
 .homeFlaresActionBtnActive {
-  background: #c8e600;
-  color: #0b0c0e;
+  background: #c5da20;
+  color: #0b0d0c;
 }
 
 .homeFlaresActionBtnActive:hover {
-  color: #0b0c0e;
+  color: #0b0d0c;
 }
 
 .homeFlaresActionBtnMutedActive {
-  background: #262a30;
+  background: #2e3430;
   color: #ffffff;
 }
 
 .homeFlaresActionBtnTextActive {
-  color: #c8e600;
+  color: #c5da20;
 }
 
 .homeFlaresRail {
@@ -908,26 +823,134 @@
 }
 
 .homeFlaresRailBtn:hover {
-  border-color: #c8e600;
-  color: #c8e600;
+  border-color: #c5da20;
+  color: #c5da20;
 }
 
 .homeFlaresRailBtnLime {
-  border-color: #c8e600;
-  background: #c8e600;
-  color: #0b0c0e;
+  border-color: #c5da20;
+  background: #c5da20;
+  color: #0b0d0c;
 }
 
 .homeFlaresRailBtnLime:hover {
-  color: #0b0c0e;
+  color: #0b0d0c;
 }
 
 .homeFlaresRailBtnLight {
   border-color: #ffffff;
   background: #ffffff;
-  color: #0b0c0e;
+  color: #0b0d0c;
 }
 
 .homeFlaresRailBtnLight:hover {
-  color: #0b0c0e;
+  color: #0b0d0c;
+}
+
+/* Light editorial bands alternate with the cinema stages. */
+.homeBandLight {
+  --color-tv-ink: #111412;
+  --color-tv-panel: #ffffff;
+  --color-tv-muted: #2e3430;
+  --color-tv-line: #dfe3dc;
+  background: #f4f5ef;
+  color: #111412;
+  border-color: #dfe3dc;
+}
+.homeBandLight :is(h2, h3, h4, strong) {
+  color: #111412;
+}
+.homeBandLight :is(p, .homeFlaresActionDesc) {
+  color: #2e3430;
+}
+.homeBandLight :is(.homeBandHead, .homeNewsRow, .homeNewsThumb, .homeNewsLeadMedia) {
+  border-color: #dfe3dc;
+}
+.homeBandLight :is(.homeNewsRowTitle, .homeNewsLeadTitle) a {
+  color: #111412;
+}
+.homeBandLight
+  :is(
+    .homeBandEyebrow,
+    .homeNewsLeadDate,
+    .homeNewsRowDate,
+    .homeFlaresEyebrow,
+    .homeFlaresActionMeaning
+  ) {
+  color: #4b5700;
+}
+.homeBandLight .homeDeskLink {
+  background: #ffffff;
+  color: #2e3430;
+  border-color: #dfe3dc;
+}
+.homeBandLight .homeFlaresActionCard {
+  background: #ffffff;
+  border-color: #dfe3dc;
+}
+.homeBandLight .homeFlaresActionName {
+  color: #111412;
+}
+.homeBandLight .homeFlaresDevice :is(p, span) {
+  color: inherit;
+}
+.homeBandLight .homeFlaresDevice {
+  color: #f4f5ef;
+}
+.homeBandLight .homeFlaresCaptionCopy {
+  color: #f4f5ef;
+}
+.homeChannelEmpty {
+  padding-block: 24px;
+  color: #f4f5ef;
+}
+#home-exact :where(.tv-btn-lime) {
+  background: #c5da20;
+  color: #111412;
+  border-color: #c5da20;
+}
+.homeBandLight :where(.tv-btn-ghost) {
+  color: #111412;
+  border-color: #2e3430;
+  background: transparent;
+}
+
+.homeFlaresEditorial {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  aspect-ratio: 4 / 5;
+  background: #111412;
+  color: #f4f5ef;
+}
+.homeFlaresEditorial img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.homeFlaresEditorial > div {
+  padding: 24px 20px;
+}
+.homeFlaresEditorial h3 {
+  margin: 8px 0;
+  font-size: 28px;
+  color: #f4f5ef;
+}
+.homeFlaresEditorial span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c5da20;
+}
+.homeFlaresEditorial p {
+  margin: 0;
+  font-size: 16px;
+}
+.homeFlaresEditorialStory {
+  aspect-ratio: 9 / 16;
+  justify-content: flex-start;
+  padding-top: 32px;
+}
+.homeFlaresEditorialStory > div {
+  padding-right: 76px;
 }

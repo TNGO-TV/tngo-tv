@@ -402,9 +402,13 @@ export function CourseVideo({
           </div>
         </div>
       ) : null}
-      {!source && !failed && <p role="status">Preparing your video…</p>}
+      {!source && !failed && (
+        <p className="acVideoStatus" role="status">
+          Preparing your video…
+        </p>
+      )}
       {error && (
-        <div role="alert">
+        <div className="acVideoStatus" role="alert">
           <p>{error}</p>
           <button type="button" onClick={() => reload(true)}>
             Reload video

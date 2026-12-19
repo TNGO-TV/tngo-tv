@@ -1,3 +1,20 @@
+.lnPage {
+  --color-tv-panel: #ffffff;
+  --color-tv-raised: #f6f7f4;
+  --color-tv-line: #dfe3dc;
+  --color-tv-muted: #2e3430;
+  --color-tv-lime: #c5da20;
+  --color-tv-ink: #111412;
+  --panel: #ffffff;
+  --raised: #f6f7f4;
+  --border: #dfe3dc;
+  --text: #111412;
+  --muted: #2e3430;
+  --accent: #4b5700;
+  background: #f4f5ef;
+  color: #111412;
+  font-size: 16px;
+}
 /* Academy learner page: lesson stage, tools and tabs beside the course outline. Kit: app/ui/kit.css. */
 .lnBar {
   display: flex;
@@ -13,12 +30,12 @@
   gap: 10px;
   min-height: 44px;
   min-width: 0;
-  color: #fff;
+  color: #111412;
   font-weight: 700;
   text-decoration: none;
 }
 .lnBack:hover .lnCourseTitle {
-  color: var(--color-tv-lime);
+  color: #4b5700;
 }
 .lnCourseTitle {
   overflow: hidden;
@@ -62,11 +79,12 @@
 }
 
 .lnStage {
-  background: #050605;
+  background: #0b0d0c;
+  color: #f4f5ef;
   border: 1px solid var(--color-tv-line);
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 16px 44px rgb(0 0 0 / 0.45);
+  box-shadow: none;
 }
 .lnStage[hidden] {
   display: none;
@@ -78,6 +96,8 @@
   border: 0;
 }
 .lnArticle {
+  background: #ffffff;
+  color: #111412;
   padding: 28px;
   line-height: 1.72;
 }
@@ -150,13 +170,13 @@
   border: 0;
   border-bottom: 2px solid transparent;
   color: var(--color-tv-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
 .lnTab[aria-selected="true"] {
-  color: #fff;
-  border-bottom-color: var(--color-tv-lime);
+  color: #111412;
+  border-bottom-color: #4b5700;
 }
 .lnTab:disabled {
   opacity: 0.35;
@@ -172,7 +192,7 @@
   gap: 12px;
 }
 .lnLabel {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-tv-muted);
 }
@@ -209,15 +229,15 @@
   background: none;
   border: 0;
   padding: 0;
-  color: var(--color-tv-lime);
-  font-size: 12px;
+  color: #4b5700;
+  font-size: 14px;
   font-weight: 700;
 }
 .lnStamp[aria-current="true"] {
   text-decoration: underline;
 }
 .lnResources a {
-  color: var(--color-tv-lime);
+  color: #4b5700;
 }
 .lnPost {
   padding: 12px;
@@ -234,7 +254,7 @@
 .lnError {
   margin: 0;
   color: #f87171;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .lnOutline {
@@ -280,16 +300,16 @@
   background: none;
   border: 0;
   border-left: 3px solid transparent;
-  color: #fff;
+  color: #111412;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
 }
 .lnLesson:hover {
   background: var(--color-tv-raised);
 }
 .lnLesson[aria-current="true"] {
   background: var(--color-tv-raised);
-  border-left-color: var(--color-tv-lime);
+  border-left-color: #4b5700;
 }
 .lnLesson:focus-visible {
   outline: 2px solid var(--color-tv-lime);
@@ -301,11 +321,11 @@
   width: 18px;
   height: 18px;
   border: 1px solid var(--color-tv-line);
-  font-size: 11px;
+  font-size: 14px;
 }
 .lnMark[data-done] {
   background: var(--color-tv-lime);
-  border-color: var(--color-tv-lime);
+  border-color: #4b5700;
   color: var(--color-tv-ink);
 }
 .lnLessonTitle {
@@ -337,4 +357,18 @@
   .lnTranscript li {
     grid-template-columns: auto minmax(0, 1fr);
   }
+}
+
+.lnPage :where(.tv-btn-lime) {
+  background: #c5da20;
+  color: #111412;
+  border-color: #c5da20;
+}
+.lnPage :where(.tv-btn-ghost) {
+  color: #111412;
+  background: #ffffff;
+  border-color: #2e3430;
+}
+.lnAccent {
+  color: #4b5700;
 }

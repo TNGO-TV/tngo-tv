@@ -28,17 +28,19 @@ const BRAND_CAPABILITIES = [
 
 export default async function BrandDirectoryPage() {
   const channels = await getVerifiedFoundingBrandChannels();
-  const brands = channels.map((channel) => {
-    const logo = optimizedBrandLogo(channel.logo.hero);
-    return {
-      slug: channel.slug,
-      name: channel.name,
-      href: channel.channelPath,
-      logo: logo.src,
-      logoSet: logo.srcSet,
-      still: channel.hero.image,
-    };
-  });
+  const brands = channels
+    .filter((channel) => channel.slug !== "proof-research")
+    .map((channel) => {
+      const logo = optimizedBrandLogo(channel.logo.hero);
+      return {
+        slug: channel.slug,
+        name: channel.name,
+        href: channel.channelPath,
+        logo: logo.src,
+        logoSet: logo.srcSet,
+        still: channel.hero.image,
+      };
+    });
 
   return (
     <main id="main-content" className="tv-surface">
@@ -47,9 +49,9 @@ export default async function BrandDirectoryPage() {
         <div className="tv-container">
           <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
+              <div className="tv-mono flex items-center gap-2 text-sm font-semibold tracking-wider text-tv-lime">
                 <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                <span>OFFICIAL MANUFACTURER CHANNELS</span>
+                <span>OFFICIAL BRAND CHANNELS</span>
               </div>
               <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
                 Brands
@@ -96,7 +98,7 @@ export default async function BrandDirectoryPage() {
                       )}
                       <div className="flex items-center justify-between gap-2 p-3.5">
                         <span className="text-sm font-bold text-white">{brand.name}</span>
-                        <span className="tv-mono text-[11px] font-semibold text-tv-lime">
+                        <span className="tv-mono text-sm font-semibold text-tv-lime">
                           Channel →
                         </span>
                       </div>
@@ -120,7 +122,7 @@ export default async function BrandDirectoryPage() {
         <div className="tv-container">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
             <div>
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
+              <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
                 VERIFIED DIRECTORY
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -128,7 +130,7 @@ export default async function BrandDirectoryPage() {
               </h2>
             </div>
             {brands.length > 0 ? (
-              <span className="tv-mono border border-tv-line bg-tv-panel px-3 py-1 text-xs font-semibold text-tv-lime">
+              <span className="tv-mono border border-tv-line bg-tv-panel px-3 py-1 text-sm font-semibold text-tv-lime">
                 {brands.length} {brands.length === 1 ? "Channel" : "Channels"}
               </span>
             ) : null}
@@ -177,8 +179,8 @@ export default async function BrandDirectoryPage() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between border-t border-tv-line px-5 py-3">
-                    <span className="tv-mono text-[11px] text-tv-muted">OFFICIAL CHANNEL</span>
-                    <span className="tv-mono text-[11px] font-semibold text-tv-lime">Open →</span>
+                    <span className="tv-mono text-sm text-tv-muted">BRAND CHANNEL</span>
+                    <span className="tv-mono text-sm font-semibold text-tv-lime">Open →</span>
                   </div>
                 </a>
               ))}
@@ -193,7 +195,7 @@ export default async function BrandDirectoryPage() {
                     aria-hidden="true"
                   />
                   <div className="p-5">
-                    <p className="text-xs text-tv-muted">Verified brand channels appear here.</p>
+                    <p className="text-sm text-tv-muted">Verified brand channels appear here.</p>
                   </div>
                 </div>
               ))}
@@ -206,7 +208,7 @@ export default async function BrandDirectoryPage() {
       <section className="py-12 lg:py-16">
         <div className="tv-container">
           <div className="border-b border-tv-line pb-5">
-            <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
+            <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
               FOR MANUFACTURERS
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -217,7 +219,7 @@ export default async function BrandDirectoryPage() {
           <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
             {BRAND_CAPABILITIES.map((item) => (
               <article key={item.code} className="border border-tv-line bg-tv-panel p-6">
-                <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
+                <span className="tv-mono text-sm font-semibold text-tv-lime">{item.code}</span>
                 <h3 className="mt-2 text-xl font-bold text-white">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.body}</p>
               </article>
@@ -226,7 +228,7 @@ export default async function BrandDirectoryPage() {
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-7">
             <div>
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
+              <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
                 OFFICIAL CHANNEL ONBOARDING
               </p>
               <h3 className="mt-1.5 text-xl font-bold text-white">

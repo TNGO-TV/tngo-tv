@@ -6,6 +6,7 @@ export default async function BrandChannelLayout({
   children,
   params,
 }: Readonly<{ children: React.ReactNode; params: Promise<{ slug: string }> }>) {
-  if (!(await getVerifiedBrandChannel((await params).slug))) notFound();
+  const { slug } = await params;
+  if (slug === "proof-research" || !(await getVerifiedBrandChannel(slug))) notFound();
   return children;
 }

@@ -185,7 +185,7 @@ function projectPublishedBrandPack(row: PublishedBrandPackRow): VerifiedFounding
     verificationStatus: "verified",
     publishingStatus: "active",
     officialChannelDisclosure:
-      row.disclosureText?.trim() || `Official ${row.brandName} manufacturer channel on TNGO.TV.`,
+      row.disclosureText?.trim() || `Official ${row.brandName} Brand Channel on TNGO.TV.`,
     relationshipDisclosure: "",
     channelPath: `/brands/${encodeURIComponent(row.slug)}`,
     hero: {
