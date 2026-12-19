@@ -138,8 +138,20 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
     403,
   );
   for (const [path, body] of actions) {
+    const before = raw.prepare("SELECT total_changes() AS n").get().n;
     const response = await post(enabled, path, body);
-    assert.equal(response.status, 200, path + ": " + (await response.text()));
+    if (path.startsWith("messages/")) {
+      assert.equal(response.status, 503, path);
+      assert.deepEqual(await response.json(), {
+        error: "PRIVATE_MESSAGING_UNAVAILABLE",
+        status: "unavailable",
+        e2ee: false,
+      });
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+      assert.equal(raw.prepare("SELECT total_changes() AS n").get().n, before);
+    } else {
+      assert.equal(response.status, 200, path + ": " + (await response.text()));
+    }
   }
   assert.equal(uploads, 1);
   assert.equal(

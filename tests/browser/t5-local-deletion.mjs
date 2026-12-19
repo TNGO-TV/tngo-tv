@@ -63,6 +63,33 @@ export async function proveLocalDeletion(member, peer, identity, worker, provide
     ),
     1,
   );
+  // Closed API probes above must not have created a plaintext message.
+  assert.equal(
+    await number("SELECT count(*) n FROM social_messages WHERE sender_id=?", profile),
+    0,
+  );
+  // Seed a historical row only in disposable local D1 to preserve deletion coverage.
+  const historicalConversation = "historical_" + randomUUID();
+  const historicalMessage = randomUUID();
+  const pair = [profile, peer.profile.id].sort();
+  await db
+    .prepare(
+      "INSERT INTO social_conversations(id,first_profile_id,second_profile_id,created_at) VALUES(?,?,?,?)",
+    )
+    .bind(historicalConversation, pair[0], pair[1], "2026-01-01T00:00:00Z")
+    .run();
+  await db
+    .prepare(
+      "INSERT INTO social_messages(id,conversation_id,sender_id,body,created_at) VALUES(?,?,?,?,?)",
+    )
+    .bind(
+      historicalMessage,
+      historicalConversation,
+      profile,
+      "Historical deletion fixture",
+      "2026-01-01T00:00:00Z",
+    )
+    .run();
   const expected = [
     ["social_flares", "profile_id", "status='published'"],
     ["social_stories", "profile_id", "status='published'"],
@@ -80,6 +107,14 @@ export async function proveLocalDeletion(member, peer, identity, worker, provide
   await requestDeletion(member.page, identity.email);
   await provider.deliver(peer.page, account);
   assert.equal(await number("SELECT count(*) n FROM social_profiles WHERE id=?", profile), 0);
+  assert.equal(
+    await number("SELECT count(*) n FROM social_messages WHERE id=?", historicalMessage),
+    0,
+  );
+  assert.equal(
+    await number("SELECT count(*) n FROM social_conversations WHERE id=?", historicalConversation),
+    0,
+  );
   assert.equal(
     await number(
       "SELECT count(*) n FROM account_deletions WHERE account_user_id=? AND clerk_deleted_at IS NOT NULL",

@@ -23,15 +23,17 @@ test("TNGO action icons define Hit, Miss, Flip, and Bunker and wire into Watch a
   assert.ok(socialChrome.includes("TNGO_ACTION_PATHS.bunker"));
 });
 
-test("Social BrandFlareCard opens an in-Social modal and SideRail surfaces Live Chat", () => {
+test("Social BrandFlareCard opens an in-Social modal and SideRail explains unavailable private messaging", () => {
   const socialUi = read("app/social/social-ui.tsx");
   assert.ok(socialUi.includes("sx-brandFlareTrigger"));
   assert.ok(socialUi.includes("sx-brandModalBody"));
 
   const socialPages = read("app/social/social-pages.tsx");
   assert.ok(socialPages.includes("LiveChatPanel"));
-  assert.ok(socialPages.includes('useSocialData("messages")'));
-  assert.ok(socialPages.includes("Live Chat"));
+  assert.ok(!socialPages.includes('useSocialData("messages")'));
+  assert.ok(socialPages.includes("About private messaging"));
+  assert.ok(socialPages.includes('href="/social/messages"'));
+  assert.ok(socialPages.includes("Unavailable while end-to-end encryption"));
 
   const socialApp = read("app/social/social-app.tsx");
   assert.ok(!socialApp.includes("<SocialPage me={me} rail={false}>\n            <CommentsScreen"));

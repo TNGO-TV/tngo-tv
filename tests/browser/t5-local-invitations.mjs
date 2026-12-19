@@ -320,7 +320,7 @@ try {
   const [member, peer] = members;
   stage = "publish local Story";
   await publishStory(member.page, mux.clip, "Local Story");
-  stage = "follow, message, react and moderate";
+  stage = "follow, closed messaging, react and moderate";
   await interact(
     member.page,
     peer.page,
@@ -348,7 +348,7 @@ try {
   stage = "local Clerk deletion and D1 erasure proof";
   await proveLocalDeletion(member, peer, identities[0], worker, deletion);
   console.log(
-    "Local invited member journey passed. D1 verified paid membership, Flares, Story, follows, message, resolved report and deletion after the signed Clerk event.",
+    "Local invited member journey passed. D1 verified paid membership, Flares, Story, follows, closed messaging, resolved report and historical-message deletion after the signed Clerk event.",
   );
 } catch (error) {
   const at = error.stack?.match(/t5-[a-z-]+\.mjs:\d+/g)?.join(", ") || "unknown";

@@ -32,11 +32,52 @@ async function follow(page, id) {
 export async function interact(member, peer, owner, me, other, flareId, tag) {
   await follow(member, other.id);
   await follow(peer, me.id);
-  await member.goto("/social/messages/" + encodeURIComponent(other.id));
-  await member.locator("#social-message-input").fill(tag);
-  await post(member, "/messages/" + other.id, () => btn(member, "Send").click());
-  await peer.goto("/social/messages/" + encodeURIComponent(me.id));
-  await peer.getByText(tag, { exact: true }).last().waitFor();
+  for (const [page, recipient] of [
+    [member, other.id],
+    [peer, me.id],
+  ]) {
+    const privateRequests = [];
+    const record = (request) => {
+      if (new URL(request.url()).pathname.startsWith("/api/social/messages"))
+        privateRequests.push(request.method());
+    };
+    page.on("request", record);
+    await page.goto("/social/messages/" + encodeURIComponent(recipient));
+    await page
+      .getByRole("heading", { name: "Private messaging is unavailable", exact: true })
+      .waitFor();
+    assert.equal(await page.locator("#social-message-input").count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Send", exact: true }).count(), 0);
+    assert.equal(await page.getByText(tag, { exact: true }).count(), 0);
+    page.off("request", record);
+    assert.deepEqual(privateRequests, []);
+    for (const method of ["GET", "POST"]) {
+      const result = await page.evaluate(
+        async ({ recipient, method, tag }) => {
+          const response = await fetch("/api/social/messages/" + encodeURIComponent(recipient), {
+            method,
+            ...(method === "POST"
+              ? {
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ id: crypto.randomUUID(), body: tag }),
+                }
+              : {}),
+          });
+          return {
+            status: response.status,
+            cache: response.headers.get("cache-control"),
+            body: await response.json(),
+          };
+        },
+        { recipient, method, tag },
+      );
+      assert.deepEqual(result, {
+        status: 503,
+        cache: "private, no-store",
+        body: { error: "PRIVATE_MESSAGING_UNAVAILABLE", status: "unavailable", e2ee: false },
+      });
+    }
+  }
 
   const detail = "/social/flares/" + encodeURIComponent(flareId);
   await member.goto(detail);
