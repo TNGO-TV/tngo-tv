@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ScrollView, TextInput, View } from "react-native";
-import { Action, Copy, palette } from "./foundations.tsx";
+import { Action, Copy, palette, type Mode } from "./foundations.tsx";
 import { eventPacketStore } from "./event-packet-storage.ts";
 
 export const accountPolicyLinks = [
@@ -100,15 +100,20 @@ export function createAccountDeletionFlow(
     },
   };
 }
-export function AccountComplianceSection({
-  deletion,
-  signOut,
-  openLink,
-}: {
+export type AccountComplianceSectionProps = {
+  /** Pass the shell's resolved light/dark mode, matching its surrounding theme context. */
+  appearance: Mode;
   deletion?: AccountDeletionCapability;
   signOut: () => Promise<void>;
   openLink: (href: string) => void;
-}) {
+};
+export function AccountComplianceSection({
+  appearance,
+  deletion,
+  signOut,
+  openLink,
+}: AccountComplianceSectionProps) {
+  const surface = palette[appearance];
   // Parent must remount this section when the signed-in account changes.
   const [flow] = useState(() =>
     deletion ? createAccountDeletionFlow(deletion, signOut) : undefined,
@@ -146,24 +151,30 @@ export function AccountComplianceSection({
   return (
     <View
       testID="account-compliance"
-      style={{ padding: 20, gap: 16, backgroundColor: palette.light.page }}
+      style={{ padding: 20, gap: 16, backgroundColor: surface.page }}
     >
-      <Copy kind="h2" mode="light">
+      <Copy kind="h2" mode={appearance}>
         Account and privacy
       </Copy>
-      <Copy mode="light">TNGO is for adults aged 18 and over.</Copy>
+      <Copy mode={appearance}>TNGO is for adults aged 18 and over.</Copy>
       {accountPolicyLinks.map(([label, href]) => (
-        <Action key={label} label={label} mode="light" secondary onPress={() => openLink(href)} />
+        <Action
+          key={label}
+          label={label}
+          mode={appearance}
+          secondary
+          onPress={() => openLink(href)}
+        />
       ))}
       {!flow ? (
         <>
-          <Copy mode="light">
+          <Copy mode={appearance}>
             Account deletion is not available in this build. Open your account on the website to
             request deletion.
           </Copy>
           <Action
             label="Open account on website"
-            mode="light"
+            mode={appearance}
             onPress={() => openLink("/account")}
           />
         </>
@@ -172,7 +183,7 @@ export function AccountComplianceSection({
           {phase === "idle" && (
             <Action
               label="Delete account"
-              mode="light"
+              mode={appearance}
               secondary
               onPress={() => {
                 flow.begin();
@@ -203,20 +214,20 @@ export function AccountComplianceSection({
                 <ScrollView
                   style={{
                     maxHeight: "90%",
-                    backgroundColor: palette.light.page,
+                    backgroundColor: surface.page,
                     borderRadius: 16,
                   }}
                   contentContainerStyle={{ padding: 20, gap: 16 }}
                   accessibilityViewIsModal
                 >
-                  <Copy mode="light">Delete your account?</Copy>
-                  <Copy mode="light">
+                  <Copy mode={appearance}>Delete your account?</Copy>
+                  <Copy mode={appearance}>
                     This removes your account access. The server schedules retained data for later
                     deletion under the Privacy policy. After confirmation, this device’s saved
                     events, account caches and keys will be cleared and you will be signed out. This
                     cannot be undone.
                   </Copy>
-                  <Copy mode="light">Type DELETE to confirm.</Copy>
+                  <Copy mode={appearance}>Type DELETE to confirm.</Copy>
                   <TextInput
                     accessibilityLabel="Type DELETE to confirm account deletion"
                     value={confirmation}
@@ -224,9 +235,9 @@ export function AccountComplianceSection({
                     autoCapitalize="characters"
                     autoCorrect={false}
                     style={{
-                      color: palette.light.text,
-                      backgroundColor: palette.light.panel,
-                      borderColor: palette.light.text,
+                      color: surface.text,
+                      backgroundColor: surface.panel,
+                      borderColor: surface.text,
                       borderWidth: 1,
                       minHeight: 48,
                       padding: 12,
@@ -234,13 +245,13 @@ export function AccountComplianceSection({
                   />
                   <Action
                     label="Permanently delete account"
-                    mode="light"
+                    mode={appearance}
                     disabled={confirmation !== "DELETE"}
                     onPress={() => void perform()}
                   />
                   <Action
                     label="Cancel"
-                    mode="light"
+                    mode={appearance}
                     secondary
                     onPress={() => {
                       flow.cancel();
@@ -252,18 +263,18 @@ export function AccountComplianceSection({
               </View>
             </Modal>
           )}
-          {phase === "busy" && <Copy mode="light">Processing your request…</Copy>}
+          {phase === "busy" && <Copy mode={appearance}>Processing your request…</Copy>}
           {phase === "pending" && (
             <Action
               label="Open account on website"
-              mode="light"
+              mode={appearance}
               onPress={() => openLink("/account")}
             />
           )}
           {phase === "cleanup" && (
             <Action
               label="Retry local cleanup and sign out"
-              mode="light"
+              mode={appearance}
               onPress={() => void perform(true)}
             />
           )}
@@ -271,7 +282,7 @@ export function AccountComplianceSection({
       )}
       {!!notice && (
         <View accessibilityLiveRegion="polite">
-          <Copy mode="light">{notice}</Copy>
+          <Copy mode={appearance}>{notice}</Copy>
         </View>
       )}
     </View>

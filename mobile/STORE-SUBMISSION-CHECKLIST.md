@@ -11,7 +11,9 @@ This checklist is preparation, not a legal classification or a store declaration
 - [ ] Record the integrated SHA and green repository verification, mobile TypeScript,
       lint, tests, native exports and rendered entry-point checks. Resolve existing
       `foundations.tsx` references to the removed placeholder `label` field in Track 1.
-- [ ] Track 1 mounts `AccountComplianceSection`, keyed by account identity. Its
+- [ ] Track 1 mounts `AccountComplianceSection` with `AccountComplianceSectionProps`,
+      keyed by account identity. Pass the resolved `appearance: "light" | "dark"`
+      matching the surrounding shell theme context, `openLink`, and `signOut`. Its
       `deletion` capability is intentionally absent unless a verified mobile adapter
       for `POST /api/account/delete` exists. Current transport rejects that path; the
       server also requires authenticated account context, same-origin checks and
@@ -35,6 +37,29 @@ This checklist is preparation, not a legal classification or a store declaration
 - [ ] If push is integrated later, test denied permission, unsupported device,
       token registration failure, revocation, and manual-refresh fallback. This build
       requests no notification permission and promises no push delivery.
+
+## Appearance integration
+
+`app.json` uses `userInterfaceStyle: "automatic"`, with the already installed
+`expo-system-ui` dependency for Android. There are no platform-specific appearance
+overrides. Expo introspection generates iOS `UIUserInterfaceStyle: Automatic` and
+Android activity `uiMode` configuration handling. This allows system changes to reach
+the shell; its persisted Light / Dark / System preference chooses content appearance.
+The shell at `b24b5cf34d40c4afd332c72e21a291a27d9a06a4` explicitly provides a light
+theme context for Calendar and CalendarEvent, matching their daylight surfaces.
+The Home calendar preview keeps explicit dark text on its light date badges in either
+theme. The Account section accepts the shell's resolved appearance, including its modal.
+
+- [ ] Track 1 fixes the shell Back control outside its resolved theme provider in
+      `App.tsx`. At the shell SHA above, Dark/System-dark gives this control light text
+      on the Events light page. The owned Back to Events control has correct contrast.
+- [ ] Verify Light / Dark / System after restart and OS appearance changes on signed
+      iOS and Android device builds. Confirm Events retain readable light surfaces and
+      Account text, inputs and confirmation modal match the selected appearance.
+      Source inspection, config introspection and web checks do not establish native
+      device appearance or system-dialog behavior.
+
+Source: [Expo color themes](https://docs.expo.dev/develop/user-interface/color-themes/).
 
 ## Organization accounts
 
