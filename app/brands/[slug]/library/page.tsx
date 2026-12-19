@@ -14,7 +14,8 @@ type Props = {
   searchParams: Promise<{ q?: string | string[] }>;
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const channel = await getVerifiedBrandChannel((await params).slug);
+  const { slug } = await params;
+  const channel = slug === "proof-research" ? null : await getVerifiedBrandChannel(slug);
   if (!channel) return {};
   return {
     title: `${channel.name} Video Library | TNGO TV`,
@@ -72,7 +73,8 @@ function Grid({
 
 /** The brand's video library: a film search, all films and all Stories. */
 export default async function BrandVideoLibraryPage({ params, searchParams }: Props) {
-  const channel = await getVerifiedBrandChannel((await params).slug);
+  const { slug } = await params;
+  const channel = slug === "proof-research" ? null : await getVerifiedBrandChannel(slug);
   if (!channel) notFound();
   const raw = (await searchParams).q;
   const query = (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";

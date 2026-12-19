@@ -328,8 +328,8 @@ export function LessonPlayer({
           <>
             <p className="lnText">{lesson.description || lesson.title}</p>
             {course.course.instructorName ? (
-              <p className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
-                Instructor · <span className="text-white">{course.course.instructorName}</span>
+              <p className="tv-mono text-sm uppercase tracking-wider text-tv-muted">
+                Instructor · <span>{course.course.instructorName}</span>
               </p>
             ) : null}
           </>
@@ -474,7 +474,7 @@ export function LessonPlayer({
               </button>
             </div>
             {questionSent ? (
-              <p role="status" className="text-sm text-tv-lime">
+              <p role="status" className="text-sm lnAccent">
                 Question sent to the instructor.
               </p>
             ) : null}
@@ -514,7 +514,7 @@ export function LessonPlayer({
             >
               <span style={{ width: `${percent}%` }} />
             </div>
-            <span className="tv-mono text-xs text-tv-muted">
+            <span className="tv-mono text-sm text-tv-muted">
               {done} of {lessons.length} lessons complete · {percent}%
             </span>
           </div>
@@ -583,7 +583,7 @@ export function LessonPlayer({
 
           {result ? (
             <section className="lnResult" aria-labelledby="lesson-result">
-              <p className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
+              <p className="tv-mono text-sm font-semibold uppercase tracking-wider lnAccent">
                 Quiz result
               </p>
               <h2 id="lesson-result">{result.passed ? "Passed" : "Not passed"}</h2>
@@ -658,7 +658,7 @@ export function LessonPlayer({
           ) : null}
 
           <div className="lnHead">
-            <p className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
+            <p className="tv-mono text-sm font-semibold uppercase tracking-wider lnAccent">
               Lesson {index + 1} of {lessons.length} · {lengthOf(lesson)}
             </p>
             <h1>{lesson.title}</h1>
@@ -808,7 +808,7 @@ export function LessonPlayer({
             return (
               <section key={module.id} className="lnModule">
                 <h3>{module.title}</h3>
-                <p className="tv-mono text-[11px] text-tv-muted">
+                <p className="tv-mono text-sm text-tv-muted">
                   {moduleDone} of {module.lessons.length} lessons · {minutes} min
                 </p>
                 <ol>
@@ -831,9 +831,7 @@ export function LessonPlayer({
                             {itemDone ? "✓" : ""}
                           </span>
                           <span className="lnLessonTitle">{item.title}</span>
-                          <span className="tv-mono text-[11px] text-tv-muted">
-                            {lengthOf(item)}
-                          </span>
+                          <span className="tv-mono text-sm text-tv-muted">{lengthOf(item)}</span>
                         </button>
                       </li>
                     );

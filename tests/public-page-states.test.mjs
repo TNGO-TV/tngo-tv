@@ -320,7 +320,7 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   );
   assert.match(html, /edHomeHero/);
   assert.match(html, /data-live-broadcast-trailer="home"/);
-  for (const id of ["channels", "flares-app", "shop", "news", "sporting-calendar", "academy"]) {
+  for (const id of ["channels", "flares-app", "news", "sporting-calendar", "academy"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
   for (const retired of ["about", "how-it-works", "opportunities"]) {
@@ -328,26 +328,38 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   }
   assert.match(html, /Posts \(Flares\)/);
   assert.match(html, /Stories \(Video\)/);
-  assert.match(html, /\/homepage\/tab-flare\.webp/);
+  assert.match(html, /homeFlaresEditorial/);
+  assert.doesNotMatch(html, /\/homepage\/tab-flare\.webp|\/homepage\/stories-mobile\.mp4/);
   assert.match(html, /Open TNGO Social/);
   assert.match(html, /Claim Your @Handle/);
-  for (const brandHref of [
-    "/brands/berger-bullets",
-    "/brands/pof-usa",
-    "/brands/archon-firearms",
-    "/brands/proof-research",
-    "/watch",
-    "/shop",
-  ]) {
-    assert.ok(html.includes(`href="${brandHref}"`), `missing ${brandHref}`);
-  }
+  assert.ok(html.includes('href="/watch"'));
+  assert.match(html, /Approved Brand Channels will appear here when published/);
+  assert.doesNotMatch(
+    html,
+    /href="\/brands\/proof-research"|MANUFACTURER CHANNEL|BARREL ENGINEERING|PRECISION BALLISTICS/,
+  );
+  assert.doesNotMatch(html, /href="\/shop"/);
+  assert.match(html, /href="\/news\/proof-research-pxt-barrels"/);
+  const approved = renderToStaticMarkup(
+    React.createElement(HomepageView, {
+      content: domain.defaultHomepage,
+      brands: [
+        { slug: "pof-usa", name: "POF USA", channelPath: "/brands/pof-usa" },
+        { slug: "proof-research", name: "PROOF Research", channelPath: "/brands/proof-research" },
+      ],
+    }),
+  );
+  assert.match(approved, /href="\/brands\/pof-usa"/);
+  assert.match(approved, /BRAND CHANNEL/);
+  assert.doesNotMatch(approved, /href="\/brands\/proof-research"/);
+
   assert.equal((html.match(/id="academy"[\s\S]*$/)[0].match(/class="edCard/g) ?? []).length, 5);
   assert.match(html, /Join TNGO/);
   assert.match(html, /Built for Independence\./);
   assert.match(html, /Built for Freedom\./);
   assert.match(html, /homeHeroAccent[^>]*>Built for Shooters\.</);
   assert.match(html, /\/homepage\/hero\.webp/);
-  assert.match(html, /Live Shopping &amp; TNGO Store/);
+  assert.doesNotMatch(html, /Live Shopping &amp; TNGO Store/);
   assert.doesNotMatch(
     html,
     /isEmpty|homeWheel|TNGO Test|MEDIA SPEC|1920×1080|Verified 18\+|Kids and Teens|13 years or older/i,
@@ -386,7 +398,11 @@ test("Homepage renders only explicitly published, correctly shaped D1 slot media
   };
   const render = (media) =>
     renderToStaticMarkup(
-      React.createElement(HomepageView, { content: domain.defaultHomepage, media }),
+      React.createElement(HomepageView, {
+        content: domain.defaultHomepage,
+        media,
+        brands: [{ slug: "pof-usa", name: "POF USA", channelPath: "/brands/pof-usa" }],
+      }),
     );
   assert.match(render([item]), /id="channels"/);
   assert.match(render([item]), /approved.webp/);
@@ -473,7 +489,7 @@ test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and om
     src: "/api/v1/homepage/assets/asset_partner_0123456789abcdef0123456789abcdef",
     alt: "Hero artwork",
   };
-  byId.get("brands").title = "Verified Manufacturer Channels";
+  byId.get("brands").title = "Verified Brand Channels";
   byId.get("academy").title = "Structured Marksmanship Faculty";
   byId.get("news").enabled = false;
   const html = renderToStaticMarkup(React.createElement(HomepageView, { content: edited }));
@@ -481,7 +497,7 @@ test("HomepageView honors /studio/homepage CMS edits, keeps News visible, and om
   assert.match(html, /Built for Competition\./);
   assert.match(html, /Owner-edited homepage introduction\./);
   assert.match(html, /asset_partner_0123456789abcdef0123456789abcdef/);
-  assert.match(html, /Verified Manufacturer Channels/);
+  assert.match(html, /Verified Brand Channels/);
   assert.match(html, /Structured Marksmanship Faculty/);
   assert.match(html, /\/news\/launch\/austin-buschman-2026-prs-champion\.webp/);
   assert.match(html, /\/news\/launch\/proof-research-pxt-barrels\.webp/);
@@ -519,7 +535,12 @@ test("Brand directory empty catalogue keeps the approved frame placeholders and 
   assert.doesNotMatch(html, /type="search"|No published|No matches|Retry directory/);
 });
 test("Brand directory includes every signed brand destination and its real logo", async () => {
-  const html = await directory(launchManufacturerChannels);
+  const html = await directory([
+    ...launchManufacturerChannels,
+    brandChannelFixture("proof-research"),
+  ]);
+  assert.doesNotMatch(html, /href="\/brands\/proof-research"/);
+  assert.match(html, /OFFICIAL BRAND CHANNELS/);
   for (const brand of launchManufacturerChannels)
     assert.ok(html.includes('href="' + brand.channelPath + '"'));
   // Each signed brand owns one carousel slide hero and one list row in the approved frame.
@@ -880,7 +901,7 @@ test("Homepage uses the redesigned master section order without the superseded w
     "edHomeHero",
     'data-live-broadcast-trailer="home"',
     'id="channels"',
-    'id="shop"',
+    'id="flares-app"',
     'id="news"',
     'id="sporting-calendar"',
     'id="academy"',

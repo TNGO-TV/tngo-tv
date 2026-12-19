@@ -25,41 +25,6 @@ export type HomepageBrandSummary = {
   };
 };
 
-const FOUNDING_BRAND_SHOWCASE = [
-  {
-    slug: "berger-bullets",
-    name: "Berger Bullets",
-    tag: "PRECISION BALLISTICS",
-    href: "/brands/berger-bullets",
-    fallbackImage: "/branding/channels/berger-bullets/hero.webp",
-    fallbackAlt: "Berger Bullets official channel on TNGO.TV",
-  },
-  {
-    slug: "pof-usa",
-    name: "POF USA",
-    tag: "MANUFACTURER CHANNEL",
-    href: "/brands/pof-usa",
-    fallbackImage: "/homepage/channel-brands-poster.webp",
-    fallbackAlt: "POF USA official channel on TNGO.TV",
-  },
-  {
-    slug: "archon-firearms",
-    name: "Archon Firearms",
-    tag: "MANUFACTURER CHANNEL",
-    href: "/brands/archon-firearms",
-    fallbackImage: "/homepage/films-poster.webp",
-    fallbackAlt: "Archon Firearms official channel on TNGO.TV",
-  },
-  {
-    slug: "proof-research",
-    name: "PROOF Research",
-    tag: "BARREL ENGINEERING",
-    href: "/brands/proof-research",
-    fallbackImage: "/news/launch/proof-research-pxt-barrels.webp",
-    fallbackAlt: "PROOF Research official channel on TNGO.TV",
-  },
-] as const;
-
 const ACADEMY_TRACKS = [
   {
     slug: "firearms-101",
@@ -86,12 +51,6 @@ const ACADEMY_TRACKS = [
     slot: "academy-gunsmith",
     title: "Gunsmith",
   },
-] as const;
-
-const STORE_SPECS = [
-  { label: "LIVE DROPS", value: "Broadcast-linked releases" },
-  { label: "TNGO COLLABS", value: "Limited partner editions" },
-  { label: "MEMBER ACCESS", value: "Discounts & Loyalty Points" },
 ] as const;
 
 const NEWS_DESKS = [
@@ -138,7 +97,24 @@ const SOCIAL_ACTIONS: ReadonlyArray<{
   { kind: "bunker", name: "Bunker", meaning: "Save", desc: "Save for later" },
 ];
 
-const STORIES_MOBILE_VIDEO = "/homepage/stories-mobile.mp4";
+function EditorialPhonePreview({ story = false }: { story?: boolean }) {
+  return (
+    <article className={`homeFlaresEditorial ${story ? "homeFlaresEditorialStory" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/news/launch/austin-buschman-2026-prs-champion.webp"
+        alt="Austin Buschman — 2026 PRS Champion Player Spotlight"
+        loading="lazy"
+        draggable={false}
+      />
+      <div>
+        <span>PLAYER SPOTLIGHT</span>
+        <h3>Austin Buschman</h3>
+        <p>2026 PRS Champion</p>
+      </div>
+    </article>
+  );
+}
 
 function LazyAutoplayVideo({
   src,
@@ -359,17 +335,6 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     published: 1,
   },
   {
-    slot: "shop-showcase",
-    image: "/branding/channels/berger-bullets/flare-1.webp",
-    muxPlaybackId: null,
-    width: 1920,
-    height: 1080,
-    title: "TNGO Store",
-    alt: "TNGO Store precision gear and partner collabs",
-    href: "/shop",
-    published: 1,
-  },
-  {
     slot: "academy-firearms-101",
     image: "/homepage/academy-firearms-101.webp",
     muxPlaybackId: null,
@@ -414,28 +379,6 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
     published: 1,
   },
   {
-    slot: "flares",
-    image: "/homepage/tab-flare.webp",
-    muxPlaybackId: null,
-    width: 1080,
-    height: 1350,
-    title: "POF USA Flare",
-    alt: "POF USA Phoenix 9mm Flare photo post on TNGO Social",
-    href: "/social",
-    published: 1,
-  },
-  {
-    slot: "stories-mobile",
-    image: "/homepage/stories-mobile-poster.webp",
-    muxPlaybackId: null,
-    width: 1080,
-    height: 1920,
-    title: "Archon Firearms Story",
-    alt: "Archon Firearms vertical 9:16 Story on TNGO Social",
-    href: "/social",
-    published: 1,
-  },
-  {
     slot: "academy-gunsmith",
     image: "/homepage/academy-gunsmith.webp",
     muxPlaybackId: null,
@@ -471,6 +414,7 @@ export function HomepageView(props: {
   function onPhonePointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
     if (event.target instanceof Element && event.target.closest("a, button")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
     phoneSwipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   }
 
@@ -516,8 +460,6 @@ export function HomepageView(props: {
   const productSpotlightRecord =
     d1SlotMap.get("product-spotlight") ?? defaultSlotMap.get("product-spotlight");
   const channelBrandsRecord = d1SlotMap.get("channel-brands");
-  const storeRecord = d1SlotMap.get("shop-showcase") ?? defaultSlotMap.get("shop-showcase");
-  const appScreenRecord = d1SlotMap.get("app-screen");
 
   const appDownloadSlots = (["app-icon", "app-store", "google-play"] as const)
     .map((slot) => d1SlotMap.get(slot))
@@ -527,9 +469,9 @@ export function HomepageView(props: {
   const heroKicker = heroSection?.label?.trim() || "TNGO.TV · INDEPENDENT BROADCAST NETWORK";
   const heroIntro =
     heroSection?.text?.trim() ||
-    "Live sport shooting broadcasts, founding manufacturer channels, and independent industry coverage.";
+    "Live sport shooting broadcasts, official Brand Channels, and independent industry coverage.";
 
-  const liveBrandsBySlug = new Map((props.brands ?? []).map((brand) => [brand.slug, brand]));
+  const publishedBrands = (props.brands ?? []).filter((brand) => brand.slug !== "proof-research");
   const feed = props.news ?? emptyHomeNewsFeed();
   const events = props.events ?? [];
 
@@ -604,9 +546,6 @@ export function HomepageView(props: {
                 >
                   Watch Now
                 </Link>
-                <Link prefetch={false} href="/shop" className="tv-btn-ghost">
-                  Shop Now
-                </Link>
               </div>
             </div>
           </div>
@@ -640,27 +579,33 @@ export function HomepageView(props: {
             </div>
 
             <div className="homeStreamGrid">
-              {FOUNDING_BRAND_SHOWCASE.map((brand) => {
-                const live = liveBrandsBySlug.get(brand.slug);
-                const href = live?.channelPath || brand.href;
-                const d1BrandArt =
+              {publishedBrands.map((brand) => {
+                const imgSrc =
                   brand.slug === "pof-usa" &&
                   channelBrandsRecord?.image &&
                   !isDirectVideoUrl(channelBrandsRecord.image)
                     ? channelBrandsRecord.image
-                    : undefined;
-                const imgSrc = d1BrandArt || live?.hero?.image || brand.fallbackImage;
-                const imgAlt = live?.hero?.alt || brand.fallbackAlt;
+                    : brand.hero?.image;
+                const imgAlt = brand.hero?.alt || `${brand.name} Brand Channel`;
                 return (
-                  <Link key={brand.slug} prefetch={false} href={href} className="homeStreamCard">
+                  <Link
+                    key={brand.slug}
+                    prefetch={false}
+                    href={brand.channelPath}
+                    className="homeStreamCard"
+                  >
                     <div>
                       <div className="homeStreamFrame">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={imgSrc} alt={imgAlt} loading="lazy" className="homeStreamImg" />
+                        {imgSrc ? (
+                          <img src={imgSrc} alt={imgAlt} loading="lazy" className="homeStreamImg" />
+                        ) : (
+                          <div className="homeCardBackdrop h-full" aria-hidden="true" />
+                        )}
                       </div>
                       <div className="homeStreamBody">
-                        <span className="homeStreamTag">{brand.tag}</span>
-                        <h3 className="homeStreamName">{live?.name || brand.name}</h3>
+                        <span className="homeStreamTag">BRAND CHANNEL</span>
+                        <h3 className="homeStreamName">{brand.name}</h3>
                       </div>
                     </div>
                     <span className="homeStreamCta">
@@ -671,6 +616,12 @@ export function HomepageView(props: {
                 );
               })}
             </div>
+
+            {publishedBrands.length === 0 ? (
+              <p className="homeChannelEmpty">
+                Approved Brand Channels will appear here when published.
+              </p>
+            ) : null}
 
             <div className="homeOriginalsBar">
               <p className="homeOriginalsCopy">
@@ -685,7 +636,7 @@ export function HomepageView(props: {
         </section>
 
         {/* 2B. TNGO SOCIAL PLATFORM INTERACTIVE SHOWCASE (RESTORED FROM 4bf60161) */}
-        <section id="flares-app" className="homeBand homeBandInk">
+        <section id="flares-app" className="homeBand homeBandLight">
           <div className="tv-container">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-6">
@@ -806,7 +757,7 @@ export function HomepageView(props: {
                     }
                   >
                     {socialTab === "stories" ? (
-                      /* Full-bleed Archon Firearms 9:16 vertical Story video with overlaid right-rail actions */
+                      /* Editorial Story-format preview with overlaid actions. */
                       <div className="homeFlaresMediaFrame aspect-[9/16]">
                         {/* Story 3-segment progress bars */}
                         <div
@@ -818,18 +769,7 @@ export function HomepageView(props: {
                           <span className="h-0.5 rounded-full bg-white/35" />
                         </div>
 
-                        <SlotVisual
-                          record={
-                            d1SlotMap.get("stories") ??
-                            appScreenRecord ??
-                            defaultSlotMap.get("stories-mobile")
-                          }
-                          videoSrc={d1SlotMap.has("stories") ? undefined : STORIES_MOBILE_VIDEO}
-                          fallbackLabel="Archon Firearms vertical 9:16 Story on TNGO Social"
-                          aspectClass="aspect-[9/16]"
-                          fit="cover"
-                          showControls={false}
-                        />
+                        <EditorialPhonePreview story />
 
                         {/* Overlaid right-rail vertical Hit / Miss / Flip / Bunker icon stack */}
                         <div className="homeFlaresRail" aria-label="Story actions">
@@ -846,7 +786,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="hit" size={18} />
-                            <span className="text-xs font-bold">Hit</span>
+                            <span className="text-sm font-bold">Hit</span>
                           </button>
                           <button
                             type="button"
@@ -861,7 +801,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="miss" size={18} />
-                            <span className="text-xs font-bold">Miss</span>
+                            <span className="text-sm font-bold">Miss</span>
                           </button>
                           <button
                             type="button"
@@ -874,7 +814,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="flip" size={18} />
-                            <span className="text-xs font-bold">
+                            <span className="text-sm font-bold">
                               {flipped ? "Flipped" : "Flip"}
                             </span>
                           </button>
@@ -889,7 +829,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="bunker" size={18} />
-                            <span className="text-xs font-bold">
+                            <span className="text-sm font-bold">
                               {bunkered ? "Saved" : "Bunker"}
                             </span>
                           </button>
@@ -897,27 +837,24 @@ export function HomepageView(props: {
 
                         {/* Matte bottom Story caption strip */}
                         <div className="homeFlaresStoryCaption">
-                          <span className="homeFlaresCaptionEyebrow">STORIES · VERTICAL VIDEO</span>
+                          <span className="homeFlaresCaptionEyebrow">
+                            STORIES · EDITORIAL COVER
+                          </span>
                           <p className="homeFlaresCaptionCopy">
-                            Vertical video updates from range sessions, matches, and workshops.
+                            Editorial cover for match coverage on TNGO Social.
                           </p>
                         </div>
                       </div>
                     ) : (
-                      /* Full-bleed POF USA 4:5 Flare post with interactive Hit / Miss / Flip / Bunker bar */
+                      /* Editorial Flare-format preview with interactive actions. */
                       <>
                         <div className="homeFlaresMediaFrame aspect-[4/5]">
-                          <SlotVisual
-                            record={slotMap.get("flares") ?? appScreenRecord}
-                            fallbackLabel="POF USA Flare photo post"
-                            aspectClass="aspect-[4/5]"
-                            fit="cover"
-                          />
+                          <EditorialPhonePreview />
                         </div>
                         <div className="homeFlaresPostMeta">
                           <span className="homeFlaresCaptionEyebrow">FLARES · PHOTO POSTS</span>
                           <p className="homeFlaresCaptionCopy">
-                            Static photo posts for builds, optics, target groups, and range logs.
+                            Photo updates from the community, match days, and behind the scenes.
                           </p>
                         </div>
 
@@ -935,7 +872,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="hit" size={16} />
-                            <span className="text-xs font-bold">Hit</span>
+                            <span className="text-sm font-bold">Hit</span>
                           </button>
                           <button
                             type="button"
@@ -950,7 +887,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="miss" size={16} />
-                            <span className="text-xs font-bold">Miss</span>
+                            <span className="text-sm font-bold">Miss</span>
                           </button>
                           <button
                             type="button"
@@ -963,7 +900,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="flip" size={16} />
-                            <span className="text-xs font-bold">
+                            <span className="text-sm font-bold">
                               {flipped ? "Flipped" : "Flip"}
                             </span>
                           </button>
@@ -978,7 +915,7 @@ export function HomepageView(props: {
                             }
                           >
                             <TngoActionIcon kind="bunker" size={16} />
-                            <span className="text-xs font-bold">
+                            <span className="text-sm font-bold">
                               {bunkered ? "Bunkered" : "Bunker"}
                             </span>
                           </button>
@@ -992,49 +929,8 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 3. LIVE SHOPPING & TNGO STORE */}
-        <section id="shop" className="homeBand homeBandInk">
-          <div className="tv-container">
-            <div className="homeStorePanel">
-              <div className="homeStoreContent">
-                <h2 className="homeBandTitle">Live Shopping &amp; TNGO Store</h2>
-                <p className="m-0 max-w-xl text-sm leading-relaxed text-tv-muted">
-                  Precision gear, TNGO partner collabs, and live broadcast drops—open to every
-                  shooter with Member Discounts and Loyalty Points on every purchase.
-                </p>
-
-                <div className="homeStoreSpecs">
-                  {STORE_SPECS.map((spec) => (
-                    <div key={spec.label} className="homeStoreSpec">
-                      <span className="homeStoreSpecLabel">{spec.label}</span>
-                      <span className="homeStoreSpecValue">{spec.value}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="homeBandActions">
-                  <Link prefetch={false} href="/shop" className="tv-btn-lime">
-                    Shop Now
-                  </Link>
-                  <Link prefetch={false} href="/shop" className="tv-btn-ghost">
-                    Explore TNGO Store
-                  </Link>
-                </div>
-              </div>
-
-              <div className="homeStoreVisual">
-                <SlotVisual
-                  record={storeRecord}
-                  fallbackLabel="TNGO Store"
-                  aspectClass="h-full w-full"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* 4. LATEST NEWS — SPACIOUS 2-COLUMN EDITORIAL SHOWCASE */}
-        <section id="news" className="homeBand homeBandPanel homeNewsBand">
+        <section id="news" className="homeBand homeBandLight homeNewsBand">
           <div className="tv-container">
             <div className="homeBandHead">
               <div>

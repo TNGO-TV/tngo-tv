@@ -5,6 +5,7 @@ import { getVerifiedFoundingBrandChannels } from "../../../lib/server/founding-b
 import { BrandPage } from "../../manufacturers/brand-page";
 
 const findChannel = React.cache(async (slug: string) => {
+  if (slug === "proof-research") return undefined;
   const channels = await getVerifiedFoundingBrandChannels();
   return channels.find((candidate) => candidate.slug === slug);
 });
