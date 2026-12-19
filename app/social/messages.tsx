@@ -12,7 +12,7 @@ import {
   type DeviceSecrets,
   type E2eeAccountStore,
   type GroupMetadata,
-} from "../../mobile/src/e2ee-crypto";
+} from "../../lib/domain/e2ee-crypto";
 import { useSearchParams } from "next/navigation";
 import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { DataState, socialApi, useSocialData } from "./social-data";

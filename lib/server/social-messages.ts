@@ -9,7 +9,7 @@ import {
   fingerprint,
   type DeviceBundle,
   type DeviceCommand,
-} from "../../mobile/src/e2ee-crypto";
+} from "../domain/e2ee-crypto";
 
 // This predicate is repeated at the actual read/write, after any preflight.
 // A block or lost follow must take effect even while a request is in flight.
