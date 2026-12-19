@@ -10,7 +10,7 @@ import { FilmPlayer } from "./homepage/film-player";
 import { AgeGateBoundary } from "./age-gate";
 import { CalendarShowcase } from "./calendar/calendar-showcase";
 import { LiveBroadcastTrailer, isDirectVideoUrl } from "./homepage/live-broadcast-trailer";
-import { BroadcastPhoneStage } from "./homepage/broadcast-phone-stage";
+import { BroadcastPhoneStage as SocialMultiDeviceStage } from "./homepage/broadcast-phone-stage";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
 import "./editorial/editorial.css";
 import "./homepage/home-redesign.css";
@@ -619,7 +619,7 @@ export function HomepageView(props: {
               </div>
             </div>
             <div className="mt-6">
-              <BroadcastPhoneStage />
+              <SocialMultiDeviceStage />
             </div>
           </div>
         </section>
