@@ -30,6 +30,8 @@ The owner lent only the exact `/social` landing entry in the two shared policy f
 - Live public channel Flares render; removed Flares, unverified-channel Flares, member drafts, messages and comments do not enter visitor HTML in all six browser/viewport cases.
 - A visitor Story-preview component test confirms that signed playback is never mounted. Approved public Story metadata can appear, but viewing its member video opens Join. Existing playback authorization is unchanged.
 
+Signed-in landing responses also retain `private, no-store` in all three browsers. The existing official-channel playback handler explicitly marks short-form Stories as members-only. Neither Social HTML nor Flight is added to shared page caching.
+
 The existing Social authorization/publication tests also pass, covering signed-out, unpaid and unverified write denial, cross-origin rejection, verified member success, block/follower privacy, and forged/invalid session rejection before storage access.
 
 ## Hosted Verify regression checks
@@ -43,3 +45,7 @@ The follow-up identifies the compact mobile header correctly and marks the conve
 Run `npm run install:ci`, `node scripts/cloud-verify.mjs`, then `node tests/browser/social-platform.mjs`. Install all three corresponding Playwright browsers and their native libraries; no substitute browsers are used. The browser helper exposes the common local checker's D1/R2 handles in HTTP mode without altering application handlers or authorization.
 
 Live production Mux Story playback is not established by these local captures. No production session, data or credentials were used. The featured-channel rail shows only the existing verified/published channel registry; missing channels and future broadcast dates are not fabricated. The existing Watch destination supplies broadcast discovery.
+
+## Pending shared test lending
+
+`pending-shared-test-updates.patch` contains only the matching Social expectations in `tests/access-map.test.mjs` and `tests/member-cache-separation.test.mjs`. These files were not lent with the two shared policy lines, so the patch is proposed and **not applied**. Their three existing assertions still assume the exact landing is private. Temporary isolated copies with this patch pass all four tests and strengthen the checks for root writes, deeper member paths, and signed-in HTML/Flight cache isolation. No API or authorization assertion is removed.

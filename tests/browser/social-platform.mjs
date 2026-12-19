@@ -260,11 +260,18 @@ try {
               timeout: 60000,
             });
             const state = signedIn ? "signed-in" : "signed-out";
+            // Hydration and the real member feed may settle after networkidle under load.
+            // Wait for the user-visible feed before measuring or capturing its layout.
+            await page.locator(".sx-column").waitFor();
+            await page.locator(".sx-rail").waitFor({ state: "attached" });
+            if (signedIn) await page.locator(".sx-flare:not(.sx-brandFlare)").first().waitFor();
             await page.screenshot({
               path: path.join(output, `${engine}-${viewport.width}-${state}.png`),
               fullPage: false,
             });
             assert.equal(response.status(), 200);
+            const cacheControl = await response.headerValue("cache-control");
+            if (signedIn) assert.match(cacheControl, /private, no-store/);
             assert.equal(new URL(page.url()).pathname, "/social", "Landing page redirected");
             if (!signedIn) {
               await page.locator(".sp-join").waitFor();
@@ -352,7 +359,7 @@ try {
                 );
               assert.deepEqual(geometry.smallTapTargets, [], "Mobile tap targets below 44px");
             }
-            row.checks.push({ state, status: "rendered", geometry });
+            row.checks.push({ state, status: "rendered", cacheControl, geometry });
             assert.equal(geometry.overflow, false, "Horizontal overflow");
             assert.deepEqual(geometry.smallText, [], "UI text below 12px");
             assert.deepEqual(geometry.distortedIcons, [], "Distorted SVG icons");
