@@ -130,10 +130,11 @@ export function EventRows({
               justifyContent: "center",
             }}
           >
-            <Copy kind="h3" mode="light">
+            {/* The date badge keeps a light surface even inside the dark Home preview. */}
+            <Copy kind="h3" mode="light" style={{ color: palette.light.text }}>
               {event.date.slice(8, 10)}
             </Copy>
-            <Copy kind="label" mode="light" muted>
+            <Copy kind="label" mode="light" muted style={{ color: palette.light.muted }}>
               {monthName(event.date.slice(0, 7)).toUpperCase()}
             </Copy>
           </View>
