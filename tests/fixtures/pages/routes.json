@@ -842,6 +842,10 @@
       "expectStatus": 403,
       "fixtureGap": "No embed key fixture; only the refusal for an unknown key is checked (a bare answer, no site chrome).",
       "bareResponse": true
+    },
+    "/contact": {
+      "route": "/contact",
+      "source": "app/contact/page.tsx"
     }
   }
 }

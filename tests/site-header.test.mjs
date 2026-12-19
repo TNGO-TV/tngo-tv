@@ -141,11 +141,11 @@ test("the header carries the five dropdown menus and exact destinations with zer
         ["Our Store", "/shop"],
       ],
       [
-        ["Support", "/enquire"],
+        ["Support", "/contact#support"],
         ["Join Us", "/sign-up"],
         ["Advertise", "/advertise"],
         ["Pro Squad", "/creators/onboarding"],
-        ["Contact", "/enquire"],
+        ["Contact", "/contact"],
       ],
     ],
   );

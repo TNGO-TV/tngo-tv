@@ -129,7 +129,7 @@ export function MessageView({
       p.name.toLowerCase().includes(search.toLowerCase()) && (tab !== "Unread" || p.unread > 0),
   );
   const list = (
-    <aside className="sx-inbox" aria-label="Conversations">
+    <section className="sx-inbox" aria-label="Conversations">
       <div className="sx-inboxHead">
         <h1>Messages</h1>
         {Number(inbox.data?.unread) > 0 && (
@@ -214,7 +214,7 @@ export function MessageView({
           )}
         </div>
       )}
-    </aside>
+    </section>
   );
   return (
     <div className={"sx-messages socialMessages " + (peerId ? "conversation" : "inbox")}>

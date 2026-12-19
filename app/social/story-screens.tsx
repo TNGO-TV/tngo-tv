@@ -2,9 +2,11 @@
 import { socialResponseError } from "./access-prompts";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { PublicStories, usePublicSocial } from "./social-public";
 import { StoryPlayback } from "./story-playback";
-import type { BrandStory, SocialProfile } from "../../lib/domain/social";
+import type { SocialProfile } from "../../lib/domain/social";
 import { parseStoryEdit, storyPlacement } from "../../lib/domain/story-edit";
 import { DataState, useSocialData } from "./social-data";
 import { Icon, ICONS } from "./social-chrome";
@@ -36,7 +38,7 @@ async function storyApi<T>(path: string, body: unknown = {}): Promise<T> {
   if (!r.ok) throw socialResponseError(r, value.error, "STORY_UNAVAILABLE");
   return value;
 }
-/** The Stories strip: your own "add" tile first, then everyone's Stories as tall tiles. */
+/** One scrollable strip of member and published channel Story/Flare avatar rings. */
 export function StoriesRow({
   mode = "discover",
   saved = false,
@@ -45,8 +47,8 @@ export function StoriesRow({
   saved?: boolean;
 }) {
   const { data, error, reload } = useSocialData("stories?mode=" + mode);
-  const items = data?.stories as Story[] | undefined,
-    channels = (data?.brandStories ?? []) as BrandStory[];
+  const publicData = usePublicSocial();
+  const items = data?.stories as Story[] | undefined;
   if (saved && !items?.length && !error) return null;
   return (
     <section className="sx-stories" aria-label={saved ? "Saved Stories" : "Stories"}>
@@ -73,36 +75,37 @@ export function StoriesRow({
             <span className="sx-storyName">{s.name}</span>
           </Link>
         ))}
-        {channels.map((s) => (
-          <Link
-            className="sx-story channel"
-            key={"channel-" + s.id}
-            href={s.href}
-            aria-label={s.name + ": " + s.caption}
-          >
-            <span className="sx-storyArt">
-              <img
-                src={s.poster + (s.poster.includes("?") ? "&" : "?") + "width=400"}
-                alt=""
-                loading="lazy"
-              />
-              <Avatar name={s.name} size="sm" verified />
-            </span>
-            <span className="sx-storyName">{s.name}</span>
-          </Link>
-        ))}
+        {!saved && mode !== "following" && <PublicStories embedded />}
         {!items && !error && (
           <span className="sx-storyLoading" role="status" aria-label="Loading Stories" />
         )}
-        {!saved && items && !items.length && !channels.length && (
-          <p className="sx-storyHint">No Stories today. Short vertical videos, gone in 24 hours.</p>
-        )}
+        {!saved &&
+          items &&
+          !items.length &&
+          !publicData.flares.length &&
+          !publicData.stories.length && (
+            <p className="sx-storyHint">
+              No Stories today. Short vertical videos, gone in 24 hours.
+            </p>
+          )}
       </div>
       {error && <DataState data={data} error={error} retry={reload} />}
     </section>
   );
 }
 export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    dialog.current?.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  const holdStarted = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { data, error, reload } = useSocialData("stories/" + id),
     { data: all } = useSocialData("stories"),
@@ -119,7 +122,7 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
     index = items?.findIndex((s) => s.id === id) ?? -1;
   const move = (delta: number) => {
     const item = items?.[index + delta];
-    location.assign(item ? "/social/stories/" + item.id : "/social");
+    router.push(item ? "/social/stories/" + item.id : "/social");
   };
   const react = async (kind: string) => {
     try {
@@ -171,7 +174,24 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
         ? !!story?.flipped
         : story?.mine === kind);
   return (
-    <div className="sx-storyView">
+    <dialog
+      ref={dialog}
+      className="sx-storyView"
+      aria-label="Story viewer"
+      onClose={() => router.push("/social")}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") move(1);
+        if (e.key === "ArrowLeft") move(-1);
+      }}
+    >
+      <button
+        type="button"
+        className="sx-storyClose"
+        aria-label="Close Story viewer"
+        onClick={() => router.push("/social")}
+      >
+        <Icon size={24}>{ICONS.close}</Icon>
+      </button>
       <DataState data={data} error={error} retry={reload} />
       {story && (
         <>
@@ -195,10 +215,18 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
             </header>
             <div
               className="sx-storyPicture socialStoryPicture"
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerDown={() => {
+                holdStarted.current = Date.now();
+                setPaused(true);
+              }}
+              onPointerUp={() => setPaused(false)}
+              onPointerCancel={() => setPaused(false)}
               onTouchStart={(e) => {
                 const point = e.touches[0];
                 touch.current =
-                  e.touches.length === 1 && !(e.target as HTMLElement).closest("button,input,a")
+                  e.touches.length === 1 &&
+                  !(e.target as HTMLElement).closest("button:not(.sx-storyZone),input,a")
                     ? { x: point.clientX, y: point.clientY }
                     : null;
               }}
@@ -208,8 +236,9 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                 if (!start || e.changedTouches.length !== 1) return;
                 const point = e.changedTouches[0],
                   dy = point.clientY - start.y;
-                if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(point.clientX - start.x) * 1.5)
-                  move(dy < 0 ? 1 : -1);
+                const dx = point.clientX - start.x;
+                if (Math.abs(dx) > 50 || Math.abs(dy) > 60)
+                  move((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1);
               }}
               onTouchCancel={() => {
                 touch.current = null;
@@ -222,6 +251,7 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                   manifestUrl={playing.url}
                   poster={playing.poster}
                   edit={edit}
+                  paused={paused}
                   onProgress={setProgress}
                   onEnded={() => move(1)}
                 />
@@ -260,13 +290,17 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
                 type="button"
                 className="sx-storyZone left"
                 aria-label="Previous Story"
-                onClick={() => move(-1)}
+                onClick={() => {
+                  if (Date.now() - holdStarted.current < 250) move(-1);
+                }}
               />
               <button
                 type="button"
                 className="sx-storyZone right"
                 aria-label="Next Story"
-                onClick={() => move(1)}
+                onClick={() => {
+                  if (Date.now() - holdStarted.current < 250) move(1);
+                }}
               />
             </div>
             {story.caption && <p className="sx-storyCaption">{story.caption}</p>}
@@ -421,6 +455,6 @@ export function StoryViewer({ id, me }: { id: string; me: SocialProfile }) {
           {failure.replaceAll("_", " ")}
         </p>
       )}
-    </div>
+    </dialog>
   );
 }

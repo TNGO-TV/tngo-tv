@@ -2,33 +2,33 @@
 // Social's pages: Feed, Bunker, Discover and Profile, laid out in one column with a side rail on
 // wide screens.
 import { useState, type ReactNode } from "react";
-import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
+import type { BrandFeedFlare, SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { CourseFilmRow, type FilmTileCourse } from "../academy/_ui/media";
 import { socialResponseError } from "./access-prompts";
 import { Icon, ICONS } from "./social-chrome";
 import { DataState, SocialLink, socialApi, useSocialData } from "./social-data";
 import {
+  MoreMenu,
+  ReportButton,
+  Loading,
   Avatar,
   EmptyState,
   FlareList,
   FlareTile,
   FollowButton,
-  Loading,
-  MoreMenu,
   PageHead,
   PersonRow,
-  ReportButton,
   SocialEmptyTile,
   SocialModal,
   Tabs,
   typeLabel,
   VerifiedBadge,
 } from "./social-ui";
+import { DiscoveryRail, usePublicSocial } from "./social-public";
 import { StoriesRow } from "./story-screens";
 
 /** One page: the main column and, on wide screens, a side rail. */
 export function SocialPage({
-  me,
   children,
   rail = true,
 }: {
@@ -39,7 +39,11 @@ export function SocialPage({
   return (
     <div className={"sx-page" + (rail ? "" : " full")}>
       <div className="sx-column">{children}</div>
-      {rail && <SideRail me={me} />}
+      {rail && (
+        <DiscoveryRail>
+          <LiveChatPanel />
+        </DiscoveryRail>
+      )}
     </div>
   );
 }
@@ -98,82 +102,13 @@ function LiveChatPanel() {
   );
 }
 
-function SideRail({ me }: { me: SocialProfile }) {
-  const { data } = useSocialData("profiles?q=&type=&mode=discover");
-  const people = ((data?.profiles ?? []) as Array<SocialProfile & { following?: number }>)
-    .filter((p) => !p.following)
-    .slice(0, 5);
-  return (
-    <aside className="sx-rail" aria-label="Your Social">
-      <section className="sx-panel sx-me">
-        <SocialLink className="sx-who" href={"/social/profiles/" + me.id}>
-          <Avatar name={me.name} size="lg" verified={me.verified === 1} />
-          <span className="sx-whoText">
-            <strong>
-              {me.name}
-              {me.verified === 1 && <VerifiedBadge />}
-            </strong>
-            <small>{typeLabel(me.type)}</small>
-          </span>
-        </SocialLink>
-        <div className="sx-meLinks">
-          <SocialLink href={"/social/profiles/" + me.id}>Profile</SocialLink>
-          <SocialLink href="/social/messages">Chat</SocialLink>
-          <SocialLink href="/social/settings">Settings</SocialLink>
-        </div>
-      </section>
-      <LiveChatPanel />
-      <section className="sx-panel">
-        <h2 className="sx-sectionTitle">People to follow</h2>
-        {!data ? (
-          <Loading />
-        ) : people.length ? (
-          <div className="sx-people compact">
-            {people.map((p) => (
-              <PersonRow key={p.id} profile={p} showBio={false} />
-            ))}
-          </div>
-        ) : (
-          <p className="sx-quiet">
-            You follow everyone here so far. New members show up as they join.
-          </p>
-        )}
-        <SocialLink className="sx-railLink" href="/social/discover">
-          See everyone
-        </SocialLink>
-      </section>
-      <section className="sx-panel sx-glossary">
-        <h2 className="sx-sectionTitle">How Social talks</h2>
-        <dl>
-          <div>
-            <dt>Flare</dt>
-            <dd>A picture post.</dd>
-          </div>
-          <div>
-            <dt>Hit / Miss</dt>
-            <dd>Your verdict on a Flare.</dd>
-          </div>
-          <div>
-            <dt>Flip</dt>
-            <dd>Share a Flare with your followers.</dd>
-          </div>
-          <div>
-            <dt>Bunker</dt>
-            <dd>Where your saved Flares live.</dd>
-          </div>
-        </dl>
-      </section>
-    </aside>
-  );
-}
-
 function usePagedFlares(endpoint: string, join = "&") {
   const { data, error, reload } = useSocialData(endpoint),
-    [extra, setExtra] = useState<SocialFlare[]>([]),
+    [extra, setExtra] = useState<Array<SocialFlare | BrandFeedFlare>>([]),
     [more, setMore] = useState(true),
     [busy, setBusy] = useState(false),
     [failure, setFailure] = useState("");
-  const first = (data?.items ?? []) as SocialFlare[],
+  const first = (data?.items ?? []) as Array<SocialFlare | BrandFeedFlare>,
     items = [
       ...first,
       ...extra.filter((item) => !first.some((existing) => existing.id === item.id)),
@@ -194,7 +129,10 @@ function usePagedFlares(endpoint: string, join = "&") {
           encodeURIComponent(last.id),
         { cache: "no-store" },
       );
-      const result = (await response.json()) as { items: SocialFlare[]; error?: string };
+      const result = (await response.json()) as {
+        items: Array<SocialFlare | BrandFeedFlare>;
+        error?: string;
+      };
       if (!response.ok) throw socialResponseError(response, result.error);
       setExtra((old) => [
         ...old,
@@ -257,42 +195,76 @@ function LoadMore({
 
 function Composer({ me }: { me: SocialProfile }) {
   return (
-    <section className="sx-panel sx-composerPrompt">
+    <section className="sx-panel sx-composerPrompt" aria-label="Create a post">
       <Avatar name={me.name} verified={me.verified === 1} />
       <SocialLink className="sx-promptField" href="/social/create">
-        Share a Flare, {me.name.split(" ")[0]}
+        Share a build, match update, or flare...
       </SocialLink>
       <div className="sx-promptActions">
         <SocialLink className="sx-btn ghost sm" href="/social/create">
-          <Icon size={18}>{ICONS.image}</Icon>
-          Flare
+          <Icon size={20}>{ICONS.image}</Icon>Photo
         </SocialLink>
         <SocialLink className="sx-btn ghost sm" href="/social/stories/create">
-          <Icon size={18}>{ICONS.video}</Icon>
-          Story
+          <Icon size={20}>{ICONS.video}</Icon>Video
+        </SocialLink>
+        <SocialLink className="sx-btn ghost sm" href="/social/create">
+          <Icon size={20}>{ICONS.add}</Icon>Flare
+        </SocialLink>
+        <SocialLink className="sx-btn ghost sm" href="/social/create#flare-tags">
+          Tag
+        </SocialLink>
+        <SocialLink className="sx-btn primary sm" href="/social/create">
+          Post
         </SocialLink>
       </div>
     </section>
   );
 }
 
-export function FeedPage({ me }: { me: SocialProfile }) {
-  const [mode, setMode] = useState<"following" | "discover">("discover");
+export function FeedPage({
+  me,
+  initialMode = "discover",
+}: {
+  me: SocialProfile;
+  initialMode?: "discover" | "flares";
+}) {
+  const [mode, setMode] = useState<"following" | "discover" | "brands" | "flares">(initialMode);
+  const { flares } = usePublicSocial();
   return (
     <SocialPage me={me}>
-      <h1 className="sx-srOnly">Feed</h1>
-      <Composer me={me} />
-      <StoriesRow mode={mode} />
+      <header className="sp-feedHead">
+        <div>
+          <p>TNGO SOCIAL</p>
+          <h1>Home Feed</h1>
+        </div>
+        <span>Beyond the broadcast</span>
+      </header>
+      <StoriesRow mode={mode === "following" ? "following" : "discover"} />
       <Tabs
         label="Feed"
         items={[
           ["discover", "For you"],
           ["following", "Following"],
+          ["brands", "Brand Channels"],
+          ["flares", "Flares"],
         ]}
         value={mode}
         onChange={setMode}
       />
-      <FeedList key={mode} mode={mode} />
+      <Composer me={me} />
+      {mode === "brands" ? (
+        flares.length ? (
+          <FlareList items={flares} />
+        ) : (
+          <EmptyState
+            icon={ICONS.image}
+            title="No channel Flares yet"
+            text="Published channel posts will appear here."
+          />
+        )
+      ) : (
+        <FeedList key={mode} mode={mode === "following" ? "following" : "discover"} />
+      )}
     </SocialPage>
   );
 }

@@ -254,7 +254,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
     }
   }
 
-  const marqueeItems = [...CALENDAR_ORGANIZER_LOGOS, ...CALENDAR_ORGANIZER_LOGOS];
+  const organizerItems = CALENDAR_ORGANIZER_LOGOS;
 
   return (
     <div>
@@ -262,7 +262,6 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
       <div className="calShow-header">
         <div className="calShow-headerMain">
           <div className="calShow-headerTop">
-            <span className="calShow-eyebrow">EVENT CALENDAR</span>
             <div className="calShow-sponsor">
               <span className="calShow-sponsorLabel">SPONSORED BY</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -389,12 +388,12 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         ) : null}
       </div>
 
-      {/* SCROLLING ASSOCIATION / ORGANIZER LOGOS */}
+      {/* PARTICIPATING ASSOCIATIONS AND ORGANIZERS */}
       <div className="calShow-marqueeWrap" aria-label="Participating associations and organizers">
         <div className="calShow-marqueeTrack">
-          {marqueeItems.map((org, idx) => (
+          {organizerItems.map((org) => (
             <button
-              key={`${org.id}-${idx}`}
+              key={org.id}
               type="button"
               title={`Visit ${org.name}`}
               onClick={() => openExternal(org.url)}
@@ -407,10 +406,9 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
         </div>
       </div>
 
-      {/* FEATURED EVENTS: JAN – FEB 2027 (BETA LAUNCH) */}
+      {/* FEATURED EVENTS: JAN – FEB 2027 */}
       <div className="calShow-schedHead">
         <div>
-          <span className="calShow-eyebrow">FEATURED EVENTS · BETA LAUNCH</span>
           <h3 className="calShow-schedTitle">Jan – Feb 2027 Schedule</h3>
         </div>
 

@@ -6,11 +6,13 @@ export function publicBrowsingPage(path: string) {
       "/advertise",
       "/brand-channel-guide",
       "/businesses",
+      "/contact",
       "/enquire",
       "/install",
       "/instructors",
       "/search",
       "/shooting-sports",
+      "/social",
       "/viewers",
     ].includes(path) ||
     /^\/(?:news|calendar|brands|legal|watch)(?:\/|$)/.test(path)

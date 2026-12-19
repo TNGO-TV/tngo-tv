@@ -16,6 +16,7 @@ export function StoryPlayback({
   edit,
   onProgress,
   onEnded,
+  paused = false,
 }: {
   title: string;
   manifestUrl: string;
@@ -23,7 +24,15 @@ export function StoryPlayback({
   edit: StoryEdit | null;
   onProgress: (fraction: number) => void;
   onEnded: () => void;
+  paused?: boolean;
 }) {
+  const mediaRef = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const video = mediaRef.current;
+    if (!video) return;
+    if (paused) video.pause();
+    else void video.play().catch(() => {});
+  }, [paused]);
   const callbacks = useRef({ onProgress, onEnded, edit });
   useEffect(() => {
     callbacks.current = { onProgress, onEnded, edit };
@@ -32,6 +41,7 @@ export function StoryPlayback({
   const onMedia = useCallback((media: HTMLVideoElement | null) => {
     detach.current();
     detach.current = () => {};
+    mediaRef.current = media;
     if (!media) return;
     const startAtWindow = () => {
       const part = callbacks.current.edit;

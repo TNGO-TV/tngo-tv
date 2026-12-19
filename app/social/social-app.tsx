@@ -1,4 +1,5 @@
 "use client";
+import { PublicFeed, GuestBanner } from "./social-public";
 import { useAuth } from "@clerk/react";
 import { useEffect, useState } from "react";
 import type { SocialProfile } from "../../lib/domain/social";
@@ -51,11 +52,18 @@ function AccountWarnings() {
     </>
   );
 }
-export function SocialApp({ path }: { path: string[] }) {
-  return useCustomerSessionEnabled() ? (
+export function SocialApp({
+  path,
+  landingMember = false,
+}: {
+  path: string[];
+  landingMember?: boolean;
+}) {
+  const enabled = useCustomerSessionEnabled();
+  return enabled ? (
     <AuthenticatedSocialSession path={path} />
   ) : (
-    <SocialScreen path={path} session="guest" />
+    <SocialScreen path={path} session={landingMember ? "member" : "guest"} />
   );
 }
 function AuthenticatedSocialSession({ path }: { path: string[] }) {
@@ -80,19 +88,23 @@ function SocialScreen({
     me = data?.profile as SocialProfile | null | undefined,
     [page, target] = path;
   const active =
-    page === "discover"
-      ? "Discover"
-      : page === "notifications"
-        ? "Notifications"
-        : page === "bunker"
-          ? "Bunker"
-          : page === "messages"
-            ? "Messages"
-            : page === "create"
-              ? "New Flare"
-              : ["profile", "profiles", "settings"].includes(page)
-                ? "Profile"
-                : "Feed";
+    page === "flares" && !target
+      ? "Flares"
+      : page === "stories"
+        ? "Stories"
+        : page === "discover"
+          ? "Discover"
+          : page === "notifications"
+            ? "Notifications"
+            : page === "bunker"
+              ? "Bunker"
+              : page === "messages"
+                ? "Messages"
+                : page === "create"
+                  ? "New Flare"
+                  : ["profile", "profiles", "settings"].includes(page)
+                    ? "Profile"
+                    : "Feed";
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
       if (e.defaultPrevented || viewportWidth() < 1920) return;
@@ -179,7 +191,7 @@ function SocialScreen({
       <main className="sx socialMain" id="social-main">
         {me && <AccountWarnings />}
         {!me && error === "SIGN_IN_REQUIRED" ? (
-          <SignedOut />
+          <SignedOut path={path} />
         ) : !me ? (
           <DataState error={error} data={data} retry={reload} />
         ) : !available ? (
@@ -188,8 +200,8 @@ function SocialScreen({
             title="This account is unavailable"
             text="It has been suspended or deleted. Contact TNGO support if you think this is a mistake."
           />
-        ) : !page ? (
-          <FeedPage me={me} />
+        ) : !page || (page === "flares" && !target) ? (
+          <FeedPage me={me} initialMode={page === "flares" ? "flares" : "discover"} />
         ) : page === "bunker" ? (
           <BunkerPage me={me} />
         ) : page === "discover" ? (
@@ -251,17 +263,11 @@ function SocialScreen({
   );
 }
 
-function SignedOut() {
+function SignedOut({ path }: { path: string[] }) {
   return (
-    <EmptyState
-      icon={ICONS.profile}
-      title="Sign in to use Social"
-      text="Social is for verified TNGO members. Sign in to see your feed."
-      action={
-        <SocialLink className="sx-btn primary" href="/sign-in?return_to=%2Fsocial">
-          Sign in
-        </SocialLink>
-      }
-    />
+    <>
+      <PublicFeed path={path} />
+      <GuestBanner />
+    </>
   );
 }

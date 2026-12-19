@@ -601,7 +601,7 @@ export function FlareComposer({ me }: { me: SocialProfile }) {
               }}
             />
           </div>
-          <fieldset className="sx-tags">
+          <fieldset className="sx-tags" id="flare-tags">
             <legend>Tags</legend>
             {(["brand", "product", "people"] as const).map((type) => (
               <label className="sx-field" key={type}>

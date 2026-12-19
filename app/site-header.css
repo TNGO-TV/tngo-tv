@@ -31,7 +31,7 @@
   border-bottom: 1px solid var(--th-border);
   color: var(--th-ink);
   font-family:
-    "Plus Jakarta Sans",
+    "Barlow",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
@@ -206,7 +206,7 @@
   padding: 8px 12px;
   border-left: 2px solid transparent;
   color: var(--th-muted);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -245,7 +245,7 @@
 
 .tngoHeaderAuthSep {
   color: var(--th-border-strong);
-  font-size: 13px;
+  font-size: 14px;
   user-select: none;
 }
 
@@ -265,7 +265,7 @@
   background: var(--th-surface);
   color: var(--th-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -322,7 +322,7 @@
   border: 1.5px solid var(--th-lime);
   background: var(--th-panel);
   color: var(--th-lime);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }

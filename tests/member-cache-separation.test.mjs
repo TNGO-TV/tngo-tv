@@ -107,7 +107,23 @@ test("the Worker separates visitor and signed-in HTML, Flight and filtered Watch
       assert.deepEqual([reads, writes], warm);
     }
   }
-  for (const path of ["/social", "/account/community", "/academy/library.rsc?_rsc=a"]) {
+  // The exact public Social landing never shares a cache entry; member responses stay private.
+  for (const path of ["/social", "/social.rsc?_rsc=public"]) {
+    const mark = [reads, writes];
+    assert.equal((await enforced(path)).body, "before");
+    assert.deepEqual([reads, writes], mark);
+    for (const credentials of [
+      { cookie: "__session_abc=value" },
+      { authorization: "Bearer value" },
+    ]) {
+      assert.deepEqual(await enforced(path, credentials), {
+        body: "member",
+        policy: "private, no-store",
+      });
+      assert.deepEqual([reads, writes], mark);
+    }
+  }
+  for (const path of ["/social/messages", "/account/community", "/academy/library.rsc?_rsc=a"]) {
     const mark = [reads, writes];
     assert.equal((await enforced(path)).policy, "private, no-store");
     assert.deepEqual([reads, writes], mark);
