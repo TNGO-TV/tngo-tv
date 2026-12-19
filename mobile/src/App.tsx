@@ -614,23 +614,23 @@ function Page({
             </Pressable>
           </View>
         </ThemeModeContext.Provider>
-        {navigation.canGoBack() &&
-          !Object.values(tabRoutes).some((name) => name === route.name) && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              onPress={() => navigation.goBack()}
-              style={{
-                backgroundColor: palette[mode].page,
-                paddingHorizontal: 20,
-                minHeight: 44,
-                justifyContent: "center",
-              }}
-            >
-              <Copy mode={mode}>‹ Back</Copy>
-            </Pressable>
-          )}
         <ThemeModeContext.Provider value={mode}>
+          {navigation.canGoBack() &&
+            !Object.values(tabRoutes).some((name) => name === route.name) && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                onPress={() => navigation.goBack()}
+                style={{
+                  backgroundColor: palette[mode].page,
+                  paddingHorizontal: 20,
+                  minHeight: 44,
+                  justifyContent: "center",
+                }}
+              >
+                <Copy mode={mode}>‹ Back</Copy>
+              </Pressable>
+            )}
           {search && (
             <View
               style={{
