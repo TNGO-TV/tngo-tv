@@ -184,7 +184,7 @@ test("Brand Studio redirect authenticates, checks assigned channels and never ac
     message: "redirect:/channel-studio?channel=assigned-channel",
   });
   assert.deepEqual(calls, [
-    ["authenticate", "/brand-studio"],
+    ["authenticate", "/channel-studio"],
     ["authorize", user.email, user.accountUserId],
   ]);
   await assert.rejects(visit(undefined), { message: "redirect:/channel-studio" });
@@ -199,5 +199,5 @@ test("Brand Studio redirect authenticates, checks assigned channels and never ac
   currentUser = null;
   const before = calls.length;
   await assert.rejects(visit(undefined), (error) => error === signedOut);
-  assert.deepEqual(calls.slice(before), [["authenticate", "/brand-studio"]]);
+  assert.deepEqual(calls.slice(before), [["authenticate", "/channel-studio"]]);
 });
