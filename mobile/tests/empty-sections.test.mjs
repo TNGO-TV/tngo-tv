@@ -539,8 +539,12 @@ test("Store browses every partner brand and TNGO Merch, handing all checkout to 
   all.find((node) => node.type === "Action").props.onPress();
   assert.equal(opened.length, links.length + 1);
   for (const url of opened) assert.equal(new URL(url).origin, "https://shop.tngo.tv");
-  assert.ok(opened.includes("https://shop.tngo.tv/?q=POF+USA"));
-  assert.ok(opened.includes("https://shop.tngo.tv/collections/apparel"));
+  const targets = opened.map((url) => {
+    const { pathname, search } = new URL(url);
+    return pathname + search;
+  });
+  assert.ok(targets.includes("/?q=POF+USA"));
+  assert.ok(targets.includes("/collections/apparel"));
   const disclosure = all.find((node) => node.props.testID === "store-handoff-disclosure");
   assert.match(disclosure.props.accessibilityLabel, /Checkout completes on shop\.tngo\.tv/);
   assert.ok(nodes(disclosure).some((node) => node.type === "TngoExternalHandoffIcon"));
