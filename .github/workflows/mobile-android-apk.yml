@@ -53,17 +53,16 @@ jobs:
           npm run lint
           npm test
 
-      - name: Resolve public Clerk publishable key for tngo.tv
-        id: clerk
+      - name: Configure TNGO API and Trigger OIDC public settings
         env:
-          CONFIGURED_PK: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || '' }}
+          CONFIGURED_ISSUER: ${{ vars.EXPO_PUBLIC_TRIGGER_ISSUER || 'https://customer-auth.tervory.com' }}
+          CONFIGURED_CLIENT_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_CLIENT_ID || '' }}
         run: |
-          PK="$CONFIGURED_PK"
-          if [ -z "$PK" ]; then
-            PK=$(curl -fsSL -A "Mozilla/5.0" "https://tngo.tv/sign-in" | grep -oE 'pk_live_[A-Za-z0-9_-]+' | head -n 1 || true)
-          fi
-          echo "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=$PK" >> "$GITHUB_ENV"
           echo "EXPO_PUBLIC_TNGO_API_ORIGIN=https://tngo.tv" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_TRIGGER_ISSUER=$CONFIGURED_ISSUER" >> "$GITHUB_ENV"
+          if [ -n "$CONFIGURED_CLIENT_ID" ]; then
+            echo "EXPO_PUBLIC_TRIGGER_CLIENT_ID=$CONFIGURED_CLIENT_ID" >> "$GITHUB_ENV"
+          fi
 
       - name: Prebuild Android native project
         working-directory: mobile
@@ -93,7 +92,7 @@ jobs:
             -Pandroid.injected.signing.key.password=tngopreview \
             --no-daemon
 
-      - name: Verify APK output
+      - name: Verify APK output and OWASP MASVS security policy
         working-directory: mobile
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
@@ -101,6 +100,66 @@ jobs:
           cp "$APK" "$RUNNER_TEMP/tngo-android.apk"
           ls -lh "$RUNNER_TEMP/tngo-android.apk"
           sha256sum "$RUNNER_TEMP/tngo-android.apk"
+
+          BUILD_TOOLS="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | sort -V | tail -n 1)"
+          AAPT2="$BUILD_TOOLS/aapt2"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          "$ZIPALIGN" -c -P 16 4 "$RUNNER_TEMP/tngo-android.apk"
+
+          python3 - "$RUNNER_TEMP/tngo-android.apk" "$AAPT2" <<'PY'
+          import re, subprocess, sys, zipfile, tempfile
+          from pathlib import Path
+
+          apk, aapt2 = sys.argv[1], sys.argv[2]
+          xml = subprocess.check_output([aapt2, "dump", "xmltree", apk, "--file", "AndroidManifest.xml"], text=True)
+
+          stack, app, perms, target = [], {}, [], None
+          for line in xml.splitlines():
+              indent = len(line) - len(line.lstrip())
+              el = re.match(r"\s*E: ([\w-]+)", line)
+              if el:
+                  while stack and stack[-1][0] >= indent:
+                      stack.pop()
+                  stack.append((indent, el[1]))
+                  continue
+              attr = re.match(r"\s*A: android:([\w]+)(?:\([^)]*\))?=(.*)", line)
+              if not attr or not stack:
+                  continue
+              key, val = attr.groups()
+              owner = stack[-1][1]
+              if owner == "uses-sdk" and key == "targetSdkVersion":
+                  m = re.fullmatch(r"\(type 0x10\)(0x[0-9a-fA-F]+)", val.strip())
+                  target = int(m[1], 16) if m else int(val.strip('"'))
+              if owner.startswith("uses-permission") and key == "name":
+                  m = re.match(r'"([^"]+)"', val)
+                  if m:
+                      perms.append(m[1])
+              if owner == "application" and key in ("allowBackup", "usesCleartextTraffic", "debuggable"):
+                  app[key] = "false" if re.fullmatch(r"(?:\(type 0x12\)0x0|false|\"false\")", val.strip()) else "true"
+
+          assert target is not None and target >= 35, f"targetSdkVersion too low: {target}"
+          assert app.get("allowBackup") == "false", f"android:allowBackup must be false, got {app.get('allowBackup')}"
+          assert app.get("usesCleartextTraffic") == "false", f"android:usesCleartextTraffic must be false, got {app.get('usesCleartextTraffic')}"
+          assert app.get("debuggable") != "true", "android:debuggable must not be true"
+          forbidden = {"READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE", "ACCESS_FINE_LOCATION", "READ_CONTACTS"}
+          found_bad = forbidden.intersection(p.rsplit(".", 1)[-1] for p in perms)
+          assert not found_bad, f"Forbidden permissions present: {sorted(found_bad)}"
+
+          so_count = 0
+          with zipfile.ZipFile(apk) as zf, tempfile.TemporaryDirectory() as td:
+              for name in zf.namelist():
+                  if name.endswith(".so"):
+                      so_count += 1
+                      fp = Path(td) / "lib.so"
+                      fp.write_bytes(zf.read(name))
+                      out = subprocess.check_output(["readelf", "-lW", str(fp)], text=True)
+                      loads = [l.split() for l in out.splitlines() if l.strip().startswith("LOAD ")]
+                      assert loads, f"No LOAD segments in {name}"
+                      for fields in loads:
+                          align = int(fields[-1], 16)
+                          assert align >= 0x4000, f"16 KB alignment failed in {name}: {hex(align)}"
+          print(f"APK_POLICY_PASS targetSdk={target} allowBackup=false usesCleartextTraffic=false debuggable=false so_16kb={so_count}")
+          PY
 
       - name: Upload installable Android APK
         uses: actions/upload-artifact@v4
