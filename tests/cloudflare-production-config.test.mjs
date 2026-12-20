@@ -37,10 +37,22 @@ test("production config points at tngo.tv's own database, bucket and images, wit
   assert.deepEqual(out.vars, { TNGO_E2EE_ENABLED: "true" });
   assert.deepEqual(out.durable_objects.bindings, [
     { name: "E2EE_RELAY", class_name: "EphemeralMessageRelay" },
+    { name: "TRIGGER_AUTH_STATE", class_name: "TriggerAuthState" },
   ]);
   assert.deepEqual(out.migrations, [
     { tag: "v1-e2ee-relay", new_sqlite_classes: ["EphemeralMessageRelay"] },
+    { tag: "v2-trigger-auth-state", new_sqlite_classes: ["TriggerAuthState"] },
   ]);
+  assert.throws(
+    () =>
+      assertProduction({
+        ...out,
+        durable_objects: {
+          bindings: [{ name: "E2EE_RELAY", class_name: "EphemeralMessageRelay" }],
+        },
+      }),
+    /TRIGGER_AUTH_STATE/,
+  );
   // Each deploy replaces dashboard settings, so Smart Placement must be in the config.
   assert.deepEqual(out.placement, { mode: "smart" });
   assert.throws(() => assertProduction({ ...out, placement: undefined }), /Smart Placement/);
