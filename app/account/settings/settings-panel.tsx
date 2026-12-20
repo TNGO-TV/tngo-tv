@@ -1,6 +1,7 @@
 "use client";
 import { accountSubjectScope } from "../../../lib/domain/account-scope";
 import { clearAccountBrowserE2eeData } from "../../../lib/client/account-e2ee-cleanup";
+import { AccountSessions } from "./account-sessions";
 import { useTrigger, useUser } from "../trigger-session";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../../invite/invite.css";
@@ -379,6 +380,7 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
           >
             {"Account security"}
           </button>
+          <AccountSessions key={userId} accountId={userId} />
           <button
             data-tv-focus=""
             type="button"

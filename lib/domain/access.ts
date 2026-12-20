@@ -112,6 +112,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/account/delete": "signed_in",
   "/api/account/export": "signed_in",
   "/api/account/preferences": "signed_in",
+  "/api/account/sessions": "signed_in",
+  "/api/account/sessions/[id]": "signed_in",
   "/api/account/profile": "signed_in",
   "/api/account/subscription": "signed_in",
   "/api/account/subscription/membership": "signed_in",

@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 const api = await loadD1Module("lib/server/trigger-account-api.ts");
-const env = { TRIGGER_ACCOUNT_API_URL: "https://tank.fixture.invalid" };
+const env = {
+  TRIGGER_ACCOUNT_API_URL: "https://tank.fixture.invalid",
+  TRIGGER_ACCOUNT_API_APP_KEY: "fixture-app-key",
+};
 const token = "isolated-member-token";
 test("account API requires a trusted HTTPS origin and member bearer before any call", async () => {
   let calls = 0;
@@ -20,7 +23,7 @@ test("account API requires a trusted HTTPS origin and member bearer before any c
   ]) {
     await assert.rejects(
       api.requestTriggerAccountApi(
-        { TRIGGER_ACCOUNT_API_URL: url },
+        { ...env, TRIGGER_ACCOUNT_API_URL: url },
         token,
         "list-sessions",
         undefined,
@@ -29,7 +32,7 @@ test("account API requires a trusted HTTPS origin and member bearer before any c
       { code: "TRIGGER_ACCOUNT_API_NOT_CONFIGURED" },
     );
   }
-  for (const bearer of ["", "bad\r\nheader", "has space", "x".repeat(16385)])
+  for (const bearer of ["", "bad\r\nheader", "has space", "first,second", "x".repeat(16385)])
     await assert.rejects(
       api.requestTriggerAccountApi(env, bearer, "list-sessions", undefined, fetchImpl),
       { status: 401 },
@@ -37,7 +40,7 @@ test("account API requires a trusted HTTPS origin and member bearer before any c
   for (const id of ["", "../other", "a/b", "a?b", "a%2Fb"])
     await assert.rejects(
       api.requestTriggerAccountApi(env, token, "revoke-session", id, fetchImpl),
-      { status: 400 },
+      { status: 404 },
     );
   assert.equal(calls, 0);
 });
@@ -62,7 +65,14 @@ test("account operations forward bearer only to fixed paths with manual redirect
     assert.equal(init.cache, "no-store");
     assert.equal(init.headers.authorization, `Bearer ${token}`);
     assert.ok(init.signal instanceof AbortSignal);
-    assert.equal(init.body, undefined);
+    assert.equal(init.headers["X-Trigger-App-Key"], "fixture-app-key");
+    assert.equal(init.headers.origin, undefined);
+    assert.equal(
+      init.body,
+      init.method === "DELETE" && calls.find((x) => x.init === init).url.endsWith("/accounts/me")
+        ? '{"confirm":"DELETE"}'
+        : undefined,
+    );
   }
 });
 test("every redirect is refused without forwarding bearer or trusting an acknowledgement", async () => {
@@ -93,7 +103,7 @@ test("upstream errors, malformed and oversized responses never become success", 
       ),
       {
         code: "TRIGGER_ACCOUNT_REQUEST_REFUSED",
-        status: [401, 403].includes(status) ? status : 503,
+        status: [400, 401, 403, 404].includes(status) ? status : 503,
       },
     );
   for (const response of [
@@ -111,14 +121,135 @@ test("upstream errors, malformed and oversized responses never become success", 
     }),
     { code: "TRIGGER_ACCOUNT_API_UNAVAILABLE" },
   );
-  assert.equal(
-    await api.requestTriggerAccountApi(
+  await assert.rejects(
+    api.requestTriggerAccountApi(
       env,
       token,
       "revoke-session",
       "session_1",
       async () => new Response(null, { status: 204 }),
     ),
-    null,
+    { code: "TRIGGER_ACCOUNT_RESPONSE_INVALID" },
   );
+});
+
+test("both config fields and single header values are required", async () => {
+  for (const key of [undefined, "short", "x".repeat(257), "first,second", "bad\r\nvalue"]) {
+    let calls = 0;
+    await assert.rejects(
+      api.requestTriggerAccountApi(
+        { ...env, TRIGGER_ACCOUNT_API_APP_KEY: key },
+        token,
+        "list-sessions",
+        undefined,
+        async () => {
+          calls++;
+          return Response.json({});
+        },
+      ),
+      { code: "TRIGGER_ACCOUNT_API_NOT_CONFIGURED" },
+    );
+    assert.equal(calls, 0);
+  }
+});
+test("Location on any status is refused and all documented errors are safely classified", async () => {
+  for (const status of [200, 400, 401, 403, 404, 502, 503])
+    await assert.rejects(
+      api.requestTriggerAccountApi(
+        env,
+        token,
+        "list-sessions",
+        undefined,
+        async () =>
+          new Response(null, { status, headers: { location: "https://other.fixture.invalid" } }),
+      ),
+      { code: "TRIGGER_ACCOUNT_REDIRECT_REFUSED" },
+    );
+  const errors = {
+    400: ["TRIGGER_DELETE_NOT_CONFIRMED"],
+    401: ["TRIGGER_APP_KEY_REQUIRED", "TRIGGER_APP_KEY_REFUSED", "TRIGGER_SIGNED_OUT"],
+    403: ["TRIGGER_ORIGIN_REFUSED", "TRIGGER_ORGANISATION_REFUSED"],
+    404: ["TRIGGER_SESSION_NOT_FOUND"],
+    502: ["TRIGGER_ISSUER_UNAVAILABLE"],
+    503: [
+      "TRIGGER_ACCOUNTS_NOT_CONFIGURED",
+      "TRIGGER_VAULT_UNAVAILABLE",
+      "TRIGGER_ISSUER_UNAVAILABLE",
+    ],
+  };
+  for (const [status, codes] of Object.entries(errors))
+    for (const code of codes)
+      await assert.rejects(
+        api.requestTriggerAccountApi(env, token, "list-sessions", undefined, async () =>
+          Response.json({ detail: { error: code, private: token } }, { status: Number(status) }),
+        ),
+        { code, status: Number(status) },
+      );
+});
+test("deletion receipts must bind the authenticated subject and complete steps", () => {
+  const good = {
+    deleted: true,
+    userId: "trigger:member",
+    steps: { vault: "purged", identity: "deleted" },
+  };
+  for (const vault of ["purged", "not_applicable"])
+    for (const identity of ["deleted", "already_deleted"])
+      assert.equal(
+        api.verifiedTriggerDeletion({ ...good, steps: { vault, identity } }, "trigger:member")
+          .deleted,
+        true,
+      );
+  for (const v of [
+    null,
+    {},
+    { ...good, deleted: false },
+    { ...good, userId: "trigger:other" },
+    { ...good, steps: { vault: "failed", identity: "kept" } },
+    { ...good, steps: { vault: "purged", identity: "failed" } },
+  ])
+    assert.throws(() => api.verifiedTriggerDeletion(v, "trigger:member"), {
+      code: "TRIGGER_ACCOUNT_RESPONSE_INVALID",
+    });
+});
+test("session receipts are bounded, projected and single-session revocations must match", () => {
+  const session = {
+    id: "one",
+    createdAt: null,
+    lastActiveAt: "2026-12-20T12:00:00Z",
+    expiresAt: null,
+    device: "Phone",
+    current: true,
+  };
+  assert.deepEqual(
+    api.verifiedTriggerSessions({
+      sessions: [{ ...session, email: "never-return", ip: "never-return" }],
+    }),
+    [session],
+  );
+  for (const value of [
+    null,
+    {},
+    { sessions: new Array(101).fill(session) },
+    { sessions: [session, session] },
+    { sessions: [session, { ...session, id: "two" }] },
+    ...[
+      { id: "../" },
+      { id: "x".repeat(65) },
+      { current: 1 },
+      { device: "x".repeat(121) },
+      { device: "bad\nvalue" },
+      { lastActiveAt: "yesterday" },
+    ].map((v) => ({ sessions: [{ ...session, ...v }] })),
+  ])
+    assert.throws(() => api.verifiedTriggerSessions(value), {
+      code: "TRIGGER_ACCOUNT_RESPONSE_INVALID",
+    });
+  assert.deepEqual(
+    api.verifiedTriggerRevocation({ revoked: true, id: "one", email: "strip" }, "one"),
+    { revoked: true, id: "one" },
+  );
+  for (const v of [null, { revoked: false, id: "one" }, { revoked: true, id: "other" }])
+    assert.throws(() => api.verifiedTriggerRevocation(v, "one"), {
+      code: "TRIGGER_ACCOUNT_RESPONSE_INVALID",
+    });
 });

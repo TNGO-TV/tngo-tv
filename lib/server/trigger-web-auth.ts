@@ -229,6 +229,12 @@ export async function triggerAccountAccessToken(
   return record.accessToken;
 }
 
+/** Remove this browser's private session after Tank has confirmed revocation/deletion. */
+export async function forgetTriggerWebSession(request: Request, env: TriggerWebEnvironment) {
+  const value = cookie(request, SESSION_COOKIE);
+  if (value) await state(env, `session:${value}`, "DELETE");
+}
+
 export async function revokeTriggerWebSession(
   request: Request,
   env: TriggerWebEnvironment,
