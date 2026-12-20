@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
   const leads = await getD1()
     .prepare(
-      "SELECT id,email,kind,message,status,email_status,created_at FROM course_leads WHERE organization_id='org_tngo' ORDER BY created_at DESC LIMIT 500",
+      "SELECT id,account_user_id AS accountUserId,kind,status,email_status,created_at FROM course_leads WHERE organization_id='org_tngo' ORDER BY created_at DESC LIMIT 500",
     )
     .all();
   return Response.json(

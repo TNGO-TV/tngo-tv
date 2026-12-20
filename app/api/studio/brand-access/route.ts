@@ -68,13 +68,13 @@ export async function GET(request: Request) {
       .prepare(
         `
         SELECT ci.id, ci.channel_id AS channelId, c.slug AS channelSlug,
-               c.name AS channelName, ci.invited_email AS invitedEmail,
+               c.name AS channelName,
                ci.role,
                CASE WHEN ci.status = 'pending' AND ci.expires_at <= ?
                     THEN 'expired' ELSE ci.status END AS status,
-               ci.expires_at AS expiresAt, ci.invited_by AS invitedBy,
-               ci.accepted_by AS acceptedBy, ci.accepted_at AS acceptedAt,
-               ci.revoked_by AS revokedBy, ci.revoked_at AS revokedAt,
+               ci.expires_at AS expiresAt,
+               ci.accepted_at AS acceptedAt,
+               ci.revoked_at AS revokedAt,
                ci.version, ci.created_at AS createdAt, ci.updated_at AS updatedAt
         FROM channel_invitations ci
         JOIN channels c
@@ -93,12 +93,12 @@ export async function GET(request: Request) {
       .prepare(
         `
         SELECT cm.id, cm.channel_id AS channelId, c.slug AS channelSlug,
-               c.name AS channelName, cm.user_email AS userEmail,
+               c.name AS channelName, cm.account_user_id AS accountUserId,
                cm.role, cm.status, cm.invitation_id AS invitationId,
-               cm.invited_by AS invitedBy, cm.invited_at AS invitedAt,
-               cm.activated_by AS activatedBy, cm.activated_at AS activatedAt,
-               cm.suspended_by AS suspendedBy, cm.suspended_at AS suspendedAt,
-               cm.revoked_by AS revokedBy, cm.revoked_at AS revokedAt,
+               cm.invited_at AS invitedAt,
+               cm.activated_at AS activatedAt,
+               cm.suspended_at AS suspendedAt,
+               cm.revoked_at AS revokedAt,
                cm.revocation_reason AS revocationReason,
                cm.version, cm.created_at AS createdAt, cm.updated_at AS updatedAt
         FROM channel_memberships cm
@@ -109,7 +109,7 @@ export async function GET(request: Request) {
          AND workspace.organization_id = c.organization_id
         WHERE cm.organization_id = ?
         ORDER BY CASE cm.status WHEN 'active' THEN 0 WHEN 'suspended' THEN 1 ELSE 2 END,
-                 c.name ASC, cm.user_email ASC
+                 c.name ASC, cm.id ASC
         LIMIT 200
       `,
       )
@@ -217,7 +217,6 @@ export async function POST(request: Request) {
     const auditPayload = JSON.stringify({
       invitationId,
       channelId: channel.id,
-      invitedEmail,
       role,
       expiresAt,
     });
@@ -316,7 +315,6 @@ export async function POST(request: Request) {
           channelId: channel.id,
           channelSlug: channel.slug,
           channelName: channel.name,
-          invitedEmail,
           role: role as InvitationRole,
           status: "pending",
           expiresAt,

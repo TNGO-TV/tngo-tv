@@ -3,7 +3,7 @@ import { accountTables, ownedAccountScopes } from "./account-data";
 // Internal credentials/payloads and private delivery keys are not account export fields.
 function isPrivateColumn(name: string) {
   return (
-    /token|secret|credential|signature|password|payload|raw_|(?:object|storage|screenshot|file|cover)_key|claim_id|evidence_reference/i.test(
+    /email|phone|mobile_number|token|secret|credential|signature|password|payload|raw_|(?:object|storage|screenshot|file|cover)_key|claim_id|evidence_reference/i.test(
       name,
     ) ||
     /(?:provider|native|request|response)_.*json|(?:actor|reviewer)(?:_|$)|(?:invited|activated|approved|reviewed|updated|requested|revoked)_by/i.test(
@@ -19,7 +19,6 @@ export async function exportAccountData(
     exportedAt: new Date().toISOString(),
     account: {
       id: user.accountUserId,
-      email: user.email,
       name: user.fullName ?? user.displayName ?? null,
     },
   };
@@ -82,7 +81,6 @@ export async function* streamAccountJson(
     exportedAt: new Date().toISOString(),
     account: {
       id: user.accountUserId,
-      email: user.email,
       name: user.fullName ?? user.displayName ?? null,
     },
   }).slice(0, -1);

@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const [invites, brands, waitlist] = await Promise.all([
     db
       .prepare(
-        `SELECT b.id,b.email,b.role,CASE WHEN b.status='invited' AND b.expires_at<=? THEN 'expired' ELSE b.status END status,b.created_at createdAt,b.accepted_at acceptedAt,b.updated_at updatedAt,b.expires_at expiresAt,c.name brand FROM invitations b LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id LEFT JOIN channels c ON c.id=ci.channel_id ORDER BY b.created_at DESC LIMIT 1500`,
+        `SELECT b.id,b.accepted_user_id AS accountUserId,b.role,CASE WHEN b.status='invited' AND b.expires_at<=? THEN 'expired' ELSE b.status END status,b.created_at createdAt,b.accepted_at acceptedAt,b.updated_at updatedAt,b.expires_at expiresAt,c.name brand FROM invitations b LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id LEFT JOIN channels c ON c.id=ci.channel_id ORDER BY b.created_at DESC LIMIT 1500`,
       )
       .bind(new Date().toISOString())
       .all(),
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       .all(),
     db
       .prepare(
-        `SELECT id,email,role,created_at createdAt,notified_at notifiedAt FROM invitation_waitlist ORDER BY created_at DESC LIMIT 1500`,
+        `SELECT id,role,created_at createdAt,notified_at notifiedAt FROM invitation_waitlist ORDER BY created_at DESC LIMIT 1500`,
       )
       .all(),
   ]);
