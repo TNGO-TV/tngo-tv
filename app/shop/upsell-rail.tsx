@@ -74,7 +74,7 @@ export function UpsellRail({
     <section className="sfLux-upsell" aria-label={upsell.headline}>
       {threshold > 0 ? (
         <div className="sfLux-shipBar">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#0e110f]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#111315]">
             <span>
               {unlocked
                 ? "✓ Free Express Gear Shipping unlocked on your order."
@@ -82,7 +82,7 @@ export function UpsellRail({
                   ? `Add ${shopMoney(remaining, "USD")} more to unlock Free Express Gear Shipping.`
                   : `Free Express Gear Shipping on orders ${shopMoney(threshold, "USD")}+ · TNGO Members save 10%.`}
             </span>
-            <span className="tv-mono text-[11px] text-[#555d57]">{progressPct}%</span>
+            <span className="text-[11px] text-[#4A4F55]">{progressPct}%</span>
           </div>
           <div className="sfLux-shipTrack">
             <div
@@ -97,15 +97,15 @@ export function UpsellRail({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="sfLux-eyebrow">COMPLETE YOUR RIG</p>
-          <h3 className="mt-1 text-xl font-extrabold tracking-tight text-[#0e110f]">
+          <h3 className="mt-1 text-xl font-extrabold tracking-tight text-[#111315]">
             {upsell.headline}
           </h3>
           {upsell.subheadline ? (
-            <p className="mt-1 text-xs text-[#545c56]">{upsell.subheadline}</p>
+            <p className="mt-1 text-xs text-[#4A4F55]">{upsell.subheadline}</p>
           ) : null}
         </div>
         {notice ? (
-          <span role="status" className="tv-mono text-xs font-bold text-[#2b4200]">
+          <span role="status" className="text-xs font-bold text-[#111315]">
             {notice}
           </span>
         ) : null}
@@ -114,22 +114,25 @@ export function UpsellRail({
       <div className="sfLux-upsellGrid">
         {recommended.map((product) => (
           <article key={product.id} className="sfLux-upsellCard">
-            <Link href={`/shop/${encodeURIComponent(product.slug)}`} className="sfLux-upsellThumb">
-              {product.image ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
+            {product.image ? (
+              <Link
+                href={`/shop/${encodeURIComponent(product.slug)}`}
+                className="sfLux-upsellThumb"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={product.image} alt={product.image_alt || product.title} loading="lazy" />
-              ) : null}
-            </Link>
+              </Link>
+            ) : null}
             <div className="min-w-0">
               {product.brand ? <span className="sfLux-cardBrand">{product.brand}</span> : null}
               <Link
                 href={`/shop/${encodeURIComponent(product.slug)}`}
-                className="mt-0.5 block truncate text-sm font-bold text-[#0e110f] hover:underline"
+                className="mt-0.5 block truncate text-sm font-bold text-[#111315] hover:underline"
               >
                 {product.title}
               </Link>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <span className="text-sm font-extrabold text-[#0e110f]">
+                <span className="text-sm font-extrabold text-[#111315]">
                   {shopMoney(product.price_minor, product.currency)}
                 </span>
                 <button

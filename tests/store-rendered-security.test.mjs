@@ -47,6 +47,25 @@ test(
           /PRIVATE_READ_SENTINEL|987654|PRIVATE_PROVIDER_SENTINEL/,
         );
         assert.equal(await page.locator(".storeCard").count(), 24);
+        assert.equal(await page.locator(".sfLux-announce, .storeLoyaltyRibbon").count(), 1);
+        assert.doesNotMatch(await page.locator("main").innerText(), /shop\.tngo\.tv\/cms/i);
+        const tiles = page.locator(".sfLux-deptTile");
+        assert.equal(await tiles.count(), 6);
+        for (const tile of await tiles.all()) {
+          assert.ok(await tile.isVisible());
+          assert.equal(
+            await tile.evaluate((el) => getComputedStyle(el).backgroundColor),
+            "rgb(255, 255, 255)",
+          );
+          for (const [selector, ink] of [
+            [".sfLux-deptTitle", "rgb(17, 19, 21)"],
+            [".sfLux-deptSub", "rgb(74, 79, 85)"],
+          ]) {
+            const label = tile.locator(selector);
+            assert.ok((await label.innerText()).trim());
+            assert.equal(await label.evaluate((el) => getComputedStyle(el).color), ink);
+          }
+        }
         const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
         assert.doesNotMatch(ld, /[<>&\u2028\u2029]/);
         assert.ok(JSON.parse(ld)["@graph"]);
@@ -103,6 +122,21 @@ test(
           await page.waitForFunction(() => document.querySelectorAll(".storeCard").length === 6);
           assert.equal(await page.locator(".storeCard").count(), 6);
         }
+        await page.goto(worker.origin + "/shop?collection=tngo-collabs", {
+          waitUntil: "networkidle",
+        });
+        const selected = page.locator('.sfLux-deptTile[data-selected="true"]');
+        assert.equal(await selected.count(), 1);
+        assert.equal(
+          await selected.evaluate((el) => getComputedStyle(el).backgroundColor),
+          "rgb(17, 19, 21)",
+        );
+        assert.deepEqual(
+          await selected
+            .locator(".sfLux-deptTitle, .sfLux-deptSub")
+            .evaluateAll((labels) => labels.map((el) => getComputedStyle(el).color)),
+          ["rgb(255, 255, 255)", "rgb(255, 255, 255)"],
+        );
         const detail = await page.goto(worker.origin + "/shop/cotton-cap-000", {
           waitUntil: "networkidle",
         });

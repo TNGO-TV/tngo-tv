@@ -725,8 +725,8 @@ export function ProductStudioEditor({
             <div className="ps-mode-pills" role="group" aria-label="Auto-4:5 framing mode">
               {(
                 [
-                  ["plinth-white", "Studio White Plinth (#FFF)"],
-                  ["plinth-alabaster", "Alabaster Plinth (#F5F6F1)"],
+                  ["plinth-white", "Studio White Plinth (#FFFFFF)"],
+                  ["plinth-alabaster", "Neutral Plinth (#F6F7F8)"],
                   ["cover", "Auto-Crop Fill 4:5"],
                 ] as const
               ).map(([mode, label]) => (
@@ -772,7 +772,7 @@ export function ProductStudioEditor({
               <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
                 Drop Primary Hero + Gallery Photos Here, or Click to Browse
               </p>
-              <p style={{ margin: 0, fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
+              <p style={{ margin: 0, fontSize: 12, color: "#4A4F55" }}>
                 Instant 4:5 studio normalization · Zero rejections · Up to 8 gallery angles
               </p>
             </div>
@@ -1027,7 +1027,7 @@ export function ProductStudioEditor({
               style={{
                 marginTop: 14,
                 paddingTop: 14,
-                borderTop: "1px solid rgba(255,255,255,0.08)",
+                borderTop: "1px solid #E5E7EB",
               }}
             >
               <p className="ps-label" style={{ marginBottom: 8 }}>
@@ -1397,9 +1397,7 @@ export function ProductStudioEditor({
                   {heroPreview ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={heroPreview} alt={form.imageAlt || form.title || "Preview"} />
-                  ) : (
-                    <span style={{ fontSize: 12, color: "#6b736d" }}>4:5 Studio Plinth</span>
-                  )}
+                  ) : null}
                   {(form.badge || Number(form.stock) > 0) && (
                     <span className="ps-live-badge">{form.badge || "In Stock"}</span>
                   )}
@@ -1411,12 +1409,12 @@ export function ProductStudioEditor({
                     <span className="ps-live-price">
                       {priceMinor > 0 ? shopMoney(priceMinor) : "$0.00"}
                       {compareAtMinor && compareAtMinor > priceMinor ? (
-                        <s style={{ marginLeft: 6, opacity: 0.45, fontSize: 13 }}>
+                        <s style={{ marginLeft: 6, color: "#4A4F55", fontSize: 13 }}>
                           {shopMoney(compareAtMinor)}
                         </s>
                       ) : null}
                     </span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: "#3a453c" }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#333333" }}>
                       +{pointsAwarded} pts
                     </span>
                   </div>
@@ -1442,7 +1440,7 @@ export function ProductStudioEditor({
                   <span className="ps-seo-dot" data-status={check.status} />
                   <div>
                     <strong>{check.label}</strong>
-                    <div style={{ color: "rgba(244,245,240,0.62)" }}>{check.detail}</div>
+                    <div style={{ color: "#4A4F55" }}>{check.detail}</div>
                   </div>
                 </li>
               ))}

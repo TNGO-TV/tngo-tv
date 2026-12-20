@@ -260,44 +260,13 @@ export function BuyerJourney({
               role="img"
               aria-label={`Order journey map for ${stateInfo.name}: stage ${activeStage + 1} of 5, ${current.stageTitle}`}
             >
-              <defs>
-                <radialGradient id="bj-lime-glow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#c8e600" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#c8e600" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-
-              {/* Subtle coordinate grid */}
-              {[68, 135, 202].map((y) => (
-                <line
-                  key={`h-${y}`}
-                  x1="0"
-                  y1={y}
-                  x2="1040"
-                  y2={y}
-                  stroke="rgba(255,255,255,0.05)"
-                  strokeWidth="1"
-                />
-              ))}
-              {[208, 416, 624, 832].map((x) => (
-                <line
-                  key={`v-${x}`}
-                  x1={x}
-                  y1="0"
-                  x2={x}
-                  y2="270"
-                  stroke="rgba(255,255,255,0.05)"
-                  strokeWidth="1"
-                />
-              ))}
-
               {/* Base dashed route legs */}
               {LEGS.map((d, idx) => (
                 <path
                   key={`base-${idx}`}
                   d={d}
                   fill="none"
-                  stroke="rgba(248,248,245,0.2)"
+                  stroke="#FFFFFF"
                   strokeWidth="2"
                   strokeDasharray="5 7"
                 />
@@ -310,7 +279,7 @@ export function BuyerJourney({
                     key={`trail-${idx}`}
                     d={d}
                     fill="none"
-                    stroke="#c8e600"
+                    stroke="#C6D92C"
                     strokeWidth="3"
                     strokeLinecap="round"
                   />
@@ -324,18 +293,15 @@ export function BuyerJourney({
                 const labelY = idx % 2 === 0 ? stop.y + 32 : stop.y - 22;
                 return (
                   <g key={stop.id} className="bj-nodeGroup" onClick={() => selectStage(idx)}>
-                    {isNow ? (
-                      <circle cx={stop.x} cy={stop.y} r="28" fill="url(#bj-lime-glow)" />
-                    ) : null}
                     <circle
                       cx={stop.x}
                       cy={stop.y}
                       r={isNow ? 10 : 8}
-                      fill={isNow || isDone ? "#c8e600" : "#141715"}
-                      stroke={isNow || isDone ? "#c8e600" : "rgba(248,248,245,0.55)"}
+                      fill={isNow || isDone ? "#C6D92C" : "#111315"}
+                      stroke={isNow || isDone ? "#C6D92C" : "#FFFFFF"}
                       strokeWidth="2.5"
                     />
-                    {isNow ? <circle cx={stop.x} cy={stop.y} r="4" fill="#0e110f" /> : null}
+                    {isNow ? <circle cx={stop.x} cy={stop.y} r="4" fill="#111315" /> : null}
                     <text
                       x={stop.x}
                       y={labelY}
