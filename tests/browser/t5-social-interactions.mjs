@@ -33,8 +33,19 @@ export async function interact(member, peer, owner, me, other, flareId, tag) {
   await follow(member, other.id);
   await follow(peer, me.id);
   await member.goto("/social/messages/" + encodeURIComponent(other.id));
-  await member.locator("#social-message-input").fill(tag);
-  await post(member, "/messages/" + other.id, () => btn(member, "Send").click());
+  await member.getByText("Legacy · Not encrypted", { exact: true }).waitFor();
+  const legacyStatus = await member.evaluate(
+    async ({ id, body }) => {
+      const res = await fetch("/api/social/messages/" + encodeURIComponent(id), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: crypto.randomUUID(), body }),
+      });
+      return res.status;
+    },
+    { id: other.id, body: tag },
+  );
+  assert.equal(legacyStatus, 200, "Legacy message archive record seeded via authenticated API");
   await peer.goto("/social/messages/" + encodeURIComponent(me.id));
   await peer.getByText(tag, { exact: true }).last().waitFor();
 

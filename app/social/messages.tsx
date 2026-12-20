@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   createDevice,
   createE2eeSession,
@@ -9,23 +10,16 @@ import {
   fingerprint,
   randomBytes,
   type AccountE2eeState,
+  type CipherEnvelope,
   type DeviceSecrets,
   type E2eeAccountStore,
   type GroupMetadata,
+  type LocalHistoryItem,
 } from "../../lib/domain/e2ee-crypto";
-import { useSearchParams } from "next/navigation";
 import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { DataState, socialApi, useSocialData } from "./social-data";
 import { Icon, ICONS } from "./social-chrome";
-import {
-  Avatar,
-  EmptyState,
-  MoreMenu,
-  ReportButton,
-  SocialEmptyTile,
-  timeAgo,
-  typeLabel,
-} from "./social-ui";
+import { Avatar, MoreMenu, ReportButton, SocialEmptyTile, timeAgo, typeLabel } from "./social-ui";
 
 type Peer = { id: string; name: string; type: string };
 type Conversation = {
@@ -35,7 +29,6 @@ type Conversation = {
   type: string;
   preview: string;
   unread: number;
-  message_id?: string;
 };
 type Message = {
   id: string;
@@ -46,16 +39,86 @@ type Message = {
   flare: SocialFlare | null;
   sharedFlare: boolean;
 };
-type Send = { id: string; body: string; flareId: string | null };
+const MESSAGE_TABS = ["Encrypted Chats", "Event Rooms", "Legacy Archive"] as const;
+type MessageTab = (typeof MESSAGE_TABS)[number];
+type DeliveryReceipt = { expected: string[]; acknowledged: string[] };
+const receiptKey = (message: { conversationId: string; senderDeviceId?: string; id: string }) =>
+  [message.conversationId, message.senderDeviceId, message.id].join(":");
+
+// Receipt evidence is deliberately session-local: removal from the outbox can also
+// mean expiry or membership rotation, so it is never evidence of delivery.
+export function encryptedDeliveryStatus(
+  message: LocalHistoryItem,
+  state: AccountE2eeState | null,
+  receipt?: DeliveryReceipt,
+  now = Date.now(),
+): "Queued" | "Delivered" | "Unconfirmed" {
+  if (receipt?.expected.length && receipt.expected.every((id) => receipt.acknowledged.includes(id)))
+    return "Delivered";
+  const outgoing = (state?.protocolState.outgoing ?? []) as CipherEnvelope[];
+  return outgoing.some(
+    (e) =>
+      e.header.kind === "sender-key" &&
+      e.header.conversationId === message.conversationId &&
+      e.header.messageId === message.id &&
+      e.header.senderDeviceId === message.senderDeviceId &&
+      e.header.expiresAt > now,
+  )
+    ? "Queued"
+    : "Unconfirmed";
+}
+
+function MessageLock() {
+  return (
+    <Icon size={16}>
+      <path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v12H5zM12 14v4" />
+    </Icon>
+  );
+}
+function MessageDialog({
+  title,
+  children,
+  close,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    const previous = document.activeElement as HTMLElement | null;
+    element?.showModal();
+    return () => {
+      element?.close();
+      previous?.focus();
+    };
+  }, []);
+  return (
+    <dialog ref={dialog} className="sx-messageDialog" aria-label={title} onCancel={close}>
+      <header className="sx-messageDialogHead">
+        <h2>{title}</h2>
+        <button
+          type="button"
+          className="sx-messageButton"
+          onClick={close}
+          aria-label={"Close " + title}
+        >
+          Close
+        </button>
+      </header>
+      {children}
+    </dialog>
+  );
+}
 export function MessagesScreen({ me, peerId }: { me: SocialProfile; peerId?: string }) {
-  const params = useSearchParams(),
-    initialFlare = params.get("flare");
+  const params = useSearchParams();
   return (
     <MessageView
-      key={(peerId ?? "inbox") + ":" + (initialFlare ?? "")}
+      key={me.id + ":" + (peerId ?? "inbox")}
       me={me}
       peerId={peerId}
-      initialFlare={initialFlare}
+      initialFlare={params.get("flare")}
     />
   );
 }
@@ -68,42 +131,29 @@ export function MessageView({
   peerId?: string;
   initialFlare: string | null;
 }) {
+  const inbox = useSocialData("messages");
+  return (
+    <EncryptedWebMessages
+      key={me.id}
+      me={me}
+      peerId={peerId}
+      initialFlare={initialFlare}
+      contacts={(inbox.data?.contacts ?? []) as Peer[]}
+      conversations={(inbox.data?.conversations ?? []) as Conversation[]}
+      inboxState={<DataState data={inbox.data} error={inbox.error} retry={inbox.reload} />}
+    />
+  );
+}
+function LegacyConversation({ me, peerId }: { me: SocialProfile; peerId?: string }) {
   const [before, setBefore] = useState<number>();
-  const inbox = useSocialData("messages"),
-    history = useSocialData(
-      peerId ? "messages/" + peerId + (before ? "?before=" + before : "") : "messages",
-    );
-  const [search, setSearch] = useState(""),
-    [tab, setTab] = useState("All"),
-    [newMessage, setNewMessage] = useState(false);
-  const [body, setBody] = useState(""),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [attach, setAttach] = useState(false);
-  const [flareId, setFlareId] = useState<string | null>(initialFlare);
-  const pending = useRef<Send | null>(null),
-    controller = useRef<AbortController | null>(null);
-  const readThrough = useRef(0);
+  const history = useSocialData(
+    peerId ? "messages/" + peerId + (before ? "?before=" + before : "") : null,
+  );
+  const [error, setError] = useState("");
   const profile = history.data?.profile as Peer | undefined;
   const messages = (history.data?.items ?? []) as Message[];
-  const contacts = (inbox.data?.contacts ?? []) as Peer[];
-  const conversations = (inbox.data?.conversations ?? []) as Conversation[];
-  const drafts = useSocialData("flares"),
-    available = ((drafts.data?.items ?? []) as SocialFlare[]).filter(
-      (f) => f.status === "published",
-    );
-  useEffect(() => () => controller.current?.abort(), []);
-  useEffect(() => {
-    const refresh = () => {
-      if (document.visibilityState === "visible") {
-        inbox.reload();
-        history.reload();
-      }
-    };
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [inbox, history]);
-  const latest = messages.at(-1)?.sequence ?? 0;
+  const readThrough = useRef(0),
+    latest = messages.at(-1)?.sequence ?? 0;
   useEffect(() => {
     if (!peerId || latest <= readThrough.current) return;
     const abort = new AbortController();
@@ -114,368 +164,117 @@ export function MessageView({
       .catch(() => {});
     return () => abort.abort();
   }, [peerId, latest]);
-  const open = (id: string) =>
-    "/social/messages/" + id + (flareId ? "?flare=" + encodeURIComponent(flareId) : "");
-  const mutate = async (path: string, value: unknown) => {
-    if (busy) return false;
-    controller.current?.abort();
-    const abort = new AbortController();
-    controller.current = abort;
-    setBusy(true);
-    setError("");
-    try {
-      await socialApi(path, value, abort.signal);
-      return !abort.signal.aborted;
-    } catch (failure) {
-      if (!abort.signal.aborted) setError((failure as Error).message);
-      return false;
-    } finally {
-      if (!abort.signal.aborted) setBusy(false);
-    }
-  };
-  const rows: Conversation[] = newMessage
-    ? contacts.map((p) => ({ ...p, profile_id: p.id, preview: p.type, unread: 0 }))
-    : conversations;
-  const filtered = rows.filter(
-    (p) =>
-      p.name.toLowerCase().includes(search.toLowerCase()) && (tab !== "Unread" || p.unread > 0),
-  );
-  const list = (
-    <section className="sx-inbox" aria-label="Conversations">
-      <div className="sx-inboxHead">
-        <h1>Messages</h1>
-        {Number(inbox.data?.unread) > 0 && (
-          <span className="sx-badge" aria-label="Unread messages">
-            {String(inbox.data?.unread)}
-          </span>
-        )}
-        <button
-          type="button"
-          className="sx-iconBtn"
-          aria-label={newMessage ? "Back to conversations" : "New message"}
-          aria-pressed={newMessage}
-          onClick={() => {
-            setNewMessage(!newMessage);
-            setTab("All");
-          }}
-        >
-          <Icon size={18}>{newMessage ? ICONS.close : ICONS.add}</Icon>
-        </button>
+  if (!peerId)
+    return (
+      <div className="sx-messageEmpty">
+        <h2>Legacy Archive</h2>
+        <p>Read earlier conversations here. These messages are not end-to-end encrypted.</p>
       </div>
-      <label className="sx-search">
-        <Icon size={18}>{ICONS.search}</Icon>
-        <span className="sx-srOnly">Search</span>
-        <input
-          type="search"
-          placeholder={newMessage ? "Search people you can message" : "Search conversations"}
-          maxLength={100}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </label>
-      {!newMessage && (
-        <div className="sx-tabs chips" role="group" aria-label="Show">
-          {["All", "Unread"].map((name) => (
-            <button
-              type="button"
-              aria-pressed={tab === name}
-              className={tab === name ? "active" : undefined}
-              key={name}
-              onClick={() => setTab(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      {newMessage && <p className="sx-quiet">You can message people who follow you back.</p>}
-      <DataState data={inbox.data} error={inbox.error} retry={inbox.reload} />
-      {inbox.data && (
-        <div className="sx-convos">
-          {filtered.length ? (
-            filtered.map((p) => (
-              <Link
-                className="sx-convo"
-                key={p.profile_id}
-                href={open(p.profile_id)}
-                aria-current={p.profile_id === peerId ? "page" : undefined}
-                data-unread={p.unread > 0 ? "true" : undefined}
-              >
-                <Avatar name={p.name} />
-                <span className="sx-whoText">
-                  <strong>{p.name}</strong>
-                  <small>{newMessage ? typeLabel(p.type) : p.preview || typeLabel(p.type)}</small>
-                </span>
-                {p.unread > 0 && (
-                  <span className="sx-badge" aria-label={p.unread + " unread"}>
-                    {p.unread}
-                  </span>
-                )}
-              </Link>
-            ))
-          ) : (
-            <p className="sx-quiet">
-              {search
-                ? "No one matches that search."
-                : newMessage
-                  ? "No one to message yet. When you and someone follow each other, you can message them."
-                  : tab === "Unread"
-                    ? "You're all caught up."
-                    : "No conversations yet."}
-            </p>
-          )}
-        </div>
-      )}
-    </section>
-  );
+    );
   return (
     <>
-      <EncryptedWebMessages key={me.id} contacts={contacts} />
-      <div className={"sx-messages socialMessages " + (peerId ? "conversation" : "inbox")}>
-        {list}
-        <section className="sx-chat socialConversation" aria-label="Conversation">
-          {!peerId ? (
-            <EmptyState
-              icon={ICONS.messages}
-              title="Your messages"
-              text="Private conversations with people you follow, and who follow you back."
-              action={
-                <button
-                  type="button"
-                  className="sx-btn primary"
-                  onClick={() => {
-                    setNewMessage(true);
-                    setTab("All");
-                  }}
-                >
-                  New message
-                </button>
-              }
-            />
-          ) : (
-            <>
-              <DataState data={history.data} error={history.error} retry={history.reload} />
-              {profile && (
-                <>
-                  <header className="sx-chatHead">
-                    <Link
-                      className="sx-iconBtn sx-chatBack"
-                      href="/social/messages"
-                      aria-label="Back"
-                    >
-                      <Icon size={18}>{ICONS.back}</Icon>
-                    </Link>
-                    <Link className="sx-who" href={"/social/profiles/" + profile.id}>
-                      <Avatar name={profile.name} />
-                      <span className="sx-whoText">
-                        <strong>{profile.name}</strong>
-                        <small>{typeLabel(profile.type)}</small>
-                      </span>
-                    </Link>
-                    <MoreMenu label="Conversation options">
-                      <Link className="sx-menuItem" href={"/social/profiles/" + profile.id}>
-                        View profile
-                      </Link>
-                      <button
-                        type="button"
-                        className="sx-menuItem"
-                        disabled={busy}
-                        onClick={async () => {
-                          if (
-                            await mutate("messages/" + peerId + "/mute", {
-                              muted: !history.data?.muted,
-                            })
-                          )
-                            history.reload();
-                        }}
-                      >
-                        {history.data?.muted ? "Unmute" : "Mute"}
-                      </button>
-                      <ReportButton variant="menu" type="profile" id={profile.id} />
-                      <button
-                        type="button"
-                        className="sx-menuItem danger"
-                        disabled={busy}
-                        onClick={async () => {
-                          if (await mutate("profiles/" + peerId + "/block", { on: true }))
-                            location.assign("/social/messages");
-                        }}
-                      >
-                        Block
-                      </button>
-                    </MoreMenu>
-                  </header>
-                  <div className="sx-chatHistory socialMessageHistory" aria-live="polite">
-                    {(history.data?.next != null || before) && (
-                      <div className="sx-chatPager">
-                        {history.data?.next != null && (
-                          <button
-                            type="button"
-                            className="sx-textBtn"
-                            onClick={() => setBefore(Number(history.data?.next))}
-                          >
-                            Earlier messages
-                          </button>
-                        )}
-                        {before && (
-                          <button
-                            type="button"
-                            className="sx-textBtn"
-                            onClick={() => setBefore(undefined)}
-                          >
-                            Latest messages
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {messages.length ? (
-                      messages.map((message) => {
-                        const sent = message.senderId === me.id;
-                        return (
-                          <article
-                            key={message.id}
-                            className={"sx-bubbleRow socialMessage " + (sent ? "sent" : "received")}
-                          >
-                            <div className="sx-bubble socialMessageBubble">
-                              {message.body && <p>{message.body}</p>}
-                              {message.sharedFlare &&
-                                (message.flare ? (
-                                  <Link
-                                    className="sx-bubbleFlare"
-                                    href={"/social/flares/" + message.flare.id}
-                                  >
-                                    {message.flare.images[0] ? (
-                                      <img
-                                        width="108"
-                                        height="135"
-                                        src={
-                                          "/api/social/images/" +
-                                          message.flare.images[0].id +
-                                          "?width=240"
-                                        }
-                                        alt={message.flare.images[0].alt}
-                                      />
-                                    ) : (
-                                      <SocialEmptyTile shape="flare" />
-                                    )}
-                                    <span>{message.flare.caption || "Flare"}</span>
-                                  </Link>
-                                ) : (
-                                  <span className="sx-quiet">Flare unavailable</span>
-                                ))}
-                            </div>
-                            <footer>
-                              <time dateTime={message.createdAt}>{timeAgo(message.createdAt)}</time>
-                              {!sent && (
-                                <ReportButton variant="menu" type="message" id={message.id} />
-                              )}
-                            </footer>
-                          </article>
-                        );
-                      })
-                    ) : (
-                      <p className="sx-chatStart">
-                        This is the start of your conversation with {profile.name}.
-                      </p>
-                    )}
-                  </div>
-                  <form
-                    className="sx-chatForm socialMessageForm"
-                    onSubmit={async (event) => {
-                      event.preventDefault();
-                      const previous = pending.current;
-                      if (
-                        !previous ||
-                        previous.body !== body.trim() ||
-                        previous.flareId !== flareId
-                      )
-                        pending.current = { id: crypto.randomUUID(), body: body.trim(), flareId };
-                      if (await mutate("messages/" + peerId, pending.current)) {
-                        pending.current = null;
-                        setBody("");
-                        setFlareId(null);
-                        setBefore(undefined);
-                        history.reload();
-                        inbox.reload();
-                      }
-                    }}
-                  >
-                    {flareId && (
-                      <div className="sx-attached">
-                        <Icon size={16}>{ICONS.image}</Icon>
-                        <span>
-                          {available.find((flare) => flare.id === flareId)?.caption || "Flare"}{" "}
-                          attached
-                        </span>
-                        <button
-                          type="button"
-                          className="sx-textBtn"
-                          onClick={() => setFlareId(null)}
-                        >
-                          Remove Flare
-                        </button>
-                      </div>
-                    )}
-                    {attach && (
-                      <label className="sx-field">
-                        <span>Attach one of your Flares</span>
-                        <select
-                          value={flareId ?? ""}
-                          onChange={(event) => {
-                            setFlareId(event.target.value || null);
-                            setAttach(false);
-                          }}
-                        >
-                          <option value="">Choose a Flare</option>
-                          {available.map((flare) => (
-                            <option key={flare.id} value={flare.id}>
-                              {flare.caption || "Flare"}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                    <div className="sx-chatInput">
-                      <button
-                        className="sx-iconBtn"
-                        type="button"
-                        aria-label="Attach a Flare"
-                        aria-pressed={attach}
-                        onClick={() => setAttach(!attach)}
-                      >
-                        <Icon size={18}>{ICONS.image}</Icon>
-                      </button>
-                      <label className="sx-srOnly" htmlFor="social-message-input">
-                        Message
-                      </label>
-                      <input
-                        id="social-message-input"
-                        value={body}
-                        placeholder={"Message " + profile.name}
-                        maxLength={2000}
-                        autoComplete="off"
-                        onChange={(event) => setBody(event.target.value)}
-                      />
-                      <button
-                        className="sx-btn primary sm"
-                        aria-label="Send"
-                        disabled={busy || (!body.trim() && !flareId)}
-                      >
-                        <Icon size={18}>{ICONS.send}</Icon>
-                      </button>
-                    </div>
-                  </form>
-                </>
+      <header className="sx-messageHeader">
+        <Link className="sx-messageButton" href="/social/messages">
+          Back to messages
+        </Link>
+        <div>
+          <h2>{profile?.name ?? "Legacy Archive"}</h2>
+          <span className="sx-messageBadge">Legacy · Not encrypted</span>
+        </div>
+        {profile && (
+          <MoreMenu label="Conversation options">
+            <Link className="sx-menuItem" href={"/social/profiles/" + profile.id}>
+              View profile
+            </Link>
+            <ReportButton variant="menu" type="profile" id={profile.id} />
+            <button
+              type="button"
+              className="sx-menuItem"
+              onClick={async () => {
+                try {
+                  await socialApi("messages/" + peerId + "/mute", { muted: !history.data?.muted });
+                  history.reload();
+                } catch {
+                  setError("Conversation settings could not be updated.");
+                }
+              }}
+            >
+              {history.data?.muted ? "Unmute" : "Mute"}
+            </button>
+            <button
+              type="button"
+              className="sx-menuItem danger"
+              onClick={async () => {
+                try {
+                  await socialApi("profiles/" + peerId + "/block", { on: true });
+                  location.assign("/social/messages");
+                } catch {
+                  setError("This person could not be blocked. Please retry.");
+                }
+              }}
+            >
+              Block
+            </button>
+          </MoreMenu>
+        )}
+      </header>
+      <DataState data={history.data} error={history.error} retry={history.reload} />
+      <div className="sx-messageStream" aria-label="Legacy messages">
+        {history.data?.next != null && (
+          <button
+            type="button"
+            className="sx-messageButton"
+            onClick={() => setBefore(Number(history.data?.next))}
+          >
+            Earlier messages
+          </button>
+        )}
+        {before && (
+          <button type="button" className="sx-messageButton" onClick={() => setBefore(undefined)}>
+            Latest messages
+          </button>
+        )}
+        {messages.map((message) => (
+          <article
+            key={message.id}
+            className={"sx-messageBubble " + (message.senderId === me.id ? "sent" : "received")}
+            data-sent={message.senderId === me.id}
+          >
+            {message.body && <p>{message.body}</p>}
+            {message.sharedFlare &&
+              (message.flare ? (
+                <Link className="sx-bubbleFlare" href={"/social/flares/" + message.flare.id}>
+                  {message.flare.images[0] ? (
+                    <img
+                      width="108"
+                      height="135"
+                      src={"/api/social/images/" + message.flare.images[0].id + "?width=240"}
+                      alt={message.flare.images[0].alt}
+                    />
+                  ) : (
+                    <SocialEmptyTile shape="flare" />
+                  )}
+                  <span>{message.flare.caption || "Flare"}</span>
+                </Link>
+              ) : (
+                <p>Flare unavailable</p>
+              ))}
+            <footer>
+              <time dateTime={message.createdAt}>{timeAgo(message.createdAt)}</time>
+              {message.senderId !== me.id && (
+                <ReportButton variant="menu" type="message" id={message.id} />
               )}
-            </>
-          )}
-          {error && (
-            <p className="sx-alert" role="alert">
-              {error.replaceAll("_", " ")}
-            </p>
-          )}
-        </section>
+            </footer>
+          </article>
+        ))}
+        {history.data && !messages.length && <p>No messages in this archive.</p>}
       </div>
+      <p className="sx-messageNotice">Read-only archive. Start a new chat in Encrypted Chats.</p>
+      {error && (
+        <p role="alert" className="sx-messageNotice">
+          {error}
+        </p>
+      )}
     </>
   );
 }
@@ -494,6 +293,7 @@ async function browserE2eeStore(
     request.onupgradeneeded = () => request.result.createObjectStore("accounts");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(new Error("E2EE_STORAGE_UNAVAILABLE"));
+    request.onblocked = () => reject(new Error("E2EE_STORAGE_BLOCKED"));
   });
   type Row = {
     key: CryptoKey;
@@ -612,13 +412,30 @@ async function clearBrowserE2eeData(accountId: string) {
     }
   });
 }
-function EncryptedWebMessages({ contacts }: { contacts: Peer[] }) {
+function EncryptedWebMessages({
+  me,
+  contacts,
+  conversations,
+  inboxState,
+  peerId,
+  initialFlare,
+}: {
+  me: SocialProfile;
+  contacts: Peer[];
+  conversations: Conversation[];
+  inboxState: ReactNode;
+  peerId?: string;
+  initialFlare: string | null;
+}) {
   const capability = useSocialData("e2ee");
-  const [session, setSession] = useState<ReturnType<typeof createE2eeSession> | null>(null),
-    [storage, setStorage] = useState<E2eeAccountStore | null>(null),
-    [device, setDevice] = useState<DeviceSecrets | null>(null);
-  const [groups, setGroups] = useState<GroupMetadata[]>([]),
-    [selected, setSelected] = useState("");
+  const enabled = capability.data?.enabled === true;
+  const accountId =
+    enabled && typeof capability.data?.accountId === "string" ? capability.data.accountId : null;
+  const [session, setSession] = useState<ReturnType<typeof createE2eeSession> | null>(null);
+  const [storage, setStorage] = useState<E2eeAccountStore | null>(null);
+  const [device, setDevice] = useState<DeviceSecrets | null>(null);
+  const [state, setState] = useState<AccountE2eeState | null>(null);
+  const [groups, setGroups] = useState<GroupMetadata[]>([]);
   const [ownDevices, setOwnDevices] = useState<
     { device_id: string; revoked_at: number | null; prekey_expires_at: number }[]
   >([]);
@@ -626,53 +443,160 @@ function EncryptedWebMessages({ contacts }: { contacts: Peer[] }) {
     rooms: { id: string; name: string; event_id: string }[];
     events: { id: string; name: string }[];
   }>({ rooms: [], events: [] });
-  const [state, setState] = useState<AccountE2eeState | null>(null),
-    [name, setName] = useState(""),
+  const [selected, setSelected] = useState("");
+  const [tab, setTab] = useState<MessageTab>(
+    peerId || initialFlare ? "Legacy Archive" : "Encrypted Chats",
+  );
+  const [search, setSearch] = useState("");
+  const [dialog, setDialog] = useState<"security" | "chat" | "group" | null>(null);
+  const [name, setName] = useState(""),
     [members, setMembers] = useState<string[]>([]),
     [event, setEvent] = useState("");
   const [body, setBody] = useState(""),
-    [disappear, setDisappear] = useState(false),
-    [confirmation, setConfirmation] = useState(""),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [disappear, setDisappear] = useState(false);
+  const [confirmations, setConfirmations] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false),
+    [sending, setSending] = useState("");
+  const [error, setError] = useState(""),
+    [enrollmentError, setEnrollmentError] = useState("");
+  const [attempt, setAttempt] = useState(0),
+    [stopped, setStopped] = useState(false);
+  const receipts = useRef<Record<string, DeliveryReceipt>>({});
+  const [deliveryReceipts, setDeliveryReceipts] = useState<Record<string, DeliveryReceipt>>({});
+  const [clock, setClock] = useState(0);
+  const currentSend = useRef<{ groupId: string; previousIds: Set<string> } | null>(null);
   const alive = useRef(true),
-    inFlight = useRef(false),
-    abort = useRef(new AbortController());
+    acting = useRef(false),
+    syncing = useRef(false);
   useEffect(() => {
     alive.current = true;
-    const controller = new AbortController();
-    abort.current = controller;
     return () => {
       alive.current = false;
-      controller.abort();
     };
   }, []);
-  useEffect(() => () => session?.close(), [session]);
+
+  // Initialize only after the server explicitly advertises this capability.
+  // The effect owns its request lifecycle, including StrictMode cleanup/account changes.
+  useEffect(() => {
+    if (!accountId || stopped) return;
+    const abort = new AbortController();
+    let active = true;
+    let client: ReturnType<typeof createE2eeSession> | null = null;
+    void (async () => {
+      try {
+        const local = await browserE2eeStore(accountId);
+        if (!active) return;
+        client = createE2eeSession(local.device, local.store, async (input) => {
+          const envelope =
+            input.action === "push"
+              ? (input.payload as { envelope?: CipherEnvelope } | undefined)?.envelope
+              : undefined;
+          let key: string | undefined;
+          if (envelope?.header.kind === "sender-key") {
+            const h = envelope.header;
+            key = receiptKey({
+              conversationId: h.conversationId,
+              senderDeviceId: h.senderDeviceId,
+              id: h.messageId,
+            });
+            if (
+              !receipts.current[key] &&
+              currentSend.current?.groupId === h.conversationId &&
+              !currentSend.current.previousIds.has(h.messageId)
+            ) {
+              const snapshot = await local.store.read();
+              const outgoing = (snapshot.protocolState.outgoing ?? []) as CipherEnvelope[];
+              receipts.current[key] = {
+                expected: outgoing
+                  .filter(
+                    (e) =>
+                      e.header.kind === "sender-key" &&
+                      e.header.conversationId === h.conversationId &&
+                      e.header.messageId === h.messageId &&
+                      e.header.senderDeviceId === h.senderDeviceId,
+                  )
+                  .map((e) => e.header.recipientDeviceId),
+                acknowledged: [],
+              };
+            }
+          }
+          const response = (await socialApi("e2ee", input, abort.signal)) as Record<
+            string,
+            unknown
+          >;
+          if (active && key && envelope && response.status === "acknowledged") {
+            const receipt = receipts.current[key];
+            if (receipt && !receipt.acknowledged.includes(envelope.header.recipientDeviceId))
+              receipt.acknowledged.push(envelope.header.recipientDeviceId);
+            setDeliveryReceipts(structuredClone(receipts.current));
+          }
+          return response;
+        });
+        await client.enroll();
+        const snapshot = await local.store.read();
+        if (!active) {
+          client.close();
+          return;
+        }
+        setDevice(local.device);
+        setStorage(local.store);
+        setState(snapshot);
+        setClock(Date.now());
+        setSession(client);
+        setEnrollmentError("");
+      } catch {
+        client?.close();
+        if (active)
+          setEnrollmentError(
+            "This browser could not set up encrypted messaging. Allow browser storage and retry. Your conversations will not be sent as plaintext.",
+          );
+      }
+    })();
+    return () => {
+      active = false;
+      abort.abort();
+      client?.close();
+    };
+  }, [accountId, attempt, stopped]);
+
   const sync = useCallback(async () => {
-    if (!session || inFlight.current || document.visibilityState !== "visible") return;
-    inFlight.current = true;
+    if (
+      !session ||
+      !accountId ||
+      stopped ||
+      syncing.current ||
+      document.visibilityState !== "visible"
+    )
+      return;
+    syncing.current = true;
+    setClock(Date.now());
     try {
-      const rows = await session.groups(),
-        data = await session.poll(),
-        rooms = await session.rooms(),
-        devices = await session.devices();
+      const rows = await session.groups();
+      // Keep verification controls reachable even when incoming envelopes cannot
+      // yet be decrypted because the sender's fingerprint has not been compared.
+      if (alive.current) setGroups(rows);
+      const rooms = await session.rooms();
+      const devices = await session.devices();
       if (alive.current) {
-        setGroups(rows);
         setDirectory(rooms);
         setOwnDevices(devices);
+      }
+      const data = await session.poll();
+      if (alive.current) {
         setState(data);
+        setError("");
       }
     } catch {
       if (alive.current)
         setError(
-          "Encrypted sync could not finish. Keep recipients online and retry. No legacy fallback was used.",
+          "Encrypted sync could not finish. Check connectivity and device verification, then retry.",
         );
     } finally {
-      inFlight.current = false;
+      syncing.current = false;
     }
-  }, [session]);
+  }, [session, accountId, stopped]);
   useEffect(() => {
-    if (!session) return;
+    if (!session || !accountId || stopped) return;
     const timer = setInterval(() => void sync(), 4000);
     const visibility = () => {
       if (document.visibilityState === "visible") void sync();
@@ -684,9 +608,10 @@ function EncryptedWebMessages({ contacts }: { contacts: Peer[] }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [session, sync]); // session owns this account's poll lifecycle
+  }, [session, accountId, stopped, sync]);
   const act = async (fn: () => Promise<void>) => {
-    if (busy) return;
+    if (acting.current) return;
+    acting.current = true;
     setBusy(true);
     setError("");
     try {
@@ -694,488 +619,786 @@ function EncryptedWebMessages({ contacts }: { contacts: Peer[] }) {
     } catch {
       if (alive.current)
         setError(
-          "Encrypted action failed. Verify fingerprints, membership and connectivity, then retry.",
+          "Encrypted action failed. Check fingerprints, membership and connectivity before retrying. No plaintext fallback was used.",
         );
     } finally {
+      acting.current = false;
       if (alive.current) setBusy(false);
     }
   };
-  if (capability.data?.enabled !== true || typeof capability.data.accountId !== "string")
-    return null;
-  const accountId = capability.data.accountId,
-    group = groups.find((g) => g.id === selected);
-  const controlStyle = {
-    display: "block",
-    width: "100%",
-    minWidth: 0,
-    minHeight: 44,
-    padding: 10,
-    border: "1px solid #66746b",
-    borderRadius: 4,
-    background: "#fff",
-    color: "#111412",
+  const ready = !!session && !!accountId && !stopped;
+  const group = groups.find((g) => g.id === selected);
+  const openGroup = (g: GroupMetadata) => {
+    setSelected(g.id);
+    setTab(g.kind === "public" ? "Event Rooms" : "Encrypted Chats");
+    setBody("");
+    setDisappear(false);
+    setConfirmations({});
   };
+  const visibleGroup =
+    tab !== "Legacy Archive" && group && (tab === "Event Rooms") === (group.kind === "public")
+      ? group
+      : undefined;
+  const latestPreview = (id: string) =>
+    state?.history
+      .filter((m) => m.conversationId === id && (m.expiresAt === null || m.expiresAt > clock))
+      .at(-1)?.body ?? "No messages on this browser";
+  const otherDevices =
+    visibleGroup?.devices.filter((d) => d.deviceId !== device?.bundle.deviceId) ?? [];
+  const verified =
+    !!visibleGroup &&
+    (visibleGroup.kind === "public" ||
+      (visibleGroup.members.every((m) => visibleGroup.devices.some((d) => d.profileId === m.id)) &&
+        otherDevices.every((d) => state?.pins[d.deviceId] === fingerprint(d))));
+  const matches = (value: string) => value.toLowerCase().includes(search.toLowerCase());
+  const create = (kind: "dm" | "squad" | "public") =>
+    void act(async () => {
+      if (!session || !ready) return;
+      const label =
+        kind === "dm"
+          ? (contacts.find((c) => c.id === members[0])?.name ?? "Direct message")
+          : kind === "public"
+            ? (directory.events.find((e) => e.id === event)?.name.slice(0, 80) ?? "Event room")
+            : name.trim();
+      const created = await session.create(
+        label,
+        kind,
+        kind === "public" ? [] : members,
+        kind === "dm" ? null : event || null,
+      );
+      setGroups(await session.groups());
+      setDirectory(await session.rooms());
+      openGroup(created);
+      setDialog(null);
+      setName("");
+      setMembers([]);
+      setEvent("");
+    });
   return (
     <section
+      className="sx-messageWorkspace"
       aria-label="Device-encrypted messaging"
-      style={{
-        gridColumn: "1 / -1",
-        minWidth: 0,
-        marginBottom: 16,
-        padding: 20,
-        display: "grid",
-        gap: 12,
-        background: "#fff",
-        color: "#111412",
-        border: "1px solid #bac2bc",
-      }}
+      data-conversation={!!visibleGroup || (tab === "Legacy Archive" && !!peerId)}
     >
-      <h2>Device-encrypted messaging</h2>
-      <p>
-        Private message bodies are encrypted; group names and membership are visible to the service.
-        The relay holds encrypted envelopes in memory for up to 60 seconds. Restarts can lose queued
-        messages; offline delivery is not guaranteed. Browser keys belong to this browser profile
-        and are not hardware-backed.
-      </p>
-      {!session ? (
-        <button
-          className="sx-btn"
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void act(async () => {
-              const local = await browserE2eeStore(accountId);
-              const client = createE2eeSession(
-                local.device,
-                local.store,
-                (input) =>
-                  socialApi("e2ee", input, abort.current.signal) as Promise<
-                    Record<string, unknown>
-                  >,
-              );
-              await client.enroll();
-              if (!alive.current) {
-                client.close();
-                return;
-              }
-              setDevice(local.device);
-              setStorage(local.store);
-              setSession(client);
-            })
-          }
-        >
-          {"Enable in this browser"}
-        </button>
-      ) : (
-        <>
-          <p>Your device fingerprint — compare through a trusted channel:</p>
-          <code style={{ overflowWrap: "anywhere" }}>{device && fingerprint(device.bundle)}</code>
-          {
-            <button className="sx-btn" type="button" disabled={busy} onClick={() => void sync()}>
-              {"Retry encrypted sync"}
+      <section className="sx-messageRail" aria-label="Conversations">
+        <h1>Messages</h1>
+        <label className="sx-messageSearch">
+          <Icon size={18}>{ICONS.search}</Icon>
+          <span className="sx-srOnly">Search conversations</span>
+          <input
+            type="search"
+            placeholder="Search conversations"
+            maxLength={100}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <div className="sx-messageActions">
+          <button
+            type="button"
+            className="sx-messageButton"
+            data-primary="true"
+            disabled={!ready || busy}
+            onClick={() => {
+              setMembers([]);
+              setDialog("chat");
+            }}
+          >
+            + New Chat
+          </button>
+          <button
+            type="button"
+            className="sx-messageButton"
+            disabled={!ready || busy}
+            onClick={() => {
+              setMembers([]);
+              setDialog("group");
+            }}
+          >
+            + New Group
+          </button>
+        </div>
+        <div className="sx-messageTabs" role="group" aria-label="Conversation categories">
+          {MESSAGE_TABS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={tab === item}
+              onClick={() => {
+                setTab(item);
+                setSelected("");
+                setBody("");
+              }}
+            >
+              {item}
             </button>
-          }
-          <details>
-            <summary>Your other encrypted devices</summary>
-            {ownDevices
-              .filter((d) => d.device_id !== device?.bundle.deviceId && d.revoked_at === null)
-              .map((d) => (
-                <p key={d.device_id}>
-                  {d.device_id}
-                  {
+          ))}
+        </div>
+        <div className="sx-messageList">
+          {tab === "Legacy Archive" ? (
+            <>
+              {inboxState}
+              {conversations
+                .filter((c) => matches(c.name))
+                .map((c) => (
+                  <Link
+                    key={c.id}
+                    href={"/social/messages/" + c.profile_id}
+                    className="sx-messageRow"
+                    aria-current={peerId === c.profile_id ? "page" : undefined}
+                  >
+                    <Avatar name={c.name} />
+                    <span>
+                      <strong>{c.name}</strong>
+                      <small>{c.preview || typeLabel(c.type)}</small>
+                    </span>
+                    {c.unread > 0 && (
+                      <span className="sx-messageBadge" aria-label={c.unread + " unread"}>
+                        {c.unread}
+                      </span>
+                    )}
+                  </Link>
+                ))}
+              {!conversations.length && <p>No archived conversations.</p>}
+            </>
+          ) : (
+            <>
+              {groups
+                .filter(
+                  (g) =>
+                    (tab === "Event Rooms" ? g.kind === "public" : g.kind !== "public") &&
+                    matches(g.name),
+                )
+                .map((g) => (
+                  <button
+                    type="button"
+                    key={g.id}
+                    className="sx-messageRow"
+                    aria-pressed={visibleGroup?.id === g.id}
+                    onClick={() => openGroup(g)}
+                  >
+                    {g.kind === "public" ? <Icon size={18}>{ICONS.user}</Icon> : <MessageLock />}
+                    <span>
+                      <strong>{g.name}</strong>
+                      <small>{latestPreview(g.id)}</small>
+                    </span>
+                  </button>
+                ))}
+              {tab === "Event Rooms" ? (
+                <>
+                  <p className="sx-messageNotice">
+                    Public rooms are not private. Any signed-in member can join. No server history
+                    is available.
+                  </p>
+                  {directory.rooms
+                    .filter((r) => !groups.some((g) => g.id === r.id) && matches(r.name))
+                    .map((room) => (
+                      <button
+                        key={room.id}
+                        type="button"
+                        className="sx-messageButton"
+                        disabled={!ready || busy}
+                        onClick={() =>
+                          void act(async () => {
+                            if (!session) return;
+                            const joined = await session.join(room.id);
+                            setGroups(await session.groups());
+                            openGroup(joined);
+                          })
+                        }
+                      >
+                        Join {room.name}
+                      </button>
+                    ))}
+                  {!directory.rooms.length && <p>No event rooms available.</p>}
+                  {ready && (
+                    <label className="sx-messageField">
+                      Event
+                      <select
+                        aria-label="Event"
+                        value={event}
+                        onChange={(e) => setEvent(e.target.value)}
+                      >
+                        <option value="">Choose an event</option>
+                        {directory.events.map((e) => (
+                          <option key={e.id} value={e.id}>
+                            {e.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <button
+                    type="button"
+                    className="sx-messageButton"
+                    disabled={!ready || busy || !event}
+                    onClick={() => create("public")}
+                  >
+                    Create public event room
+                  </button>
+                </>
+              ) : (
+                !groups.some((g) => g.kind !== "public" && matches(g.name)) && (
+                  <p>
+                    {search
+                      ? "No conversations match your search."
+                      : "Your encrypted chats will appear here."}
+                  </p>
+                )
+              )}
+            </>
+          )}
+        </div>
+      </section>
+      <section className="sx-messagePane" aria-label="Conversation">
+        {tab === "Legacy Archive" ? (
+          <>
+            <LegacyConversation key={peerId ?? "archive"} me={me} peerId={peerId} />
+            {initialFlare && (
+              <p className="sx-messageNotice">
+                Flare attachments are not supported in encrypted chats yet.
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <header className="sx-messageHeader">
+              {visibleGroup && (
+                <button
+                  type="button"
+                  className="sx-messageButton sx-messageBack"
+                  onClick={() => {
+                    setSelected("");
+                    setBody("");
+                  }}
+                >
+                  Back to conversations
+                </button>
+              )}
+              <div className="sx-messageHeading">
+                <h2>
+                  {visibleGroup?.name ??
+                    (tab === "Event Rooms" ? "Event Rooms" : "Encrypted Chats")}
+                </h2>
+                {visibleGroup && (
+                  <div className="sx-messageBadges">
+                    <span className="sx-messageBadge">
+                      {visibleGroup.kind === "public" ? (
+                        "Public · Not private"
+                      ) : (
+                        <>
+                          <MessageLock /> End-to-end encrypted
+                        </>
+                      )}
+                    </span>
+                    <span className="sx-messageBadge">{visibleGroup.members.length} members</span>
+                    {visibleGroup.event_id && (
+                      <span className="sx-messageBadge">
+                        Event:{" "}
+                        {directory.events.find((e) => e.id === visibleGroup.event_id)?.name ??
+                          visibleGroup.event_id}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                className="sx-messageButton"
+                onClick={() => setDialog("security")}
+              >
+                Security &amp; Devices
+              </button>
+              {visibleGroup && (
+                <label className="sx-messageTimer">
+                  Disappearing messages
+                  <select
+                    aria-label="Disappearing messages"
+                    value={disappear ? "24h" : "off"}
+                    onChange={(e) => setDisappear(e.target.value === "24h")}
+                  >
+                    <option value="off">Off</option>
+                    <option value="24h">24 hours locally</option>
+                  </select>
+                </label>
+              )}
+            </header>
+            {!ready ? (
+              <div className="sx-messageEmpty">
+                <MessageLock />
+                <h2>
+                  {stopped
+                    ? "Device revoked"
+                    : enrollmentError
+                      ? "Browser setup needs attention"
+                      : accountId
+                        ? "Preparing encrypted messaging"
+                        : "Encrypted messaging unavailable"}
+                </h2>
+                <p role="status">
+                  {stopped
+                    ? "Reset local encrypted data in Security & Devices before enrolling again."
+                    : enrollmentError ||
+                      (capability.error
+                        ? "We could not check encrypted messaging availability."
+                        : accountId
+                          ? "Setting up this browser securely…"
+                          : capability.data
+                            ? "Encrypted messaging is not enabled for this account. Earlier messages are available in Legacy Archive."
+                            : "Checking encrypted messaging availability…")}
+                </p>
+                {enrollmentError && !stopped && (
+                  <button
+                    type="button"
+                    className="sx-messageButton"
+                    onClick={() => {
+                      setEnrollmentError("");
+                      setAttempt((v) => v + 1);
+                    }}
+                  >
+                    Retry browser setup
+                  </button>
+                )}
+                {capability.error && (
+                  <button type="button" className="sx-messageButton" onClick={capability.reload}>
+                    Retry availability check
+                  </button>
+                )}
+              </div>
+            ) : visibleGroup ? (
+              <>
+                <div
+                  className="sx-messageStream"
+                  role="log"
+                  aria-label="Encrypted messages"
+                  aria-live="polite"
+                >
+                  {state?.history
+                    .filter(
+                      (m) =>
+                        m.conversationId === visibleGroup.id &&
+                        (m.expiresAt === null || m.expiresAt > clock),
+                    )
+                    .map((m) => {
+                      const sent = m.senderDeviceId === device?.bundle.deviceId;
+                      const sender = visibleGroup.members.find((member) =>
+                        visibleGroup.devices.some(
+                          (d) => d.deviceId === m.senderDeviceId && d.profileId === member.id,
+                        ),
+                      );
+                      return (
+                        <article
+                          key={(m.senderDeviceId ?? "") + m.id}
+                          className="sx-messageBubble"
+                          data-sent={sent}
+                        >
+                          {!sent && <strong>{sender?.name ?? "Member"}</strong>}
+                          <p>{m.body}</p>
+                          <footer>
+                            <time dateTime={new Date(m.createdAt).toISOString()}>
+                              {timeAgo(new Date(m.createdAt).toISOString())}
+                            </time>
+                            {sent && (
+                              <span>
+                                {encryptedDeliveryStatus(
+                                  m,
+                                  state,
+                                  deliveryReceipts[receiptKey(m)],
+                                  clock,
+                                )}
+                              </span>
+                            )}
+                          </footer>
+                        </article>
+                      );
+                    })}
+                  {!state?.history.some((m) => m.conversationId === visibleGroup.id) && (
+                    <p className="sx-messageNotice">
+                      Messages you send and receive are saved on this browser.
+                    </p>
+                  )}
+                </div>
+                <form
+                  className="sx-messageComposer"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!session || !ready || !verified || !body.trim() || acting.current) return;
+                    const target = visibleGroup.id,
+                      text = body;
+                    void act(async () => {
+                      setSending(target);
+                      try {
+                        const snapshot = await storage?.read();
+                        currentSend.current = {
+                          groupId: target,
+                          previousIds: new Set(snapshot?.history.map((m) => m.id) ?? []),
+                        };
+                        await session.send(target, text, disappear);
+                        setBody("");
+                      } finally {
+                        currentSend.current = null;
+                        setSending("");
+                        if (storage) setState(await storage.read());
+                      }
+                    });
+                  }}
+                >
+                  {!verified && (
+                    <p>
+                      Compare every member device fingerprint in Security &amp; Devices before
+                      sending. All members need an enrolled device.
+                    </p>
+                  )}
+                  <label className="sx-messageField">
+                    <span className="sx-srOnly">Encrypted message</span>
+                    <textarea
+                      aria-label="Encrypted message"
+                      placeholder="Write an encrypted message"
+                      value={body}
+                      maxLength={2000}
+                      rows={3}
+                      onChange={(e) => setBody(e.target.value)}
+                      disabled={!ready || busy}
+                    />
+                  </label>
+                  <div className="sx-messageComposerFoot">
+                    <span role="status">
+                      {sending === visibleGroup.id
+                        ? "Sending"
+                        : "Queued messages are not yet delivered."}
+                    </span>
                     <button
-                      className="sx-btn"
+                      className="sx-messageButton"
+                      data-primary="true"
+                      type="submit"
+                      disabled={!ready || busy || !verified || !body.trim()}
+                    >
+                      Send encrypted
+                    </button>
+                  </div>
+                </form>
+              </>
+            ) : (
+              <div className="sx-messageEmpty">
+                {tab === "Event Rooms" ? <Icon size={18}>{ICONS.user}</Icon> : <MessageLock />}
+                <h2>
+                  {tab === "Event Rooms" ? "Join an event room" : "Your conversations, together"}
+                </h2>
+                <p>
+                  {tab === "Event Rooms"
+                    ? "Public event rooms are open to signed-in members. They are not private."
+                    : "Choose a chat or start a new one. Compare device fingerprints before your first message."}
+                </p>
+              </div>
+            )}
+            {error && (
+              <div className="sx-messageNotice" role="alert">
+                <p>{error}</p>
+                <button
+                  type="button"
+                  className="sx-messageButton"
+                  disabled={!ready || busy}
+                  onClick={() => void sync()}
+                >
+                  Retry encrypted sync
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+      {(dialog === "chat" || dialog === "group") && (
+        <MessageDialog
+          title={dialog === "chat" ? "New encrypted chat" : "New encrypted group"}
+          close={() => setDialog(null)}
+        >
+          {inboxState}
+          {dialog === "group" && (
+            <label className="sx-messageField">
+              Group name
+              <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+            </label>
+          )}
+          <fieldset className="sx-messageMembers">
+            <legend>{dialog === "chat" ? "Choose a contact" : "Members"}</legend>
+            {contacts.map((c) => (
+              <label key={c.id}>
+                <input
+                  type={dialog === "chat" ? "radio" : "checkbox"}
+                  name="encrypted-members"
+                  checked={members.includes(c.id)}
+                  onChange={() =>
+                    setMembers((v) =>
+                      dialog === "chat"
+                        ? [c.id]
+                        : v.includes(c.id)
+                          ? v.filter((id) => id !== c.id)
+                          : [...v, c.id],
+                    )
+                  }
+                />
+                {c.name}
+              </label>
+            ))}
+            {!contacts.length && (
+              <p>When you and someone follow each other, you can start a chat.</p>
+            )}
+          </fieldset>
+          {dialog === "group" && (
+            <label className="sx-messageField">
+              Event (optional for private groups)
+              <select
+                aria-label="Event (optional for private groups)"
+                value={event}
+                onChange={(e) => setEvent(e.target.value)}
+              >
+                <option value="">No event</option>
+                {directory.events.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <p>
+            All members must have an enrolled device. You will compare fingerprints before sending.
+          </p>
+          <button
+            type="button"
+            className="sx-messageButton"
+            data-primary="true"
+            disabled={!ready || busy || !members.length || (dialog === "group" && !name.trim())}
+            onClick={() => create(dialog === "chat" ? "dm" : "squad")}
+          >
+            {dialog === "chat" ? "Start encrypted DM" : "Create encrypted group"}
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </MessageDialog>
+      )}
+      {dialog === "security" && (
+        <MessageDialog title="Security & Devices" close={() => setDialog(null)}>
+          <p>
+            Message bodies in private chats are encrypted. Group names and membership are visible to
+            the service. Browser keys and history belong to this browser profile; clearing browser
+            data loses them.
+          </p>
+          <Link href="/social/security">About messaging security</Link>
+          {device && (
+            <section>
+              <h3>Your device fingerprint</h3>
+              <p>Compare through a trusted channel.</p>
+              <code>{fingerprint(device.bundle)}</code>
+            </section>
+          )}
+          <p>
+            Delivery is confirmed only when every recipient device acknowledges. Queued messages may
+            expire or be lost; keep recipients online. Unconfirmed sends need a new explicit Send.
+            Receipts are not restored after reloading.
+          </p>
+          <p>
+            The 24-hour timer removes a message from local history. It does not guarantee deletion
+            of copies elsewhere.
+          </p>
+          {visibleGroup?.kind === "public" && (
+            <p>This public room is not private. Device identities are not verified out of band.</p>
+          )}
+          {ready &&
+            session &&
+            visibleGroup?.kind !== "public" &&
+            otherDevices.map((d) => (
+              <fieldset key={d.deviceId} className="sx-messageVerification">
+                <legend>
+                  {visibleGroup?.members.find((m) => m.id === d.profileId)?.name ?? "Member"} ·{" "}
+                  {d.deviceId}
+                </legend>
+                <code>{fingerprint(d)}</code>
+                <label className="sx-messageField">
+                  Compared fingerprint
+                  <input
+                    value={confirmations[d.deviceId] ?? ""}
+                    maxLength={64}
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(e) =>
+                      setConfirmations((v) => ({ ...v, [d.deviceId]: e.target.value }))
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="sx-messageButton"
+                  disabled={busy || state?.pins[d.deviceId] === fingerprint(d)}
+                  onClick={() =>
+                    void act(async () => {
+                      await session.pin(d, (confirmations[d.deviceId] ?? "").trim());
+                      if (storage) setState(await storage.read());
+                      setConfirmations((v) => ({ ...v, [d.deviceId]: "" }));
+                    })
+                  }
+                >
+                  {state?.pins[d.deviceId] === fingerprint(d)
+                    ? "Device verified"
+                    : "Confirm compared fingerprint"}
+                </button>
+              </fieldset>
+            ))}
+          {visibleGroup && (
+            <section>
+              <h3>Members</h3>
+              <p>
+                Report a member using their profile. Reporting individual encrypted messages is not
+                available yet.
+              </p>
+              {visibleGroup.members
+                .filter((m) => m.id !== me.id)
+                .map((m) => (
+                  <div key={m.id} className="sx-messageMember">
+                    <Link href={"/social/profiles/" + m.id}>{m.name}</Link>
+                    <ReportButton variant="menu" type="profile" id={m.id} />
+                    <button
                       type="button"
+                      className="sx-messageButton"
                       disabled={busy}
                       onClick={() =>
                         void act(async () => {
-                          if (!window.confirm("Revoke this device and rotate keys in its groups?"))
-                            return;
-                          await session.revoke(d.device_id);
+                          await socialApi("profiles/" + m.id + "/block", { on: true });
+                          setSelected("");
+                          setState(null);
+                          setGroups([]);
+                          setDialog(null);
                           await sync();
                         })
                       }
                     >
-                      {"Revoke device " + d.device_id}
+                      Block {m.name}
                     </button>
-                  }
-                </p>
-              ))}
-          </details>
-          <p>
-            Messages are saved locally. Delivery remains unconfirmed until recipient ACK; expired
-            sends need a new explicit Send.
-          </p>
-          <label style={{ display: "grid", gap: 6 }}>
-            Encrypted conversation
-            <select
-              style={controlStyle}
-              aria-label="Encrypted conversation"
-              value={selected}
-              onChange={(e) => setSelected(e.target.value)}
-            >
-              <option value="">Choose a conversation</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <details>
-            <summary style={{ cursor: "pointer", minHeight: 44, padding: 10, fontWeight: 700 }}>
-              + New Group / Event rooms
-            </summary>
-            <div style={{ display: "grid", gap: 12, paddingTop: 12 }}>
-              <label style={{ display: "grid", gap: 6 }}>
-                Group name
-                <input
-                  style={controlStyle}
-                  value={name}
-                  maxLength={80}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-              <fieldset
-                style={{
-                  minWidth: 0,
-                  border: "1px solid #66746b",
-                  padding: 12,
-                  display: "grid",
-                  gap: 10,
-                }}
-              >
-                <legend>Members</legend>
-                {contacts.map((c) => (
-                  <label
-                    key={c.id}
-                    style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44 }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={members.includes(c.id)}
-                      onChange={() =>
-                        setMembers((v) =>
-                          v.includes(c.id) ? v.filter((id) => id !== c.id) : [...v, c.id],
-                        )
-                      }
-                    />
-                    {c.name}
-                  </label>
-                ))}
-              </fieldset>
-              <label style={{ display: "grid", gap: 6 }}>
-                Event (optional for private groups)
-                <select
-                  style={controlStyle}
-                  aria-label="Event (optional for private groups)"
-                  value={event}
-                  onChange={(e) => setEvent(e.target.value)}
-                >
-                  <option value="">No event</option>
-                  {directory.events.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <h3>Public Event Match Rooms</h3>
-              <p>
-                Not private. Any signed-in member can join or rejoin. No server history is
-                available.
-              </p>
-              {directory.rooms.map((room) => (
-                <span key={room.id}>
-                  {
-                    <button
-                      className="sx-btn"
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        void act(async () => {
-                          const g = await session.join(room.id);
-                          setGroups(await session.groups());
-                          setSelected(g.id);
-                        })
-                      }
-                    >
-                      {"Join " + room.name}
-                    </button>
-                  }
-                </span>
-              ))}
-              {
-                <button
-                  className="sx-btn"
-                  type="button"
-                  disabled={busy || !event}
-                  onClick={() =>
-                    void act(async () => {
-                      const g = await session.create(
-                        directory.events.find((e) => e.id === event)?.name.slice(0, 80) ??
-                          "Event room",
-                        "public",
-                        [],
-                        event,
-                      );
-                      setGroups(await session.groups());
-                      setDirectory(await session.rooms());
-                      setSelected(g.id);
-                    })
-                  }
-                >
-                  {"Create public event room"}
-                </button>
-              }
-              {
-                <button
-                  className="sx-btn"
-                  type="button"
-                  disabled={busy || !name.trim() || !members.length}
-                  onClick={() =>
-                    void act(async () => {
-                      const g = await session.create(name, "squad", members, event.trim() || null);
-                      setGroups(await session.groups());
-                      setSelected(g.id);
-                      setMembers([]);
-                      setName("");
-                    })
-                  }
-                >
-                  {"Create encrypted group"}
-                </button>
-              }
-              {
-                <button
-                  className="sx-btn"
-                  type="button"
-                  disabled={busy || !name.trim() || !members.length}
-                  onClick={() =>
-                    void act(async () => {
-                      const g = await session.create(name, "team", members, event || null);
-                      setGroups(await session.groups());
-                      setSelected(g.id);
-                    })
-                  }
-                >
-                  {"Create encrypted team"}
-                </button>
-              }
-              {members.length === 1 && (
-                <button
-                  className="sx-btn"
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void act(async () => {
-                      const g = await session.create(
-                        contacts.find((c) => c.id === members[0])?.name ?? "Direct message",
-                        "dm",
-                        members,
-                        null,
-                      );
-                      setGroups(await session.groups());
-                      setSelected(g.id);
-                    })
-                  }
-                >
-                  {"Start encrypted DM"}
-                </button>
-              )}
-            </div>
-          </details>
-          {group && (
-            <>
-              <h3>
-                {group.name} · {group.kind === "public" ? "public room" : "encrypted"}
-              </h3>
-              {group.event_id && <p>Event: {group.event_id}</p>}
-              <p>
-                Compare every device fingerprint before sending. Changes to membership or devices
-                rotate sender keys.
-              </p>
-              {group.kind === "public" && (
-                <p>This room is not private. Device identities are not verified out of band.</p>
-              )}
-              {(group.kind === "public" ? [] : group.devices)
-                .filter((d) => d.deviceId !== device?.bundle.deviceId)
-                .map((d) => (
-                  <fieldset
-                    style={{
-                      minWidth: 0,
-                      border: "1px solid #66746b",
-                      padding: 12,
-                      display: "grid",
-                      gap: 10,
-                    }}
-                    key={d.deviceId}
-                  >
-                    <legend>
-                      {group.members.find((m) => m.id === d.profileId)?.name ?? "Member"} ·{" "}
-                      {d.deviceId}
-                    </legend>
-                    <code style={{ overflowWrap: "anywhere" }}>{fingerprint(d)}</code>
-                    <label style={{ display: "grid", gap: 6 }}>
-                      Compared fingerprint
-                      <input
-                        style={controlStyle}
-                        maxLength={64}
-                        autoComplete="off"
-                        value={confirmation}
-                        onChange={(e) => setConfirmation(e.target.value)}
-                      />
-                    </label>
-                    {
+                    {ready && session && visibleGroup.owner_profile_id === me.id && (
                       <button
-                        className="sx-btn"
                         type="button"
-                        disabled={busy || state?.pins[d.deviceId] === fingerprint(d)}
-                        onClick={() =>
-                          void act(async () => {
-                            await session.pin(d, confirmation.trim());
-                            if (storage) setState(await storage.read());
-                            setConfirmation("");
-                          })
-                        }
-                      >
-                        {state?.pins[d.deviceId] === fingerprint(d)
-                          ? "Device verified"
-                          : "Confirm compared fingerprint"}
-                      </button>
-                    }
-                  </fieldset>
-                ))}
-              {group.members
-                .filter(
-                  (m) =>
-                    m.id !== group.owner_profile_id &&
-                    group.devices.some(
-                      (d) =>
-                        d.deviceId === device?.bundle.deviceId &&
-                        d.profileId === group.owner_profile_id,
-                    ),
-                )
-                .map((m) => (
-                  <span key={m.id}>
-                    {
-                      <button
-                        className="sx-btn"
-                        type="button"
+                        className="sx-messageButton"
                         disabled={busy}
                         onClick={() =>
                           void act(async () => {
-                            await session.remove(group.id, m.id);
+                            await session.remove(visibleGroup.id, m.id);
                             await sync();
                           })
                         }
                       >
-                        {"Remove " + m.name}
+                        Remove {m.name}
                       </button>
-                    }
-                  </span>
+                    )}
+                  </div>
                 ))}
-              <div aria-live="polite">
-                {state?.history
-                  .filter((m) => m.conversationId === group.id)
-                  .map((m) => (
-                    <p key={m.senderDeviceId + ":" + m.id}>{m.body}</p>
-                  ))}
-              </div>
-              <label style={{ display: "grid", gap: 6 }}>
-                <input
-                  type="checkbox"
-                  checked={disappear}
-                  onChange={(e) => setDisappear(e.target.checked)}
-                />
-                Disappear from local history after 24 hours
-              </label>
-              <label style={{ display: "grid", gap: 6 }}>
-                Encrypted message
-                <textarea
-                  style={{ ...controlStyle, minHeight: 88 }}
-                  value={body}
-                  maxLength={2000}
-                  onChange={(e) => setBody(e.target.value)}
-                />
-              </label>
-              {
-                <button
-                  className="sx-btn"
-                  type="button"
-                  disabled={busy || !body.trim()}
-                  onClick={() =>
-                    void act(async () => {
-                      await session.send(group.id, body, disappear);
-                      setBody("");
-                      if (storage) setState(await storage.read());
-                    })
-                  }
-                >
-                  {"Send encrypted"}
-                </button>
-              }
-            </>
+            </section>
           )}
-        </>
-      )}
-      {session && device && (
-        <button
-          className="sx-btn"
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void act(async () => {
-              if (
-                !window.confirm(
-                  "Revoke this browser device? It cannot send or receive encrypted messages afterward.",
+          <section>
+            <h3>Linked devices</h3>
+            {ownDevices
+              .filter((d) => d.device_id !== device?.bundle.deviceId && d.revoked_at === null)
+              .map((d) => (
+                <div key={d.device_id} className="sx-messageMember">
+                  <code>{d.device_id}</code>
+                  <button
+                    type="button"
+                    className="sx-messageButton"
+                    disabled={!ready || busy}
+                    onClick={() =>
+                      void act(async () => {
+                        if (
+                          !session ||
+                          !window.confirm("Revoke this device and rotate keys in its groups?")
+                        )
+                          return;
+                        await session.revoke(d.device_id);
+                        await sync();
+                      })
+                    }
+                  >
+                    {"Revoke device " + d.device_id}
+                  </button>
+                </div>
+              ))}
+            {!ownDevices.some(
+              (d) => d.device_id !== device?.bundle.deviceId && d.revoked_at === null,
+            ) && <p>No other linked devices loaded.</p>}
+          </section>
+          {ready && session && device && (
+            <button
+              type="button"
+              className="sx-messageButton"
+              disabled={busy}
+              onClick={() =>
+                void act(async () => {
+                  if (
+                    !window.confirm(
+                      "Revoke this browser device? It cannot send or receive encrypted messages afterward.",
+                    )
+                  )
+                    return;
+                  await session.revoke(device.bundle.deviceId);
+                  session.close();
+                  setStopped(true);
+                  setSession(null);
+                  setDevice(null);
+                  setState(null);
+                  setGroups([]);
+                  setStorage(null);
+                  receipts.current = {};
+                  setDeliveryReceipts({});
+                })
+              }
+            >
+              Revoke this encrypted device
+            </button>
+          )}
+          <p>
+            Reset erases this account&apos;s browser keys and history. Other devices retain their
+            copies. Revoke this device first; revoke lost devices from another enrolled device.
+          </p>
+          <button
+            type="button"
+            className="sx-messageButton"
+            disabled={busy || !accountId || (!stopped && !enrollmentError)}
+            onClick={() =>
+              void act(async () => {
+                if (
+                  !accountId ||
+                  !window.confirm(
+                    "Erase this account's encrypted keys and history in this browser? This cannot be undone.",
+                  )
                 )
-              )
-                return;
-              await session.revoke(device.bundle.deviceId);
-              session.close();
-              setSession(null);
-              setDevice(null);
-              setState(null);
-              setGroups([]);
-              setError("Device revoked. Reset local encrypted data before enrolling again.");
-            })
-          }
-        >
-          {"Revoke this encrypted device"}
-        </button>
+                  return;
+                await clearBrowserE2eeData(accountId);
+                session?.close();
+                setSession(null);
+                setDevice(null);
+                setState(null);
+                setGroups([]);
+                setStorage(null);
+                receipts.current = {};
+                setDeliveryReceipts({});
+                setStopped(false);
+                setEnrollmentError("");
+                setAttempt((v) => v + 1);
+              })
+            }
+          >
+            Reset local encrypted data
+          </button>
+          {ready && (
+            <button
+              type="button"
+              className="sx-messageButton"
+              disabled={busy}
+              onClick={() => void sync()}
+            >
+              Retry encrypted sync
+            </button>
+          )}
+          {error && <p role="alert">{error}</p>}
+        </MessageDialog>
       )}
-      <p>
-        Reset erases this account&apos;s browser keys and history. Other devices retain their
-        copies. Revoke the device first while enrolled; revoke lost devices from another enrolled
-        device.
-      </p>
-      {
-        <button
-          className="sx-btn"
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void act(async () => {
-              if (
-                !window.confirm(
-                  "Erase this account's encrypted keys and history in this browser? This cannot be undone.",
-                )
-              )
-                return;
-              session?.close();
-              setSession(null);
-              setDevice(null);
-              setState(null);
-              setGroups([]);
-              await clearBrowserE2eeData(accountId);
-            })
-          }
-        >
-          {"Reset local encrypted data"}
-        </button>
-      }
-      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

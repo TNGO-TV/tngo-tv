@@ -768,28 +768,48 @@ test(
     });
     const panels = pages.map((p) => p.getByRole("region", { name: "Device-encrypted messaging" }));
     for (const panel of panels) {
-      await panel.getByRole("button", { name: "Enable in this browser", exact: true }).click();
-      await panel.locator("code").first().waitFor({ timeout: 10000 });
+      await panel.getByRole("button", { name: "+ New Chat", exact: true }).waitFor();
+      await panel
+        .page()
+        .waitForFunction(
+          () =>
+            !Array.from(document.querySelectorAll("button")).find(
+              (b) => b.textContent === "+ New Chat",
+            )?.disabled,
+          undefined,
+          { timeout: 15000 },
+        );
     }
-    const prints = await Promise.all(panels.map((p) => p.locator("code").first().textContent()));
-    await panels[0].getByText("+ New Group / Event rooms", { exact: true }).click();
+    const prints = [];
+    for (const panel of panels) {
+      await panel.getByRole("button", { name: "Security & Devices", exact: true }).click();
+      const modal = panel.page().getByRole("dialog", { name: "Security & Devices" });
+      await modal.locator("code").first().waitFor({ timeout: 10000 });
+      prints.push(await modal.locator("code").first().textContent());
+      await modal.getByRole("button", { name: "Close Security & Devices", exact: true }).click();
+    }
+    await panels[0].getByRole("button", { name: "+ New Chat", exact: true }).click();
     await panels[0].getByLabel("Alpine Arms", { exact: true }).check();
     await panels[0].getByRole("button", { name: "Start encrypted DM", exact: true }).click();
-    await panels[0].getByText("Alpine Arms · encrypted", { exact: true }).waitFor();
-    await panels[1].getByRole("button", { name: "Retry encrypted sync", exact: true }).click();
-    await panels[1].locator("select").first().selectOption({ label: "Alpine Arms" });
+    await panels[0].getByRole("heading", { name: "Alpine Arms", exact: true }).waitFor();
+    await panels[1]
+      .getByRole("button", { name: /Alpine Arms/ })
+      .first()
+      .click();
     for (let i = 0; i < 2; i++) {
-      await panels[i].getByLabel("Compared fingerprint", { exact: true }).fill(prints[1 - i]);
-      await panels[i]
+      await panels[i].getByRole("button", { name: "Security & Devices", exact: true }).click();
+      const modal = panels[i].page().getByRole("dialog", { name: "Security & Devices" });
+      await modal.getByLabel("Compared fingerprint", { exact: true }).fill(prints[1 - i]);
+      await modal
         .getByRole("button", { name: "Confirm compared fingerprint", exact: true })
         .click();
-      await panels[i].getByRole("button", { name: "Device verified", exact: true }).waitFor();
+      await modal.getByRole("button", { name: "Device verified", exact: true }).waitFor();
+      await modal.getByRole("button", { name: "Close Security & Devices", exact: true }).click();
     }
     const body = "Synthetic browser encrypted message";
     await panels[0].getByLabel("Encrypted message", { exact: true }).fill(body);
     await panels[0].getByRole("button", { name: "Send encrypted", exact: true }).click();
-    await panels[1].getByRole("button", { name: "Retry encrypted sync", exact: true }).click();
-    await panels[1].getByText(body, { exact: true }).waitFor({ timeout: 15000 });
+    await panels[1].getByRole("log").getByText(body, { exact: true }).waitFor({ timeout: 15000 });
     const db = worker.localDatabase;
     assert.equal(
       (

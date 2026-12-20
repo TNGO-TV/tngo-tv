@@ -3287,3 +3287,436 @@
 .sx .sx-slide {
   color: #ffffff;
 }
+
+/* Unified messaging: this stylesheet owns every sx-message* class. */
+.sx-messageWorkspace,
+.sx-messageDialog {
+  --sc-ink: #141618;
+  --sc-muted: #50575b;
+  --sc-border: #c2c8cb;
+  --sc-surface: #ffffff;
+  --sc-surface-2: #f5f6f4;
+  --sc-lime: #4b5700;
+  --sc-lime-ink: #111315;
+  color: #141618;
+  background: #ffffff;
+  font-family: "Barlow", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sx-messageWorkspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+  border: 1px solid #c2c8cb;
+  border-radius: 12px;
+  min-height: 620px;
+  grid-column: 1 / -1;
+}
+.sx-messageWorkspace :is(h1, h2, h3, input, textarea, select, button, code),
+.sx-messageDialog :is(h2, h3, input, textarea, select, button, code) {
+  font-family: "Barlow", sans-serif;
+}
+.sx-messageWorkspace :is(h1, h2, h3),
+.sx-messageDialog :is(h2, h3) {
+  color: #141618;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sx-messageWorkspace h1 {
+  font-size: 28px;
+  margin: 0;
+}
+.sx-messageWorkspace h2,
+.sx-messageDialog h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.sx-messageWorkspace a,
+.sx-messageDialog a {
+  color: #4b5700;
+}
+.sx-messageWorkspace :is(button, a, input, textarea, select):focus-visible,
+.sx-messageDialog :is(button, a, input, textarea, select):focus-visible {
+  outline: 3px solid #4b5700;
+  outline-offset: 3px;
+}
+.sx-messageRail {
+  min-width: 0;
+  padding: 22px 16px;
+  border-right: 1px solid #c2c8cb;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sx-messageSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #737b80;
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.sx-messageSearch input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  color: #141618;
+  background: #ffffff;
+  font-size: 16px;
+}
+.sx-messageSearch input::placeholder,
+.sx-messageField textarea::placeholder {
+  color: #50575b;
+  opacity: 1;
+}
+.sx-messageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sx-messageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #737b80;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #141618;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  text-align: center;
+}
+.sx-messageButton[data-primary="true"] {
+  background: #c6d92c;
+  color: #111315;
+  border-color: #4b5700;
+}
+.sx-messageWorkspace .sx-messageButton:disabled,
+.sx-messageDialog .sx-messageButton:disabled {
+  opacity: 1;
+  color: #50575b;
+  background: #f1f2ef;
+  border-color: #c2c8cb;
+  cursor: not-allowed;
+}
+.sx-messageButton:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px #4b5700;
+}
+.sx-messageTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  border-bottom: 1px solid #c2c8cb;
+}
+.sx-messageTabs button {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 3px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: #ffffff;
+  color: #50575b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.sx-messageTabs button[aria-pressed="true"] {
+  color: #4b5700;
+  border-bottom-color: #4b5700;
+}
+.sx-messageList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sx-messageRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #141618;
+  background: #ffffff;
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+}
+.sx-messageRow > span {
+  min-width: 0;
+}
+.sx-messageRow > svg {
+  flex-shrink: 0;
+  color: #4b5700;
+}
+.sx-messageRow strong,
+.sx-messageRow small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-messageRow strong {
+  color: #141618;
+  font-size: 16px;
+}
+.sx-messageRow small {
+  color: #50575b;
+  font-size: 14px;
+}
+.sx-messageRow[aria-pressed="true"],
+.sx-messageRow[aria-current="page"] {
+  border-color: #4b5700;
+  background: #f5f6f4;
+}
+.sx-messagePane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sx-messageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #c2c8cb;
+}
+.sx-messageHeading {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.sx-messageBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sx-messageBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #4b5700;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sx-messageTimer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+}
+.sx-messageTimer select,
+.sx-messageField :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #737b80;
+  border-radius: 8px;
+  color: #141618;
+  background: #ffffff;
+  font-size: 16px;
+}
+.sx-messageField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.sx-messageField textarea {
+  width: 100%;
+  resize: vertical;
+}
+.sx-messageEmpty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 24px;
+  text-align: center;
+  min-height: 280px;
+}
+.sx-messageEmpty p {
+  max-width: 440px;
+  color: #50575b;
+  margin: 0;
+}
+.sx-messageEmpty > svg {
+  width: 32px;
+  height: 32px;
+  color: #4b5700;
+}
+.sx-messageStream {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 240px;
+  max-height: 65vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+.sx-messageBubble {
+  max-width: 88%;
+  border: 1px solid #c2c8cb;
+  border-radius: 12px 12px 12px 3px;
+  padding: 12px 16px;
+  background: #ffffff;
+}
+.sx-messageBubble[data-sent="true"] {
+  align-self: flex-end;
+  background: #f5f6f4;
+  border-radius: 12px 12px 3px 12px;
+}
+.sx-messageBubble p {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.sx-messageBubble footer {
+  padding: 0;
+  border: 0;
+  background: none;
+  flex-direction: row;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: #50575b;
+  font-size: 13px;
+}
+.sx-messageComposer {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #c2c8cb;
+}
+.sx-messageComposer p {
+  color: #50575b;
+  font-size: 14px;
+  margin: 0;
+}
+.sx-messageComposerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.sx-messageComposerFoot > span {
+  font-size: 13px;
+  color: #50575b;
+}
+.sx-messageNotice {
+  padding: 12px;
+  color: #50575b;
+  font-size: 14px;
+}
+.sx-messageDialog {
+  position: fixed;
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 1px solid #737b80;
+  border-radius: 12px;
+  margin: auto;
+  overflow-y: auto;
+}
+.sx-messageDialog::backdrop {
+  background: rgb(20 22 24 / 55%);
+}
+.sx-messageDialog > :not(:first-child) {
+  margin-top: 20px;
+}
+.sx-messageDialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sx-messageDialog code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.sx-messageMembers,
+.sx-messageVerification {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #737b80;
+  border-radius: 8px;
+}
+.sx-messageMembers label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.sx-messageMembers input {
+  width: 20px;
+  height: 20px;
+  accent-color: #4b5700;
+}
+.sx-messageVerification {
+  display: grid;
+  gap: 12px;
+}
+.sx-messageVerification legend {
+  max-width: 100%;
+}
+.sx-messageMember {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #c2c8cb;
+}
+.sx-messageBack {
+  display: none;
+}
+@media (max-width: 899px) {
+  .sx-messageWorkspace {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 500px;
+  }
+  .sx-messageRail {
+    border-right: 0;
+    border-bottom: 1px solid #c2c8cb;
+  }
+  .sx-messageWorkspace[data-conversation="true"] .sx-messageRail {
+    display: none;
+  }
+  .sx-messageWorkspace[data-conversation="false"] .sx-messagePane {
+    border-top: 0;
+  }
+  .sx-messageBack {
+    display: inline-flex;
+  }
+  .sx-messageHeader,
+  .sx-messageComposer,
+  .sx-messageStream {
+    padding: 16px;
+  }
+  .sx-messageDialog {
+    padding: 16px;
+  }
+}
