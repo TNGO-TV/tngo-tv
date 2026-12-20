@@ -61,6 +61,7 @@ export async function startVisitorWorker(t, enforced = true) {
     env: {
       ...process.env,
       WRANGLER_SEND_METRICS: "false",
+      WRANGLER_REGISTRY_PATH: join(root, "registry"),
       WRANGLER_LOG_PATH: join(root, "wrangler.log"),
     },
     maxBuffer: 16 * 1024 * 1024,
@@ -71,7 +72,10 @@ export async function startVisitorWorker(t, enforced = true) {
   const source = await readFile(catalogue, "utf8");
   const empty = "readonly LaunchManufacturerChannel[] = []";
   assert.ok(source.includes(empty));
-  await writeFile(catalogue, source.replace(empty, "readonly LaunchManufacturerChannel[] = " + JSON.stringify([channel])));
+  await writeFile(
+    catalogue,
+    source.replace(empty, "readonly LaunchManufacturerChannel[] = " + JSON.stringify([channel])),
+  );
   const build = `import {createBuilder} from "vite";
  const builder=await createBuilder({plugins:[{name:"visitor-fixture",enforce:"pre",transform(source,id){
  if(id.endsWith("/lib/domain/paywall/index.ts")) return source.replace(/export const PAYWALL_ENFORCED = (?:false|true);/,"export const PAYWALL_ENFORCED = ${enforced};");
@@ -85,11 +89,10 @@ export async function startVisitorWorker(t, enforced = true) {
   const state = join(root, "state"),
     d1 = join(state, "v3/d1");
   await mkdir(d1, { recursive: true });
-  await exec(
-    process.execPath,
-    ["scripts/local-d1.mjs", d1, id, settings.compatibility_date],
-    { ...options, cwd: repository },
-  );
+  await exec(process.execPath, ["scripts/local-d1.mjs", d1, id, settings.compatibility_date], {
+    ...options,
+    cwd: repository,
+  });
   const folder = join(d1, "miniflare-D1DatabaseObject");
   const dbfile = (await readdir(folder)).find(
     (f) => f.endsWith(".sqlite") && f !== "metadata.sqlite",
@@ -109,8 +112,12 @@ export async function startVisitorWorker(t, enforced = true) {
           "platform",
         );
     }
-    db.prepare("INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')").run(channel.id, channel.slug, channel.name);
-    db.prepare("INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,recorded_by,effective_from) VALUES('visitor-disclosure','org_tngo',?,'official_channel_authorship',?,'fixture',CURRENT_TIMESTAMP)").run(channel.id, channel.officialChannelDisclosure);
+    db.prepare(
+      "INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES(?,'org_tngo',?,?,'manufacturer','verified','active')",
+    ).run(channel.id, channel.slug, channel.name);
+    db.prepare(
+      "INSERT INTO channel_relationship_disclosures(id,organization_id,channel_id,disclosure_kind,disclosure_text,recorded_by,effective_from) VALUES('visitor-disclosure','org_tngo',?,'official_channel_authorship',?,'fixture',CURRENT_TIMESTAMP)",
+    ).run(channel.id, channel.officialChannelDisclosure);
     const map = JSON.parse(
       await readFile(join(repository, "tests/fixtures/pages/routes.json"), "utf8"),
     ).pages;

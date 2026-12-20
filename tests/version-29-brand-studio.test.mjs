@@ -949,10 +949,16 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.doesNotMatch(ownerAccess, /organization_memberships\s*\(/);
   assert.match(acceptance, /const tokenSha256 = await sha256Hex\(rawToken\)/);
   assert.match(acceptance, /const accountUserId = actorUserId\(\)/);
-  assert.match(acceptance, /if \(!actor \|\| !accountUserId\)/);
+  assert.match(acceptance, /const actor = accountUserId/);
+  assert.match(acceptance, /if \(!accountUserId\)/);
   assert.match(acceptance, /user_email, account_user_id, role, status/);
   assert.match(acceptance, /membershipId,\s+accountUserId,\s+actor,\s+now/);
-  assert.match(acceptance, /invitation\.invitedEmail !== actor/);
+  assert.match(
+    acceptance,
+    /account_identity_bindings WHERE table_name='channel_invitations' AND record_id=\? AND evidence_reference<>''/,
+  );
+  assert.match(acceptance, /if \(!binding \|\| binding\.account_user_id !== accountUserId\)/);
+  assert.doesNotMatch(acceptance, /invitation\.invitedEmail\s*[!=]==?\s*actor/);
   assert.match(acceptance, /invited_email = \? AND token_sha256 = \?/);
   assert.match(acceptance, /status = 'pending' AND expires_at > \?/);
   assert.doesNotMatch(acceptance, /INSERT INTO organization_memberships|site_memberships/i);
