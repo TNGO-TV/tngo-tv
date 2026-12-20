@@ -3,6 +3,11 @@ import { sha256Hex } from "./crypto";
 import { createClerkClient, type User } from "@clerk/backend";
 import type { CustomerUser } from "../auth/customer";
 import { clerkConfiguration, type ClerkEnvironment } from "./clerk-configuration";
+import {
+  triggerConfiguration,
+  verifyTriggerJwt,
+  type TriggerEnvironment,
+} from "./trigger-customer";
 import { isPublicPageRequest } from "../../worker/public-page-cache";
 import { withCustomerContext } from "./customer-context";
 
@@ -118,11 +123,13 @@ export function clerkResponseCookies(headers: Headers): string[] {
 /** Called once at the Worker boundary. No customer-controlled identity headers. */
 export async function handleCustomerAuthentication(
   request: Request,
-  env: ClerkEnvironment & { DB?: D1Database },
+  env: ClerkEnvironment & TriggerEnvironment & { DB?: D1Database },
   next: () => Promise<Response>,
 ): Promise<Response> {
   const url = new URL(request.url);
   const config = clerkConfiguration(env);
+  const triggerConfig =
+    typeof triggerConfiguration === "function" ? triggerConfiguration(env) : null;
   const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
   const path = url.pathname.replace(/\.rsc\/?$/, "");
   let studioReturnTo: string | undefined;
@@ -135,7 +142,7 @@ export async function handleCustomerAuthentication(
   }
   const anonymous = () =>
     withCustomerContext({ user: null, clerkSessionPresent: false, studioReturnTo }, next);
-  if (!config.enabled) {
+  if (!config.enabled && !triggerConfig) {
     if (!loopback && !isPublicPageRequest(request)) {
       return Response.json(
         {
@@ -147,7 +154,8 @@ export async function handleCustomerAuthentication(
     }
     return anonymous();
   }
-  const localDevelopment = loopback && config.publishableKey.startsWith("pk_test_");
+  const localDevelopment =
+    loopback && (config.publishableKey.startsWith("pk_test_") || Boolean(triggerConfig));
   if (!CUSTOMER_ORIGINS.includes(url.origin) && !localDevelopment) {
     return Response.json({ error: "ACCOUNT_ORIGIN_FORBIDDEN" }, { status: 403 });
   }
@@ -160,9 +168,62 @@ export async function handleCustomerAuthentication(
     isViewerPath(bearerPath) ||
     /^\/api\/internal\/media-recovery(?:\/|$)/.test(bearerPath) ||
     ["/api/v1/watch/progress", "/api/search"].includes(bearerPath);
-  const clerkSessionPresent =
-    clerkCookiePresent ||
-    (!reservedBearer && /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? ""));
+  const authHeader = request.headers.get("authorization")?.trim() ?? "";
+  const bearerMatch = !reservedBearer ? /^Bearer\s+(\S+)$/i.exec(authHeader) : null;
+
+  // Prefer Tervory Trigger Customer Sign-In OIDC Bearer verification when configured.
+  if (
+    triggerConfig &&
+    bearerMatch &&
+    !clerkCookiePresent &&
+    typeof verifyTriggerJwt === "function"
+  ) {
+    const verifiedTrigger = await verifyTriggerJwt(bearerMatch[1], triggerConfig);
+    if (verifiedTrigger) {
+      const response = await withCustomerContext(
+        {
+          user: verifiedTrigger.user,
+          clerkSessionPresent: false,
+          canUseOwnerMembership: verifiedTrigger.isOwner,
+          studioReturnTo,
+          db: env.DB,
+        },
+        next,
+      );
+      const headers = new Headers(response.headers);
+      headers.set("cache-control", "private, no-store");
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+    // When Clerk is removed/disabled, an invalid Trigger Bearer fails closed anonymously.
+    if (!config.enabled) {
+      const response = await anonymous();
+      const headers = new Headers(response.headers);
+      headers.set("cache-control", "private, no-store");
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+  }
+
+  if (!config.enabled) {
+    const response = await anonymous();
+    if (!isCustomerPath(url.pathname) && !reservedBearer) return response;
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", "private, no-store");
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  const clerkSessionPresent = clerkCookiePresent || Boolean(bearerMatch);
   // A section's first document request can precede its session cookie. Clerk
   // uses the active-client cookie to start a handshake, then verifies the callback.
   const sessionRecovery =

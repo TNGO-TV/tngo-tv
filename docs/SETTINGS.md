@@ -67,6 +67,13 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `ZINZAN_SHOPPER_ORIGIN`                | HTTPS origin for authorized film shopping requests                               | Zin.Zan member player          | Required for shopping       | Plain    |
 | `ZINZAN_TANK_URL`                      | Address Tank's Zin.Zan service doors (HTTPS origin)                              | Zin.Zan channel link           | Required                    | Plain    |
 | `ZINZAN_TNGO_SERVICE_TOKEN`            | Authenticate Brand Studio to Tank's service doors                                | Zin.Zan channel link           | Required                    | Secret   |
+| `TNGO_VAULT_URL`                       | HTTPS base URL for the offsite 3-executive contact vault (write-only/purge)      | Executive contact vault        | Optional                    | Plain    |
+| `TNGO_VAULT_INGEST_TOKEN`              | Write-only/purge bearer token for the offsite 3-executive contact vault          | Executive contact vault        | Optional                    | Secret   |
+| `TRIGGER_CUSTOMER_ISSUER`              | HTTPS OIDC issuer for Tervory Trigger Customer Sign-In                           | Trigger customer sign-in       | Optional                    | Plain    |
+| `TRIGGER_CUSTOMER_CLIENT_ID`           | Public OIDC web client ID for Trigger Customer Sign-In                           | Trigger customer sign-in       | Optional                    | Plain    |
+| `TRIGGER_CUSTOMER_MOBILE_CLIENT_ID`    | Public OIDC native mobile PKCE client ID for Trigger Customer Sign-In            | Trigger customer sign-in       | Optional                    | Plain    |
+| `TRIGGER_CUSTOMER_ORG_ID`              | Optional native organization ID pin for Trigger Customer Sign-In                 | Trigger customer sign-in       | Optional                    | Plain    |
+| `TRIGGER_OWNER_SUBJECTS`               | Comma-separated native Trigger subject IDs granted Studio owner access           | Trigger customer sign-in       | Optional                    | Secret   |
 
 Each Clerk user ID in `TNGO_CLERK_OWNER_USER_ID` also needs an active owner membership in `org_tngo`.
 

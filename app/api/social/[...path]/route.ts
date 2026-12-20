@@ -164,7 +164,9 @@ async function route(request: Request, context: Context): Promise<Response> {
           );
         const verified = getCustomerContext();
         const user = nativeBearer
-          ? verified?.clerkSessionPresent && verified.user?.provider === "clerk"
+          ? verified?.user &&
+            (verified.user.provider === "trigger" ||
+              (verified.clerkSessionPresent && verified.user.provider === "clerk"))
             ? verified.user
             : null
           : socialUser(request);
