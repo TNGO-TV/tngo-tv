@@ -240,3 +240,86 @@
   transform: translateX(-50%);
   z-index: 30;
 }
+
+.signUpFrameHelp {
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.accountDeletePage {
+  min-width: 0;
+  background: #ffffff;
+  color: #111315;
+  padding: clamp(24px, 4vw, 64px) clamp(20px, 4vw, 64px);
+  overflow-wrap: anywhere;
+}
+.accountDeleteContent {
+  max-width: 800px;
+  margin: 0 auto;
+  font: 400 16px/1.7 var(--body);
+}
+.accountDeleteContent h1 {
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  margin: 12px 0 20px;
+}
+.accountDeleteContent h2 {
+  font-size: 23px;
+  line-height: 1.35;
+  margin: 0 0 16px;
+}
+.accountDeleteContent p {
+  margin: 0 0 16px;
+}
+.accountDeleteContent section {
+  border-top: 1px solid #d9dcde;
+  padding-top: 28px;
+  margin-top: 32px;
+}
+.accountDeleteEyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.accountDeleteContent a {
+  color: #111315;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.accountDeleteContent a:focus-visible {
+  outline: 3px solid #111315;
+  outline-offset: 4px;
+}
+.accountDeleteContent .accountDeleteAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 12px 20px;
+  background: #c6d92c;
+  border: 1px solid #111315;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.accountDeleteContent ol {
+  list-style: decimal;
+  padding-left: 24px;
+  margin: 0 0 16px;
+}
+.accountDeleteContent li + li {
+  margin-top: 12px;
+}
+.accountDeleteContent dl,
+.accountDeleteContent dd {
+  margin: 0;
+}
+.accountDeleteContent dl > div + div {
+  margin-top: 24px;
+}
+.accountDeleteContent dt {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
