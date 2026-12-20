@@ -7,8 +7,8 @@ on:
         description: Build and statically inspect a release-mode Android APK
         type: boolean
         default: true
-      run_passive:
-        description: Validate offline response and header fixtures
+      run_zap:
+        description: Check fixed anonymous responses and analyze them offline with ZAP
         type: boolean
         default: true
       run_k6:
@@ -91,10 +91,10 @@ jobs:
           path: ${{ runner.temp }}/mobsf-summary/
           if-no-files-found: ignore
 
-  passive-fixtures:
-    if: inputs.run_passive
+  owasp-zap-passive:
+    if: inputs.run_zap
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,11 +102,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
-      - run: node scripts/security/passive-response-checks.mjs > "$RUNNER_TEMP/passive-fixtures.json"
-      - uses: actions/upload-artifact@v4
+      - name: Check offline response contracts
+        run: node scripts/security/passive-response-checks.mjs
+      - name: Capture fixed ordinary responses and run offline ZAP passive analysis
+        run: bash scripts/security/owasp-zap-api-scan.sh --passive-capture "$RUNNER_TEMP/passive-summary"
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: passive-fixture-result
-          path: ${{ runner.temp }}/passive-fixtures.json
+          name: passive-response-and-zap-summary
+          path: ${{ runner.temp }}/passive-summary/
+          if-no-files-found: ignore
 
   k6-scale:
     if: inputs.run_k6

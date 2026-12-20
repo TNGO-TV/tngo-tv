@@ -1,0 +1,35 @@
+# Imported ordinary responses only. Docker runs this plan with --network none.
+# https://www.zaproxy.org/docs/desktop/addons/import-export/automation/
+env:
+  contexts:
+    - name: Fixed anonymous responses
+      urls: [https://tngo.tv, https://shop.tngo.tv]
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    progressToStdout: false
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: false
+  - type: import
+    parameters:
+      type: har
+      fileName: /zap/wrk/capture.har
+      sendRequests: false
+      maxMessages: 11
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap-private.json
+      displayReport: false
+  - type: exitStatus
+    parameters:
+      errorLevel: Medium
+      okExitValue: 0
+      errorExitValue: 1
+      warnExitValue: 2
