@@ -308,3 +308,49 @@ test("a verification request needs an accepted invitation while membership is in
   assert.equal((await refused.json()).code, "INVITATION_REQUIRED");
   assert.deepEqual(f.calls, []);
 });
+
+test("Trigger assisted review accepts opaque subjects only and preserves the verified owner boundary", async () => {
+  const f = await fixture();
+  f.user.accountUserId = "trigger:owner.subject-1";
+  f.user.email = "";
+  const decision = { version: 1, decision: "rejected" };
+  const target = "trigger:member.subject-2";
+  const result = await f.owner.PATCH(f.request("PATCH", { accountUserId: target, ...decision }));
+  assert.equal(result.status, 200);
+  assert.deepEqual(f.calls.at(-1), {
+    name: "review",
+    args: [target, f.user.accountUserId, decision],
+  });
+  for (const accountUserId of [
+    "trigger:",
+    "trigger:member@example.test",
+    "trigger:member/other",
+    "trigger:" + "a".repeat(181),
+  ]) {
+    assert.equal(
+      (await f.owner.PATCH(f.request("PATCH", { accountUserId, ...decision }))).status,
+      400,
+    );
+  }
+  const reviews = f.calls.filter((call) => call.name === "review").length;
+  f.membership(false);
+  assert.equal(
+    (await f.owner.PATCH(f.request("PATCH", { accountUserId: target, ...decision }))).status,
+    403,
+  );
+  f.membership(true);
+  f.context({
+    user: { accountUserId: "trigger:employee", email: "" },
+    canUseOwnerMembership: false,
+  });
+  assert.equal(
+    (await f.owner.PATCH(f.request("PATCH", { accountUserId: target, ...decision }))).status,
+    403,
+  );
+  f.context(null);
+  assert.equal(
+    (await f.owner.PATCH(f.request("PATCH", { accountUserId: target, ...decision }))).status,
+    401,
+  );
+  assert.equal(f.calls.filter((call) => call.name === "review").length, reviews);
+});

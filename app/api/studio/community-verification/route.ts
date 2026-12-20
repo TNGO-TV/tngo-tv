@@ -55,7 +55,7 @@ export async function PATCH(request: Request) {
     const { accountUserId, ...decision } = input as Record<string, unknown>;
     if (
       typeof accountUserId !== "string" ||
-      !/^clerk:user_[A-Za-z0-9]+$/.test(accountUserId) ||
+      !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/.test(accountUserId) ||
       accountUserId.length > 200
     )
       return apiError("VERIFICATION_INVALID", "Choose a valid member account.", 400);
