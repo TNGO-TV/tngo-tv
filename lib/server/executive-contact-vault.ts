@@ -140,6 +140,14 @@ export async function vaultExecutiveContact(
 ): Promise<{ vaulted: true; termsVersion: string; consentedAt: string }> {
   const record = validateVaultContactInput(input);
   const { baseUrl, token } = resolveVaultEndpoint(env);
+  const payload = {
+    accountUserId: record.accountUserId,
+    email: record.email,
+    phoneNumber: record.phoneNumber,
+    termsAccepted: true,
+    termsVersion: record.termsVersion,
+    displayName: record.displayName ?? "",
+  };
   let response: Response;
   try {
     response = await fetchImpl(`${baseUrl}/v1/tngo-vault/contacts`, {
@@ -151,7 +159,7 @@ export async function vaultExecutiveContact(
         "content-type": "application/json",
         accept: "application/json",
       },
-      body: JSON.stringify(record),
+      body: JSON.stringify(payload),
     });
   } catch {
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
