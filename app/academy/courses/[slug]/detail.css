@@ -20,7 +20,6 @@
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--color-tv-line);
   background-color: rgb(255 255 255 / 0.96);
   backdrop-filter: blur(10px);
 }
@@ -42,17 +41,13 @@
 }
 .cdBlock {
   padding: 36px 0;
-  border-bottom: 1px solid var(--color-tv-line);
   scroll-margin-top: calc(var(--site-header-h, 64px) + 56px);
-}
-.cdBlock:last-child {
-  border-bottom: 0;
 }
 .cdText {
   margin: 12px 0 0;
   font-size: 16px;
   line-height: 1.72;
-  color: #4b504d;
+  color: #333333;
   white-space: pre-line;
 }
 .cdOutcomes {
@@ -72,15 +67,15 @@
   padding-left: 22px;
   font-size: 15px;
   line-height: 1.55;
-  color: #4b504d;
+  color: #333333;
 }
 .cdOutcomes li::before {
   content: "";
   position: absolute;
   left: 0;
   top: 7px;
-  width: 8px;
-  height: 8px;
+  width: 12px;
+  height: 3px;
   border-radius: 2px;
   background-color: #c6d92c;
 }
@@ -91,15 +86,11 @@
 }
 .cdModules details,
 .cdFaq details {
-  border: 1px solid var(--color-tv-line);
-  border-radius: 8px;
-  overflow: hidden;
   background-color: var(--color-tv-panel);
-  transition: border-color 160ms ease;
 }
 .cdModules details[open],
 .cdFaq details[open] {
-  border-color: #4b5700;
+  border-left: 3px solid #c6d92c;
 }
 .cdModules summary,
 .cdFaq summary {
@@ -118,7 +109,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--color-tv-line);
 }
 .cdModules li {
   display: flex;
@@ -126,31 +116,24 @@
   gap: 12px;
   padding: 13px 20px;
   font-size: 14px;
-  color: #4b504d;
+  color: #333333;
   transition: background-color 140ms ease;
 }
 .cdModules li:hover {
-  background-color: #f7f7f7;
-}
-.cdModules li + li {
-  border-top: 1px solid var(--color-tv-line);
+  background-color: #f6f7f8;
 }
 .cdModules li span {
   flex: 1;
 }
 .cdModules li small {
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   font-size: 13px;
   color: var(--color-tv-subdued);
 }
 .cdModules li a {
   font-size: 13px;
   font-weight: 700;
-  color: #4b5700;
+  color: #111315;
   text-decoration: none;
 }
 .cdModules li a:hover {
@@ -167,7 +150,7 @@
   padding: 0 20px 18px;
   font-size: 15px;
   line-height: 1.65;
-  color: #4b504d;
+  color: #333333;
 }
 .cdReviews {
   display: grid;
@@ -180,11 +163,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   font-size: 13px;
   color: var(--color-tv-muted);
 }

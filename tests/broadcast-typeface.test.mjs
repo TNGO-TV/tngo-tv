@@ -6,12 +6,12 @@ const read = (file) => readFile(new URL(file, root), "utf8");
 
 test("broadcast typefaces are locally licensed WOFF2s at every required weight", async () => {
   const css = await read("app/globals.css");
-  assert.match(css, /--display:\s*"Barlow Condensed"/);
+  assert.match(css, /--display:\s*var\(--body\)/);
   assert.match(css, /--body:\s*"Barlow"/);
   assert.doesNotMatch(css, /Plus Jakarta|ui-monospace|fonts\.googleapis|fonts\.gstatic/);
   assert.match(css, /--accent:\s*#C6D92C/i);
-  assert.match(css, /--page:\s*#0B0D0C/i);
-  assert.match(css, /--text:\s*#F4F5EF/i);
+  assert.match(css, /--page:\s*#111315/i);
+  assert.match(css, /--text:\s*#FFFFFF/i);
   for (const [family, weights] of [
     ["Barlow", [400, 500, 600, 700]],
     ["BarlowCondensed", [600, 700, 800]],
@@ -22,7 +22,7 @@ test("broadcast typefaces are locally licensed WOFF2s at every required weight",
         const bytes = await readFile(new URL(file, root));
         assert.equal(bytes.toString("ascii", 0, 4), "wOF2", file);
         assert.ok(bytes.length > 1000 && bytes.length < 50000, file);
-        assert.ok(css.includes(file.replace("public", "")), file);
+        if (family === "Barlow") assert.ok(css.includes(file.replace("public", "")), file);
       }
     }
   }
@@ -33,7 +33,7 @@ test("broadcast typefaces are locally licensed WOFF2s at every required weight",
 test("critical font preloads are same-origin, with no legacy font or remote CDN", async () => {
   const layout = await read("app/layout.tsx");
   assert.match(layout, /href="\/fonts\/Barlow-400-latin\.woff2"/);
-  assert.match(layout, /href="\/fonts\/BarlowCondensed-700-latin\.woff2"/);
+  assert.match(layout, /href="\/fonts\/Barlow-700-latin\.woff2"/);
   assert.doesNotMatch(layout, /PlusJakarta|fonts\.googleapis|fonts\.gstatic/);
 });
 

@@ -1,16 +1,16 @@
 .lnPage {
   --color-tv-panel: #ffffff;
-  --color-tv-raised: #f7f7f7;
+  --color-tv-raised: #f6f7f8;
   --color-tv-line: #e2e4e2;
-  --color-tv-muted: #4b504d;
+  --color-tv-muted: #333333;
   --color-tv-lime: #c6d92c;
   --color-tv-ink: #333333;
   --panel: #ffffff;
-  --raised: #f7f7f7;
+  --raised: #f6f7f8;
   --border: #e2e4e2;
   --text: #333333;
-  --muted: #4b504d;
-  --accent: #4b5700;
+  --muted: #333333;
+  --accent: #111315;
   background: #ffffff;
   color: #333333;
   font-size: 16px;
@@ -30,12 +30,12 @@
   gap: 10px;
   min-height: 44px;
   min-width: 0;
-  color: #111412;
+  color: #111315;
   font-weight: 700;
   text-decoration: none;
 }
 .lnBack:hover .lnCourseTitle {
-  color: #4b5700;
+  color: #111315;
 }
 .lnCourseTitle {
   overflow: hidden;
@@ -79,12 +79,9 @@
 }
 
 .lnStage {
-  background: #0b0d0c;
-  color: #f4f5ef;
-  border: 1px solid var(--color-tv-line);
-  border-radius: 10px;
+  background: #0e1012;
+  color: #ffffff;
   overflow: hidden;
-  box-shadow: none;
 }
 .lnStage[hidden] {
   display: none;
@@ -97,7 +94,7 @@
 }
 .lnArticle {
   background: #ffffff;
-  color: #111412;
+  color: #111315;
   padding: 28px;
   line-height: 1.72;
 }
@@ -107,9 +104,7 @@
   display: grid;
   gap: 14px;
   padding: 24px;
-  border-radius: 10px;
   background: var(--color-tv-panel);
-  border: 1px solid var(--color-tv-line);
 }
 .lnNotice {
   border-left: 3px solid var(--color-tv-lime);
@@ -161,7 +156,6 @@
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--color-tv-line);
 }
 .lnTab {
   min-height: 44px;
@@ -175,15 +169,15 @@
   white-space: nowrap;
 }
 .lnTab[aria-selected="true"] {
-  color: #111412;
-  border-bottom-color: #4b5700;
+  color: #111315;
+  border-bottom-color: #111315;
 }
 .lnTab:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 .lnTab:focus-visible {
-  outline: 2px solid var(--color-tv-lime);
+  outline: 2px solid #111315;
   outline-offset: -2px;
 }
 .lnPanel,
@@ -219,7 +213,6 @@
   align-items: baseline;
   padding: 12px;
   background: var(--color-tv-panel);
-  border: 1px solid var(--color-tv-line);
 }
 .lnNotes p {
   margin: 0;
@@ -229,7 +222,7 @@
   background: none;
   border: 0;
   padding: 0;
-  color: #4b5700;
+  color: #111315;
   font-size: 14px;
   font-weight: 700;
 }
@@ -237,11 +230,10 @@
   text-decoration: underline;
 }
 .lnResources a {
-  color: #4b5700;
+  color: #111315;
 }
 .lnPost {
   padding: 12px;
-  border: 1px solid var(--color-tv-line);
 }
 .lnPost h3 {
   margin: 0 0 6px;
@@ -253,7 +245,7 @@
 }
 .lnError {
   margin: 0;
-  color: #f87171;
+  color: #991b1b;
   font-size: 14px;
 }
 
@@ -263,18 +255,15 @@
   max-height: calc(100vh - var(--site-header-height, 88px) - 32px);
   overflow-y: auto;
   background: var(--color-tv-panel);
-  border: 1px solid var(--color-tv-line);
 }
 .lnOutline h2 {
   margin: 0;
   padding: 16px 18px;
   font-size: 15px;
   font-weight: 800;
-  border-bottom: 1px solid var(--color-tv-line);
 }
 .lnModule {
   padding: 14px 0 6px;
-  border-bottom: 1px solid var(--color-tv-line);
 }
 .lnModule h3 {
   margin: 0 18px 2px;
@@ -300,7 +289,7 @@
   background: none;
   border: 0;
   border-left: 3px solid transparent;
-  color: #111412;
+  color: #111315;
   text-align: left;
   font-size: 14px;
 }
@@ -309,10 +298,10 @@
 }
 .lnLesson[aria-current="true"] {
   background: var(--color-tv-raised);
-  border-left-color: #4b5700;
+  border-left-color: #111315;
 }
 .lnLesson:focus-visible {
-  outline: 2px solid var(--color-tv-lime);
+  outline: 2px solid #111315;
   outline-offset: -2px;
 }
 .lnMark {
@@ -320,13 +309,13 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  border: 1px solid var(--color-tv-line);
+  border: 1px solid #333333;
   font-size: 14px;
 }
 .lnMark[data-done] {
   background: var(--color-tv-lime);
-  border-color: #4b5700;
-  color: var(--color-tv-ink);
+  border-color: #111315;
+  color: #111315;
 }
 .lnLessonTitle {
   overflow: hidden;
@@ -361,14 +350,14 @@
 
 .lnPage :where(.tv-btn-lime) {
   background: #c6d92c;
-  color: #111412;
+  color: #111315;
   border-color: #c6d92c;
 }
 .lnPage :where(.tv-btn-ghost) {
-  color: #111412;
+  color: #111315;
   background: #ffffff;
-  border-color: #2e3430;
+  border-color: #333333;
 }
 .lnAccent {
-  color: #4b5700;
+  color: #111315;
 }

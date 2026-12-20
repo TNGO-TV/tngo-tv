@@ -3,7 +3,7 @@
   padding: 24px;
   border: 1px solid var(--line, #e2e4e2);
   background: var(--panel, #171d18);
-  color: var(--text, #f3f4ed);
+  color: var(--text, #f6f7f8);
 }
 .brandCapacity label {
   display: grid;
@@ -51,7 +51,7 @@
   padding-left: 12px;
 }
 .brandCapacity :focus-visible {
-  outline: 3px solid #4b5700;
+  outline: 3px solid #111315;
   outline-offset: 3px;
 }
 @media (max-width: 600px) {

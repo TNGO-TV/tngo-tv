@@ -23,10 +23,7 @@
 
 .hero {
   align-items: center;
-  background:
-    radial-gradient(circle at 77% 22%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 25%),
-    radial-gradient(circle at 15% 82%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 28%),
-    var(--page);
+  background: var(--page);
   display: grid;
   gap: clamp(38px, 4.6vw, 82px);
   grid-template-columns: minmax(390px, 0.82fr) minmax(560px, 1.18fr);
@@ -47,7 +44,7 @@
 }
 
 .hero::after {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, transparent), transparent 42%);
+  background: var(--accent);
   bottom: 73px;
   height: 1px;
   inset-inline: 4vw;
@@ -91,7 +88,7 @@
   font-family: var(--display);
   font-size: clamp(38px, 5vw, 67px);
   font-weight: 400;
-  letter-spacing: .01em;
+  letter-spacing: 0.01em;
   line-height: 1.05;
   margin: 14px 0 25px;
   text-transform: uppercase;
@@ -113,7 +110,7 @@
 }
 
 .partnerPlacementLoading > span {
-  background:linear-gradient(105deg, var(--panel), var(--raised) 45%, var(--panel) 72%);
+  background: linear-gradient(105deg, var(--panel), var(--raised) 45%, var(--panel) 72%);
   border: 1px solid var(--border);
   display: block;
   min-height: 180px;
@@ -150,7 +147,7 @@
 
 .partnerCreativeHouseArt {
   align-items: center;
-  background:radial-gradient(circle at 23% 55%, color-mix(in srgb, var(--accent) 76%, transparent), transparent 28%), linear-gradient(125deg, var(--raised), var(--panel));
+  background: var(--page);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -209,7 +206,7 @@
   font-family: var(--display);
   font-weight: 400;
   font-size: clamp(25px, 3.2vw, 46px);
-  letter-spacing: .01em;
+  letter-spacing: 0.01em;
   line-height: 1.05;
   margin-top: 13px;
   text-transform: uppercase;
@@ -237,14 +234,8 @@
   margin-left: 5px;
 }
 
-.partnerCreative-field .partnerCreativeHouseArt {
-  background:radial-gradient(circle at 70% 25%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 26%), linear-gradient(135deg, var(--raised), var(--panel) 70%);
-}
-
 .partnerCreative-studio .partnerCreativeHouseArt {
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--accent) 34%, transparent), transparent 55%),
-    var(--panel);
+  background: var(--panel);
 }
 
 .cta > p:not(.eyebrow) {

@@ -755,7 +755,7 @@
 }
 
 .calShow-submitBtn:hover {
-  background: #d4e63b;
+  background: #c6d92c;
 }
 
 .calShow-submitBtn:disabled {
@@ -796,7 +796,7 @@
 .tv-surface-light .calShow-sponsor {
   padding: 8px 14px;
   border-radius: 4px;
-  background: #141618;
+  background: #111315;
 }
 
 .tv-surface-light .calShow-titlePage,
@@ -807,7 +807,7 @@
 .tv-surface-light .calShow-fixtureTitle,
 .tv-surface-light .calShow-datePrimary,
 .tv-surface-light .calShow-label {
-  color: #141618;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-copy,
@@ -817,7 +817,7 @@
 .tv-surface-light .calShow-dateYear,
 .tv-surface-light .calShow-opt,
 .tv-surface-light .calShow-homeFooterMeta {
-  color: #4b504d;
+  color: #333333;
 }
 
 .tv-surface-light .calShow-orgCount,
@@ -825,7 +825,7 @@
 .tv-surface-light .calShow-fixtureStatus,
 .tv-surface-light .calShow-req,
 .tv-surface-light .calShow-tabBtnActive .calShow-tabCount {
-  color: #4b5700;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-fixtureStatusSoldOut {
@@ -833,7 +833,7 @@
 }
 
 .tv-surface-light .calShow-dateBlock {
-  border-left-color: #4b5700;
+  border-left-color: #111315;
 }
 
 .tv-surface-light .calShow-orgTabs {
@@ -841,21 +841,21 @@
 }
 
 .tv-surface-light .calShow-tabBtn {
-  color: #525754;
+  color: #333333;
 }
 
 .tv-surface-light .calShow-tabBtn:hover,
 .tv-surface-light .calShow-tabBtnActive,
 .tv-surface-light .calShow-tabBtnActive:hover {
-  color: #141618;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-tabBtnActive {
-  border-bottom-color: #141618;
+  border-bottom-color: #111315;
 }
 
 .tv-surface-light .calShow-tabCount {
-  color: #6a706c;
+  color: #626870;
 }
 
 .tv-surface-light .calShow-orgLogoFrame {
@@ -863,15 +863,15 @@
   height: auto;
   padding: 10px 14px;
   border-radius: 6px;
-  background: #141618;
+  background: #111315;
 }
 
 .tv-surface-light .calShow-orgSiteLink {
-  color: #141618;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-orgSiteLink:hover {
-  color: #4b5700;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-fixtureRow {
@@ -879,12 +879,12 @@
 }
 
 .tv-surface-light .calShow-fixtureRow:hover {
-  background: #f7f8f7;
+  background: #f6f7f8;
 }
 
 .tv-surface-light .calShow-blockBtn {
   border-color: #cfd3cf;
-  color: #141618;
+  color: #111315;
   background: #ffffff;
 }
 
@@ -896,17 +896,17 @@
 }
 
 .tv-surface-light .calShow-mapBtn {
-  color: #525754;
+  color: #333333;
 }
 
 .tv-surface-light .calShow-mapBtn:hover {
-  color: #141618;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-inviteBox {
   border-color: #e2e4e2;
   border-left-color: #c6d92c;
-  background: #f7f7f7;
+  background: #f6f7f8;
 }
 
 .tv-surface-light .calShow-copyBtn,
@@ -914,25 +914,25 @@
 .tv-surface-light .calShow-inviteToggleBtn {
   background: #ffffff;
   border-color: #cfd3cf;
-  color: #141618;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-copyBtn:hover,
 .tv-surface-light .calShow-inviteToggleBtn:hover {
-  border-color: #141618;
-  color: #141618;
+  border-color: #111315;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-input::placeholder {
-  color: #6a706c;
+  color: #626870;
 }
 
 .tv-surface-light .calShow-input:focus {
-  border-color: #4b5700;
+  border-color: #111315;
 }
 
 .tv-surface-light .calShow-feedbackOk {
-  color: #3b4600;
+  color: #111315;
 }
 
 .tv-surface-light .calShow-feedbackError {
@@ -940,5 +940,5 @@
 }
 
 .tv-surface-light .calShow-feedbackLink {
-  color: #141618;
+  color: #111315;
 }

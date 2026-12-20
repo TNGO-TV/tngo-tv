@@ -9,7 +9,7 @@ export default function PageError({ error }: { error?: Error }) {
         maxWidth: 640,
         margin: "8vh auto",
         padding: 24,
-        fontFamily: "system-ui",
+        fontFamily: "Barlow, Arial, sans-serif",
         lineHeight: 1.6,
       }}
       aria-labelledby="page-error-title"

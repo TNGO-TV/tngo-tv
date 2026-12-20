@@ -1,8 +1,6 @@
 .operationsStudio .studioAccounts .inventoryLabel,
 .studioAccounts .inventoryRow {
-  font:
-    500 14px/1.4 "Plus Jakarta Sans",
-    sans-serif;
+  font: 500 14px/1.4 var(--body);
 }
 .studioAccounts .inventoryRow {
   margin-top: 16px;

@@ -2,22 +2,22 @@
 
 .cm,
 .execDashboard .cm {
-  --ax-bg: #f7f7f7;
+  --ax-bg: #f6f7f8;
   --ax-surface: #ffffff;
   --ax-field: #ffffff;
   --ax-ink: #333333;
   --ax-soft: #333333;
-  --ax-muted: #525754;
+  --ax-muted: #333333;
   --ax-border: #e2e4e2;
   --ax-border-strong: #cfd3cf;
   --ax-lime: #333333;
-  --ax-lime-hover: #222222;
+  --ax-lime-hover: #111315;
   --ax-lime-ink: #ffffff;
-  --ax-mono: var(--body), system-ui, -apple-system, sans-serif;
+  --ax-mono: var(--body);
   display: block;
   min-height: 70vh;
   padding: 40px 0 72px;
-  background: #f7f7f7;
+  background: #f6f7f8;
   color: #333333;
   font-size: 16px;
   line-height: 1.55;
@@ -79,7 +79,7 @@
 
 .cm-step {
   margin: 0 0 8px;
-  color: #4b5700;
+  color: #111315;
   font-family: var(--ax-mono);
   font-size: 12px;
   font-weight: 700;
@@ -107,7 +107,7 @@
 }
 
 .cm-field small {
-  color: #525754;
+  color: #333333;
   font-weight: 500;
 }
 
@@ -155,7 +155,7 @@
 
 .cm-interests legend span {
   margin-left: 6px;
-  color: #525754;
+  color: #333333;
   font-weight: 500;
 }
 

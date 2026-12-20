@@ -50,12 +50,8 @@ function formatEventDate(iso: string) {
 
 function NewsStoryCard({ story }: { story: HomeNewsStory }) {
   return (
-    <Link
-      prefetch={false}
-      href={story.href}
-      className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-    >
-      <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+    <Link prefetch={false} href={story.href} className="group flex flex-col">
+      <div className="aspect-video w-full overflow-hidden bg-tv-ink">
         {story.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -68,8 +64,8 @@ function NewsStoryCard({ story }: { story: HomeNewsStory }) {
           />
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-        <h3 className="text-base font-bold leading-snug text-white group-hover:text-tv-lime">
+      <div className="flex flex-1 flex-col justify-between gap-3 pt-4">
+        <h3 className="text-base font-bold leading-snug text-white group-hover:underline">
           {story.headline}
         </h3>
         <time className="tv-mono text-xs text-tv-muted" dateTime={story.date}>
@@ -133,12 +129,12 @@ export default async function NewsIndexPage() {
       </nav>
 
       {/* 1. MASTHEAD & FEATURE LEAD + LATEST 4 */}
-      <section className="border-b border-tv-line py-10 lg:py-14">
+      <section className="py-10 lg:py-14">
         <div className="tv-container">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-tv-line pb-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
+                <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
                 <span>INDEPENDENT EDITORIAL DESK</span>
               </div>
               <h1 className="mt-2 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
@@ -159,12 +155,8 @@ export default async function NewsIndexPage() {
             {/* Lead Feature */}
             <div className="lg:col-span-7">
               {lead ? (
-                <Link
-                  prefetch={false}
-                  href={lead.href}
-                  className="group flex h-full flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-                >
-                  <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+                <Link prefetch={false} href={lead.href} className="group flex h-full flex-col">
+                  <div className="aspect-video w-full overflow-hidden bg-tv-ink">
                     {lead.image ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -178,12 +170,12 @@ export default async function NewsIndexPage() {
                       />
                     ) : null}
                   </div>
-                  <div className="flex flex-1 flex-col justify-between gap-4 p-6">
+                  <div className="flex flex-1 flex-col justify-between gap-4 pt-6">
                     <div>
                       <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                         {seriesTitle(lead.series)}
                       </span>
-                      <h2 className="mt-2 text-2xl font-bold leading-tight text-white group-hover:text-tv-lime sm:text-3xl">
+                      <h2 className="mt-2 text-2xl font-bold leading-tight text-white group-hover:underline sm:text-3xl">
                         {lead.headline}
                       </h2>
                     </div>
@@ -193,14 +185,12 @@ export default async function NewsIndexPage() {
                   </div>
                 </Link>
               ) : (
-                <p className="border border-tv-line bg-tv-panel p-6 text-sm text-tv-muted">
-                  No articles are published yet.
-                </p>
+                <p className="text-sm text-tv-muted">No articles are published yet.</p>
               )}
             </div>
 
             {/* Latest 4 Rail */}
-            <div className="flex flex-col gap-3 lg:col-span-5">
+            <div className="flex flex-col gap-5 lg:col-span-5">
               <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-muted">
                 LATEST DISPATCHES
               </div>
@@ -211,9 +201,9 @@ export default async function NewsIndexPage() {
                       prefetch={false}
                       key={story.slug}
                       href={story.href}
-                      className="group flex items-center gap-4 border border-tv-line bg-tv-panel p-3 transition-colors hover:border-tv-lime"
+                      className="group flex items-center gap-4"
                     >
-                      <div className="aspect-video w-28 shrink-0 overflow-hidden border border-tv-line bg-tv-ink">
+                      <div className="aspect-video w-28 shrink-0 overflow-hidden bg-tv-ink">
                         {story.image ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
@@ -227,14 +217,14 @@ export default async function NewsIndexPage() {
                         ) : null}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="tv-mono block text-[10px] font-semibold uppercase tracking-wider text-tv-lime">
+                        <span className="tv-mono block text-xs font-semibold uppercase tracking-wider text-tv-lime">
                           {seriesTitle(story.series)}
                         </span>
-                        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:text-tv-lime">
+                        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:underline">
                           {story.headline}
                         </h3>
                         <time
-                          className="tv-mono mt-1 block text-[11px] text-tv-muted"
+                          className="tv-mono mt-1 block text-xs text-tv-muted"
                           dateTime={story.date}
                         >
                           {displayEditionDate(story.date)}
@@ -259,7 +249,7 @@ export default async function NewsIndexPage() {
         );
         if (items.length === 0) return null;
         return (
-          <section key={series.id} id={series.id} className="border-b border-tv-line py-10">
+          <section key={series.id} id={series.id} className="py-10">
             <div className="tv-container">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>
@@ -318,13 +308,13 @@ export default async function NewsIndexPage() {
                   prefetch={false}
                   key={event.id}
                   href={`/calendar/${encodeURIComponent(event.id)}`}
-                  className="group flex flex-col justify-between gap-3 border border-tv-line bg-tv-panel p-4 transition-colors hover:border-tv-lime"
+                  className="group flex flex-col justify-between gap-3"
                 >
                   <div>
                     <span className="tv-mono text-xs font-semibold text-tv-lime">
                       {formatEventDate(event.date)}
                     </span>
-                    <h3 className="mt-2 text-sm font-bold leading-snug text-white group-hover:text-tv-lime">
+                    <h3 className="mt-2 text-sm font-bold leading-snug text-white group-hover:underline">
                       {event.name}
                     </h3>
                   </div>
@@ -335,9 +325,7 @@ export default async function NewsIndexPage() {
               ))}
             </div>
           ) : (
-            <p className="border border-tv-line bg-tv-panel p-6 text-sm text-tv-muted">
-              No upcoming events are published yet.
-            </p>
+            <p className="text-sm text-tv-muted">No upcoming events are published yet.</p>
           )}
         </div>
       </section>
