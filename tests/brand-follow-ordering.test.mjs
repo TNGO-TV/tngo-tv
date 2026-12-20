@@ -20,6 +20,7 @@ async function component({ session = true } = {}) {
     requests = [],
     redirects = [];
   let cursor = 0;
+  let accountId = session ? "trigger:first" : null;
   function enqueue(queue, effect, dependencies) {
     const i = cursor++,
       previous = cells[i];
@@ -56,7 +57,9 @@ async function component({ session = true } = {}) {
       return new Promise((resolve) => requests.push({ url, init, resolve }));
     },
     window: { location: { assign: (url) => redirects.push(url) } },
-    hasCustomerSession: () => session,
+    customerSessionAccountId: () => accountId,
+    subscribeCustomerSession: () => () => {},
+    useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
   };
   const key = "__brand_follow_" + crypto.randomUUID().replaceAll("-", "");
   globalThis[key] = deps;
@@ -78,6 +81,9 @@ async function component({ session = true } = {}) {
   return {
     requests,
     redirects,
+    setAccount(value) {
+      accountId = value;
+    },
     render(slug = "pof-usa", deferPassive = false) {
       cursor = 0;
       const button = BrandFollow({ slug });
@@ -177,4 +183,36 @@ test("old unauthorized mutation cannot redirect after a new slug commits but bef
   assert.deepEqual(ui.redirects, []);
   ui.flushEffects();
   assert.equal(ui.render("hardy-rifles").props.children, "Follow");
+});
+
+test("late Trigger status starts the follow read and account changes reject stale writes", async () => {
+  const ui = await component({ session: false });
+  ui.render();
+  assert.equal(ui.requests.length, 0);
+  ui.setAccount("trigger:first");
+  ui.render();
+  assert.equal(ui.requests.length, 1);
+  ui.requests[0].resolve(Response.json({ following: true }));
+  await flush();
+  assert.equal(ui.render().props.children, "Following");
+  ui.render().props.onClick();
+  assert.equal(ui.requests[1].init.method, "DELETE");
+  ui.setAccount("trigger:second");
+  ui.render(undefined, true);
+  ui.requests[1].resolve(Response.json({}, { status: 401 }));
+  await flush();
+  assert.deepEqual(ui.redirects, []);
+  ui.flushEffects();
+  assert.equal(ui.render().props.children, "Follow");
+  ui.requests[2].resolve(Response.json({ following: false }));
+  await flush();
+  assert.equal(ui.render().props.children, "Follow");
+  ui.render().props.onClick();
+  assert.equal(ui.requests[3].init.method, "PUT");
+  ui.setAccount(null);
+  ui.render();
+  ui.requests[3].resolve(Response.json({ following: true }));
+  await flush();
+  assert.equal(ui.render().props.children, "Follow");
+  assert.deepEqual(ui.redirects, []);
 });

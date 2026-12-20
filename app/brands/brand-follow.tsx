@@ -1,10 +1,20 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { hasCustomerSession } from "../../lib/client/customer-session";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  customerSessionAccountId,
+  subscribeCustomerSession,
+} from "../../lib/client/customer-session";
 
-type FollowState = { endpoint: string; following: boolean; pending: boolean; failed: boolean };
+type FollowState = {
+  endpoint: string;
+  accountId: string | null;
+  following: boolean;
+  pending: boolean;
+  failed: boolean;
+};
 type FollowScope = {
   endpoint: string;
+  accountId: string | null;
   active: boolean;
   revision: number;
   busy: boolean;
@@ -39,25 +49,33 @@ export function BrandFollow({
   slug: string;
   kind?: "brands" | "creators" | "businesses";
 }) {
+  const accountId = useSyncExternalStore(
+    subscribeCustomerSession,
+    customerSessionAccountId,
+    () => null,
+  );
   const endpoint = `/api/account/${kind}/${encodeURIComponent(slug)}/follow`;
-  const empty = { endpoint, following: false, pending: false, failed: false };
+  const scopeKey = JSON.stringify([endpoint, accountId]);
+  const empty = { endpoint, accountId, following: false, pending: false, failed: false };
   const [state, setState] = useState<FollowState>(empty);
   const scopeRef = useRef<FollowScope | null>(null);
-  const committedEndpoint = useRef<string | null>(endpoint);
-  const { following, pending, failed } = state.endpoint === endpoint ? state : empty;
+  const committedScope = useRef<string | null>(scopeKey);
+  const { following, pending, failed } =
+    state.endpoint === endpoint && state.accountId === accountId ? state : empty;
 
   // Reject old-route redirects as soon as the new route commits, even before
   // passive-effect cleanup runs. No network work is performed in layout.
   useLayoutEffect(() => {
-    committedEndpoint.current = endpoint;
+    committedScope.current = scopeKey;
     return () => {
-      committedEndpoint.current = null;
+      committedScope.current = null;
     };
-  }, [endpoint]);
+  }, [endpoint, accountId, scopeKey]);
 
   useEffect(() => {
     const scope: FollowScope = {
       endpoint,
+      accountId,
       active: true,
       revision: 0,
       busy: false,
@@ -66,7 +84,7 @@ export function BrandFollow({
     scopeRef.current = scope;
     const revision = scope.revision;
     // Signed out: nothing to read (the first click still sends the visitor to sign in).
-    if (!hasCustomerSession())
+    if (!accountId)
       return () => {
         scope.active = false;
         scope.read.abort();
@@ -78,7 +96,7 @@ export function BrandFollow({
       : {};
     const current = () =>
       scope.active &&
-      committedEndpoint.current === endpoint &&
+      committedScope.current === scopeKey &&
       !scope.read.signal.aborted &&
       scope.revision === revision;
     void fetch(endpoint, { ...options, signal: scope.read.signal, cache: "no-store" })
@@ -87,11 +105,17 @@ export function BrandFollow({
         const data = (await response.json()) as { following?: boolean };
         if (!current()) return;
         if (resume && pendingFollow(endpoint)) window.sessionStorage.removeItem(intentKey);
-        setState({ endpoint, following: data.following === true, pending: false, failed: false });
+        setState({
+          endpoint,
+          accountId,
+          following: data.following === true,
+          pending: false,
+          failed: false,
+        });
       })
       .catch(() => {
         if (resume && current())
-          setState({ endpoint, following: false, pending: false, failed: true });
+          setState({ endpoint, accountId, following: false, pending: false, failed: true });
       })
       .finally(() => {
         if (resume) scope.busy = false;
@@ -100,23 +124,24 @@ export function BrandFollow({
       scope.active = false;
       scope.read.abort();
     };
-  }, [endpoint]);
+  }, [endpoint, accountId, scopeKey]);
 
   async function follow() {
     const scope = scopeRef.current;
     if (
       !scope?.active ||
       scope.endpoint !== endpoint ||
-      committedEndpoint.current !== endpoint ||
+      scope.accountId !== accountId ||
+      committedScope.current !== scopeKey ||
       scope.busy
     )
       return;
     const live = () =>
-      scope.active && scopeRef.current === scope && committedEndpoint.current === endpoint;
+      scope.active && scopeRef.current === scope && committedScope.current === scopeKey;
     scope.busy = true;
     scope.revision++;
     scope.read.abort();
-    setState({ endpoint, following, pending: true, failed: false });
+    setState({ endpoint, accountId, following, pending: true, failed: false });
     try {
       const response = await fetch(endpoint, {
         method: following ? "DELETE" : "PUT",
@@ -134,9 +159,15 @@ export function BrandFollow({
       const data = (await response.json()) as { following?: boolean };
       if (pendingFollow(endpoint)) window.sessionStorage.removeItem(intentKey);
       if (live())
-        setState({ endpoint, following: data.following === true, pending: false, failed: false });
+        setState({
+          endpoint,
+          accountId,
+          following: data.following === true,
+          pending: false,
+          failed: false,
+        });
     } catch {
-      if (live()) setState({ endpoint, following, pending: false, failed: true });
+      if (live()) setState({ endpoint, accountId, following, pending: false, failed: true });
     } finally {
       scope.busy = false;
       if (live()) setState((previous) => ({ ...previous, pending: false }));
