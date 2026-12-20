@@ -373,12 +373,22 @@ UPDATE channel_memberships SET user_email='' WHERE status IN ('active','suspende
 UPDATE invitations SET email='' WHERE status='accepted' AND accepted_user_id IS NOT NULL AND email<>'';
 --> statement-breakpoint
 
--- Structured contact fields in legacy instructor intake are not membership or
--- certification evidence. Preserve the rest of the application and every binding.
+-- Project only existing operational review fields; unknown/alternate contact
+-- keys are discarded rather than maintaining an incomplete contact-name denylist.
+-- Preserve scalar/array/boolean JSON types, subject bindings and attachment evidence.
 UPDATE academy_instructor_applications_d1
-SET payload_json=json_remove(payload_json,'$.email','$.phone','$.emailAddress','$.phoneNumber')
-WHERE json_type(payload_json,'$.email') IS NOT NULL
- OR json_type(payload_json,'$.phone') IS NOT NULL
- OR json_type(payload_json,'$.emailAddress') IS NOT NULL
- OR json_type(payload_json,'$.phoneNumber') IS NOT NULL;
+SET payload_json=COALESCE((
+ SELECT json_group_object(key,json(CASE type
+   WHEN 'text' THEN json_quote(value)
+   WHEN 'true' THEN 'true' WHEN 'false' THEN 'false' WHEN 'null' THEN 'null'
+   ELSE value END))
+ FROM json_each(academy_instructor_applications_d1.payload_json)
+ WHERE key IN ('name','country','channels','experience','credentials','certificationLinks',
+   'sampleVideoUrl','socialLinks','agreed','commsTermsVersion','consentedAt')
+),'{}')
+WHERE EXISTS (
+ SELECT 1 FROM json_each(academy_instructor_applications_d1.payload_json)
+ WHERE key NOT IN ('name','country','channels','experience','credentials','certificationLinks',
+   'sampleVideoUrl','socialLinks','agreed','commsTermsVersion','consentedAt')
+);
 --> statement-breakpoint

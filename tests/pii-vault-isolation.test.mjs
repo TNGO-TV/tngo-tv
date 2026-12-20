@@ -460,6 +460,8 @@ test("0247 replays after 0246, preserves subjects/consent/authorization and does
       ...applicationEvidence,
       email: customerEmail,
       phone: "+12025550123",
+      alternateEmail: "alternative@privacy.invalid",
+      privateContact: { mobile: "+12025550124" },
     }),
     attachments_json: "[]",
   });
@@ -690,6 +692,11 @@ test("instructor intake must not reintroduce customer contacts into operational 
     ...f.deps,
     env: {},
     notifyAcademyLead: async () => {},
+    vaultExecutiveContact: async (_env, contact) => ({
+      vaulted: true,
+      termsVersion: contact.commsTermsVersion,
+      consentedAt: "2026-12-20T00:00:00.000Z",
+    }),
     sha256Hex: f.sha256Hex,
   });
   const result = await service.createInstructorApplication(
@@ -705,6 +712,10 @@ test("instructor intake must not reintroduce customer contacts into operational 
       sampleVideoUrl: "https://example.invalid/video",
       socialLinks: "",
       agreed: "on",
+      commsTermsAccepted: true,
+      commsTermsVersion: "2026-12-20",
+      alternateEmail: "alternate@privacy.invalid",
+      alternatePhone: "+12025550124",
     },
     [],
     accountUserId,
@@ -714,11 +725,7 @@ test("instructor intake must not reintroduce customer contacts into operational 
     .prepare("SELECT payload_json FROM academy_instructor_applications_d1 WHERE lead_id=?")
     .get(result.id);
   assert.equal(lead.account_user_id, accountUserId);
-  assert.equal(
-    lead.email,
-    "",
-    "Out-of-lane instructor intake still writes the customer contact column",
-  );
+  assert.equal(lead.email, "", "Instructor intake must leave the contact column empty");
   assert.ok(
     !JSON.stringify(application).includes(customerEmail),
     "Customer email persisted inside application payload_json",

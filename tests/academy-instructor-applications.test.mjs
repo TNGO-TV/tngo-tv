@@ -17,15 +17,19 @@ const valid = {
   sampleVideoUrl: "https://example.com/video",
   socialLinks: "https://example.com/a https://example.com/b",
   agreed: "on",
+  commsTermsAccepted: true,
+  commsTermsVersion: "2026-12-20",
 };
 
 // Instructor applications live in D1 (course_leads + academy_instructor_applications_d1,
 // drizzle/0122_academy_d1_lead_intake.sql). The fixture runs the real service against the migrated schema.
-async function fixture(t) {
+async function fixture(t, options = {}) {
   const d1 = await d1Fixture(t);
   const domain = await load("lib/domain/academy-layout.ts");
   const application = await load("lib/domain/academy-instructor-application.ts", domain);
   const emails = [];
+  const vaulted = [];
+  const vault = await load("lib/server/executive-contact-vault.ts");
   const leads = await loadD1Module("lib/server/academy-d1-leads.ts", {
     ...d1.deps,
     ...d1.core,
@@ -47,13 +51,24 @@ async function fixture(t) {
   };
   const service = await load("lib/server/academy-instructor-applications.ts", {
     ...application,
+    ...vault,
+    vaultExecutiveContact: async (_env, contact) => {
+      const validated = vault.validateVaultContactInput(contact);
+      vaulted.push(validated);
+      if (options.vaultUnavailable) throw new vault.ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
+      return {
+        vaulted: true,
+        termsVersion: validated.termsVersion,
+        consentedAt: validated.consentedAt,
+      };
+    },
     env,
     getD1: () => d1.db,
     notifyAcademyLead: leads.notifyAcademyLead,
     academyLeadRateLimit: leads.academyLeadRateLimit,
     sha256Hex: d1.sha256Hex,
   });
-  return { service, application, raw: d1.raw, emails, objects, sha256Hex: d1.sha256Hex };
+  return { service, application, raw: d1.raw, emails, objects, vaulted, sha256Hex: d1.sha256Hex };
 }
 const pdf = (name = "cert one.pdf") =>
   new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new Uint8Array(1019)])], name, {
@@ -89,7 +104,7 @@ test("Academy channels are the owner's five, in order, with no default", async (
 
 test("instructor sign-up records a D1 instructor lead with a hashed claim token and private attachments", async (t) => {
   const f = await fixture(t);
-  const result = await f.service.createInstructorApplication(valid, [pdf()], null);
+  const result = await f.service.createInstructorApplication(valid, [pdf()], "clerk:user_1");
   assert.equal(result.status, "submitted");
   assert.match(result.id, /^lead_[0-9a-f-]{36}$/);
   assert.equal(result.leadId, result.id);
@@ -99,9 +114,13 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
   assert.equal(lead.id, result.id);
   assert.equal(lead.kind, "instructor");
   assert.equal(lead.organization_id, "org_tngo");
-  assert.equal(lead.email, "sam@example.com");
-  assert.equal(lead.account_user_id, null);
+  assert.equal(lead.email, "");
+  assert.equal(lead.account_user_id, "clerk:user_1");
   assert.equal(lead.email_status, "sent");
+  assert.equal(f.vaulted.length, 1);
+  assert.equal(f.vaulted[0].email, "sam@example.com");
+  assert.equal(f.vaulted[0].phoneNumber, "+15550100");
+  assert.equal(f.vaulted[0].termsVersion, "2026-12-20");
   assert.deepEqual(f.emails, [{ id: result.id, kind: "instructor" }]);
   const stored = f.raw.prepare("SELECT * FROM academy_instructor_applications_d1").get();
   assert.equal(stored.claim_token_hash, await f.sha256Hex(result.leadToken));
@@ -109,13 +128,14 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
     !JSON.stringify(stored).includes(result.leadToken),
     "raw claim token must not be stored",
   );
+  assert.doesNotMatch(JSON.stringify([lead, stored]), /sam@example.com|555 0100|15550100/);
   assert.deepEqual(JSON.parse(stored.payload_json).channels, [
     "skills-and-training",
     "advanced-skills",
   ]);
   const attachments = JSON.parse(stored.attachments_json);
   assert.equal(attachments.length, 1);
-  assert.equal(attachments[0].name, "cert-one.pdf");
+  assert.equal(attachments[0].name, "certification-1.pdf");
   assert.match(attachments[0].key, new RegExp(`^academy/applications/${result.id}/`));
   assert.deepEqual([...f.objects.keys()], [attachments[0].key]);
 
@@ -126,7 +146,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
     ["sampleVideoUrl", { sampleVideoUrl: "javascript:alert(1)" }],
   ]) {
     await assert.rejects(
-      () => f.service.createInstructorApplication({ ...valid, ...patch }, [], null),
+      () => f.service.createInstructorApplication({ ...valid, ...patch }, [], "clerk:user_1"),
       (e) => e.field === field,
     );
   }
@@ -135,7 +155,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
       f.service.createInstructorApplication(
         valid,
         [new File(["x"], "a.exe", { type: "application/x-msdownload" })],
-        null,
+        "clerk:user_1",
       ),
     (e) => e.field === "certificationFiles",
   );
@@ -145,7 +165,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
       f.service.createInstructorApplication(
         valid,
         [new File([new Uint8Array(16)], "fake.pdf", { type: "application/pdf" })],
-        null,
+        "clerk:user_1",
       ),
     (e) => e.field === "certificationFiles",
   );
@@ -157,20 +177,33 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
   assert.equal(f.objects.size, 1, "rejected sign-ups store no files");
 });
 
-test("sign-up intake is rate limited per email", async (t) => {
+test("sign-up intake is rate limited per verified account independent of contact changes", async (t) => {
   const f = await fixture(t);
   for (let i = 0; i < 10; i++)
     await f.service.createInstructorApplication(
       { ...valid, email: i % 2 ? "SAM@example.com" : "sam@example.com" },
       [],
-      null,
+      "clerk:user_1",
     );
   await assert.rejects(
-    () => f.service.createInstructorApplication(valid, [], null),
+    () => f.service.createInstructorApplication(valid, [], "clerk:user_1"),
     (e) => e.status === 429,
   );
   assert.equal(f.raw.prepare("SELECT count(*) n FROM course_leads").get().n, 10);
-  await f.service.createInstructorApplication({ ...valid, email: "other@example.com" }, [], null);
+  await assert.rejects(
+    () =>
+      f.service.createInstructorApplication(
+        { ...valid, email: "other@example.com" },
+        [],
+        "clerk:user_1",
+      ),
+    (e) => e.status === 429,
+  );
+  await f.service.createInstructorApplication(
+    { ...valid, email: "other@example.com" },
+    [],
+    "clerk:user_2",
+  );
 });
 
 test("onboarding requires an explicit subject binding and records the onboarding details", async (t) => {
@@ -179,7 +212,9 @@ test("onboarding requires an explicit subject binding and records the onboarding
     () => f.service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {}),
     (e) => e.field === "displayName" || e.field === "channels",
   );
-  const created = await f.service.createInstructorApplication(valid, [], null);
+  const created = await f.service.createInstructorApplication(valid, [], "clerk:user_1");
+  // Rehearse an existing pre-cutover unbound row; new submissions require a subject.
+  f.raw.prepare("UPDATE course_leads SET account_user_id=NULL WHERE id=?").run(created.id);
   await assert.rejects(
     () =>
       f.service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {
@@ -372,4 +407,125 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
   assert.equal(submitted, 0);
   assert.equal((await signedIn("https://tngo.tv")).status, 200);
   assert.equal(submitted, 1);
+});
+
+test("instructor contact vault requires an authenticated subject and explicit current consent before storage", async (t) => {
+  const f = await fixture(t);
+  for (const subject of [
+    null,
+    "",
+    "trigger:bad@email.invalid",
+    "clerk:user_",
+    "trigger:" + "x".repeat(181),
+  ])
+    await assert.rejects(
+      () => f.service.createInstructorApplication(valid, [], subject),
+      (error) => error.field === "account",
+    );
+  for (const change of [
+    { commsTermsAccepted: undefined },
+    { commsTermsAccepted: false },
+    { commsTermsAccepted: "true" },
+    { commsTermsVersion: undefined },
+    { commsTermsVersion: "old-version" },
+  ])
+    await assert.rejects(
+      () =>
+        f.service.createInstructorApplication(
+          { ...valid, ...change },
+          [pdf()],
+          "trigger:instructor",
+        ),
+      (error) => error.field === "commsTermsAccepted",
+    );
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM course_leads").get().n, 0);
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_lead_rate_limits").get().n, 0);
+  assert.equal(f.objects.size, 0);
+  assert.equal(f.vaulted.length, 0);
+});
+
+test("vault failure leaves no operational application or attachment and never falls back to D1 contacts", async (t) => {
+  const f = await fixture(t, { vaultUnavailable: true });
+  await assert.rejects(
+    () => f.service.createInstructorApplication(valid, [pdf()], "trigger:instructor"),
+    (error) => error.code === "VAULT_UNAVAILABLE",
+  );
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM course_leads").get().n, 0);
+  assert.equal(
+    f.raw.prepare("SELECT count(*) n FROM academy_instructor_applications_d1").get().n,
+    0,
+  );
+  assert.equal(f.objects.size, 0);
+  assert.equal(f.emails.length, 0);
+  assert.equal(f.vaulted.length, 1);
+});
+
+test("alternate contact fields and private filenames never reach operational review JSON", async (t) => {
+  const f = await fixture(t);
+  const result = await f.service.createInstructorApplication(
+    {
+      ...valid,
+      accountUserId: "trigger:forged",
+      alternateEmail: "alternate@privacy.invalid",
+      alternatePhone: "+12025550124",
+      contactDetails: { mail: "nested@privacy.invalid" },
+    },
+    [pdf("alternate@privacy.invalid-12025550124.pdf")],
+    "trigger:verified-instructor",
+  );
+  const lead = f.raw.prepare("SELECT * FROM course_leads WHERE id=?").get(result.id);
+  const application = f.raw
+    .prepare("SELECT * FROM academy_instructor_applications_d1 WHERE lead_id=?")
+    .get(result.id);
+  assert.equal(lead.account_user_id, "trigger:verified-instructor");
+  assert.equal(f.vaulted[0].accountUserId, "trigger:verified-instructor");
+  assert.equal(f.vaulted[0].termsAccepted, true);
+  assert.equal(f.vaulted[0].source, "web");
+  assert.doesNotMatch(
+    JSON.stringify([lead, application]),
+    /sam@example|alternate@|nested@|12025550124|555 0100|forged/i,
+  );
+  assert.equal(JSON.parse(application.payload_json).experience, valid.experience);
+  assert.equal(JSON.parse(application.attachments_json)[0].name, "certification-1.pdf");
+  for (const change of [
+    { experience: "Reach alternate@privacy.invalid for details" },
+    { credentials: "Call +12025550124 for details" },
+    { socialLinks: "https://example.invalid/?email=alternate%40privacy.invalid" },
+  ])
+    await assert.rejects(
+      () =>
+        f.service.createInstructorApplication(
+          { ...valid, ...change },
+          [],
+          "trigger:verified-instructor",
+        ),
+      (error) => /dedicated contact fields/.test(error.message),
+    );
+  await assert.rejects(
+    () =>
+      f.service.submitInstructorOnboarding("trigger:verified-instructor", "", {
+        ...onboardingInput,
+        bio: "Contact alternate@privacy.invalid for details",
+      }),
+    (error) => /dedicated contact fields/.test(error.message),
+  );
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM course_leads").get().n, 1);
+});
+
+test("multipart intake never manufactures consent from the separate instructor-terms checkbox", async (t) => {
+  const f = await fixture(t);
+  for (const consent of [null, "false", "on", "true"]) {
+    const form = new FormData();
+    form.set("agreed", "on");
+    form.set("commsTermsVersion", "2026-12-20");
+    if (consent !== null) form.set("commsTermsAccepted", consent);
+    const parsed = await f.service.readInstructorApplicationRequest(
+      new Request("https://tngo.tv/api/academy/instructor-applications", {
+        method: "POST",
+        body: form,
+      }),
+    );
+    assert.equal(parsed.fields.commsTermsAccepted, consent === "on" || consent === "true");
+    assert.equal(parsed.fields.commsTermsVersion, "2026-12-20");
+  }
 });
