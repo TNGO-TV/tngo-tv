@@ -183,9 +183,9 @@ async function route(request: Request, context: Context): Promise<Response> {
           return {
             enabled,
             accountId: user.accountUserId,
-            transport: "volatile",
-            ttlSeconds: 60,
-            offlineDelivery: false,
+            transport: "ephemeral-durable",
+            ttlSeconds: 14 * 24 * 60 * 60,
+            offlineDelivery: true,
           };
         if (!enabled || request.method !== "POST") throw new SocialError("E2EE_UNAVAILABLE", 503);
         return handleE2eeCommand(

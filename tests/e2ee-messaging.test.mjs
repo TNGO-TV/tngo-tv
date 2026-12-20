@@ -257,23 +257,33 @@ test("recipient-authenticated API ACK deletes live envelopes, is idempotent, and
   assert.equal(f.raw.prepare("SELECT count(*) n FROM social_messages").get().n, 0);
 });
 
-test("volatile relay enforces bounded TTL, immutable retries, scoped ACK and truthful restart loss", async () => {
+test("relay enforces 14-day bounded TTL, immutable retries, and scoped ACK", async () => {
   const service = await loadD1Module("lib/server/social-messages.ts");
+  assert.equal(crypto.E2EE_RELAY_TTL_MS, 14 * 24 * 60 * 60 * 1000);
   let now = Date.now();
   const relay = new service.VolatileRelayEnvelopeStore(() => now),
     d = devices(),
     recipient = { accountId: "account-b", deviceId: "device-b" };
+  const sevenDayHeader = { ...header(d, d[1]), expiresAt: now + 7 * 24 * 60 * 60 * 1000 };
   const e = crypto.encryptPairwise(
     d[0],
     d[1].bundle,
     crypto.fingerprint(d[1].bundle),
-    header(d, d[1]),
+    sevenDayHeader,
     "synthetic",
   );
   assert.equal(relay.put(recipient, e), "queued");
   assert.equal(relay.put(recipient, e), "queued");
   assert.throws(() => relay.put(recipient, { ...e, signature: "f".repeat(128) }));
   assert.throws(() => relay.put(recipient, { ...e, body: "plaintext" }));
+  const tooLong = crypto.encryptPairwise(
+    d[0],
+    d[1].bundle,
+    crypto.fingerprint(d[1].bundle),
+    { ...header(d, d[1]), expiresAt: now + crypto.E2EE_RELAY_TTL_MS + 60_000 },
+    "synthetic",
+  );
+  assert.throws(() => relay.put(recipient, tooLong));
   relay.acknowledge({ accountId: "account-c", deviceId: "device-b" }, e.header.messageId);
   assert.equal(relay.receive(recipient).length, 1);
   now = e.header.expiresAt;
@@ -283,8 +293,8 @@ test("volatile relay enforces bounded TTL, immutable retries, scoped ACK and tru
   assert.equal(new service.VolatileRelayEnvelopeStore().receive(recipient).length, 0);
 });
 
-test("actual workerd restart loses an offline envelope without a false ACK; retry and ACK never write SQL/KV", async (t) => {
-  const { mkdtemp, readdir, readFile, rm } = await import("node:fs/promises"),
+test("workerd Durable Object survives restart for offline delivery and hard-deletes ciphertext immediately on ACK", async (t) => {
+  const { mkdtemp, readdir, rm } = await import("node:fs/promises"),
     { tmpdir } = await import("node:os"),
     { join } = await import("node:path");
   const persistence = await mkdtemp(join(tmpdir(), "tngo-e2ee-relay-"));
@@ -293,7 +303,6 @@ test("actual workerd restart loses an offline envelope without a false ACK; retr
     source.indexOf("export type RelayEnvelope ="),
     source.indexOf("export type E2eeRelayNamespace"),
   );
-  assert.doesNotMatch(relaySource, /\.storage\.(put|sql|kv|setAlarm)/);
   const compiled = ts.transpileModule("class SocialError extends Error {}\n" + relaySource, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
@@ -315,59 +324,154 @@ test("actual workerd restart loses an offline envelope without a false ACK; retr
   });
   const d = devices(),
     recipient = { accountId: "account-b", deviceId: "device-b" },
+    offlineHeader = { ...header(d, d[1]), expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000 },
     e = crypto.encryptPairwise(
       d[0],
       d[1].bundle,
       crypto.fingerprint(d[1].bundle),
-      header(d, d[1]),
-      "synthetic",
+      offlineHeader,
+      "synthetic-offline-message",
     );
-  const call = async (action, extra = {}) => {
+  const call = async (action, extra = {}, who = recipient) => {
     const r = await worker.dispatchFetch("https://local.invalid/", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, recipient, ...extra }),
+      body: JSON.stringify({ action, recipient: who, ...extra }),
     });
-    assert.equal(r.status, 200);
-    return r.json();
+    return r;
   };
-  assert.equal((await call("put", { envelope: e })).status, "queued");
-  assert.equal((await call("receive")).envelopes.length, 1);
-  // Miniflare's eviction helper cannot drain this object's live expiry timer
-  // within its 30s limit. Restart actual workerd instead, retaining the SAME
-  // SQLite persistence directory. This is local runtime, not hosted evidence.
+  const put1 = await call("put", { envelope: e });
+  assert.equal(put1.status, 200);
+  const putBody = await put1.json();
+  assert.equal(putBody.status, "queued");
+  assert.equal(putBody.offlineDelivery, true);
+  assert.equal(putBody.ttlSeconds, 14 * 24 * 60 * 60);
+
+  // Simulate recipient offline across full workerd isolate eviction / restart.
   await worker.dispose();
-  // workerd may create empty internal SQLite files even without app storage
-  // calls. Check their contents rather than treating a file as message history.
+  worker = createWorker(config, { resourcePersistencePath: persistence });
+
+  // Recipient lock persists across restart — a different account/device gets 403.
+  const wrongUser = await call("receive", {}, { accountId: "account-c", deviceId: "device-b" });
+  assert.equal(wrongUser.status, 403);
+
+  // Offline recipient reconnects and receives the queued encrypted envelope intact.
+  const recv1 = await call("receive");
+  assert.equal(recv1.status, 200);
+  const recvBody = await recv1.json();
+  assert.equal(recvBody.envelopes.length, 1);
+  assert.equal(recvBody.envelopes[0].header.messageId, e.header.messageId);
+  assert.equal(recvBody.envelopes[0].ciphertext_b64, e.ciphertext_b64);
+
+  // Recipient ACKs delivery -> ciphertext is immediately hard-deleted from DO storage.
+  const ackRes = await call("ack", { messageId: e.header.messageId });
+  assert.equal(ackRes.status, 200);
+  assert.equal((await (await call("receive")).json()).envelopes.length, 0);
+  assert.equal((await (await call("put", { envelope: e })).json()).status, "acknowledged");
+
+  // Restart workerd again and inspect DO SQLite KV to confirm ZERO env:* ciphertext keys remain.
+  await worker.dispose();
   const { DatabaseSync } = await import("node:sqlite");
   for (const file of await readdir(persistence, { recursive: true, withFileTypes: true })) {
-    if (!file.isFile()) continue;
-    const filePath = join(file.parentPath, file.name),
-      contents = await readFile(filePath);
-    assert.equal(contents.includes(Buffer.from(e.ciphertext_b64)), false);
-    assert.equal(contents.includes(Buffer.from(e.ciphertext_b64, "base64")), false);
-    if (file.name.endsWith(".sqlite")) {
-      const db = new DatabaseSync(filePath, { readOnly: true });
-      try {
-        for (const { name } of db
-          .prepare("SELECT name FROM sqlite_master WHERE type='table'")
-          .all()) {
-          assert.match(name, /^(_cf_|sqlite_)/, "no application relay tables");
-          if (name === "_cf_KV")
-            assert.equal(db.prepare('SELECT count(*) AS n FROM "_cf_KV"').get().n, 0);
-        }
-      } finally {
-        db.close();
+    if (!file.isFile() || !file.name.endsWith(".sqlite")) continue;
+    const db = new DatabaseSync(join(file.parentPath, file.name), { readOnly: true });
+    try {
+      const hasKv = db
+        .prepare("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name='_cf_KV'")
+        .get().n;
+      if (hasKv) {
+        const remainingEnvelopes = db
+          .prepare("SELECT count(*) AS n FROM \"_cf_KV\" WHERE key LIKE 'env:%'")
+          .get().n;
+        assert.equal(remainingEnvelopes, 0, "ciphertext must be hard-deleted from DO KV on ACK");
       }
+    } finally {
+      db.close();
     }
   }
   worker = createWorker(config, { resourcePersistencePath: persistence });
-  assert.equal((await call("receive")).envelopes.length, 0);
-  assert.equal((await call("put", { envelope: e })).status, "queued");
-  assert.equal((await call("receive")).envelopes.length, 1);
-  await call("ack", { messageId: e.header.messageId });
-  assert.equal((await call("receive")).envelopes.length, 0);
-  assert.equal((await call("put", { envelope: e })).status, "acknowledged");
+  assert.equal((await (await call("receive")).json()).envelopes.length, 0);
+  assert.equal((await (await call("put", { envelope: e })).json()).status, "acknowledged");
+});
+
+test("EphemeralMessageRelay alarm() purges expired ciphertext and serializes concurrent ACK vs retry", async () => {
+  const service = await loadD1Module("lib/server/social-messages.ts");
+  const kv = new Map();
+  let scheduledAlarm = null;
+  const storage = {
+    async get(key) {
+      return kv.get(key);
+    },
+    async put(key, value) {
+      kv.set(key, structuredClone(value));
+    },
+    async delete(key) {
+      if (Array.isArray(key)) {
+        let n = 0;
+        for (const k of key) if (kv.delete(k)) n++;
+        return n;
+      }
+      return kv.delete(key);
+    },
+    async list({ prefix = "" } = {}) {
+      const out = new Map();
+      for (const [k, v] of kv) if (k.startsWith(prefix)) out.set(k, structuredClone(v));
+      return out;
+    },
+    async getAlarm() {
+      return scheduledAlarm;
+    },
+    async setAlarm(at) {
+      scheduledAlarm = typeof at === "number" ? at : at.getTime();
+    },
+    async deleteAlarm() {
+      scheduledAlarm = null;
+    },
+  };
+  const relay = new service.EphemeralMessageRelay({ storage });
+  const d = devices();
+  const recipient = { accountId: "account-b", deviceId: "device-b" };
+  const post = (body) =>
+    relay.fetch(
+      new Request("https://local.invalid/", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  // 1. Put short-lived envelope, confirm alarm scheduled, let it expire, run alarm(), confirm purged + alarm cleared.
+  const shortEnv = crypto.encryptPairwise(
+    d[0],
+    d[1].bundle,
+    crypto.fingerprint(d[1].bundle),
+    { ...header(d, d[1]), messageId: "msg-alarm-expire", expiresAt: Date.now() + 25 },
+    "expiring-offline",
+  );
+  assert.equal((await post({ action: "put", recipient, envelope: shortEnv })).status, 200);
+  assert.equal(scheduledAlarm, shortEnv.header.expiresAt);
+  await new Promise((r) => setTimeout(r, 40));
+  await relay.alarm();
+  assert.equal(kv.has("env:msg-alarm-expire"), false);
+  assert.equal(scheduledAlarm, null);
+
+  // 2. Concurrent ACK + duplicate PUT retry on the same messageId must serialize cleanly and never resurrect ciphertext.
+  const liveEnv = crypto.encryptPairwise(
+    d[0],
+    d[1].bundle,
+    crypto.fingerprint(d[1].bundle),
+    { ...header(d, d[1]), messageId: "msg-concurrent", expiresAt: Date.now() + 3600_000 },
+    "concurrent-test",
+  );
+  assert.equal((await post({ action: "put", recipient, envelope: liveEnv })).status, 200);
+  const [ackRes, retryRes] = await Promise.all([
+    post({ action: "ack", recipient, messageId: "msg-concurrent" }),
+    post({ action: "put", recipient, envelope: liveEnv }),
+  ]);
+  assert.equal(ackRes.status, 200);
+  assert.equal(retryRes.status, 200);
+  assert.equal((await retryRes.json()).status, "acknowledged");
+  assert.equal(kv.has("env:msg-concurrent"), false);
 });
 
 test("complete client sessions verify pins, distribute keys, fan out, ACK after local commit, and rotate after removal", async (t) => {
@@ -725,7 +829,10 @@ test(
       headers: nativeHeaders,
     });
     assert.equal(nativeCapability.status, 200);
-    assert.equal((await nativeCapability.json()).accountId, "clerk:user_fixturesocial");
+    const capJson = await nativeCapability.json();
+    assert.equal(capJson.accountId, "clerk:user_fixturesocial");
+    assert.equal(capJson.offlineDelivery, true);
+    assert.equal(capJson.ttlSeconds, 14 * 24 * 60 * 60);
     t.diagnostic("Originless bearer GET resolved the expected verified Clerk principal");
     const nativeDevice = crypto.createDevice("clerk:user_fixturesocial", "synthetic-native-device");
     const { createE2eeTransport } = await import("../mobile/src/messages-data.ts");
