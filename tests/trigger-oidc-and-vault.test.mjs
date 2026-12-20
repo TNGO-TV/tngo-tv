@@ -265,16 +265,41 @@ test("Offsite Executive Contact Vault client is strictly write-only + purge, enf
   assert.equal(calls[0].method, "POST");
   assert.equal(calls[0].redirect, "error");
   const payload = JSON.parse(calls[0].body);
+  assert.deepEqual(Object.keys(payload).sort(), [
+    "accountUserId",
+    "displayName",
+    "email",
+    "phoneNumber",
+    "termsAccepted",
+    "termsVersion",
+  ]);
+  assert.equal(payload.accountUserId, "trigger:sub_123");
+  assert.equal(payload.displayName, "Range Member");
   assert.equal(payload.email, "member@example.com");
   assert.equal(payload.phoneNumber, "+27825550199");
   assert.equal(payload.termsAccepted, true);
   assert.equal(payload.termsVersion, "2026-12-20");
 
+  // Omitted displayName normalizes to empty string (never null) for strict Tank validation.
+  await vault.vaultExecutiveContact(
+    vaultEnv,
+    {
+      accountUserId: "trigger:sub_124",
+      email: "member2@example.com",
+      phoneNumber: "+27 82 555 0198",
+      commsTermsAccepted: true,
+      commsTermsVersion: "2026-12-20",
+      source: "web",
+    },
+    fetchStub,
+  );
+  assert.equal(JSON.parse(calls[1].body).displayName, "");
+
   // Account deletion permanently purges the vaulted record.
   const purged = await vault.purgeExecutiveContact(vaultEnv, "trigger:sub_123", fetchStub);
   assert.equal(purged.purged, true);
-  assert.equal(calls[1].method, "DELETE");
-  assert.equal(calls[1].url, "https://vault.tervory.com/v1/tngo-vault/contacts/trigger%3Asub_123");
+  assert.equal(calls[2].method, "DELETE");
+  assert.equal(calls[2].url, "https://vault.tervory.com/v1/tngo-vault/contacts/trigger%3Asub_123");
 });
 
 test("Zero-PII isolation guard: vault-contact route never touches D1 and exposes no GET handler", () => {
