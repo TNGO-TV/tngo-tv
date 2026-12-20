@@ -67,7 +67,21 @@ test(
             const target = await next.getAttribute("href");
             const previousFirst = await page.locator(".storeCard").first().getAttribute("href");
             await next.click();
-            await page.waitForURL(worker.origin + target);
+            try {
+              await page.waitForURL(worker.origin + target);
+            } catch (error) {
+              // Product cursor paths only: no cookies, identity or request headers.
+              console.error(
+                "Store pagination state:",
+                JSON.stringify({
+                  expected: target,
+                  actual: new URL(page.url()).pathname + new URL(page.url()).search,
+                  first: await page.locator(".storeCard").first().getAttribute("href"),
+                  previousFirst,
+                }),
+              );
+              throw error;
+            }
             await page.waitForFunction(
               (previous) => document.querySelector(".storeCard")?.getAttribute("href") !== previous,
               previousFirst,
@@ -119,12 +133,14 @@ test(
         new URL(route.request().url()).origin === worker.origin ? route.continue() : route.abort(),
       );
       await worker.configure(context, owner);
-      // Match the real Clerk browser-readable session cookie. The generic render checker
-      // defaults to HttpOnly because most pages need only server-side authorization.
-      await context.addCookies(
-        (await context.cookies())
-          .filter((cookie) => cookie.name === "__session")
-          .map((cookie) => ({ ...cookie, httpOnly: false })),
+      const sessions = (await context.cookies()).filter(
+        (cookie) => cookie.name === "__Host-tngo-session",
+      );
+      assert.equal(sessions.length, 1);
+      assert.equal(
+        sessions[0].httpOnly,
+        true,
+        "The native Trigger cookie is never script-readable",
       );
       await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
       const page = await context.newPage();
