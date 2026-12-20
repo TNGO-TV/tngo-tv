@@ -12,31 +12,12 @@ import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
+const SAFE_STORE_PATH = /^(?:\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@/?#%-]*|#[A-Za-z0-9._-]+)$/;
+
 function safeStoreHref(raw: string | null | undefined, fallback = "#catalogue"): string {
   const value = (raw ?? "").trim();
-  if (!value) return fallback;
-  if (/^#[A-Za-z0-9._-]+$/.test(value)) {
-    return `#${encodeURIComponent(value.slice(1))}`;
-  }
-  if (value.startsWith("/") && !value.startsWith("//")) {
-    try {
-      const parsed = new URL(value, "https://shop.tngo.tv");
-      if (parsed.origin === "https://shop.tngo.tv") {
-        return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-      }
-    } catch {
-      return fallback;
-    }
-  }
-  try {
-    const parsed = new URL(value);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}${parsed.hash}`;
-    }
-  } catch {
-    return fallback;
-  }
-  return fallback;
+  if (!value || !SAFE_STORE_PATH.test(value)) return fallback;
+  return value;
 }
 
 function memberPriceMinor(priceMinor: number, discountPct = 10) {
@@ -271,14 +252,14 @@ export function StoreHomepage({
               <div>
                 <p className="sfLux-heroSub">{cms.hero.subheadline}</p>
                 <div className="sfLux-heroActions">
-                  <a
+                  <Link
                     href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")}
                     className="sfLux-btnDark"
                   >
                     {cms.hero.primaryCtaLabel}
-                  </a>
+                  </Link>
                   {cms.hero.secondaryCtaLabel ? (
-                    <a
+                    <Link
                       href={safeStoreHref(
                         cms.hero.secondaryCtaHref,
                         "/shop/collections/tngo-collabs",
@@ -286,7 +267,7 @@ export function StoreHomepage({
                       className="sfLux-btnOutline"
                     >
                       {cms.hero.secondaryCtaLabel}
-                    </a>
+                    </Link>
                   ) : null}
                 </div>
               </div>
