@@ -40,7 +40,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const invitation = await db
       .prepare(
         `
-        SELECT ci.id, ci.channel_id AS channelId, ci.invited_email AS invitedEmail,
+        SELECT ci.id, ci.channel_id AS channelId,
                ci.role, ci.status, ci.version, c.slug AS channelSlug,
                c.name AS channelName
         FROM channel_invitations ci
@@ -57,7 +57,6 @@ export async function PATCH(request: Request, context: RouteContext) {
       .first<{
         id: string;
         channelId: string;
-        invitedEmail: string;
         role: string;
         status: string;
         version: number;
@@ -87,7 +86,6 @@ export async function PATCH(request: Request, context: RouteContext) {
     const auditPayload = JSON.stringify({
       invitationId,
       channelId: invitation.channelId,
-      invitedEmail: invitation.invitedEmail,
       role: invitation.role,
       fromStatus: invitation.status,
       toStatus: "revoked",

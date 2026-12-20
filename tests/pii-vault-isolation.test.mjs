@@ -261,6 +261,46 @@ test("Brand access HTTP list returns opaque membership identity and no actor/rec
   assert.equal(createdBody.invitation.status, "pending");
   assertNoContacts(createdBody);
   assert.ok(!JSON.stringify(createdBody).includes("second-member@privacy.invalid"));
+  const patch = (path, payload) =>
+    new Request(`https://tngo.tv${path}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", origin: "https://tngo.tv" },
+      body: JSON.stringify(payload),
+    });
+  const revoke = await loadD1Module(
+    "app/api/studio/brand-access/invitations/[invitationId]/route.ts",
+    { ...f.deps, requireStudioOwner: owner },
+  );
+  const revoked = await revoke.PATCH(
+    patch("/api/studio/brand-access/invitations/fixture", { action: "revoke", expectedVersion: 1 }),
+    { params: Promise.resolve({ invitationId: createdBody.invitation.id }) },
+  );
+  assert.equal(revoked.status, 200, await revoked.clone().text());
+  assertNoContacts(await revoked.json());
+  const membership = body.memberships.find((row) => row.accountUserId === accountUserId);
+  const manage = await loadD1Module(
+    "app/api/studio/brand-access/memberships/[membershipId]/route.ts",
+    { ...f.deps, requireStudioOwner: owner },
+  );
+  const suspended = await manage.PATCH(
+    patch("/api/studio/brand-access/memberships/fixture", {
+      action: "suspend",
+      expectedVersion: membership.version,
+    }),
+    { params: Promise.resolve({ membershipId: membership.id }) },
+  );
+  assert.equal(suspended.status, 200, await suspended.clone().text());
+  assertNoContacts(await suspended.json());
+  const audit = f.raw
+    .prepare(
+      "SELECT payload_json FROM channel_audit_events WHERE action IN ('brand_access.invitation_revoked','brand_access.membership_suspended')",
+    )
+    .all();
+  assert.equal(audit.length, 2);
+  for (const row of audit) {
+    assertNoContacts(JSON.parse(row.payload_json));
+    assert.ok(!row.payload_json.includes("second-member@privacy.invalid"));
+  }
 });
 
 test("account JSON and streamed JSON exports use opaque account identity and exclude contact columns", async (t) => {
