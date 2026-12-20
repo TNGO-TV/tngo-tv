@@ -1,0 +1,94 @@
+{
+  "kind": "synthetic-release-responses-v1",
+  "responses": [
+    {
+      "path": "/",
+      "status": 200,
+      "body": {
+        "page": "Public browse"
+      },
+      "headers": {
+        "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+        "set-cookie": ["fixture=synthetic; Secure; HttpOnly; SameSite=Strict"]
+      }
+    },
+    {
+      "path": "/calendar",
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "name": "Community gathering",
+            "venue": "Main hall"
+          }
+        ]
+      },
+      "headers": {
+        "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+        "set-cookie": ["fixture=synthetic; Secure; HttpOnly; SameSite=Strict"]
+      }
+    },
+    {
+      "path": "/watch",
+      "status": 200,
+      "body": {
+        "page": "Watch"
+      },
+      "headers": {
+        "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+        "set-cookie": ["fixture=synthetic; Secure; HttpOnly; SameSite=Strict"]
+      }
+    },
+    {
+      "path": "/social/security",
+      "status": 200,
+      "body": {
+        "page": "Security and data handling"
+      },
+      "headers": {
+        "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+        "set-cookie": ["fixture=synthetic; Secure; HttpOnly; SameSite=Strict"]
+      }
+    },
+    {
+      "path": "/api/social/e2ee",
+      "status": 401,
+      "body": {
+        "error": "SIGN_IN_REQUIRED"
+      },
+      "headers": {
+        "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+        "set-cookie": ["fixture=synthetic; Secure; HttpOnly; SameSite=Strict"]
+      }
+    },
+    {
+      "path": "/brands",
+      "status": 200,
+      "body": {
+        "page": "Brands"
+      },
+      "headers": {
+        "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+        "set-cookie": ["fixture=synthetic; Secure; HttpOnly; SameSite=Strict"]
+      }
+    }
+  ]
+}
