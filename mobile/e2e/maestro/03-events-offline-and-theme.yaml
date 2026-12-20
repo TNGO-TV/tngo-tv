@@ -1,0 +1,97 @@
+appId: tv.tngo.app
+name: Android appearance and offline public event copy
+# Requires an authorized isolated fixture build/service; never seed production.
+# The server supplies a current-month generic event with this exact name.
+tags:
+  - android-only
+  - isolated-fixtures
+onFlowComplete:
+  - runFlow:
+      when:
+        true: ${output.eventsRestoreNetwork === true}
+      commands:
+        - setAirplaneMode: disabled
+        - evalScript: ${output.eventsRestoreNetwork = false}
+---
+- evalScript: ${output.eventsRestoreNetwork = false}
+- assertTrue: ${maestro.platform == 'android'}
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
+- tapOn: "Account"
+- scrollUntilVisible:
+    element:
+      text: "Appearance"
+    direction: UP
+- assertVisible: "Appearance"
+- tapOn: "Light"
+- assertVisible:
+    text: "Light"
+    selected: true
+- tapOn: "Events"
+- assertVisible: "My Events"
+- takeScreenshot: events-light-daylight-review
+- tapOn: "Account"
+- scrollUntilVisible:
+    element:
+      text: "Appearance"
+    direction: UP
+- tapOn: "Dark"
+- assertVisible:
+    text: "Dark"
+    selected: true
+- tapOn: "Events"
+- assertVisible: "My Events"
+- takeScreenshot: events-dark-daylight-review
+- tapOn: "Account"
+- scrollUntilVisible:
+    element:
+      text: "Appearance"
+    direction: UP
+- tapOn: "System"
+- assertVisible:
+    text: "System"
+    selected: true
+- stopApp
+- launchApp
+- tapOn: "Account"
+- scrollUntilVisible:
+    element:
+      text: "Appearance"
+    direction: UP
+- assertVisible:
+    text: "System"
+    selected: true
+- tapOn: "Events"
+- scrollUntilVisible:
+    element:
+      text: "Community gathering,.*"
+- tapOn: "Community gathering,.*"
+- scrollUntilVisible:
+    element:
+      text: "Save to My Events"
+- tapOn: "Save to My Events"
+- assertVisible: "Remove from My Events"
+- evalScript: ${output.eventsRestoreNetwork = true}
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- tapOn: "Events"
+- tapOn: "My Events"
+- tapOn: "Community gathering,.*"
+- scrollUntilVisible:
+    element:
+      text: "Offline copy · may be out of date"
+    direction: UP
+- assertVisible: "Offline copy · may be out of date"
+- scrollUntilVisible:
+    element:
+      text: "Remove from My Events"
+- tapOn: "Remove from My Events"
+- assertVisible: "Save to My Events"
+- scrollUntilVisible:
+    element:
+      text: "Back to Events"
+    direction: UP
+- tapOn: "Back to Events"
+- tapOn: "My Events"
+- assertNotVisible: "Community gathering,.*"

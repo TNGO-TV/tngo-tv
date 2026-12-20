@@ -13,20 +13,21 @@ This checklist is preparation, not a legal classification or a store declaration
       the shell and icon work merged in main at `b3be66f9d266fca9077ca8988470b5d4eb62a231`.
 - [ ] Track 1 mounts `AccountComplianceSection` with `AccountComplianceSectionProps`,
       keyed by account identity. Pass the resolved `appearance: "light" | "dark"`
-      matching the surrounding shell theme context, `openLink`, and `signOut`. Its
-      `deletion` capability is intentionally absent unless a verified mobile adapter
-      for `POST /api/account/delete` exists. Current transport rejects that path; the
-      server also requires authenticated account context, same-origin checks and
-      `x-tngo-account-scope`. Do not bypass these protections or equate a website link
-      with working native deletion.
+      matching the surrounding shell theme context, `openLink`, and `signOut`. At main `8e9fb834`, a signed-in Clerk account supplies the
+      `deletion` adapter for `POST /api/account/delete`; the mobile transport permits
+      that exact POST. The server requires verified account context for native
+      cookie-free bearer requests; browser requests retain same-origin and
+      `x-tngo-account-scope` checks. Signed-out builds show the unavailable notice.
+      Source support is not native-device or live-deletion evidence.
 - [ ] The messaging/E2EE owner provides `clearLocalData`, wiping account-scoped keys and caches, and
       verifies account-switch isolation. Pass the real Trigger sign-out callback. Confirm
       a deleted result before cleanup; pending, malformed and failed responses must
       never display deletion success. Test cancellation, rapid repeats, failed cleanup,
       sign-out failure and retry using disposable accounts on an authorized test service.
 - [ ] Reconcile security links/copy with the integrated messaging implementation.
-      “Security and data handling” currently opens the existing Privacy policy. No
-      end-to-end encryption claim or new security-policy page is asserted here.
+      “Security and data handling” now targets the implemented `/social/security`
+      explainer; Terms and Privacy target `/legal/terms` and `/legal/privacy`.
+      Verify browser handoff and policy content on the exact release build.
 - [ ] Events entry: All / My Events / Series; save and remove; restart offline;
       refresh; stale timestamp; storage failure; revoked/missing event; large text and
       daylight contrast on real iOS/Android devices. Saving is local, **not organizer
@@ -178,9 +179,9 @@ Sources: [Apple account deletion](https://developer.apple.com/help/app-review/gu
 - [ ] Answer App Store Connect's encryption questions using that evidence. Do not
       set `usesNonExemptEncryption`, `ITSAppUsesNonExemptEncryption`, or an export
       compliance code merely to bypass questions. Those declarations remain unset.
-      E2EE is not integrated on this branch's main base. Keep declarations unset until
-      the real E2EE change is merged and evidence for the integrated release is verified;
-      neither this PR nor an unmerged encryption branch establishes export classification.
+      The current main base includes messaging integration; that source change
+      does not establish the exact shipped binary or export classification. Keep
+      declarations evidence-based and review the integrated release inventory.
 - [ ] Determine any BIS classification/reporting requirements from the applicable
       rules; retain the basis and any required receipts. This checklist makes no
       exemption, ECCN, filing-fee, processing-time or waiting-period determination.
@@ -195,3 +196,34 @@ Official sources checked 19 December 2026. Recheck them at submission. Completio
 of a checklist is not Apple/Google acceptance or legal compliance certification.
 
 Native Trigger readiness and account deletion are independently disabled by default. Complete the gates in [TRIGGER-AUTH.md](TRIGGER-AUTH.md) before enabling either; a vault purge alone does not confirm identity-provider deletion.
+
+## Device-lab and binary evidence gates (20 December 2026)
+
+- [ ] Run the [offline release checks and device-lab preparation](e2e/README.md).
+      Record artifact SHA-256, exact commit, tool versions, target SDK, all native
+      LOAD results and APK ZIP alignment. No release APK/AAB/IPA was supplied for
+      this work; no actual release binary compliance result exists.
+- [ ] Use minimum target SDK **36** for current new phone-app/update submissions.
+      API 35 remains an explicitly selectable historical baseline only. Current
+      official Android guidance lists 1 February 2027 for its 16 KB update
+      restriction; recheck at submission and test a real 16 KB runtime regardless.
+      AAB configuration alone does not verify generated delivery APK ZIP alignment.
+- [ ] Inspect source and binary for secrets in addition to pattern checks. The
+      verifier cannot prove universal secret absence or signature validity.
+- [ ] Supply authorized catalog exports and device builds. Record exact Pixel,
+      Galaxy and Motorola model/API pairs actually available; document gaps. The
+      runners validate offline plans only and never upload or schedule paid runs.
+      Firebase has no native Maestro test type; AWS physical iOS requires a
+      supported framework such as Appium/XCTest.
+- [ ] Run native appearance/offline and deletion-cancel flows only after an
+      isolated fixture service/account is provisioned. Review daylight contrast,
+      policy browser handoffs and OS appearance changes separately. Never infer a
+      physical-device pass from YAML parsing or local unit tests.
+- [ ] Obtain separate authorization before credentials, uploads, device-farm
+      charges, live deletion, store submission or production changes. No active
+      DAST/fuzzing is included. Passive fixtures and the loopback synthetic
+      benchmark do not establish live headers, PII absence or production capacity.
+
+Sources: [Google Play target API policy](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en),
+[Android page sizes](https://developer.android.com/guide/practices/page-sizes),
+and the provider/command references in [the device-lab guide](e2e/README.md).

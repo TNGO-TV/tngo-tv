@@ -1,0 +1,59 @@
+appId: tv.tngo.app
+name: Account policy labels and deletion confirmation cancellation
+# Signed-in disposable fixture account only. Never presses the final delete action.
+tags:
+  - isolated-fixtures
+  - account-guard
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
+- tapOn: "Account"
+- scrollUntilVisible:
+    element:
+      text: "Appearance"
+    direction: UP
+- scrollUntilVisible:
+    element:
+      text: "Account and privacy"
+- assertVisible: "TNGO is for adults aged 18 and over."
+- scrollUntilVisible:
+    element:
+      text: "Privacy"
+- assertVisible: "Privacy"
+- scrollUntilVisible:
+    element:
+      text: "Terms"
+- assertVisible: "Terms"
+- scrollUntilVisible:
+    element:
+      text: "Security and data handling"
+- assertVisible: "Security and data handling"
+- scrollUntilVisible:
+    element:
+      text: "Delete account"
+- tapOn: "Delete account"
+- assertVisible: "Delete your account?"
+- assertVisible:
+    text: "Permanently delete account"
+    enabled: false
+- tapOn: "Type DELETE to confirm account deletion"
+- inputText: "KEEP"
+- hideKeyboard
+- assertVisible:
+    text: "Permanently delete account"
+    enabled: false
+- tapOn: "Cancel"
+- assertNotVisible: "Delete your account?"
+- tapOn: "Delete account"
+- assertVisible:
+    text: "Permanently delete account"
+    enabled: false
+- tapOn: "Type DELETE to confirm account deletion"
+- inputText: "DELETE"
+- hideKeyboard
+- assertVisible:
+    text: "Permanently delete account"
+    enabled: true
+- tapOn: "Cancel"
+- assertNotVisible: "Delete your account?"
+- assertVisible: "Delete account"

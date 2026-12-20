@@ -4,8 +4,8 @@ tags:
   - smoke
   - store-readiness
 ---
-- launchApp:
-    clearState: true
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
 - assertVisible: "Home"
 - assertVisible: "Feed"
 - assertVisible: "Watch"

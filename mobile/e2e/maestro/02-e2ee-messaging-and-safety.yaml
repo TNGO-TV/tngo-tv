@@ -4,11 +4,11 @@ tags:
   - e2ee
   - safety
 ---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
 - launchApp
 # Open Messages from top navigation bar (requires signed-in test account)
 - tapOn:
-    id: "open-messages"
-    optional: true
+    text: "Messages.*"
 - assertVisible: "Messages"
 - assertVisible: "Chats"
 - assertVisible: "Events"
