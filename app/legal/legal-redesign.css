@@ -10,14 +10,10 @@
   line-height: 1.25;
   font-weight: 700;
   color: #333333;
-  padding-top: 20px;
-  border-top: 1px solid #e2e4e2;
 }
 
 .lg-prose h2:first-child {
   margin-top: 0;
-  padding-top: 0;
-  border-top: none;
 }
 
 .lg-prose h3 {
@@ -32,11 +28,11 @@
 }
 
 .lg-prose strong {
-  color: #222222;
+  color: #111315;
 }
 
 .lg-prose a {
-  color: #4b5700;
+  color: #111315;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -57,7 +53,6 @@
   margin: 20px 0 24px;
   font-size: 14px;
   background: #ffffff;
-  border: 1px solid #e2e4e2;
 }
 
 .lg-prose th,
@@ -69,7 +64,7 @@
 }
 
 .lg-prose th {
-  background: #f7f7f7;
+  background: #f6f7f8;
   color: #333333;
   font-weight: 700;
 }

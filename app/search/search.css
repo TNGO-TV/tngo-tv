@@ -3,20 +3,20 @@
   min-height: 50px;
   padding: 12px 16px;
   background: #ffffff;
-  border: 1px solid #cfd3cf;
+  border: 1px solid #333333;
   color: #333333;
   font-size: 16px;
   box-sizing: border-box;
 }
 
 .sr-input::placeholder {
-  color: #6a706c;
+  color: #626870;
 }
 
 .sr-input:focus {
-  outline: 2px solid #4b5700;
+  outline: 2px solid #111315;
   outline-offset: 2px;
-  border-color: #4b5700;
+  border-color: #111315;
 }
 
 .sr-tabs {
@@ -29,8 +29,8 @@
   min-height: 36px;
   padding: 0 14px;
   background: #ffffff;
-  border: 1px solid #cfd3cf;
-  color: #4b504d;
+  border: 1px solid #333333;
+  color: #333333;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -39,13 +39,13 @@
 .sr-tab:hover {
   border-color: #333333;
   color: #333333;
-  background: #f7f7f7;
+  background: #f6f7f8;
 }
 
 .sr-tab-active {
   background: #c6d92c;
   border-color: #c6d92c;
-  color: #222222;
+  color: #111315;
   font-weight: 800;
 }
 
@@ -54,17 +54,16 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  color: #4b504d;
+  color: #333333;
   font-size: 14px;
 }
 
 .sr-progress {
-  accent-color: #4b5700;
+  accent-color: #111315;
 }
 
 .sr-alert {
-  border: 1px solid #e2e4e2;
-  background: #f7f7f7;
+  background: #f6f7f8;
   padding: 18px 20px;
   margin-bottom: 20px;
 }
@@ -78,12 +77,6 @@
 .sr-result-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #e2e4e2;
   background: #ffffff;
   text-decoration: none;
-  transition: border-color 120ms ease;
-}
-
-.sr-result-card:hover {
-  border-color: #4b5700;
 }

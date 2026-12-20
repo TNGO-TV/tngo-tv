@@ -18,7 +18,7 @@ export function courseFacts(course: PublishedAcademyCourse) {
 
 export function CourseCover({ src, alt = "" }: { src?: string | null; alt?: string }) {
   return src ? (
-    <div className="aspect-video overflow-hidden border-b border-tv-line bg-tv-ink">
+    <div className="aspect-video overflow-hidden bg-tv-ink">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
@@ -51,9 +51,9 @@ export function CourseCard({
   const body = (
     <div>
       <CourseCover src={course.coverUrl} alt={course.title} />
-      <div className="p-5">
+      <div className="pt-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
+          <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
             {course.academyChannelName}
           </span>
           {price && completion === undefined ? (
@@ -74,14 +74,14 @@ export function CourseCard({
   );
   if (completion !== undefined)
     return (
-      <article className="flex flex-col justify-between border border-tv-line bg-tv-panel">
+      <article className="group flex flex-col justify-between">
         <Link prefetch={false} href={href} className="hover:opacity-90">
           {body}
         </Link>
-        <div className="grid gap-3 border-t border-tv-line px-5 py-4">
+        <div className="grid gap-3 pt-4">
           <div className="flex items-center justify-between">
-            <span className="tv-mono text-[11px] text-tv-muted">Progress</span>
-            <span className="tv-mono text-[11px] font-semibold text-white">{completion}%</span>
+            <span className="tv-mono text-xs text-tv-muted">Progress</span>
+            <span className="tv-mono text-xs font-semibold text-white">{completion}%</span>
           </div>
           <progress
             className="tv-meter"
@@ -101,15 +101,11 @@ export function CourseCard({
       </article>
     );
   return (
-    <Link
-      prefetch={false}
-      href={href}
-      className="flex flex-col justify-between border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
-    >
+    <Link prefetch={false} href={href} className="group flex flex-col justify-between">
       {body}
-      <div className="flex items-center justify-between gap-2 border-t border-tv-line px-5 py-3">
-        <span className="tv-mono text-[11px] text-tv-muted">{facts || "Structured course"}</span>
-        <span className="tv-mono text-[11px] font-semibold text-tv-lime">Open →</span>
+      <div className="flex items-center justify-between gap-2 pt-3">
+        <span className="tv-mono text-xs text-tv-muted">{facts || "Structured course"}</span>
+        <span className="tv-mono text-xs font-semibold text-tv-lime">Open →</span>
       </div>
     </Link>
   );

@@ -64,9 +64,9 @@ export default function LegalIndex() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <section className="py-10 lg:py-14">
         <div className="tv-container">
-          <header className="border-b border-tv-line pb-8">
+          <header className="pb-8">
             <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-              <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
+              <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
               <span>THE TACTICAL NATION, INC.</span>
             </div>
             <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
@@ -83,11 +83,11 @@ export default function LegalIndex() {
               <Link
                 key={policy.key}
                 href={`/legal/${policy.key}`}
-                className="group flex flex-col justify-between gap-4 border border-tv-line bg-tv-panel p-6 transition-colors hover:border-tv-lime"
+                className="group flex flex-col justify-between gap-4"
               >
                 <div>
                   <span className="tv-mono text-xs font-semibold text-tv-lime">0{idx + 1}</span>
-                  <h2 className="mt-2 text-xl font-bold text-white group-hover:text-tv-lime">
+                  <h2 className="mt-2 text-xl font-bold text-white group-hover:underline">
                     {policy.title}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">
@@ -108,11 +108,7 @@ export default function LegalIndex() {
             </div>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               {SUPPLEMENTAL_NOTICES.map((notice) => (
-                <article
-                  key={notice.id}
-                  id={notice.id}
-                  className="border border-tv-line bg-tv-panel p-6"
-                >
+                <article key={notice.id} id={notice.id}>
                   <span className="tv-mono text-xs font-semibold text-tv-lime">
                     NOTICE {notice.code}
                   </span>
@@ -126,7 +122,7 @@ export default function LegalIndex() {
           {/* California Proposition 65 & Lead Exposure Warnings */}
           <section
             id="prop-65"
-            className="mt-10 border border-tv-lime/40 bg-tv-panel p-6"
+            className="mt-10 border-l-4 border-tv-lime pl-6"
             aria-label="California Proposition 65 and Lead Exposure Warnings"
           >
             <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
@@ -165,7 +161,7 @@ export default function LegalIndex() {
             </div>
           </section>
 
-          <section className="mt-10 border border-tv-line bg-tv-panel p-6">
+          <section className="mt-10">
             <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
               COMPLIANCE, LEGAL &amp; SUPPORT DESKS
             </div>

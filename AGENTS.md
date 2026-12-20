@@ -32,6 +32,23 @@ Follow the current owner order and your thread's slice queue. Read `docs/handoff
 
 ## Presentation
 
+1. **Approved Palette ONLY:**
+   - Pure Crisp White: `#FFFFFF` (subtle neutral surface tint `#F6F7F8` max — NO muddy beige/cream `#f8f7f3`, `#f1efe9`, `#f4f3ee`).
+   - Charcoal / Obsidian: `#333333` (logo charcoal), `#111315` (primary ink / dark bands), `#0E1012` (deep broadcast black), neutral muted ink `#4A4F55` / `#626870`.
+   - Exact TNGO Logo Lime: `#C6D92C` ONLY.
+2. **ZERO Olive / Baby-Puke Green — BANNED FOREVER:**
+   - NEVER darken `#C6D92C` into olive/muddy green (`#4b5700`, `#4e6100`, `#3b4600`, `#4a5b0c`, `#556b00`, `#5c6810`, `#607200`, etc.) to pass contrast on white.
+   - On white (`#FFFFFF`), ALL text, kickers, badges, borders, and links use **crisp charcoal `#111315` / `#333333`**.
+   - `#C6D92C` appears on light pages ONLY as: (a) a solid `#C6D92C` button/pill with `#111315` dark text on top, (b) a crisp solid `#C6D92C` accent bar/rule, or (c) `#C6D92C` text inside a solid `#111315` dark badge. Never `#C6D92C` or darkened olive text directly on white.
+3. **ZERO Off-Brand Lime & ZERO Glowing AI Slop:**
+   - Ban `#c8e600` and `rgba(200, 230, 0, ...)`.
+   - Ban neon lime `radial-gradient` glows, colored `box-shadow: 0 0 ...` halos, and gratuitous floating card drop-shadows.
+4. **ONE Font Family Site-Wide (`Barlow`):**
+   - No `ui-monospace`, `SFMono-Regular`, `Menlo`, `Monaco`, `Consolas`, `Segoe UI`, or `Roboto` font-family declarations in UI components (only `code, pre` may use monospace).
+   - Remove the `!important` font override hack in `app/globals.css` (lines 1122–1128) cleanly and set clean `Barlow` hierarchy via `--body` / `--display` tokens.
+5. **No Boxed-Up Wireframe Lines & Grey Tile Clutter:**
+   - Strip unnecessary 1px decorative divider boxes, nested card-inside-card borders, and muddy grey filler tiles across the pages in scope. Use clean whitespace, flat crisp surfaces, and strong typographic hierarchy instead.
+
 **Figma is retired (owner, 6 Dec 2026).** TNGO no longer uses Figma. Do not match, compare against, export from or check pages with Figma, and do not add Figma tooling. Any older note, prompt, evidence file or runbook that says otherwise is void. Pages are being redesigned in code, page by page.
 
 An empty media slot shows a neat neutral placeholder box with no size or format text. Never show wireframe words such as "Label", "Title" or "DD MON" on a page: use the real label, or a proper empty state. Use real approved material for brand slots. Preserve the product terms Flares, Flip, Hit, Miss and Bunker. Follow the owner's copy restrictions for every screen, template and email.

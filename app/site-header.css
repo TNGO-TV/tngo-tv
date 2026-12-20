@@ -20,7 +20,7 @@
   --th-ink: #ffffff;
   --th-muted: #cfd5da;
   --th-lime: #c6d92c;
-  --th-lime-hover: #d4e63b;
+  --th-lime-hover: #c6d92c;
   --th-lime-ink: #111315;
 
   position: sticky;
@@ -30,15 +30,7 @@
   background: var(--th-bg);
   border-bottom: 1px solid var(--th-border);
   color: var(--th-ink);
-  font-family:
-    "Barlow",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font-family: "Barlow", Arial, sans-serif;
   font-size: 14px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -522,7 +514,7 @@
   align-items: center;
   min-height: 44px;
   padding: 6px 4px;
-  color: #c8e600;
+  color: #c6d92c;
   font-weight: 700;
 }
 

@@ -45,23 +45,21 @@ export function CheckoutFrame({ course }: { course: PublishedAcademyCourseDetail
             <div className="grid content-start gap-6">
               <Link
                 href={`/academy/courses/${encodeURIComponent(course.slug)}`}
-                className="grid border border-tv-line bg-tv-panel hover:border-tv-lime sm:grid-cols-[240px_minmax(0,1fr)]"
+                className="grid gap-5 sm:grid-cols-[240px_minmax(0,1fr)]"
                 aria-label={course.title}
               >
                 <CourseCover src={course.coverUrl} />
-                <div className="grid content-start gap-2 p-5">
-                  <span className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
+                <div className="grid content-start gap-2">
+                  <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                     {course.academyChannelName}
                   </span>
                   <strong className="text-lg text-white">{course.title}</strong>
                   {course.instructorName ? (
                     <span className="text-xs text-tv-muted">{course.instructorName}</span>
                   ) : null}
-                  {facts ? (
-                    <span className="tv-mono text-[11px] text-tv-muted">{facts}</span>
-                  ) : null}
+                  {facts ? <span className="tv-mono text-xs text-tv-muted">{facts}</span> : null}
                   {average !== null ? (
-                    <span className="tv-mono text-[11px] text-tv-muted">
+                    <span className="tv-mono text-xs text-tv-muted">
                       {average.toFixed(1)} / 5 ({reviews.length})
                     </span>
                   ) : null}
@@ -82,9 +80,7 @@ export function CheckoutFrame({ course }: { course: PublishedAcademyCourseDetail
                       key={term}
                       className={
                         "flex justify-between gap-4 text-sm" +
-                        (term === "Total"
-                          ? " border-t border-tv-line pt-3 font-bold text-white"
-                          : "")
+                        (term === "Total" ? " pt-3 font-bold text-white" : "")
                       }
                     >
                       <dt className="text-tv-muted">{term}</dt>

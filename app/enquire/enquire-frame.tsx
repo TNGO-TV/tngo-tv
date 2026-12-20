@@ -179,9 +179,9 @@ function EnquiryForm({
 
       <main id="main-content" className="py-10 lg:py-16">
         <div className="tv-container">
-          <div className="border-b border-tv-line pb-6">
+          <div className="pb-6">
             <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-              <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
+              <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
               <span>TNGO DESK ROUTING · CONTACT</span>
             </div>
             <h1 className="mt-2 text-3xl font-bold text-white sm:text-5xl">
@@ -195,16 +195,13 @@ function EnquiryForm({
 
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
             {/* Left: Live Enquiry Form */}
-            <section
-              aria-label="Enquiry form"
-              className="border border-tv-line bg-tv-panel p-6 sm:p-8 lg:col-span-7"
-            >
+            <section aria-label="Enquiry form" className="lg:col-span-7">
               {status ? (
                 <div
                   role={reference ? "status" : "alert"}
                   className={`mb-6 border px-4 py-3 text-sm font-medium ${
                     reference
-                      ? "border-tv-lime bg-tv-raised text-tv-lime"
+                      ? "border-current text-tv-lime"
                       : "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
                   }`}
                 >
@@ -349,7 +346,7 @@ function EnquiryForm({
                   <span>{route.consent}</span>
                 </label>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-tv-line pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-5">
                   <span className="tv-mono text-xs text-tv-muted">
                     DESK: {route.label.toUpperCase()}
                   </span>
@@ -367,7 +364,7 @@ function EnquiryForm({
 
             {/* Right: Operational Desks & 3-Step Process */}
             <aside className="flex flex-col gap-6 lg:col-span-5">
-              <div className="border border-tv-line bg-tv-panel p-6">
+              <div>
                 <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   OPERATIONAL DESKS
                 </p>
@@ -382,12 +379,12 @@ function EnquiryForm({
                         onClick={() => selectIntent(option.intent)}
                         className={`flex items-center justify-between border px-4 py-3 text-left text-sm font-semibold transition-colors ${
                           active
-                            ? "border-tv-lime bg-tv-ink text-white"
-                            : "border-tv-line bg-tv-ink/60 text-tv-muted hover:border-[#4B5563] hover:text-white"
+                            ? "border-transparent bg-tv-lime text-white"
+                            : "border-transparent text-tv-muted hover:underline"
                         }`}
                       >
                         <span>{option.label}</span>
-                        <span className="tv-mono text-[11px] text-tv-lime">
+                        <span className="tv-mono text-xs text-tv-lime">
                           {active ? "SELECTED" : "SELECT"}
                         </span>
                       </button>
@@ -396,16 +393,13 @@ function EnquiryForm({
                 </div>
               </div>
 
-              <div className="border border-tv-line bg-tv-panel p-6">
+              <div>
                 <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   WHAT HAPPENS NEXT
                 </p>
                 <div className="mt-4 flex flex-col gap-4">
                   {PROCESS_STEPS.map((step) => (
-                    <div
-                      key={step.code}
-                      className="border-t border-tv-line pt-4 first:border-t-0 first:pt-0"
-                    >
+                    <div key={step.code}>
                       <span className="tv-mono text-xs font-semibold text-tv-lime">
                         {step.code}
                       </span>

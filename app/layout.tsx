@@ -94,7 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
-          href="/fonts/BarlowCondensed-700-latin.woff2"
+          href="/fonts/Barlow-700-latin.woff2"
         />
       </head>
       <body>

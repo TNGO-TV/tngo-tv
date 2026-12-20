@@ -57,9 +57,9 @@
   color: #991b1b;
 }
 .brandAccessAlert.success {
-  border-color: #c8d68a;
-  background: #f5f9e6;
-  color: #3b4600;
+  border-color: #333333;
+  background: #f6f7f8;
+  color: #111315;
 }
 .brandAccessMetrics {
   display: grid;
@@ -153,8 +153,8 @@
 .invitePanel > button,
 .oneTimeLink button,
 .rowActions button {
-  border: 1px solid #d2ef85;
-  background: #d2ef85;
+  border: 1px solid #c6d92c;
+  background: #c6d92c;
   color: #0b0d0c;
   padding: 11px 14px;
   font-weight: 850;
@@ -190,7 +190,7 @@
 .assuranceRow b {
   font-size: 8px;
   letter-spacing: 0.1em;
-  color: #3b4600;
+  color: #111315;
 }
 .assuranceRow.denied span {
   color: var(--muted);
@@ -253,8 +253,8 @@
 }
 .accessTable i.active,
 .accessTable i.accepted {
-  border-color: #c8d68a;
-  color: #3b4600;
+  border-color: #333333;
+  color: #111315;
 }
 .accessTable i.suspended,
 .accessTable i.pending {

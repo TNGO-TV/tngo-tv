@@ -637,7 +637,7 @@ export function BrandOnboardingForm() {
                 {products.slice(0, 4).map((p, i) => (
                   <div className="bo-preview-item" key={i}>
                     <div style={{ fontWeight: 800 }}>{p.title || `Featured Gear #${i + 1}`}</div>
-                    <div style={{ marginTop: 4, fontWeight: 700, color: "#4f5b00" }}>
+                    <div style={{ marginTop: 4, fontWeight: 700, color: "#111315" }}>
                       {p.price ? `$${p.price.replace(/^\$/, "")}` : "$0.00"}
                     </div>
                   </div>

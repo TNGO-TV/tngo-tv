@@ -10,7 +10,7 @@
   margin: 0 auto;
   padding: 0 64px 48px;
   color: var(--guide-paper);
-  font-family: var(--body), sans-serif;
+  font-family: var(--body);
   line-height: 1.6;
 }
 
@@ -49,7 +49,7 @@
   line-height: 1.15;
 }
 .brandSetupGuide h3 {
-  font-family: var(--body), sans-serif;
+  font-family: var(--body);
   font-size: 18px;
   line-height: 1.35;
 }

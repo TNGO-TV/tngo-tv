@@ -29,9 +29,9 @@
   display: inline-block;
   margin-top: 6px;
   padding: 6px 14px;
-  border: 1px solid rgb(200 230 0 / 0.4);
+  border: 1px solid #c6d92c;
   border-radius: 6px;
-  background: rgb(200 230 0 / 0.08);
+  background: #111315;
   color: var(--color-tv-lime);
   font-family: var(--font-tv-mono);
   font-size: 24px;

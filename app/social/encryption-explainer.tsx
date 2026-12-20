@@ -9,7 +9,7 @@ export function EncryptionExplainer() {
       style={{ padding: 24, maxWidth: 800, marginInline: "auto" }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <TngoE2eeLockIcon color="#4B5700" />
+        <TngoE2eeLockIcon color="#111315" />
         <h1 id="social-security-heading">Zero-Access Encryption Explained</h1>
       </div>
       <h2>End-to-End Encrypted Messaging</h2>
@@ -28,7 +28,7 @@ export function EncryptionExplainer() {
         database. Deleting your account wipes your local device keys and encrypted history.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <TngoDisappearingTimerIcon color="#4B5700" />
+        <TngoDisappearingTimerIcon color="#111315" />
         <h2>Zero Server Chat History &amp; 14-Day Offline Relay</h2>
       </div>
       <p>

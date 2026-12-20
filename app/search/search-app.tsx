@@ -52,9 +52,9 @@ export function SearchApp() {
   return (
     <main id="main-content" className="tv-surface tv-surface-light">
       <section className="tv-container py-10 lg:py-14">
-        <header className="border-b border-tv-line pb-8">
+        <header className="pb-8">
           <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-            <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
+            <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
             <span>TNGO CATALOGUE SEARCH</span>
           </div>
           <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">Search</h1>
@@ -145,7 +145,7 @@ export function SearchApp() {
                 data-kind={item.kind}
                 data-tv-focus=""
               >
-                <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+                <div className="aspect-video w-full overflow-hidden bg-tv-ink">
                   {item.image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -159,11 +159,11 @@ export function SearchApp() {
                     />
                   ) : null}
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-4">
-                  <span className="tv-mono text-[10px] font-semibold uppercase tracking-wider text-tv-lime">
+                <div className="flex flex-1 flex-col gap-2 pt-4">
+                  <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                     {item.kind}
                   </span>
-                  <h2 className="text-base font-bold leading-snug text-white group-hover:text-tv-lime">
+                  <h2 className="text-base font-bold leading-snug text-white group-hover:underline">
                     {item.title}
                   </h2>
                 </div>
@@ -172,7 +172,7 @@ export function SearchApp() {
           </div>
 
           {engaged && !loading && !error && items.length === 0 ? (
-            <div className="mt-4 border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
+            <div className="mt-4 p-8 text-center text-sm text-tv-muted">
               {query.trim()
                 ? `No matching results for “${query.trim()}”.`
                 : "Type a keyword to search films, courses, brands, and news."}

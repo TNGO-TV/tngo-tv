@@ -7,14 +7,12 @@
 }
 .acQuiz,
 .acQuizResult {
-  --text: #111412;
+  --text: #111315;
   --panel: #ffffff;
   --border: #dfe3dc;
-  --accent: #4b5700;
+  --accent: #111315;
   background: #ffffff;
-  color: #111412;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  color: #111315;
   padding: 32px;
 }
 .acQuizResult strong {
@@ -46,8 +44,8 @@
 .acHotspot {
   position: absolute;
   max-width: 40%;
-  background: var(--accent) !important;
-  color: var(--deep) !important;
+  background: #c6d92c !important;
+  color: #111315 !important;
 }
 .acSecondVideo {
   position: absolute;
@@ -157,8 +155,8 @@
   position: absolute;
   transform: translate(-50%, -50%);
   font-size: 24px;
-  color: var(--ink);
-  background: var(--accent);
+  color: #111315;
+  background: #c6d92c;
   border-radius: 50%;
   line-height: 1;
   width: 24px;

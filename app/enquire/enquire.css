@@ -14,7 +14,7 @@
 .enq-textarea {
   width: 100%;
   background-color: #ffffff;
-  border: 1px solid #cfd3cf;
+  border: 1px solid #333333;
   color: #333333;
   font-family: inherit;
   font-size: 14px;
@@ -24,8 +24,9 @@
 .enq-input:focus,
 .enq-select:focus,
 .enq-textarea:focus {
-  outline: none;
-  border-color: #4b5700;
+  outline: 2px solid #111315;
+  outline-offset: 2px;
+  border-color: #111315;
 }
 .enq-textarea {
   min-height: 132px;
@@ -35,7 +36,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: #4b504d;
+  color: #333333;
   font-size: 13px;
   line-height: 1.5;
   cursor: pointer;
@@ -45,5 +46,5 @@
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  accent-color: #4b5700;
+  accent-color: #111315;
 }

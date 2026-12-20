@@ -70,7 +70,8 @@
 }
 .taTile:hover .taMedia,
 .taTile:focus-visible .taMedia {
-  box-shadow: 0 0 0 2px var(--accent);
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 .taTile:focus-visible {
   outline: none;
@@ -128,8 +129,7 @@
   border-radius: 8px;
 }
 .acPlacecard .taMedia {
-  background: linear-gradient(150deg, #dce1d7, #e8ebe3);
-  border: 1px solid #bcc4b7;
+  background: #f6f7f8;
   border-radius: 8px;
   width: 100%;
   box-sizing: border-box;
