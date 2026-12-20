@@ -5,9 +5,9 @@ import {
   closeChannelNavigation,
 } from "./dashboard-hardening-navigation.mjs";
 
-export async function checkChannelStudio(page, origin) {
+export async function checkChannelStudio(page, origin, request = page.request) {
   for (const path of ["/brand-access", "/studio/brand-access"]) {
-    const response = await page.request.get(origin + path, { maxRedirects: 0 });
+    const response = await request.get(origin + path, { maxRedirects: 0 });
     assert.equal(response.status(), 404, path);
   }
   const response = await page.goto(origin + "/brand-studio?channel=archon-firearms", {

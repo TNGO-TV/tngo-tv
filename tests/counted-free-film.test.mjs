@@ -23,6 +23,11 @@ test("signed-out film playback appears once in Channel Studio's free audience li
   const browser = await launchMediaBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const guest = await browser.newPage();
+  const failedRequests = [];
+  guest.on("response", (response) => {
+    if (response.status() >= 400)
+      failedRequests.push({ path: new URL(response.url()).pathname, status: response.status() });
+  });
   const ownerPage = await browser.newPage();
   await worker.configure(ownerPage.context(), owner);
   const published = await worker
@@ -53,7 +58,12 @@ test("signed-out film playback appears once in Channel Studio's free audience li
     }),
   );
   for (let play = 0; play < 2; play++) {
-    await playSignedOutFilm(guest, worker.origin + film.route, { confirmAge: play === 0 });
+    try {
+      await playSignedOutFilm(guest, worker.origin + film.route, { confirmAge: play === 0 });
+    } catch (error) {
+      console.error("Counted-film failed response paths:", JSON.stringify(failedRequests));
+      throw error;
+    }
     await expectChannelViewCounts(ownerPage, studioUrl, { free: 1, member: 0 });
   }
 });

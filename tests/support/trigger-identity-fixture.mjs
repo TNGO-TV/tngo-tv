@@ -17,6 +17,7 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   function token(sub, claims = {}) {
     const now = Math.floor(Date.now() / 1000);
+    const account = users.get(sub);
     const data =
       encode({ alg: "RS256", typ: "JWT", kid }) +
       "." +
@@ -29,6 +30,11 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
         iat: now,
         nbf: now - 1,
         exp: now + 3600,
+        ...Object.fromEntries(
+          ["banned", "locked", "email_verified"]
+            .filter((key) => typeof account?.[key] === "boolean")
+            .map((key) => [key, account[key]]),
+        ),
         ...claims,
       });
     return data + "." + sign("RSA-SHA256", Buffer.from(data), privateKey).toString("base64url");

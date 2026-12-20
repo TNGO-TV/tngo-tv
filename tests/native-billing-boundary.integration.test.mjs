@@ -72,10 +72,10 @@ test("Worker billing paths authenticate before actual migrated-D1 route dispatch
     "/api/webhooks/stripe-academy",
   ])
     assert.equal(boundary.isCustomerPath(path), false, path);
-  signedIn = true;
+  const replacement = await identity.session("user_Billing");
   const req = new Request("https://tngo.tv/api/billing/bookings", {
     method: "POST",
-    headers: { "content-type": "application/json", cookie: "__session=fixture" },
+    headers: { "content-type": "application/json", cookie: replacement.cookie },
     body: JSON.stringify({
       action: "book",
       slotId: "missing",

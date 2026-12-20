@@ -116,15 +116,15 @@ test("revoked sessions, signed-out and unverified/banned accounts cannot read or
     };
     for (const state of ["signed-out", "revoked", "banned", "locked", "unverified"]) {
       f.revoked.clear();
-      await f.signIn("A");
-      const profile = f.profilesBySubject.user_personalA;
+      const profile = f.issuerAccounts.get("user_personalA");
       profile.banned = false;
       profile.locked = false;
-      profile.emailAddresses[0].verification.status = "verified";
+      profile.email_verified = true;
+      await f.signIn("A");
       if (state === "revoked") f.revoked.add("fixture_A");
       if (state === "banned") profile.banned = true;
       if (state === "locked") profile.locked = true;
-      if (state === "unverified") profile.emailAddresses[0].verification.status = "unverified";
+      if (state === "unverified") profile.email_verified = false;
       for (const [path, method, body] of [
         ["/api/account/community-profile", "GET"],
         ["/api/account/community-profile", "PUT", input],

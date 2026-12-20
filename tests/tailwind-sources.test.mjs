@@ -97,7 +97,12 @@ test("the site layout ships every Tailwind utility detected independently across
   const expected = utilityClasses(compiler.build(candidates));
   assert.ok(expected.size, "The independent app scan generated utility selectors");
   const assets = join(root, client, "assets");
-  const layouts = readdirSync(assets).filter((name) => /^site-layout-.*\.css$/.test(name));
+  // Entry-aware chunking keeps the Worker viewport dependency out of layout.
+  // Its entry-reachability suffix changes the filename, not the requirement
+  // that exactly one site layout stylesheet contains every app utility.
+  const layouts = readdirSync(assets).filter((name) =>
+    /^site-layout(?:~[^.]+)?-[^.]+\.css$/.test(name),
+  );
   assert.equal(layouts.length, 1);
   const actual = utilityClasses(readFileSync(join(assets, layouts[0]), "utf8"));
   assert.deepEqual(

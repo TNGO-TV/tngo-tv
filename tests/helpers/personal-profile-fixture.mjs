@@ -101,30 +101,11 @@ export async function personalProfileFixture() {
   const profiles = await load("app/api/account/community-profile/route.ts", deps);
   const verifications = await load("app/api/account/community-verification/route.ts", deps);
   const newsletter = await load("app/api/v1/newsletter-preferences/route.ts", deps);
-  const profilesBySubject = Object.fromEntries(
-    ["A", "B"].map((name) => [
-      "user_personal" + name,
-      {
-        id: "user_personal" + name,
-        banned: false,
-        locked: false,
-        primaryEmailAddressId: "email_" + name,
-        emailAddresses: [
-          {
-            id: "email_" + name,
-            emailAddress: "personal-" + name.toLowerCase() + "@fixture.test",
-            verification: { status: "verified" },
-          },
-        ],
-        firstName: "Private",
-        lastName: "Legal " + name,
-      },
-    ]),
-  );
+  const subjects = ["user_personalA", "user_personalB"];
   const revoked = new Set();
   const identity = await isolatedTriggerBoundary({
     context,
-    subjects: Object.keys(profilesBySubject),
+    subjects,
     db,
   });
   const { env } = identity,
@@ -243,7 +224,7 @@ export async function personalProfileFixture() {
     save,
     snapshot,
     revoked,
-    profilesBySubject,
+    issuerAccounts: identity.issuer.users,
     signIn,
     failReads(value) {
       readFailure = value;

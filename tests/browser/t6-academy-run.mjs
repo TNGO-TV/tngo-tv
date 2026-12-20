@@ -44,7 +44,12 @@ async function write(page, path, action, predicate = () => true) {
     ),
     action(),
   ]);
-  if (!response.ok()) console.error("Academy write response status: " + response.status());
+  if (!response.ok()) {
+    const code = (await response.json().catch(() => ({}))).error;
+    console.error("Academy write response status: " + response.status());
+    if (typeof code === "string" && /^[A-Z_]{1,80}$/.test(code))
+      console.error("Academy write response code: " + code);
+  }
   assert.ok(response.ok(), stage + " HTTP " + response.status());
   return response;
 }

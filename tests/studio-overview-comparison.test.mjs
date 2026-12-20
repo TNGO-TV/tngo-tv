@@ -20,7 +20,7 @@ test("selected channel and unsaved Description determine the Overview comparison
     try {
       await worker.configure(context, owner);
       const page = await context.newPage();
-      await checkChannelStudio(page, worker.origin);
+      await checkChannelStudio(page, worker.origin, worker.request(context));
       for (const [channel, offersZinzan] of [
         ["local-other-brand", false],
         ["pof-usa", true],
