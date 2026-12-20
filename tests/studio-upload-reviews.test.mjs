@@ -16,7 +16,7 @@ test("only an owner can grant explicit publisher trust", async (t) => {
   const patch = (email, origin = "https://fixture.test") =>
     asCustomer(
       email,
-      "account_owner",
+      email === "owner@fixture.test" ? "clerk:fixture-owner" : "clerk:fixture-visitor",
       () =>
         route.PATCH(
           new Request("https://fixture.test/api/trust", {

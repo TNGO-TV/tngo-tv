@@ -1,7 +1,12 @@
 import { requireStudioOwner } from "../../../../../lib/server/studio";
 import { getD1 } from "../../../../../db";
 import { normalizeUserCode, sha256Hex } from "../../../../../lib/server/crypto";
-import { apiError, requireSameOrigin, requestId } from "../../../../../lib/server/request";
+import {
+  apiError,
+  actorUserId,
+  requireSameOrigin,
+  requestId,
+} from "../../../../../lib/server/request";
 
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
@@ -89,14 +94,14 @@ export async function POST(request: Request) {
       .prepare(
         `
         INSERT INTO devices
-          (id, user_email, device_identifier, platform, device_name, token_hash,
+          (id, user_email, account_user_id, device_identifier, platform, device_name, token_hash,
            status, token_expires_at, created_at, updated_at)
-        SELECT ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?
+        SELECT ?, '', ?, ?, ?, ?, ?, 'active', ?, ?, ?
         WHERE EXISTS (
           SELECT 1 FROM device_authorizations
           WHERE id = ? AND status = 'approved' AND approval_marker = ?
         )
-        ON CONFLICT(user_email, device_identifier) DO UPDATE SET
+        ON CONFLICT(account_user_id, device_identifier) WHERE account_user_id IS NOT NULL DO UPDATE SET
           platform = excluded.platform,
           device_name = excluded.device_name,
           token_hash = excluded.token_hash,
@@ -107,7 +112,7 @@ export async function POST(request: Request) {
       )
       .bind(
         deviceId,
-        auth.actor,
+        actorUserId(),
         activation.deviceIdentifier,
         activation.platform,
         activation.deviceName,

@@ -94,7 +94,6 @@ export async function createD1Checkout(input: {
     ui_mode: "elements",
     return_url: `${accountSiteOrigin()}/academy/purchase/${encodeURIComponent(c.id)}?session_id={CHECKOUT_SESSION_ID}`,
     client_reference_id: id,
-    customer_email: input.email,
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(order.amount_minor),
     "line_items[0][price_data][product_data][name]": c.title.slice(0, 200),
@@ -110,6 +109,8 @@ export async function createD1Checkout(input: {
     "payment_intent_data[metadata][course_id]": c.id,
     "payment_intent_data[metadata][account_user_id]": input.accountUserId,
   });
+  if (input.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email))
+    body.set("customer_email", input.email);
   const s = order.stripe_session_id
     ? await sessionRequest(`/${encodeURIComponent(order.stripe_session_id)}`)
     : await sessionRequest("", body, id);

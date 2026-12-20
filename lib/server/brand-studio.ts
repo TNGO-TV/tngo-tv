@@ -91,7 +91,7 @@ export async function brandStudioAccessForEmail(
   accountUserId = "",
 ): Promise<BrandStudioPrincipal | null> {
   const actor = email.trim().toLowerCase();
-  if (!actor) return null;
+  if (!accountUserId) return null;
 
   const db = getD1();
   const owner = ownerIdentityAllowed(actor, accountUserId)
@@ -100,12 +100,12 @@ export async function brandStudioAccessForEmail(
           `
       SELECT 1 AS allowed
       FROM organization_memberships
-      WHERE organization_id = 'org_tngo' AND user_email = ?
+      WHERE organization_id = 'org_tngo' AND account_user_id = ?
         AND status = 'active' AND role IN ('owner', 'platform_owner')
       LIMIT 1
     `,
         )
-        .bind(actor)
+        .bind(accountUserId)
         .first<{ allowed: number }>()
     : null;
 
@@ -153,13 +153,12 @@ export async function brandStudioAccessForEmail(
            AND workspace.organization_id = c.organization_id
            AND workspace.status = 'active'
           WHERE cm.organization_id = 'org_tngo'
-            AND cm.user_email = ?
             AND cm.account_user_id = ?
             AND cm.status = 'active'
           ORDER BY c.name ASC
         `,
       )
-      .bind(actor, accountUserId)
+      .bind(accountUserId)
       .all<{
         id: string;
         slug: string;
@@ -191,7 +190,7 @@ export async function requireBrandStudio(request: Request, options: { sameOrigin
   }
 
   const actor = actorEmail();
-  if (!actor) {
+  if (!actorUserId()) {
     return {
       principal: null,
       response: apiError(
@@ -336,8 +335,8 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
       INSERT INTO channel_audit_events
         (id, organization_id, channel_id, actor_email, actor_role, action,
          entity_type, entity_id, request_id, payload_json, payload_sha256,
-         occurred_at, created_at)
-      SELECT ?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${guardClause}
+         occurred_at, created_at, actor_account_user_id)
+      SELECT ?, 'org_tngo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${guardClause}
     `,
     )
     .bind(
@@ -353,6 +352,7 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
       payloadSha256,
       now,
       now,
+      typeof actorUserId === "function" ? actorUserId() || null : null,
       ...(input.guard?.binds ?? []),
     );
   return statement;

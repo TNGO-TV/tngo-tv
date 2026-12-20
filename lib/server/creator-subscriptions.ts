@@ -53,7 +53,7 @@ function assertAccount(user: Account) {
     !actual ||
     actual.accountUserId !== user.accountUserId ||
     actual.email !== user.email ||
-    !/^clerk:user_[A-Za-z0-9]+$/.test(user.accountUserId) ||
+    !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(user.accountUserId) ||
     user.accountUserId.length > 200
   )
     throw new CommerceError("ACCOUNT_REQUIRED", 401);
@@ -61,12 +61,12 @@ function assertAccount(user: Account) {
 const creatorFrom = `FROM channels c JOIN channel_memberships m ON m.channel_id=c.id AND m.organization_id=c.organization_id
  JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id
  WHERE c.organization_id='org_tngo' AND c.channel_type='creator' AND c.verification_status='verified'
- AND c.publishing_status='active' AND w.status='active' AND m.account_user_id=? AND m.user_email=?
+ AND c.publishing_status='active' AND w.status='active' AND m.account_user_id=?
  AND m.role IN ('brand_admin','brand_editor') AND m.status='active'`;
 async function creatorChannel(db: Database, user: Account) {
   return db
     .prepare("SELECT c.id " + creatorFrom + " ORDER BY c.id LIMIT 1")
-    .bind(user.accountUserId, user.email)
+    .bind(user.accountUserId)
     .first<{ id: string }>();
 }
 export async function loadCreatorSubscription(db: Database, id: string) {
@@ -183,7 +183,6 @@ export async function startCreatorSubscription(db: Database, user: Account, inpu
             at,
             at,
             user.accountUserId,
-            user.email,
             channel.id,
           ),
         ...auditAndOutbox(
@@ -222,7 +221,7 @@ export async function startCreatorSubscription(db: Database, user: Account, inpu
   if (
     !(await db
       .prepare("SELECT c.id " + creatorFrom + " AND c.id=?")
-      .bind(user.accountUserId, user.email, row.channel_id)
+      .bind(user.accountUserId, row.channel_id)
       .first())
   )
     throw new CommerceError("CREATOR_MEMBERSHIP_REQUIRED", 403);

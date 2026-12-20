@@ -86,7 +86,13 @@ async function boundary(request: Request | undefined, action: () => Promise<Resp
 async function authority(target: PolicyTarget) {
   const context = getCustomerContext();
   const user = context?.user;
-  if (!user || user.provider !== "clerk" || !/^clerk:user_[A-Za-z0-9]+$/.test(user.accountUserId))
+  if (
+    !user ||
+    !(
+      (user.provider === "clerk" && /^clerk:user_[A-Za-z0-9]+$/.test(user.accountUserId)) ||
+      (user.provider === "trigger" && /^trigger:[A-Za-z0-9._:-]+$/.test(user.accountUserId))
+    )
+  )
     fail("POLICY_SESSION_REQUIRED", 401);
   const db = getD1();
   if (target.purpose === "account")
@@ -108,14 +114,13 @@ async function authority(target: PolicyTarget) {
     fail("POLICY_INVALID_INPUT", 400);
   const sql = `EXISTS (SELECT 1 FROM channels c JOIN channel_studio_workspaces w ON w.channel_id=c.id AND w.organization_id=c.organization_id AND w.status='active'
     WHERE c.slug=? AND c.organization_id='org_tngo' AND (
-      EXISTS (SELECT 1 FROM channel_memberships m WHERE m.channel_id=c.id AND m.organization_id=c.organization_id AND m.account_user_id=? AND m.user_email=? AND m.status='active' AND m.role='brand_admin')
-      OR (?=1 AND EXISTS (SELECT 1 FROM organization_memberships m WHERE m.organization_id=c.organization_id AND m.user_email=? AND m.status='active' AND m.role IN ('owner','platform_owner')))))`;
+      EXISTS (SELECT 1 FROM channel_memberships m WHERE m.channel_id=c.id AND m.organization_id=c.organization_id AND m.account_user_id=? AND m.status='active' AND m.role='brand_admin')
+      OR (?=1 AND EXISTS (SELECT 1 FROM organization_memberships m WHERE m.organization_id=c.organization_id AND m.account_user_id=? AND m.status='active' AND m.role IN ('owner','platform_owner')))))`;
   const args = [
     target.channelSlug,
     user.accountUserId,
-    user.email,
     context?.canUseOwnerMembership ? 1 : 0,
-    user.email,
+    user.accountUserId,
   ];
   const channel = await db
     .prepare(`SELECT id, organization_id FROM channels WHERE slug=? AND ${sql}`)

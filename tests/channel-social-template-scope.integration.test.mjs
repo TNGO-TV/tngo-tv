@@ -254,15 +254,29 @@ test("0024 to 0058 upgrade preserves existing Brand/Originals rows and independe
     .all();
   for (const file of files.filter((f) => Number(f.slice(0, 4)) > 24))
     raw.exec(await readFile("drizzle/" + file, "utf8"));
-  assert.deepEqual(raw.prepare("SELECT * FROM channel_social_links ORDER BY id").all(), rows);
   assert.deepEqual(
-    raw
-      .prepare(
-        "SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ('channel_social_links_public_brand_insert','channel_social_links_public_brand_update','channel_social_links_platform_owner_public_insert','channel_social_links_platform_owner_public_update') ORDER BY name",
-      )
-      .all(),
-    guards,
+    raw.prepare("SELECT * FROM channel_social_links ORDER BY id").all(),
+    rows.map((row) => Object.assign(Object.create(null), row, { actor_account_user_id: null })),
   );
+  const upgradedGuards = raw
+    .prepare(
+      "SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ('channel_social_links_public_brand_insert','channel_social_links_public_brand_update','channel_social_links_platform_owner_public_insert','channel_social_links_platform_owner_public_update') ORDER BY name",
+    )
+    .all();
+  assert.deepEqual(
+    upgradedGuards.map((guard) => guard.name),
+    guards.map((guard) => guard.name),
+  );
+  for (const guard of upgradedGuards) {
+    if (guard.name.includes("platform_owner")) {
+      assert.match(guard.sql, /m\.account_user_id = NEW\.actor_account_user_id/);
+      assert.doesNotMatch(guard.sql, /m\.user_email/);
+    } else
+      assert.deepEqual(
+        guard,
+        guards.find((prior) => prior.name === guard.name),
+      );
+  }
   social(raw, "creator-after-upgrade", "old-creator");
   seedChannel(raw, "new-business", "business");
   social(raw, "business-after-upgrade", "new-business");

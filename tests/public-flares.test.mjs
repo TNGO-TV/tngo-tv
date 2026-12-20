@@ -1,3 +1,4 @@
+import { asCustomer } from "./helpers/customer-context.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { load, insert } from "./helpers/studios-fixture.mjs";
@@ -184,12 +185,18 @@ test("discovery rechecks current Creator profile, original custody, exact media 
     [
       "profile",
       (f) =>
-        f.profiles.reviewBrandPublicProfile(
-          f.channel.slug,
+        asCustomer(
           "owner@fixture.test",
-          f.request,
-          { expectedVersion: 2, action: "withdraw" },
-          "creator",
+          "account_owner",
+          () =>
+            f.profiles.reviewBrandPublicProfile(
+              f.channel.slug,
+              "owner@fixture.test",
+              f.request,
+              { expectedVersion: 2, action: "withdraw" },
+              "creator",
+            ),
+          true,
         ),
     ],
     [

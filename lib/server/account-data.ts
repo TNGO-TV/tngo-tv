@@ -7,7 +7,14 @@ export async function accountTables(db: D1Database) {
   return new Set((result.results ?? []).map((row) => row.name));
 }
 const directAccountTables = [
+  "account_identity_bindings",
   "account_preferences",
+  "newsletter_preferences",
+  "devices",
+  "playback_progress",
+  "playback_progress_events",
+  "playback_sessions",
+  "organization_memberships",
   "community_member_profiles",
   "community_verifications",
   "community_verification_audit",
@@ -38,20 +45,9 @@ export function ownedAccountScopes(
   const scopes: AccountScope[] = directAccountTables
     .filter((table) => tables.has(table))
     .map((table) => ({ table, where: "account_user_id=?", values: [user.accountUserId] }));
-  for (const table of [
-    "newsletter_preferences",
-    "invitation_waitlist",
-    "invitation_delivery_queue",
-  ])
-    if (tables.has(table)) scopes.push({ table, where: "email=?", values: [user.email] });
-  for (const table of [
-    "devices",
-    "playback_progress",
-    "playback_progress_events",
-    "playback_sessions",
-    "organization_memberships",
-  ])
-    if (tables.has(table)) scopes.push({ table, where: "user_email=?", values: [user.email] });
+  for (const table of ["invitation_waitlist", "invitation_delivery_queue"])
+    if (user.email && tables.has(table))
+      scopes.push({ table, where: "email=?", values: [user.email] });
   for (const table of ["sponsor_billing_orders", "advertising_accounting_contracts"])
     if (tables.has(table))
       scopes.push({ table, where: "sponsor_account_user_id=?", values: [user.accountUserId] });
@@ -63,8 +59,8 @@ export function ownedAccountScopes(
   if (tables.has("course_leads"))
     scopes.push({
       table: "course_leads",
-      where: "account_user_id=? OR email=?",
-      values: [user.accountUserId, user.email],
+      where: "account_user_id=?",
+      values: [user.accountUserId],
     });
   if (tables.has("enrolments"))
     for (const table of ["lesson_progress", "quiz_attempts", "certificates", "course_reviews"])
@@ -78,6 +74,7 @@ export function ownedAccountScopes(
 }
 /** These contain private member data, not immutable financial or shared publication evidence. */
 export const privatePurgeOrder = [
+  "account_identity_bindings",
   "lesson_progress",
   "quiz_attempts",
   "certificates",
@@ -124,11 +121,19 @@ export async function remainingAccountData(
     const conditions: string[] = [],
       values: string[] = [];
     for (const column of columns) {
-      conditions.push(`"${column.name}" IN (?,?)`);
-      values.push(user.accountUserId, user.email);
+      conditions.push(`"${column.name}" = ?`);
+      values.push(user.accountUserId);
+      if (user.email) {
+        conditions.push(`"${column.name}" = ?`);
+        values.push(user.email);
+      }
       if (/_json|snapshot|payload/.test(column.name)) {
-        conditions.push(`instr("${column.name}",?)>0 OR instr("${column.name}",?)>0`);
-        values.push(user.accountUserId, user.email);
+        conditions.push(`instr("${column.name}",?)>0`);
+        values.push(user.accountUserId);
+        if (user.email) {
+          conditions.push(`instr("${column.name}",?)>0`);
+          values.push(user.email);
+        }
       }
     }
     const row = await db

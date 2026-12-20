@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
-import { checkerSessions } from "../scripts/local-sessions.mjs";
+import { checkerSessions, checkerAccountId } from "../scripts/local-sessions.mjs";
 import { publicWorker } from "./helpers/public-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
+import { bindingPlan } from "../scripts/account-id-binding-plan.mjs";
 
 test("signed-in profile draft saves return 200 with one version and audit; stale replays return 409", async (t) => {
   const owner = { id: "fixture_owner", email: "owner@tngo.test" };
-  const sessions = checkerSessions([owner]);
+  const outsider = { id: "fixture_other", email: owner.email };
+  const sessions = checkerSessions([owner, outsider]);
+  sessions.bindings.TNGO_CLERK_OWNER_USER_ID += "," + checkerAccountId(outsider).slice(6);
   const worker = await publicWorker(t, sessions.bindings, process.cwd(), sessions.outbound);
   const db = await worker.getD1Database("DB");
   await db
     .prepare(
-      "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES ('draft-owner','org_tngo',?,'owner','active')",
+      "INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status) VALUES ('draft-owner','org_tngo',?,NULL,'owner','active')",
     )
     .bind(owner.email)
     .run();
@@ -39,7 +42,61 @@ test("signed-in profile draft saves return 200 with one version and audit; stale
   const { origin } = await worker.ready;
   await sessions.configure(context, origin, owner);
   const url = origin + "/api/brand-studio/channels/" + slug + "/public-profile";
+  const attempt = (client) =>
+    client.request.post(url, {
+      headers: { origin },
+      data: {
+        expectedVersion: 0,
+        description: "Unbound attempt",
+        officialContactUrl: "https://example.test/contact",
+        recipients: [],
+      },
+    });
+  assert.equal(
+    (await attempt(context)).status(),
+    403,
+    "matching verified contact cannot claim an unbound membership",
+  );
+  const reviewed = {
+    table: "organization_memberships",
+    recordId: "draft-owner",
+    accountUserId: checkerAccountId(owner),
+    evidenceReference: "review:explicit-owner-proof",
+  };
+  const statements = (entries) =>
+    bindingPlan(entries)
+      .split("\n")
+      .slice(1, -2)
+      .map((sql) => db.prepare(sql));
+  await db.batch(statements([reviewed]));
+  await db.batch(statements([reviewed]));
+  assert.equal(
+    await db.prepare("SELECT count(*) AS n FROM account_identity_bindings").first("n"),
+    1,
+  );
+  await assert.rejects(
+    db.batch(statements([{ ...reviewed, accountUserId: checkerAccountId(outsider) }])),
+  );
+  assert.equal(
+    await db
+      .prepare("SELECT account_user_id FROM organization_memberships WHERE id='draft-owner'")
+      .first("account_user_id"),
+    checkerAccountId(owner),
+  );
+  const otherContext = await browser.newContext();
+  await sessions.configure(otherContext, origin, outsider);
+  assert.equal(
+    (await attempt(otherContext)).status(),
+    403,
+    "another allowlisted subject with the same contact is not the owner",
+  );
   for (const expectedVersion of [0, 1]) {
+    if (expectedVersion === 1) {
+      await db
+        .prepare("UPDATE organization_memberships SET user_email='' WHERE id='draft-owner'")
+        .run();
+      assert.equal((await attempt(otherContext)).status(), 403);
+    }
     const draft = {
       expectedVersion,
       description: "Local draft " + (expectedVersion + 1),

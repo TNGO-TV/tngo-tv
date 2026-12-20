@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../../lib/server/request";
 import { getD1 } from "../../../../../db";
 import { sha256Hex } from "../../../../../lib/server/crypto";
 import { validatePartnerMessageInput } from "../../../../../lib/domain/partner-messages";
@@ -138,7 +139,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
           AND EXISTS (
             SELECT 1 FROM organization_memberships om
-            WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
+            WHERE om.organization_id = partner_messages.organization_id AND om.account_user_id = ?
               AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
           )
       `,
@@ -168,7 +169,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         messageId,
         auth.organizationId,
         expectedVersion,
-        auth.actor,
+        actorUserId(),
       ),
     db
       .prepare(
@@ -269,7 +270,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         WHERE id = ? AND organization_id = ? AND version = ? AND status != 'deleted'
           AND EXISTS (
             SELECT 1 FROM organization_memberships om
-            WHERE om.organization_id = partner_messages.organization_id AND om.user_email = ?
+            WHERE om.organization_id = partner_messages.organization_id AND om.account_user_id = ?
               AND om.status = 'active' AND om.role IN ('owner', 'platform_owner')
           )
       `,
@@ -282,7 +283,7 @@ export async function DELETE(request: Request, context: RouteContext) {
         messageId,
         auth.organizationId,
         expectedVersion,
-        auth.actor,
+        actorUserId(),
       ),
     db
       .prepare(

@@ -16,11 +16,11 @@ export function artworkMutationAuthority(
         AND ${
           owner
             ? `EXISTS(SELECT 1 FROM organization_memberships m WHERE m.organization_id=c.organization_id
-          AND m.user_email=? AND m.status='active' AND m.role IN ('owner','platform_owner'))`
+          AND m.account_user_id=? AND m.status='active' AND m.role IN ('owner','platform_owner'))`
             : `EXISTS(SELECT 1 FROM channel_memberships m WHERE m.organization_id=c.organization_id AND m.channel_id=c.id
-          AND m.user_email=? AND m.account_user_id=? AND m.status='active' AND m.role IN ('brand_admin','brand_editor'))`
+          AND m.account_user_id=? AND m.status='active' AND m.role IN ('brand_admin','brand_editor'))`
         })`,
-    binds: [channelId, actor, ...(owner ? [] : [accountUserId])],
+    binds: [channelId, accountUserId],
   };
 }
 /** Assert durable artwork and audit receipts inside the same batch; failure rolls back every SQL write. */

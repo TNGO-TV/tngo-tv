@@ -593,7 +593,8 @@ test("the canonical Channel Studio route exposes one template, exact artwork spe
   assert.match(workspaceRoute, /'pending', 'draft'/);
   assert.match(workspaceRoute, /'active', 'standard_channel_v1', 1/);
   assert.match(authorization, /workspace\.status = 'active'/);
-  assert.match(authorization, /cm\.user_email = \?[\s\S]*cm\.account_user_id = \?/);
+  assert.match(authorization, /cm\.account_user_id = \?/);
+  assert.doesNotMatch(authorization, /cm\.user_email = \?/);
 
   assert.match(
     artworkRoute,

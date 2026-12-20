@@ -7,7 +7,13 @@ export async function requireInvitationOwner(
   options: { sameOrigin?: boolean } = {},
 ) {
   const user = getCustomerContext()?.user;
-  if (!user || user.provider !== "clerk" || !user.accountUserId.startsWith("clerk:"))
+  if (
+    !user ||
+    !(
+      (user.provider === "clerk" && user.accountUserId.startsWith("clerk:")) ||
+      (user.provider === "trigger" && user.accountUserId.startsWith("trigger:"))
+    )
+  )
     return {
       actor: null,
       organizationId: null,

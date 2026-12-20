@@ -36,7 +36,7 @@ test("public search checks sign-in and consumes the migrated per-viewer allowanc
   const { GET } = await load("app/api/search/route.ts", {
     requireViewer: async () =>
       authenticated
-        ? { principal: { userEmail: "viewer@example.invalid" } }
+        ? { principal: { accountUserId: "viewer@example.invalid" } }
         : { response: new Response(null, { status: 401 }) },
     sha256Hex,
     SocialError,

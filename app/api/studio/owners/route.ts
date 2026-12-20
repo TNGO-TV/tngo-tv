@@ -12,12 +12,12 @@ import {
   customerFromClerkUser,
 } from "../../../../lib/server/clerk-customer";
 import { sha256Hex } from "../../../../lib/server/crypto";
-import { apiError } from "../../../../lib/server/request";
+import { apiError, actorUserId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
 
 const ownerRows = "organization_id = 'org_tngo' AND role IN ('owner','platform_owner')";
 const activeOwners = ownerRows + " AND status = 'active'";
-const currentActor = `EXISTS (SELECT 1 FROM organization_memberships WHERE ${activeOwners} AND user_email = ?)`;
+const currentActor = `EXISTS (SELECT 1 FROM organization_memberships WHERE ${activeOwners} AND account_user_id = ?)`;
 
 function directory() {
   const config = clerkConfiguration(env as ClerkEnvironment);
@@ -43,33 +43,24 @@ export async function GET(request: Request) {
     const subjects = [
       ...configuredOwnerSubjects((env as ClerkEnvironment).TNGO_CLERK_OWNER_USER_ID),
     ];
-    const configured = new Set<string>();
-    const users = directory();
-    for (let start = 0; start < subjects.length; start += 100) {
-      const { data } = await users.getUserList({
-        userId: subjects.slice(start, start + 100),
-        limit: 100,
-      });
-      for (const user of data) {
-        const primary = user.emailAddresses.find(
-          (email) => email.id === user.primaryEmailAddressId,
-        );
-        if (primary?.verification?.status === "verified")
-          configured.add(primary.emailAddress.trim().toLowerCase());
-      }
+    const configured = new Set(subjects.map((id) => `clerk:${id}`));
+    for (const sub of (env as { TRIGGER_OWNER_SUBJECTS?: string }).TRIGGER_OWNER_SUBJECTS?.split(
+      ",",
+    ) ?? []) {
+      if (sub.trim()) configured.add(`trigger:${sub.trim()}`);
     }
     const rows = await getD1()
       .prepare(
-        `SELECT user_email AS email,status FROM organization_memberships WHERE ${ownerRows} AND ${currentActor} ORDER BY user_email`,
+        `SELECT account_user_id AS accountUserId,status FROM organization_memberships WHERE ${ownerRows} AND ${currentActor} ORDER BY account_user_id`,
       )
-      .bind(auth.actor)
-      .all<{ email: string; status: string }>();
+      .bind(actorUserId())
+      .all<{ accountUserId: string | null; status: string }>();
     return Response.json(
       {
-        owners: rows.results.map(({ email, status }) => ({
-          email,
+        owners: rows.results.map(({ accountUserId, status }) => ({
+          accountUserId,
           status,
-          configured: configured.has(email),
+          configured: Boolean(accountUserId && configured.has(accountUserId)),
         })),
       },
       { headers: privateHeaders },
@@ -90,17 +81,21 @@ async function changeOwner(request: Request, grant: boolean) {
   try {
     const auth = await requireStudioOwner(request, { sameOrigin: true });
     if (auth.response) return auth.response;
-    const payload = await readBoundedJson<{ email?: unknown }>(request, 2048);
-    const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return apiError("INVALID_EMAIL", "Enter a valid email address.");
+    const payload = await readBoundedJson<{ accountUserId?: unknown }>(request, 2048);
+    const accountUserId = typeof payload?.accountUserId === "string" ? payload.accountUserId : "";
+    if (
+      !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]+)$/.test(accountUserId) ||
+      accountUserId.length > 200
+    )
+      return apiError("INVALID_ACCOUNT", "Enter the verified account ID.");
+    const currentAccountId = actorUserId();
     const db = getD1();
-    if (!grant && email === auth.actor) {
+    if (!grant && accountUserId === currentAccountId) {
       const other = await db
         .prepare(
-          `SELECT 1 FROM organization_memberships WHERE ${activeOwners} AND user_email<>? LIMIT 1`,
+          `SELECT 1 FROM organization_memberships WHERE ${activeOwners} AND account_user_id<>? LIMIT 1`,
         )
-        .bind(email)
+        .bind(accountUserId)
         .first();
       return other
         ? apiError("OWNER_SELF_REVOKE", "You cannot revoke your own membership.", 409)
@@ -108,57 +103,74 @@ async function changeOwner(request: Request, grant: boolean) {
     }
     let change: D1PreparedStatement;
     if (grant) {
-      const { data } = await directory().getUserList({ emailAddress: [email], limit: 2 });
-      const account = data.map(customerFromClerkUser).find((user) => user?.email === email);
-      if (!account)
-        return apiError("ACCOUNT_UNAVAILABLE", "An active verified account is required.", 404);
-      const tombstone = `deleted_${await sha256Hex(account.accountUserId)}`;
+      // The administrator names the exact subject. Never discover/link it by email.
+      if (accountUserId.startsWith("clerk:")) {
+        const user = await directory().getUser(accountUserId.slice(6));
+        const account = user ? customerFromClerkUser(user) : null;
+        if (!account || account.accountUserId !== accountUserId)
+          return apiError("ACCOUNT_UNAVAILABLE", "An active verified account is required.", 404);
+      } else {
+        const subjects = new Set(
+          ((env as { TRIGGER_OWNER_SUBJECTS?: string }).TRIGGER_OWNER_SUBJECTS ?? "")
+            .split(",")
+            .map((s) => `trigger:${s.trim()}`),
+        );
+        if (!subjects.has(accountUserId))
+          return apiError(
+            "ACCOUNT_UNAVAILABLE",
+            "The owner subject must first be configured.",
+            404,
+          );
+      }
+      const tombstone = `deleted_${await sha256Hex(accountUserId)}`;
       if (
         await db
           .prepare("SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?)")
-          .bind(account.accountUserId, tombstone)
+          .bind(accountUserId, tombstone)
           .first()
       )
         return apiError("ACCOUNT_UNAVAILABLE", "An active verified account is required.", 404);
       change = db
         .prepare(
-          `INSERT INTO organization_memberships(id,organization_id,user_email,role,status)
-        SELECT ?, 'org_tngo', ?, 'owner', 'active' WHERE ${currentActor}
+          `INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status)
+        SELECT ?, 'org_tngo', '', ?, 'owner', 'active' WHERE ${currentActor}
         AND NOT EXISTS (SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?))
-        ON CONFLICT(organization_id,user_email) DO UPDATE SET role='owner', status='active'
+        ON CONFLICT(organization_id,account_user_id) WHERE account_user_id IS NOT NULL DO UPDATE SET role='owner', status='active'
         WHERE organization_memberships.status<>'active' OR organization_memberships.role NOT IN ('owner','platform_owner')`,
         )
-        .bind(crypto.randomUUID(), email, auth.actor, account.accountUserId, tombstone);
+        .bind(crypto.randomUUID(), accountUserId, currentAccountId, accountUserId, tombstone);
     } else {
       change = db
         .prepare(
           `UPDATE organization_memberships SET status='revoked' WHERE ${activeOwners}
-        AND user_email=? AND user_email<>? AND ${currentActor}
+        AND account_user_id=? AND account_user_id<>? AND ${currentActor}
         AND (SELECT COUNT(*) FROM organization_memberships WHERE ${activeOwners})>1`,
         )
-        .bind(email, auth.actor, auth.actor);
+        .bind(accountUserId, currentAccountId, currentAccountId);
     }
     // D1 executes a batch as one transaction. A failed audit rolls back the membership change.
     const audit = db
       .prepare(
         `INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json)
       SELECT ?,organization_id,?,?,'organization_membership',id,?,'{}' FROM organization_memberships
-      WHERE organization_id='org_tngo' AND user_email=? AND changes()=1`,
+      WHERE organization_id='org_tngo' AND account_user_id=? AND changes()=1`,
       )
       .bind(
         crypto.randomUUID(),
-        await sha256Hex(auth.actor),
+        await sha256Hex(currentAccountId),
         grant ? "owner.granted" : "owner.revoked",
         crypto.randomUUID(),
-        email,
+        accountUserId,
       );
     const [result] = await db.batch([change, audit]);
     if (!result.meta.changes) {
       const current = await requireStudioOwner(request, { sameOrigin: true });
       if (current.response) return current.response;
       const row = await db
-        .prepare(`SELECT status FROM organization_memberships WHERE ${ownerRows} AND user_email=?`)
-        .bind(email)
+        .prepare(
+          `SELECT status FROM organization_memberships WHERE ${ownerRows} AND account_user_id=?`,
+        )
+        .bind(accountUserId)
         .first<{ status: string }>();
       if (!row || row.status !== (grant ? "active" : "revoked"))
         return apiError("OWNER_CHANGE_REFUSED", "The membership could not be changed.", 409);

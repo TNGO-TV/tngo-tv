@@ -1,3 +1,4 @@
+import { actorUserId } from "./request";
 import { logError } from "./log";
 import { CHANNEL_ARTWORK_SPECS } from "../domain/channel-studio";
 import { getD1 } from "../../db";
@@ -534,7 +535,7 @@ export async function reviewBrandPublicProfile(
   }
   const ownerGuard =
     kind !== "manufacturer"
-      ? " AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))"
+      ? " AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))"
       : "";
   for (const a of refs.artwork) {
     guards.push(
@@ -568,7 +569,7 @@ export async function reviewBrandPublicProfile(
       expected,
       channel.version,
       kind,
-      ...(kind !== "manufacturer" ? [actor] : []),
+      ...(kind !== "manufacturer" ? [actorUserId()] : []),
       ...(published ? binds : []),
     );
   const activate = db

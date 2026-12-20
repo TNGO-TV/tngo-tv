@@ -475,6 +475,9 @@ test("each configured owner needs their own active owner membership", async (t) 
     ...helpers,
     getD1: () => fixture.db,
   });
+  fixture.raw
+    .prepare("UPDATE organization_memberships SET account_user_id=? WHERE id=?")
+    .run("clerk:user_first", "studio-fixture-owner");
   const settings = { ...env, TNGO_CLERK_OWNER_USER_ID: "user_first, user_second,,user_first" };
   for (const [id, email] of [
     ["user_first", fixture.auth.actor],
@@ -504,6 +507,7 @@ test("each configured owner needs their own active owner membership", async (t) 
       assert.equal(await status(), 403);
       insert(fixture.raw, "organization_memberships", {
         id: "second-owner",
+        account_user_id: "clerk:user_second",
         organization_id: fixture.auth.organizationId,
         user_email: email,
         role: "platform_owner",
@@ -558,6 +562,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   insert("organizations", { id: "org_tngo", slug: "tngo", name: "TNGO", kind: "platform" });
   insert("organization_memberships", {
     id: "owner_membership",
+    account_user_id: "clerk:user_owner",
     organization_id: "org_tngo",
     user_email: "owner@example.com",
     role: "owner",
@@ -571,6 +576,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   });
   insert("organization_memberships", {
     id: "other_membership",
+    account_user_id: "clerk:user_other",
     organization_id: "org_fixture_other",
     user_email: "other@example.com",
     role: "owner",
@@ -584,6 +590,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     insert("devices", {
       id,
       user_email: "viewer@example.com",
+      account_user_id: "clerk:user_customer1",
       device_identifier: id,
       token_hash: id,
       token_expires_at: expiry,
@@ -832,7 +839,7 @@ test("TV browser APIs use Clerk cookies and reject legacy identity and cross-ori
       Response.json(await helpers.requireViewer(req)),
     );
     const result = await response.json();
-    assert.equal(result.principal.userEmail, "viewer@example.com");
+    assert.equal(result.principal.accountUserId, "clerk:user_customer1");
     assert.equal(result.principal.authType, "browser");
     const legacy = request(path, { "oai-authenticated-user-email": "owner@example.com" });
     assert.equal(
@@ -875,7 +882,7 @@ test("TV device tokens retain database verification without being sent to Clerk"
               deviceReads++;
               assert.match(sql, /status = 'active' AND token_expires_at > \?/);
               return deviceActive && args[0] === hash
-                ? { id: "device_fixture", userEmail: "viewer@example.com" }
+                ? { id: "device_fixture", accountUserId: "clerk:user_customer1" }
                 : null;
             },
             async run() {

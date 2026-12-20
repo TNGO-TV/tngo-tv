@@ -3,7 +3,7 @@ import { d1CourseAccess } from "./academy-d1";
 export async function getAcademyCourseAccess(
   courseId: string,
   accountUserId: string,
-  email: string,
+  _email: string,
 ) {
-  return accountUserId.trim() && email.trim() ? d1CourseAccess(courseId, accountUserId) : null;
+  return accountUserId.trim() ? d1CourseAccess(courseId, accountUserId) : null;
 }

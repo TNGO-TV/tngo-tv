@@ -87,16 +87,16 @@ export async function redactSharedAccountData(
     const fields = columns.filter((c) => present.has(c));
     if (!fields.length) continue;
     const assignments = fields.map(
-      (c) => `"${c}"=CASE WHEN "${c}"=? THEN ? WHEN "${c}"=? THEN ? ELSE "${c}" END`,
+      (c) => `"${c}"=CASE WHEN "${c}"=? THEN ? WHEN ?<>'' AND "${c}"=? THEN ? ELSE "${c}" END`,
     );
-    const condition = fields.map((c) => `"${c}" IN (?,?)`).join(" OR ");
+    const condition = fields.map((c) => `("${c}"=? OR (?<>'' AND "${c}"=?))`).join(" OR ");
     await db
       .prepare(
         `UPDATE "${table}" SET ${assignments.join(",")} WHERE (${condition}) AND EXISTS (SELECT 1 FROM account_deletions WHERE account_user_id=? AND redaction_user_id=? AND julianday(purge_after)<=julianday('now') AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL)`,
       )
       .bind(
-        ...fields.flatMap(() => [user.accountUserId, subject, user.email, email]),
-        ...fields.flatMap(() => [user.accountUserId, user.email]),
+        ...fields.flatMap(() => [user.accountUserId, subject, user.email, user.email, email]),
+        ...fields.flatMap(() => [user.accountUserId, user.email, user.email]),
         user.accountUserId,
         subject,
       )
@@ -111,8 +111,10 @@ export async function redactSharedAccountData(
   }
   if (tables.has("newsletter_preferences")) {
     const rows = await db
-      .prepare("SELECT id,external_id externalId FROM newsletter_preferences WHERE email=?")
-      .bind(user.email)
+      .prepare(
+        "SELECT id,external_id externalId FROM newsletter_preferences WHERE account_user_id=?",
+      )
+      .bind(user.accountUserId)
       .all<{ id: string; externalId: string }>();
     for (const row of rows.results) {
       if (!hooks.eraseNewsletter || !(await hooks.eraseNewsletter(row))) {
@@ -122,8 +124,8 @@ export async function redactSharedAccountData(
       await db.batch([
         db.prepare("DELETE FROM newsletter_preference_receipts WHERE preference_id=?").bind(row.id),
         db
-          .prepare("DELETE FROM newsletter_preferences WHERE id=? AND email=?")
-          .bind(row.id, user.email),
+          .prepare("DELETE FROM newsletter_preferences WHERE id=? AND account_user_id=?")
+          .bind(row.id, user.accountUserId),
       ]);
     }
   }

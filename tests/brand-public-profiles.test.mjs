@@ -21,6 +21,10 @@ async function fixture(
         kind: "platform",
       });
   }
+  // Exercise the historical artwork migration with today's additive audit shape;
+  // retain all historical revision triggers being tested below.
+  if (beforeArtworkRevisions)
+    raw.exec("ALTER TABLE channel_audit_events ADD COLUMN actor_account_user_id TEXT");
   let queryCount = 0,
     beforeBatch = null;
   class Statement {
@@ -67,6 +71,7 @@ async function fixture(
     },
   };
   const deps = {
+    actorUserId: () => "fixture-owner",
     getD1: () => db,
     apiError: (error, message, status = 400) => Response.json({ error, message }, { status }),
     requestId: () => crypto.randomUUID(),
@@ -115,6 +120,7 @@ async function fixture(
   if (channelKind === "creator")
     insert(raw, "organization_memberships", {
       id: "creator-owner",
+      account_user_id: "fixture-owner",
       organization_id: "org_tngo",
       user_email: "owner@fixture.test",
       role: "owner",
@@ -739,6 +745,7 @@ async function artworkRoutes(f) {
     objects = new Map();
   insert(f.raw, "organization_memberships", {
     id: "artwork-route-owner",
+    account_user_id: "fixture-artwork-owner",
     organization_id: "org_tngo",
     user_email: "replacement-editor@fixture.test",
     role: "owner",

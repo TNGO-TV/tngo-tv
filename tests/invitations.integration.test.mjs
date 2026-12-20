@@ -12,7 +12,7 @@ async function fixture() {
  CREATE TABLE channel_invitations(id TEXT PRIMARY KEY,organization_id TEXT,channel_id TEXT,invited_email TEXT,role TEXT,token_sha256 TEXT,status TEXT,expires_at TEXT,invited_by TEXT,accepted_by TEXT,accepted_at TEXT,revoked_by TEXT,revoked_at TEXT,version INTEGER,created_at TEXT,updated_at TEXT);
  CREATE TABLE channel_memberships(id TEXT PRIMARY KEY,organization_id TEXT,channel_id TEXT,user_email TEXT,account_user_id TEXT,role TEXT,status TEXT,invitation_id TEXT,invited_by TEXT,invited_at TEXT,activated_by TEXT,activated_at TEXT,version INTEGER,created_at TEXT,updated_at TEXT);
  CREATE UNIQUE INDEX channel_user_unique ON channel_memberships(channel_id,account_user_id);
- CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,role TEXT,status TEXT);
+ CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,role TEXT,status TEXT,account_user_id TEXT);
  INSERT INTO channels VALUES('brand-a','org_tngo','manufacturer');
  INSERT INTO channel_studio_workspaces VALUES('brand-a','org_tngo','active');`);
   raw.exec(await readFile(new URL("../drizzle/0100_invitations.sql", import.meta.url), "utf8"));
@@ -195,7 +195,9 @@ test("accepted grants bind account ID; revoked invites and other accounts are no
   f.setUser({ ...user, accountUserId: "clerk:user_other" });
   assert.equal((await f.gate.invitationAccessStatus(f.db)).accepted, false);
   f.raw
-    .prepare("INSERT INTO organization_memberships VALUES('org_tngo',?,'staff','active')")
+    .prepare(
+      "INSERT INTO organization_memberships VALUES('org_tngo',?,'staff','active','clerk:user_other')",
+    )
     .run(user.email);
   assert.equal((await f.gate.invitationAccessStatus(f.db)).accepted, true);
   f.raw.close();

@@ -18,11 +18,12 @@ test("lead survives email failure; retry succeeds; free sign-ins deduplicate; in
   });
   const input = {
     courseId: "course",
-    accountUserId: "learner",
+    accountUserId: "trigger:learner",
     email: "learner@tngo.test",
     kind: "free_lesson",
   };
   const lead = await leads.createD1Lead(input);
+  assert.equal(f.raw.prepare("SELECT email FROM course_leads WHERE id=?").get(lead.id).email, "");
   assert.equal(
     f.raw.prepare("SELECT email_status FROM course_leads WHERE id=?").get(lead.id).email_status,
     "failed",

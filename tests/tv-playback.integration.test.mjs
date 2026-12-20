@@ -67,7 +67,7 @@ async function tvRoute(f, issueMuxPlayback) {
     apiError,
     requireSameOrigin: () => null,
     requireViewer: async () => ({
-      principal: { userEmail: "viewer@example.test", deviceId: null },
+      principal: { accountUserId: "viewer@example.test", deviceId: null },
     }),
     issueMuxPlayback,
     MUX_PLAYBACK_TOKEN_SECONDS: 7200,

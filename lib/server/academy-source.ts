@@ -15,6 +15,6 @@ export async function listPublishedAcademyCourses(channelSlug?: string) {
 export async function getPublishedAcademyCourse(value: string, lookup: "slug" | "id" = "slug") {
   return (await adapter().getPublishedCourse({ value, lookup }))?.course ?? null;
 }
-export async function getLearnerAcademyLibrary(accountUserId: string, email: string) {
-  return accountUserId.trim() && email.trim() ? d1LearnerLibrary(accountUserId) : [];
+export async function getLearnerAcademyLibrary(accountUserId: string, _email: string) {
+  return accountUserId.trim() ? d1LearnerLibrary(accountUserId) : [];
 }

@@ -36,8 +36,8 @@ export async function createD1Lead(input: {
   message?: string;
 }) {
   if (
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) ||
-    input.email.length > 320 ||
+    !input.accountUserId ||
+    !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(input.accountUserId) ||
     (input.message?.length ?? 0) > 10000
   )
     return academyFailure("Invalid enquiry.", 400);
@@ -51,7 +51,7 @@ export async function createD1Lead(input: {
       id,
       input.courseId ?? null,
       input.accountUserId ?? null,
-      input.email.trim().toLowerCase(),
+      "",
       input.kind,
       input.message ?? "",
     )

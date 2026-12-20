@@ -28,11 +28,11 @@ test("D1 catalogue, instructor listing, sitemap and learner library include publ
     verification_status: "verified",
     publishing_status: "active",
   });
-  raw.exec(`INSERT INTO organization_memberships (id, organization_id, user_email, role, status) VALUES ('owner_membership', 'org_tngo', 'owner@tngo.test', 'owner', 'active');
+  raw.exec(`INSERT INTO organization_memberships (id, organization_id, user_email, role, status, account_user_id) VALUES ('owner_membership', 'org_tngo', 'owner@tngo.test', 'owner', 'active', 'clerk:academy-owner');
     INSERT INTO channel_studio_workspaces (channel_id, organization_id, status, template_key, template_version, terms_version, created_by, updated_by)
       VALUES ('instructor', 'org_tngo', 'active', 'standard_channel_v1', 1, 'channel_media_terms_v1', 'owner@tngo.test', 'owner@tngo.test');
-    INSERT INTO academy_instructor_profiles (channel_id, organization_id, display_name, created_by, updated_by)
-      VALUES ('instructor', 'org_tngo', 'Instructor', 'owner@tngo.test', 'owner@tngo.test');
+    INSERT INTO academy_instructor_profiles (channel_id, organization_id, display_name, created_by, updated_by, actor_account_user_id)
+      VALUES ('instructor', 'org_tngo', 'Instructor', 'owner@tngo.test', 'owner@tngo.test', 'clerk:academy-owner');
     UPDATE academy_instructor_profiles SET verification_status = 'verified', verification_evidence_json = '{}', verification_evidence_sha256 = '${"1".repeat(64)}',
       verified_by = 'owner@tngo.test', verified_at = CURRENT_TIMESTAMP, status = 'active', updated_by = 'owner@tngo.test', version = 2 WHERE channel_id = 'instructor';`);
   titles.forEach((title, index) => {

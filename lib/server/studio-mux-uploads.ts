@@ -281,12 +281,12 @@ export async function startStudioMuxUpload(
   if (!originalUpload) fail("ORIGINAL_REQUIRED", "Original unavailable.");
   const authority =
     scope.channel.role === "owner"
-      ? "EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))"
-      : "EXISTS(SELECT 1 FROM channel_memberships WHERE organization_id='org_tngo' AND channel_id=? AND user_email=? AND account_user_id=? AND status='active' AND role=?)";
+      ? "EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))"
+      : "EXISTS(SELECT 1 FROM channel_memberships WHERE organization_id='org_tngo' AND channel_id=? AND account_user_id=? AND status='active' AND role=?)";
   const authorityValues =
     scope.channel.role === "owner"
-      ? [scope.principal.actor]
-      : [scope.channel.id, scope.principal.actor, actorUserId(), scope.channel.role];
+      ? [actorUserId()]
+      : [scope.channel.id, actorUserId(), scope.channel.role];
   const pending = await db
     .prepare(
       "SELECT count(*) AS count FROM studio_mux_uploads WHERE organization_id=? AND actor=? AND status IN ('reserved','processing','uncertain')",

@@ -116,6 +116,7 @@ export async function studiosFixture() {
   const auth = { actor: "owner@fixture.test", organizationId: "org_tngo", role: "owner" };
   insert(raw, "organization_memberships", {
     id: "studio-fixture-owner",
+    account_user_id: "clerk:fixture-owner",
     organization_id: auth.organizationId,
     user_email: auth.actor,
     role: "owner",
@@ -132,6 +133,7 @@ export async function studiosFixture() {
     getD1: () => db,
     ...cryptoHelpers,
     ...requests,
+    actorUserId: () => getCustomerContext()?.user?.accountUserId ?? "clerk:fixture-owner",
     requireStudioOwner: async (request, options) => {
       if (auth.role !== "owner")
         return { response: requests.apiError("FORBIDDEN", "Owner access required.", 403) };

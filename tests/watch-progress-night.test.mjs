@@ -169,11 +169,11 @@ test("Progress HTTP uses the trusted viewer, enforces browser origin and rejects
         body: JSON.stringify(body),
       });
     assert.equal((await route.PUT(write())).status, 401);
-    user = { email: "owner@offline.invalid" };
+    user = { email: "owner@offline.invalid", accountUserId: "trigger:owner" };
     assert.equal((await route.PUT(write(progress(), "https://other.invalid"))).status, 403);
     assert.equal(f.raw.prepare("SELECT count(*) n FROM watch_film_progress").get().n, 0);
     assert.equal((await route.PUT(write({ ...progress(), viewer_hash: "another" }))).status, 200);
-    const ownHash = await cryptoHelpers.sha256Hex("watch\nowner@offline.invalid");
+    const ownHash = await cryptoHelpers.sha256Hex("watch\ntrigger:owner");
     assert.equal(
       f.raw.prepare("SELECT viewer_hash FROM watch_film_progress").get().viewer_hash,
       ownHash,
@@ -182,7 +182,7 @@ test("Progress HTTP uses the trusted viewer, enforces browser origin and rejects
       (await route.GET(new Request(url))).headers.get("cache-control"),
       "private, no-store",
     );
-    user = { email: "another@offline.invalid" };
+    user = { email: "another@offline.invalid", accountUserId: "trigger:other" };
     assert.equal((await (await route.GET(new Request(url))).json()).positionMs, 0);
     assert.equal((await route.PUT(write({ ...progress(), extra: "x".repeat(33000) }))).status, 413);
     assert.equal(f.raw.prepare("SELECT count(*) n FROM watch_film_progress").get().n, 1);

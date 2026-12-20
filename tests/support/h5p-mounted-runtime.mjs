@@ -118,7 +118,7 @@ export async function mountedH5pRuntime(t) {
       VALUES('instructor_invite','org_tngo','instructor_channel','instructor@tngo.test','brand_editor','${"a".repeat(64)}','accepted','2099-01-01','owner@tngo.test','instructor@tngo.test',CURRENT_TIMESTAMP);
     INSERT INTO channel_memberships(id,organization_id,channel_id,user_email,account_user_id,role,status,invitation_id,invited_by,invited_at,activated_by,activated_at)
       VALUES('instructor_member','org_tngo','instructor_channel','instructor@tngo.test','instructor','brand_editor','active','instructor_invite','owner@tngo.test',CURRENT_TIMESTAMP,'owner@tngo.test',CURRENT_TIMESTAMP);
-    INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('h5p_owner','org_tngo','owner@tngo.test','owner','active');
+    INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status) VALUES('h5p_owner','org_tngo','owner@tngo.test','owner','owner','active');
     INSERT INTO courses(id,organization_id,channel_id,instructor_user_id,slug,title,status) VALUES('course','org_tngo','firearms-101','instructor','course','Course','draft');
     INSERT INTO lessons(id,course_id,title,kind,sequence) VALUES('slides','course','Slides','slides',1),('quiz','course','Quiz','quiz',2),('video','course','Video','video',3);
   `);

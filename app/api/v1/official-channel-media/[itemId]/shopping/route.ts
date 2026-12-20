@@ -92,7 +92,7 @@ export async function POST(request: Request, context: { params: Promise<{ itemId
       fetch(url, { ...init, redirect: "manual" });
     const binding = await readZinzanLink(tank, channel, transport);
     if (binding.state !== "linked") return answer({}, binding.state === "unavailable" ? 503 : 404);
-    const member = await sha256Hex("tngo-film-shopper\n" + auth.principal.userEmail);
+    const member = await sha256Hex("tngo-film-shopper\n" + auth.principal.accountUserId);
     const scope = {
       binding_id: binding.bindingId,
       channel_id: channel.id,

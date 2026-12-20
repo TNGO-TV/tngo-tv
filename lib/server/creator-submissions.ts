@@ -449,23 +449,17 @@ function mutationAuthority(scope: Scope) {
   if (scope.principal.isOwner && scope.channel.role === "owner") {
     return {
       clause: `${workspace} AND EXISTS (SELECT 1 FROM organization_memberships membership
-      WHERE membership.organization_id='org_tngo' AND membership.user_email=? AND membership.status='active'
+      WHERE membership.organization_id='org_tngo' AND membership.account_user_id=? AND membership.status='active'
         AND membership.role IN ('owner','platform_owner'))`,
-      binds: [scope.channel.id, scope.principal.actor],
+      binds: [scope.channel.id, actorUserId()],
     };
   }
   return {
     clause: `${workspace} AND EXISTS (SELECT 1 FROM channel_memberships membership
-    WHERE membership.organization_id='org_tngo' AND membership.channel_id=? AND membership.user_email=?
+    WHERE membership.organization_id='org_tngo' AND membership.channel_id=?
       AND membership.account_user_id=? AND membership.status='active' AND membership.role=?
       AND membership.role IN ('brand_editor','brand_admin'))`,
-    binds: [
-      scope.channel.id,
-      scope.channel.id,
-      scope.principal.actor,
-      actorUserId(),
-      scope.channel.role,
-    ],
+    binds: [scope.channel.id, scope.channel.id, actorUserId(), scope.channel.role],
   };
 }
 async function creatorChannelRequiresPayment(db: D1Database, channelId: string) {

@@ -56,7 +56,7 @@ const button = (tree, text) => element(tree, "button", (node) => textOf(node) ==
 const domain = await load("lib/domain/newsletter-preferences.ts", {});
 const scope = "a".repeat(64);
 const preference = (subscribed = false, overrides = {}) => ({
-  email: "person@example.test",
+  accountUserId: "clerk:user_a",
   version: subscribed ? 1 : 0,
   subscribed,
   updatedAt: subscribed ? "2026-10-07T12:00:00.000Z" : null,
@@ -377,10 +377,10 @@ test("accepted save with failed verification offers read retry without resubmitt
   }
 });
 
-test("malformed and wrong-email GET responses never render a preference or enable changes", async () => {
+test("malformed and wrong-account GET responses never render a preference or enable changes", async () => {
   for (const value of [
     null,
-    preference(false, { email: "other@example.test" }),
+    preference(false, { accountUserId: "clerk:user_other" }),
     preference(false, { preferenceScope: "invalid" }),
     preference(false, { subscribed: "yes" }),
     preference(false, { version: -1 }),
@@ -401,7 +401,7 @@ test("malformed and wrong-email GET responses never render a preference or enabl
   }
 });
 
-test("account, verified email and session changes discard consent and reject late reads or saves", async () => {
+test("account and session changes discard consent and reject late reads or saves", async () => {
   const ui = await harness();
   try {
     ui.render();
@@ -409,19 +409,19 @@ test("account, verified email and session changes discard consent and reject lat
     assert.equal(ui.requests[0].options.signal.aborted, true);
     await ui.response(0, preference(true));
     assert.doesNotMatch(textOf(ui.tree), /Current preference/);
-    await ui.response(1, preference());
+    await ui.response(1, preference(false, { accountUserId: "clerk:user_b" }));
     ui.consent();
     ui.click("Subscribe to updates");
-    ui.setProps({ email: "new@example.test" });
+    ui.setProps({ accountId: "trigger:next" });
     assert.equal(ui.requests[2].options.signal.aborted, true);
     await ui.response(2, receipt());
     assert.equal(ui.requests.length, 4);
-    await ui.response(3, preference(false, { email: "new@example.test" }));
+    await ui.response(3, preference(false, { accountUserId: "trigger:next" }));
     assert.equal(element(ui.tree, "input").props.checked, false);
     ui.consent();
     ui.setProps({ sessionId: "session-b" });
     assert.equal(element(ui.tree, "input"), undefined);
-    await ui.response(4, preference(false, { email: "new@example.test" }));
+    await ui.response(4, preference(false, { accountUserId: "trigger:next" }));
     assert.equal(element(ui.tree, "input").props.checked, false);
     assert.equal(button(ui.tree, "Retry same request"), undefined);
   } finally {

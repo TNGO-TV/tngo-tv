@@ -1,3 +1,4 @@
+import { actorUserId } from "./request";
 import { getD1 } from "../../db";
 import { BrandStudioInputError, channelAuditStatement } from "./brand-studio";
 import { creatorPublicationMedia, getCreatorReleaseCandidate } from "./creator-submissions";
@@ -153,11 +154,11 @@ export async function reviewCreatorPublication(
       402,
     );
   const media = creatorPublicationMedia;
-  const guard = `EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))
+  const guard = `EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))
  AND EXISTS(SELECT 1 FROM creator_submissions s WHERE s.id=? AND s.organization_id='org_tngo' AND s.channel_id=? AND s.version=?)
  AND EXISTS(SELECT 1 FROM official_channel_media WHERE id=? AND organization_id='org_tngo' AND release_version=?)`;
   const guardBinds: Array<string | number> = [
-    actor,
+    actorUserId(),
     submissionId,
     scope.channelId,
     expectedSubmission,

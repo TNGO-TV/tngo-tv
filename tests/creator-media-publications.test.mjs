@@ -1,3 +1,4 @@
+import { asCustomer } from "./helpers/customer-context.mjs";
 import { releasedFixture } from "./helpers/creator-release-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -149,12 +150,18 @@ test("profile withdrawal and media release-version change revoke public Creator 
     await f.call();
     assert.ok(await publicData.getPublicCreatorPlayback("film"));
     if (mutation === "profile")
-      await f.profiles.reviewBrandPublicProfile(
-        f.channel.slug,
+      await asCustomer(
         "owner@fixture.test",
-        f.request,
-        { expectedVersion: 2, action: "withdraw" },
-        "creator",
+        "account_owner",
+        () =>
+          f.profiles.reviewBrandPublicProfile(
+            f.channel.slug,
+            "owner@fixture.test",
+            f.request,
+            { expectedVersion: 2, action: "withdraw" },
+            "creator",
+          ),
+        true,
       );
     else
       f.raw.exec(

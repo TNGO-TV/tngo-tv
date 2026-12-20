@@ -15,7 +15,7 @@ import { publishScheduledNews } from "./news-schedule";
 
 export type NewsRole = "writer" | "editor" | "owner";
 export async function newsroomRole(email: string, userId: string): Promise<NewsRole | null> {
-  if (!email || !userId) return null;
+  if (!userId) return null;
   const row = await getD1()
     .prepare("SELECT role FROM newsroom_roles WHERE account_user_id=?")
     .bind(userId)
@@ -30,9 +30,9 @@ export async function newsroomOwner(email: string, userId: string) {
     (await getD1()
       .prepare(
         `SELECT 1 FROM organization_memberships
-    WHERE organization_id='org_tngo' AND status='active' AND role IN ('owner','platform_owner') AND user_email=?`,
+    WHERE organization_id='org_tngo' AND status='active' AND role IN ('owner','platform_owner') AND account_user_id=?`,
       )
-      .bind(email)
+      .bind(userId)
       .first()),
   );
 }

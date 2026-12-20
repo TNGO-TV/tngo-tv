@@ -85,7 +85,11 @@ test("progress is bounded and the learner view and library expose no media crede
   );
 });
 
-async function paidCheckout(t, paymentIntent) {
+async function paidCheckout(
+  t,
+  paymentIntent,
+  { accountUserId = "learner", initiallyOpen = false } = {},
+) {
   const f = await d1Fixture(t);
   f.raw.exec("UPDATE courses SET price_minor=2500");
   const env = {
@@ -115,8 +119,8 @@ async function paidCheckout(t, paymentIntent) {
         id: "cs_test_guard",
         object: "checkout.session",
         livemode: false,
-        status: "complete",
-        payment_status: "paid",
+        status: initiallyOpen ? "open" : "complete",
+        payment_status: initiallyOpen ? "unpaid" : "paid",
         amount_total: 2500,
         currency: "usd",
         client_secret: "client_secret",
@@ -142,7 +146,7 @@ async function paidCheckout(t, paymentIntent) {
   const checkout = await service.createD1Checkout({
     courseId: "course",
     email: "learner@tngo.test",
-    accountUserId: "learner",
+    accountUserId,
     requestKey: "12345678-1234-1234-1234-123456789012",
   });
   const route = await loadSplitRoute(
@@ -156,12 +160,13 @@ async function paidCheckout(t, paymentIntent) {
       apiError: (code, message, status) => Response.json({ code, message }, { status }),
     },
   );
+  const eventCreated = Math.floor(Date.now() / 1000);
   const send = async (id, type, object) => {
     const body = JSON.stringify({
       id,
       object: "event",
       livemode: false,
-      created: Math.floor(Date.now() / 1000),
+      created: eventCreated,
       type,
       data: { object },
     });
@@ -177,7 +182,7 @@ async function paidCheckout(t, paymentIntent) {
       }),
     );
   };
-  return { f, checkout, session: () => session, sent: () => sent, send };
+  return { f, checkout, service, session: () => session, sent: () => sent, send };
 }
 
 test("a signed payment for the wrong amount cannot unlock a paid course", async (t) => {
@@ -248,4 +253,67 @@ test("the purchase return page requires sign-in and never grants access itself",
     [page, client, payment].join("\n"),
     /(?:INSERT INTO|UPDATE|DELETE FROM) enrolments/i,
   );
+});
+
+test("delayed verified payment preserves its original opaque owner across auth cutover, replays once and refund revokes access", async (t) => {
+  const original = "clerk:user_beforecutover",
+    replacement = "trigger:aftercutover";
+  let charge = { paid: true, refunded: false, amount_refunded: 0, disputed: false };
+  const { f, checkout, service, session, send } = await paidCheckout(
+    t,
+    () => ({
+      object: "payment_intent",
+      livemode: false,
+      status: "succeeded",
+      amount: 2500,
+      amount_received: 2500,
+      currency: "usd",
+      latest_charge: charge,
+    }),
+    { accountUserId: original, initiallyOpen: true },
+  );
+  const originalBinding = structuredClone(session().metadata);
+  const rowBefore = f.raw
+    .prepare("SELECT id,account_user_id,stripe_session_id FROM academy_d1_checkouts")
+    .get();
+  assert.equal(await f.core.d1CourseAccess("course", original), null);
+  // The new provider's subject is not an authorized alias of the old subject.
+  // This lane has no executable reviewed cross-provider mapping: retain the
+  // original checkout binding instead of adopting it by contact address.
+  await assert.rejects(
+    () => service.confirmD1Checkout(checkout.sessionId, replacement),
+    /not found/,
+  );
+  session().status = "complete";
+  session().payment_status = "paid";
+  for (let replay = 0; replay < 2; replay++) {
+    const response = await send("evt_delayedCutover", "checkout.session.completed", session());
+    assert.equal(response.status, 200, await response.clone().text());
+  }
+  assert.deepEqual(session().metadata, originalBinding);
+  assert.deepEqual(
+    f.raw.prepare("SELECT id,account_user_id,stripe_session_id FROM academy_d1_checkouts").get(),
+    rowBefore,
+  );
+  assert.equal(f.raw.prepare("SELECT COUNT(*) AS n FROM enrolments").get().n, 1);
+  assert.equal(
+    f.raw.prepare("SELECT account_user_id FROM enrolments").get().account_user_id,
+    original,
+  );
+  assert.ok(await f.core.d1CourseAccess("course", original));
+  assert.equal(await f.core.d1CourseAccess("course", replacement), null);
+  assert.equal(await f.core.d1CourseAccess("course", "trigger:unrelated"), null);
+  charge = { paid: true, refunded: true, amount_refunded: 2500, disputed: false };
+  assert.equal(
+    (
+      await send("evt_cutoverRefund", "charge.refunded", {
+        object: "charge",
+        payment_intent: "pi_guard",
+      })
+    ).status,
+    200,
+  );
+  assert.equal(await f.core.d1CourseAccess("course", original), null);
+  assert.equal(await f.core.d1CourseAccess("course", replacement), null);
+  assert.equal(f.raw.prepare("SELECT status FROM enrolments").get().status, "revoked");
 });

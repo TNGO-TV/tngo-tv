@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../../../lib/server/request";
 import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
@@ -159,11 +160,20 @@ export async function POST(request: Request, context: RouteContext) {
             INSERT OR IGNORE INTO academy_instructor_profiles
               (channel_id, organization_id, display_name, headline, biography,
                credentials_json, verification_status, status, created_by,
-               updated_by, version, created_at, updated_at)
-            VALUES (?, 'org_tngo', ?, ?, '', '[]', 'pending', 'draft', ?, ?, 1, ?, ?)
+               updated_by, version, created_at, updated_at, actor_account_user_id)
+            VALUES (?, 'org_tngo', ?, ?, '', '[]', 'pending', 'draft', ?, ?, 1, ?, ?, ?)
           `,
           )
-          .bind(instructor.channelId, displayName, headline, auth.actor, auth.actor, now, now),
+          .bind(
+            instructor.channelId,
+            displayName,
+            headline,
+            auth.actor,
+            auth.actor,
+            now,
+            now,
+            actorUserId(),
+          ),
       );
     }
 
@@ -208,6 +218,7 @@ export async function POST(request: Request, context: RouteContext) {
               verified_at = ?,
               status = 'active',
               updated_by = ?,
+              actor_account_user_id = ?,
               version = version + 1,
               updated_at = ?
           WHERE channel_id = ?
@@ -239,6 +250,7 @@ export async function POST(request: Request, context: RouteContext) {
           auth.actor,
           now,
           auth.actor,
+          actorUserId(),
           now,
           instructor.channelId,
           profileVersion,

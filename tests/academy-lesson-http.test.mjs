@@ -1,3 +1,4 @@
+import { withCustomerContext } from "../lib/server/customer-context.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { asCustomer, getCustomerContext } from "./helpers/customer-context.mjs";
@@ -100,4 +101,33 @@ test("preview handlers refuse a lesson that is not offered as a preview", async 
     assert.equal(response.status, 404, suffix);
   }
   assert.equal(f.raw.prepare("SELECT COUNT(*) AS n FROM academy_lesson_views").get().n, 0);
+});
+
+test("contact-free Trigger learners retain enrolled lesson access without email-based linking", async (t) => {
+  const f = await lessonHandlers(t);
+  const route = await f.load(learnerPath + "/notes");
+  const run = (id, email = "") =>
+    withCustomerContext(
+      {
+        user: {
+          accountUserId: id,
+          email,
+          displayName: "Learner",
+          fullName: null,
+          provider: "trigger",
+        },
+        clerkSessionPresent: false,
+      },
+      () => route.GET(request("GET"), context),
+    );
+  await f.learning.enrolD1Free("course", "trigger:learner");
+  assert.equal((await run("trigger:learner", "legacy@example.test")).status, 200);
+  assert.equal((await run("trigger:learner")).status, 200);
+  assert.equal((await run("trigger:other", "legacy@example.test")).status, 404);
+  assert.equal((await run("trigger:other")).status, 404);
+  assert.equal(
+    f.raw.prepare("SELECT account_user_id FROM enrolments WHERE course_id='course'").get()
+      .account_user_id,
+    "trigger:learner",
+  );
 });

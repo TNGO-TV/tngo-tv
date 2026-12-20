@@ -10,9 +10,9 @@ export default async function AcademyLeads() {
   if (
     !(await getD1()
       .prepare(
-        "SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner')",
+        "SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner')",
       )
-      .bind(user.email.trim().toLowerCase())
+      .bind(user.accountUserId)
       .first())
   )
     notFound();

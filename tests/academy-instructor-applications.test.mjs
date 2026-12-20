@@ -173,7 +173,7 @@ test("sign-up intake is rate limited per email", async (t) => {
   await f.service.createInstructorApplication({ ...valid, email: "other@example.com" }, [], null);
 });
 
-test("onboarding claims the D1 lead only with its lead token and records the onboarding details", async (t) => {
+test("onboarding requires an explicit subject binding and records the onboarding details", async (t) => {
   const f = await fixture(t);
   await assert.rejects(
     () => f.service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {}),
@@ -204,13 +204,17 @@ test("onboarding claims the D1 lead only with its lead token and records the onb
         leadToken: created.leadToken,
       }),
     (e) => e.field === "application",
-    "token is bound to the applicant email",
+    "a token and a matching contact are not an account binding",
   );
   assert.equal(
     f.raw.prepare("SELECT account_user_id FROM course_leads").get().account_user_id,
     null,
   );
-  const result = await f.service.submitInstructorOnboarding("clerk:user_1", "Sam@Example.com", {
+  // Trusted operator mapping uses the exact record and verified subject; no contact join.
+  f.raw
+    .prepare("UPDATE course_leads SET account_user_id=? WHERE id=? AND account_user_id IS NULL")
+    .run("clerk:user_1", created.leadId);
+  const result = await f.service.submitInstructorOnboarding("clerk:user_1", "", {
     ...onboardingInput,
     leadToken: created.leadToken,
   });

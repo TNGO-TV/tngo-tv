@@ -315,6 +315,7 @@ export function createCombinedInvitationJourney(t) {
   });
   insert(raw, "organization_memberships", {
     id: "journey_owner",
+    account_user_id: users.owner.accountUserId,
     organization_id: "org_tngo",
     user_email: users.owner.email,
     role: "owner",
@@ -348,6 +349,7 @@ export function createCombinedInvitationJourney(t) {
       });
   }
   insert(raw, "academy_instructor_profiles", {
+    actor_account_user_id: users.owner.accountUserId,
     channel_id: "journey_instructor",
     organization_id: "org_tngo",
     display_name: "Journey Instructor",

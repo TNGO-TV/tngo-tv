@@ -87,6 +87,7 @@ export async function pageTemplateAcceptanceFixture() {
     memberships(channels[kind]);
   }
   insert(f.raw, "academy_instructor_profiles", {
+    actor_account_user_id: "fixture-owner",
     channel_id: channels.instructor,
     organization_id: "org_tngo",
     display_name: "Synthetic instructor",
