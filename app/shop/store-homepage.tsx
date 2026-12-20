@@ -12,6 +12,33 @@ import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
+function safeStoreHref(raw: string | null | undefined, fallback = "#catalogue"): string {
+  const value = (raw ?? "").trim();
+  if (!value) return fallback;
+  if (/^#[A-Za-z0-9._-]+$/.test(value)) {
+    return `#${encodeURIComponent(value.slice(1))}`;
+  }
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    try {
+      const parsed = new URL(value, "https://shop.tngo.tv");
+      if (parsed.origin === "https://shop.tngo.tv") {
+        return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+    } catch {
+      return fallback;
+    }
+  }
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 function memberPriceMinor(priceMinor: number, discountPct = 10) {
   const pct = Math.max(0, Math.min(50, discountPct));
   return Math.max(1, Math.round((priceMinor * (100 - pct)) / 100));
@@ -187,7 +214,10 @@ export function StoreHomepage({
         <div className="sfLux-announce" data-tone={cms.announcement.tone}>
           <span>{cms.announcement.text}</span>
           {cms.announcement.ctaLabel ? (
-            <Link href={cms.announcement.ctaHref} className="sfLux-announceCta">
+            <Link
+              href={safeStoreHref(cms.announcement.ctaHref, "/sign-up")}
+              className="sfLux-announceCta"
+            >
               {cms.announcement.ctaLabel} →
             </Link>
           ) : null}
@@ -241,11 +271,20 @@ export function StoreHomepage({
               <div>
                 <p className="sfLux-heroSub">{cms.hero.subheadline}</p>
                 <div className="sfLux-heroActions">
-                  <a href={cms.hero.primaryCtaHref} className="sfLux-btnDark">
+                  <a
+                    href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")}
+                    className="sfLux-btnDark"
+                  >
                     {cms.hero.primaryCtaLabel}
                   </a>
                   {cms.hero.secondaryCtaLabel ? (
-                    <a href={cms.hero.secondaryCtaHref} className="sfLux-btnOutline">
+                    <a
+                      href={safeStoreHref(
+                        cms.hero.secondaryCtaHref,
+                        "/shop/collections/tngo-collabs",
+                      )}
+                      className="sfLux-btnOutline"
+                    >
                       {cms.hero.secondaryCtaLabel}
                     </a>
                   ) : null}
