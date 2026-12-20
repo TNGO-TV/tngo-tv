@@ -90,7 +90,7 @@ test(
       await page.getByLabel("First name", { exact: true }).fill("Entry");
       await page.getByLabel("Last name", { exact: true }).fill("Fixture");
       await page.getByLabel("Email address", { exact: true }).fill("entry@fixture.invalid");
-      await page.getByLabel("Contact Phone Number", { exact: true }).fill("+12025550123");
+      await page.getByRole("textbox", { name: /^Contact Phone Number/ }).fill("+12025550123");
       const submit = page.getByRole("button", { name: "Continue to Trigger" });
       assert.equal(await submit.isDisabled(), true);
       await page.locator('input[name="terms"]').check();
