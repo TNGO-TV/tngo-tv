@@ -19,6 +19,12 @@ export const PRODUCTION = Object.freeze({
   // Zero-access volatile E2EE relay (in-memory only, zero D1/SQL/KV persistence).
   e2eeRelay: { name: "E2EE_RELAY", class_name: "EphemeralMessageRelay" },
   e2eeMigration: { tag: "v1-e2ee-relay", new_sqlite_classes: ["EphemeralMessageRelay"] },
+  // Encrypted Trigger OIDC PKCE state and session token store (private DO binding only).
+  triggerAuthState: { name: "TRIGGER_AUTH_STATE", class_name: "TriggerAuthState" },
+  triggerAuthStateMigration: {
+    tag: "v2-trigger-auth-state",
+    new_sqlite_classes: ["TriggerAuthState"],
+  },
   compatibility_date: "2026-09-26",
   // Owner, 25 Nov 2026: run near D1 (WEUR). Set here because each deploy replaces dashboard settings.
   placement: { mode: "smart" },
@@ -50,14 +56,21 @@ export function toProductionConfig(config) {
   const vars = { ...(out.vars ?? {}), TNGO_E2EE_ENABLED: "true" };
   out.vars = vars;
   const doBindings = (out.durable_objects?.bindings ?? []).filter(
-    (b) => b.name !== PRODUCTION.e2eeRelay.name,
+    (b) => b.name !== PRODUCTION.e2eeRelay.name && b.name !== PRODUCTION.triggerAuthState.name,
   );
   out.durable_objects = {
     ...(out.durable_objects ?? {}),
-    bindings: [...doBindings, { ...PRODUCTION.e2eeRelay }],
+    bindings: [...doBindings, { ...PRODUCTION.e2eeRelay }, { ...PRODUCTION.triggerAuthState }],
   };
-  const migrations = (out.migrations ?? []).filter((m) => m.tag !== PRODUCTION.e2eeMigration.tag);
-  out.migrations = [...migrations, structuredClone(PRODUCTION.e2eeMigration)];
+  const migrations = (out.migrations ?? []).filter(
+    (m) =>
+      m.tag !== PRODUCTION.e2eeMigration.tag && m.tag !== PRODUCTION.triggerAuthStateMigration.tag,
+  );
+  out.migrations = [
+    ...migrations,
+    structuredClone(PRODUCTION.e2eeMigration),
+    structuredClone(PRODUCTION.triggerAuthStateMigration),
+  ];
   out.send_email = [
     ...(out.send_email ?? []).filter((b) => b.name !== PRODUCTION.email.name),
     structuredClone(PRODUCTION.email),
@@ -87,6 +100,11 @@ export function assertProduction(config) {
   );
   if (!relay || relay.class_name !== PRODUCTION.e2eeRelay.class_name)
     throw new Error("E2EE_RELAY Durable Object binding missing");
+  const authState = (config.durable_objects?.bindings ?? []).find(
+    (b) => b.name === PRODUCTION.triggerAuthState.name,
+  );
+  if (!authState || authState.class_name !== PRODUCTION.triggerAuthState.class_name)
+    throw new Error("TRIGGER_AUTH_STATE Durable Object binding missing");
   if (config.vars?.TNGO_E2EE_ENABLED !== "true")
     throw new Error("TNGO_E2EE_ENABLED must be enabled");
   if (config.routes || config.route || config.custom_domains)
