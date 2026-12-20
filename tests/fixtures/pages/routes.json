@@ -289,7 +289,10 @@
       "route": "/brand-studio",
       "source": "app/brand-studio/route.ts",
       "fixture": "tests/fixtures/pages/brand-studio.sql",
-      "identity": { "email": "owner@tngo.test", "id": "fixture_owner" },
+      "identity": {
+        "email": "owner@tngo.test",
+        "id": "fixture_owner"
+      },
       "checkPath": "/brand-studio?channel=pof-usa"
     },
     "/channel-studio": {
@@ -855,6 +858,12 @@
     "/contact": {
       "route": "/contact",
       "source": "app/contact/page.tsx"
+    },
+    "/account/delete": {
+      "route": "/account/delete",
+      "source": "app/account/delete/page.tsx",
+      "checkPath": "/account/delete",
+      "alsoSignedIn": true
     }
   }
 }

@@ -2,7 +2,12 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useUser } from "@clerk/react";
-import { useEmailSignUp } from "./email-sign-up";
+import {
+  useEmailSignUp,
+  normalizeSignUpPhone,
+  signUpContactError,
+  SIGNUP_COMMS_TERMS_VERSION,
+} from "./email-sign-up";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 import { AccessCard, invitationSteps } from "../access-kit/access-shell";
 
@@ -24,7 +29,9 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
   const flow = useEmailSignUp(),
     { isSignedIn } = useUser(),
     [email, setEmail] = useState(""),
-    [resent, setResent] = useState(false);
+    [resent, setResent] = useState(false),
+    [phone, setPhone] = useState(""),
+    [consent, setConsent] = useState(false);
   const destination = safeAccountReturnTo(returnTo);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +39,11 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
     if (flow.verify) {
       const code = String(fields.get("code") ?? "").replace(/\s+/g, "");
       if (await flow.confirm(code)) {
-        sessionStorage.setItem("tngo_signup_completed", "1");
+        try {
+          sessionStorage.setItem("tngo_signup_completed", "1");
+        } catch {
+          // The non-personal completion marker is optional when browser storage is unavailable.
+        }
         window.location.assign(destination);
       }
       return;
@@ -43,18 +54,43 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
       lastName = String(fields.get("lastName") ?? "").trim(),
       emailAddress = String(fields.get("email") ?? "").trim();
     if (!firstName || !lastName) return flow.reject("Enter your first and last name.");
+    const phoneNumber = normalizeSignUpPhone(fields.get("phoneNumber"));
+    const accepted = fields.get("terms") === "on";
+    const invalid = signUpContactError({
+      phoneNumber: phoneNumber ?? "",
+      legalAccepted: accepted ? true : undefined,
+      commsTermsAccepted: accepted ? true : undefined,
+      commsTermsVersion: SIGNUP_COMMS_TERMS_VERSION,
+    });
+    if (invalid || !phoneNumber)
+      return flow.reject(invalid ?? "Enter a valid contact phone number.");
+    if (!accepted) return;
     setEmail(emailAddress);
     setResent(false);
-    await flow.start({ firstName, lastName, emailAddress, password, legalAccepted: true });
+    await flow.start({
+      firstName,
+      lastName,
+      emailAddress,
+      password,
+      phoneNumber,
+      legalAccepted: accepted,
+      commsTermsAccepted: accepted,
+      commsTermsVersion: SIGNUP_COMMS_TERMS_VERSION,
+    });
   }
   return (
     <SignUpView
       returnTo={returnTo}
       enabled
       isLoaded={flow.isLoaded}
-      isSignedIn={Boolean(isSignedIn)}
+      isSignedIn={Boolean(isSignedIn) && !flow.verify}
       busy={flow.busy}
       verify={flow.verify}
+      completionPending={flow.completionPending}
+      phone={phone}
+      consent={consent}
+      changePhone={setPhone}
+      changeConsent={setConsent}
       email={email}
       error={flow.error}
       resent={resent}
@@ -62,7 +98,13 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
       resend={async () => {
         if (await flow.resend()) setResent(true);
       }}
-      restart={flow.restart}
+      restart={() => {
+        flow.restart();
+        setEmail("");
+        setPhone("");
+        setConsent(false);
+        setResent(false);
+      }}
     />
   );
 }
@@ -74,6 +116,11 @@ export type SignUpViewProps = {
   isSignedIn?: boolean;
   busy?: boolean;
   verify?: boolean;
+  completionPending?: boolean;
+  phone?: string;
+  consent?: boolean;
+  changePhone?: (value: string) => void;
+  changeConsent?: (value: boolean) => void;
   email?: string;
   error?: string;
   resent?: boolean;
@@ -89,6 +136,11 @@ export function SignUpView({
   isSignedIn = false,
   busy = false,
   verify = false,
+  completionPending = false,
+  phone = "",
+  consent = false,
+  changePhone,
+  changeConsent,
   email = "",
   error = "",
   resent = false,
@@ -119,28 +171,34 @@ export function SignUpView({
     return (
       <AccessCard
         steps={steps}
-        heading="Check your email"
+        heading={completionPending ? "Finish contact setup" : "Check your email"}
         intro={
-          <p>
-            We sent a six-digit code to {email ? <strong>{email}</strong> : "your email address"}.
-            Enter it below to confirm the address is yours.
-          </p>
+          completionPending ? (
+            <p>Your email is verified. Retry contact setup to finish creating your account.</p>
+          ) : (
+            <p>
+              We sent a six-digit code to {email ? <strong>{email}</strong> : "your email address"}.
+              Enter it below to confirm the address is yours.
+            </p>
+          )
         }
       >
         <form className="ax-form" onSubmit={submit}>
-          <label className="ax-field ax-code">
-            <span>Verification code</span>
-            <input
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9 ]{6,7}"
-              maxLength={7}
-              placeholder="000000"
-              required
-              autoFocus
-            />
-          </label>
+          {!completionPending && (
+            <label className="ax-field ax-code">
+              <span>Verification code</span>
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9 ]{6,7}"
+                maxLength={7}
+                placeholder="000000"
+                required
+                autoFocus
+              />
+            </label>
+          )}
           {error && (
             <p className="ax-alert" role="alert">
               {error}
@@ -152,16 +210,18 @@ export function SignUpView({
             </p>
           )}
           <button className="ax-btn" type="submit" disabled={!ready}>
-            {busy ? "Checking…" : "Verify email"}
+            {busy ? "Checking…" : completionPending ? "Retry contact setup" : "Verify email"}
           </button>
-          <div className="ax-inline">
-            <button type="button" className="ax-textButton" disabled={!ready} onClick={resend}>
-              Send a new code
-            </button>
-            <button type="button" className="ax-textButton" disabled={busy} onClick={restart}>
-              Use a different email
-            </button>
-          </div>
+          {!completionPending && (
+            <div className="ax-inline">
+              <button type="button" className="ax-textButton" disabled={!ready} onClick={resend}>
+                Send a new code
+              </button>
+              <button type="button" className="ax-textButton" disabled={busy} onClick={restart}>
+                Use a different email
+              </button>
+            </div>
+          )}
         </form>
         <div id="clerk-captcha" className="signUpCaptcha" />
       </AccessCard>
@@ -194,6 +254,23 @@ export function SignUpView({
           <span>Email address</span>
           <input name="email" type="email" autoComplete="email" required maxLength={254} />
         </label>
+        <label className="ax-field">
+          <span>Contact Phone Number</span>
+          <input
+            name="phoneNumber"
+            type="tel"
+            autoComplete="tel"
+            required
+            maxLength={40}
+            value={phone}
+            onChange={(event) => changePhone?.(event.target.value)}
+            aria-describedby="signUpPhoneHelp"
+            aria-invalid={Boolean(phone) && !normalizeSignUpPhone(phone)}
+          />
+          <span id="signUpPhoneHelp" className="signUpFrameHelp">
+            Include + and your country code, for example +1 202 555 0123.
+          </span>
+        </label>
         <div className="ax-row">
           <label className="ax-field">
             <span>Password</span>
@@ -217,26 +294,43 @@ export function SignUpView({
           </label>
         </div>
         <label className="ax-check">
-          <input type="checkbox" name="terms" required />
+          <input
+            type="checkbox"
+            name="terms"
+            required
+            checked={consent}
+            onChange={(event) => changeConsent?.(event.target.checked)}
+            aria-describedby="signUpConsentHelp"
+          />
           <span>
             I agree to the{" "}
             <Link prefetch={false} href="/legal/terms">
-              Terms of Use
+              TNGO Terms of Use
             </Link>{" "}
-            and the{" "}
-            <Link prefetch={false} href="/legal/privacy">
-              Privacy Policy
-            </Link>
-            .
+            and consent to my email address and phone number being securely vaulted and used by TNGO
+            for product updates, news, security checks, and account communications.
           </span>
         </label>
+        <p id="signUpConsentHelp" className="ax-note">
+          Terms of Use &amp; Communications Consent is required. Product updates and news remain
+          subject to applicable separate consent and opt-out choices. This does not override
+          marketing preferences. Read the{" "}
+          <Link prefetch={false} href="/legal/privacy">
+            Privacy Policy
+          </Link>
+          .
+        </p>
         <div id="clerk-captcha" className="signUpCaptcha" />
         {(error || !enabled) && (
           <p className="ax-alert" role="alert">
             {enabled ? error : "Account access is unavailable right now. Try again shortly."}
           </p>
         )}
-        <button className="ax-btn" type="submit" disabled={!ready}>
+        <button
+          className="ax-btn"
+          type="submit"
+          disabled={!ready || !consent || !normalizeSignUpPhone(phone)}
+        >
           {busy ? "Creating your account…" : "Create account"}
           {!busy && <Arrow />}
         </button>

@@ -54,6 +54,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/account/billing": "signed_in",
   "/account/bookings": "member_unverified",
   "/account/community": "signed_in",
+  "/account/delete": (_path, read) => (read ? "visitor" : "signed_in"),
   "/account/invoices": "member_unverified",
   "/account/orders": "member_unverified",
   "/account/settings": "signed_in",

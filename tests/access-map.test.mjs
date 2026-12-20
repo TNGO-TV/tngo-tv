@@ -183,3 +183,24 @@ test("access derives from the current customer, paid membership and unexpired ap
   assert.deepEqual(await getAccess(), { level: "visitor", user });
   assert.equal(verificationReads, 3);
 });
+
+test("account deletion information permits only public reads without opening account actions", () => {
+  for (const method of ["GET", "HEAD"])
+    assert.equal(routeAccess("/account/delete", method), "visitor");
+  for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+    assert.equal(routeAccess("/account/delete", method), "signed_in");
+  for (const path of [
+    "/account",
+    "/account/settings",
+    "/api/account/delete",
+    "/api/account/vault-contact",
+  ])
+    for (const method of ["GET", "HEAD", "POST", "DELETE"])
+      assert.equal(routeAccess(path, method), "signed_in", `${method} ${path}`);
+  for (const path of [
+    "/account/delete/extra",
+    "/account/delete-other",
+    "/api/account/delete/extra",
+  ])
+    assert.notEqual(routeAccess(path), "visitor", path);
+});
