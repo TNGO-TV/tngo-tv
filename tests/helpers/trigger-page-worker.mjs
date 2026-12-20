@@ -59,6 +59,7 @@ export async function startCheckerWorker(root, pages, setup = {}, options = {}) 
         ...options.bindings,
       },
       resourceTmpPath: options.mailDirectory,
+      crossBrowser: options.crossBrowser,
       env: {
         ...(options.mailDirectory
           ? {

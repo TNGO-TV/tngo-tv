@@ -41,6 +41,15 @@ test(
         .sort())
         raw.exec(await readFile("drizzle/" + name, "utf8"));
       raw.exec(
+        "INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')",
+      );
+      raw.exec(
+        "INSERT INTO channels(id,organization_id,slug,name,channel_type) VALUES('follow-fixture','org_tngo','follow-fixture','Follow fixture','manufacturer')",
+      );
+      raw.exec(
+        "INSERT INTO brand_channel_follows(channel_id,account_user_id) VALUES('follow-fixture','clerk:user_legacy')",
+      );
+      raw.exec(
         "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor,status) VALUES('preserved','advertising','clerk:user_legacy','Fixture',100,'paid')",
       );
       raw.exec(
@@ -64,6 +73,35 @@ test(
       assert.deepEqual(
         (await db.prepare("SELECT * FROM billing_orders ORDER BY id").all()).results,
         before.results,
+      );
+      assert.equal(
+        await db
+          .prepare(
+            "SELECT count(*) n FROM brand_channel_follows WHERE account_user_id='clerk:user_legacy'",
+          )
+          .first("n"),
+        1,
+      );
+      await db
+        .prepare(
+          "INSERT OR IGNORE INTO brand_channel_follows(channel_id,account_user_id) VALUES('follow-fixture','trigger:native')",
+        )
+        .run();
+      assert.equal(
+        await db
+          .prepare(
+            "SELECT count(*) n FROM brand_channel_follows WHERE account_user_id='trigger:native'",
+          )
+          .first("n"),
+        1,
+      );
+      await assert.rejects(
+        db
+          .prepare(
+            "INSERT INTO brand_channel_follows(channel_id,account_user_id) VALUES('follow-fixture','trigger:contact@fixture.invalid')",
+          )
+          .run(),
+        /CHECK/,
       );
       assert.deepEqual((await db.prepare("PRAGMA foreign_key_check").all()).results, []);
       await assert.rejects(

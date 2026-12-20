@@ -65,7 +65,28 @@ test("native brand Follow waits for asynchronous Trigger status and keeps real a
       await button.click();
     },
   );
-  await followBrand(page, slug);
+  const followReplies = [];
+  page.on("response", async (response) => {
+    if (new URL(response.url()).pathname.endsWith("/follow")) {
+      followReplies.push({
+        method: response.request().method(),
+        status: response.status(),
+        body: await response.json().catch(() => null),
+      });
+    }
+  });
+  try {
+    await followBrand(page, slug);
+  } catch (error) {
+    console.log(
+      JSON.stringify({
+        followReplies,
+        buttons: await page.getByRole("button").allTextContents(),
+        errors,
+      }),
+    );
+    throw error;
+  }
   for (const slot of ["logo_on_light", "channel_hero"]) {
     const response = await worker.request(member).get(`/api/v1/brand-artwork/${slug}/${slot}`);
     assert.equal(response.status(), 200);

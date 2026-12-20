@@ -1,5 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { createServer } from "node:http";
+import { connect } from "node:net";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { X509Certificate, createHash } from "node:crypto";
@@ -131,5 +133,50 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
       "--host-resolver-rules=MAP tngo.tv 127.0.0.1:" + localOrigin.port + ", MAP * ~NOTFOUND",
     ],
   };
-  return { runtime, issuer, origin, configure, api, dispatch, browserOptions, outboundCalls };
+  let crossBrowserOptions;
+  if (extra.crossBrowser) {
+    // A fixed-target loopback CONNECT transport lets all engines visit the canonical
+    // HTTPS origin. It neither supplies identity nor replaces the native Worker.
+    const sockets = new Set();
+    const proxy = createServer((_request, response) => response.writeHead(403).end());
+    proxy.on("connect", (request, client, head) => {
+      if (request.url !== "tngo.tv:443") {
+        client.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+        return;
+      }
+      const upstream = connect(Number(localOrigin.port), "127.0.0.1", () => {
+        client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+        if (head.length) upstream.write(head);
+        upstream.pipe(client);
+        client.pipe(upstream);
+      });
+      for (const socket of [client, upstream]) {
+        sockets.add(socket);
+        socket.on("close", () => sockets.delete(socket));
+        socket.on("error", () => {
+          client.destroy();
+          upstream.destroy();
+        });
+      }
+      client.on("close", () => upstream.destroy());
+      upstream.on("close", () => client.destroy());
+    });
+    await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    t.after(async () => {
+      for (const socket of sockets) socket.destroy();
+      await new Promise((resolve) => proxy.close(resolve));
+    });
+    crossBrowserOptions = { proxy: { server: "http://127.0.0.1:" + proxy.address().port } };
+  }
+  return {
+    runtime,
+    issuer,
+    origin,
+    configure,
+    api,
+    dispatch,
+    browserOptions,
+    crossBrowserOptions,
+    outboundCalls,
+  };
 }

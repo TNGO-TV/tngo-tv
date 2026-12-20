@@ -276,3 +276,25 @@ BEGIN
  SELECT 'invitation_member_'||NEW.id, organization_id,channel_id,'',NEW.accepted_user_id,role,'active',id,invited_by,created_at,NEW.email,NEW.accepted_at,1,NEW.accepted_at,NEW.accepted_at
  FROM channel_invitations WHERE id=NEW.channel_invitation_id;
 END;
+--> statement-breakpoint
+-- Preserve existing private follows while admitting verified opaque Trigger subjects.
+-- The old CHECK silently discarded Trigger writes made with INSERT OR IGNORE.
+CREATE TABLE trigger_follow_rows_0248 AS SELECT * FROM brand_channel_follows;
+--> statement-breakpoint
+DROP TABLE brand_channel_follows;
+--> statement-breakpoint
+CREATE TABLE brand_channel_follows (
+  organization_id TEXT NOT NULL DEFAULT 'org_tngo' CHECK(organization_id='org_tngo'),
+  channel_id TEXT NOT NULL REFERENCES channels(id) ON DELETE CASCADE,
+  account_user_id TEXT NOT NULL CHECK(account_user_id GLOB 'clerk:user_*' OR
+    (account_user_id GLOB 'trigger:*' AND length(account_user_id) BETWEEN 9 AND 188
+     AND substr(account_user_id,9) NOT GLOB '*[^A-Za-z0-9._:-]*')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (organization_id, channel_id, account_user_id)
+);
+--> statement-breakpoint
+INSERT INTO brand_channel_follows SELECT * FROM trigger_follow_rows_0248;
+--> statement-breakpoint
+DROP TABLE trigger_follow_rows_0248;
+--> statement-breakpoint
+CREATE INDEX brand_channel_follows_account ON brand_channel_follows(account_user_id, organization_id);

@@ -429,7 +429,7 @@ try {
     data: { confirm: "DELETE" },
   });
   assert.equal(deletionResponse.status(), 503);
-  assert.equal((await deletionResponse.json()).code, "TRIGGER_DELETION_NOT_CONFIGURED");
+  assert.equal((await deletionResponse.json()).error, "TRIGGER_DELETION_NOT_CONFIGURED");
   assert.deepEqual(
     await worker.localDatabase
       .prepare("SELECT status FROM social_profiles WHERE account_user_id=?")
