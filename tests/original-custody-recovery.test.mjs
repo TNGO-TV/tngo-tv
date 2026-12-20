@@ -507,7 +507,7 @@ test("actual read-only exporter, Python capture and encrypted restore preserve i
     server = await serve(f);
   try {
     const settingMarker = "owner-recovery-setting-canary";
-    f.env.CLERK_SECRET_KEY = settingMarker;
+    f.env.TRIGGER_SESSION_SECRET = settingMarker;
     const control = join(f.directory, "control.json"),
       key = join(f.directory, "fixture-key.txt"),
       output = join(f.directory, "capture");

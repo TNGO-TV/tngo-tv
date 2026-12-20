@@ -179,3 +179,9 @@ empty-email matches. The D1 lane must provide account-scoped erasure before enab
 not an assertion that the issuer already implements it. A missing binding, 404, or incomplete
 acknowledgement never counts as deletion. A historical non-Trigger subject is refused.
 No deployment or live registration is authorized by this configuration documentation.
+
+External issuer account suspension, verification changes, and revoke-all events still need an
+authenticated lifecycle/invalidation contract before acceptance. The local session store checks
+its own revocation and D1 deletion tombstone on requests; it does not claim an issuer account
+ban immediately invalidates an already-issued session. Existing lifecycle acceptance assertions
+remain mandatory. No unverified callback, fabricated provider event or email mapping is a substitute.

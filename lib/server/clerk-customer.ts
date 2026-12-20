@@ -78,8 +78,14 @@ export async function handleCustomerAuthentication(
       )
         .bind(sub, `deleted_${await sha256Hex(sub)}`)
         .first())
-    )
+    ) {
+      if (path.startsWith("/api/"))
+        return Response.json(
+          { error: "ACCOUNT_DELETED" },
+          { status: 403, headers: { "cache-control": "private, no-store" } },
+        );
       return await anonymous();
+    }
     const result = await withCustomerContext(
       {
         user: {

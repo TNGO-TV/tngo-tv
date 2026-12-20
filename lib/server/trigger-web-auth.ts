@@ -112,15 +112,20 @@ async function state<T>(
   expiresAt?: number,
 ): Promise<T | null> {
   configuration(env);
-  const response = await env.TRIGGER_AUTH_STATE!.getByName(await digest(key)).fetch(
-    new Request("https://trigger-state.internal/record", {
-      method,
-      ...(value === undefined ? {} : { body: JSON.stringify({ value, expiresAt }) }),
-    }),
-  );
-  if (response.status === 404) return null;
-  if (!response.ok) throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
-  return response.status === 204 ? null : ((await response.json()) as T);
+  try {
+    const response = await env.TRIGGER_AUTH_STATE!.getByName(await digest(key)).fetch(
+      new Request("https://trigger-state.internal/record", {
+        method,
+        ...(value === undefined ? {} : { body: JSON.stringify({ value, expiresAt }) }),
+      }),
+    );
+    if (response.status === 404) return null;
+    if (!response.ok) throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
+    return response.status === 204 ? null : ((await response.json()) as T);
+  } catch {
+    // A storage outage is not proof that the member has signed out.
+    throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
+  }
 }
 
 type Discovery = {

@@ -1,3 +1,4 @@
+import { isolatedTriggerBoundary } from "./support/trigger-identity-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -51,9 +52,19 @@ test("a signed-out invite survives sign-up and email verification and returns to
   assert.equal(signupUrl.pathname, "/sign-up");
   assert.equal(signupUrl.searchParams.get("return_to"), "/invite/accept");
   const { safeAccountReturnTo } = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
-  const activated = t.mock.fn(),
-    assigned = t.mock.fn(),
-    prepare = t.mock.fn();
+  const assigned = t.mock.fn();
+  const identity = await isolatedTriggerBoundary({ subjects: ["user_invitee"] });
+  identity.env.TNGO_VAULT_URL = "https://vault.fixture.invalid";
+  identity.env.TNGO_VAULT_INGEST_TOKEN = "isolated-vault-fixture";
+  const vaults = [];
+  const provider = async (input, init) => {
+    if (String(input).startsWith(identity.env.TNGO_VAULT_URL)) {
+      vaults.push(JSON.parse(init.body));
+      return Response.json({ ok: true });
+    }
+    return identity.issuer.fetch(input, init);
+  };
+  let flowCookie;
   const states = [],
     created = [];
   let cursor = 0;
@@ -66,31 +77,17 @@ test("a signed-out invite survives sign-up and email verification and returns to
       return states[index];
     },
     fetch: async (url, init) => {
-      assert.equal(url, "/api/account/vault-contact");
-      assert.deepEqual(JSON.parse(init.body), {
-        email: "invitee@example.test",
-        phoneNumber: "+12025550123",
-        commsTermsAccepted: true,
-        commsTermsVersion: "2026-12-20",
-        source: "web",
-      });
-      return Response.json({ vaulted: true, termsVersion: "2026-12-20" });
+      assert.equal(url, "/api/auth/login");
+      created.push(JSON.parse(init.body));
+      const response = await identity.auth.handleTriggerAuth(
+        new Request(new URL(url, origin), { ...init, headers: { ...init.headers, origin } }),
+        identity.env,
+        provider,
+      );
+      flowCookie = response.headers.getSetCookie()[0].split(";")[0];
+      return response;
     },
-    layouts: {},
     safeAccountReturnTo,
-    useSignUp: () => ({
-      isLoaded: true,
-      signUp: {
-        create: async (details) => created.push(details),
-        prepareEmailAddressVerification: prepare,
-        attemptEmailAddressVerification: async () => ({
-          status: "complete",
-          createdSessionId: "session_fixture",
-          createdUserId: "user_fixture",
-        }),
-      },
-    }),
-    useClerk: () => ({ setActive: activated }),
     useUser: () => ({ isSignedIn: false }),
     useState(initial) {
       const index = cursor++;
@@ -149,28 +146,35 @@ test("a signed-out invite survives sign-up and email verification and returns to
       email: "invitee@example.test",
       phoneNumber: "+12025550123",
       terms: "on",
-      password: "fixture",
-      confirm: "fixture",
     },
   });
   assert.deepEqual(created, [
     {
+      mode: "sign-up",
+      returnTo: "/invite/accept",
       firstName: "Ada",
       lastName: "Fixture",
       emailAddress: "invitee@example.test",
-      password: "fixture",
-      legalAccepted: true,
+      phoneNumber: "+12025550123",
+      commsTermsAccepted: true,
+      commsTermsVersion: "2026-12-20",
     },
   ]);
-  assert.equal(prepare.mock.callCount(), 1);
-  assert.equal(render().verify, true);
-  await render().submit({ preventDefault() {}, currentTarget: { code: "123456" } });
-  assert.deepEqual(
-    activated.mock.calls.map((call) => call.arguments),
-    [[{ session: "session_fixture" }]],
+  assert.equal(assigned.mock.calls.length, 1);
+  const authUrl = assigned.mock.calls[0].arguments[0];
+  assert.equal(new URL(authUrl).origin, identity.issuer.issuer);
+  assert.doesNotMatch(authUrl, /invitee|example.test|12025550123/);
+  const callback = identity.issuer.authorize(authUrl, "user_invitee");
+  const complete = await identity.auth.handleTriggerAuth(
+    new Request(callback, { headers: { cookie: flowCookie } }),
+    identity.env,
+    provider,
   );
-  assert.deepEqual(
-    assigned.mock.calls.map((call) => call.arguments),
-    [["/invite/accept"]],
-  );
+  assert.equal(complete.status, 303, await complete.clone().text());
+  assert.equal(complete.headers.get("location"), "/invite/accept");
+  assert.equal(vaults.length, 1);
+  assert.equal(vaults[0].accountUserId, "trigger:user_invitee");
+  assert.equal(vaults[0].email, "invitee@example.test");
+  assert.equal(vaults[0].phoneNumber, "+12025550123");
+  assert.equal(vaults[0].termsAccepted, true);
 });

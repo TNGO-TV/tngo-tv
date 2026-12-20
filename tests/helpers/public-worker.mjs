@@ -40,6 +40,15 @@ export async function publicWorker(
     },
     {
       cf: false,
+      ...(isolatedBindings.https
+        ? {
+            https: true,
+            httpsCert: isolatedBindings.httpsCert,
+            httpsKey: isolatedBindings.httpsKey,
+            host: "127.0.0.1",
+            port: 0,
+          }
+        : {}),
       resourcePersistencePath: state,
       dev: {
         outboundService: { type: "fetcher", handler: outbound },

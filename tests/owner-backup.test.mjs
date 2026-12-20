@@ -104,7 +104,7 @@ test("TNGO backup rejects runtime and keeps configuration values out of response
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
   const configuration = {
-    CLERK_SECRET_KEY: "canary-clerk-secret",
+    TRIGGER_SESSION_SECRET: "canary-trigger-session-secret",
     STRIPE_TEST_SECRET_KEY: "canary-stripe-secret",
     UNRELATED_INTERNAL_SECRET: "canary-unrelated-secret",
   };

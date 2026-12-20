@@ -1,3 +1,4 @@
+import { isolatedTriggerBoundary } from "./support/trigger-identity-fixture.mjs";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -8,31 +9,10 @@ import { load } from "./helpers/studios-fixture.mjs";
 import { storyEditDeps } from "./support/story-edit-deps.mjs";
 
 const origin = "https://tngo.tv";
-const env = {
-  CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("fixture.clerk.accounts.dev$").toString("base64")}`,
-  CLERK_SECRET_KEY: "sk_test_localfixtureonly",
-  TNGO_CLERK_ENABLED: "true",
-  TNGO_ENVIRONMENT: "test",
-};
-const users = ["first", "second"].map((name) => ({
-  id: `user_${name}`,
-  banned: false,
-  locked: false,
-  primaryEmailAddressId: `email_${name}`,
-  emailAddresses: [
-    {
-      id: `email_${name}`,
-      emailAddress: `${name}@fixture.test`,
-      verification: { status: "verified" },
-    },
-  ],
-  firstName: name,
-  lastName: "Fixture",
-}));
-
 async function fixture({ invalid = null } = {}) {
   const raw = new DatabaseSync(":memory:");
   raw.exec(`PRAGMA foreign_keys=ON;
+    CREATE TABLE account_deletions(account_user_id TEXT PRIMARY KEY);
     CREATE TABLE official_channel_media(id TEXT PRIMARY KEY); INSERT INTO official_channel_media VALUES('published');
     CREATE TABLE channels(id TEXT,slug TEXT,channel_type TEXT,name TEXT,organization_id TEXT);
     CREATE TABLE channel_memberships(channel_id TEXT,organization_id TEXT,account_user_id TEXT,status TEXT,role TEXT);
@@ -55,15 +35,27 @@ async function fixture({ invalid = null } = {}) {
         bind(...args) {
           return {
             async first() {
-              queries.push(sql);
+              if (/^SELECT 1 FROM account_deletions WHERE account_user_id IN/.test(sql)) {
+                assert.equal(args.length, 2);
+                assert.match(args[0], /^trigger:user_(first|second)$/);
+                assert.match(args[1], /^deleted_[a-f0-9]{64}$/);
+              } else queries.push(sql);
               return raw.prepare(sql).get(...args) ?? null;
             },
             async all() {
-              queries.push(sql);
+              if (/^SELECT 1 FROM account_deletions WHERE account_user_id IN/.test(sql)) {
+                assert.equal(args.length, 2);
+                assert.match(args[0], /^trigger:user_(first|second)$/);
+                assert.match(args[1], /^deleted_[a-f0-9]{64}$/);
+              } else queries.push(sql);
               return { results: raw.prepare(sql).all(...args) };
             },
             async run() {
-              queries.push(sql);
+              if (/^SELECT 1 FROM account_deletions WHERE account_user_id IN/.test(sql)) {
+                assert.equal(args.length, 2);
+                assert.match(args[0], /^trigger:user_(first|second)$/);
+                assert.match(args[1], /^deleted_[a-f0-9]{64}$/);
+              } else queries.push(sql);
               return raw.prepare(sql).run(...args);
             },
           };
@@ -72,49 +64,16 @@ async function fixture({ invalid = null } = {}) {
     },
   };
   const context = await load("lib/server/customer-context.ts", { AsyncLocalStorage });
-  const configuration = await load("lib/server/clerk-configuration.ts");
   const crypto = await load("lib/server/crypto.ts");
   const requests = await load("lib/server/request.ts", { ...context, ...crypto, getD1: () => db });
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...context,
-    ...configuration,
-    createClerkClient: () => ({
-      authenticateRequest: async (request, options) => {
-        authentications.push(request);
-        assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, [origin]);
-        const name = request.headers.get("cookie")?.match(/__session=(first|second)(?:;|$)/)?.[1];
-        const user = users.find((user) => user.id === `user_${name}`);
-        return {
-          status: user ? "signed-in" : "signed-out",
-          isAuthenticated: Boolean(user),
-          headers: new Headers(),
-          toAuth: () =>
-            user
-              ? {
-                  userId: user.id,
-                  sessionStatus: invalid === "pending" ? "pending" : "active",
-                  sessionClaims: {
-                    iss:
-                      invalid === "issuer"
-                        ? "https://wrong.test"
-                        : "https://fixture.clerk.accounts.dev",
-                    azp: invalid === "party" ? "https://wrong.test" : origin,
-                  },
-                }
-              : { userId: null },
-        };
-      },
-      users: {
-        getUser: async (id) => {
-          const user = structuredClone(users.find((user) => user.id === id));
-          if (invalid === "banned") user.banned = true;
-          if (invalid === "unverified") user.emailAddresses[0].verification.status = "unverified";
-          return user;
-        },
-      },
-    }),
+  const trigger = await isolatedTriggerBoundary({
+    context,
+    subjects: ["user_first", "user_second"],
+    db,
+    owners: "user_first",
   });
+  const handler = trigger.boundary,
+    env = trigger.env;
   const domain = await load("lib/domain/social.ts");
   const social = await load("lib/server/social.ts", {
     ...context,
@@ -177,10 +136,27 @@ async function fixture({ invalid = null } = {}) {
     },
   });
   const send = async (path, { method = "GET", user = "first", headers = {}, body } = {}) => {
+    let authentication = {};
+    if (user && user !== "invalid") {
+      if (invalid) {
+        const claims = {
+          issuer: { iss: "https://wrong.test" },
+          party: { azp: "wrong-client" },
+          pending: { session_status: "pending" },
+          banned: { banned: true },
+          unverified: { email_verified: false },
+        }[invalid];
+        authentication = {
+          authorization: "Bearer " + trigger.issuer.token("user_" + user, claims),
+        };
+      } else authentication = { cookie: (await trigger.session("user_" + user)).cookie };
+    } else if (user) authentication = { cookie: "__Host-tngo-session=invalid" };
+    if (user && user !== "invalid")
+      authentications.push(new Request(origin + path, { headers: authentication }));
     const request = new Request(origin + path, {
       method,
       headers: {
-        ...(user ? { cookie: `__session=${user}` } : {}),
+        ...authentication,
         ...headers,
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
@@ -221,7 +197,7 @@ test("verified Social and Watch sessions traverse the actual boundary and persis
       body: { name: "First profile", bio: "" },
     });
     assert.equal(profile.status, 200);
-    assert.equal((await profile.json()).profile.account_user_id, "clerk:user_first");
+    assert.equal((await profile.json()).profile.account_user_id, "trigger:user_first");
     const read = await f.send("/api/social/me");
     assert.equal(read.status, 200);
     assert.equal((await read.json()).profile.name, "First profile");
@@ -239,7 +215,7 @@ test("verified Social and Watch sessions traverse the actual boundary and persis
     );
     assert.equal(
       f.raw.prepare("SELECT viewer_hash FROM watch_film_actions").get().viewer_hash,
-      await f.crypto.sha256Hex("watch\nclerk:user_first"),
+      await f.crypto.sha256Hex("watch\ntrigger:user_first"),
     );
     assert.match(action.headers.get("cache-control"), /private, no-store/);
     assert.ok(f.authentications.length >= 5);
@@ -262,7 +238,7 @@ test("anonymous and invalid sessions cannot use legacy identity headers on eithe
           user,
           headers: {
             "oai-authenticated-user-email": "first@fixture.test",
-            "oai-authenticated-user-id": "clerk:user_first",
+            "oai-authenticated-user-id": "trigger:user_first",
           },
         });
         assert.equal(response.status, 401, `${user} ${path}`);
@@ -355,7 +331,7 @@ test("Watch retains device lookup, bearer isolation, mixed identity refusal and 
       (await f.send("/api/v1/watch/published/actions", { user: null, headers })).status,
       200,
     );
-    assert.equal(f.authentications.length, 0, "opaque device bearer must not reach Clerk");
+    assert.equal(f.authentications.length, 0, "opaque device bearer must not reach Trigger");
     assert.equal(
       (
         await f.send("/api/v1/watch/published/actions", {
@@ -437,7 +413,7 @@ test("interleaved Social requests keep the verified identities separate across a
       assert.equal(results[i].status, 200);
       assert.equal(
         (await results[i].json()).profile.account_user_id,
-        `clerk:user_${["first", "second"][i]}`,
+        `trigger:user_${["first", "second"][i]}`,
       );
     }
     const reads = await Promise.all(
@@ -502,7 +478,7 @@ test("Social B settings and notification receipts use the verified account acros
         privacy: "followers",
         comments: "followers",
         notifications,
-        accountUserId: "clerk:user_second",
+        accountUserId: "trigger:user_second",
       },
     });
     assert.equal(saved.status, 200);

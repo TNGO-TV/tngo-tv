@@ -1,3 +1,7 @@
+import {
+  isolatedTriggerBoundary,
+  isolatedTriggerIssuer,
+} from "./support/trigger-identity-fixture.mjs";
 import assert from "node:assert/strict";
 import { readdir, readFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -69,55 +73,16 @@ test("only the sign-in context supplies customer identity, including on loopback
   }
 });
 
-test("off-list requests receive isolated anonymous or verified Clerk contexts", async () => {
-  const context = { getCustomerContext, withCustomerContext };
-  const config = await load("lib/server/clerk-configuration.ts");
-  const env = {
-    TNGO_CLERK_ENABLED: "true",
-    CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from("fixture.example.invalid$").toString("base64"),
-    CLERK_SECRET_KEY: "sk_test_fixture",
-  };
-  let calls = 0;
-  const { handleCustomerAuthentication } = await load("lib/server/clerk-customer.ts", {
-    ...context,
-    ...config,
-    createClerkClient: () => {
-      calls++;
-      return {
-        authenticateRequest: async (_request, options) => {
-          assert.deepEqual(options.authorizedParties, ["https://tngo.tv"]);
-          assert.equal(options.acceptsToken, "session_token");
-          return {
-            isAuthenticated: true,
-            status: "signed-in",
-            headers: new Headers(),
-            toAuth: () => ({
-              userId: "user_fixture",
-              sessionStatus: "active",
-              sessionClaims: { iss: "https://fixture.example.invalid", azp: "https://tngo.tv" },
-            }),
-          };
-        },
-        users: {
-          getUser: async () => ({
-            id: "user_fixture",
-            primaryEmailAddressId: "email_fixture",
-            emailAddresses: [
-              {
-                id: "email_fixture",
-                emailAddress: "member@example.invalid",
-                verification: { status: "verified" },
-              },
-            ],
-          }),
-        },
-      };
-    },
+test("off-list requests stay anonymous and in-lane requests use verified Trigger context", async () => {
+  const f = await isolatedTriggerBoundary({
+    context: { getCustomerContext, withCustomerContext },
+    subjects: ["user_fixture"],
   });
+  const session = await f.session("user_fixture");
   const run = (path, headers) =>
-    handleCustomerAuthentication(
+    f.boundary.handleCustomerAuthentication(
       new Request("https://tngo.tv" + path, { headers }),
-      env,
+      f.env,
       async () => Response.json(getCustomerContext()),
     );
   for (const headers of [
@@ -125,20 +90,21 @@ test("off-list requests receive isolated anonymous or verified Clerk contexts", 
     { cookie: "_ga=analytics" },
     { cookie: "__session=" },
     { authorization: "Basic anonymous" },
-  ]) {
+    { cookie: session.cookie },
+  ])
     assert.equal((await (await run("/api/v1/watch/progress", headers)).json()).user, null);
-  }
-  assert.equal(calls, 0);
-  for (const [path, headers] of [
-    ["/api/v1/watch/progress", { cookie: "__session=fixture" }],
-    ["/legal", { authorization: "Bearer session" }],
-  ]) {
-    assert.equal(
-      (await (await run(path, headers)).json()).user.accountUserId,
-      "clerk:user_fixture",
-    );
-  }
-  assert.equal(calls, 2);
+  assert.equal(
+    (await (await run("/account", { cookie: session.cookie })).json()).user.accountUserId,
+    "trigger:user_fixture",
+  );
+  assert.equal(
+    (
+      await (
+        await run("/account", { authorization: "Bearer " + f.issuer.token("user_fixture") })
+      ).json()
+    ).user.accountUserId,
+    "trigger:user_fixture",
+  );
   assert.equal(getCustomerContext(), undefined);
 });
 
@@ -161,19 +127,19 @@ test(
       ),
     );
     const email = "owner@example.invalid";
+    const issuer = isolatedTriggerIssuer(["user_fixtureOwner"]);
     const bindings = {
+      ...issuer.bindings,
       TNGO_BOOTSTRAP_OWNER_EMAIL: email,
-      TNGO_CLERK_OWNER_USER_ID: "user_fixtureOwner",
-      TNGO_CLERK_ENABLED: "false",
-      CLERK_PUBLISHABLE_KEY:
-        "pk_test_" + Buffer.from("fixture.example.invalid$").toString("base64"),
-      CLERK_SECRET_KEY: "sk_test_fixture",
+      TRIGGER_OWNER_SUBJECTS: "user_fixtureOwner",
     };
     const fixtureConfig = (values) => ({
       compatibilityDate: config.compatibility_date,
       compatibilityFlags: config.compatibility_flags,
       manifest: { mainModule: config.main, modules },
+      exports: { TriggerAuthState: { type: "durable-object", storage: "sqlite" } },
       env: {
+        TRIGGER_AUTH_STATE: { type: "durable-object", worker: "", exportName: "TriggerAuthState" },
         DB: { type: "d1", id: "DB" },
         BUCKET: { type: "r2", name: "BUCKET" },
         ...textBindings(values),
@@ -183,10 +149,19 @@ test(
       resourcePersistencePath: state,
       cf: false,
       dev: {
-        outboundService: { type: "fetcher", handler: () => new Response(null, { status: 503 }) },
+        outboundService: {
+          type: "fetcher",
+          handler: (request) =>
+            new URL(request.url).origin === issuer.issuer
+              ? issuer.fetch(request)
+              : new Response(null, { status: 503 }),
+        },
       },
     };
-    const runtime = createWorker(fixtureConfig(bindings), options);
+    const runtime = createWorker(
+      fixtureConfig({ ...bindings, TRIGGER_CUSTOMER_CLIENT_ID: "" }),
+      options,
+    );
     t.after(() => runtime.dispose());
     const binding = await runtime.getD1Database("DB");
     await binding.prepare("SELECT 1").first();
@@ -214,7 +189,7 @@ test(
 
     const identity = {
       "OAI-Authenticated-User-Email": email,
-      "OAI-Authenticated-User-Id": "clerk:user_fixtureOwner",
+      "OAI-Authenticated-User-Id": "trigger:user_fixtureOwner",
     };
     const status = async (path, method, headers, origin = "https://tngo.tv") => {
       // dispatchFetch talks only to this disposable in-process runtime.
@@ -232,17 +207,19 @@ test(
         "/api/v1/watch/progress",
         "/api/internal/owner-backup",
       ]) {
-        assert.equal(await status(path, "GET", headers), 503, path);
+        assert.equal(
+          await status(path, "GET", headers),
+          path === "/api/internal/owner-backup" ? 404 : 401,
+          path,
+        );
       }
       assert.equal(await status("/api/v1/watch/progress", "GET", headers, "http://localhost"), 401);
     }
 
     assert.equal(await status("/legal", "GET", { cookie: "__session=expired" }), 200);
-    assert.equal(await status("/legal", "POST", {}), 503);
+    assert.equal(await status("/legal", "POST", {}), 405);
 
-    await runtime.setOptions(
-      workerOptions(fixtureConfig({ ...bindings, TNGO_CLERK_ENABLED: "true" }), options),
-    );
+    await runtime.setOptions(workerOptions(fixtureConfig(bindings), options));
     for (const headers of [{}, identity]) {
       assert.equal(await status("/api/v1/watch/progress", "GET", headers), 401);
       assert.equal(await status("/api/studio/overview", "GET", headers), 401);
@@ -280,11 +257,8 @@ test(
       }
     }
     await runtime.setOptions(
-      workerOptions(
-        fixtureConfig({ ...bindings, TNGO_CLERK_ENABLED: "true", CLERK_SECRET_KEY: "" }),
-        options,
-      ),
+      workerOptions(fixtureConfig({ ...bindings, TRIGGER_SESSION_SECRET: "" }), options),
     );
-    assert.equal(await status("/api/studio/overview", "GET", identity), 503);
+    assert.equal(await status("/api/studio/overview", "GET", identity), 401);
   },
 );

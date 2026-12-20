@@ -1,3 +1,8 @@
+import {
+  isolatedTriggerIssuer,
+  isolatedTriggerState,
+  triggerFixtureLogin,
+} from "./trigger-identity-fixture.mjs";
 import { fixtureRequire } from "./fixture-logger.mjs";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -19,7 +24,7 @@ export async function responseBody(response, status = 200) {
 }
 
 // One cache executes the real import graph, including exactly one AsyncLocalStorage
-// customer context. Only bindings and explicit Clerk/Stripe provider edges are fixtures.
+// customer context. Only bindings and explicit Trigger/Stripe provider edges are fixtures.
 export function createCombinedInvitationJourney(t) {
   const raw = new DatabaseSync(":memory:");
   raw.exec("PRAGMA foreign_keys=ON");
@@ -28,9 +33,14 @@ export function createCombinedInvitationJourney(t) {
     .sort()) {
     raw.exec(readFileSync(resolve(root, "drizzle", name), "utf8"));
   }
+  const issuer = isolatedTriggerIssuer(
+    ["owner", "instructor", "creator", "learner", "other"].map((role) => `user_journey${role}`),
+  );
   const network = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (...args) => {
+    const url = args[0] instanceof Request ? args[0].url : String(args[0]);
+    if (new URL(url).origin === issuer.issuer) return issuer.fetch(...args);
     network.push(String(args[0]));
     throw Error("Unexpected network call in isolated combined journey");
   };
@@ -119,55 +129,17 @@ export function createCombinedInvitationJourney(t) {
       ["other", "same-email@journey.test"],
     ].map(([role, email]) => [
       role,
-      { id: `user_journey${role}`, email, accountUserId: `clerk:user_journey${role}` },
+      { id: `user_journey${role}`, email, accountUserId: `trigger:user_journey${role}` },
     ]),
   );
   const env = {
     BUCKET: bucket,
     DB: db,
-    TNGO_CLERK_ENABLED: "true",
-    TNGO_CLERK_OWNER_USER_ID: users.owner.id,
-    CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngo.tv$").toString("base64")}`,
-    CLERK_SECRET_KEY: "sk_live_syntheticjourneyonly",
+    ...issuer.bindings,
+    TRIGGER_OWNER_SUBJECTS: users.owner.id,
     STRIPE_TEST_CHECKOUT_ENABLED: "true",
     STRIPE_TEST_SECRET_KEY: "sk_test_synthetic_journey_only",
     STRIPE_TEST_WEBHOOK_SECRET: "whsec_synthetic_journey_only",
-  };
-  const clerkProvider = {
-    createClerkClient: () => ({
-      async authenticateRequest(request, options) {
-        assert.equal(options.acceptsToken, "session_token");
-        const role = /__session=([a-z]+)/.exec(request.headers.get("cookie") ?? "")?.[1];
-        const user = users[role];
-        return {
-          status: user ? "signed-in" : "signed-out",
-          isAuthenticated: Boolean(user),
-          headers: new Headers(),
-          toAuth: () => ({
-            userId: user?.id ?? null,
-            sessionStatus: "active",
-            sessionClaims: { iss: "https://clerk.tngo.tv", azp: origin },
-          }),
-        };
-      },
-      users: {
-        async getUser(id) {
-          const user = Object.values(users).find((user) => user.id === id);
-          assert.ok(user, "Only declared provider fixture users exist");
-          return {
-            id,
-            banned: false,
-            locked: false,
-            primaryEmailAddressId: `email_${id}`,
-            firstName: "Fixture",
-            lastName: id,
-            emailAddresses: [
-              { id: `email_${id}`, emailAddress: user.email, verification: { status: "verified" } },
-            ],
-          };
-        },
-      },
-    }),
   };
   const cache = new Map();
   const load = (file) => {
@@ -177,7 +149,6 @@ export function createCombinedInvitationJourney(t) {
     cache.set(filename, loadedModule);
     const require = (specifier) => {
       if (specifier === "cloudflare:workers") return { env };
-      if (specifier === "@clerk/backend") return clerkProvider;
       if (specifier === "server-only") return {};
       if (!specifier.startsWith(".") && !specifier.startsWith("@/")) return nodeRequire(specifier);
       const base = specifier.startsWith("@/")
@@ -211,6 +182,9 @@ export function createCombinedInvitationJourney(t) {
     );
     return loadedModule.exports;
   };
+  const webAuth = load("lib/server/trigger-web-auth.ts");
+  env.TRIGGER_AUTH_STATE = isolatedTriggerState(webAuth.TriggerAuthState, env);
+  const cookies = new Map();
   const authentication = load("lib/server/clerk-customer.ts");
   const context = load("lib/server/customer-context.ts");
   const providerObjects = new Map();
@@ -253,6 +227,15 @@ export function createCombinedInvitationJourney(t) {
     key = crypto.randomUUID(),
     headers = {},
   ) => {
+    if (role && !cookies.has(role)) {
+      assert.ok(users[role], "Only declared issuer subjects exist");
+      const login = await triggerFixtureLogin(
+        (request) => webAuth.handleTriggerAuth(request, env, issuer.fetch),
+        issuer,
+        users[role].id,
+      );
+      cookies.set(role, login.cookie);
+    }
     const path = `/${file
       .replace(/^app\//, "")
       .replace(/\/route\.ts$/, "")
@@ -263,7 +246,7 @@ export function createCombinedInvitationJourney(t) {
         origin,
         "content-type": "application/json",
         "idempotency-key": key,
-        ...(role ? { cookie: `__session=${role}` } : {}),
+        ...(role ? { cookie: cookies.get(role) } : {}),
         ...headers,
       },
       ...(input === undefined ? {} : { body: JSON.stringify(input) }),

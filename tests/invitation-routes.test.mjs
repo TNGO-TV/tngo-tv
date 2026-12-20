@@ -1,4 +1,5 @@
 import test from "node:test";
+import { isolatedTriggerBoundary } from "./support/trigger-identity-fixture.mjs";
 import assert from "node:assert/strict";
 import { load } from "./helpers/studios-fixture.mjs";
 const apiError = (error, message, status) => Response.json({ error, message }, { status });
@@ -71,53 +72,16 @@ test("invitation/account settings returns survive sign-in safely; off-site and t
   for (const path of ["/api/invitations/accept", "/api/funnel"])
     assert.equal(clerk.isCustomerPath(path), true);
 });
-test("deleted Clerk account is denied before downstream", async () => {
-  const env = {
-    TNGO_CLERK_ENABLED: "true",
-    DB: { prepare: () => ({ bind: () => ({ first: async () => ({ deleted: 1 }) }) }) },
-  };
-  let downstream = false;
-  const route = await load("lib/server/clerk-customer.ts", {
-    sha256Hex: async () => "digest",
-    clerkConfiguration: () => ({
-      enabled: true,
-      configured: true,
-      publishableKey: "pk_live_fixture",
-      secretKey: "sk_live_fixture",
-      issuer: "https://clerk.fixture.invalid",
-    }),
-    createClerkClient: () => ({
-      authenticateRequest: async () => ({
-        status: "signed-in",
-        isAuthenticated: true,
-        headers: new Headers(),
-        toAuth: () => ({
-          userId: "user_one",
-          sessionStatus: "active",
-          sessionClaims: { iss: "https://clerk.fixture.invalid", azp: "https://tngo.tv" },
-        }),
-      }),
-      users: {
-        getUser: async () => ({
-          id: "user_one",
-          banned: false,
-          locked: false,
-          primaryEmailAddressId: "email_one",
-          emailAddresses: [
-            {
-              id: "email_one",
-              emailAddress: "one@fixture.invalid",
-              verification: { status: "verified" },
-            },
-          ],
-        }),
-      },
-    }),
-    withCustomerContext: async (_ctx, next) => next(),
+test("deleted Trigger account is denied before downstream", async () => {
+  const f = await isolatedTriggerBoundary({
+    subjects: ["user_one"],
+    db: { prepare: () => ({ bind: () => ({ first: async () => ({ deleted: 1 }) }) }) },
   });
-  const response = await route.handleCustomerAuthentication(
-    new Request("https://tngo.tv/api/funnel", { headers: { cookie: "__session=fixture" } }),
-    env,
+  const session = await f.session("user_one");
+  let downstream = false;
+  const response = await f.boundary.handleCustomerAuthentication(
+    new Request("https://tngo.tv/api/funnel", { headers: { cookie: session.cookie } }),
+    f.env,
     async () => {
       downstream = true;
       return new Response("unexpected");
@@ -126,7 +90,7 @@ test("deleted Clerk account is denied before downstream", async () => {
   assert.equal(response.status, 403);
   assert.equal(downstream, false);
 });
-test("invitation owner boundary rejects legacy spoofed identity headers even when Clerk is disabled", async () => {
+test("invitation owner boundary rejects legacy spoofed identity headers without a verified Trigger session", async () => {
   let user = null,
     calls = 0;
   const service = await load("lib/server/invitations-auth.ts", {
@@ -142,14 +106,14 @@ test("invitation owner boundary rejects legacy spoofed identity headers even whe
   });
   assert.equal((await service.requireInvitationOwner(request)).response.status, 401);
   assert.equal(calls, 0);
-  user = { accountUserId: "clerk:user_one", provider: "clerk" };
+  user = { accountUserId: "trigger:user_one", provider: "trigger" };
   assert.equal((await service.requireInvitationOwner(request)).response.status, 403);
   assert.equal(calls, 1);
 });
 test("late account preference, profile and deletion requests cannot mutate a switched account", async () => {
   const domain = await load("lib/domain/account-scope.ts"),
     scope = await load("lib/server/account-scope.ts", domain);
-  const oldScope = await domain.accountSubjectScope("clerk:user_old");
+  const oldScope = await domain.accountSubjectScope("trigger:user_old");
   for (const [file, method] of [
     ["app/api/account/preferences/route.ts", "PATCH"],
     ["app/api/account/profile/route.ts", "POST"],
@@ -157,7 +121,7 @@ test("late account preference, profile and deletion requests cannot mutate a swi
   ]) {
     const route = await load(file, {
       ...scope,
-      getCustomerContext: () => ({ user: { accountUserId: "clerk:user_new" } }),
+      getCustomerContext: () => ({ user: { accountUserId: "trigger:user_new" } }),
       apiError,
       requireSameOrigin: () => null,
       getD1,
@@ -175,7 +139,7 @@ test("late account preference, profile and deletion requests cannot mutate a swi
 test("account profile edits delegate only name and bio to the existing profile service", async () => {
   const domain = await load("lib/domain/account-scope.ts"),
     scope = await load("lib/server/account-scope.ts", domain),
-    subject = "clerk:user_one";
+    subject = "trigger:user_one";
   let passed;
   const route = await load("app/api/account/profile/route.ts", {
     ...scope,
@@ -206,46 +170,26 @@ test("account profile edits delegate only name and bio to the existing profile s
   assert.equal(response.status, 200);
   assert.deepEqual(passed, { name: "Member", bio: "My profile" });
 });
-test("a deleted Clerk user can return to public access without a stale-session provider error", async () => {
-  let context;
-  const configuration = {
-    enabled: true,
-    configured: true,
-    publishableKey: "pk_live_fixture",
-    secretKey: "sk_live_fixture",
-    issuer: "https://clerk.fixture.invalid",
-  };
-  const service = await load("lib/server/clerk-customer.ts", {
-    clerkConfiguration: () => configuration,
-    createClerkClient: () => ({
-      authenticateRequest: async () => ({
-        status: "signed-in",
-        isAuthenticated: true,
-        headers: new Headers(),
-        toAuth: () => ({
-          userId: "user_deleted",
-          sessionStatus: "active",
-          sessionClaims: { iss: configuration.issuer, azp: "https://tngo.tv" },
-        }),
-      }),
-      users: {
-        getUser: async () => {
-          throw Object.assign(Error("deleted"), { status: 404 });
-        },
-      },
+test("a locally revoked Trigger session can return to public access without a stale-session provider error", async () => {
+  const f = await isolatedTriggerBoundary({ subjects: ["user_deleted"] });
+  const session = await f.session("user_deleted");
+  const logout = await f.dispatch(
+    new Request("https://tngo.tv/api/auth/logout", {
+      method: "POST",
+      headers: { origin: "https://tngo.tv", cookie: session.cookie },
     }),
-    withCustomerContext: async (value, next) => {
-      context = value;
-      return next();
+  );
+  assert.equal(logout.status, 200);
+  let context;
+  const response = await f.boundary.handleCustomerAuthentication(
+    new Request("https://tngo.tv/sign-in", { headers: { cookie: session.cookie } }),
+    f.env,
+    async () => {
+      context = f.context.getCustomerContext();
+      return new Response("Request access");
     },
-  });
-  const response = await service.handleCustomerAuthentication(
-    new Request("https://tngo.tv/sign-in", { headers: { cookie: "__session=stale" } }),
-    {},
-    async () => new Response("Request access"),
-    true,
   );
   assert.equal(response.status, 200);
   assert.equal(context.user, null);
-  assert.equal(context.canUseOwnerMembership, false);
+  assert.equal(Boolean(context.canUseOwnerMembership), false);
 });
