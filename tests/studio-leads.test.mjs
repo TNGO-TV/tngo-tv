@@ -3,7 +3,7 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { load } from "./support/page-fixture.mjs";
 
-test("Studio leads says when there are none and renders the complete owner-only table when populated", async () => {
+test("Studio leads renders an owner-only operational table without customer contacts or enquiry text", async () => {
   let allowed = false;
   let records = [];
   const { LeadsContent } = await load("app/studio/leads/leads-content.tsx");
@@ -27,7 +27,8 @@ test("Studio leads says when there are none and renders the complete owner-only 
   assert.match(empty, /No one has asked about a course yet\./);
   assert.doesNotMatch(empty, /· value|figma/);
   records = Array.from({ length: 5 }, (_, i) => ({
-    id: String(i),
+    id: "application-" + i,
+    account_user_id: i === 0 ? null : "trigger:applicant-" + i,
     email: "inbox@fixture.invalid",
     kind: "course",
     message: "Record " + i,
@@ -36,6 +37,13 @@ test("Studio leads says when there are none and renders the complete owner-only 
   }));
   const populated = renderToStaticMarkup(await Page());
   assert.match(populated, /<table>/);
-  assert.match(populated, /Record 4/);
+  assert.match(populated, /Application reference/);
+  assert.match(populated, /Unbound account/);
+  assert.match(populated, /trigger:applicant-4/);
+  assert.match(populated, /application-4/);
+  assert.match(populated, /received/);
+  assert.match(populated, /queued/);
+  assert.doesNotMatch(populated, /inbox@fixture\.invalid|Record [0-4]/);
+  assert.equal((populated.match(/<tr>/g) ?? []).length, 6);
   assert.equal((populated.match(/<tbody>/g) ?? []).length, 1);
 });
