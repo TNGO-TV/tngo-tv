@@ -26,7 +26,7 @@ export function turnstileProviderFixture() {
     async configure(context, routes) {
       await context.route("https://tngo.tv/api/**", async (route) => {
         const request = route.request(),
-          url = new URL(request.url);
+          url = new URL(request.url());
         const match = routes.find(([path]) => path.test(url.pathname));
         if (!match) return route.fallback();
         const token = randomBytes(32).toString("base64url");
