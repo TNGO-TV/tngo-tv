@@ -59,6 +59,23 @@ test("a signed-out invite survives sign-up and email verification and returns to
   let cursor = 0;
   const hookDeps = {
     React,
+    ...(await load("lib/domain/account-scope.ts")),
+    useRef(initial) {
+      const index = cursor++;
+      if (index === states.length) states.push({ current: initial });
+      return states[index];
+    },
+    fetch: async (url, init) => {
+      assert.equal(url, "/api/account/vault-contact");
+      assert.deepEqual(JSON.parse(init.body), {
+        email: "invitee@example.test",
+        phoneNumber: "+12025550123",
+        commsTermsAccepted: true,
+        commsTermsVersion: "2026-12-20",
+        source: "web",
+      });
+      return Response.json({ vaulted: true, termsVersion: "2026-12-20" });
+    },
     layouts: {},
     safeAccountReturnTo,
     useSignUp: () => ({
@@ -69,6 +86,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
         attemptEmailAddressVerification: async () => ({
           status: "complete",
           createdSessionId: "session_fixture",
+          createdUserId: "user_fixture",
         }),
       },
     }),
@@ -88,7 +106,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
     window: { location: { assign: assigned } },
     FormData: URLSearchParams,
   };
-  const { useEmailSignUp } = await load("app/account/email-sign-up.ts", hookDeps);
+  const signUpFlow = await load("app/account/email-sign-up.ts", hookDeps);
   // eslint-disable-next-line no-unused-vars
   const Link = ({ prefetch, ...props }) => React.createElement("a", props);
   const accessKit = await load("app/access-kit/access-shell.tsx", { React, Link });
@@ -96,7 +114,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
     ...hookDeps,
     ...accessKit,
     Link,
-    useEmailSignUp,
+    ...signUpFlow,
   });
   const { AccountScreen } = await load("app/account/account-screen.tsx", {
     React,
@@ -129,6 +147,8 @@ test("a signed-out invite survives sign-up and email verification and returns to
       firstName: "Ada",
       lastName: "Fixture",
       email: "invitee@example.test",
+      phoneNumber: "+12025550123",
+      terms: "on",
       password: "fixture",
       confirm: "fixture",
     },

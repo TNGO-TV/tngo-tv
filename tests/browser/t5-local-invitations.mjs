@@ -9,6 +9,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { launchMediaBrowser } from "../support/browser.mjs";
 import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
+import { checkerAccountId } from "../../scripts/local-sessions.mjs";
+import { accountSubjectScope } from "../../lib/domain/account-scope.ts";
 
 import { publicBrandFixture } from "./t5-local-brand.mjs";
 import { localClerkDeletion, proveLocalDeletion } from "./t5-local-deletion.mjs";
@@ -119,12 +121,36 @@ try {
     context.setDefaultTimeout(30000);
     {
       const code = String(randomInt(100000, 1000000));
+      const phoneNumber = "+12025550123";
+      const accountId = checkerAccountId(account.identity);
+      const accountScope = await accountSubjectScope(accountId);
+      let vaulted = false;
+      // Synthetic vault acknowledgement for this isolated journey; the consent suite separately
+      // checks the real account-scoped endpoint and its unconfigured failure response.
+      await context.route("https://tngo.tv/api/account/vault-contact", async (route) => {
+        const request = route.request();
+        assert.equal(request.method(), "POST");
+        assert.equal(request.headers()["x-tngo-account-scope"], accountScope);
+        assert.deepEqual(request.postDataJSON(), {
+          email: account.identity.email,
+          phoneNumber,
+          commsTermsAccepted: true,
+          commsTermsVersion: "2026-12-20",
+          source: "web",
+        });
+        vaulted = true;
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ vaulted: true, termsVersion: "2026-12-20" }),
+        });
+      });
       await context.exposeBinding("finishLocalSignup", async ({ page }) => {
         assert.equal(new URL(page.url()).origin, "https://tngo.tv");
         await worker.configure(context, account);
       });
       await context.addInitScript(
-        ({ origin, email, code }) => {
+        ({ origin, email, code, userId }) => {
           if (location.origin !== origin || location.pathname !== "/sign-up") return;
           let created = false,
             prepared = false,
@@ -135,7 +161,8 @@ try {
                 details.emailAddress !== email ||
                 !details.password ||
                 !details.firstName ||
-                !details.lastName
+                !details.lastName ||
+                details.legalAccepted !== true
               )
                 throw Error("Invalid fixture signup");
               created = true;
@@ -147,7 +174,11 @@ try {
             async attemptEmailAddressVerification({ code: input }) {
               if (!prepared || input !== code) throw Error("Incorrect test code");
               verified = true;
-              return { status: "complete", createdSessionId: "fixture-signup" };
+              return {
+                status: "complete",
+                createdSessionId: "fixture-signup",
+                createdUserId: userId,
+              };
             },
           };
           const resources = {
@@ -171,7 +202,12 @@ try {
             },
           };
         },
-        { origin: "https://tngo.tv", email: account.identity.email, code },
+        {
+          origin: "https://tngo.tv",
+          email: account.identity.email,
+          code,
+          userId: accountId.slice("clerk:".length),
+        },
       );
       if (account === invitees[0]) {
         stage = "signed-out invitation boundary";
@@ -203,16 +239,21 @@ try {
       );
       await page.getByLabel("First name").fill("Beta");
       await page.getByLabel("Last name").fill("Member");
-      await page.getByLabel("Email address").fill(account.identity.email);
+      await page.getByLabel("Email address", { exact: true }).fill(account.identity.email);
+      await page.getByRole("textbox", { name: /Contact Phone Number/ }).fill(phoneNumber);
       const password = randomUUID();
       await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByLabel("Confirm password").fill(password);
-      await page.getByRole("checkbox").check();
+      const consent = page.getByRole("checkbox", { name: /I agree to the TNGO Terms/ });
+      assert.equal(await consent.isChecked(), false);
+      assert.equal(await page.getByRole("button", { name: "Create account" }).isDisabled(), true);
+      await consent.check();
       await page.getByRole("button", { name: "Create account" }).click();
       await page.getByLabel("Verification code").fill(code);
       stage = "invitation acceptance";
       await page.getByRole("button", { name: "Verify email" }).click();
       await page.waitForURL("https://tngo.tv/welcome");
+      assert.equal(vaulted, true, "contact handoff must precede invitation acceptance");
       stage = "monthly checkout";
       await context.route("https://checkout.stripe.com/c/pay/cs_test_*", (route) =>
         route.fulfill({

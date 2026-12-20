@@ -37,6 +37,7 @@ const Link = ({ prefetch, ...props }) => React.createElement("a", props);
 const accessKit = () => load("app/access-kit/access-shell.tsx", { Link });
 const signUpDeps = async (deps) => ({
   ...(await accessKit()),
+  ...(await load("app/account/email-sign-up.ts")),
   Link,
   safeAccountReturnTo: (value) => value || "/account",
   useState: React.useState,
@@ -46,6 +47,7 @@ const signUpDeps = async (deps) => ({
 test("sign up form: first and last name, email, password, confirm, terms with links, Create account and Sign in", async () => {
   const { useEmailSignUp } = await load("app/account/email-sign-up.ts", {
     useState: React.useState,
+    useRef: React.useRef,
     useSignUp: () => ({ isLoaded: true, signUp: {} }),
     useClerk: () => ({ setActive() {} }),
     useUser: () => ({ isSignedIn: false }),
@@ -61,6 +63,7 @@ test("sign up form: first and last name, email, password, confirm, terms with li
     ["firstName", null],
     ["lastName", null],
     ["email", "email"],
+    ["phoneNumber", "tel"],
     ["password", "password"],
     ["confirm", "password"],
   ]) {
@@ -73,8 +76,12 @@ test("sign up form: first and last name, email, password, confirm, terms with li
     html.indexOf('name="lastName"') < html.indexOf('name="email"'),
     "names come before email",
   );
-  assert.match(html, /<input type="checkbox" required="" name="terms"\/>/);
-  assert.match(html, /href="\/legal\/terms"[^>]*>Terms of Use</);
+  const consent = html.match(/<input[^>]*name="terms"[^>]*>/)?.[0];
+  assert.match(consent, /type="checkbox"/);
+  assert.match(consent, /required=""/);
+  assert.doesNotMatch(consent, /checked/);
+  assert.match(html, /<button class="ax-btn" type="submit" disabled=""/);
+  assert.match(html, /href="\/legal\/terms"[^>]*>TNGO Terms of Use</);
   assert.match(html, /href="\/legal\/privacy"[^>]*>Privacy Policy</);
   assert.match(html, /<button class="ax-btn" type="submit"[^>]*>Create account/);
   assert.match(html, /href="\/sign-in\?return_to=%2Facademy"/);

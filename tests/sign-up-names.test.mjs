@@ -9,6 +9,20 @@ async function harness(signUp) {
   let cursor = 0;
   const deps = {
     React,
+    ...(await load("lib/domain/account-scope.ts")),
+    useRef(initial) {
+      const index = cursor++;
+      if (index === states.length) states.push({ current: initial });
+      return states[index];
+    },
+    fetch: async (url, init) => {
+      assert.equal(url, "/api/account/vault-contact");
+      const contact = JSON.parse(init.body);
+      assert.equal(contact.phoneNumber, "+12025550123");
+      assert.equal(contact.commsTermsAccepted, true);
+      assert.equal(contact.commsTermsVersion, "2026-12-20");
+      return Response.json({ vaulted: true, termsVersion: contact.commsTermsVersion });
+    },
     useState(initial) {
       const index = cursor++;
       if (index === states.length) states.push(initial);
@@ -23,8 +37,8 @@ async function harness(signUp) {
     layouts: {},
     safeAccountReturnTo: (value) => value || "/account",
   };
-  const { useEmailSignUp } = await load("app/account/email-sign-up.ts", deps);
-  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", { ...deps, useEmailSignUp });
+  const signUpFlow = await load("app/account/email-sign-up.ts", deps);
+  const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", { ...deps, ...signUpFlow });
   const frame = SignUpFrame({ returnTo: "/account", enabled: true });
   const render = () => {
     cursor = 0;
@@ -33,7 +47,13 @@ async function harness(signUp) {
   const submit = (fields) => render().submit({ preventDefault() {}, currentTarget: fields });
   return { render, submit };
 }
-const account = { email: "member@example.test", password: "fixture", confirm: "fixture" };
+const account = {
+  email: "member@example.test",
+  password: "fixture",
+  confirm: "fixture",
+  phoneNumber: "+12025550123",
+  terms: "on",
+};
 
 test("sign up asks for a first and a last name and sends both", async () => {
   const created = [];
@@ -71,7 +91,11 @@ test("a right code with details still missing says so, not that the code is wron
     prepareEmailAddressVerification: async () => {},
     attemptEmailAddressVerification: async ({ code }) => {
       if (code !== "123456") throw new Error("incorrect code");
-      return { status, createdSessionId: status === "complete" ? "session_fixture" : null };
+      return {
+        status,
+        createdSessionId: status === "complete" ? "session_fixture" : null,
+        createdUserId: status === "complete" ? "user_fixture" : null,
+      };
     },
   });
   await flow.submit({ firstName: "Ada", lastName: "Fixture", ...account });
