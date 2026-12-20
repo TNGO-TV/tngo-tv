@@ -1093,6 +1093,13 @@
       "when": 1797179100000,
       "tag": "0246_account_id_operational_keying",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "6",
+      "when": 1797179100001,
+      "tag": "0247_zero_pii_operational_guard",
+      "breakpoints": true
     }
   ]
 }

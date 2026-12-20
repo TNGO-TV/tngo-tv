@@ -77,6 +77,12 @@ test("absent Trigger email cannot select redacted or anonymous legacy contact ro
   assert.deepEqual(scopes.map((scope) => scope.table).sort(), [
     "account_preferences",
     "course_leads",
+    "devices",
+    "newsletter_preferences",
+    "organization_memberships",
+    "playback_progress",
+    "playback_progress_events",
+    "playback_sessions",
   ]);
   for (const scope of scopes) assert.deepEqual(scope.values, [subject]);
   assert.throws(
@@ -101,7 +107,7 @@ test("absent Trigger email cannot select redacted or anonymous legacy contact ro
     ["own-private"],
   );
   assert.equal(Object.hasOwn(exported, "invitation_waitlist"), false);
-  assert.equal(Object.hasOwn(exported, "newsletter_preferences"), false);
+  assert.deepEqual(exported.newsletter_preferences, []);
 });
 
 test("remaining-data check never treats empty email as a match in every JSON payload", async (t) => {
@@ -140,7 +146,7 @@ test("remaining-data check never treats empty email as a match in every JSON pay
   );
 });
 
-test("newsletter audit writes the account subject and preserves replay/version protections", async (t) => {
+test("newsletter audit omits contacts and its receipt binds the subject with replay/version protections", async (t) => {
   const f = await d1Fixture(t);
   const newsletter = await loadD1Module("lib/server/newsletter-preferences.ts", f.deps);
   const principal = {
@@ -168,7 +174,12 @@ test("newsletter audit writes the account subject and preserves replay/version p
     )
     .all();
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].actor_email, principal.accountUserId);
+  assert.equal(rows[0].actor_email, "");
+  assert.equal(
+    f.raw.prepare("SELECT account_user_id FROM newsletter_preference_receipts").get()
+      .account_user_id,
+    principal.accountUserId,
+  );
   assert.ok(!JSON.stringify(rows).includes(principal.email));
   const replayed = await newsletter.saveNewsletterPreference(
     body,

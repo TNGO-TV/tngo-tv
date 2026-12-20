@@ -95,18 +95,19 @@ test("Studio overview HTTP audit serialization withholds actor contacts", async 
   assertNoContacts(body);
 });
 
-test("Studio owners HTTP response must obey the same vault boundary (auth-lane dependency)", async (t) => {
+test("Studio owners HTTP response must obey the same vault boundary", async (t) => {
   const f = await d1Fixture(t);
   f.raw
     .prepare(
-      "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES(?,'org_tngo',?,'owner','active')",
+      "INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status) VALUES(?,'org_tngo',?,?,'owner','active')",
     )
-    .run("synthetic-owner-membership", actor);
+    .run("synthetic-owner-membership", actor, "trigger:synthetic-owner");
   const route = await loadD1Module("app/api/studio/owners/route.ts", {
     ...f.deps,
     requireStudioOwner: owner,
     env: {},
     configuredOwnerSubjects: () => [],
+    actorUserId: () => "trigger:synthetic-owner",
     clerkConfiguration: () => ({ enabled: true }),
     createClerkClient: () => ({ users: { getUserList: async () => ({ data: [] }) } }),
   });
@@ -117,13 +118,20 @@ test("Studio owners HTTP response must obey the same vault boundary (auth-lane d
   assertNoContacts(body);
 });
 
-test("0245 operational contact migration is present and journaled", () => {
+test("0247 operational contact migration is present and journaled", () => {
   const journal = JSON.parse(read("drizzle/meta/_journal.json"));
   assert.ok(
-    journal.entries.some((entry) => entry.tag === "0245_zero_pii_operational_guard"),
-    "Migration cannot ship until email-keyed consumers and retention triggers are reconciled",
+    journal.entries.some((entry) => entry.tag === "0247_zero_pii_operational_guard"),
+    "0247 must follow the account-ID prerequisite",
   );
-  assert.ok(read("drizzle/0245_zero_pii_operational_guard.sql").trim());
+  assert.ok(read("drizzle/0247_zero_pii_operational_guard.sql").trim());
+  const index = journal.entries.findIndex(
+    (entry) => entry.tag === "0247_zero_pii_operational_guard",
+  );
+  assert.match(journal.entries[index - 1].tag, /^0246_/);
+  assert.ok(
+    !readdirSync(new URL("../drizzle/", import.meta.url)).some((file) => file.startsWith("0245_")),
+  );
 });
 
 test("new migrations cannot add customer contact columns to operational D1", (t) => {
@@ -148,7 +156,7 @@ test("new migrations cannot add customer contact columns to operational D1", (t)
     .sort()) {
     const before = columns();
     db.exec(read(`drizzle/${file}`));
-    if (Number(file.slice(0, 4)) < 245) continue;
+    if (Number(file.slice(0, 4)) < 247) continue;
     for (const column of columns()) {
       if (before.has(column)) continue;
       assert.ok(
@@ -331,3 +339,558 @@ test("mobile contact persistence guard rejects direct email/phone storage", () =
     2,
   );
 });
+
+async function preScrubFixture(t) {
+  const base = await d1Fixture(t);
+  const raw = new DatabaseSync(":memory:");
+  t.after(() => raw.close());
+  raw.exec("PRAGMA foreign_keys=ON");
+  for (const file of readdirSync(new URL("../drizzle/", import.meta.url))
+    .filter((f) => /^\d{4}_.+\.sql$/.test(f) && Number(f.slice(0, 4)) < 247)
+    .sort())
+    raw.exec(read(`drizzle/${file}`));
+  raw.exec(
+    "INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')",
+  );
+  const db = {
+    withSession: () => db,
+    prepare(sql) {
+      let values = [];
+      const statement = {
+        bind(...args) {
+          values = args;
+          return statement;
+        },
+        async first() {
+          return raw.prepare(sql).get(...values) ?? null;
+        },
+        async all() {
+          return { results: raw.prepare(sql).all(...values), success: true };
+        },
+        async run() {
+          return { meta: raw.prepare(sql).run(...values), success: true };
+        },
+      };
+      return statement;
+    },
+    async batch(statements) {
+      raw.exec("BEGIN");
+      try {
+        const results = [];
+        for (const s of statements) results.push(await s.run());
+        raw.exec("COMMIT");
+        return results;
+      } catch (error) {
+        raw.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
+  const deps = { ...base.deps, getD1: () => db };
+  return { raw, db, deps, sha256Hex: base.sha256Hex };
+}
+function applyScrub(raw) {
+  raw.exec("BEGIN");
+  try {
+    raw.exec(read("drizzle/0247_zero_pii_operational_guard.sql"));
+    raw.exec("COMMIT");
+  } catch (error) {
+    raw.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+test("0247 replays after 0246, preserves subjects/consent/authorization and does not adopt unbound accounts", async (t) => {
+  const f = await preScrubFixture(t);
+  const subject = "trigger:scrub-owner";
+  insert(f.raw, "organization_memberships", {
+    id: "bound-owner",
+    organization_id: "org_tngo",
+    account_user_id: subject,
+    user_email: customerEmail,
+    role: "owner",
+    status: "active",
+  });
+  insert(f.raw, "organization_memberships", {
+    id: "unbound-owner",
+    organization_id: "org_tngo",
+    account_user_id: null,
+    user_email: "unbound@privacy.invalid",
+    role: "owner",
+    status: "active",
+  });
+  const principal = { provider: "trigger", accountUserId: subject, email: customerEmail };
+  let context = { user: principal, canUseOwnerMembership: true };
+  const identity = await loadD1Module("lib/server/customer-context.ts");
+  const deps = { ...f.deps, ...identity };
+  const studio = await loadD1Module("lib/server/studio.ts", deps);
+  const authorize = () =>
+    identity.withCustomerContext(context, () =>
+      studio.requireStudioOwner(request("/api/studio/overview")),
+    );
+  const newsletter = await loadD1Module("lib/server/newsletter-preferences.ts", deps);
+  const current = await newsletter.getNewsletterPreference(principal, f.db);
+  const input = {
+    subscribed: true,
+    consentConfirmed: true,
+    preferenceScope: current.preferenceScope,
+    expectedVersion: 0,
+  };
+  await newsletter.saveNewsletterPreference(input, "scrub-consent-request-001", principal, f.db);
+  f.raw
+    .prepare("UPDATE newsletter_preferences SET email=? WHERE account_user_id=?")
+    .run(customerEmail, subject);
+  const consentBefore = await newsletter.getNewsletterPreference(principal, f.db);
+  insert(f.raw, "course_leads", {
+    id: "scrub-intake",
+    organization_id: "org_tngo",
+    account_user_id: subject,
+    email: customerEmail,
+    kind: "instructor",
+    message: "Synthetic application",
+  });
+  const applicationEvidence = {
+    name: "Synthetic Instructor",
+    credentials: "Synthetic qualification",
+  };
+  insert(f.raw, "academy_instructor_applications_d1", {
+    lead_id: "scrub-intake",
+    claim_token_hash: "a".repeat(64),
+    payload_json: JSON.stringify({
+      ...applicationEvidence,
+      email: customerEmail,
+      phone: "+12025550123",
+    }),
+    attachments_json: "[]",
+  });
+  insert(f.raw, "devices", {
+    id: "scrub-device",
+    user_email: customerEmail,
+    account_user_id: subject,
+    device_identifier: "synthetic-device",
+    platform: "web_tv",
+    device_name: "Synthetic",
+    token_hash: "b".repeat(64),
+    token_expires_at: "2099-01-01",
+  });
+  const deviceBefore = f.raw.prepare("SELECT * FROM devices WHERE id='scrub-device'").get();
+  const identityBefore = f.raw
+    .prepare("SELECT id,account_user_id,role,status FROM organization_memberships ORDER BY id")
+    .all();
+  assert.equal((await authorize()).response, null);
+  applyScrub(f.raw);
+  const once = f.raw.prepare("SELECT * FROM newsletter_preferences ORDER BY id").all();
+  applyScrub(f.raw);
+  assert.deepEqual(f.raw.prepare("SELECT * FROM newsletter_preferences ORDER BY id").all(), once);
+  assert.deepEqual(
+    f.raw
+      .prepare("SELECT id,account_user_id,role,status FROM organization_memberships ORDER BY id")
+      .all(),
+    identityBefore,
+  );
+  assert.deepEqual(
+    await newsletter.getNewsletterPreference({ ...principal, email: "" }, f.db),
+    consentBefore,
+  );
+  assert.equal(
+    (
+      await newsletter.saveNewsletterPreference(
+        input,
+        "scrub-consent-request-001",
+        { ...principal, email: "" },
+        f.db,
+      )
+    ).replayed,
+    true,
+  );
+  for (const table of ["organization_memberships", "newsletter_preferences"]) {
+    const column = table === "organization_memberships" ? "user_email" : "email";
+    assert.equal(f.raw.prepare(`SELECT count(*) n FROM ${table} WHERE ${column}<>''`).get().n, 0);
+  }
+  context = { ...context, user: { ...principal, email: "" } };
+  assert.equal((await authorize()).response, null);
+  context = {
+    ...context,
+    user: { ...principal, accountUserId: "trigger:other", email: customerEmail },
+  };
+  assert.equal((await authorize()).response.status, 403);
+  assert.equal((await newsletter.getNewsletterPreference(context.user, f.db)).version, 0);
+  context = { ...context, user: principal, canUseOwnerMembership: false };
+  assert.equal((await authorize()).response.status, 403);
+  assert.deepEqual(
+    f.raw.prepare("SELECT * FROM devices WHERE id='scrub-device'").get(),
+    Object.assign(Object.create(null), deviceBefore, { user_email: "" }),
+  );
+  assert.equal(
+    f.raw.prepare("SELECT email FROM course_leads WHERE id='scrub-intake'").get().email,
+    "",
+  );
+  const scrubbedApplication = f.raw
+    .prepare("SELECT * FROM academy_instructor_applications_d1 WHERE lead_id='scrub-intake'")
+    .get();
+  assert.deepEqual(JSON.parse(scrubbedApplication.payload_json), applicationEvidence);
+  assert.equal(scrubbedApplication.claim_token_hash, "a".repeat(64));
+  assert.equal(scrubbedApplication.attachments_json, "[]");
+  assert.deepEqual(f.raw.prepare("PRAGMA foreign_key_check").all(), []);
+});
+
+test("0247 clears accepted membership contacts without weakening scope, status or invitation guards", async (t) => {
+  const f = await preScrubFixture(t);
+  insert(f.raw, "channels", {
+    id: "scrub-brand",
+    organization_id: "org_tngo",
+    slug: "scrub-brand",
+    name: "Synthetic Brand",
+    channel_type: "manufacturer",
+    verification_status: "verified",
+    publishing_status: "active",
+  });
+  insert(f.raw, "channel_studio_workspaces", {
+    channel_id: "scrub-brand",
+    organization_id: "org_tngo",
+    status: "active",
+    template_key: "standard_channel_v1",
+    template_version: 1,
+    terms_version: "channel_media_terms_v1",
+    created_by: "trigger:owner",
+    updated_by: "trigger:owner",
+  });
+  const service = await loadD1Module("lib/server/invitations.ts", f.deps);
+  for (const [n, email] of [
+    [1, customerEmail],
+    [2, "second@privacy.invalid"],
+  ]) {
+    const invite = await service.issueInvitationInvite(
+      f.db,
+      { email, role: "brand", brand: "scrub-brand" },
+      "trigger:owner",
+    );
+    await service.acceptInvitationInvite(f.db, await f.sha256Hex(invite.token), {
+      email,
+      accountUserId: `trigger:member${n}`,
+    });
+  }
+  const before = f.raw
+    .prepare(
+      "SELECT id,account_user_id,role,status,invitation_id,version FROM channel_memberships ORDER BY id",
+    )
+    .all();
+  assert.equal(before.length, 2);
+  applyScrub(f.raw);
+  applyScrub(f.raw);
+  assert.deepEqual(
+    f.raw
+      .prepare(
+        "SELECT id,account_user_id,role,status,invitation_id,version FROM channel_memberships ORDER BY id",
+      )
+      .all(),
+    before,
+  );
+  for (const [table, column] of [
+    ["channel_memberships", "user_email"],
+    ["channel_invitations", "invited_email"],
+    ["invitations", "email"],
+  ])
+    assert.equal(f.raw.prepare(`SELECT count(*) n FROM ${table} WHERE ${column}<>''`).get().n, 0);
+  const member = before[0];
+  assert.throws(() =>
+    f.raw
+      .prepare("UPDATE channel_memberships SET channel_id='other',user_email='' WHERE id=?")
+      .run(member.id),
+  );
+  assert.throws(() =>
+    f.raw
+      .prepare("UPDATE channel_invitations SET token_sha256=?,invited_email='' WHERE id=?")
+      .run("e".repeat(64), member.invitation_id),
+  );
+  assert.throws(() =>
+    f.raw.prepare("UPDATE channel_memberships SET status='invited' WHERE id=?").run(member.id),
+  );
+  f.raw
+    .prepare(
+      "UPDATE channel_memberships SET status='suspended',suspended_by='trigger:owner',suspended_at='2026-12-20',version=version+1 WHERE id=?",
+    )
+    .run(member.id);
+  assert.equal(
+    f.raw.prepare("SELECT status FROM channel_memberships WHERE id=?").get(member.id).status,
+    "suspended",
+  );
+  assert.deepEqual(f.raw.prepare("PRAGMA foreign_key_check").all(), []);
+});
+
+test("real moderation route returns profile/report identity only and denies support/employee access", async (t) => {
+  const f = await d1Fixture(t);
+  const identity = await loadD1Module("lib/server/customer-context.ts");
+  insert(f.raw, "organization_memberships", {
+    id: "privacy-owner",
+    organization_id: "org_tngo",
+    user_email: actor,
+    account_user_id: "trigger:moderator-owner",
+    role: "owner",
+    status: "active",
+  });
+  for (const [id, subject] of [
+    ["privacy-reporter", "trigger:reporter"],
+    ["privacy-target", accountUserId],
+  ])
+    insert(f.raw, "social_profiles", {
+      id,
+      account_user_id: subject,
+      name: "Synthetic profile",
+      type: "viewer",
+      status: "active",
+    });
+  insert(f.raw, "social_reports", {
+    id: "privacy-report",
+    reporter_id: "privacy-reporter",
+    target_type: "profile",
+    target_id: "privacy-target",
+    target_profile_id: "privacy-target",
+    reason: "Spam",
+    details: "Synthetic report",
+    status: "pending",
+    created_at: "2026-12-20",
+  });
+  insert(f.raw, "course_leads", {
+    id: "moderation-contact",
+    organization_id: "org_tngo",
+    account_user_id: accountUserId,
+    email: customerEmail,
+    kind: "enquiry",
+  });
+  const route = await loadD1Module("app/api/social/[...path]/route.ts", {
+    ...f.deps,
+    ...identity,
+    env: {},
+  });
+  const invoke = (user, canUseOwnerMembership) =>
+    identity.withCustomerContext({ user, canUseOwnerMembership }, () =>
+      route.GET(request("/api/social/moderation"), {
+        params: Promise.resolve({ path: ["moderation"] }),
+      }),
+    );
+  const ownerUser = { provider: "trigger", accountUserId: "trigger:moderator-owner", email: "" };
+  const response = await invoke(ownerUser, true);
+  assert.equal(response.status, 200, await response.clone().text());
+  const body = await response.json();
+  assert.equal(body.reports.length, 1);
+  assert.equal(body.reports[0].target_profile_id, "privacy-target");
+  assertNoContacts(body);
+  for (const role of ["support", "moderator", "employee", "studio"])
+    assert.equal(
+      (await invoke({ ...ownerUser, accountUserId: `trigger:${role}` }, false)).status,
+      403,
+    );
+  assert.equal((await invoke(null, false)).status, 401);
+});
+
+test("instructor intake must not reintroduce customer contacts into operational D1", async (t) => {
+  const f = await d1Fixture(t);
+  const service = await loadD1Module("lib/server/academy-instructor-applications.ts", {
+    ...f.deps,
+    env: {},
+    notifyAcademyLead: async () => {},
+    sha256Hex: f.sha256Hex,
+  });
+  const result = await service.createInstructorApplication(
+    {
+      name: "Synthetic Instructor",
+      email: customerEmail,
+      phone: "+12025550123",
+      country: "United States",
+      channels: ["advanced-skills", "skills-and-training"],
+      experience: "Twelve years of teaching experience.",
+      credentials: "",
+      certificationLinks: "https://example.invalid/cert",
+      sampleVideoUrl: "https://example.invalid/video",
+      socialLinks: "",
+      agreed: "on",
+    },
+    [],
+    accountUserId,
+  );
+  const lead = f.raw.prepare("SELECT * FROM course_leads WHERE id=?").get(result.id);
+  const application = f.raw
+    .prepare("SELECT payload_json FROM academy_instructor_applications_d1 WHERE lead_id=?")
+    .get(result.id);
+  assert.equal(lead.account_user_id, accountUserId);
+  assert.equal(
+    lead.email,
+    "",
+    "Out-of-lane instructor intake still writes the customer contact column",
+  );
+  assert.ok(
+    !JSON.stringify(application).includes(customerEmail),
+    "Customer email persisted inside application payload_json",
+  );
+  assert.ok(
+    !JSON.stringify(application).includes("+12025550123"),
+    "Customer phone persisted inside application payload_json",
+  );
+});
+
+test(
+  "0247 executes and replays as an atomic native workerd D1 batch",
+  { timeout: 180000 },
+  async (t) => {
+    const { createWorker, scriptManifest } = await import("./support/miniflare.mjs");
+    const { mkdtemp, readdir, rm } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const state = await mkdtemp(join(tmpdir(), "tngo-pii-0247-"));
+    const runtime = createWorker(
+      {
+        manifest: scriptManifest(
+          'export default { fetch() { return new Response("isolated migration acceptance"); } }',
+        ),
+        env: { DB: { type: "d1", id: "privacy-0247" } },
+      },
+      { cf: false, resourcePersistencePath: state },
+    );
+    t.after(async () => {
+      try {
+        await runtime.dispose();
+      } finally {
+        await rm(state, { recursive: true, force: true });
+      }
+    });
+    const db = await runtime.getD1Database("DB");
+    await db.prepare("CREATE TABLE local_privacy_identity(id INTEGER)").run();
+    const file = (await readdir(state, { recursive: true })).find(
+      (name) => name.endsWith(".sqlite") && !name.endsWith("metadata.sqlite"),
+    );
+    assert.ok(file);
+    const raw = new DatabaseSync(join(state, file));
+    try {
+      raw.exec("PRAGMA foreign_keys=ON");
+      for (const file of readdirSync(new URL("../drizzle/", import.meta.url))
+        .filter((f) => /^\d{4}_.+\.sql$/.test(f) && Number(f.slice(0, 4)) < 247)
+        .sort())
+        raw.exec(read(`drizzle/${file}`));
+      raw.exec(
+        "INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')",
+      );
+      insert(raw, "organization_memberships", {
+        id: "native-owner",
+        organization_id: "org_tngo",
+        user_email: customerEmail,
+        account_user_id: "trigger:native-owner",
+        role: "owner",
+        status: "active",
+      });
+      insert(raw, "channels", {
+        id: "native-brand",
+        organization_id: "org_tngo",
+        slug: "native-brand",
+        name: "Synthetic",
+        channel_type: "manufacturer",
+        verification_status: "verified",
+        publishing_status: "active",
+      });
+      insert(raw, "channel_studio_workspaces", {
+        channel_id: "native-brand",
+        organization_id: "org_tngo",
+        status: "active",
+        terms_version: "channel_media_terms_v1",
+        created_by: "trigger:native-owner",
+        updated_by: "trigger:native-owner",
+      });
+      insert(raw, "channel_invitations", {
+        id: "native-invite",
+        organization_id: "org_tngo",
+        channel_id: "native-brand",
+        invited_email: customerEmail,
+        role: "brand_admin",
+        token_sha256: "a".repeat(64),
+        status: "accepted",
+        expires_at: "2099-01-01",
+        invited_by: "trigger:native-owner",
+        accepted_by: customerEmail,
+        accepted_at: "2026-12-20",
+      });
+      insert(raw, "channel_memberships", {
+        id: "native-member",
+        organization_id: "org_tngo",
+        channel_id: "native-brand",
+        user_email: customerEmail,
+        account_user_id: accountUserId,
+        role: "brand_admin",
+        status: "active",
+        invitation_id: "native-invite",
+        invited_by: "trigger:native-owner",
+        invited_at: "2026-12-20",
+        activated_by: "trigger:native-owner",
+        activated_at: "2026-12-20",
+      });
+    } finally {
+      raw.close();
+    }
+    const sql = read("drizzle/0247_zero_pii_operational_guard.sql")
+      .split("--> statement-breakpoint")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const migrate = () => db.batch(sql.map((s) => db.prepare(s)));
+    await migrate();
+    await migrate();
+    assert.equal(
+      (
+        await db
+          .prepare("SELECT user_email FROM channel_memberships WHERE id='native-member'")
+          .first()
+      ).user_email,
+      "",
+    );
+    assert.equal(
+      (
+        await db
+          .prepare("SELECT account_user_id FROM channel_memberships WHERE id='native-member'")
+          .first()
+      ).account_user_id,
+      accountUserId,
+    );
+    await assert.rejects(
+      db
+        .prepare("UPDATE channel_memberships SET channel_id='other' WHERE id='native-member'")
+        .run(),
+    );
+    await db
+      .prepare(
+        "UPDATE channel_memberships SET status='suspended',suspended_by='trigger:native-owner',suspended_at='2026-12-20' WHERE id='native-member'",
+      )
+      .run();
+    assert.equal(
+      (await db.prepare("SELECT status FROM channel_memberships WHERE id='native-member'").first())
+        .status,
+      "suspended",
+    );
+    await db
+      .prepare("UPDATE organization_memberships SET user_email=? WHERE id='native-owner'")
+      .bind(customerEmail)
+      .run();
+    await assert.rejects(
+      db.batch([
+        ...sql.map((s) => db.prepare(s)),
+        db.prepare("SELECT json('synthetic forced rollback')"),
+      ]),
+    );
+    assert.equal(
+      (
+        await db
+          .prepare("SELECT user_email FROM organization_memberships WHERE id='native-owner'")
+          .first()
+      ).user_email,
+      customerEmail,
+      "Failed atomic batch must not partially scrub contacts",
+    );
+    await migrate();
+    assert.equal(
+      (
+        await db
+          .prepare("SELECT user_email FROM organization_memberships WHERE id='native-owner'")
+          .first()
+      ).user_email,
+      "",
+    );
+    assert.deepEqual((await db.prepare("PRAGMA foreign_key_check").all()).results, []);
+  },
+);

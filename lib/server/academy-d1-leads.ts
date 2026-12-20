@@ -43,7 +43,6 @@ export async function createD1Lead(input: {
     input.accountUserId !== input.accountUserId.trim() ||
     input.accountUserId.length > 200 ||
     input.accountUserId.includes("@")
-
   )
     return academyFailure("A signed-in account is required.", 401);
   if ((input.message?.length ?? 0) > 10000) return academyFailure("Invalid enquiry.", 400);

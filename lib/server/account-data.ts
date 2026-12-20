@@ -137,7 +137,6 @@ export async function remainingAccountData(
         for (const identity of identities) {
           conditions.push(`instr("${column.name}",?)>0`);
           values.push(identity);
-
         }
       }
     }

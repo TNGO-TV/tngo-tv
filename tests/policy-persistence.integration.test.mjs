@@ -494,7 +494,7 @@ test("Trigger account policy receipts require only the verified opaque subject a
     assert.equal(f.count("policy_receipt_batches"), 1);
   }));
 
-test("Trigger policy rejects contact-shaped subjects and fails closed for unconverted creator membership", () =>
+test("Trigger policy rejects contact-shaped subjects and fails closed for unbound creator membership", () =>
   scenario(async (f) => {
     for (const accountUserId of [
       undefined,
@@ -518,7 +518,7 @@ test("Trigger policy rejects contact-shaped subjects and fails closed for unconv
     };
     const response = await f.service.presentPolicyAcceptance(
       new Request("https://fixture.test/api/policy"),
-      f.creator,
+      { ...f.creator, representedParty: { kind: "individual", legalName: "Synthetic Creator" } },
     );
     assert.equal(response.status, 403);
     assert.equal(f.count("policy_presentations"), 0);
