@@ -45,6 +45,7 @@ import {
   sendSocialMessage,
   updateMessageRead,
   reportSocialMessage,
+  reportEncryptedMessage,
   handleE2eeCommand,
   type E2eeRelayNamespace,
 } from "../../../../lib/server/social-messages";
@@ -339,6 +340,8 @@ async function route(request: Request, context: Context): Promise<Response> {
       }
       if (area === "reports" && request.method === "POST") {
         const input = await socialJson(request);
+        if (input.targetType === "encrypted_message")
+          return reportEncryptedMessage(viewer.id, input);
         if (input.targetType === "message") return reportSocialMessage(viewer.id, input);
         return ["story", "comment"].includes(String(input.targetType))
           ? communityReport(viewer.id, input)

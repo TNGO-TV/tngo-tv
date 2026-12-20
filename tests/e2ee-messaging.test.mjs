@@ -1009,3 +1009,103 @@ test("a locally marked private conversation cannot become a public room or switc
   assert.equal((await store.read()).history.length, 0);
   assert.equal((await f.command(1, "pull")).envelopes.length, 0);
 });
+
+test("adding a squad member rotates epoch, preserves prior history secrecy, supports 7d timer, persists zero-access delivery receipts, and supports explicit-consent encrypted message reporting", async (t) => {
+  const f = await fixture(t);
+  const storeA = memoryStore(),
+    storeB = memoryStore(),
+    storeC = memoryStore();
+  const makeSession = (who, store) =>
+    crypto.createE2eeSession(f.d[who], store, (input) =>
+      f.service.handleE2eeCommand(
+        f.d[who].bundle.accountId,
+        f.d[who].bundle.accountId.slice(-1),
+        input,
+        f.namespace,
+      ),
+    );
+  const sessionA = makeSession(0, storeA),
+    sessionB = makeSession(1, storeB),
+    sessionC = makeSession(2, storeC);
+
+  // Pin A <-> B
+  await sessionA.pin(f.d[1].bundle, crypto.fingerprint(f.d[1].bundle));
+  await sessionB.pin(f.d[0].bundle, crypto.fingerprint(f.d[0].bundle));
+
+  const squad = await sessionA.create("Range Squad", "squad", ["b"], null);
+  const dm = await sessionA.create("DM", "dm", ["b"], null);
+
+  // Adding a member to a DM or by a non-owner fails closed.
+  await assert.rejects(sessionA.add(dm.id, "c"), (e) => e.status === 400);
+  await assert.rejects(sessionB.add(squad.id, "c"), (e) => e.status === 403);
+
+  // Send 7-day disappearing message before C joins -> Queued until B ACKs -> Delivered after A polls.
+  await sessionA.send(squad.id, "Before C joined (7d)", "7d");
+  const stateABeforeAck = await storeA.read();
+  const msg1 = stateABeforeAck.history[0];
+  assert.equal(msg1.expiresAt - msg1.createdAt, crypto.E2EE_DISAPPEAR_7D_MS);
+  assert.equal(crypto.encryptedDeliveryStatus(msg1, stateABeforeAck), "Queued");
+
+  const stateBAfterPull = await sessionB.poll();
+  assert.equal(stateBAfterPull.history.length, 1);
+  assert.equal(stateBAfterPull.history[0].body, "Before C joined (7d)");
+  assert.equal(
+    stateBAfterPull.history[0].expiresAt - stateBAfterPull.history[0].createdAt,
+    crypto.E2EE_DISAPPEAR_7D_MS,
+  );
+
+  // A polls -> flush observes relay ACK and persists Delivered inside encrypted local state (zero D1 writes).
+  const stateAAfterAck = await sessionA.poll();
+  assert.equal(crypto.encryptedDeliveryStatus(msg1, stateAAfterAck), "Delivered");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM social_messages").get().n, 0);
+
+  // Owner A adds C to the existing squad -> epoch increments automatically.
+  const updated = await sessionA.add(squad.id, "c");
+  assert.ok(updated.epoch > squad.epoch);
+  assert.equal(updated.members.length, 3);
+
+  // A pins C and C pins A; A sends a new message -> C decrypts new message only, never prior history.
+  await sessionA.pin(f.d[2].bundle, crypto.fingerprint(f.d[2].bundle));
+  await sessionC.pin(f.d[0].bundle, crypto.fingerprint(f.d[0].bundle));
+  await sessionA.send(squad.id, "Welcome C!", "24h");
+  const stateC = await sessionC.poll();
+  assert.equal(stateC.history.length, 1);
+  assert.equal(stateC.history[0].body, "Welcome C!");
+  assert.equal(
+    stateC.history[0].expiresAt - stateC.history[0].createdAt,
+    crypto.E2EE_DISAPPEAR_24H_MS,
+  );
+
+  // Explicit-consent encrypted message reporting (C reports A's message) -> lands in social_reports.
+  await assert.rejects(
+    f.service.reportEncryptedMessage("c", {
+      targetType: "encrypted_message",
+      targetId: "a",
+      groupId: squad.id,
+      messageId: stateC.history[0].id,
+      reason: "Harassment",
+      excerpt: "Welcome C!",
+      consent: false,
+    }),
+    (e) => e.status === 400,
+  );
+  const reported = await f.service.reportEncryptedMessage("c", {
+    targetType: "encrypted_message",
+    targetId: "a",
+    groupId: squad.id,
+    messageId: stateC.history[0].id,
+    reason: "Harassment",
+    excerpt: "Welcome C!",
+    details: "Explicit user note",
+    consent: true,
+  });
+  assert.equal(reported.status, "Reported");
+  const reportRow = f.raw
+    .prepare("SELECT target_type,target_profile_id,reason,details FROM social_reports WHERE id=?")
+    .get(reported.id);
+  assert.equal(reportRow.target_type, "profile");
+  assert.equal(reportRow.target_profile_id, "a");
+  assert.equal(reportRow.reason, "Harassment");
+  assert.match(reportRow.details, /Reported message: Welcome C!/);
+  assert.match(reportRow.details, /Explicit user note/);
+});

@@ -966,6 +966,31 @@ export async function handleE2eeCommand(
     }
     if (command.action === "metadata")
       return { group: await e2eeMetadata(profileId, opaqueId(p.groupId)) };
+    if (command.action === "add") {
+      const group = await e2eeMetadata(profileId, opaqueId(p.groupId)),
+        member = opaqueId(p.profileId);
+      if (group.owner_profile_id !== profileId || member === profileId)
+        throw new SocialError("E2EE_OWNER_REQUIRED", 403);
+      if (group.kind !== "squad" && group.kind !== "team")
+        throw new SocialError("E2EE_INVALID_GROUP");
+      if (group.members.some((m) => m.id === member)) return { group };
+      if (group.members.length >= 25) throw new SocialError("E2EE_INVALID_GROUP");
+      await peerAccess(profileId, member);
+      const blocked = await db
+        .prepare(
+          `SELECT 1 FROM social_blocks b JOIN e2ee_group_members m ON m.group_id=? WHERE (b.blocker_id=? AND b.blocked_id=m.profile_id) OR (b.blocked_id=? AND b.blocker_id=m.profile_id) LIMIT 1`,
+        )
+        .bind(group.id, member, member)
+        .first();
+      if (blocked) throw new SocialError("E2EE_MEMBERSHIP_REQUIRED", 403);
+      await db
+        .prepare(
+          `INSERT INTO e2ee_group_members(group_id,profile_id,joined_at) SELECT g.id,?,? FROM e2ee_groups g WHERE g.id=? AND g.owner_profile_id=? AND g.kind IN ('squad','team') ON CONFLICT(group_id,profile_id) DO NOTHING`,
+        )
+        .bind(member, Date.now(), group.id, profileId)
+        .run();
+      return { group: await e2eeMetadata(profileId, group.id) };
+    }
     if (command.action === "remove") {
       const group = await e2eeMetadata(profileId, opaqueId(p.groupId)),
         member = opaqueId(p.profileId);
@@ -1038,4 +1063,35 @@ export async function handleE2eeCommand(
     // Never expose or log crypto input/provider response/error details.
     throw new SocialError("E2EE_REQUEST_REJECTED", 409);
   }
+}
+
+/** Explicit user-consented report of a single decrypted E2EE message to TNGO moderation.
+ * Zero-access is preserved: only the exact excerpt the reporter explicitly confirms sharing
+ * is ever submitted; all other conversation history remains strictly device-only. */
+export async function reportEncryptedMessage(viewer: string, input: Record<string, unknown>) {
+  const groupId = opaqueId(input.groupId),
+    messageId = opaqueId(input.messageId),
+    senderProfileId = opaqueId(input.targetId),
+    reason = String(input.reason),
+    excerpt = textValue(input.excerpt ?? "", 1200),
+    note = textValue(input.details ?? "", 500);
+  if (!(REPORT_REASONS as readonly string[]).includes(reason))
+    throw new SocialError("INVALID_REASON");
+  if (input.consent !== true || !excerpt) throw new SocialError("INVALID_INPUT");
+  if (senderProfileId === viewer) throw new SocialError("INVALID_TARGET");
+  const group = await e2eeMetadata(viewer, groupId);
+  if (!group.members.some((m) => m.id === senderProfileId)) throw new SocialError("NOT_FOUND", 404);
+  await socialLimit(viewer, "report", 20, 600);
+  const reportId = id();
+  const formatted = textValue(
+    `[Encrypted message report | group:${group.id} | msg:${messageId}]\nReported message: ${excerpt}${note ? `\nReporter note: ${note}` : ""}`,
+    2000,
+  );
+  await getD1()
+    .prepare(
+      "INSERT INTO social_reports(id,reporter_id,target_type,target_id,target_profile_id,reason,details,created_at) VALUES(?,?,?,?,?,?,?,?)",
+    )
+    .bind(reportId, viewer, "profile", senderProfileId, senderProfileId, reason, formatted, now())
+    .run();
+  return { id: reportId, status: "Reported" };
 }

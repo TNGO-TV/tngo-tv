@@ -12,6 +12,10 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, concatBytes } from "@noble/hashes/utils.js";
 
 export const E2EE_RELAY_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+export const E2EE_DISAPPEAR_24H_MS = 24 * 60 * 60 * 1000;
+export const E2EE_DISAPPEAR_7D_MS = 7 * 24 * 60 * 60 * 1000;
+export type DisappearTimer = "off" | "24h" | "7d";
+export type DeliveryReceiptRecord = { expected: string[]; acknowledged: string[] };
 export type Entropy = (length: number) => Uint8Array;
 export type LocalHistoryItem = {
   id: string;
@@ -21,6 +25,42 @@ export type LocalHistoryItem = {
   expiresAt: number | null;
   senderDeviceId?: string;
 };
+export function disappearDurationMs(timer: boolean | DisappearTimer | undefined): number | null {
+  if (timer === "7d") return E2EE_DISAPPEAR_7D_MS;
+  if (timer === true || timer === "24h") return E2EE_DISAPPEAR_24H_MS;
+  return null;
+}
+export function deliveryReceiptKey(message: {
+  conversationId: string;
+  senderDeviceId?: string;
+  id: string;
+}) {
+  return [message.conversationId, message.senderDeviceId ?? "", message.id].join(":");
+}
+export function encryptedDeliveryStatus(
+  message: Pick<LocalHistoryItem, "id" | "conversationId" | "senderDeviceId">,
+  state: AccountE2eeState | null,
+  overrideReceipt?: DeliveryReceiptRecord,
+  now = Date.now(),
+): "Queued" | "Delivered" | "Unconfirmed" {
+  const stored = (
+    state?.protocolState?.delivery as Record<string, DeliveryReceiptRecord> | undefined
+  )?.[deliveryReceiptKey(message)];
+  const receipt = overrideReceipt ?? stored;
+  if (receipt?.expected.length && receipt.expected.every((id) => receipt.acknowledged.includes(id)))
+    return "Delivered";
+  const outgoing = (state?.protocolState?.outgoing ?? []) as CipherEnvelope[];
+  return outgoing.some(
+    (e) =>
+      e.header.kind === "sender-key" &&
+      e.header.conversationId === message.conversationId &&
+      e.header.messageId === message.id &&
+      e.header.senderDeviceId === message.senderDeviceId &&
+      e.header.expiresAt > now,
+  )
+    ? "Queued"
+    : "Unconfirmed";
+}
 export type AccountE2eeState = {
   version: 1;
   history: LocalHistoryItem[];
@@ -513,6 +553,7 @@ type ProtocolState = {
   incomingKeys: Record<string, SenderKey>;
   seen: string[];
   conversations: Record<string, { kind: string; epoch: number }>;
+  delivery: Record<string, DeliveryReceiptRecord>;
 };
 function protocol(state: AccountE2eeState): ProtocolState {
   const p = state.protocolState as Partial<ProtocolState>;
@@ -522,7 +563,15 @@ function protocol(state: AccountE2eeState): ProtocolState {
     incomingKeys: p.incomingKeys ?? {},
     seen: p.seen ?? [],
     conversations: p.conversations ?? {},
+    delivery: p.delivery ?? {},
   };
+}
+function trimDelivery(delivery: Record<string, DeliveryReceiptRecord>) {
+  const keys = Object.keys(delivery);
+  if (keys.length <= 250) return delivery;
+  const trimmed: Record<string, DeliveryReceiptRecord> = {};
+  for (const k of keys.slice(-250)) trimmed[k] = delivery[k];
+  return trimmed;
 }
 export function createE2eeSession(
   device: DeviceSecrets,
@@ -636,6 +685,17 @@ export function createE2eeSession(
               e.header.messageId !== envelope.header.messageId ||
               e.header.recipientDeviceId !== envelope.header.recipientDeviceId,
           );
+          if (envelope.header.kind === "sender-key") {
+            const key = deliveryReceiptKey({
+              conversationId: envelope.header.conversationId,
+              senderDeviceId: envelope.header.senderDeviceId,
+              id: envelope.header.messageId,
+            });
+            const record = next.delivery[key];
+            if (record && !record.acknowledged.includes(envelope.header.recipientDeviceId)) {
+              record.acknowledged = [...record.acknowledged, envelope.header.recipientDeviceId];
+            }
+          }
           s.protocolState = next;
           return s;
         });
@@ -711,8 +771,15 @@ export function createE2eeSession(
     async revoke(deviceId: string) {
       return await rpc("revoke", { deviceId });
     },
+    async add(groupId: string, profileId: string) {
+      const group = validateGroup((await rpc("add", { groupId, profileId })).group);
+      if (group.id !== groupId) return fail();
+      return await rememberGroup(group);
+    },
     async remove(groupId: string, profileId: string) {
-      return validateGroup((await rpc("remove", { groupId, profileId })).group);
+      const group = validateGroup((await rpc("remove", { groupId, profileId })).group);
+      if (group.id !== groupId) return fail();
+      return await rememberGroup(group);
     },
     async pin(bundle: DeviceBundle, confirmed: string) {
       await store.update((s) => {
@@ -720,7 +787,7 @@ export function createE2eeSession(
         return s;
       });
     },
-    send(groupId: string, body: string, disappear: boolean) {
+    send(groupId: string, body: string, disappear: boolean | DisappearTimer = false) {
       return serial(async () => {
         if (!body.trim() || body.length > 2000) return fail();
         const group = await metadata(groupId),
@@ -763,8 +830,8 @@ export function createE2eeSession(
           expiresAt,
         });
         const envelopes: CipherEnvelope[] = [];
-        // Re-distribute the current chain position with every send so a lost
-        // volatile distribution never permanently strands an online recipient.
+        // Re-distribute the current chain position with every send so newly
+        // added members or reconnecting devices can decrypt new messages.
         for (const target of targets)
           envelopes.push(
             encryptPairwise(
@@ -778,7 +845,8 @@ export function createE2eeSession(
           );
         let advanced = nextKey;
         const createdAt = Date.now(),
-          disappearAt = disappear ? createdAt + 86400000 : null;
+          durationMs = disappearDurationMs(disappear),
+          disappearAt = durationMs === null ? null : createdAt + durationMs;
         for (const target of targets) {
           const encrypted = encryptSenderKey(
             nextKey,
@@ -796,6 +864,17 @@ export function createE2eeSession(
           ps.senderKeys[groupId] = advanced;
           ps.outgoing.push(...envelopes);
           if (ps.outgoing.length > 200) throw new Error("E2EE_OUTBOX_FULL");
+          ps.delivery[
+            deliveryReceiptKey({
+              conversationId: groupId,
+              senderDeviceId: device.bundle.deviceId,
+              id: messageId,
+            })
+          ] = {
+            expected: targets.map((t) => t.deviceId),
+            acknowledged: [],
+          };
+          ps.delivery = trimDelivery(ps.delivery);
           s.protocolState = ps;
           if (!s.encryptedConversations.includes(groupId)) s.encryptedConversations.push(groupId);
           s.history.push({
@@ -878,7 +957,7 @@ export function createE2eeSession(
           } else {
             const index = group.id + ":" + sender.deviceId + ":" + envelope.ephemeralKey,
               key = ps.incomingKeys[index];
-            if (!key) continue; // Missing volatile distribution: never plaintext fallback.
+            if (!key) continue; // Missing distribution: never plaintext fallback.
             const opened = decryptSenderKey(
                 key,
                 device.bundle.deviceId,
@@ -894,7 +973,8 @@ export function createE2eeSession(
               !Number.isSafeInteger(value.createdAt) ||
               (value.disappearAt !== null &&
                 (!Number.isSafeInteger(value.disappearAt) ||
-                  value.disappearAt > value.createdAt + 86400000))
+                  value.disappearAt <= value.createdAt ||
+                  value.disappearAt > value.createdAt + E2EE_DISAPPEAR_7D_MS))
             )
               return fail();
             await store.update((s) => {

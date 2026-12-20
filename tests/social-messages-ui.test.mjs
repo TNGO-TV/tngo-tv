@@ -138,6 +138,21 @@ test("only all-recipient acknowledgement evidence means Delivered; expiry/remova
     status(message, state([]), { expected: ["a", "b"], acknowledged: ["a", "b"] }, 100),
     "Delivered",
   );
+  // Persisted delivery receipt inside encrypted protocolState survives reloads without overrideReceipt.
+  assert.equal(
+    status(
+      message,
+      {
+        protocolState: {
+          outgoing: [],
+          delivery: { "g:s:m": { expected: ["a", "b"], acknowledged: ["a", "b"] } },
+        },
+      },
+      undefined,
+      100,
+    ),
+    "Delivered",
+  );
 });
 
 test("fingerprints require explicit per-device confirmation; public rooms carry no private badge", () => {
@@ -148,6 +163,11 @@ test("fingerprints require explicit per-device confirmation; public rooms carry 
   assert.match(source, /aria-label="Encrypted message"/);
   assert.match(source, /<dialog[\s\S]*onCancel=\{close\}/);
   assert.match(source, /element\?\.showModal\(\)/);
+  assert.match(source, /7 days locally/);
+  assert.match(source, /Add squad member/);
+  assert.match(source, /Copy fingerprint/);
+  assert.match(source, /Report encrypted message/);
+  assert.match(source, /targetType: "encrypted_message"/);
 });
 
 test("message palette meets WCAG AA for text and focus indicators", () => {

@@ -162,6 +162,10 @@ async function fixture(overrides = {}) {
       calls.push(["pin", bundle.deviceId, confirmed]);
       localState.pins[bundle.deviceId] = confirmed;
     },
+    add: async (id, member) => {
+      calls.push(["add", id, member]);
+      return direct;
+    },
     remove: async (id, member) => {
       calls.push(["remove", id, member]);
       return direct;
@@ -194,7 +198,10 @@ async function fixture(overrides = {}) {
       apiCalls.push({ path, options });
       if (path === "/api/social/messages")
         return {
-          contacts: [{ id: "peer", name: "Ada", type: "viewer" }],
+          contacts: [
+            { id: "peer", name: "Ada", type: "viewer" },
+            { id: "peer-two", name: "Ben", type: "viewer" },
+          ],
           conversations: [
             {
               id: "archive-one",
@@ -222,6 +229,7 @@ async function fixture(overrides = {}) {
         };
       if (path === "/api/social/flares")
         return [{ id: "flare-one", status: "published", caption: "Published Flare" }];
+      if (path === "/api/social/reports") return "report-one";
       throw Error("Unexpected API route " + path);
     },
   };
@@ -264,6 +272,9 @@ async function fixture(overrides = {}) {
     parseMessageHistory: (v) => v,
     parseSocialFeed: (v) => v,
     socialId: (v) => v,
+    socialCreated: (v) => v,
+    reportReasons: ["Harassment", "Hate", "Violence", "Spam", "Privacy", "Other"],
+    randomUUID: () => "00000000-0000-4000-8000-000000000001",
     AppState: {
       currentState: "active",
       addEventListener: (_name, fn) => {
@@ -292,6 +303,25 @@ async function fixture(overrides = {}) {
       throw Error("UI must not implement crypto");
     },
     fingerprint: (bundle) => "fingerprint-" + bundle.deviceId,
+    encryptedDeliveryStatus: (message, state) => {
+      const key = [message.conversationId, message.senderDeviceId ?? "", message.id].join(":");
+      const receipt = state?.protocolState?.delivery?.[key];
+      if (
+        receipt?.expected?.length &&
+        receipt.expected.every((id) => receipt.acknowledged.includes(id))
+      )
+        return "Delivered";
+      const outgoing = state?.protocolState?.outgoing ?? [];
+      return outgoing.some(
+        (e) =>
+          e.header.kind === "sender-key" &&
+          e.header.conversationId === message.conversationId &&
+          e.header.messageId === message.id &&
+          e.header.senderDeviceId === message.senderDeviceId,
+      )
+        ? "Queued"
+        : "Unconfirmed";
+    },
     ...overrides.dependencies,
   };
   const ast = ts.createSourceFile(
@@ -591,7 +621,7 @@ test("Flare attachment travels only inside the encrypted text and delivery stays
   tree = f.render();
   assert.deepEqual(
     f.calls.find(([name]) => name === "send"),
-    ["send", "dm-one", "Look at this\nhttps://tngo.tv/social/flares/flare-one", false],
+    ["send", "dm-one", "Look at this\nhttps://tngo.tv/social/flares/flare-one", "off"],
   );
   const bubble = find(tree, (n) => n.props.item?.id === "out-one");
   assert.ok(bubble);
@@ -620,7 +650,7 @@ test("a send that persists before failure is not duplicated and is not labeled d
     ]);
     await gate.promise;
   };
-  const sending = controller.send("dm-one", "Stored once", false);
+  const sending = controller.send("dm-one", "Stored once", "off");
   await settle();
   assert.equal(controller.snapshot().sending.body, "Stored once");
   gate.reject(Error("relay unavailable"));
@@ -631,24 +661,83 @@ test("a send that persists before failure is not duplicated and is not labeled d
   controller.stop();
 });
 
-test("unsupported 7d and existing-group additions stay unavailable instead of changing protocol contracts", async () => {
+test("7d disappearing timer, squad member addition, persisted delivery receipts, and encrypted-message reporting work end to end", async () => {
   const f = await fixture();
   f.setGroups([{ ...direct, kind: "squad" }]);
+  f.setPins({ "device-b": "fingerprint-device-b" });
+  f.state().protocolState = {
+    outgoing: [],
+    delivery: {
+      "dm-one:device-a:sent-acked": { expected: ["device-b"], acknowledged: ["device-b"] },
+    },
+  };
+  f.setHistory([
+    {
+      id: "sent-acked",
+      conversationId: "dm-one",
+      body: "Delivered ping",
+      senderDeviceId: "device-a",
+      createdAt: Date.now(),
+      expiresAt: null,
+    },
+    {
+      id: "recv-one",
+      conversationId: "dm-one",
+      body: "Incoming message to report",
+      senderDeviceId: "device-b",
+      createdAt: Date.now(),
+      expiresAt: null,
+    },
+  ]);
   f.render();
   await settle();
   let tree = f.render();
   button(tree, "Open Ada").props.onPress();
   tree = f.render();
+
+  // Persisted delivery receipt shows Delivered on sender's bubble.
+  const sentBubble = find(tree, (n) => n.props.item?.id === "sent-acked");
+  assert.equal(sentBubble.props.statusLabel, "Delivered");
+  assert.ok(text(f.MessageBubble(sentBubble.props)).includes("Delivered"));
+
+  // 7d disappearing timer is selectable and passed to send.
   button(tree, "Disappearing: Off").props.onPress();
   tree = f.render();
-  assert.equal(button(tree, "7d").props.disabled, true);
-  button(tree, "24h").props.onPress();
+  assert.notEqual(button(tree, "7d").props.disabled, true);
+  button(tree, "7d").props.onPress();
   tree = f.render();
-  assert.ok(button(tree, "Disappearing: 24h"));
+  assert.ok(button(tree, "Disappearing: 7d"));
+
+  // Manage Squad allows adding mutual contacts not yet in the squad.
   button(tree, "Manage Squad").props.onPress();
   tree = f.render();
-  assert.equal(button(tree, "Add member").props.disabled, true);
+  assert.ok(button(tree, "Add Ben"));
   assert.ok(button(tree, "Remove Ada"));
+  button(tree, "Add Ben").props.onPress();
+  await settle();
+  assert.deepEqual(
+    f.calls.find(([name]) => name === "add"),
+    ["add", "dm-one", "peer-two"],
+  );
+  find(tree, (n) => typeof n.props?.close === "function").props.close();
+  tree = f.render();
+
+  // Reporting a received encrypted message requires explicit consent before posting.
+  const recvBubble = find(tree, (n) => n.props.item?.id === "recv-one");
+  assert.ok(recvBubble.props.onReport);
+  recvBubble.props.onReport();
+  tree = f.render();
+  assert.equal(button(tree, "Submit message report").props.disabled, true);
+  button(tree, "I choose to share this message excerpt").props.onPress();
+  tree = f.render();
+  assert.equal(button(tree, "Submit message report").props.disabled, false);
+  button(tree, "Submit message report").props.onPress();
+  await settle();
+  const reportCall = f.apiCalls.find((c) => c.path === "/api/social/reports");
+  assert.ok(reportCall);
+  assert.equal(reportCall.options.body.targetType, "encrypted_message");
+  assert.equal(reportCall.options.body.consent, true);
+  assert.equal(reportCall.options.body.excerpt, "Incoming message to report");
   f.dispose();
 });
 
