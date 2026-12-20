@@ -61,10 +61,13 @@ jobs:
           from pathlib import Path
           path = Path("mobile/android/app/src/main/AndroidManifest.xml")
           xml = path.read_text()
+          if 'xmlns:tools=' not in xml:
+              xml = xml.replace("<manifest ", '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
           if 'android:debuggable=' not in xml:
               if xml.count("<application ") != 1:
                   raise SystemExit("Generated manifest does not contain one application")
-              path.write_text(xml.replace("<application ", '<application android:debuggable="false" ', 1))
+              xml = xml.replace("<application ", '<application android:debuggable="false" tools:ignore="HardcodedDebugMode" ', 1)
+          path.write_text(xml)
           PYTHON
           cd mobile/android
           chmod +x gradlew
