@@ -29,8 +29,9 @@ text and actual OS Light/Dark changes manually; visibility assertions do not
 measure contrast. `setAirplaneMode` can disrupt remote device access; obtain the
 provider's supported network-control procedure before a hosted run.
 
-Flow 04 requires the native signed-in Clerk account capability present in the
-source. Missing capability fails instead of skipping. It checks policy labels,
+Flow 04 requires a signed-in Trigger Customer Sign-In account on the installed build.
+The production issuer is `https://customer-auth.tervory.com`, native PKCE client
+`404840740061972995`, and redirect `tv.tngo.app://auth/callback`. Missing capability fails instead of skipping. It checks policy labels,
 opens the confirmation modal, checks disabled empty/incorrect text, cancels,
 reopens, types DELETE to check enabled state, and cancels again. It never presses
 Permanently delete account. Policy URLs are checked against source in tests;
@@ -107,8 +108,7 @@ are valid. All architectures are checked as a project rule. Explicit manifest
 Android defaults. The four forbidden permissions in the brief are rejected.
 Pattern checks cover decompressed members, DEX/JS/Hermes assets and UTF-16-like
 strings without logging matched values. They cannot prove zero secrets: obfuscation,
-encoding and unknown formats need separate review. Publishable Clerk keys are not
-server secrets. No signing or comprehensive security certification is implied.
+encoding and unknown formats need separate review. Public OIDC client IDs are not server secrets. No signing or comprehensive security certification is implied.
 
 ## Passive checks and synthetic load
 

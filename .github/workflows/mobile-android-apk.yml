@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK and AAB
 
 on:
   workflow_dispatch:
@@ -18,9 +18,16 @@ permissions:
 
 jobs:
   android-apk:
-    name: Build standalone Android APK
+    name: Build Android preview APK and AAB
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
+    env:
+      EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
+      EXPO_PUBLIC_TRIGGER_ISSUER: ${{ vars.EXPO_PUBLIC_TRIGGER_ISSUER || 'https://customer-auth.tervory.com' }}
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_CLIENT_ID || '404840740061972995' }}
+      EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_ORG_ID || '466967818264006861032333092885' }}
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: "true"
 
     steps:
       - name: Checkout repository
@@ -53,20 +60,16 @@ jobs:
           npm run lint
           npm test
 
-      - name: Configure TNGO API and Trigger OIDC public settings
-        env:
-          CONFIGURED_ISSUER: ${{ vars.EXPO_PUBLIC_TRIGGER_ISSUER || 'https://customer-auth.tervory.com' }}
-          CONFIGURED_CLIENT_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_CLIENT_ID || '' }}
-        run: |
-          echo "EXPO_PUBLIC_TNGO_API_ORIGIN=https://tngo.tv" >> "$GITHUB_ENV"
-          echo "EXPO_PUBLIC_TRIGGER_ISSUER=$CONFIGURED_ISSUER" >> "$GITHUB_ENV"
-          if [ -n "$CONFIGURED_CLIENT_ID" ]; then
-            echo "EXPO_PUBLIC_TRIGGER_CLIENT_ID=$CONFIGURED_CLIENT_ID" >> "$GITHUB_ENV"
-          fi
-
-      - name: Prebuild Android native project
+      - name: Prebuild Android native project and set release manifest policy
         working-directory: mobile
-        run: npm run prebuild -- --platform android --clean
+        run: |
+          npm run prebuild -- --platform android --clean
+          mkdir -p android/app/src/release
+          cat > android/app/src/release/AndroidManifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:debuggable="false" />
+          </manifest>
+          XML
 
       - name: Generate preview release signing keystore
         run: |
@@ -81,95 +84,71 @@ jobs:
             -keypass tngopreview \
             -dname "CN=TNGO TV,O=The Tactical Nation Inc,C=US"
 
-      - name: Assemble signed standalone release APK
+      - name: Assemble preview-signed APK and app bundle
         working-directory: mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tngo-preview.keystore" \
-            -Pandroid.injected.signing.store.password=tngopreview \
-            -Pandroid.injected.signing.key.alias=tngo \
-            -Pandroid.injected.signing.key.password=tngopreview \
-            --no-daemon
+          signing=(
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tngo-preview.keystore"
+            -Pandroid.injected.signing.store.password=tngopreview
+            -Pandroid.injected.signing.key.alias=tngo
+            -Pandroid.injected.signing.key.password=tngopreview
+          )
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 "${signing[@]}" --no-daemon
+          ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 "${signing[@]}" --no-daemon
 
-      - name: Verify APK output and OWASP MASVS security policy
-        working-directory: mobile
+      - name: Verify both Android archives
         run: |
-          APK="android/app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
-          cp "$APK" "$RUNNER_TEMP/tngo-android.apk"
-          ls -lh "$RUNNER_TEMP/tngo-android.apk"
-          sha256sum "$RUNNER_TEMP/tngo-android.apk"
-
+          APK=mobile/android/app/build/outputs/apk/release/app-release.apk
+          AAB=mobile/android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$APK" && test -s "$AAB"
           BUILD_TOOLS="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/"* | sort -V | tail -n 1)"
-          AAPT2="$BUILD_TOOLS/aapt2"
-          ZIPALIGN="$BUILD_TOOLS/zipalign"
-          "$ZIPALIGN" -c -P 16 4 "$RUNNER_TEMP/tngo-android.apk"
-
-          python3 - "$RUNNER_TEMP/tngo-android.apk" "$AAPT2" <<'PY'
-          import re, subprocess, sys, zipfile, tempfile
-          from pathlib import Path
-
-          apk, aapt2 = sys.argv[1], sys.argv[2]
+          export AAPT2="$BUILD_TOOLS/aapt2" ZIPALIGN="$BUILD_TOOLS/zipalign"
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar \
+            --output "$BUNDLETOOL_JAR"
+          printf '%s  %s\n' 378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584 "$BUNDLETOOL_JAR" | sha256sum --check
+          bash scripts/security/verify-android-binary.sh "$APK"
+          bash scripts/security/verify-android-binary.sh "$AAB"
+          # Keep the pre-existing application backup and native-library presence gates.
+          python3 - "$APK" "$AAB" "$AAPT2" <<'PYTHON'
+          import re, subprocess, sys, zipfile
+          apk, aab, aapt2 = sys.argv[1:]
           xml = subprocess.check_output([aapt2, "dump", "xmltree", apk, "--file", "AndroidManifest.xml"], text=True)
-
-          stack, app, perms, target = [], {}, [], None
+          stack, backup = [], []
           for line in xml.splitlines():
               indent = len(line) - len(line.lstrip())
-              el = re.match(r"\s*E: ([\w-]+)", line)
-              if el:
+              element = re.match(r"\s*E: ([\w-]+)", line)
+              if element:
                   while stack and stack[-1][0] >= indent:
                       stack.pop()
-                  stack.append((indent, el[1]))
+                  stack.append((indent, element[1]))
                   continue
-              attr = re.match(r"\s*A: (?:http://schemas\.android\.com/apk/res/)?android:([\w]+)(?:\([^)]*\))?=(.*)", line)
-              if not attr or not stack:
-                  continue
-              key, val = attr.groups()
-              owner = stack[-1][1]
-              raw = val.strip()
-              if owner == "uses-sdk" and key == "targetSdkVersion":
-                  m_hex = re.match(r"^(?:\(type 0x[0-9a-fA-F]+\))?0x([0-9a-fA-F]+)", raw)
-                  m_dec = re.match(r'^(?:\(type 0x[0-9a-fA-F]+\))?"?(\d+)"?', raw)
-                  if m_hex:
-                      target = int(m_hex[1], 16)
-                  elif m_dec:
-                      target = int(m_dec[1], 10)
-              if owner.startswith("uses-permission") and key == "name":
-                  m = re.match(r'"([^"]+)"', raw)
-                  if m:
-                      perms.append(m[1])
-              if owner == "application" and key in ("allowBackup", "usesCleartextTraffic", "debuggable"):
-                  app[key] = "false" if re.match(r'^(?:\(type 0x12\))?(?:0x0|false|"false")(?:\s|$)', raw) else "true"
-
-          assert target is not None and target >= 35, f"targetSdkVersion too low: {target} (app={app})"
-          assert app.get("allowBackup") == "false", f"android:allowBackup must be false, got {app.get('allowBackup')}"
-          assert app.get("usesCleartextTraffic") == "false", f"android:usesCleartextTraffic must be false, got {app.get('usesCleartextTraffic')}"
-          assert app.get("debuggable") != "true", "android:debuggable must not be true"
-          forbidden = {"READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE", "ACCESS_FINE_LOCATION", "READ_CONTACTS"}
-          found_bad = forbidden.intersection(p.rsplit(".", 1)[-1] for p in perms)
-          assert not found_bad, f"Forbidden permissions present: {sorted(found_bad)}"
-
-          so_count = 0
-          with zipfile.ZipFile(apk) as zf, tempfile.TemporaryDirectory() as td:
-              for name in zf.namelist():
-                  if name.endswith(".so") and (name.startswith("lib/arm64-v8a/") or name.startswith("lib/x86_64/")):
-                      so_count += 1
-                      fp = Path(td) / "lib.so"
-                      fp.write_bytes(zf.read(name))
-                      out = subprocess.check_output(["readelf", "-lW", str(fp)], text=True)
-                      loads = [l.split() for l in out.splitlines() if l.strip().startswith("LOAD ")]
-                      assert loads, f"No LOAD segments in {name}"
-                      for fields in loads:
-                          align = int(fields[-1], 16)
-                          assert align >= 0x4000, f"16 KB alignment failed in {name}: {hex(align)}"
-          assert so_count > 0, "Expected 64-bit native libraries (arm64-v8a / x86_64) in APK"
-          print(f"APK_POLICY_PASS targetSdk={target} allowBackup=false usesCleartextTraffic=false debuggable=false so_64bit_16kb={so_count}")
-          PY
+              attr = re.match(r"\s*A: android:allowBackup(?:\([^)]*\))?=(.*)", line)
+              if attr and stack and stack[-1][1] == "application":
+                  backup.append(attr[1].strip())
+          assert len(backup) == 1 and re.fullmatch(r'(?:\(type 0x12\))?(?:0x0|false|"false")', backup[0]), "Application backup must be explicitly disabled"
+          for archive in (apk, aab):
+              with zipfile.ZipFile(archive) as z:
+                  assert any(re.search(r"(?:^|/)lib/(?:arm64-v8a|x86_64)/[^/]+\.so$", name) for name in z.namelist()), "Expected 64-bit native libraries"
+          PYTHON
+          cp "$APK" "$RUNNER_TEMP/tngo-android.apk"
+          cp "$AAB" "$RUNNER_TEMP/tngo-android-preview.aab"
+          sha256sum "$RUNNER_TEMP/tngo-android.apk" "$RUNNER_TEMP/tngo-android-preview.aab"
 
       - name: Upload installable Android APK
         uses: actions/upload-artifact@v4
         with:
           name: tngo-android-apk
           path: ${{ runner.temp }}/tngo-android.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload preview-signed Android app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: tngo-android-preview-aab
+          path: ${{ runner.temp }}/tngo-android-preview.aab
+          if-no-files-found: error
           retention-days: 30

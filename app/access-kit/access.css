@@ -668,22 +668,8 @@
   background: var(--ax-lime);
 }
 
-/* Clerk's own sign-in, dressed to match. */
-.ax-clerk {
+.ax-authFrame {
   margin: 0 -4px;
-}
-
-.ax-clerk .cl-rootBox {
-  width: 100%;
-  max-width: none;
-  box-shadow: none;
-}
-
-.ax-clerk .cl-card {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
 }
 
 .ax-actionsTop {

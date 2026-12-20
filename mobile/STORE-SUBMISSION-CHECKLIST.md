@@ -13,8 +13,9 @@ This checklist is preparation, not a legal classification or a store declaration
       the shell and icon work merged in main at `b3be66f9d266fca9077ca8988470b5d4eb62a231`.
 - [ ] Track 1 mounts `AccountComplianceSection` with `AccountComplianceSectionProps`,
       keyed by account identity. Pass the resolved `appearance: "light" | "dark"`
-      matching the surrounding shell theme context, `openLink`, and `signOut`. At main `8e9fb834`, a signed-in Clerk account supplies the
-      `deletion` adapter for `POST /api/account/delete`; the mobile transport permits
+      matching the surrounding shell theme context, `openLink`, and `signOut`. A signed-in
+      Trigger account can supply the `deletion` adapter for `POST /api/account/delete`
+      when the native capability is configured; the mobile transport permits
       that exact POST. The server requires verified account context for native
       cookie-free bearer requests; browser requests retain same-origin and
       `x-tngo-account-scope` checks. Signed-out builds show the unavailable notice.
@@ -100,13 +101,22 @@ existing variant. Do not change identifiers to evade store identity requirements
 - [ ] Release owner links the intended Expo project, configures the `mobile-release`
       GitHub environment and its access controls, and provisions signing credentials
       through approved provider tooling. No credentials are collected in this task.
-- [ ] Supply the intended Trigger registered customer native client ID via the environment variable
-      `EXPO_PUBLIC_TRIGGER_CLIENT_ID`, verify its instance and services, and reconcile
-      remote version counters with existing store builds before auto-incrementing.
+- [ ] Verify Trigger Customer Sign-In at `https://customer-auth.tervory.com`: native
+      PKCE client `404840740061972995`, organization `466967818264006861032333092885`
+      and callback `tv.tngo.app://auth/callback`. GitHub repository variables can
+      override the EAS public defaults. Verify the actual installed build, server
+      audience and account deletion setup; build flags do not prove readiness.
+      Reconcile version counters with existing store builds before auto-incrementing.
 - [ ] Review workflow dispatch platform/profile pair and exact source ref. The new
       manual workflow runs TypeScript, lint and tests before EAS, freezes credentials,
       waits for the build and performs **no submission**. Store profiles are blocked
       while `releaseReady` is false. No workflow was dispatched by this task.
+- [ ] The standalone Android workflow assembles an APK and an AAB with a temporary
+      preview signing key for the 64-bit `arm64-v8a` and `x86_64` ABIs, matching
+      the 16 KB native-library gate. Use those artifacts for inspection, not Play upload
+      or installed upgrades. Use the linked, gated EAS `production` profile
+      with the registered upload key for the store AAB. Verify the AAB packaging
+      request and ELF alignment, then verify actual delivered APKs and a 16 KB device.
 
 See [Expo build configuration](https://docs.expo.dev/build/eas-json/),
 [version management](https://docs.expo.dev/build-reference/app-versions/) and
@@ -176,12 +186,10 @@ Sources: [Apple account deletion](https://developer.apple.com/help/app-review/gu
       SecureStore, authentication, messaging and third-party native libraries. The
       responsible exporter reviews classification, destinations, documentation and
       reporting obligations for that exact binary with qualified advice as needed.
-- [ ] Answer App Store Connect's encryption questions using that evidence. Do not
-      set `usesNonExemptEncryption`, `ITSAppUsesNonExemptEncryption`, or an export
-      compliance code merely to bypass questions. Those declarations remain unset.
-      The current main base includes messaging integration; that source change
-      does not establish the exact shipped binary or export classification. Keep
-      declarations evidence-based and review the integrated release inventory.
+- [ ] The current iOS source sets `ITSAppUsesNonExemptEncryption: true`.
+      Treat that as a prompt for App Store Connect export review, not a BIS
+      classification, filing receipt or Apple approval. Confirm the flag and
+      inventory in the exact archive, including the installed messaging libraries.
 - [ ] Determine any BIS classification/reporting requirements from the applicable
       rules; retain the basis and any required receipts. This checklist makes no
       exemption, ECCN, filing-fee, processing-time or waiting-period determination.
@@ -195,7 +203,7 @@ Sources: [Apple encryption export guidance](https://developer.apple.com/document
 Official sources checked 19 December 2026. Recheck them at submission. Completion
 of a checklist is not Apple/Google acceptance or legal compliance certification.
 
-Native Trigger readiness and account deletion are independently disabled by default. Complete the gates in [TRIGGER-AUTH.md](TRIGGER-AUTH.md) before enabling either; a vault purge alone does not confirm identity-provider deletion.
+Native Trigger readiness and account deletion are separate build settings. The release workflows supply explicit values; complete the [native Trigger gates](TRIGGER-AUTH.md) before distribution. A vault purge alone does not confirm identity-provider deletion. Use the [submission answers](../docs/release/STORE-SUBMISSION-ANSWERS.md) only after confirming their evidence gates.
 
 ## Device-lab and binary evidence gates (20 December 2026)
 

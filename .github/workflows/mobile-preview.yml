@@ -13,6 +13,13 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
+      EXPO_PUBLIC_TRIGGER_ISSUER: ${{ vars.EXPO_PUBLIC_TRIGGER_ISSUER || 'https://customer-auth.tervory.com' }}
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_CLIENT_ID || '404840740061972995' }}
+      EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_ORG_ID || '466967818264006861032333092885' }}
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: ${{ vars.EXPO_PUBLIC_TRIGGER_NATIVE_READY || 'true' }}
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: ${{ vars.EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY || 'true' }}
     steps:
       - name: Check Expo token
         id: token
@@ -35,10 +42,31 @@ jobs:
         working-directory: mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.TEST_CLERK_PUBLISHABLE_KEY }}
-          EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
+          BUILD_PROFILE: preview
         run: |
           set -o pipefail
           npm ci
-          npx eas-cli build --platform android --profile preview --non-interactive --no-wait
+          # Shell environment is local to GitHub; EAS also needs these public values in its build profile.
+          node <<'NODE'
+          const fs = require("node:fs");
+          const config = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+          const selected = config.build[process.env.BUILD_PROFILE];
+          const names = [
+            "EXPO_PUBLIC_TNGO_API_ORIGIN",
+            "EXPO_PUBLIC_TRIGGER_ISSUER",
+            "EXPO_PUBLIC_TRIGGER_CLIENT_ID",
+            "EXPO_PUBLIC_TRIGGER_ORG_ID",
+            "EXPO_PUBLIC_TRIGGER_NATIVE_READY",
+            "EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY",
+          ];
+          if (!selected || names.some((name) => !process.env[name])) {
+            throw new Error("Trigger build inputs and EAS profile are required");
+          }
+          selected.env = {
+            ...selected.env,
+            ...Object.fromEntries(names.map((name) => [name, process.env[name]])),
+          };
+          fs.writeFileSync("eas.json", JSON.stringify(config, null, 2) + "\n");
+          NODE
+          npx --yes eas-cli@28.5.0 build --platform android --profile "$BUILD_PROFILE" --non-interactive --no-wait --freeze-credentials
           echo "::notice title=App preview::Android preview started for tngo.tv. The install link is in the Expo build page."
