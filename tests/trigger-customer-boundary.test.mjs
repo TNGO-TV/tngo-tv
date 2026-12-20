@@ -4,6 +4,7 @@ import test from "node:test";
 import { loadD1Module as load } from "./support/academy-d1-fixture.mjs";
 const context = await load("lib/server/customer-context.ts");
 const paths = await load("lib/auth/customer.ts");
+const access = await load("lib/domain/access.ts");
 const env = {
   TRIGGER_CUSTOMER_ISSUER: "https://customer-auth.tervory.com",
   TRIGGER_CUSTOMER_CLIENT_ID: "web-client",
@@ -14,6 +15,7 @@ async function fixture({ session = null, bearer = null, failure = false, db } = 
   const calls = [];
   const { handleCustomerAuthentication } = await load("lib/server/clerk-customer.ts", {
     ...context,
+    ...access,
     readTriggerWebSession: async (request) => {
       calls.push("cookie");
       if (failure) throw Error("private dependency details");
@@ -247,4 +249,28 @@ test("public brand pages retain verified context without making signed-out reads
   );
   const { isCustomerPath } = await load("lib/server/clerk-customer.ts");
   assert.equal(isCustomerPath("/brands-secret"), false);
+});
+
+test("registered public pages and private viewer 404 routes preserve authenticated context", async () => {
+  const f = await fixture({ session: { sub: "trigger:member" } });
+  for (const path of [
+    "/",
+    "/viewers/someone",
+    "/viewers/someone.rsc",
+    "/watch",
+    "/news",
+    "/calendar",
+  ]) {
+    const response = await f.run(f.request(path));
+    assert.equal((await response.json()).user.accountUserId, "trigger:member", path);
+    assert.match(response.headers.get("cache-control"), /private, no-store/);
+  }
+  for (const path of [
+    "/_next/static/application.js",
+    "/fonts/Barlow.woff2",
+    "/api/internal/owner-backup",
+    "/unregistered-customer-page",
+  ]) {
+    assert.equal((await (await f.run(f.request(path))).json()).user, null, path);
+  }
 });

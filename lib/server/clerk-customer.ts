@@ -1,4 +1,5 @@
 import { logError } from "./log";
+import { routeAccess } from "../domain/access";
 import { sha256Hex } from "./crypto";
 import { triggerConfiguration, verifyTriggerJwt } from "./trigger-customer";
 import { readTriggerWebSession, type TriggerWebEnvironment } from "./trigger-web-auth";
@@ -15,6 +16,9 @@ function isViewerPath(pathname: string) {
 
 export function isCustomerPath(pathname: string) {
   return (
+    (!pathname.startsWith("/api/") &&
+      typeof routeAccess === "function" &&
+      routeAccess(pathname) !== undefined) ||
     /^\/api\/billing\/(?:availability|bookings|instructor|advertising|advertising-studio|invoices|settlements|creator-settlements|enquiries)\/?$/.test(
       pathname,
     ) ||
