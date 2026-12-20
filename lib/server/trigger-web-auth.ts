@@ -1,9 +1,7 @@
+import { triggerWebConfiguration } from "./trigger-web-config";
+export { triggerWebEnabled } from "./trigger-web-config";
 import { safeAccountReturnTo } from "../auth/customer";
-import {
-  triggerConfiguration,
-  verifyTriggerJwt,
-  type TriggerEnvironment,
-} from "./trigger-customer";
+import { verifyTriggerJwt, type TriggerEnvironment } from "./trigger-customer";
 import {
   vaultExecutiveContact,
   validateVaultContactInput,
@@ -51,24 +49,9 @@ async function digest(value: string) {
   return b64(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value))));
 }
 function configuration(env: TriggerWebEnvironment) {
-  const config = triggerConfiguration(env);
-  if (
-    !config ||
-    !env.TRIGGER_CUSTOMER_CLIENT_ID ||
-    !env.TRIGGER_CUSTOMER_ORG_ID ||
-    typeof env.TRIGGER_AUTH_STATE?.getByName !== "function" ||
-    (env.TRIGGER_SESSION_SECRET?.length ?? 0) < 32
-  )
-    throw new TriggerAuthError("TRIGGER_WEB_NOT_CONFIGURED");
-  return { ...config, clientIds: [env.TRIGGER_CUSTOMER_CLIENT_ID] };
-}
-export function triggerWebEnabled(env: TriggerWebEnvironment) {
-  try {
-    configuration(env);
-    return true;
-  } catch {
-    return false;
-  }
+  const config = triggerWebConfiguration(env);
+  if (!config) throw new TriggerAuthError("TRIGGER_WEB_NOT_CONFIGURED");
+  return config;
 }
 async function signingKey(env: TriggerWebEnvironment) {
   configuration(env);
