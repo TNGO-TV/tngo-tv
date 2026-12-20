@@ -217,6 +217,12 @@ Apply journaled 0248 after 0247; retain 0247 contact-redaction and vault boundar
 
 ### Tank member account API (PR #53)
 
+Provider reference: [canonical Tank PR #53](https://git.tervory.com/tervory/tervory-tank/pulls/53),
+`tervory-tank/tank/trigger_accounts.py`, reported merged by the owner. This integration uses
+the exact owner-supplied endpoint contract. The supplied handoff did not include the provider
+commit SHA or an independently verified serving receipt; neither is inferred from the PR
+number. The browser fixtures do not establish live deletion or deployed provider acceptance.
+
 | Setting                       | Purpose                              | Required             | Visibility    |
 | ----------------------------- | ------------------------------------ | -------------------- | ------------- |
 | `TRIGGER_ACCOUNT_API_URL`     | Tank HTTPS origin                    | For account HTTP API | Server config |
