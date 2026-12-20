@@ -6,7 +6,7 @@ import { AccessCard } from "../access-kit/access-shell";
 export function SignInFrame({ returnTo, enabled }: { returnTo: string; enabled: boolean }) {
   return (
     <AccessCard heading="Sign in" intro={<p>Use the email address you joined with.</p>}>
-      <div className="ax-clerk signInFrameCard">
+      <div className="ax-authFrame signInFrameCard">
         {enabled ? (
           <AccountPanel mode="sign-in" returnTo={returnTo} />
         ) : (

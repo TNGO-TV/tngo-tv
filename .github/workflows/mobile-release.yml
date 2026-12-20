@@ -23,6 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: mobile-release
+    env:
+      EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
+      EXPO_PUBLIC_TRIGGER_ISSUER: ${{ vars.EXPO_PUBLIC_TRIGGER_ISSUER || 'https://customer-auth.tervory.com' }}
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_CLIENT_ID || '404840740061972995' }}
+      EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ vars.EXPO_PUBLIC_TRIGGER_ORG_ID || '466967818264006861032333092885' }}
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: ${{ vars.EXPO_PUBLIC_TRIGGER_NATIVE_READY || 'true' }}
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: ${{ vars.EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY || 'true' }}
     defaults:
       run:
         working-directory: mobile
@@ -38,14 +45,12 @@ jobs:
           BUILD_PLATFORM: ${{ inputs.platform }}
           BUILD_PROFILE: ${{ inputs.profile }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          CLERK_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
         run: |
           case "$BUILD_PLATFORM:$BUILD_PROFILE" in
             android:development|ios:development|ios:simulator|android:internal-android|ios:device-ios|ios:testflight|android:production|ios:production) ;;
             *) echo '::error::Incompatible platform/profile'; exit 1 ;;
           esac
           test -n "$EXPO_TOKEN" || { echo '::error::Expo access is not configured'; exit 1; }
-          test -n "$CLERK_KEY" || { echo '::error::Clerk publishable key is not configured'; exit 1; }
           node -e 'const c = require("./app.json").expo; if (!c.extra?.eas?.projectId) throw Error("EAS project is not linked"); if (["testflight", "production"].includes(process.env.BUILD_PROFILE) && c.extra.releaseReady !== true) throw Error("Integrated release evidence is incomplete; see STORE-SUBMISSION-CHECKLIST.md")'
       - run: npm ci
       - run: npm run typecheck
@@ -54,7 +59,29 @@ jobs:
       - name: Build only (no submission)
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           BUILD_PLATFORM: ${{ inputs.platform }}
           BUILD_PROFILE: ${{ inputs.profile }}
-        run: npx --yes eas-cli@28.5.0 build --platform "$BUILD_PLATFORM" --profile "$BUILD_PROFILE" --non-interactive --freeze-credentials
+        run: |
+          # Shell environment is local to GitHub; EAS also needs these public values in its build profile.
+          node <<'NODE'
+          const fs = require("node:fs");
+          const config = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+          const selected = config.build[process.env.BUILD_PROFILE];
+          const names = [
+            "EXPO_PUBLIC_TNGO_API_ORIGIN",
+            "EXPO_PUBLIC_TRIGGER_ISSUER",
+            "EXPO_PUBLIC_TRIGGER_CLIENT_ID",
+            "EXPO_PUBLIC_TRIGGER_ORG_ID",
+            "EXPO_PUBLIC_TRIGGER_NATIVE_READY",
+            "EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY",
+          ];
+          if (!selected || names.some((name) => !process.env[name])) {
+            throw new Error("Trigger build inputs and EAS profile are required");
+          }
+          selected.env = {
+            ...selected.env,
+            ...Object.fromEntries(names.map((name) => [name, process.env[name]])),
+          };
+          fs.writeFileSync("eas.json", JSON.stringify(config, null, 2) + "\n");
+          NODE
+          npx --yes eas-cli@28.5.0 build --platform "$BUILD_PLATFORM" --profile "$BUILD_PROFILE" --non-interactive --freeze-credentials
