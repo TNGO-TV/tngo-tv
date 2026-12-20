@@ -1,30 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Pressable, Text, TextInput, View } from "react-native";
-import { randomUUID, getRandomBytes } from "expo-crypto";
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { AppState, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { getRandomBytes } from "expo-crypto";
 import { useAuth } from "@clerk/expo";
-import { Action, Copy, SlotMedia, FoundationIcon } from "./foundations.tsx";
-import {
-  SocialInput,
-  SocialStatus,
-  SocialTab,
-  ReportButton,
-  useSocialMutation,
-} from "./social-screens.tsx";
+import { Copy } from "./foundations.tsx";
+import { ReportButton, SocialStatus } from "./social-screens.tsx";
 import { usePublicResource } from "./public-resource.ts";
-import {
-  parseSocialMe,
-  parseSocialFeed,
-  socialId,
-  socialOK,
-  type SocialApi,
-} from "./social-data.ts";
-import {
-  createE2eeTransport,
-  parseMessageHistory,
-  parseMessageInbox,
-  parseMessageSent,
-} from "./messages-data.ts";
-import { useThemeColors } from "./theme.ts";
+import { parseSocialFeed, socialId, type SocialApi } from "./social-data.ts";
+import { createE2eeTransport, parseMessageHistory, parseMessageInbox } from "./messages-data.ts";
+import { useThemeColors, useThemeMode } from "./theme.ts";
 import {
   createE2eeSession,
   fingerprint,
@@ -39,18 +23,243 @@ import {
   TngoE2eeLockIcon,
   TngoDisappearingTimerIcon,
 } from "./icons/tngo-icons.tsx";
-import { SocialImage } from "./social-media.tsx";
-import { AppError, errorMessage } from "./contracts.ts";
+import { SecurityExplainerScreen } from "./security-explainer-screen.tsx";
 
-export function MessagesScreen({
-  api,
-  width,
-  peerId,
-  sharedFlareId,
-  open,
-  profile,
-  flare,
-}: {
+type Client = ReturnType<typeof createE2eeSession>;
+type Storage = Awaited<ReturnType<typeof openAccountE2eeData>>;
+type InboxState = {
+  phase: "loading" | "ready" | "unavailable" | "error" | "paused";
+  accountId: string | null;
+  device: DeviceSecrets | null;
+  groups: GroupMetadata[];
+  history: LocalHistoryItem[];
+  pins: Record<string, string>;
+  devices: Awaited<ReturnType<Client["devices"]>>;
+  directory: Awaited<ReturnType<Client["rooms"]>>;
+  busy: boolean;
+  error: string;
+  sending: { conversationId: string; body: string } | null;
+};
+const emptyInbox = (): InboxState => ({
+  phase: "loading",
+  accountId: null,
+  device: null,
+  groups: [],
+  history: [],
+  pins: {},
+  devices: [],
+  directory: { rooms: [], events: [] },
+  busy: false,
+  error: "",
+  sending: null,
+});
+
+/** View lifecycle only. All enrollment, verification and message operations use the existing client. */
+export function createMessagesController(transport: ReturnType<typeof createE2eeTransport>) {
+  let state = emptyInbox(),
+    revision = 0;
+  let runtime: { client: Client; storage: Storage } | null = null;
+  let working = false;
+  const listeners = new Set<() => void>();
+  const update = (patch: Partial<InboxState>) => {
+    state = { ...state, ...patch };
+    listeners.forEach((fn) => fn());
+  };
+  const current = (version: number) => version === revision;
+  const stop = () => {
+    revision++;
+    runtime?.client.close();
+    runtime = null;
+    working = false;
+    transport.clear();
+    state = { ...emptyInbox(), phase: "paused" };
+    listeners.forEach((fn) => fn());
+  };
+  const refresh = async () => {
+    if (!runtime || working || state.phase !== "ready") return;
+    const active = runtime,
+      version = revision;
+    working = true;
+    update({ busy: true });
+    try {
+      const groups = await active.client.groups();
+      const data = await active.client.poll();
+      const directory = await active.client.rooms();
+      const devices = await active.client.devices();
+      if (current(version))
+        update({ groups, history: data.history, pins: data.pins, directory, devices, error: "" });
+    } catch {
+      if (current(version))
+        update({
+          error: "Messages could not refresh. Your encrypted chat has not switched to the archive.",
+        });
+    } finally {
+      if (current(version)) {
+        working = false;
+        update({ busy: false });
+      }
+    }
+  };
+  const act = async <T,>(
+    action: (client: Client) => Promise<T>,
+  ): Promise<{ ok: true; value: T } | { ok: false }> => {
+    if (!runtime || working || state.busy || state.phase !== "ready") return { ok: false };
+    const active = runtime,
+      version = revision;
+    working = true;
+    update({ busy: true, error: "" });
+    try {
+      const value = await action(active.client);
+      const data = await active.storage.read();
+      if (!current(version)) return { ok: false };
+      update({ history: data.history, pins: data.pins });
+      return { ok: true, value };
+    } catch {
+      if (current(version)) {
+        try {
+          const data = await active.storage.read();
+          if (current(version))
+            update({
+              history: data.history,
+              pins: data.pins,
+              error: "The action could not be confirmed. Check your chat before trying again.",
+            });
+        } catch {
+          if (current(version)) {
+            active.client.close();
+            runtime = null;
+            update({
+              phase: "error",
+              history: [],
+              pins: {},
+              groups: [],
+              device: null,
+              error: "Local encrypted storage is unavailable. Retry to reopen it securely.",
+            });
+          }
+        }
+      }
+      return { ok: false };
+    } finally {
+      if (current(version)) {
+        working = false;
+        update({ busy: false, sending: null });
+      }
+    }
+  };
+  return {
+    subscribe(fn: () => void) {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+    snapshot: () => state,
+    stop,
+    retire() {
+      const accountId = state.accountId;
+      stop();
+      update({
+        phase: "error",
+        accountId,
+        error:
+          "This device was revoked. Reset its local encrypted data before setting it up again.",
+      });
+    },
+    refresh,
+    act,
+    async start() {
+      stop();
+      const version = revision;
+      update({ phase: "loading" });
+      let client: Client | null = null;
+      try {
+        const capability = await transport.request();
+        if (!current(version)) return;
+        if (capability.enabled !== true) {
+          update({ phase: "unavailable" });
+          return;
+        }
+        if (typeof capability.accountId !== "string" || !capability.accountId)
+          throw new Error("Account unavailable");
+        update({ accountId: capability.accountId });
+        const storage = await openAccountE2eeData(capability.accountId);
+        if (!current(version)) return;
+        const device = await storage.device();
+        if (!current(version)) return;
+        client = createE2eeSession(
+          device,
+          storage,
+          (input) => transport.request(input),
+          getRandomBytes,
+        );
+        runtime = { client, storage };
+        await client.enroll();
+        if (!current(version)) {
+          client.close();
+          return;
+        }
+        const data = await storage.read();
+        if (!current(version)) {
+          client.close();
+          return;
+        }
+        update({ phase: "ready", device, history: data.history, pins: data.pins });
+        await refresh();
+      } catch {
+        client?.close();
+        if (current(version)) {
+          runtime = null;
+          update({
+            phase: "error",
+            error:
+              "Secure messaging could not start. Retry to open this device’s encrypted storage and connection.",
+          });
+        }
+      }
+    },
+    async send(groupId: string, body: string, disappearing: boolean) {
+      if (!runtime || working || state.phase !== "ready") return false;
+      const previous = new Set(state.history.map((m) => m.id));
+      update({ sending: { conversationId: groupId, body } });
+      const result = await act((client) => client.send(groupId, body, disappearing));
+      // A failed relay request may follow a successful local write. Do not offer an automatic duplicate send.
+      return (
+        result.ok ||
+        state.history.some(
+          (m) =>
+            !previous.has(m.id) &&
+            m.conversationId === groupId &&
+            m.body === body &&
+            m.senderDeviceId === state.device?.bundle.deviceId,
+        )
+      );
+    },
+    async reset() {
+      const account = state.accountId;
+      if (!account) return;
+      stop();
+      const version = revision;
+      try {
+        await clearAccountE2eeData(account);
+        if (current(version))
+          update({
+            phase: "error",
+            error: "Local encrypted data cleared. Retry to set up this device again.",
+          });
+      } catch {
+        if (current(version))
+          update({
+            phase: "error",
+            accountId: account,
+            error: "Local encrypted data could not be cleared.",
+          });
+      }
+    },
+  };
+}
+
+type Props = {
   api: SocialApi;
   width: number;
   peerId?: string;
@@ -58,374 +267,818 @@ export function MessagesScreen({
   open: (peer?: string, sharedFlareId?: string) => void;
   profile: (id: string) => void;
   flare: (id: string) => void;
-}) {
-  const colors = useThemeColors();
+};
+export function MessagesScreen(props: Props) {
+  const { getToken, userId } = useAuth();
+  if (!userId)
+    return (
+      <View style={{ padding: 20 }}>
+        <Copy kind="h2">Messages</Copy>
+        <Copy>Sign in to open your messages.</Copy>
+      </View>
+    );
+  return <MessagesExperience key={userId} {...props} userId={userId} getToken={getToken} />;
+}
+
+function MessagesExperience({
+  api,
+  width,
+  peerId,
+  sharedFlareId,
+  profile,
+  flare,
+  userId,
+  getToken,
+}: Props & { userId: string; getToken: () => Promise<string | null> }) {
+  const colors = useThemeColors(),
+    mode = useThemeMode();
+  const controller = useMemo(
+    () =>
+      createMessagesController(
+        createE2eeTransport(() => (userId ? getToken() : Promise.resolve(null))),
+      ),
+    [getToken, userId],
+  );
+  const [now, setNow] = useState(Date.now);
+  const secure = useSyncExternalStore(
+    controller.subscribe,
+    controller.snapshot,
+    controller.snapshot,
+  );
+  const [foreground, setForeground] = useState(
+    AppState.currentState !== "background" && AppState.currentState !== "inactive",
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => setForeground(next === "active"));
+    return () => sub.remove();
+  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      if (!foreground) return;
+      void controller.start();
+      const interval = setInterval(() => void controller.refresh(), 4000);
+      const expiry = setInterval(() => setNow(Date.now()), 1000);
+      return () => {
+        clearInterval(interval);
+        clearInterval(expiry);
+        controller.stop();
+      };
+    }, [controller, foreground]),
+  );
+  const [tab, setTab] = useState<"Chats" | "Events" | "Legacy">("Chats");
+  const [selected, setSelected] = useState("");
+  const [sheet, setSheet] = useState<
+    "new" | "dm" | "squad" | "security" | "manage" | "timer" | "attach" | "report" | null
+  >(peerId ? "dm" : null);
+  const [name, setName] = useState(""),
+    [members, setMembers] = useState<string[]>(peerId ? [peerId] : []),
+    [event, setEvent] = useState("");
+  const [body, setBody] = useState(""),
+    [attachment, setAttachment] = useState(sharedFlareId ?? "");
+  const [timer, setTimer] = useState(false),
+    [confirmation, setConfirmation] = useState<Record<string, string>>({}),
+    [reset, setReset] = useState(false);
+  const [search, setSearch] = useState("");
   const inbox = usePublicResource(
     useCallback(
       (signal) => api.request("/api/social/messages", parseMessageInbox, { signal }),
       [api],
     ),
   );
-  const me = usePublicResource(
-    useCallback((signal) => api.request("/api/social/me", parseSocialMe, { signal }), [api]),
-  );
-  const [before, setBefore] = useState<number>();
-  const history = usePublicResource(
+  const published = usePublicResource(
     useCallback(
-      async (signal) => {
-        if (!peerId) return null;
-        const path = "/api/social/messages/" + socialId(peerId);
-        const readPath = path + (before ? "?before=" + before : "");
-        const data = await api.request(readPath, parseMessageHistory, { signal });
-        const last = data.items.at(-1);
-        if (!signal.aborted && last)
-          await api.request(path + "/read", socialOK, {
-            body: { throughSequence: last.sequence },
-            idempotencyKey: randomUUID(),
-            signal,
-          });
-        return data;
-      },
-      [api, peerId, before],
+      async (signal) =>
+        sheet === "attach" ? api.request("/api/social/flares", parseSocialFeed, { signal }) : [],
+      [api, sheet],
     ),
   );
-  const published = usePublicResource(
-    useCallback((signal) => api.request("/api/social/flares", parseSocialFeed, { signal }), [api]),
-  );
-  const [search, setSearch] = useState(""),
-    [tab, setTab] = useState("All"),
-    [creating, setCreating] = useState(false);
-  const [body, setBody] = useState(""),
-    [shareId, setShareId] = useState(sharedFlareId),
-    [attaching, setAttaching] = useState(false);
-  const pending = useRef<{ id: string; body: string; flareId: string | null } | null>(null),
-    mutation = useSocialMutation();
-  const rows = creating
-    ? (inbox.data?.contacts.map((peer) => ({
-        peer,
-        preview: peer.type,
-        unread: 0,
-        messageId: undefined as string | undefined,
-      })) ?? [])
-    : (inbox.data?.conversations ?? []);
-  const available = (published.data ?? []).filter((item) => item.status === "published");
-  const visible = rows.filter(
-    (row) =>
-      row.peer.name.toLowerCase().includes(search.toLowerCase()) &&
-      (tab !== "Unread" || row.unread > 0),
-  );
+  const group = secure.groups.find((g) => g.id === selected);
+  const ownProfile = group?.devices.find(
+    (d) => d.deviceId === secure.device?.bundle.deviceId,
+  )?.profileId;
+  const peers = group?.members.filter((m) => m.id !== ownProfile) ?? [];
+  const verified =
+    !!group &&
+    (group.kind === "public" ||
+      (group.members.every((m) => group.devices.some((d) => d.profileId === m.id)) &&
+        group.devices
+          .filter((d) => d.deviceId !== secure.device?.bundle.deviceId)
+          .every((d) => secure.pins[d.deviceId] === fingerprint(d))));
+  const ready = secure.phase === "ready";
+  const openGroup = (g: GroupMetadata) => {
+    setSelected(g.id);
+    setTab(g.kind === "public" ? "Events" : "Chats");
+    setBody("");
+    setTimer(false);
+    setSheet(null);
+  };
+  const create = async (kind: "dm" | "squad") => {
+    const existing =
+      kind === "dm"
+        ? secure.groups.find((g) => g.kind === "dm" && g.members.some((m) => m.id === members[0]))
+        : undefined;
+    if (existing) {
+      openGroup(existing);
+      return;
+    }
+    const title =
+      kind === "dm"
+        ? (inbox.data?.contacts.find((c) => c.id === members[0])?.name ?? "Direct message")
+        : name.trim();
+    const result = await controller.act((client) =>
+      client.create(title, kind, members, kind === "squad" ? event || null : null),
+    );
+    if (result.ok) {
+      await controller.refresh();
+      openGroup(result.value);
+      setName("");
+      setMembers([]);
+      setEvent("");
+    }
+  };
+  const message = [body.trim(), attachment ? `https://tngo.tv/social/flares/${attachment}` : ""]
+    .filter(Boolean)
+    .join("\n");
+  if (!foreground || secure.phase === "paused")
+    return (
+      <View testID="messages-paused" style={{ padding: 20, backgroundColor: colors.panel }}>
+        <Copy>Messages are paused.</Copy>
+      </View>
+    );
   return (
-    <View style={{ padding: 20, paddingTop: 24, gap: 32, width: width + 40 }}>
-      <TngoMessagesIcon color={colors.text} />
-      <EncryptedMessagesPanel contacts={inbox.data?.contacts ?? []} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 24 }}>
-        <Copy kind="h2" style={{ color: colors.accent }}>
+    <View
+      testID="messages-screen"
+      style={{ width: width + 40, padding: 20, gap: 24, backgroundColor: colors.panel }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <TngoMessagesIcon color={colors.olive} />
+        <Copy kind="h2" style={{ flex: 1 }}>
           Messages
         </Copy>
-        <Action
-          label={peerId ? "Back" : creating ? "Back" : "New message"}
-          small
-          raised={!!peerId}
-          onPress={() => (peerId ? open() : setCreating(!creating))}
+        <MessageButton
+          label="+ New"
+          primary
+          disabled={!ready || secure.busy}
+          onPress={() => setSheet("new")}
         />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Security & Devices"
+          onPress={() => setSheet("security")}
+          style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
+        >
+          <TngoE2eeLockIcon color={colors.olive} />
+        </Pressable>
       </View>
-      {!peerId ? (
+      <View
+        accessibilityRole="tablist"
+        style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: colors.border }}
+      >
+        {(["Chats", "Events", "Legacy"] as const).map((value) => (
+          <Pressable
+            key={value}
+            accessibilityRole="tab"
+            accessibilityLabel={value}
+            accessibilityState={{ selected: tab === value }}
+            aria-selected={tab === value}
+            onPress={() => {
+              setTab(value);
+              setSelected("");
+            }}
+            style={{
+              flex: 1,
+              minHeight: 48,
+              justifyContent: "center",
+              alignItems: "center",
+              borderBottomWidth: tab === value ? 3 : 0,
+              borderColor: colors.olive,
+            }}
+          >
+            <Copy kind="nav" style={{ color: tab === value ? colors.olive : colors.muted }}>
+              {value}
+            </Copy>
+          </Pressable>
+        ))}
+      </View>
+      {secure.phase === "loading" && <Copy muted>Opening secure messages…</Copy>}
+      {secure.phase === "unavailable" && (
+        <Copy>
+          Encrypted messaging is unavailable for this account. The legacy archive remains read-only.
+        </Copy>
+      )}
+      {!!secure.error && (
+        <View
+          accessibilityRole="alert"
+          style={{ gap: 12, padding: 16, backgroundColor: colors.raised }}
+        >
+          <Copy>{secure.error}</Copy>
+          <MessageButton
+            label="Retry secure connection"
+            disabled={secure.busy}
+            onPress={() => {
+              if (ready) void controller.refresh();
+              else void controller.start();
+            }}
+          />
+        </View>
+      )}
+      {tab === "Legacy" ? (
+        <LegacyArchive api={api} profile={profile} flare={flare} />
+      ) : group && ready ? (
         <>
-          <View style={{ flexDirection: "row", gap: 24 }}>
-            {["All", "Unread", "Requests"].map((name) => (
-              <SocialTab
-                key={name}
-                label={name}
-                selected={tab === name}
-                onPress={() => setTab(name)}
+          <MessageButton label={`Back to ${tab}`} onPress={() => setSelected("")} />
+          <View style={{ gap: 12 }}>
+            <Copy kind="h2">{group.name}</Copy>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              {group.kind !== "public" && <TngoE2eeLockIcon color={colors.olive} size={20} />}
+              <Copy kind="small">
+                {group.kind === "public" ? "Public Event Match Room" : "End-to-end encrypted"} ·{" "}
+                {group.members.length} members
+              </Copy>
+            </View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {group.kind !== "dm" && group.kind !== "public" && (
+                <MessageButton label="Manage Squad" onPress={() => setSheet("manage")} />
+              )}
+              <MessageButton label="Security & Devices" onPress={() => setSheet("security")} />
+              <MessageButton
+                label={`Disappearing: ${timer ? "24h" : "Off"}`}
+                onPress={() => setSheet("timer")}
+                icon="timer"
               />
-            ))}
+            </View>
           </View>
-          <SocialInput label="Search" value={search} onChange={setSearch} maxLength={100} />
-          <SocialStatus resource={inbox} />
-          {visible.length && tab !== "Requests"
-            ? visible.map((row) => (
-                <View
-                  key={row.peer.id}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 16,
-                    padding: 16,
-                    backgroundColor: colors.panel,
-                  }}
-                >
-                  <FoundationIcon name="Account" />
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Copy kind="title" style={{ lineHeight: 23 }}>
-                      {row.peer.name}
-                    </Copy>
-                    <Copy kind="small" muted style={{ lineHeight: 20 }}>
-                      {row.preview || row.peer.type}
-                      {row.unread ? " · " + row.unread : ""}
-                    </Copy>
-                  </View>
-                  <Action label="Open" small raised onPress={() => open(row.peer.id, shareId)} />
-                  <ReportButton
-                    api={api}
-                    type={row.messageId ? "message" : "profile"}
-                    id={row.messageId ?? row.peer.id}
-                  />
-                </View>
-              ))
-            : [0, 1, 2, 3, 4, 5].map((n) => (
-                <View
-                  key={n}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 16,
-                    padding: 16,
-                    backgroundColor: colors.panel,
-                  }}
-                >
-                  <FoundationIcon name="Account" />
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Copy kind="title" style={{ lineHeight: 23 }}>
-                      Title
-                    </Copy>
-                    <Copy kind="small" muted style={{ lineHeight: 20 }}>
-                      Label
-                    </Copy>
-                  </View>
-                  <Action
-                    label="Open"
-                    small
-                    raised
-                    disabled
-                    dimDisabled={false}
-                    onPress={() => {}}
-                  />
-                  <Action
-                    label="Report"
-                    small
-                    secondary
-                    disabled
-                    dimDisabled={false}
-                    onPress={() => {}}
-                  />
-                </View>
+          {group.kind === "public" && (
+            <Copy muted>
+              This room is public. Any signed-in member can join. Messages shown here are stored on
+              this device.
+            </Copy>
+          )}
+          <View testID="encrypted-history" style={{ gap: 16 }}>
+            {secure.history
+              .filter(
+                (m) => m.conversationId === group.id && (m.expiresAt === null || m.expiresAt > now),
+              )
+              .map((m) => (
+                <MessageBubble
+                  key={`${m.senderDeviceId}:${m.id}`}
+                  item={m}
+                  own={m.senderDeviceId === secure.device?.bundle.deviceId}
+                  flare={flare}
+                />
               ))}
+            {!secure.history.some(
+              (m) => m.conversationId === group.id && (m.expiresAt === null || m.expiresAt > now),
+            ) && <Copy muted>No messages on this device yet.</Copy>}
+            {secure.sending?.conversationId === group.id && (
+              <View style={{ padding: 14, backgroundColor: colors.tint }}>
+                <Copy>{secure.sending.body}</Copy>
+                <Copy kind="small" muted>
+                  Sending
+                </Copy>
+              </View>
+            )}
+          </View>
+          {!verified && (
+            <View style={{ gap: 10 }}>
+              <Copy muted>
+                Compare contact fingerprints in Security & Devices before sending. Every member
+                needs an enrolled device.
+              </Copy>
+              <MessageButton label="Verify contacts" onPress={() => setSheet("security")} />
+            </View>
+          )}
+          <MessageInput
+            label="Message"
+            value={body}
+            onChange={setBody}
+            maxLength={2000}
+            multiline
+          />
+          {!!attachment && (
+            <View style={{ gap: 8 }}>
+              <Copy kind="small">Flare link attached</Copy>
+              <MessageButton label="Remove Flare" onPress={() => setAttachment("")} />
+            </View>
+          )}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <MessageButton
+              label="Attach Flare"
+              onPress={() => setSheet("attach")}
+              disabled={secure.busy}
+            />
+            <MessageButton label="Report" onPress={() => setSheet("report")} />
+            <MessageButton
+              label="Send"
+              primary
+              disabled={secure.busy || !verified || !message || message.length > 2000}
+              onPress={() => {
+                void controller.send(group.id, message, timer).then((stored) => {
+                  if (stored) {
+                    setBody("");
+                    setAttachment("");
+                  }
+                });
+              }}
+            />
+          </View>
+          {message.length > 2000 && <Copy muted>Shorten your message to fit the Flare link.</Copy>}
+        </>
+      ) : tab === "Chats" ? (
+        <>
+          <MessageInput label="Search chats" value={search} onChange={setSearch} />
+          {secure.groups
+            .filter(
+              (g) => g.kind !== "public" && g.name.toLowerCase().includes(search.toLowerCase()),
+            )
+            .map((g) => {
+              const last = secure.history
+                .filter(
+                  (m) => m.conversationId === g.id && (m.expiresAt === null || m.expiresAt > now),
+                )
+                .at(-1);
+              return (
+                <Pressable
+                  key={g.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${g.name}`}
+                  onPress={() => openGroup(g)}
+                  style={{
+                    flexDirection: "row",
+                    gap: 12,
+                    paddingVertical: 18,
+                    borderBottomWidth: 1,
+                    borderColor: colors.border,
+                  }}
+                >
+                  {g.kind === "dm" ? (
+                    <TngoMessagesIcon color={colors.olive} />
+                  ) : (
+                    <TngoGroupSquadIcon color={colors.olive} />
+                  )}
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <Copy kind="title" style={{ flex: 1 }}>
+                        {g.name}
+                      </Copy>
+                      <TngoE2eeLockIcon color={colors.olive} size={18} />
+                    </View>
+                    <Copy kind="small" muted lines={2}>
+                      {last?.body || "No messages on this device"}
+                    </Copy>
+                    <Copy kind="small" muted>
+                      {last
+                        ? `${new Date(last.createdAt).toLocaleString()} · ${last.senderDeviceId === secure.device?.bundle.deviceId ? "Delivery unconfirmed" : "Received"}`
+                        : "Encrypted"}
+                    </Copy>
+                  </View>
+                </Pressable>
+              );
+            })}
+          {ready && !secure.groups.some((g) => g.kind !== "public") && (
+            <Copy muted>No encrypted chats yet. Choose + New to start a DM or squad.</Copy>
+          )}
         </>
       ) : (
         <>
+          <Copy kind="h2">Event Match Rooms</Copy>
+          <Copy muted>
+            Public conversations linked to events. These rooms are separate from your private chats.
+          </Copy>
+          {secure.directory.rooms.map((room) => {
+            const joined = secure.groups.find((g) => g.id === room.id);
+            return (
+              <View
+                key={room.id}
+                style={{
+                  gap: 10,
+                  paddingVertical: 16,
+                  borderBottomWidth: 1,
+                  borderColor: colors.border,
+                }}
+              >
+                <Copy kind="title">{room.name}</Copy>
+                <Copy kind="small" muted>
+                  {secure.directory.events.find((e) => e.id === room.event_id)?.name ??
+                    "Event room"}
+                </Copy>
+                <MessageButton
+                  label={`${joined ? "Open" : "Join"} ${room.name}`}
+                  disabled={!ready || secure.busy}
+                  onPress={() => {
+                    if (joined) openGroup(joined);
+                    else
+                      void controller
+                        .act((client) => client.join(room.id))
+                        .then(async (result) => {
+                          if (result.ok) {
+                            await controller.refresh();
+                            openGroup(result.value);
+                          }
+                        });
+                  }}
+                />
+              </View>
+            );
+          })}
+          {ready && !secure.directory.rooms.length && (
+            <Copy muted>No public event rooms are available.</Copy>
+          )}
+        </>
+      )}
+      <MessageSheet
+        visible={sheet !== null}
+        title={
+          sheet === "security"
+            ? "Security & Devices"
+            : sheet === "manage"
+              ? "Manage Squad"
+              : sheet === "timer"
+                ? "Disappearing messages"
+                : sheet === "attach"
+                  ? "Attach Flare"
+                  : sheet === "report"
+                    ? "Report a member"
+                    : sheet === "dm"
+                      ? "New Encrypted DM"
+                      : sheet === "squad"
+                        ? "New Squad Group"
+                        : "New message"
+        }
+        close={() => {
+          setSheet(null);
+          setReset(false);
+        }}
+      >
+        {sheet === "new" && (
+          <>
+            <MessageButton
+              label="New Encrypted DM"
+              onPress={() => {
+                setMembers([]);
+                setSheet("dm");
+              }}
+            />
+            <MessageButton
+              label="+ New Squad Group"
+              onPress={() => {
+                setMembers([]);
+                setSheet("squad");
+              }}
+            />
+          </>
+        )}
+        {(sheet === "dm" || sheet === "squad") && (
+          <>
+            {sheet === "squad" && (
+              <MessageInput label="Squad name" value={name} onChange={setName} maxLength={80} />
+            )}
+            <SocialStatus resource={inbox} />
+            {(inbox.data?.contacts ?? []).map((c) => (
+              <MessageButton
+                key={c.id}
+                label={c.name}
+                selected={members.includes(c.id)}
+                onPress={() =>
+                  setMembers((old) =>
+                    sheet === "dm"
+                      ? [c.id]
+                      : old.includes(c.id)
+                        ? old.filter((id) => id !== c.id)
+                        : [...old, c.id],
+                  )
+                }
+              />
+            ))}
+            {!inbox.data?.contacts.length && <Copy muted>No contacts are available.</Copy>}
+            {sheet === "squad" && (
+              <>
+                <Copy kind="title">Event link · optional</Copy>
+                <MessageButton label="No event" selected={!event} onPress={() => setEvent("")} />
+                {secure.directory.events.map((e) => (
+                  <MessageButton
+                    key={e.id}
+                    label={e.name}
+                    selected={event === e.id}
+                    onPress={() => setEvent(e.id)}
+                  />
+                ))}
+              </>
+            )}
+            <MessageButton
+              label={sheet === "dm" ? "Start encrypted DM" : "Create encrypted squad"}
+              primary
+              disabled={
+                !ready || secure.busy || !members.length || (sheet === "squad" && !name.trim())
+              }
+              onPress={() => void create(sheet === "dm" ? "dm" : "squad")}
+            />
+          </>
+        )}
+        {sheet === "timer" && (
+          <>
+            <Copy>Applies to new messages you send. Recipients can still save copies.</Copy>
+            <MessageButton
+              label="Off"
+              selected={!timer}
+              onPress={() => {
+                setTimer(false);
+                setSheet(null);
+              }}
+            />
+            <MessageButton
+              label="24h"
+              selected={timer}
+              onPress={() => {
+                setTimer(true);
+                setSheet(null);
+              }}
+            />
+            <MessageButton label="7d" disabled onPress={() => {}} />
+            <Copy muted>Seven-day expiry is not available in this build.</Copy>
+          </>
+        )}
+        {sheet === "attach" && (
+          <>
+            <Copy>Share a published Flare as a link inside your encrypted message.</Copy>
+            <SocialStatus resource={published} />
+            {(published.data ?? [])
+              .filter((f) => f.status === "published")
+              .map((f) => (
+                <MessageButton
+                  key={f.id}
+                  label={f.caption || "Published Flare"}
+                  onPress={() => {
+                    setAttachment(f.id);
+                    setSheet(null);
+                  }}
+                />
+              ))}
+            {published.data?.length === 0 && <Copy muted>No published Flares are available.</Copy>}
+          </>
+        )}
+        {sheet === "report" && (
+          <>
+            <Copy>
+              Reporting a member shares only the details you enter with TNGO moderation. Message
+              text is not attached automatically.
+            </Copy>
+            {peers.map((member) => (
+              <View key={member.id} style={{ gap: 8 }}>
+                <Copy kind="title">{member.name}</Copy>
+                <ReportButton api={api} type="profile" id={member.id} />
+              </View>
+            ))}
+          </>
+        )}
+        {sheet === "manage" && group && (
+          <>
+            <Copy>{group.members.length} members</Copy>
+            {group.members.map((member) => (
+              <View key={member.id} style={{ gap: 8 }}>
+                <Copy>
+                  {member.name}
+                  {member.id === group.owner_profile_id ? " · Owner" : ""}
+                </Copy>
+                {ownProfile === group.owner_profile_id && member.id !== ownProfile && (
+                  <MessageButton
+                    label={`Remove ${member.name}`}
+                    disabled={secure.busy}
+                    onPress={() => {
+                      void controller
+                        .act((client) => client.remove(group.id, member.id))
+                        .then(() => controller.refresh());
+                    }}
+                  />
+                )}
+              </View>
+            ))}
+            <MessageButton label="Add member" disabled onPress={() => {}} />
+            <Copy muted>
+              Adding members to an existing squad is not available in this build. Choose members
+              when creating a new squad.
+            </Copy>
+          </>
+        )}
+        {sheet === "security" && (
+          <>
+            {secure.device ? (
+              <>
+                <Copy kind="title">This device’s safety number</Copy>
+                <Copy muted>
+                  Compare fingerprints through a trusted channel before confirming a contact.
+                </Copy>
+                <Text
+                  selectable
+                  style={{
+                    color: colors.text,
+                    fontFamily: "JetBrainsMono",
+                    fontSize: 14,
+                    lineHeight: 22,
+                  }}
+                >
+                  {fingerprint(secure.device.bundle)}
+                </Text>
+              </>
+            ) : (
+              <Copy>Device details appear after secure setup completes.</Copy>
+            )}
+            {group &&
+              group.kind !== "public" &&
+              group.devices
+                .filter((d) => d.deviceId !== secure.device?.bundle.deviceId)
+                .map((d) => (
+                  <View key={d.deviceId} style={{ gap: 10 }}>
+                    <Copy kind="title">
+                      {group.members.find((m) => m.id === d.profileId)?.name ?? "Contact"}
+                    </Copy>
+                    <Text
+                      selectable
+                      style={{
+                        color: colors.text,
+                        fontFamily: "JetBrainsMono",
+                        fontSize: 14,
+                        lineHeight: 22,
+                      }}
+                    >
+                      {fingerprint(d)}
+                    </Text>
+                    <MessageInput
+                      label={`Compared fingerprint for ${d.deviceId}`}
+                      value={confirmation[d.deviceId] ?? ""}
+                      onChange={(value) =>
+                        setConfirmation((old) => ({ ...old, [d.deviceId]: value }))
+                      }
+                      maxLength={64}
+                    />
+                    <MessageButton
+                      label={
+                        secure.pins[d.deviceId] === fingerprint(d)
+                          ? "Verified"
+                          : "Confirm comparison"
+                      }
+                      disabled={
+                        !ready ||
+                        secure.busy ||
+                        secure.pins[d.deviceId] === fingerprint(d) ||
+                        !confirmation[d.deviceId]?.trim()
+                      }
+                      onPress={() => {
+                        void controller
+                          .act((client) => client.pin(d, confirmation[d.deviceId].trim()))
+                          .then((result) => {
+                            if (result.ok) setConfirmation((old) => ({ ...old, [d.deviceId]: "" }));
+                          });
+                      }}
+                    />
+                  </View>
+                ))}
+            <Copy kind="title">Linked devices</Copy>
+            {secure.devices.map((d, index) => (
+              <View key={d.device_id} style={{ gap: 8 }}>
+                <Copy>
+                  {d.device_id === secure.device?.bundle.deviceId
+                    ? "This device"
+                    : `Linked device ${index + 1}`}
+                  {d.revoked_at !== null ? " · Revoked" : ""}
+                </Copy>
+                <Copy kind="small" muted>
+                  {d.device_id}
+                </Copy>
+                {d.revoked_at === null && (
+                  <MessageButton
+                    label={
+                      d.device_id === secure.device?.bundle.deviceId
+                        ? "Revoke this device"
+                        : `Revoke linked device ${index + 1}`
+                    }
+                    disabled={secure.busy}
+                    onPress={() => {
+                      void controller
+                        .act((client) => client.revoke(d.device_id))
+                        .then(async (result) => {
+                          if (!result.ok) return;
+                          if (d.device_id === secure.device?.bundle.deviceId) {
+                            controller.retire();
+                            setSheet(null);
+                          } else await controller.refresh();
+                        });
+                    }}
+                  />
+                )}
+              </View>
+            ))}
+            <Copy muted>
+              Delivery receipts are not available in this build. “Delivery unconfirmed” does not
+              mean a recipient received the message.
+            </Copy>
+            <SecurityExplainerScreen mode={mode} />
+            {!!secure.accountId && (
+              <>
+                <MessageButton
+                  label={reset ? "Cancel local reset" : "Reset local encrypted data"}
+                  onPress={() => setReset(!reset)}
+                />
+                {reset && (
+                  <>
+                    <Copy>
+                      This erases this account’s keys and local encrypted history on this device.
+                      Other devices keep their copies. Revoke this device first if possible.
+                    </Copy>
+                    <MessageButton
+                      label="Confirm erase local encrypted data"
+                      disabled={secure.busy}
+                      onPress={() => {
+                        void controller.reset().then(() => {
+                          setReset(false);
+                          setSheet(null);
+                        });
+                      }}
+                    />
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </MessageSheet>
+    </View>
+  );
+}
+
+function LegacyArchive({ api, profile, flare }: Pick<Props, "api" | "profile" | "flare">) {
+  const [peer, setPeer] = useState(""),
+    [before, setBefore] = useState<number>();
+  const inbox = usePublicResource(
+    useCallback(
+      (signal) => api.request("/api/social/messages", parseMessageInbox, { signal }),
+      [api],
+    ),
+  );
+  const history = usePublicResource(
+    useCallback(
+      async (signal) =>
+        peer
+          ? api.request(
+              `/api/social/messages/${socialId(peer)}${before ? `?before=${before}` : ""}`,
+              parseMessageHistory,
+              { signal },
+            )
+          : null,
+      [api, peer, before],
+    ),
+  );
+  return (
+    <View testID="legacy-archive" style={{ gap: 20 }}>
+      <Copy kind="h2">Legacy archive</Copy>
+      <Copy muted>
+        Read-only history from earlier, unencrypted conversations. New private messages belong in
+        Chats.
+      </Copy>
+      {!peer ? (
+        <>
+          <SocialStatus resource={inbox} />
+          {inbox.data?.conversations.map((row) => (
+            <MessageButton
+              key={row.id}
+              label={`Open archive with ${row.peer.name}`}
+              onPress={() => {
+                setPeer(row.peer.id);
+                setBefore(undefined);
+              }}
+            />
+          ))}
+          {inbox.data?.conversations.length === 0 && <Copy muted>No archived conversations.</Copy>}
+        </>
+      ) : (
+        <>
+          <MessageButton label="Back to archive" onPress={() => setPeer("")} />
           <SocialStatus resource={history} />
           {history.data && (
             <>
-              <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-                <FoundationIcon name="Account" />
-                <View>
-                  <Copy kind="title">{history.data.profile.name}</Copy>
+              <Copy kind="title">{history.data.profile.name}</Copy>
+              <MessageButton label="View profile" onPress={() => profile(peer)} />
+              {history.data.items.map((m) => (
+                <View key={m.id} style={{ gap: 8 }}>
+                  <Copy>{m.body}</Copy>
                   <Copy kind="small" muted>
-                    {history.data.profile.type}
+                    {new Date(m.createdAt).toLocaleString()}
                   </Copy>
-                </View>
-              </View>
-              <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-                <Action label="Profile" small raised onPress={() => profile(peerId)} />
-                <Action
-                  label={history.data.muted ? "Unmute" : "Mute"}
-                  small
-                  raised
-                  disabled={mutation.blocked}
-                  onPress={() =>
-                    void mutation.run(async (signal) => {
-                      await api.request("/api/social/messages/" + peerId + "/mute", socialOK, {
-                        body: { muted: !history.data?.muted },
-                        idempotencyKey: randomUUID(),
-                        signal,
-                      });
-                      if (!signal.aborted) history.retry();
-                    })
-                  }
-                />
-                <Action
-                  label="Block"
-                  small
-                  raised
-                  disabled={mutation.blocked}
-                  onPress={() =>
-                    void mutation.run(async (signal) => {
-                      await api.request("/api/social/profiles/" + peerId + "/block", socialOK, {
-                        body: { on: true },
-                        idempotencyKey: randomUUID(),
-                        signal,
-                      });
-                      if (!signal.aborted) open();
-                    })
-                  }
-                />
-              </View>
-              {(history.data.next != null || before) && (
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  {history.data.next != null && (
-                    <Action
-                      label="Earlier messages"
-                      small
-                      raised
-                      onPress={() => setBefore(history.data!.next!)}
-                    />
-                  )}{" "}
-                  {!!before && (
-                    <Action
-                      label="Latest messages"
-                      small
-                      raised
-                      onPress={() => setBefore(undefined)}
-                    />
+                  {m.flare && (
+                    <MessageButton label="Open archived Flare" onPress={() => flare(m.flare!.id)} />
                   )}
+                  {m.sharedFlare && !m.flare && <Copy muted>Flare unavailable</Copy>}
                 </View>
-              )}
-              {history.data.items.length
-                ? history.data.items.map((message) => (
-                    <View
-                      key={message.id}
-                      style={{
-                        gap: 8,
-                        alignItems: message.senderId === me.data?.id ? "flex-end" : "flex-start",
-                      }}
-                    >
-                      <View
-                        style={{
-                          minHeight: 72,
-                          padding: 12,
-                          width: width * 0.78,
-                          justifyContent: "center",
-                          backgroundColor: colors.placeholder,
-                        }}
-                      >
-                        {!!message.body && <Copy kind="small">{message.body}</Copy>}
-                        {message.sharedFlare &&
-                          (message.flare ? (
-                            <>
-                              <Action
-                                label="Flare"
-                                small
-                                raised
-                                onPress={() => flare(message.flare!.id)}
-                              />
-                              {message.flare.images[0] && (
-                                <SocialImage
-                                  api={api}
-                                  image={message.flare.images[0]}
-                                  width={Math.min(108, width * 0.6)}
-                                />
-                              )}
-                            </>
-                          ) : (
-                            <Copy kind="small" muted>
-                              Flare unavailable
-                            </Copy>
-                          ))}
-                      </View>
-                      <ReportButton api={api} type="message" id={message.id} />
-                    </View>
-                  ))
-                : [0, 1, 2, 3].map((n) => (
-                    <View key={n} style={{ gap: 8, alignItems: n % 2 ? "flex-end" : "flex-start" }}>
-                      <View
-                        style={{
-                          minHeight: 72,
-                          padding: 12,
-                          width: width * 0.78,
-                          justifyContent: "center",
-                          backgroundColor: colors.placeholder,
-                        }}
-                      >
-                        <Copy kind="small" muted>
-                          Message · 3 lines
-                        </Copy>
-                      </View>
-                      <Action
-                        label="Report"
-                        small
-                        secondary
-                        disabled
-                        dimDisabled={false}
-                        onPress={() => {}}
-                      />
-                    </View>
-                  ))}
-              <SocialInput label="Message" value={body} onChange={setBody} maxLength={2000} />
-              <Action label="Attach" small raised onPress={() => setAttaching(!attaching)} />
-              {shareId && (
-                <Action
-                  label="Remove Flare"
-                  small
-                  secondary
-                  onPress={() => setShareId(undefined)}
+              ))}
+              {history.data.next !== null && (
+                <MessageButton
+                  label="Earlier messages"
+                  onPress={() => setBefore(history.data!.next!)}
                 />
-              )}{" "}
-              {attaching && (
-                <View style={{ gap: 12 }}>
-                  <Copy kind="title">Flares</Copy>
-                  {available.length ? (
-                    available.map((item) => (
-                      <Action
-                        key={item.id}
-                        label={item.caption || "Flare"}
-                        small
-                        raised
-                        onPress={() => {
-                          setShareId(item.id);
-                          setAttaching(false);
-                        }}
-                      />
-                    ))
-                  ) : (
-                    <SlotMedia width={Math.min(108, width)} kind="flare" />
-                  )}
-                </View>
               )}
-              <Action
-                label="Send"
-                small
-                disabled={mutation.blocked || (!body.trim() && !shareId)}
-                onPress={() =>
-                  void mutation.run(async (signal) => {
-                    const previous = pending.current;
-                    if (
-                      !previous ||
-                      previous.body !== body.trim() ||
-                      previous.flareId !== (shareId ?? null)
-                    )
-                      pending.current = {
-                        id: randomUUID(),
-                        body: body.trim(),
-                        flareId: shareId ?? null,
-                      };
-                    const input = pending.current!;
-                    await api.request("/api/social/messages/" + peerId, parseMessageSent, {
-                      body: input,
-                      idempotencyKey: input.id,
-                      signal,
-                    });
-                    if (!signal.aborted) {
-                      pending.current = null;
-                      setBody("");
-                      setShareId(undefined);
-                      setBefore(undefined);
-                      history.retry();
-                      inbox.retry();
-                    }
-                  })
-                }
-              />
-            </>
-          )}
-          {!!mutation.error && (
-            <>
-              <Copy>
-                {mutation.error instanceof AppError
-                  ? errorMessage[mutation.error.code]
-                  : errorMessage.UNAVAILABLE}
-              </Copy>
-              <Action label="Retry" small secondary onPress={mutation.reset} />
+              {before !== undefined && (
+                <MessageButton label="Latest messages" onPress={() => setBefore(undefined)} />
+              )}
             </>
           )}
         </>
@@ -434,570 +1087,152 @@ export function MessagesScreen({
   );
 }
 
-function EncryptedMessagesPanel({ contacts }: { contacts: { id: string; name: string }[] }) {
-  const { getToken, userId } = useAuth(),
-    palette = useThemeColors();
-  const transport = useMemo(
-    () => createE2eeTransport(() => (userId ? getToken() : Promise.resolve(null))),
-    [getToken, userId],
-  );
-  const [capability, setCapability] = useState<{ accountId: string } | null>(null);
-  const [session, setSession] = useState<ReturnType<typeof createE2eeSession> | null>(null);
-  const [local, setLocal] = useState<Awaited<ReturnType<typeof openAccountE2eeData>> | null>(null);
-  const [device, setDevice] = useState<DeviceSecrets | null>(null);
-  const [groups, setGroups] = useState<GroupMetadata[]>([]),
-    [selected, setSelected] = useState("");
-  const [ownDevices, setOwnDevices] = useState<
-    { device_id: string; revoked_at: number | null; prekey_expires_at: number }[]
-  >([]);
-  const [directory, setDirectory] = useState<{
-    rooms: { id: string; name: string; event_id: string }[];
-    events: { id: string; name: string }[];
-  }>({ rooms: [], events: [] });
-  const [resetConfirmed, setResetConfirmed] = useState(false);
-  const [history, setHistory] = useState<LocalHistoryItem[]>([]),
-    [pins, setPins] = useState<Record<string, string>>({});
-  const [name, setName] = useState(""),
-    [members, setMembers] = useState<string[]>([]),
-    [event, setEvent] = useState("");
-  const [body, setBody] = useState(""),
-    [confirmation, setConfirmation] = useState(""),
-    [timer, setTimer] = useState(false);
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const alive = useRef(true),
-    running = useRef(false);
-  useEffect(() => {
-    alive.current = true;
-    void transport
-      .request()
-      .then((c) => {
-        if (alive.current && c.enabled === true && typeof c.accountId === "string")
-          setCapability({ accountId: c.accountId });
-      })
-      .catch(() => {});
-    return () => {
-      alive.current = false;
-      transport.clear();
-    };
-  }, [transport]);
-  useEffect(() => () => session?.close(), [session]);
-  const sync = useCallback(async () => {
-    if (!session || !local || running.current || AppState.currentState !== "active") return;
-    running.current = true;
-    try {
-      const rows = await session.groups();
-      const data = await session.poll();
-      const rooms = await session.rooms();
-      const devices = await session.devices();
-      if (alive.current) {
-        setGroups(rows);
-        setDirectory(rooms);
-        setOwnDevices(devices);
-        setHistory(data.history);
-        setPins(data.pins);
-      }
-    } catch {
-      if (alive.current)
-        setError(
-          "Encrypted sync failed. Keep both devices online and retry. Nothing was sent through legacy messaging.",
-        );
-    } finally {
-      running.current = false;
-    }
-  }, [session, local]);
-  useEffect(() => {
-    if (!session) return;
-    void Promise.resolve().then(sync);
-    const interval = setInterval(() => void sync(), 4000);
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void sync();
-      else setHistory([]);
-    });
-    return () => {
-      clearInterval(interval);
-      subscription.remove();
-    };
-  }, [session, sync]);
-  const act = async (action: () => Promise<void>) => {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-    } catch {
-      if (alive.current)
-        setError(
-          "Encrypted action could not complete. Verify fingerprints, membership and connectivity, then retry.",
-        );
-    } finally {
-      if (alive.current) setBusy(false);
-    }
-  };
-  if (!capability) return null;
-  const group = groups.find((g) => g.id === selected);
-  const textStyle = { color: palette.text, fontSize: 15, lineHeight: 22 };
-  const inputStyle = {
-    borderWidth: 1,
-    borderColor: palette.border,
-    color: palette.text,
-    backgroundColor: palette.panel,
-    padding: 12,
-    minHeight: 44,
-  };
+function MessageBubble({
+  item,
+  own,
+  flare,
+}: {
+  item: LocalHistoryItem;
+  own: boolean;
+  flare: (id: string) => void;
+}) {
+  const colors = useThemeColors();
+  const match = item.body.match(/(?:^|\n)https:\/\/tngo\.tv\/social\/flares\/([A-Za-z0-9_-]+)$/);
   return (
-    <View
-      style={{
-        padding: 16,
-        gap: 12,
-        backgroundColor: palette.panel,
-        borderWidth: 1,
-        borderColor: palette.border,
-      }}
-    >
-      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-        <TngoE2eeLockIcon color={palette.text} />
-        <Text style={{ ...textStyle, fontWeight: "700" }}>Device-encrypted messaging</Text>
+    <View style={{ alignItems: own ? "flex-end" : "flex-start", gap: 4 }}>
+      <View
+        style={{
+          maxWidth: "90%",
+          padding: 14,
+          gap: 8,
+          borderRadius: 8,
+          backgroundColor: own ? colors.tint : colors.raised,
+        }}
+      >
+        <Copy>{item.body}</Copy>
+        {match && <MessageButton label="Open Flare" onPress={() => flare(match[1])} />}
+        <Copy kind="small" muted>
+          {new Date(item.createdAt).toLocaleTimeString()} ·{" "}
+          {own ? "Delivery unconfirmed" : "Received"}
+        </Copy>
       </View>
-      <Text style={textStyle}>
-        Private message bodies are encrypted; group names and membership are visible to the service.
-        The relay holds encrypted envelopes in memory for up to 60 seconds. Restarts can lose them;
-        offline delivery is not guaranteed.
-      </Text>
-      {!session ? (
-        <EncryptedMessageButton
-          key={"Enable on this device"}
-          label={"Enable on this device"}
-          onPress={() =>
-            void act(async () => {
-              const storage = await openAccountE2eeData(capability.accountId);
-              const keys = await storage.device();
-              const client = createE2eeSession(
-                keys,
-                storage,
-                (input) => transport.request(input),
-                getRandomBytes,
-              );
-              await client.enroll();
-              if (!alive.current) {
-                client.close();
-                return;
-              }
-              setLocal(storage);
-              setDevice(keys);
-              setSession(client);
-            })
-          }
-          disabled={busy}
-          palette={palette}
-        />
-      ) : (
-        <>
-          {device && (
-            <>
-              <Text style={textStyle}>
-                Your device fingerprint — compare through a trusted channel:
-              </Text>
-              <Text selectable style={textStyle}>
-                {fingerprint(device.bundle)}
-              </Text>
-            </>
-          )}
-          {
-            <EncryptedMessageButton
-              key={"Retry encrypted sync"}
-              label={"Retry encrypted sync"}
-              onPress={() => void sync()}
-              disabled={busy}
-              palette={palette}
-            />
-          }
-          <Text style={textStyle}>
-            Your other encrypted devices. Revoking rotates keys in their groups.
-          </Text>
-          {ownDevices
-            .filter((d) => d.device_id !== device?.bundle.deviceId && d.revoked_at === null)
-            .map((d) => (
-              <EncryptedMessageButton
-                key={"Revoke device " + d.device_id}
-                label={"Revoke device " + d.device_id}
-                onPress={() =>
-                  void act(async () => {
-                    await session.revoke(d.device_id);
-                    await sync();
-                  })
-                }
-                disabled={busy}
-                palette={palette}
-              />
-            ))}
-          <Text style={textStyle}>
-            Delivery remains unconfirmed until acknowledged. Expired sends need a new explicit Send.
-          </Text>
-          {groups.map((g) => (
-            <EncryptedMessageButton
-              key={g.name}
-              label={g.name}
-              onPress={() => setSelected(g.id)}
-              disabled={false}
-              palette={palette}
-            />
-          ))}
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TngoGroupSquadIcon color={palette.text} />
-            <Text style={textStyle}>+ New Group</Text>
-          </View>
-          <TextInput
-            accessibilityLabel="Group name"
-            value={name}
-            onChangeText={setName}
-            maxLength={80}
-            style={inputStyle}
-          />
-          {contacts.map((c) => (
-            <EncryptedMessageButton
-              key={(members.includes(c.id) ? "✓ " : "") + c.name}
-              label={(members.includes(c.id) ? "✓ " : "") + c.name}
-              onPress={() =>
-                setMembers((old) =>
-                  old.includes(c.id) ? old.filter((id) => id !== c.id) : [...old, c.id],
-                )
-              }
-              disabled={false}
-              palette={palette}
-            />
-          ))}
-          <Text style={textStyle}>Event (optional for private groups)</Text>
-          {
-            <EncryptedMessageButton
-              key={event ? "Clear event" : "No event selected"}
-              label={event ? "Clear event" : "No event selected"}
-              onPress={() => setEvent("")}
-              disabled={false}
-              palette={palette}
-            />
-          }
-          {directory.events.map((e) => (
-            <EncryptedMessageButton
-              key={(event === e.id ? "✓ " : "") + e.name}
-              label={(event === e.id ? "✓ " : "") + e.name}
-              onPress={() => setEvent(e.id)}
-              disabled={false}
-              palette={palette}
-            />
-          ))}
-          <Text style={textStyle}>
-            Public Event Match Rooms — not private. Any signed-in member can join or rejoin. No
-            server history is available.
-          </Text>
-          {directory.rooms.map((room) => (
-            <EncryptedMessageButton
-              key={"Join " + room.name}
-              label={"Join " + room.name}
-              onPress={() =>
-                void act(async () => {
-                  const g = await session.join(room.id);
-                  setGroups(await session.groups());
-                  setSelected(g.id);
-                })
-              }
-              disabled={busy}
-              palette={palette}
-            />
-          ))}
-          {
-            <EncryptedMessageButton
-              key={"Create public event room"}
-              label={"Create public event room"}
-              onPress={() =>
-                void act(async () => {
-                  const g = await session.create(
-                    directory.events.find((e) => e.id === event)?.name.slice(0, 80) ?? "Event room",
-                    "public",
-                    [],
-                    event,
-                  );
-                  setGroups(await session.groups());
-                  setDirectory(await session.rooms());
-                  setSelected(g.id);
-                })
-              }
-              disabled={busy || !event}
-              palette={palette}
-            />
-          }
-          {
-            <EncryptedMessageButton
-              key={"Create encrypted group"}
-              label={"Create encrypted group"}
-              onPress={() =>
-                void act(async () => {
-                  if (!session) return;
-                  const g = await session.create(name, "squad", members, event.trim() || null);
-                  setGroups(await session.groups());
-                  setSelected(g.id);
-                  setName("");
-                  setMembers([]);
-                })
-              }
-              disabled={busy || !name.trim() || !members.length}
-              palette={palette}
-            />
-          }
-          {
-            <EncryptedMessageButton
-              key={"Create encrypted team"}
-              label={"Create encrypted team"}
-              onPress={() =>
-                void act(async () => {
-                  const g = await session.create(name, "team", members, event || null);
-                  setGroups(await session.groups());
-                  setSelected(g.id);
-                })
-              }
-              disabled={busy || !name.trim() || !members.length}
-              palette={palette}
-            />
-          }
-          {members.length === 1 && (
-            <EncryptedMessageButton
-              key={"Start encrypted DM"}
-              label={"Start encrypted DM"}
-              onPress={() =>
-                void act(async () => {
-                  if (!session) return;
-                  const g = await session.create(
-                    contacts.find((c) => c.id === members[0])?.name ?? "Direct message",
-                    "dm",
-                    members,
-                    null,
-                  );
-                  setGroups(await session.groups());
-                  setSelected(g.id);
-                })
-              }
-              disabled={busy}
-              palette={palette}
-            />
-          )}
-          {group && (
-            <>
-              <Text style={{ ...textStyle, fontWeight: "700" }}>
-                {group.name} · {group.kind === "public" ? "public room" : "encrypted"}
-              </Text>
-              {group.event_id && <Text style={textStyle}>Event: {group.event_id}</Text>}
-              <Text style={textStyle}>
-                Verify every device before sending. New devices and membership changes require fresh
-                keys.
-              </Text>
-              {group.kind === "public" && (
-                <Text style={textStyle}>
-                  This room is not private. Device identities are not verified out of band.
-                </Text>
-              )}
-              {(group.kind === "public" ? [] : group.devices)
-                .filter((d) => d.deviceId !== device?.bundle.deviceId)
-                .map((d) => (
-                  <View key={d.deviceId} style={{ gap: 8 }}>
-                    <Text style={textStyle}>
-                      {group.members.find((m) => m.id === d.profileId)?.name ?? "Member"} ·{" "}
-                      {d.deviceId}
-                    </Text>
-                    <Text selectable style={textStyle}>
-                      {fingerprint(d)}
-                    </Text>
-                    <TextInput
-                      accessibilityLabel={"Verified fingerprint for " + d.deviceId}
-                      value={confirmation}
-                      onChangeText={setConfirmation}
-                      maxLength={64}
-                      autoCapitalize="none"
-                      style={inputStyle}
-                    />
-                    {
-                      <EncryptedMessageButton
-                        key={
-                          pins[d.deviceId] === fingerprint(d)
-                            ? "Device verified"
-                            : "Confirm compared fingerprint"
-                        }
-                        label={
-                          pins[d.deviceId] === fingerprint(d)
-                            ? "Device verified"
-                            : "Confirm compared fingerprint"
-                        }
-                        onPress={() =>
-                          void act(async () => {
-                            await session?.pin(d, confirmation.trim());
-                            if (local) setPins((await local.read()).pins);
-                            setConfirmation("");
-                          })
-                        }
-                        disabled={busy || pins[d.deviceId] === fingerprint(d)}
-                        palette={palette}
-                      />
-                    }
-                  </View>
-                ))}
-              {group.members
-                .filter(
-                  (m) =>
-                    m.id !== group.owner_profile_id &&
-                    group.devices.some(
-                      (d) =>
-                        d.deviceId === device?.bundle.deviceId &&
-                        d.profileId === group.owner_profile_id,
-                    ),
-                )
-                .map((m) => (
-                  <EncryptedMessageButton
-                    key={"Remove " + m.name}
-                    label={"Remove " + m.name}
-                    onPress={() =>
-                      void act(async () => {
-                        await session?.remove(group.id, m.id);
-                        await sync();
-                      })
-                    }
-                    disabled={busy}
-                    palette={palette}
-                  />
-                ))}
-              {history
-                .filter((m) => m.conversationId === group.id)
-                .map((m) => (
-                  <Text key={m.senderDeviceId + ":" + m.id} style={textStyle}>
-                    {m.body}
-                  </Text>
-                ))}
-              <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-                <TngoDisappearingTimerIcon color={palette.text} />
-                {
-                  <EncryptedMessageButton
-                    key={timer ? "Disappearing: 24 hours" : "Disappearing: Off"}
-                    label={timer ? "Disappearing: 24 hours" : "Disappearing: Off"}
-                    onPress={() => setTimer((v) => !v)}
-                    disabled={false}
-                    palette={palette}
-                  />
-                }
-              </View>
-              <TextInput
-                accessibilityLabel="Encrypted message"
-                value={body}
-                onChangeText={setBody}
-                maxLength={2000}
-                multiline
-                style={inputStyle}
-              />
-              {
-                <EncryptedMessageButton
-                  key={"Send encrypted"}
-                  label={"Send encrypted"}
-                  onPress={() =>
-                    void act(async () => {
-                      await session?.send(group.id, body, timer);
-                      setBody("");
-                      if (local) setHistory((await local.read()).history);
-                    })
-                  }
-                  disabled={busy || !body.trim()}
-                  palette={palette}
-                />
-              }
-            </>
-          )}
-        </>
-      )}
-      <Text style={textStyle}>
-        Reset removes this account's local keys and history. Other devices retain their copies.
-        Revoke this device first while enrolled; revoke lost devices from another enrolled device.
-      </Text>
-      {
-        <EncryptedMessageButton
-          key={resetConfirmed ? "Cancel local reset" : "Reset local encrypted data"}
-          label={resetConfirmed ? "Cancel local reset" : "Reset local encrypted data"}
-          onPress={() => setResetConfirmed((v) => !v)}
-          disabled={false}
-          palette={palette}
-        />
-      }
-      {resetConfirmed && (
-        <EncryptedMessageButton
-          key={"Confirm erase local encrypted data"}
-          label={"Confirm erase local encrypted data"}
-          onPress={() =>
-            void act(async () => {
-              session?.close();
-              setSession(null);
-              setDevice(null);
-              setLocal(null);
-              setHistory([]);
-              setGroups([]);
-              setPins({});
-              await clearAccountE2eeData(capability.accountId);
-              setResetConfirmed(false);
-            })
-          }
-          disabled={busy}
-          palette={palette}
-        />
-      )}
-      {session && device && (
-        <EncryptedMessageButton
-          key={"Revoke this encrypted device"}
-          label={"Revoke this encrypted device"}
-          onPress={() =>
-            void act(async () => {
-              await session.revoke(device.bundle.deviceId);
-              session.close();
-              setSession(null);
-              setDevice(null);
-              setHistory([]);
-              setGroups([]);
-              setError("Device revoked. Reset local encrypted data before enrolling again.");
-            })
-          }
-          disabled={busy}
-          palette={palette}
-        />
-      )}
-      {!!error && (
-        <Text accessibilityRole="alert" style={textStyle}>
-          {error}
-        </Text>
-      )}
     </View>
   );
 }
-
-function EncryptedMessageButton({
+function MessageButton({
   label,
   onPress,
-  disabled,
-  palette,
+  disabled = false,
+  primary = false,
+  selected,
+  icon,
 }: {
   label: string;
   onPress: () => void;
-  disabled: boolean;
-  palette: ReturnType<typeof useThemeColors>;
+  disabled?: boolean;
+  primary?: boolean;
+  selected?: boolean;
+  icon?: "timer";
 }) {
+  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}
       disabled={disabled}
       onPress={onPress}
       style={{
-        padding: 12,
         minHeight: 44,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 6,
         borderWidth: 1,
-        borderColor: palette.border,
-        backgroundColor: palette.raised,
+        borderColor: selected ? colors.olive : colors.border,
+        backgroundColor: primary ? "#C6D92C" : selected ? colors.tint : colors.raised,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
         opacity: disabled ? 0.6 : 1,
       }}
     >
-      <Text style={{ color: palette.text, fontSize: 15, lineHeight: 22 }}>{label}</Text>
+      {icon === "timer" && <TngoDisappearingTimerIcon size={18} color={colors.text} />}
+      <Copy kind="small" style={{ color: primary ? "#111315" : colors.text, flexShrink: 1 }}>
+        {label}
+      </Copy>
     </Pressable>
+  );
+}
+function MessageInput({
+  label,
+  value,
+  onChange,
+  maxLength = 100,
+  multiline = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  maxLength?: number;
+  multiline?: boolean;
+}) {
+  const colors = useThemeColors();
+  return (
+    <TextInput
+      accessibilityLabel={label}
+      placeholder={label}
+      placeholderTextColor={colors.muted}
+      value={value}
+      onChangeText={onChange}
+      maxLength={maxLength}
+      multiline={multiline}
+      autoCapitalize="none"
+      style={{
+        minHeight: multiline ? 88 : 48,
+        padding: 12,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 6,
+        color: colors.text,
+        backgroundColor: colors.panel,
+        fontFamily: "Inter",
+        fontSize: 16,
+        lineHeight: 24,
+      }}
+    />
+  );
+}
+function MessageSheet({
+  visible,
+  title,
+  close,
+  children,
+}: {
+  visible: boolean;
+  title: string;
+  close: () => void;
+  children: React.ReactNode;
+}) {
+  const colors = useThemeColors();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "#00000099" }}>
+        <ScrollView
+          accessibilityViewIsModal
+          style={{ maxHeight: "90%", backgroundColor: colors.panel }}
+          contentContainerStyle={{ padding: 20, gap: 20 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+            <Copy kind="h2" style={{ flex: 1 }}>
+              {title}
+            </Copy>
+            <MessageButton label="Close" onPress={close} />
+          </View>
+          {children}
+        </ScrollView>
+      </View>
+    </Modal>
   );
 }
