@@ -72,6 +72,8 @@ const names = [
   "TRIGGER_SESSION_SECRET",
   "TRIGGER_AUTH_STATE",
   "TRIGGER_ACCOUNT_ADMIN",
+  "TRIGGER_ACCOUNT_API_URL",
+  "TRIGGER_ACCOUNT_API_APP_KEY",
 ];
 
 export async function GET(request: Request) {

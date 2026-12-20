@@ -1,5 +1,7 @@
 "use client";
 import { accountSubjectScope } from "../../../lib/domain/account-scope";
+import { clearAccountBrowserE2eeData } from "../../../lib/client/account-e2ee-cleanup";
+import { AccountSessions } from "./account-sessions";
 import { useTrigger, useUser } from "../trigger-session";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../../invite/invite.css";
@@ -240,7 +242,10 @@ export function useAccountSettings() {
         throw Error(
           response.status === 409 ? "Reload your account." : "Account deletion unavailable.",
         );
-      const result = (await response.json()) as { deleted?: boolean };
+      const result = (await response.json()) as { deleted?: boolean; pending?: boolean };
+      if (result.deleted !== true && result.pending !== true)
+        throw Error("Account deletion was not confirmed.");
+      await clearAccountBrowserE2eeData(token.userId);
       if (result.deleted) {
         try {
           await signOut({ redirectUrl: "/" });
@@ -375,6 +380,7 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
           >
             {"Account security"}
           </button>
+          <AccountSessions key={userId} accountId={userId} />
           <button
             data-tv-focus=""
             type="button"

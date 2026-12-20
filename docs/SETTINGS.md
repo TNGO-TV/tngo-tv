@@ -137,7 +137,7 @@ Creators mark each in-video sponsor read (start, end and sponsor) when they subm
 | ------------------------ | ----------------------------------------------------------------------------------------------- | --------------- | ---------- |
 | `TRIGGER_SESSION_SECRET` | Random 32+ character secret for signed opaque sessions and encrypted server transaction storage | Yes             | Secret     |
 | `TRIGGER_AUTH_STATE`     | Private Durable Object namespace bound to exported `TriggerAuthState`                           | Yes             | Binding    |
-| `TRIGGER_ACCOUNT_ADMIN`  | Private identity deletion service binding (see contract below)                                  | Before deletion | Binding    |
+| `TRIGGER_ACCOUNT_ADMIN`  | Compatibility identity deletion service binding (see contract below)                            | Before deletion | Binding    |
 
 The release owner must add a **new SQLite Durable Object migration** for `TriggerAuthState`
 and the `TRIGGER_AUTH_STATE` binding. This branch does not modify production Wrangler or secrets.
@@ -174,10 +174,11 @@ subject must also be explicitly configured. Account deletion immediately revokes
 and memberships by account ID, and calls the vault and issuer adapters with that same subject.
 No empty-email membership lookup or automatic contact-to-subject linkage is permitted.
 
-`TRIGGER_ACCOUNT_ADMIN` must implement private `POST /v1/account/delete` with
+When the compatibility/scheduled deletion adapter is used, `TRIGGER_ACCOUNT_ADMIN` must implement private `POST /v1/account/delete` with
 `{accountUserId: "trigger:<sub>", revokeSessions: true}` and acknowledge
-`{accountUserId, deleted: true, sessionsRevoked: true}`. This is a required adapter contract,
-not an assertion that the issuer already implements it. A missing binding, 404, or incomplete
+`{accountUserId, deleted: true, sessionsRevoked: true}`. This describes that adapter contract,
+not an assertion that the issuer implements it. Interactive deletion uses the configured
+Tank HTTP contract below in preference to this binding. A missing binding, 404, or incomplete
 acknowledgement never counts as deletion. A historical non-Trigger subject is refused.
 No deployment or live registration is authorized by this configuration documentation.
 
@@ -213,3 +214,48 @@ Unbound historical invitations cannot grant access. Reissue an incorrectly bound
 invitation rather than change its recipient. Roles/channels come from the original
 server grant, not acceptance parameters. No new issuer lookup service is assumed.
 Apply journaled 0248 after 0247; retain 0247 contact-redaction and vault boundaries.
+
+### Tank member account API (PR #53)
+
+Provider reference: [canonical Tank PR #53](https://git.tervory.com/tervory/tervory-tank/pulls/53),
+`tervory-tank/tank/trigger_accounts.py`, reported merged by the owner. This integration uses
+the exact owner-supplied endpoint contract. The supplied handoff did not include the provider
+commit SHA or an independently verified serving receipt; neither is inferred from the PR
+number. The browser fixtures do not establish live deletion or deployed provider acceptance.
+
+| Setting                       | Purpose                              | Required             | Visibility    |
+| ----------------------------- | ------------------------------------ | -------------------- | ------------- |
+| `TRIGGER_ACCOUNT_API_URL`     | Tank HTTPS origin                    | For account HTTP API | Server config |
+| `TRIGGER_ACCOUNT_API_APP_KEY` | Registered brand publishable app key | For account HTTP API | Server config |
+
+`TRIGGER_ACCOUNT_API_URL` is Tank's HTTPS origin (no path, credentials, query or fragment).
+`TRIGGER_ACCOUNT_API_APP_KEY` is the brand's 8–256 character publishable app key.
+Both are required for the HTTP account API; a partially configured pair fails closed.
+Configure the registered app audience/org to accept the member's Trigger RS256 access token.
+No shared service token substitutes for the member. The token is read only from verified
+server-side session state (or a verified native bearer); it never enters a response or browser storage.
+The settings readiness endpoint lists presence only.
+
+Calls send `X-Trigger-App-Key`, `Authorization: Bearer …` and `Accept: application/json`,
+omit Origin, use manual redirect handling and refuse any 3xx or Location header.
+Account deletion sends only `{"confirm":"DELETE"}` with JSON content type.
+A 200 deletion receipt must name the exact authenticated `trigger:<sub>` and acknowledge
+vault purge/not-applicable plus identity deletion/already-deleted. Where Tank reports the
+vault not applicable, TNGO's write-only vault adapter must independently acknowledge purge.
+Tank 502/503 failures remain retryable without first disabling the TNGO account. Confirmed
+erasure then uses the existing D1 anonymization, local access disablement and retention path;
+issuer deletion and D1 completion are not reported as successful on an invalid receipt.
+The existing private admin binding remains available for its existing scheduled retry contract.
+No production binding, app registration or secret is changed by this PR.
+
+`GET /api/account/sessions` returns at most 100 sanitized device sessions and an opaque account
+scope. `DELETE /api/account/sessions/[id]` requires the same-origin account scope, a valid
+1–64 character session ID and membership in the issuer's current list before revocation.
+Tank independently enforces ownership. Only the exact confirmed ID is removed. Revoking the
+current session removes its private web-session state and expires cookies. Unknown/unowned
+sessions return 404; missing configuration returns 503. Account Security shows errors and
+retry controls rather than inventing an empty list or successful revocation.
+
+Deletion still requires the two-step typed DELETE confirmation. Accepted deletion clears only
+that account's local browser encrypted keys/history under the same Web Lock used by Messages;
+a local cleanup error is visible and never claims success. Mobile cleanup remains unchanged.

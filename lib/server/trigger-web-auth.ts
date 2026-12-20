@@ -12,8 +12,10 @@ import {
 import { requireSameOrigin } from "./request";
 import { readBoundedJson } from "./brand-studio";
 import { logError } from "./log";
+import type { TriggerAccountApiEnvironment } from "./trigger-account-api";
 
-export interface TriggerWebEnvironment extends TriggerEnvironment, ExecutiveVaultEnvironment {
+export interface TriggerWebEnvironment
+  extends TriggerEnvironment, ExecutiveVaultEnvironment, TriggerAccountApiEnvironment {
   TRIGGER_SESSION_SECRET?: string;
   TRIGGER_AUTH_STATE?: { getByName(name: string): { fetch(request: Request): Promise<Response> } };
   /** Dedicated, authenticated service binding. No public URL or caller-supplied subject lookup. */
@@ -197,6 +199,42 @@ export async function readTriggerWebSession(request: Request, env: TriggerWebEnv
     return null;
   }
 }
+/** Server-only member access token, bound to the already authenticated account. */
+export async function triggerAccountAccessToken(
+  request: Request,
+  env: TriggerWebEnvironment,
+  accountUserId: string,
+): Promise<string> {
+  if (!/^trigger:[A-Za-z0-9._:-]{1,180}$/.test(accountUserId))
+    throw new TriggerAuthError("TRIGGER_ACCOUNT_AUTH_REQUIRED", 401);
+  if (request.headers.has("authorization")) {
+    const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+    const verified = token && (await verifyTriggerJwt(token, configuration(env)));
+    if (!verified || verified.user.accountUserId !== accountUserId)
+      throw new TriggerAuthError("TRIGGER_ACCOUNT_AUTH_REQUIRED", 401);
+    return token!;
+  }
+  const session = await readTriggerWebSession(request, env);
+  if (!session || session.sub !== accountUserId)
+    throw new TriggerAuthError("TRIGGER_ACCOUNT_AUTH_REQUIRED", 401);
+  const record = await state<StoredSession>(env, `session:${session.cookie}`, "GET");
+  if (
+    !record ||
+    record.revoked ||
+    record.sub !== accountUserId ||
+    record.exp <= Date.now() ||
+    !record.accessToken
+  )
+    throw new TriggerAuthError("TRIGGER_ACCOUNT_AUTH_REQUIRED", 401);
+  return record.accessToken;
+}
+
+/** Remove this browser's private session after Tank has confirmed revocation/deletion. */
+export async function forgetTriggerWebSession(request: Request, env: TriggerWebEnvironment) {
+  const value = cookie(request, SESSION_COOKIE);
+  if (value) await state(env, `session:${value}`, "DELETE");
+}
+
 export async function revokeTriggerWebSession(
   request: Request,
   env: TriggerWebEnvironment,

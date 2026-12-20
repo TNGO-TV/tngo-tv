@@ -206,6 +206,37 @@ test("OIDC login uses S256 and one-use state; callback creates only an opaque si
     ),
   );
 });
+
+test("member account API tokens remain server-only and cannot cross account or revoked-session boundaries", async () => {
+  const f = await fixture();
+  const response = await f.callback(await f.login());
+  const cookie = sessionCookie(response);
+  const request = f.request("/api/account/sessions", { cookie });
+  const token = await f.mod.triggerAccountAccessToken(request, f.env, "trigger:opaque-member");
+  assert.equal(typeof token, "string");
+  assert.ok(token.length > 50);
+  await assert.rejects(f.mod.triggerAccountAccessToken(request, f.env, "trigger:another-member"), {
+    status: 401,
+  });
+  await assert.rejects(
+    f.mod.triggerAccountAccessToken(
+      f.request("/api/account/sessions"),
+      f.env,
+      "trigger:opaque-member",
+    ),
+    { status: 401 },
+  );
+  const status = await f.mod.handleTriggerAuth(
+    f.request("/api/auth/session", { cookie }),
+    f.env,
+    f.fetchImpl,
+  );
+  assert.ok(!(await status.text()).includes(token));
+  await f.mod.revokeTriggerWebSession(request, f.env, f.fetchImpl);
+  await assert.rejects(f.mod.triggerAccountAccessToken(request, f.env, "trigger:opaque-member"), {
+    status: 401,
+  });
+});
 test("sign-up requires explicit consent and valid international phone before issuer access", async () => {
   for (const patch of [
     { commsTermsAccepted: false },
