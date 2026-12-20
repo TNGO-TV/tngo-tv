@@ -128,7 +128,8 @@ export async function handleCustomerAuthentication(
 ): Promise<Response> {
   const url = new URL(request.url);
   const config = clerkConfiguration(env);
-  const triggerConfig = triggerConfiguration(env);
+  const triggerConfig =
+    typeof triggerConfiguration === "function" ? triggerConfiguration(env) : null;
   const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
   const path = url.pathname.replace(/\.rsc\/?$/, "");
   let studioReturnTo: string | undefined;
@@ -171,7 +172,12 @@ export async function handleCustomerAuthentication(
   const bearerMatch = !reservedBearer ? /^Bearer\s+(\S+)$/i.exec(authHeader) : null;
 
   // Prefer Tervory Trigger Customer Sign-In OIDC Bearer verification when configured.
-  if (triggerConfig && bearerMatch && !clerkCookiePresent) {
+  if (
+    triggerConfig &&
+    bearerMatch &&
+    !clerkCookiePresent &&
+    typeof verifyTriggerJwt === "function"
+  ) {
     const verifiedTrigger = await verifyTriggerJwt(bearerMatch[1], triggerConfig);
     if (verifiedTrigger) {
       const response = await withCustomerContext(
