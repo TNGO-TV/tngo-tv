@@ -814,15 +814,17 @@ test("instructor intake must not reintroduce customer contacts into operational 
   );
 });
 
-test("write-only vault works in the built Worker compatibility and refuses redirected ingest", async (t) => {
+test("native vault ingest and purge reject every redirect and Location without forwarding", async (t) => {
   const { build } = await import("esbuild");
   const { createWorker, scriptManifest } = await import("./support/miniflare.mjs");
   const config = JSON.parse(read("dist/server/wrangler.json"));
   const { outputFiles } = await build({
     stdin: {
-      contents: `import {vaultExecutiveContact} from './lib/server/executive-contact-vault';
+      contents: `import {vaultExecutiveContact,purgeExecutiveContact} from './lib/server/executive-contact-vault';
         export default {async fetch(request){try {
-          const result=await vaultExecutiveContact({TNGO_VAULT_URL:'https://vault.privacy.test',TNGO_VAULT_INGEST_TOKEN:'synthetic-write-only-vault'},await request.json());
+          const env={TNGO_VAULT_URL:'https://vault.privacy.test',TNGO_VAULT_INGEST_TOKEN:'synthetic-write-only-vault'};
+          const input=await request.json();
+          const result=request.method==='DELETE' ? await purgeExecutiveContact(env,input.accountUserId) : await vaultExecutiveContact(env,input);
           return Response.json(result);
         }catch(error){return Response.json({code:error.code},{status:error.status??500});}}};`,
       loader: "ts",
@@ -834,7 +836,8 @@ test("write-only vault works in the built Worker compatibility and refuses redir
     platform: "browser",
   });
   let upstreamStatus = 200;
-  let calls = 0;
+  let location = null;
+  const calls = [];
   const worker = createWorker(
     {
       compatibilityDate: config.compatibility_date,
@@ -849,17 +852,22 @@ test("write-only vault works in the built Worker compatibility and refuses redir
         outboundService: {
           type: "fetcher",
           handler: async (request) => {
-            assert.equal(request.url, "https://vault.privacy.test/v1/tngo-vault/contacts");
-            assert.equal(request.method, "POST");
+            // Count before validation so a mistakenly followed redirect cannot hide a second call.
+            calls.push({ url: request.url, method: request.method });
+            const expected =
+              "https://vault.privacy.test/v1/tngo-vault/contacts" +
+              (request.method === "DELETE" ? "/" + encodeURIComponent(accountUserId) : "");
+            assert.equal(request.url, expected);
+            assert.ok(["POST", "DELETE"].includes(request.method));
             assert.equal(request.headers.get("authorization"), "Bearer synthetic-write-only-vault");
-            const contact = await request.json();
-            assert.equal(contact.accountUserId, accountUserId);
-            assert.equal(contact.termsAccepted, true);
-            calls++;
+            if (request.method === "POST") {
+              const contact = await request.json();
+              assert.equal(contact.accountUserId, accountUserId);
+              assert.equal(contact.termsAccepted, true);
+            } else assert.equal(await request.text(), "");
             return new Response(null, {
               status: upstreamStatus,
-              headers:
-                upstreamStatus === 302 ? { location: "https://unapproved.privacy.test" } : {},
+              headers: location === null ? {} : { location },
             });
           },
         },
@@ -868,9 +876,9 @@ test("write-only vault works in the built Worker compatibility and refuses redir
   );
   t.after(() => worker.dispose());
   const { origin } = await worker.ready;
-  const send = () =>
+  const send = (method) =>
     fetch(origin, {
-      method: "POST",
+      method,
       body: JSON.stringify({
         accountUserId,
         email: customerEmail,
@@ -880,15 +888,37 @@ test("write-only vault works in the built Worker compatibility and refuses redir
         source: "web",
       }),
     });
-  const accepted = await send();
-  assert.equal(accepted.status, 200, await accepted.clone().text());
-  assert.equal((await accepted.json()).vaulted, true);
-  assert.equal(calls, 1);
-  upstreamStatus = 302;
-  const redirected = await send();
-  assert.equal(redirected.status, 503);
-  assert.equal((await redirected.json()).code, "VAULT_UNAVAILABLE");
-  assert.equal(calls, 2, "A redirect must never forward contact data or the bearer token");
+  for (const method of ["POST", "DELETE"]) {
+    for (const status of method === "DELETE" ? [200, 204, 404] : [200, 204]) {
+      upstreamStatus = status;
+      location = null;
+      const before = calls.length;
+      const response = await send(method);
+      assert.equal(response.status, 200, await response.clone().text());
+      assert.equal((await response.json())[method === "POST" ? "vaulted" : "purged"], true);
+      assert.equal(calls.length, before + 1);
+    }
+    for (const [status, header] of [
+      ...[300, 301, 302, 303, 304, 305, 306, 307, 308, 399].map((status) => [status, null]),
+      [301, "https://unapproved.privacy.test"],
+      [307, "/different-path"],
+      [200, "https://unapproved.privacy.test"],
+      [204, "/different-path"],
+      [404, "/different-path"],
+    ]) {
+      upstreamStatus = status;
+      location = header;
+      const before = calls.length;
+      const response = await send(method);
+      assert.equal(response.status, 503, `${method} ${status} Location=${header}`);
+      assert.equal((await response.json()).code, "VAULT_UNAVAILABLE");
+      assert.equal(
+        calls.length,
+        before + 1,
+        "Never follow a redirect or forward the bearer/contact",
+      );
+    }
+  }
 });
 
 test(

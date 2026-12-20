@@ -152,7 +152,7 @@ export async function vaultExecutiveContact(
   try {
     response = await fetchImpl(`${baseUrl}/v1/tngo-vault/contacts`, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       cache: "no-store",
       headers: {
         authorization: `Bearer ${token}`,
@@ -162,6 +162,10 @@ export async function vaultExecutiveContact(
       body: JSON.stringify(payload),
     });
   } catch {
+    throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
+  }
+  // Do not forward the bearer/contact payload, even for a Location on a 2xx response.
+  if ((response.status >= 300 && response.status < 400) || response.headers.has("location")) {
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
   }
   if (!response.ok) {
@@ -190,7 +194,7 @@ export async function purgeExecutiveContact(
       `${baseUrl}/v1/tngo-vault/contacts/${encodeURIComponent(accountUserId)}`,
       {
         method: "DELETE",
-        redirect: "error",
+        redirect: "manual",
         cache: "no-store",
         headers: {
           authorization: `Bearer ${token}`,
@@ -199,6 +203,9 @@ export async function purgeExecutiveContact(
       },
     );
   } catch {
+    throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
+  }
+  if ((response.status >= 300 && response.status < 400) || response.headers.has("location")) {
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
   }
   if (response.status === 200 || response.status === 204 || response.status === 404) {

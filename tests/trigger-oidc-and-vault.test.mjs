@@ -263,7 +263,7 @@ test("Offsite Executive Contact Vault client is strictly write-only + purge, enf
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://vault.tervory.com/v1/tngo-vault/contacts");
   assert.equal(calls[0].method, "POST");
-  assert.equal(calls[0].redirect, "error");
+  assert.equal(calls[0].redirect, "manual");
   const payload = JSON.parse(calls[0].body);
   assert.deepEqual(Object.keys(payload).sort(), [
     "accountUserId",
@@ -300,6 +300,7 @@ test("Offsite Executive Contact Vault client is strictly write-only + purge, enf
   assert.equal(purged.purged, true);
   assert.equal(calls[2].method, "DELETE");
   assert.equal(calls[2].url, "https://vault.tervory.com/v1/tngo-vault/contacts/trigger%3Asub_123");
+  assert.equal(calls[2].redirect, "manual");
 });
 
 test("Zero-PII isolation guard: vault-contact route never touches D1 and exposes no GET handler", () => {
@@ -314,4 +315,41 @@ test("Zero-PII isolation guard: vault-contact route never touches D1 and exposes
     "utf8",
   );
   assert.doesNotMatch(e2eeMigration, /\b(email|phone|mobile_number)\b/i);
+});
+
+test("vault ingest and purge reject Location even when empty or attached to an otherwise successful status", async () => {
+  const env = {
+    TNGO_VAULT_URL: "https://vault.privacy.test",
+    TNGO_VAULT_INGEST_TOKEN: "synthetic-write-only-vault",
+  };
+  const input = {
+    accountUserId: "trigger:synthetic",
+    email: "synthetic@privacy.invalid",
+    phoneNumber: "+12025550123",
+    commsTermsAccepted: true,
+    commsTermsVersion: "2026-12-20",
+    source: "web",
+  };
+  for (const operation of ["ingest", "purge"]) {
+    for (const status of [200, 201, 204, 301, 307, 404]) {
+      for (const location of ["", "/changed", "https://unapproved.privacy.test"]) {
+        let calls = 0;
+        const fetchStub = async (_url, init) => {
+          calls++;
+          assert.equal(init.redirect, "manual");
+          const response = new Response(null, { status, headers: { location } });
+          assert.equal(response.headers.has("location"), true);
+          return response;
+        };
+        await assert.rejects(
+          () =>
+            operation === "ingest"
+              ? vault.vaultExecutiveContact(env, input, fetchStub)
+              : vault.purgeExecutiveContact(env, input.accountUserId, fetchStub),
+          (error) => error.code === "VAULT_UNAVAILABLE" && error.status === 503,
+        );
+        assert.equal(calls, 1);
+      }
+    }
+  }
 });
