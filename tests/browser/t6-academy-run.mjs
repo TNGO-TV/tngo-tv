@@ -116,7 +116,7 @@ try {
   assert.equal(applicationPosts, 1);
   if (fixture) {
     assert.equal(fixture.vaultedContacts.length, 1);
-    assert.equal(fixture.vaultedContacts[0].accountUserId, "clerk:user_learner");
+    assert.equal(fixture.vaultedContacts[0].accountUserId, "trigger:user_learner");
     assert.equal(fixture.vaultedContacts[0].phoneNumber, "+12025550100");
   }
   await learner.getByRole("heading", { name: "Application sent" }).waitFor();

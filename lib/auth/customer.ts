@@ -26,6 +26,7 @@ export function safeAccountReturnTo(value: unknown): string {
       url.pathname !== "/account" &&
       url.pathname !== "/account/settings" &&
       url.pathname !== "/invite/accept" &&
+      url.pathname !== "/welcome" &&
       url.pathname !== "/account/community" &&
       url.pathname !== "/account/templates" &&
       url.pathname !== "/account/billing" &&

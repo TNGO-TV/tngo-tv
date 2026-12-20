@@ -208,6 +208,7 @@ test("redirect destinations retain real customer pages and refuse arbitrary orig
     "/account",
     "/account/orders",
     "/invite/accept",
+    "/welcome",
     "/social/messages",
     "/watch/film",
     "/studio",

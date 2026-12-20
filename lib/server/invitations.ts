@@ -41,7 +41,13 @@ export async function findInvitationInvite(
 }
 export async function issueInvitationInvite(
   db: D1Database,
-  input: { email: unknown; role: unknown; brand?: unknown },
+  input: {
+    email: unknown;
+    role: unknown;
+    brand?: unknown;
+    accountUserId?: unknown;
+    evidenceReference?: unknown;
+  },
   actor: string,
 ) {
   const email = invitationEmail(input.email),
@@ -59,6 +65,19 @@ export async function issueInvitationInvite(
       : null;
   if (role === "brand" && !channel)
     throw new BrandStudioInputError("BRAND_REQUIRED", "Choose a brand.");
+  const intendedAccount = typeof input.accountUserId === "string" ? input.accountUserId : "";
+  const evidenceReference =
+    typeof input.evidenceReference === "string" ? input.evidenceReference : "";
+  if (
+    (intendedAccount || evidenceReference) &&
+    (!/^trigger:[A-Za-z0-9._:-]{1,180}$/.test(intendedAccount) ||
+      !/^[A-Za-z0-9:_./-]{3,200}$/.test(evidenceReference))
+  )
+    throw new BrandStudioInputError(
+      "INVITATION_BINDING_REQUIRED",
+      "Provide a verified Trigger account and owner review reference.",
+    );
+  const storedContact = intendedAccount ? "" : email;
   const token = randomInvitationToken(),
     hash = await sha256Hex(token);
   const now = new Date().toISOString(),
@@ -85,7 +104,7 @@ export async function issueInvitationInvite(
         .prepare(
           `INSERT INTO channel_invitations (id,organization_id,channel_id,invited_email,role,token_sha256,status,expires_at,invited_by,version,created_at,updated_at) VALUES (?,'org_tngo',?,?,'brand_admin',?,'pending',?,?,1,?,?)`,
         )
-        .bind(channelId, channel.id, email, hash, expiresAt, actor, now, now),
+        .bind(channelId, channel.id, storedContact, hash, expiresAt, actor, now, now),
     );
   }
   statements.push(
@@ -93,8 +112,21 @@ export async function issueInvitationInvite(
       .prepare(
         `INSERT INTO invitations (id,email,role,channel_invitation_id,token_hash,status,expires_at,invited_by,created_at,updated_at) VALUES (?,?,?,?,?,'invited',?,?,?,?)`,
       )
-      .bind(id, email, role, channelId, hash, expiresAt, actor, now, now),
+      .bind(id, storedContact, role, channelId, hash, expiresAt, actor, now, now),
   );
+  if (intendedAccount) {
+    for (const [table, record] of [
+      ["invitations", id],
+      ...(channelId ? [["channel_invitations", channelId]] : []),
+    ])
+      statements.push(
+        db
+          .prepare(
+            "INSERT INTO account_identity_bindings(table_name,record_id,account_user_id,evidence_reference) VALUES(?,?,?,?)",
+          )
+          .bind(table, record, intendedAccount, evidenceReference),
+      );
+  }
   try {
     await db.batch(statements);
   } catch {
@@ -119,10 +151,16 @@ export async function acceptInvitationInvite(
       "This invitation is unavailable.",
       410,
     );
-  if (invite.email !== user.email.trim().toLowerCase())
+  const binding = await db
+    .prepare(
+      "SELECT account_user_id FROM account_identity_bindings WHERE table_name='invitations' AND record_id=? AND evidence_reference<>''",
+    )
+    .bind(invite.id)
+    .first<{ account_user_id: string }>();
+  if (!binding || binding.account_user_id !== user.accountUserId)
     throw new BrandStudioInputError(
-      "INVITATION_EMAIL_MISMATCH",
-      "Sign in with your invited email.",
+      "INVITATION_RECIPIENT_MISMATCH",
+      "This invitation requires the verified intended account. Ask its owner to review the binding.",
       403,
     );
   // The role comes only from D1. A single conditional write + trigger consumes
@@ -132,9 +170,9 @@ export async function acceptInvitationInvite(
   try {
     result = await db
       .prepare(
-        `UPDATE invitations SET status='accepted',accepted_user_id=?,accepted_at=?,claim_id=?,updated_at=? WHERE id=? AND email=? AND token_hash=? AND status='invited' AND expires_at>? RETURNING role`,
+        `UPDATE invitations SET status='accepted',accepted_user_id=?,accepted_at=?,claim_id=?,updated_at=? WHERE id=? AND token_hash=? AND status='invited' AND expires_at>? AND EXISTS(SELECT 1 FROM account_identity_bindings b WHERE b.table_name='invitations' AND b.record_id=invitations.id AND b.account_user_id=? AND b.evidence_reference<>'') RETURNING role`,
       )
-      .bind(user.accountUserId, now, claim, now, invite.id, invite.email, hash, now)
+      .bind(user.accountUserId, now, claim, now, invite.id, hash, now, user.accountUserId)
       .first<{ role: InvitationRole }>();
   } catch {
     throw new BrandStudioInputError("INVITATION_CONFLICT", "This invitation is unavailable.", 409);

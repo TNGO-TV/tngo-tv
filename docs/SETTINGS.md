@@ -198,3 +198,18 @@ invalidation and authenticated deletion-event acceptance still require separate 
 No unverified callback, fabricated provider event or email mapping is a substitute.
 
 Tokens require an explicit authorized party (`azp`) matching both a configured client and the audience. Explicit negative issuer assertions (banned, locked, unverified or pending) are rejected when present; their absence is not evidence of current issuer account status.
+
+### Trigger invitation recipient review (0248)
+
+Invitation possession and matching contact email do not establish account ownership.
+The authenticated owner records the exact verified `trigger:<sub>` and an opaque
+review reference; the server binds the invitation immutably in
+`account_identity_bindings`. Channel invitations use **Verified Trigger account**
+and **Owner review reference**. Previously sent general invitations have a
+**Bind verified recipient** form with explicit review confirmation. This is an
+owner-reviewed identity assertion, not an issuer directory lookup. Review the
+subject through a trusted identity channel; never infer it from a matching email.
+Unbound historical invitations cannot grant access. Reissue an incorrectly bound
+invitation rather than change its recipient. Roles/channels come from the original
+server grant, not acceptance parameters. No new issuer lookup service is assumed.
+Apply journaled 0248 after 0247; retain 0247 contact-redaction and vault boundaries.

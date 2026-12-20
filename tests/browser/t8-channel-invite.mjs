@@ -3,7 +3,11 @@ import { expect } from "playwright/test";
 
 // Sessions are supplied by the caller. Keep invitation codes entirely in browser memory.
 export async function channelEditorRun(
-  owner, editor, origin, editorEmail, editorAccountUserId,
+  owner,
+  editor,
+  origin,
+  editorEmail,
+  editorAccountUserId,
   requestFor = (page) => page.request,
 ) {
   const slug = "archon-firearms";
@@ -17,7 +21,8 @@ export async function channelEditorRun(
     .locator("form")
     .filter({ has: owner.getByRole("heading", { name: "Create a one-time invitation" }) });
   await form.getByLabel("Channel Studio workspace").selectOption({ label: "Archon Firearms" });
-  await form.getByLabel("Invited email").fill(editorEmail);
+  await form.getByLabel("Verified Trigger account").fill(editorAccountUserId);
+  await form.getByLabel("Owner review reference").fill("fixture:verified-oidc-editor");
   await form.getByLabel(/^Role/).selectOption("brand_editor");
   await form.getByRole("button", { name: "Create invitation" }).click();
   const oneTime = owner.getByLabel("One-time invitation acceptance link");

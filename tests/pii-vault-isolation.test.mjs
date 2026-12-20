@@ -263,7 +263,13 @@ test("Brand access HTTP list returns opaque membership identity and no actor/rec
   const service = await loadD1Module("lib/server/invitations.ts", f.deps);
   const invite = await service.issueInvitationInvite(
     f.db,
-    { email: customerEmail, role: "brand", brand: channel.id },
+    {
+      email: customerEmail,
+      role: "brand",
+      brand: channel.id,
+      accountUserId,
+      evidenceReference: "fixture:owner-reviewed",
+    },
     actor,
   );
   await service.acceptInvitationInvite(f.db, await f.sha256Hex(invite.token), {
@@ -289,7 +295,8 @@ test("Brand access HTTP list returns opaque membership identity and no actor/rec
       headers: { "content-type": "application/json", origin: "https://tngo.tv" },
       body: JSON.stringify({
         channelId: channel.id,
-        email: "second-member@privacy.invalid",
+        accountUserId: "trigger:second-member",
+        evidenceReference: "fixture:second-reviewed",
         role: "brand_viewer",
       }),
     }),
@@ -645,6 +652,21 @@ test("0247 clears accepted membership contacts without weakening scope, status o
       { email, role: "brand", brand: "scrub-brand" },
       "trigger:owner",
     );
+    // Preserve real legacy contact data for the 0247 scrub test, but bind the
+    // intended subject explicitly rather than infer ownership from that contact.
+    for (const [table, id] of [
+      ["invitations", invite.id],
+      [
+        "channel_invitations",
+        f.raw.prepare("SELECT channel_invitation_id id FROM invitations WHERE id=?").get(invite.id)
+          .id,
+      ],
+    ])
+      f.raw
+        .prepare(
+          "INSERT INTO account_identity_bindings(table_name,record_id,account_user_id,evidence_reference) VALUES(?,?,?,?)",
+        )
+        .run(table, id, `trigger:member${n}`, "fixture:reviewed-legacy");
     await service.acceptInvitationInvite(f.db, await f.sha256Hex(invite.token), {
       email,
       accountUserId: `trigger:member${n}`,

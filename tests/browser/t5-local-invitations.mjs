@@ -1,19 +1,18 @@
-// Two fresh local accounts, isolated from hosted mail, Clerk and production D1.
-// A local Clerk provider double handles the email code and creates a signed fixture session.
+// Two fresh accounts, native Worker/DO/D1 and an isolated Trigger OIDC issuer.
+// No real identity registration, provider payment or production database.
 import assert from "node:assert/strict";
-import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { launchMediaBrowser } from "../support/browser.mjs";
-import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
-import { checkerAccountId } from "../../scripts/local-sessions.mjs";
-import { accountSubjectScope } from "../../lib/domain/account-scope.ts";
+import { startCheckerWorker } from "../helpers/trigger-page-worker.mjs";
+import { checkerAccountId } from "../helpers/trigger-page-worker.mjs";
 
 import { publicBrandFixture } from "./t5-local-brand.mjs";
-import { localClerkDeletion, proveLocalDeletion } from "./t5-local-deletion.mjs";
+
 import { localStoryProvider } from "./t5-local-story.mjs";
 import {
   interact,
@@ -29,7 +28,8 @@ const identities = ["first", "second"].map((name) => ({
   id: "fixture_" + name,
   email: name + "@tngo.test",
 }));
-const deletion = localClerkDeletion([identities[0]]);
+const vaultedContacts = [];
+const vaultToken = randomBytes(24).toString("hex");
 const ownerPage = {
   route: "/studio/invitations",
   fixture: "tests/fixtures/pages/brand-studio.sql",
@@ -44,6 +44,7 @@ let neutralImage;
 let worker,
   browser,
   stage = "fixture startup";
+console.log("T5 stage: " + stage);
 
 async function nextInvitation() {
   const deadline = Date.now() + 30000;
@@ -74,20 +75,29 @@ try {
       mailDirectory: inbox,
       localStripe: stripe,
       localMux: mux,
-      localDeletion: deletion,
+      bindings: { TNGO_VAULT_URL: "https://vault.t5.test", TNGO_VAULT_INGEST_TOKEN: vaultToken },
+      outbound: async (request) => {
+        const url = new URL(request.url);
+        assert.equal(url.origin, "https://vault.t5.test");
+        assert.equal(url.pathname, "/v1/tngo-vault/contacts");
+        assert.equal(request.method, "POST");
+        assert.equal(request.headers.get("authorization"), `Bearer ${vaultToken}`);
+        const body = await request.json();
+        assert.equal(body.termsAccepted, true);
+        assert.equal(body.termsVersion, "2026-12-20");
+        assert.equal(body.phoneNumber, "+12025550123");
+        assert.ok(
+          identities.some(
+            (identity) =>
+              checkerAccountId(identity) === body.accountUserId && identity.email === body.email,
+          ),
+        );
+        vaultedContacts.push(body);
+        return Response.json({ vaulted: true });
+      },
     },
   );
-  const destination = new URL(worker.origin);
-  assert.equal(destination.hostname, "127.0.0.1");
-  assert.equal(destination.protocol, "https:");
-  // The mail renderer accepts only tngo.tv. Map it to the disposable TLS
-  // listener; every other hostname is unresolvable in this browser.
-  browser = await launchMediaBrowser(chromium, {
-    args: [
-      "--no-proxy-server",
-      "--host-resolver-rules=MAP tngo.tv 127.0.0.1:" + destination.port + ", MAP * ~NOTFOUND",
-    ],
-  });
+  browser = await launchMediaBrowser(chromium, worker.browserOptions);
   const owner = await browser.newContext({
     baseURL: "https://tngo.tv",
     ignoreHTTPSErrors: true,
@@ -99,6 +109,7 @@ try {
   await desk.goto("/studio/invitations");
   for (const account of invitees) {
     stage = "owner invitation";
+    console.log("T5 stage: " + stage);
     const age = desk.getByRole("button", { name: /I am 18 or older/ });
     if (await age.isVisible()) await age.click();
     await desk.getByLabel("Email addresses").fill(account.identity.email);
@@ -114,104 +125,38 @@ try {
     await desk.getByRole("button", { name: "Send queued invitations", exact: true }).click();
     const link = await nextInvitation();
     stage = "invited sign-up";
+    console.log("T5 stage: " + stage);
     const context = await browser.newContext({
       baseURL: "https://tngo.tv",
       ignoreHTTPSErrors: true,
       serviceWorkers: "block",
     });
     context.setDefaultTimeout(30000);
+    context.on("response", async (response) => {
+      if (new URL(response.url()).pathname === "/api/auth/callback")
+        console.log(
+          "T5 callback cookie names: " +
+            (await response.headersArray())
+              .filter((h) => h.name.toLowerCase() === "set-cookie")
+              .map((h) => h.value.split("=")[0])
+              .join(","),
+        );
+      if (response.status() >= 400 || new URL(response.url()).pathname.startsWith("/api/auth/"))
+        console.log("T5 HTTP " + response.status() + " " + new URL(response.url()).pathname);
+    });
     {
-      const code = String(randomInt(100000, 1000000));
       const phoneNumber = "+12025550123";
       const accountId = checkerAccountId(account.identity);
-      const accountScope = await accountSubjectScope(accountId);
-      let vaulted = false;
-      // Synthetic vault acknowledgement for this isolated journey; the consent suite separately
-      // checks the real account-scoped endpoint and its unconfigured failure response.
-      await context.route("https://tngo.tv/api/account/vault-contact", async (route) => {
-        const request = route.request();
-        assert.equal(request.method(), "POST");
-        assert.equal(request.headers()["x-tngo-account-scope"], accountScope);
-        assert.deepEqual(request.postDataJSON(), {
-          email: account.identity.email,
-          phoneNumber,
-          commsTermsAccepted: true,
-          commsTermsVersion: "2026-12-20",
-          source: "web",
-        });
-        vaulted = true;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ vaulted: true, termsVersion: "2026-12-20" }),
-        });
+      await context.route(worker.issuer.issuer + "/authorize**", async (route) => {
+        const callback = worker.issuer.authorize(
+          route.request().url(),
+          accountId.slice("trigger:".length),
+        );
+        await route.fulfill({ status: 302, headers: { location: callback }, body: "" });
       });
-      await context.exposeBinding("finishLocalSignup", async ({ page }) => {
-        assert.equal(new URL(page.url()).origin, "https://tngo.tv");
-        await worker.configure(context, account);
-      });
-      await context.addInitScript(
-        ({ origin, email, code, userId }) => {
-          if (location.origin !== origin || location.pathname !== "/sign-up") return;
-          let created = false,
-            prepared = false,
-            verified = false;
-          const signUp = {
-            async create(details) {
-              if (
-                details.emailAddress !== email ||
-                !details.password ||
-                !details.firstName ||
-                !details.lastName ||
-                details.legalAccepted !== true
-              )
-                throw Error("Invalid fixture signup");
-              created = true;
-            },
-            async prepareEmailAddressVerification({ strategy }) {
-              if (!created || strategy !== "email_code") throw Error("Unexpected verification");
-              prepared = true;
-            },
-            async attemptEmailAddressVerification({ code: input }) {
-              if (!prepared || input !== code) throw Error("Incorrect test code");
-              verified = true;
-              return {
-                status: "complete",
-                createdSessionId: "fixture-signup",
-                createdUserId: userId,
-              };
-            },
-          };
-          const resources = {
-            client: { sessions: [], signUp },
-            session: null,
-            user: null,
-            organization: null,
-          };
-          window.Clerk = {
-            ...resources,
-            loaded: true,
-            isSignedIn: false,
-            __internal_lastEmittedResources: resources,
-            addListener(callback) {
-              callback(resources);
-              return () => {};
-            },
-            async setActive({ session }) {
-              if (!verified || session !== "fixture-signup") throw Error("Unverified fixture");
-              await window.finishLocalSignup();
-            },
-          };
-        },
-        {
-          origin: "https://tngo.tv",
-          email: account.identity.email,
-          code,
-          userId: accountId.slice("clerk:".length),
-        },
-      );
       if (account === invitees[0]) {
         stage = "signed-out invitation boundary";
+        console.log("T5 stage: " + stage);
         const probe = await context.newPage();
         // The local bootstrap displays an error for an unknown token, and
         // acceptance still requires a signed-in account.
@@ -234,6 +179,7 @@ try {
       }
       const page = await context.newPage();
       stage = "invited sign-up";
+      console.log("T5 stage: " + stage);
       await page.goto(link);
       await page.waitForURL(
         (u) => u.pathname === "/sign-up" && u.searchParams.get("return_to") === "/invite/accept",
@@ -242,20 +188,56 @@ try {
       await page.getByLabel("Last name").fill("Member");
       await page.getByLabel("Email address", { exact: true }).fill(account.identity.email);
       await page.getByRole("textbox", { name: /Contact Phone Number/ }).fill(phoneNumber);
-      const password = randomUUID();
-      await page.getByLabel("Password", { exact: true }).fill(password);
-      await page.getByLabel("Confirm password").fill(password);
       const consent = page.getByRole("checkbox", { name: /I agree to the TNGO Terms/ });
       assert.equal(await consent.isChecked(), false);
-      assert.equal(await page.getByRole("button", { name: "Create account" }).isDisabled(), true);
+      assert.equal(
+        await page.getByRole("button", { name: "Continue to Trigger" }).isDisabled(),
+        true,
+      );
       await consent.check();
-      await page.getByRole("button", { name: "Create account" }).click();
-      await page.getByLabel("Verification code").fill(code);
+      // Bind through the actual owner-only producer after reviewing the exact
+      // isolated issuer subject, never deriving a subject from a matching email.
+      await desk.reload();
+      const bindingForm = desk
+        .getByRole("button", { name: "Bind verified recipient" })
+        .last()
+        .locator("..");
+      await bindingForm.getByLabel("Verified Trigger account").fill(accountId);
+      await bindingForm
+        .getByLabel("Owner review reference")
+        .fill("fixture:issuer-subject-" + account.identity.id);
+      await bindingForm.getByRole("checkbox").check();
+      const bindingResponse = desk.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/studio/invitations" &&
+          r.request().method() === "POST",
+      );
+      await bindingForm.getByRole("button", { name: "Bind verified recipient" }).click();
+      assert.equal((await bindingResponse).status(), 200);
       stage = "invitation acceptance";
-      await page.getByRole("button", { name: "Verify email" }).click();
-      await page.waitForURL("https://tngo.tv/welcome");
-      assert.equal(vaulted, true, "contact handoff must precede invitation acceptance");
+      console.log("T5 stage: " + stage);
+      await page.getByRole("button", { name: "Continue to Trigger" }).click();
+      await page.waitForURL("https://tngo.tv/welcome").catch(async (error) => {
+        console.log("T5 signup stopped at " + new URL(page.url()).pathname);
+        console.log(
+          "T5 cookies present: " + (await context.cookies()).map((c) => c.name).join(","),
+        );
+        console.log(
+          "T5 signup alert: " +
+            (await page.getByRole("alert").allTextContents())
+              .map((text) => text.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+/gi, "[contact]"))
+              .join("; "),
+        );
+        console.log("T5 issuer paths: " + worker.issuer.calls.map((call) => call.path).join(","));
+        throw error;
+      });
+      assert.equal(
+        vaultedContacts.filter((c) => c.accountUserId === accountId).length,
+        1,
+        "Real Worker callback must bind and vault contacts before session creation",
+      );
       stage = "monthly checkout";
+      console.log("T5 stage: " + stage);
       await context.route("https://checkout.stripe.com/c/pay/cs_test_*", (route) =>
         route.fulfill({
           contentType: "text/html",
@@ -264,8 +246,9 @@ try {
       );
       await page.getByRole("button", { name: "Choose monthly" }).click();
       await page.getByRole("button", { name: "Confirm test subscription" }).click();
-      await stripe.pay(page, worker.origin);
+      await stripe.pay(page, (await worker.runtime.ready).origin);
       stage = "request assisted review";
+      console.log("T5 stage: " + stage);
       await page.getByRole("link", { name: "Request verification" }).click();
       await page.getByLabel("Display name").fill("Local " + account.identity.id);
       const save = page.waitForResponse(
@@ -283,6 +266,7 @@ try {
       await page.getByRole("button", { name: "Request verification", exact: true }).click();
       assert.ok((await review).ok(), "Fixture verification request failed");
       stage = "local reviewer desk";
+      console.log("T5 stage: " + stage);
       // This attestation belongs exclusively to generated identities in the
       // disposable database. The live runner waits for a human review.
       const localDesk = await owner.newPage();
@@ -304,6 +288,7 @@ try {
       assert.ok((await approved).ok(), "Local owner decision failed");
       await localDesk.close();
       stage = "social onboarding";
+      console.log("T5 stage: " + stage);
       await page.goto("/welcome");
       await page.getByText(/You're verified\./).waitFor();
       await page.getByRole("link", { name: "Set up my profile" }).click();
@@ -315,6 +300,7 @@ try {
       await page.getByRole("button", { name: "Go to my Feed", exact: true }).click();
       await page.waitForURL((url) => url.pathname === "/social");
       stage = "publish local Flare";
+      console.log("T5 stage: " + stage);
       const photo = await page.evaluate(() => {
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
@@ -363,6 +349,7 @@ try {
   }
   const [member, peer] = members;
   stage = "publish local Story";
+  console.log("T5 stage: " + stage);
   member.page.on("response", async (response) => {
     if (!/^\/api\/social\/stories\/[^/]+\/status$/.test(new URL(response.url()).pathname)) return;
     const receipt = await response.json().catch(() => null);
@@ -376,6 +363,7 @@ try {
   });
   await publishStory(member.page, mux.clip, "Local Story");
   stage = "follow, message, react and moderate";
+  console.log("T5 stage: " + stage);
   await interact(
     member.page,
     peer.page,
@@ -386,6 +374,7 @@ try {
     "Local test " + randomUUID(),
   );
   stage = "brand follow and brand feed";
+  console.log("T5 stage: " + stage);
   const brand = await publicBrandFixture(desk, worker, neutralImage);
   await followBrand(member.page, brand);
   await checkBrandFeed(member.page);
@@ -399,11 +388,42 @@ try {
     ),
   );
   stage = "member settings";
+  console.log("T5 stage: " + stage);
   await checkPreferences(member.page, "Local settings");
-  stage = "local Clerk deletion and D1 erasure proof";
-  await proveLocalDeletion(member, peer, identities[0], worker, deletion);
+  stage = "unconfigured issuer deletion fails closed";
+  console.log("T5 stage: " + stage);
+  const account = checkerAccountId(identities[0]);
+  const before = await worker.localDatabase
+    .prepare("SELECT status FROM social_profiles WHERE account_user_id=?")
+    .bind(account)
+    .first();
+  const deletionResponse = await worker.request(member.page.context()).post("/api/account/delete", {
+    headers: {
+      origin: "https://tngo.tv",
+      "x-tngo-account-scope": await (
+        await import("../../lib/domain/account-scope.ts")
+      ).accountSubjectScope(account),
+    },
+    data: { confirm: "DELETE" },
+  });
+  assert.equal(deletionResponse.status(), 503);
+  assert.equal((await deletionResponse.json()).code, "TRIGGER_DELETION_NOT_CONFIGURED");
+  assert.deepEqual(
+    await worker.localDatabase
+      .prepare("SELECT status FROM social_profiles WHERE account_user_id=?")
+      .bind(account)
+      .first(),
+    before,
+  );
+  assert.equal(
+    await worker.localDatabase
+      .prepare("SELECT count(*) n FROM account_erasure_acknowledgements WHERE account_user_id=?")
+      .bind(account)
+      .first("n"),
+    0,
+  );
   console.log(
-    "Local invited member journey passed. D1 verified paid membership, Flares, Story, follows, message, resolved report and deletion after the signed Clerk event.",
+    "Native Trigger invited member journey passed: bound invitation, vault callback, paid fixture membership, Flares, Story, follows, messaging, moderation and fail-closed pending issuer deletion. Live issuer deletion is not verified.",
   );
 } catch (error) {
   const at = error.stack?.match(/t5-[a-z-]+\.mjs:\d+/g)?.join(", ") || "unknown";

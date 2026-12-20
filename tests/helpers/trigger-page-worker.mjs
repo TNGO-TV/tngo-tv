@@ -38,12 +38,7 @@ export async function startCheckerWorker(root, pages, setup = {}, options = {}) 
     for (const fn of cleanup.reverse()) await fn();
     cleanup.length = 0;
   }
-  // These require the issuer-owned invitation/lifecycle fixture contract; do not
-  // silently replace a mail or account deletion journey with a seeded success.
-  assert.ok(
-    !options.mailDirectory && !options.localDeletion,
-    "Trigger invitation mail/deletion fixture integration is required for this journey",
-  );
+  assert.ok(!options.localDeletion, "No undocumented issuer deletion fixture");
   const playback =
     pages.some((page) => page.fixture === "tests/fixtures/pages/zinzan-film.sql") ||
     options.localMux;
@@ -59,11 +54,33 @@ export async function startCheckerWorker(root, pages, setup = {}, options = {}) 
                 .toString("base64"),
             }
           : {}),
+        ...options.localStripe?.bindings,
+        ...options.localMux?.bindings,
         ...options.bindings,
       },
-      env: options.env,
+      resourceTmpPath: options.mailDirectory,
+      env: {
+        ...(options.mailDirectory
+          ? {
+              IMAGES: { type: "images" },
+              EMAIL: {
+                type: "send-email",
+                allowedDestinationAddresses: options.freshInvitees.map((user) => user.email),
+              },
+            }
+          : {}),
+        ...options.env,
+      },
       exports: options.exports,
-      outbound: options.outbound,
+      outbound: async (request) => {
+        const origin = new URL(request.url).origin;
+        if (options.localStripe && origin === "https://api.stripe.com")
+          return options.localStripe.respond(request);
+        if (options.localMux && origin === "https://api.mux.com")
+          return options.localMux.respond(request, (url) => fixture.runtime.dispatchFetch(url));
+        if (options.outbound) return options.outbound(request);
+        throw Error("Unexpected isolated provider request");
+      },
       seedDatabase: async (db) => {
         for (const file of new Set(
           pages

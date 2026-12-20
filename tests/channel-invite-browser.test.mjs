@@ -23,7 +23,12 @@ test("Channel Studio Team grants editor access only to the invited channel", asy
       return context.newPage();
     }),
   );
-  await channelEditorRun(pages[0], pages[1], worker.origin, editor.identity.email,
-    "trigger:fixture_editor", (page) => worker.request(page.context()),
+  await channelEditorRun(
+    pages[0],
+    pages[1],
+    worker.origin,
+    editor.identity.email,
+    "trigger:user_fixtureeditor",
+    (page) => worker.request(page.context()),
   );
 });

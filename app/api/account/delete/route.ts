@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     const result = await requestAccountDeletion(getD1(), user, async (accountUserId) => {
       if (accountUserId !== user.accountUserId) throw new Error("Identity mismatch");
       await revokeTriggerWebSession(request, settings);
-      return await completeTriggerAccountErasure(settings, accountUserId);
+      return completeTriggerAccountErasure(settings, accountUserId);
     });
     const headers = new Headers({ "cache-control": "private, no-store" });
     if (result.deleted) clearTriggerCookies(headers);

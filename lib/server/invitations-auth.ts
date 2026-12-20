@@ -19,5 +19,6 @@ export async function requireInvitationOwner(
       organizationId: null,
       response: apiError("SIGN_IN_REQUIRED", "Sign in.", 401),
     };
-  return requireStudioOwner(request, options);
+  const owner = await requireStudioOwner(request, options);
+  return owner.response ? owner : { ...owner, actor: user.accountUserId };
 }

@@ -140,3 +140,139 @@ DROP TABLE _0248_billing_orders;
 DROP TABLE _0248_billing_availability;
 --> statement-breakpoint
 PRAGMA defer_foreign_keys=OFF;
+
+--> statement-breakpoint
+-- Recipient bindings are reviewed by an authenticated owner. No legacy email
+-- backfill: unbound invitations remain unusable until explicitly reviewed.
+DROP INDEX IF EXISTS channel_invitations_pending_email_unique;
+--> statement-breakpoint
+CREATE UNIQUE INDEX channel_invitations_pending_email_unique ON channel_invitations(channel_id,invited_email) WHERE status='pending' AND invited_email<>'';
+--> statement-breakpoint
+CREATE TRIGGER IF NOT EXISTS invitation_recipient_binding_immutable BEFORE UPDATE ON account_identity_bindings
+WHEN OLD.table_name IN ('invitations','channel_invitations','invitation_delivery_queue')
+BEGIN SELECT RAISE(ABORT,'INVITATION_BINDING_IMMUTABLE'); END;
+--> statement-breakpoint
+CREATE TRIGGER IF NOT EXISTS invitation_verified_recipient BEFORE UPDATE OF status ON invitations
+WHEN NEW.status='accepted' AND OLD.status='invited'
+BEGIN
+ SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM account_identity_bindings b WHERE b.table_name='invitations' AND b.record_id=NEW.id AND b.account_user_id=NEW.accepted_user_id AND b.evidence_reference<>'')
+ THEN RAISE(ABORT,'INVITATION_RECIPIENT_REQUIRED') END;
+END;
+--> statement-breakpoint
+CREATE TRIGGER IF NOT EXISTS channel_verified_recipient BEFORE UPDATE OF status ON channel_invitations
+WHEN NEW.status='accepted' AND OLD.status='pending'
+BEGIN
+ SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM account_identity_bindings b WHERE b.table_name='channel_invitations' AND b.record_id=NEW.id AND b.evidence_reference<>'')
+ THEN RAISE(ABORT,'INVITATION_RECIPIENT_REQUIRED') END;
+END;
+--> statement-breakpoint
+CREATE TRIGGER IF NOT EXISTS membership_verified_recipient BEFORE INSERT ON channel_memberships
+WHEN NEW.user_email=''
+BEGIN
+ SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM account_identity_bindings b WHERE b.table_name='channel_invitations' AND b.record_id=NEW.invitation_id AND b.account_user_id=NEW.account_user_id AND b.evidence_reference<>'')
+ THEN RAISE(ABORT,'INVITATION_RECIPIENT_REQUIRED') END;
+END;
+
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS channel_memberships_tenant_insert;
+--> statement-breakpoint
+CREATE TRIGGER `channel_memberships_tenant_insert`
+BEFORE INSERT ON `channel_memberships`
+WHEN NOT EXISTS (
+	SELECT 1 FROM `channel_studio_workspaces`
+	WHERE `channel_id` = NEW.`channel_id` AND `organization_id` = NEW.`organization_id`
+		AND `status` = 'active'
+)
+	OR NOT EXISTS (
+		SELECT 1 FROM `channel_invitations`
+		WHERE `id` = NEW.`invitation_id` AND `organization_id` = NEW.`organization_id`
+			AND `channel_id` = NEW.`channel_id` AND (`invited_email` = NEW.`user_email` OR (NEW.`user_email`='' AND EXISTS(SELECT 1 FROM account_identity_bindings b WHERE b.table_name='channel_invitations' AND b.record_id=NEW.`invitation_id` AND b.account_user_id=NEW.`account_user_id` AND b.evidence_reference<>'')))
+			AND `role` = NEW.`role`
+			AND ((NEW.`status` = 'invited' AND `status` = 'pending')
+				OR (NEW.`status` IN ('active', 'suspended', 'revoked') AND `status` = 'accepted'))
+	)
+BEGIN SELECT RAISE(ABORT, 'channel membership tenant, workspace, or invitation mismatch'); END;
+
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS channel_memberships_tenant_update;
+--> statement-breakpoint
+CREATE TRIGGER `channel_memberships_tenant_update`
+BEFORE UPDATE OF `organization_id`,`channel_id`,`invitation_id`,`user_email`,`role`,`status` ON `channel_memberships`
+WHEN ((NOT EXISTS (
+	SELECT 1 FROM `channel_studio_workspaces`
+	WHERE `channel_id` = NEW.`channel_id` AND `organization_id` = NEW.`organization_id`
+)
+	OR NOT EXISTS (
+		SELECT 1 FROM `channel_invitations`
+		WHERE `id` = NEW.`invitation_id` AND `organization_id` = NEW.`organization_id`
+			AND `channel_id` = NEW.`channel_id` AND (`invited_email` = NEW.`user_email` OR (NEW.`user_email`='' AND EXISTS(SELECT 1 FROM account_identity_bindings b WHERE b.table_name='channel_invitations' AND b.record_id=NEW.`invitation_id` AND b.account_user_id=NEW.`account_user_id` AND b.evidence_reference<>'')))
+			AND `role` = NEW.`role`
+			AND ((NEW.`status` = 'invited' AND `status` = 'pending')
+				OR (NEW.`status` IN ('active', 'suspended', 'revoked') AND `status` = 'accepted'))
+	)) AND NOT (EXISTS (SELECT 1 FROM account_deletions d WHERE d.clerk_deleted_at IS NOT NULL AND d.purged_at IS NULL AND julianday(d.purge_after)<=julianday('now') AND d.redaction_user_id GLOB 'clerk:user_deleted_*' AND d.redaction_email=d.redaction_user_id||'@deleted.invalid'
+ AND (NEW.`user_email` IS NOT OLD.`user_email` OR NEW.`account_user_id` IS NOT OLD.`account_user_id` OR NEW.`invited_by` IS NOT OLD.`invited_by` OR NEW.`activated_by` IS NOT OLD.`activated_by` OR NEW.`suspended_by` IS NOT OLD.`suspended_by` OR NEW.`revoked_by` IS NOT OLD.`revoked_by`)
+ AND NEW.`id` IS OLD.`id`
+ AND NEW.`organization_id` IS OLD.`organization_id`
+ AND NEW.`channel_id` IS OLD.`channel_id`
+ AND NEW.`role` IS OLD.`role`
+ AND NEW.`status` IS OLD.`status`
+ AND NEW.`invitation_id` IS OLD.`invitation_id`
+ AND NEW.`invited_at` IS OLD.`invited_at`
+ AND NEW.`activated_at` IS OLD.`activated_at`
+ AND NEW.`suspended_at` IS OLD.`suspended_at`
+ AND NEW.`revoked_at` IS OLD.`revoked_at`
+ AND NEW.`revocation_reason` IS OLD.`revocation_reason`
+ AND NEW.`version` IS OLD.`version`
+ AND NEW.`created_at` IS OLD.`created_at`
+ AND NEW.`updated_at` IS OLD.`updated_at`
+ AND NEW.`user_email` IS CASE WHEN OLD.`user_email`=d.account_user_id THEN d.redaction_user_id WHEN OLD.`user_email`=d.email THEN d.redaction_email ELSE OLD.`user_email` END
+ AND NEW.`account_user_id` IS CASE WHEN OLD.`account_user_id`=d.account_user_id THEN d.redaction_user_id WHEN OLD.`account_user_id`=d.email THEN d.redaction_email ELSE OLD.`account_user_id` END
+ AND NEW.`invited_by` IS CASE WHEN OLD.`invited_by`=d.account_user_id THEN d.redaction_user_id WHEN OLD.`invited_by`=d.email THEN d.redaction_email ELSE OLD.`invited_by` END
+ AND NEW.`activated_by` IS CASE WHEN OLD.`activated_by`=d.account_user_id THEN d.redaction_user_id WHEN OLD.`activated_by`=d.email THEN d.redaction_email ELSE OLD.`activated_by` END
+ AND NEW.`suspended_by` IS CASE WHEN OLD.`suspended_by`=d.account_user_id THEN d.redaction_user_id WHEN OLD.`suspended_by`=d.email THEN d.redaction_email ELSE OLD.`suspended_by` END
+ AND NEW.`revoked_by` IS CASE WHEN OLD.`revoked_by`=d.account_user_id THEN d.redaction_user_id WHEN OLD.`revoked_by`=d.email THEN d.redaction_email ELSE OLD.`revoked_by` END))) AND NOT (
+ OLD.status IN ('active','suspended','revoked') AND OLD.user_email<>''
+ AND NEW.`id` IS OLD.`id`
+ AND NEW.`organization_id` IS OLD.`organization_id`
+ AND NEW.`channel_id` IS OLD.`channel_id`
+ AND NEW.`user_email` IS ''
+ AND NEW.`account_user_id` IS OLD.`account_user_id`
+ AND NEW.`role` IS OLD.`role`
+ AND NEW.`status` IS OLD.`status`
+ AND NEW.`invitation_id` IS OLD.`invitation_id`
+ AND NEW.`invited_by` IS OLD.`invited_by`
+ AND NEW.`invited_at` IS OLD.`invited_at`
+ AND NEW.`activated_by` IS OLD.`activated_by`
+ AND NEW.`activated_at` IS OLD.`activated_at`
+ AND NEW.`suspended_by` IS OLD.`suspended_by`
+ AND NEW.`suspended_at` IS OLD.`suspended_at`
+ AND NEW.`revoked_by` IS OLD.`revoked_by`
+ AND NEW.`revoked_at` IS OLD.`revoked_at`
+ AND NEW.`revocation_reason` IS OLD.`revocation_reason`
+ AND NEW.`version` IS OLD.`version`
+ AND NEW.`created_at` IS OLD.`created_at`
+ AND NEW.`updated_at` IS OLD.`updated_at`
+)
+BEGIN SELECT RAISE(ABORT, 'channel membership tenant, workspace, or invitation mismatch'); END;
+
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS invitation_brand_accept;
+--> statement-breakpoint
+CREATE TRIGGER invitation_brand_accept AFTER UPDATE OF status ON invitations
+WHEN NEW.status='accepted' AND OLD.status='invited' AND NEW.role='brand'
+BEGIN
+ SELECT CASE WHEN NOT EXISTS (
+   SELECT 1 FROM channel_invitations ci JOIN channel_studio_workspaces w
+   ON w.channel_id=ci.channel_id AND w.organization_id=ci.organization_id AND w.status='active'
+   WHERE ci.id=NEW.channel_invitation_id AND ci.organization_id='org_tngo'
+   AND ci.invited_email=NEW.email AND ci.token_sha256=NEW.token_hash
+   AND ci.status='pending' AND ci.expires_at>NEW.accepted_at
+ ) THEN RAISE(ABORT,'CHANNEL_INVITATION_UNAVAILABLE') END;
+ UPDATE channel_invitations SET status='accepted', accepted_by=NEW.email,
+ accepted_at=NEW.accepted_at, updated_at=NEW.accepted_at, version=version+1
+ WHERE id=NEW.channel_invitation_id;
+ INSERT INTO channel_memberships
+ (id,organization_id,channel_id,user_email,account_user_id,role,status,invitation_id,invited_by,invited_at,activated_by,activated_at,version,created_at,updated_at)
+ SELECT 'invitation_member_'||NEW.id, organization_id,channel_id,'',NEW.accepted_user_id,role,'active',id,invited_by,created_at,NEW.email,NEW.accepted_at,1,NEW.accepted_at,NEW.accepted_at
+ FROM channel_invitations WHERE id=NEW.channel_invitation_id;
+END;

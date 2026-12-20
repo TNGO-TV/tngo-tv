@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { createWorker, textBindings } from "../support/miniflare.mjs";
+import { createWorker, textBindings, Log, LogLevel } from "../support/miniflare.mjs";
 
 // Mount the production bundle with its static assets and a disposable migrated D1.
 export async function publicWorker(
@@ -50,6 +50,9 @@ export async function publicWorker(
           }
         : {}),
       resourcePersistencePath: state,
+      ...(isolatedBindings.resourceTmpPath
+        ? { resourceTmpPath: isolatedBindings.resourceTmpPath, log: new Log(LogLevel.ERROR) }
+        : {}),
       dev: {
         outboundService: { type: "fetcher", handler: outbound },
       },

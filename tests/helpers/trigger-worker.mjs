@@ -60,6 +60,7 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
     },
     {
       seedDatabase: extra.seedDatabase,
+      resourceTmpPath: extra.resourceTmpPath,
       https: true,
       httpsCert,
       httpsKey,

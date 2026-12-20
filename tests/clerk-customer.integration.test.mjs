@@ -827,6 +827,7 @@ test("Flight requests receive the same verified subject and exact owner allowlis
   for (const root of [
     "sign-in",
     "sign-up",
+    "welcome",
     "account",
     "academy",
     "studio",

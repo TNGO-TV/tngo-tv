@@ -212,7 +212,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
                 const contact = await req.json();
                 assert.equal(contact.termsAccepted, true);
                 assert.equal(contact.termsVersion, "2026-12-20");
-                assert.match(contact.accountUserId, /^clerk:user_(learner|instructor)$/);
+                assert.match(contact.accountUserId, /^trigger:user_(learner|instructor)$/);
                 assert.match(contact.email, /^(learner|instructor)@tngo\.test$/);
                 assert.match(contact.phoneNumber, /^\+[1-9][0-9]{6,14}$/);
                 vaultedContacts.push(contact);
@@ -364,7 +364,16 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         });
       });
     }
-    return { origin, video, databasePath, configureContext, vaultedContacts, close, browserOptions, challenge };
+    return {
+      origin,
+      video,
+      databasePath,
+      configureContext,
+      vaultedContacts,
+      close,
+      browserOptions,
+      challenge,
+    };
   } catch (error) {
     await close();
     throw error;
