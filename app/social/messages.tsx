@@ -12,11 +12,12 @@ import {
   type AccountE2eeState,
   type CipherEnvelope,
   type DeviceSecrets,
+  type DisappearTimer,
   type E2eeAccountStore,
   type GroupMetadata,
   type LocalHistoryItem,
 } from "../../lib/domain/e2ee-crypto";
-import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
+import { REPORT_REASONS, type SocialFlare, type SocialProfile } from "../../lib/domain/social";
 import { DataState, socialApi, useSocialData } from "./social-data";
 import { Icon, ICONS } from "./social-chrome";
 import { Avatar, MoreMenu, ReportButton, SocialEmptyTile, timeAgo, typeLabel } from "./social-ui";
@@ -43,19 +44,24 @@ const MESSAGE_TABS = ["Encrypted Chats", "Event Rooms", "Legacy Archive"] as con
 type MessageTab = (typeof MESSAGE_TABS)[number];
 type DeliveryReceipt = { expected: string[]; acknowledged: string[] };
 const receiptKey = (message: { conversationId: string; senderDeviceId?: string; id: string }) =>
-  [message.conversationId, message.senderDeviceId, message.id].join(":");
+  [message.conversationId, message.senderDeviceId ?? "", message.id].join(":");
 
-// Receipt evidence is deliberately session-local: removal from the outbox can also
-// mean expiry or membership rotation, so it is never evidence of delivery.
+// Receipt evidence comes strictly from recipient relay acknowledgements stored
+// locally inside encrypted account state (never written to D1). Removal from the
+// outbox due to expiry or membership rotation never marks a message Delivered.
 export function encryptedDeliveryStatus(
   message: LocalHistoryItem,
   state: AccountE2eeState | null,
   receipt?: DeliveryReceipt,
   now = Date.now(),
 ): "Queued" | "Delivered" | "Unconfirmed" {
-  if (receipt?.expected.length && receipt.expected.every((id) => receipt.acknowledged.includes(id)))
+  const stored = (state?.protocolState?.delivery as Record<string, DeliveryReceipt> | undefined)?.[
+    receiptKey(message)
+  ];
+  const active = receipt ?? stored;
+  if (active?.expected.length && active.expected.every((id) => active.acknowledged.includes(id)))
     return "Delivered";
-  const outgoing = (state?.protocolState.outgoing ?? []) as CipherEnvelope[];
+  const outgoing = (state?.protocolState?.outgoing ?? []) as CipherEnvelope[];
   return outgoing.some(
     (e) =>
       e.header.kind === "sender-key" &&
@@ -453,8 +459,21 @@ function EncryptedWebMessages({
     [members, setMembers] = useState<string[]>([]),
     [event, setEvent] = useState("");
   const [body, setBody] = useState(""),
-    [disappear, setDisappear] = useState(false);
+    [disappear, setDisappear] = useState<DisappearTimer>("off");
   const [confirmations, setConfirmations] = useState<Record<string, string>>({});
+  const [copiedFingerprint, setCopiedFingerprint] = useState(false);
+  const [addMemberId, setAddMemberId] = useState("");
+  const [reportTarget, setReportTarget] = useState<{
+    groupId: string;
+    messageId: string;
+    senderId: string;
+    senderName: string;
+    excerpt: string;
+  } | null>(null);
+  const [reportReason, setReportReason] = useState<string>("");
+  const [reportNote, setReportNote] = useState("");
+  const [reportConsent, setReportConsent] = useState(false);
+  const [reportStatus, setReportStatus] = useState("");
   const [busy, setBusy] = useState(false),
     [sending, setSending] = useState("");
   const [error, setError] = useState(""),
@@ -632,7 +651,8 @@ function EncryptedWebMessages({
     setSelected(g.id);
     setTab(g.kind === "public" ? "Event Rooms" : "Encrypted Chats");
     setBody("");
-    setDisappear(false);
+    setDisappear("off");
+    setAddMemberId("");
     setConfirmations({});
   };
   const visibleGroup =
@@ -914,11 +934,12 @@ function EncryptedWebMessages({
                   Disappearing messages
                   <select
                     aria-label="Disappearing messages"
-                    value={disappear ? "24h" : "off"}
-                    onChange={(e) => setDisappear(e.target.value === "24h")}
+                    value={disappear}
+                    onChange={(e) => setDisappear(e.target.value as DisappearTimer)}
                   >
                     <option value="off">Off</option>
                     <option value="24h">24 hours locally</option>
+                    <option value="7d">7 days locally</option>
                   </select>
                 </label>
               )}
@@ -998,6 +1019,13 @@ function EncryptedWebMessages({
                             <time dateTime={new Date(m.createdAt).toISOString()}>
                               {timeAgo(new Date(m.createdAt).toISOString())}
                             </time>
+                            {m.expiresAt !== null && (
+                              <span>
+                                {m.expiresAt - m.createdAt > 86400000
+                                  ? "Disappears (7d)"
+                                  : "Disappears (24h)"}
+                              </span>
+                            )}
                             {sent && (
                               <span>
                                 {encryptedDeliveryStatus(
@@ -1007,6 +1035,27 @@ function EncryptedWebMessages({
                                   clock,
                                 )}
                               </span>
+                            )}
+                            {!sent && sender && (
+                              <button
+                                type="button"
+                                className="sx-messageButton"
+                                onClick={() => {
+                                  setReportTarget({
+                                    groupId: visibleGroup.id,
+                                    messageId: m.id,
+                                    senderId: sender.id,
+                                    senderName: sender.name,
+                                    excerpt: m.body.slice(0, 1200),
+                                  });
+                                  setReportReason(REPORT_REASONS[0]);
+                                  setReportNote("");
+                                  setReportConsent(false);
+                                  setReportStatus("");
+                                }}
+                              >
+                                Report message
+                              </button>
                             )}
                           </footer>
                         </article>
@@ -1189,16 +1238,28 @@ function EncryptedWebMessages({
               <h3>Your device fingerprint</h3>
               <p>Compare through a trusted channel.</p>
               <code>{fingerprint(device.bundle)}</code>
+              <button
+                type="button"
+                className="sx-messageButton"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(fingerprint(device.bundle)).then(() => {
+                    setCopiedFingerprint(true);
+                    setTimeout(() => setCopiedFingerprint(false), 2000);
+                  });
+                }}
+              >
+                {copiedFingerprint ? "Fingerprint copied" : "Copy fingerprint"}
+              </button>
             </section>
           )}
           <p>
-            Delivery is confirmed only when every recipient device acknowledges. Queued messages may
-            expire or be lost; keep recipients online. Unconfirmed sends need a new explicit Send.
-            Receipts are not restored after reloading.
+            Offline recipients receive queued ciphertext for up to 14 days before auto-expiry.
+            Delivery is confirmed when every recipient device acknowledges and saved locally on this
+            browser. Unconfirmed sends need a new explicit Send.
           </p>
           <p>
-            The 24-hour timer removes a message from local history. It does not guarantee deletion
-            of copies elsewhere.
+            Disappearing timers (24 hours or 7 days) remove messages from local history. They do not
+            guarantee deletion of copies elsewhere.
           </p>
           {visibleGroup?.kind === "public" && (
             <p>This public room is not private. Device identities are not verified out of band.</p>
@@ -1247,9 +1308,48 @@ function EncryptedWebMessages({
             <section>
               <h3>Members</h3>
               <p>
-                Report a member using their profile. Reporting individual encrypted messages is not
-                available yet.
+                Report an individual message from its bubble (only the single excerpt you confirm is
+                shared), or report/block a member below.
               </p>
+              {ready &&
+                session &&
+                visibleGroup.kind !== "dm" &&
+                visibleGroup.kind !== "public" &&
+                visibleGroup.owner_profile_id === me.id && (
+                  <div className="sx-messageMember">
+                    <label className="sx-messageField">
+                      Add squad member
+                      <select
+                        aria-label="Add squad member"
+                        value={addMemberId}
+                        onChange={(e) => setAddMemberId(e.target.value)}
+                      >
+                        <option value="">Choose a contact</option>
+                        {contacts
+                          .filter((c) => !visibleGroup.members.some((m) => m.id === c.id))
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      className="sx-messageButton"
+                      disabled={busy || !addMemberId}
+                      onClick={() =>
+                        void act(async () => {
+                          await session.add(visibleGroup.id, addMemberId);
+                          setAddMemberId("");
+                          await sync();
+                        })
+                      }
+                    >
+                      Add member
+                    </button>
+                  </div>
+                )}
               {visibleGroup.members
                 .filter((m) => m.id !== me.id)
                 .map((m) => (
@@ -1397,6 +1497,79 @@ function EncryptedWebMessages({
             </button>
           )}
           {error && <p role="alert">{error}</p>}
+        </MessageDialog>
+      )}
+      {reportTarget && (
+        <MessageDialog title="Report encrypted message" close={() => setReportTarget(null)}>
+          <p>
+            Only this single message from <strong>{reportTarget.senderName}</strong> and your note
+            will be sent to TNGO moderation. Your other encrypted messages stay private on your
+            device.
+          </p>
+          <blockquote className="sx-messageNotice">{reportTarget.excerpt}</blockquote>
+          {reportStatus ? (
+            <p role="status">{reportStatus}</p>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!reportConsent || busy) return;
+                void act(async () => {
+                  await socialApi("reports", {
+                    targetType: "encrypted_message",
+                    targetId: reportTarget.senderId,
+                    groupId: reportTarget.groupId,
+                    messageId: reportTarget.messageId,
+                    reason: reportReason || REPORT_REASONS[0],
+                    excerpt: reportTarget.excerpt,
+                    details: reportNote,
+                    consent: true,
+                  });
+                  setReportStatus("Reported to TNGO moderation. Thank you.");
+                });
+              }}
+            >
+              <label className="sx-messageField">
+                Reason
+                <select
+                  aria-label="Report reason"
+                  value={reportReason || REPORT_REASONS[0]}
+                  onChange={(e) => setReportReason(e.target.value)}
+                >
+                  {REPORT_REASONS.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="sx-messageField">
+                Optional note
+                <textarea
+                  value={reportNote}
+                  maxLength={500}
+                  rows={2}
+                  onChange={(e) => setReportNote(e.target.value)}
+                />
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={reportConsent}
+                  onChange={(e) => setReportConsent(e.target.checked)}
+                />{" "}
+                I choose to share this message excerpt with TNGO moderation
+              </label>
+              <button
+                type="submit"
+                className="sx-messageButton"
+                data-primary="true"
+                disabled={busy || !reportConsent}
+              >
+                Submit report
+              </button>
+            </form>
+          )}
         </MessageDialog>
       )}
     </section>

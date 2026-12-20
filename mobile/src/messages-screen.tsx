@@ -1,18 +1,27 @@
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppState, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { getRandomBytes } from "expo-crypto";
+import { getRandomBytes, randomUUID } from "expo-crypto";
 import { useAuth } from "@clerk/expo";
 import { Copy } from "./foundations.tsx";
 import { ReportButton, SocialStatus } from "./social-screens.tsx";
 import { usePublicResource } from "./public-resource.ts";
-import { parseSocialFeed, socialId, type SocialApi } from "./social-data.ts";
+import {
+  parseSocialFeed,
+  reportReasons,
+  socialCreated,
+  socialId,
+  type SocialApi,
+} from "./social-data.ts";
 import { createE2eeTransport, parseMessageHistory, parseMessageInbox } from "./messages-data.ts";
 import { useThemeColors, useThemeMode } from "./theme.ts";
 import {
   createE2eeSession,
+  encryptedDeliveryStatus,
   fingerprint,
+  type AccountE2eeState,
   type DeviceSecrets,
+  type DisappearTimer,
   type GroupMetadata,
   type LocalHistoryItem,
 } from "./e2ee-crypto.ts";
@@ -31,6 +40,7 @@ type InboxState = {
   phase: "loading" | "ready" | "unavailable" | "error" | "paused";
   accountId: string | null;
   device: DeviceSecrets | null;
+  accountState: AccountE2eeState | null;
   groups: GroupMetadata[];
   history: LocalHistoryItem[];
   pins: Record<string, string>;
@@ -44,6 +54,7 @@ const emptyInbox = (): InboxState => ({
   phase: "loading",
   accountId: null,
   device: null,
+  accountState: null,
   groups: [],
   history: [],
   pins: {},
@@ -53,6 +64,17 @@ const emptyInbox = (): InboxState => ({
   error: "",
   sending: null,
 });
+
+function deliveryStatusLabel(
+  item: LocalHistoryItem,
+  accountState: AccountE2eeState | null,
+  now: number,
+) {
+  const status = encryptedDeliveryStatus(item, accountState, undefined, now);
+  if (status === "Delivered") return "Delivered";
+  if (status === "Queued") return "Queued";
+  return "Delivery unconfirmed";
+}
 
 /** View lifecycle only. All enrollment, verification and message operations use the existing client. */
 export function createMessagesController(transport: ReturnType<typeof createE2eeTransport>) {
@@ -87,7 +109,15 @@ export function createMessagesController(transport: ReturnType<typeof createE2ee
       const directory = await active.client.rooms();
       const devices = await active.client.devices();
       if (current(version))
-        update({ groups, history: data.history, pins: data.pins, directory, devices, error: "" });
+        update({
+          groups,
+          accountState: data,
+          history: data.history,
+          pins: data.pins,
+          directory,
+          devices,
+          error: "",
+        });
     } catch {
       if (current(version))
         update({
@@ -112,7 +142,7 @@ export function createMessagesController(transport: ReturnType<typeof createE2ee
       const value = await action(active.client);
       const data = await active.storage.read();
       if (!current(version)) return { ok: false };
-      update({ history: data.history, pins: data.pins });
+      update({ accountState: data, history: data.history, pins: data.pins });
       return { ok: true, value };
     } catch {
       if (current(version)) {
@@ -120,6 +150,7 @@ export function createMessagesController(transport: ReturnType<typeof createE2ee
           const data = await active.storage.read();
           if (current(version))
             update({
+              accountState: data,
               history: data.history,
               pins: data.pins,
               error: "The action could not be confirmed. Check your chat before trying again.",
@@ -130,6 +161,7 @@ export function createMessagesController(transport: ReturnType<typeof createE2ee
             runtime = null;
             update({
               phase: "error",
+              accountState: null,
               history: [],
               pins: {},
               groups: [],
@@ -204,7 +236,13 @@ export function createMessagesController(transport: ReturnType<typeof createE2ee
           client.close();
           return;
         }
-        update({ phase: "ready", device, history: data.history, pins: data.pins });
+        update({
+          phase: "ready",
+          device,
+          accountState: data,
+          history: data.history,
+          pins: data.pins,
+        });
         await refresh();
       } catch {
         client?.close();
@@ -218,7 +256,7 @@ export function createMessagesController(transport: ReturnType<typeof createE2ee
         }
       }
     },
-    async send(groupId: string, body: string, disappearing: boolean) {
+    async send(groupId: string, body: string, disappearing: boolean | DisappearTimer) {
       if (!runtime || working || state.phase !== "ready") return false;
       const previous = new Set(state.history.map((m) => m.id));
       update({ sending: { conversationId: groupId, body } });
@@ -328,16 +366,37 @@ function MessagesExperience({
   const [tab, setTab] = useState<"Chats" | "Events" | "Legacy">("Chats");
   const [selected, setSelected] = useState("");
   const [sheet, setSheet] = useState<
-    "new" | "dm" | "squad" | "security" | "manage" | "timer" | "attach" | "report" | null
+    | "new"
+    | "dm"
+    | "squad"
+    | "security"
+    | "manage"
+    | "timer"
+    | "attach"
+    | "report"
+    | "report-message"
+    | null
   >(peerId ? "dm" : null);
   const [name, setName] = useState(""),
     [members, setMembers] = useState<string[]>(peerId ? [peerId] : []),
     [event, setEvent] = useState("");
   const [body, setBody] = useState(""),
     [attachment, setAttachment] = useState(sharedFlareId ?? "");
-  const [timer, setTimer] = useState(false),
+  const [timer, setTimer] = useState<DisappearTimer>("off"),
     [confirmation, setConfirmation] = useState<Record<string, string>>({}),
     [reset, setReset] = useState(false);
+  const [reportMessage, setReportMessage] = useState<{
+    groupId: string;
+    messageId: string;
+    senderId: string;
+    senderName: string;
+    excerpt: string;
+  } | null>(null);
+  const [reportReason, setReportReason] = useState<string>(reportReasons[0]);
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportConsent, setReportConsent] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportFeedback, setReportFeedback] = useState("");
   const [search, setSearch] = useState("");
   const inbox = usePublicResource(
     useCallback(
@@ -369,7 +428,7 @@ function MessagesExperience({
     setSelected(g.id);
     setTab(g.kind === "public" ? "Events" : "Chats");
     setBody("");
-    setTimer(false);
+    setTimer("off");
     setSheet(null);
   };
   const create = async (kind: "dm" | "squad") => {
@@ -502,7 +561,7 @@ function MessagesExperience({
               )}
               <MessageButton label="Security & Devices" onPress={() => setSheet("security")} />
               <MessageButton
-                label={`Disappearing: ${timer ? "24h" : "Off"}`}
+                label={`Disappearing: ${timer === "off" ? "Off" : timer}`}
                 onPress={() => setSheet("timer")}
                 icon="timer"
               />
@@ -519,14 +578,43 @@ function MessagesExperience({
               .filter(
                 (m) => m.conversationId === group.id && (m.expiresAt === null || m.expiresAt > now),
               )
-              .map((m) => (
-                <MessageBubble
-                  key={`${m.senderDeviceId}:${m.id}`}
-                  item={m}
-                  own={m.senderDeviceId === secure.device?.bundle.deviceId}
-                  flare={flare}
-                />
-              ))}
+              .map((m) => {
+                const own = m.senderDeviceId === secure.device?.bundle.deviceId;
+                const sender = group.members.find((member) =>
+                  group.devices.some(
+                    (d) => d.deviceId === m.senderDeviceId && d.profileId === member.id,
+                  ),
+                );
+                return (
+                  <MessageBubble
+                    key={`${m.senderDeviceId}:${m.id}`}
+                    item={m}
+                    own={own}
+                    statusLabel={
+                      own ? deliveryStatusLabel(m, secure.accountState, now) : "Received"
+                    }
+                    onReport={
+                      !own && sender
+                        ? () => {
+                            setReportMessage({
+                              groupId: group.id,
+                              messageId: m.id,
+                              senderId: sender.id,
+                              senderName: sender.name,
+                              excerpt: m.body.slice(0, 1200),
+                            });
+                            setReportReason(reportReasons[0]);
+                            setReportDetails("");
+                            setReportConsent(false);
+                            setReportFeedback("");
+                            setSheet("report-message");
+                          }
+                        : undefined
+                    }
+                    flare={flare}
+                  />
+                );
+              })}
             {!secure.history.some(
               (m) => m.conversationId === group.id && (m.expiresAt === null || m.expiresAt > now),
             ) && <Copy muted>No messages on this device yet.</Copy>}
@@ -628,7 +716,11 @@ function MessagesExperience({
                     </Copy>
                     <Copy kind="small" muted>
                       {last
-                        ? `${new Date(last.createdAt).toLocaleString()} · ${last.senderDeviceId === secure.device?.bundle.deviceId ? "Delivery unconfirmed" : "Received"}`
+                        ? `${new Date(last.createdAt).toLocaleString()} · ${
+                            last.senderDeviceId === secure.device?.bundle.deviceId
+                              ? deliveryStatusLabel(last, secure.accountState, now)
+                              : "Received"
+                          }`
                         : "Encrypted"}
                     </Copy>
                   </View>
@@ -699,11 +791,13 @@ function MessagesExperience({
                   ? "Attach Flare"
                   : sheet === "report"
                     ? "Report a member"
-                    : sheet === "dm"
-                      ? "New Encrypted DM"
-                      : sheet === "squad"
-                        ? "New Squad Group"
-                        : "New message"
+                    : sheet === "report-message"
+                      ? "Report encrypted message"
+                      : sheet === "dm"
+                        ? "New Encrypted DM"
+                        : sheet === "squad"
+                          ? "New Squad Group"
+                          : "New message"
         }
         close={() => {
           setSheet(null);
@@ -780,22 +874,28 @@ function MessagesExperience({
             <Copy>Applies to new messages you send. Recipients can still save copies.</Copy>
             <MessageButton
               label="Off"
-              selected={!timer}
+              selected={timer === "off"}
               onPress={() => {
-                setTimer(false);
+                setTimer("off");
                 setSheet(null);
               }}
             />
             <MessageButton
               label="24h"
-              selected={timer}
+              selected={timer === "24h"}
               onPress={() => {
-                setTimer(true);
+                setTimer("24h");
                 setSheet(null);
               }}
             />
-            <MessageButton label="7d" disabled onPress={() => {}} />
-            <Copy muted>Seven-day expiry is not available in this build.</Copy>
+            <MessageButton
+              label="7d"
+              selected={timer === "7d"}
+              onPress={() => {
+                setTimer("7d");
+                setSheet(null);
+              }}
+            />
           </>
         )}
         {sheet === "attach" && (
@@ -820,8 +920,8 @@ function MessagesExperience({
         {sheet === "report" && (
           <>
             <Copy>
-              Reporting a member shares only the details you enter with TNGO moderation. Message
-              text is not attached automatically.
+              Report a member below, or tap Report on any individual received message to forward
+              only that single message excerpt with your consent.
             </Copy>
             {peers.map((member) => (
               <View key={member.id} style={{ gap: 8 }}>
@@ -829,6 +929,80 @@ function MessagesExperience({
                 <ReportButton api={api} type="profile" id={member.id} />
               </View>
             ))}
+          </>
+        )}
+        {sheet === "report-message" && reportMessage && (
+          <>
+            <Copy>
+              Only this single message from {reportMessage.senderName} and your note will be sent to
+              TNGO moderation. Your other encrypted messages stay private on your device.
+            </Copy>
+            <View style={{ padding: 12, backgroundColor: colors.raised, borderRadius: 6 }}>
+              <Copy>{reportMessage.excerpt}</Copy>
+            </View>
+            {!!reportFeedback ? (
+              <Copy>{reportFeedback}</Copy>
+            ) : (
+              <>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {reportReasons.map((item) => (
+                    <MessageButton
+                      key={item}
+                      label={item}
+                      selected={reportReason === item}
+                      onPress={() => setReportReason(item)}
+                    />
+                  ))}
+                </View>
+                <MessageInput
+                  label="Optional note"
+                  value={reportDetails}
+                  onChange={setReportDetails}
+                  maxLength={500}
+                  multiline
+                />
+                <MessageButton
+                  label={
+                    reportConsent
+                      ? "Confirmed: share this message excerpt"
+                      : "I choose to share this message excerpt"
+                  }
+                  selected={reportConsent}
+                  onPress={() => setReportConsent((v) => !v)}
+                />
+                <MessageButton
+                  label="Submit message report"
+                  primary
+                  disabled={reportBusy || !reportConsent}
+                  onPress={() => {
+                    setReportBusy(true);
+                    void api
+                      .request("/api/social/reports", socialCreated, {
+                        body: {
+                          targetType: "encrypted_message",
+                          targetId: socialId(reportMessage.senderId),
+                          groupId: reportMessage.groupId,
+                          messageId: reportMessage.messageId,
+                          reason: reportReason,
+                          excerpt: reportMessage.excerpt,
+                          details: reportDetails,
+                          consent: true,
+                        },
+                        idempotencyKey: randomUUID(),
+                      })
+                      .then(() => {
+                        setReportFeedback("Reported to TNGO moderation. Thank you.");
+                      })
+                      .catch(() => {
+                        setReportFeedback("Report could not be submitted. Please retry.");
+                      })
+                      .finally(() => {
+                        setReportBusy(false);
+                      });
+                  }}
+                />
+              </>
+            )}
           </>
         )}
         {sheet === "manage" && group && (
@@ -853,11 +1027,32 @@ function MessagesExperience({
                 )}
               </View>
             ))}
-            <MessageButton label="Add member" disabled onPress={() => {}} />
-            <Copy muted>
-              Adding members to an existing squad is not available in this build. Choose members
-              when creating a new squad.
-            </Copy>
+            {ownProfile === group.owner_profile_id && (
+              <>
+                <Copy kind="title">Add member</Copy>
+                <Copy muted>
+                  Adding a member rotates group encryption keys automatically. Compare their device
+                  fingerprint in Security &amp; Devices before sending.
+                </Copy>
+                {(inbox.data?.contacts ?? [])
+                  .filter((c) => !group.members.some((m) => m.id === c.id))
+                  .map((contact) => (
+                    <MessageButton
+                      key={contact.id}
+                      label={`Add ${contact.name}`}
+                      disabled={secure.busy}
+                      onPress={() => {
+                        void controller
+                          .act((client) => client.add(group.id, contact.id))
+                          .then(() => controller.refresh());
+                      }}
+                    />
+                  ))}
+                {!(inbox.data?.contacts ?? []).some(
+                  (c) => !group.members.some((m) => m.id === c.id),
+                ) && <Copy muted>All mutual contacts are already in this squad.</Copy>}
+              </>
+            )}
           </>
         )}
         {sheet === "security" && (
@@ -969,8 +1164,8 @@ function MessagesExperience({
               </View>
             ))}
             <Copy muted>
-              Delivery receipts are not available in this build. “Delivery unconfirmed” does not
-              mean a recipient received the message.
+              Offline devices receive queued ciphertext for up to 14 days. “Delivered” appears once
+              every recipient device acknowledges and is saved locally on this device.
             </Copy>
             <SecurityExplainerScreen mode={mode} />
             {!!secure.accountId && (
@@ -1090,14 +1285,24 @@ function LegacyArchive({ api, profile, flare }: Pick<Props, "api" | "profile" | 
 function MessageBubble({
   item,
   own,
+  statusLabel,
+  onReport,
   flare,
 }: {
   item: LocalHistoryItem;
   own: boolean;
+  statusLabel?: string;
+  onReport?: () => void;
   flare: (id: string) => void;
 }) {
   const colors = useThemeColors();
   const match = item.body.match(/(?:^|\n)https:\/\/tngo\.tv\/social\/flares\/([A-Za-z0-9_-]+)$/);
+  const expiryLabel =
+    item.expiresAt !== null
+      ? item.expiresAt - item.createdAt > 86400000
+        ? " · Disappears (7d)"
+        : " · Disappears (24h)"
+      : "";
   return (
     <View style={{ alignItems: own ? "flex-end" : "flex-start", gap: 4 }}>
       <View
@@ -1113,8 +1318,10 @@ function MessageBubble({
         {match && <MessageButton label="Open Flare" onPress={() => flare(match[1])} />}
         <Copy kind="small" muted>
           {new Date(item.createdAt).toLocaleTimeString()} ·{" "}
-          {own ? "Delivery unconfirmed" : "Received"}
+          {statusLabel ?? (own ? "Delivery unconfirmed" : "Received")}
+          {expiryLabel}
         </Copy>
+        {!own && onReport && <MessageButton label="Report message" onPress={onReport} />}
       </View>
     </View>
   );

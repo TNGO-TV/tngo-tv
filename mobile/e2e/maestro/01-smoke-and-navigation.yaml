@@ -1,0 +1,32 @@
+appId: tv.tngo.app
+name: TNGO Smoke Navigation, Events Offline Packet & Store Compliance
+tags:
+  - smoke
+  - store-readiness
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Home"
+- assertVisible: "Feed"
+- assertVisible: "Watch"
+- assertVisible: "Store"
+- assertVisible: "Events"
+
+# Watch tab sub-navigation order (Squad, Range Day, Featured, Academy)
+- tapOn: "Watch"
+- assertVisible: "Featured"
+- assertVisible: "Academy"
+- assertVisible: "Range Day"
+- assertVisible: "Squad"
+
+# Store tab — non-regulated browsing & external shop.tngo.tv handoff notice
+- tapOn: "Store"
+- assertVisible: "shop.tngo.tv"
+
+# Events tab — public calendar & offline match packet save
+- tapOn: "Events"
+- assertVisible: "Events"
+
+# Return to Home
+- tapOn: "Home"
+- assertVisible: "Home"

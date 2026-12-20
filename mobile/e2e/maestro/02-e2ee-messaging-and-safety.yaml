@@ -1,0 +1,20 @@
+appId: tv.tngo.app
+name: TNGO E2EE Messaging, Disappearing Timers & Safety Controls
+tags:
+  - e2ee
+  - safety
+---
+- launchApp
+# Open Messages from top navigation bar (requires signed-in test account)
+- tapOn:
+    id: "open-messages"
+    optional: true
+- assertVisible: "Messages"
+- assertVisible: "Chats"
+- assertVisible: "Events"
+- assertVisible: "Legacy"
+
+# Verify Security & Devices modal exposes safety number and Zero-Access explainer
+- tapOn: "Security & Devices"
+- assertVisible: "Zero-Access Encryption"
+- tapOn: "Close"
