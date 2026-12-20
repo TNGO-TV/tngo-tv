@@ -466,6 +466,7 @@ test("alternate contact fields and private filenames never reach operational rev
     {
       ...valid,
       accountUserId: "trigger:forged",
+      sampleVideoUrl: "https://vimeo.com/123456789",
       alternateEmail: "alternate@privacy.invalid",
       alternatePhone: "+12025550124",
       contactDetails: { mail: "nested@privacy.invalid" },
@@ -486,11 +487,14 @@ test("alternate contact fields and private filenames never reach operational rev
     /sam@example|alternate@|nested@|12025550124|555 0100|forged/i,
   );
   assert.equal(JSON.parse(application.payload_json).experience, valid.experience);
+  assert.equal(JSON.parse(application.payload_json).sampleVideoUrl, "https://vimeo.com/123456789");
   assert.equal(JSON.parse(application.attachments_json)[0].name, "certification-1.pdf");
   for (const change of [
     { experience: "Reach alternate@privacy.invalid for details" },
     { credentials: "Call +12025550124 for details" },
     { socialLinks: "https://example.invalid/?email=alternate%40privacy.invalid" },
+    { sampleVideoUrl: "https://vimeo.com/123456789?phone=12025550124" },
+    { sampleVideoUrl: "https://alternate%40privacy.invalid@vimeo.com/123456789" },
   ])
     await assert.rejects(
       () =>

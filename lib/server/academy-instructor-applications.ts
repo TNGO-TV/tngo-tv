@@ -14,6 +14,7 @@ import {
   vaultExecutiveContact,
   validateVaultContactInput,
   ExecutiveVaultError,
+  type ExecutiveVaultEnvironment,
 } from "./executive-contact-vault";
 
 const contactTermsVersion = "2026-12-20";
@@ -32,6 +33,10 @@ function requireContactFreeReview(value: unknown, field = "application"): void {
     } catch {
       /* Still inspect the original text. */
     }
+    // A numeric Vimeo video identifier is a media reference, not a contact field.
+    // This narrow exception excludes userinfo, queries and fragments entirely.
+    if (field === "sampleVideoUrl" && /^https:\/\/(?:www\.)?vimeo\.com\/[0-9]{6,12}\/?$/.test(text))
+      return;
     if (
       /[^\s@]+@[^\s@]+\.[^\s@]+/.test(text) ||
       /(?:\+\d[\d\s().-]{5,}\d|\b(?:\d[ ().-]?){7,15}\b)/.test(text)
@@ -163,7 +168,7 @@ export async function createInstructorApplication(
     preparedFiles.push({ bytes, type: file.type, extension });
   }
   await academyLeadRateLimit(accountUserId);
-  const receipt = await vaultExecutiveContact(env, contact);
+  const receipt = await vaultExecutiveContact(env as ExecutiveVaultEnvironment, contact);
   if (
     receipt.vaulted !== true ||
     receipt.termsVersion !== contactTermsVersion ||
