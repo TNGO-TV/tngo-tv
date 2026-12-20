@@ -20,7 +20,7 @@ This checklist is preparation, not a legal classification or a store declaration
       `x-tngo-account-scope`. Do not bypass these protections or equate a website link
       with working native deletion.
 - [ ] The messaging/E2EE owner provides `clearLocalData`, wiping account-scoped keys and caches, and
-      verifies account-switch isolation. Pass the real Clerk sign-out callback. Confirm
+      verifies account-switch isolation. Pass the real Trigger sign-out callback. Confirm
       a deleted result before cleanup; pending, malformed and failed responses must
       never display deletion success. Test cancellation, rapid repeats, failed cleanup,
       sign-out failure and retry using disposable accounts on an authorized test service.
@@ -99,8 +99,8 @@ existing variant. Do not change identifiers to evade store identity requirements
 - [ ] Release owner links the intended Expo project, configures the `mobile-release`
       GitHub environment and its access controls, and provisions signing credentials
       through approved provider tooling. No credentials are collected in this task.
-- [ ] Supply the intended Clerk publishable key via the environment variable
-      `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, verify its instance and services, and reconcile
+- [ ] Supply the intended Trigger registered customer native client ID via the environment variable
+      `EXPO_PUBLIC_TRIGGER_CLIENT_ID`, verify its instance and services, and reconcile
       remote version counters with existing store builds before auto-incrementing.
 - [ ] Review workflow dispatch platform/profile pair and exact source ref. The new
       manual workflow runs TypeScript, lint and tests before EAS, freezes credentials,
@@ -136,7 +136,7 @@ binary was signed, installed, uploaded or accepted.
       No claim of complete aggregated manifest coverage is made without a native archive.
 - [ ] Produce the archive's privacy report and reconcile required-reason API use
       with Apple documentation. No empty collection/tracking declarations are added
-      as a substitute for a data-flow audit. Inventory Clerk, PostHog, messaging,
+      as a substitute for a data-flow audit. Inventory Trigger, PostHog, messaging,
       media upload, diagnostics and every release SDK, including settings enabled by
       the backend. Record collection, purposes, retention, sharing and deletion for
       both Apple App Privacy and Google Play Data safety. Do not declare “no data
@@ -193,3 +193,5 @@ Sources: [Apple encryption export guidance](https://developer.apple.com/document
 
 Official sources checked 19 December 2026. Recheck them at submission. Completion
 of a checklist is not Apple/Google acceptance or legal compliance certification.
+
+Native Trigger readiness and account deletion are independently disabled by default. Complete the gates in [TRIGGER-AUTH.md](TRIGGER-AUTH.md) before enabling either; a vault purge alone does not confirm identity-provider deletion.

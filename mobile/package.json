@@ -14,7 +14,6 @@
     "lint": "eslint --config eslint.config.mjs src"
   },
   "dependencies": {
-    "@clerk/expo": "^4.6.6",
     "@noble/ciphers": "2.5.0",
     "@noble/curves": "2.5.1",
     "@noble/hashes": "2.5.1",
@@ -35,10 +34,14 @@
     "expo-system-ui": "~56.0.5",
     "expo-video": "~56.1.4",
     "expo-web-browser": "~56.0.6",
+    "jose": "6.3.1",
     "posthog-react-native": "^4.81.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.85.3",
+    "react-native-nitro-modules": "0.35.0",
+    "react-native-quick-base64": "3.0.0",
+    "react-native-quick-crypto": "1.1.11",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-svg": "15.15.4",
@@ -48,8 +51,10 @@
     "@types/react": "~19.2.0",
     "@typescript-eslint/eslint-plugin": "8.59.3",
     "@typescript-eslint/parser": "8.59.3",
+    "esbuild": "0.28.2",
     "eslint": "9.39.4",
     "eslint-plugin-react-hooks": "7.1.1",
+    "react-test-renderer": "^19.2.3",
     "typescript": "~6.0.3"
   },
   "engines": {

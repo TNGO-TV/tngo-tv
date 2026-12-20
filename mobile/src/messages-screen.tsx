@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore 
 import { AppState, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { getRandomBytes, randomUUID } from "expo-crypto";
-import { useAuth } from "@clerk/expo";
+import { useTriggerAuth } from "./trigger-auth.tsx";
 import { Copy } from "./foundations.tsx";
 import { ReportButton, SocialStatus } from "./social-screens.tsx";
 import { usePublicResource } from "./public-resource.ts";
@@ -307,7 +307,7 @@ type Props = {
   flare: (id: string) => void;
 };
 export function MessagesScreen(props: Props) {
-  const { getToken, userId } = useAuth();
+  const { getToken, userId } = useTriggerAuth();
   if (!userId)
     return (
       <View style={{ padding: 20 }}>
