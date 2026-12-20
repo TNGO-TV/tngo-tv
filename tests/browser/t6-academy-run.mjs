@@ -65,7 +65,7 @@ try {
   stage = "instructor application";
   await visit(learner, "/academy/teach");
   const form = learner.getByRole("form", { name: "Instructor application" });
-  await form.getByLabel("Name", { exact: true }).fill(title);
+  await form.getByLabel("Name", { exact: true }).fill("Academy Instructor Candidate");
   await form.getByLabel("Email", { exact: true }).fill(email);
   await form.getByLabel("Phone", { exact: true }).fill("+12025550100");
   await form.getByLabel("Country / region").fill("United States");
