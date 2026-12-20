@@ -4,6 +4,8 @@ import { triggerConfiguration, verifyTriggerJwt } from "./trigger-customer";
 import { readTriggerWebSession, type TriggerWebEnvironment } from "./trigger-web-auth";
 import { withCustomerContext } from "./customer-context";
 
+const CUSTOMER_ORIGINS = ["https://tngo.tv", "https://shop.tngo.tv"];
+
 function isViewerPath(pathname: string) {
   return (
     ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname) ||
@@ -49,8 +51,7 @@ export async function handleCustomerAuthentication(
     );
   const path = new URL(request.url).pathname;
   if (!isCustomerPath(path) || path.startsWith("/api/auth/")) return anonymous();
-  if (!["https://tngo.tv", "https://shop.tngo.tv"].includes(new URL(request.url).origin))
-    return anonymous();
+  if (!CUSTOMER_ORIGINS.includes(new URL(request.url).origin)) return anonymous();
   const config = typeof triggerConfiguration === "function" ? triggerConfiguration(env) : null;
   if (!config) return anonymous();
   const reservedBearer =

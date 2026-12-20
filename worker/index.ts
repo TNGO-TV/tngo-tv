@@ -345,4 +345,4 @@ export { EphemeralMessageRelay } from "../lib/server/social-messages";
 
 export default worker;
 
-export { TriggerAuthState } from "../lib/server/trigger-web-auth";
+export { TriggerAuthState } from "../lib/server/trigger-auth-state";
