@@ -1,4 +1,7 @@
-import { isolatedTriggerBoundary } from "./support/trigger-identity-fixture.mjs";
+import {
+  isolatedTriggerBoundary,
+  triggerFixtureLogin,
+} from "./support/trigger-identity-fixture.mjs";
 import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -72,7 +75,7 @@ test("Worker billing paths authenticate before actual migrated-D1 route dispatch
     "/api/webhooks/stripe-academy",
   ])
     assert.equal(boundary.isCustomerPath(path), false, path);
-  const replacement = await identity.session("user_Billing");
+  const replacement = await triggerFixtureLogin(identity.dispatch, identity.issuer, "user_Billing");
   const req = new Request("https://tngo.tv/api/billing/bookings", {
     method: "POST",
     headers: { "content-type": "application/json", cookie: replacement.cookie },

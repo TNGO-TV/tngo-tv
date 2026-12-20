@@ -1,15 +1,11 @@
 import { logError } from "../../../../lib/server/log";
 import { accountScopeMatches } from "../../../../lib/server/account-scope";
 import {
-  deleteTriggerIdentity,
+  completeTriggerAccountErasure,
   clearTriggerCookies,
   revokeTriggerWebSession,
   type TriggerWebEnvironment,
 } from "../../../../lib/server/trigger-web-auth";
-import {
-  purgeExecutiveContact,
-  type ExecutiveVaultEnvironment,
-} from "../../../../lib/server/executive-contact-vault";
 import { env } from "cloudflare:workers";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
@@ -63,27 +59,8 @@ export async function POST(request: Request) {
     // Keep the full opaque subject through each external acknowledgement.
     const result = await requestAccountDeletion(getD1(), user, async (accountUserId) => {
       if (accountUserId !== user.accountUserId) throw new Error("Identity mismatch");
-      const vault = await purgeExecutiveContact(
-        env as ExecutiveVaultEnvironment,
-        user.accountUserId,
-        async (input, init) => {
-          try {
-            // workerd requires a separate flag for redirect:"error". A manual
-            // request plus explicit rejection preserves the no-follow boundary
-            // without changing production compatibility configuration.
-            const response = await fetch(input, { ...init, redirect: "manual" });
-            if (response.status >= 300 && response.status < 400)
-              throw new Error("Vault redirects are refused");
-            return response;
-          } catch (error) {
-            logError("public.account.vault-purge", error, { request, status: 503 });
-            throw error;
-          }
-        },
-      );
-      if (!vault.purged) throw new Error("Contact purge unconfirmed");
       await revokeTriggerWebSession(request, settings);
-      await deleteTriggerIdentity(settings, user.accountUserId);
+      return await completeTriggerAccountErasure(settings, accountUserId);
     });
     const headers = new Headers({ "cache-control": "private, no-store" });
     if (result.deleted) clearTriggerCookies(headers);

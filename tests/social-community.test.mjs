@@ -191,7 +191,7 @@ test("Rebuilt WebM removes metadata while retaining decodable 9:16 video", async
     await rm(folder, { recursive: true, force: true });
   }
 });
-test("Deletion webhook rejects replay/tampering and accepts an authentic signed event", async () => {
+test("pending issuer deletion contract refuses authentic legacy events, tampering and replay", async () => {
   const secret = Buffer.from("offline webhook signing key"),
     env = { CLERK_WEBHOOK_SECRET: "whsec_" + secret.toString("base64") },
     domain = await load("lib/domain/social.ts"),
@@ -210,13 +210,20 @@ test("Deletion webhook rejects replay/tampering and accepts an authentic signed 
       ),
     ).toString("base64"),
     headers = new Headers({ "svix-id": id, "svix-timestamp": at, "svix-signature": "v1," + sig });
-  await service.verifySocialAccountEvent(body, headers);
+  assert.equal(service.socialDeletionConfigured(), false);
+  await assert.rejects(
+    service.verifySocialAccountEvent(body, headers),
+    (e) => e.status === 503 && e.message === "ACCOUNT_DELETION_NOT_CONFIGURED",
+  );
   await assert.rejects(
     service.verifySocialAccountEvent(new TextEncoder().encode("{}"), headers),
-    (e) => e.status === 401,
+    (e) => e.status === 503 && e.message === "ACCOUNT_DELETION_NOT_CONFIGURED",
   );
   headers.set("svix-timestamp", "1000000000");
-  await assert.rejects(service.verifySocialAccountEvent(body, headers), (e) => e.status === 401);
+  await assert.rejects(
+    service.verifySocialAccountEvent(body, headers),
+    (e) => e.status === 503 && e.message === "ACCOUNT_DELETION_NOT_CONFIGURED",
+  );
 });
 test("Story publication rejects provider duration/shape violations and visibility honors blocks and expiry", async () => {
   const f = await setup();

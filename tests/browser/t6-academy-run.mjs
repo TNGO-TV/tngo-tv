@@ -51,6 +51,8 @@ async function write(page, path, action, predicate = () => true) {
       console.error("Academy write response code: " + code);
   }
   assert.ok(response.ok(), stage + " HTTP " + response.status());
+  if (fixture && path === "/api/academy/instructor-applications")
+    assert.ok(fixture.challenge.verified > 0);
   return response;
 }
 async function visit(page, url) {

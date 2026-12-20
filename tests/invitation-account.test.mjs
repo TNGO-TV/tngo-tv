@@ -7,6 +7,7 @@ class BrandStudioInputError extends Error {}
 async function fixture() {
   const raw = new DatabaseSync(":memory:");
   raw.exec(`PRAGMA foreign_keys=ON;
+ CREATE TABLE account_erasure_acknowledgements(account_user_id TEXT PRIMARY KEY,vault_purged_at TEXT,issuer_deleted_at TEXT,sessions_revoked_at TEXT,acknowledged_at TEXT);
  CREATE TABLE social_profiles(id TEXT PRIMARY KEY,account_user_id TEXT,name TEXT,bio TEXT,privacy TEXT,status TEXT,settings_json TEXT DEFAULT '{}',interests_json TEXT,updated_at TEXT);
  CREATE TABLE social_blocks(blocker_id TEXT,blocked_id TEXT);
  CREATE TABLE devices(user_email TEXT,status TEXT,updated_at TEXT,account_user_id TEXT);
@@ -77,6 +78,12 @@ async function fixture() {
     preferences = await load("lib/server/account-preferences.ts", { BrandStudioInputError });
   return { raw, db, deletion, preferences };
 }
+const acknowledged = async (accountUserId) => ({
+  accountUserId,
+  vaultPurged: true,
+  issuerDeleted: true,
+  sessionsRevoked: true,
+});
 const user = { accountUserId: "clerk:user_one", email: "one@fixture.invalid" };
 test("preferences synchronize privacy and notifications; unblock only affects own block", async () => {
   const f = await fixture();
@@ -126,8 +133,9 @@ test("deletion disables access before Clerk acknowledgement and retries without 
   let deletedId;
   await f.deletion.requestAccountDeletion(f.db, user, async (id) => {
     deletedId = id;
+    return acknowledged(id);
   });
-  assert.equal(deletedId, "user_one");
+  assert.equal(deletedId, user.accountUserId);
   assert.equal(
     f.raw.prepare("SELECT purge_after FROM account_deletions").get().purge_after,
     deadline,
@@ -141,7 +149,7 @@ test("deletion disables access before Clerk acknowledgement and retries without 
 });
 test("30-day private purge removes owned PII, preserves other accounts and never falsely marks full purge", async () => {
   const f = await fixture();
-  await f.deletion.requestAccountDeletion(f.db, user, async () => {});
+  await f.deletion.requestAccountDeletion(f.db, user, acknowledged);
   f.raw.prepare("INSERT INTO community_member_profiles VALUES(?)").run(user.accountUserId);
   assert.equal((await f.deletion.purgeAccountPrivateData(f.db, user.accountUserId)).purged, false);
   const result = await f.deletion.purgeAccountPrivateData(
@@ -173,7 +181,7 @@ test("JSON ZIP has valid local, central and end records and contains the expecte
 test("ordinary invited member purge removes raw identity and completes after Clerk deletion plus thirty days", async () => {
   const f = await fixture();
   f.raw.exec("DELETE FROM channel_memberships;DELETE FROM organization_memberships;");
-  await f.deletion.requestAccountDeletion(f.db, user, async () => {});
+  await f.deletion.requestAccountDeletion(f.db, user, acknowledged);
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
     user.accountUserId,
@@ -221,7 +229,7 @@ test("new Academy learner export and erasure cover related rows without exposing
   assert.equal(data.certificates.length, 1);
   assert.equal(data.course_reviews.length, 1);
   assert.ok(!JSON.stringify(data).includes("Other note"));
-  await f.deletion.requestAccountDeletion(f.db, user, async () => {});
+  await f.deletion.requestAccountDeletion(f.db, user, acknowledged);
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
     user.accountUserId,
@@ -247,7 +255,7 @@ test("unknown domain JSON containing personal data prevents a false completed pu
   f.raw.exec(
     'DELETE FROM channel_memberships;DELETE FROM organization_memberships;CREATE TABLE financial_evidence(payload_json TEXT);INSERT INTO financial_evidence VALUES(\'{"email":"one@fixture.invalid"}\');',
   );
-  await f.deletion.requestAccountDeletion(f.db, user, async () => {});
+  await f.deletion.requestAccountDeletion(f.db, user, acknowledged);
   const result = await f.deletion.purgeAccountPrivateData(
     f.db,
     user.accountUserId,
@@ -258,7 +266,7 @@ test("unknown domain JSON containing personal data prevents a false completed pu
   assert.equal(f.raw.prepare("SELECT purged_at FROM account_deletions").get().purged_at, null);
   f.raw.close();
 });
-test("purge batch retries a lost Clerk acknowledgement and treats an already deleted account as complete", async () => {
+test("purge batch does not accept a legacy 404 as vault and issuer acknowledgement", async () => {
   const f = await fixture();
   f.raw.exec("DELETE FROM channel_memberships;DELETE FROM organization_memberships;");
   await f.deletion.requestAccountDeletion(f.db, user, async () => {
@@ -273,10 +281,18 @@ test("purge batch retries a lost Clerk acknowledgement and treats an already del
     },
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
-  assert.equal(retried, "user_one");
-  assert.equal(result.clerkCompleted, 1);
-  assert.equal(result.purged, 1);
-  assert.equal(result.remaining, 0);
+  assert.equal(retried, user.accountUserId);
+  assert.equal(result.clerkCompleted, 0);
+  assert.equal(result.purged, 0);
+  assert.equal(result.remaining, 1);
+  const completed = await f.deletion.runAccountPurgeBatch(
+    f.db,
+    acknowledged,
+    new Date(Date.now() + 31 * 86400000).toISOString(),
+  );
+  assert.equal(completed.clerkCompleted, 1);
+  assert.equal(completed.purged, 1);
+  assert.equal(completed.remaining, 0);
   f.raw.close();
 });
 test("private account preference and notifications survive later Social onboarding", async () => {
@@ -345,7 +361,7 @@ test("account erasure completes against every real base migration and preserves 
         ...accountData,
         ...social,
       });
-    await deletion.requestAccountDeletion(f.db, member, async () => {});
+    await deletion.requestAccountDeletion(f.db, member, acknowledged);
     const result = await deletion.purgeAccountPrivateData(
       f.db,
       member.accountUserId,

@@ -1,3 +1,4 @@
+import { turnstileProviderFixture } from "../helpers/turnstile-provider-fixture.mjs";
 // A fresh instance of the compiled application for each paid-course walk.
 // Only Stripe uses a remote service. Session verification, video uploads and
 // signed playback run against disposable identity and media provider fixtures.
@@ -109,6 +110,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
   let origin;
   const vaultToken = randomBytes(24).toString("hex");
   const vaultedContacts = [];
+  const challenge = turnstileProviderFixture();
   const root = resolve("dist/server");
   const config = JSON.parse(await readFile(join(root, "wrangler.json"), "utf8"));
   assert.equal(config.d1_databases[0].database_id, "00000000-0000-4000-8000-000000000000");
@@ -182,6 +184,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
             TNGO_VAULT_URL: "https://vault.academy.test",
             TNGO_VAULT_INGEST_TOKEN: vaultToken,
             ...stripe,
+            ...challenge.bindings,
             STRIPE_TEST_CHECKOUT_ENABLED: "true",
             MUX_TOKEN_ID: "local",
             MUX_TOKEN_SECRET: "local",
@@ -228,6 +231,8 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
                   body: req.body ? await req.arrayBuffer() : undefined,
                 });
               }
+              if (url.origin === "https://challenges.cloudflare.com")
+                return challenge.outbound(req);
               if (url.origin === issuer.issuer) return issuer.fetch(req);
               if (url.origin === "https://api.mux.com") {
                 if (req.method === "POST" && url.pathname === "/video/v1/uploads") {
@@ -299,6 +304,9 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
     }
     async function configureContext(context, role) {
       assert.ok(roles.includes(role));
+      await challenge.configure(context, [
+        [/^\/api\/academy\/instructor-applications$/, "instructor_application"],
+      ]);
       const session = await triggerFixtureLogin(
         async (request) =>
           worker.dispatchFetch(request.url, {
@@ -356,7 +364,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         });
       });
     }
-    return { origin, video, databasePath, configureContext, vaultedContacts, close, browserOptions };
+    return { origin, video, databasePath, configureContext, vaultedContacts, close, browserOptions, challenge };
   } catch (error) {
     await close();
     throw error;

@@ -4,6 +4,7 @@ import { safeAccountReturnTo } from "../auth/customer";
 import { verifyTriggerJwt, type TriggerEnvironment } from "./trigger-customer";
 import {
   vaultExecutiveContact,
+  purgeExecutiveContact,
   validateVaultContactInput,
   type ExecutiveVaultEnvironment,
   type VaultContactInput,
@@ -253,6 +254,25 @@ export async function deleteTriggerIdentity(env: TriggerWebEnvironment, accountI
     result.sessionsRevoked !== true
   )
     throw new TriggerAuthError("TRIGGER_DELETION_UNCONFIRMED");
+}
+/** Retry the entire account-bound chain; a prior vault failure must never be
+ * skipped by the scheduler. No missing/404 identity endpoint counts as an ACK. */
+export async function completeTriggerAccountErasure(
+  env: TriggerWebEnvironment,
+  accountUserId: string,
+  fetchImpl: typeof fetch = fetch,
+) {
+  if (!/^trigger:[A-Za-z0-9._:-]{1,180}$/.test(accountUserId))
+    throw new TriggerAuthError("HISTORICAL_IDENTITY_UNMAPPED", 409);
+  const vault = await purgeExecutiveContact(env, accountUserId, async (input, init) => {
+    const response = await fetchImpl(input, { ...init, redirect: "manual" });
+    if (response.status >= 300 && response.status < 400)
+      throw new TriggerAuthError("VAULT_ERASURE_PENDING");
+    return response;
+  });
+  if (!vault.purged) throw new TriggerAuthError("VAULT_ERASURE_PENDING");
+  await deleteTriggerIdentity(env, accountUserId);
+  return { accountUserId, vaultPurged: true, issuerDeleted: true, sessionsRevoked: true };
 }
 export async function handleTriggerAuth(
   request: Request,

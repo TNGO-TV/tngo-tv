@@ -225,6 +225,7 @@ export async function personalProfileFixture() {
     snapshot,
     revoked,
     issuerAccounts: identity.issuer.users,
+    issueCurrentToken: (account) => identity.issuer.token("user_personal" + account),
     signIn,
     failReads(value) {
       readFailure = value;

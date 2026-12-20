@@ -28,7 +28,9 @@ export const billingText = (v: unknown, max = 200) =>
     ? v.trim()
     : fail("INVALID_INPUT");
 export const billingAccount = (v: unknown) =>
-  typeof v === "string" && /^clerk:user_[A-Za-z0-9]+$/.test(v) && v.length <= 200
+  typeof v === "string" &&
+  /^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/.test(v) &&
+  v.length <= 200
     ? v
     : fail("INVALID_ACCOUNT");
 const id = () => `bill_${crypto.randomUUID()}`;

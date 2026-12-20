@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import {
-  deleteTriggerIdentity,
+  completeTriggerAccountErasure,
   type TriggerWebEnvironment,
 } from "../../../../../lib/server/trigger-web-auth";
 import { getD1 } from "../../../../../db";
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!settings.TRIGGER_ACCOUNT_ADMIN)
     return Response.json({ error: "TRIGGER_DELETION_NOT_CONFIGURED" }, { status: 503 });
   return Response.json(
-    await runAccountPurgeBatch(getD1(), (id) => deleteTriggerIdentity(settings, id)),
+    await runAccountPurgeBatch(getD1(), (id) => completeTriggerAccountErasure(settings, id)),
     { headers: { "cache-control": "private, no-store" } },
   );
 }

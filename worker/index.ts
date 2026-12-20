@@ -327,8 +327,8 @@ const worker = {
           import("../lib/server/trigger-web-auth"),
           import("../lib/server/account-deletion"),
         ])
-          .then(([{ deleteTriggerIdentity }, { runAccountPurgeBatch }]) =>
-            runAccountPurgeBatch(env.DB, (id) => deleteTriggerIdentity(env, id)),
+          .then(([{ completeTriggerAccountErasure }, { runAccountPurgeBatch }]) =>
+            runAccountPurgeBatch(env.DB, (id) => completeTriggerAccountErasure(env, id)),
           )
           .catch(() => logError("cron.runAccountPurgeBatch", new Error("Identity purge pending"))),
       );

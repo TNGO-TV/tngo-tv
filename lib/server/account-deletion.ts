@@ -8,7 +8,7 @@ import {
 } from "./account-data";
 import { sha256Hex } from "./crypto";
 import { eraseSocialAccount } from "./social-account-deletion";
-/** Durable tombstone is committed before calling Clerk, allowing safe retries. */
+/** Durable app disablement precedes external erasure; retries retain the original deadline. */
 export async function requestAccountDeletion(
   db: D1Database,
   user: { accountUserId: string; email: string },
@@ -61,16 +61,19 @@ export async function purgeAccountPrivateData(
 ) {
   const row = await db
     .prepare(
-      "SELECT email FROM account_deletions WHERE account_user_id=? AND purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL",
+      "SELECT email FROM account_deletions WHERE account_user_id=? AND purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL AND EXISTS(SELECT 1 FROM account_erasure_acknowledgements a WHERE a.account_user_id=account_deletions.account_user_id)",
     )
     .bind(userId, at)
     .first<{ email: string }>();
   if (!row) return { purged: false };
   const tables = await accountTables(db);
+  // This subject-bound erasure receipt is control state, like the deletion
+  // tombstone; keep it until completion, then replace its opaque subject below.
+  tables.delete("account_erasure_acknowledgements");
   await eraseSocialAccount(userId);
   const invitations = await db
-    .prepare("SELECT id FROM invitations WHERE accepted_user_id=? OR email=?")
-    .bind(userId, row.email)
+    .prepare("SELECT id FROM invitations WHERE accepted_user_id=?")
+    .bind(userId)
     .all<{ id: string }>();
   if (tables.has("funnel_subjects"))
     for (const invite of invitations.results ?? [])
@@ -92,17 +95,8 @@ export async function purgeAccountPrivateData(
       ? [db.prepare(`DELETE FROM "${table}" WHERE ${scope.where}`).bind(...scope.values)]
       : [];
   });
-  statements.push(
-    db
-      .prepare("DELETE FROM invitations WHERE accepted_user_id=? OR email=?")
-      .bind(userId, row.email),
-  );
-  for (const key of [
-    `funnel:${userId}`,
-    `export:${userId}`,
-    `owner:invites:${row.email}`,
-    `waitlist:email:${await sha256Hex(row.email)}`,
-  ])
+  statements.push(db.prepare("DELETE FROM invitations WHERE accepted_user_id=?").bind(userId));
+  for (const key of [`funnel:${userId}`, `export:${userId}`])
     if (tables.has("invitation_rate_limits"))
       statements.push(db.prepare("DELETE FROM invitation_rate_limits WHERE key=?").bind(key));
   await db.batch(statements);
@@ -120,46 +114,71 @@ export async function purgeAccountPrivateData(
       .run();
     return { purged: false, privateDataPurged: true, pendingDomains: pending };
   }
-  await db
-    .prepare(
-      "UPDATE account_deletions SET account_user_id=?,email='',purged_at=?,failure=NULL WHERE account_user_id=? AND purged_at IS NULL",
-    )
-    .bind(redacted, at, userId)
-    .run();
+  await db.batch([
+    db
+      .prepare(
+        "UPDATE account_erasure_acknowledgements SET account_user_id=? WHERE account_user_id=?",
+      )
+      .bind(redacted, userId),
+    db
+      .prepare(
+        "UPDATE account_deletions SET account_user_id=?,email='',purged_at=?,failure=NULL WHERE account_user_id=? AND purged_at IS NULL",
+      )
+      .bind(redacted, at, userId),
+  ]);
   return { purged: true, privateDataPurged: true, pendingDomains: [] };
 }
 
-/** A 404 is an acknowledgement for a previously deleted Clerk user, making retries safe. */
+/** The historical function/column name is retained for compatibility. Completion
+ * requires explicit subject-bound vault AND issuer acknowledgements, never HTTP 404. */
 export async function completeClerkDeletion(
   db: D1Database,
   userId: string,
   deleteClerk: (id: string) => Promise<unknown>,
 ) {
   try {
-    await deleteClerk(userId.replace(/^clerk:/, ""));
-  } catch (error) {
-    if (!error || typeof error !== "object" || !("status" in error) || error.status !== 404) {
-      const providerStatus = Number((error as { status?: number } | null)?.status);
-      if (
-        !(providerStatus >= 400 && providerStatus < 500) &&
-        (error as { name?: string } | null)?.name !== "AbortError"
-      )
-        logError("public.deletion.clerk", error);
-      await db
-        .prepare(
-          "UPDATE account_deletions SET failure='Clerk deletion pending' WHERE account_user_id=?",
-        )
-        .bind(userId)
-        .run();
-      return false;
-    }
-  }
-  await db
-    .prepare(
-      "UPDATE account_deletions SET clerk_deleted_at=?,failure=NULL WHERE account_user_id=? AND clerk_deleted_at IS NULL",
+    const acknowledgement = await deleteClerk(userId);
+    if (
+      !acknowledgement ||
+      typeof acknowledgement !== "object" ||
+      !("accountUserId" in acknowledgement) ||
+      acknowledgement.accountUserId !== userId ||
+      !("vaultPurged" in acknowledgement) ||
+      acknowledgement.vaultPurged !== true ||
+      !("issuerDeleted" in acknowledgement) ||
+      acknowledgement.issuerDeleted !== true ||
+      !("sessionsRevoked" in acknowledgement) ||
+      acknowledgement.sessionsRevoked !== true
     )
-    .bind(new Date().toISOString(), userId)
-    .run();
+      throw new Error("Account erasure acknowledgement pending");
+  } catch (error) {
+    const providerStatus = Number((error as { status?: number } | null)?.status);
+    if (
+      !(providerStatus >= 400 && providerStatus < 500) &&
+      (error as { name?: string } | null)?.name !== "AbortError"
+    )
+      logError("public.deletion.identity", error);
+    await db
+      .prepare(
+        "UPDATE account_deletions SET failure='Vault and identity erasure pending' WHERE account_user_id=? AND clerk_deleted_at IS NULL",
+      )
+      .bind(userId)
+      .run();
+    return false;
+  }
+  const acknowledgedAt = new Date().toISOString();
+  await db.batch([
+    db
+      .prepare(
+        "INSERT INTO account_erasure_acknowledgements(account_user_id,vault_purged_at,issuer_deleted_at,sessions_revoked_at,acknowledged_at) VALUES(?,?,?,?,?) ON CONFLICT(account_user_id) DO NOTHING",
+      )
+      .bind(userId, acknowledgedAt, acknowledgedAt, acknowledgedAt, acknowledgedAt),
+    db
+      .prepare(
+        "UPDATE account_deletions SET clerk_deleted_at=COALESCE(clerk_deleted_at,?),failure=NULL WHERE account_user_id=? AND purged_at IS NULL",
+      )
+      .bind(acknowledgedAt, userId),
+  ]);
   return true;
 }
 /** Existing owner scheduler can call this batch without storing an owner browser session. */
@@ -171,7 +190,7 @@ export async function runAccountPurgeBatch(
 ) {
   const pending = await db
     .prepare(
-      "SELECT account_user_id id FROM account_deletions WHERE clerk_deleted_at IS NULL AND purged_at IS NULL ORDER BY requested_at LIMIT 10",
+      "SELECT account_user_id id FROM account_deletions WHERE purged_at IS NULL AND NOT EXISTS(SELECT 1 FROM account_erasure_acknowledgements a WHERE a.account_user_id=account_deletions.account_user_id) ORDER BY requested_at LIMIT 10",
     )
     .all<{ id: string }>();
   let clerkCompleted = 0;
@@ -179,7 +198,7 @@ export async function runAccountPurgeBatch(
     if (await completeClerkDeletion(db, row.id, deleteClerk)) clerkCompleted++;
   const due = await db
     .prepare(
-      "SELECT account_user_id id FROM account_deletions WHERE purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL ORDER BY purge_after LIMIT 10",
+      "SELECT account_user_id id FROM account_deletions WHERE purge_after<=? AND clerk_deleted_at IS NOT NULL AND purged_at IS NULL AND EXISTS(SELECT 1 FROM account_erasure_acknowledgements a WHERE a.account_user_id=account_deletions.account_user_id) ORDER BY purge_after LIMIT 10",
     )
     .bind(at)
     .all<{ id: string }>();

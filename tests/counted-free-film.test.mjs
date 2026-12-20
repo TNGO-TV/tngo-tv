@@ -1,3 +1,4 @@
+import { turnstileProviderFixture } from "./helpers/turnstile-provider-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
@@ -18,11 +19,20 @@ test("signed-out film playback appears once in Channel Studio's free audience li
     if (previousFetch === undefined) delete process.env.CLOUDFLARE_CF_FETCH_ENABLED;
     else process.env.CLOUDFLARE_CF_FETCH_ENABLED = previousFetch;
   });
-  const worker = await startCheckerWorker(process.cwd(), [film, owner]);
+  const challenge = turnstileProviderFixture();
+  const worker = await startCheckerWorker(
+    process.cwd(),
+    [film, owner],
+    {},
+    { bindings: challenge.bindings, outbound: challenge.outbound },
+  );
   t.after(() => worker.close());
   const browser = await launchMediaBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const guest = await browser.newPage();
+  await challenge.configure(guest.context(), [
+    [/^\/api\/v1\/official-channel-media\/[^/]+\/playback$/, "free_play"],
+  ]);
   const failedRequests = [];
   guest.on("response", (response) => {
     if (response.status() >= 400)
@@ -65,5 +75,9 @@ test("signed-out film playback appears once in Channel Studio's free audience li
       throw error;
     }
     await expectChannelViewCounts(ownerPage, studioUrl, { free: 1, member: 0 });
+    assert.ok(
+      challenge.verified > 0,
+      "Production verifier must call the isolated challenge provider",
+    );
   }
 });

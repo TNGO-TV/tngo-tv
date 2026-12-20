@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 
-test("account deletion webhook verifies signed bytes before erasing only the Clerk subject", async () => {
+test("pending issuer event contract refuses every legacy signed, tampered and malformed deletion without erasure", async () => {
   const domain = await loadD1Module("lib/domain/social.ts");
   const http = await loadD1Module("lib/server/social-http.ts", domain);
   const secret = "fixture-only";
@@ -35,19 +35,18 @@ test("account deletion webhook verifies signed bytes before erasing only the Cle
     );
   };
   const deleted = JSON.stringify({ type: "user.deleted", data: { id: "user_123" } });
-  assert.equal((await send(deleted, false)).status, 401);
-  assert.equal((await send("{")).status, 400);
-  assert.equal(
-    (await send(JSON.stringify({ type: "user.deleted", data: { id: "foreign" } }))).status,
-    400,
-  );
-  assert.equal(
-    (await send(JSON.stringify({ type: "user.updated", data: { id: "user_123" } }))).status,
-    200,
-  );
-  assert.deepEqual(erased, []);
-  const response = await send(deleted);
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { received: true });
-  assert.deepEqual(erased, ["clerk:user_123"]);
+  // No authenticated Trigger lifecycle contract is configured. Even a correctly
+  // signed historical provider message must never become deletion authority.
+  for (const [body, signed] of [
+    [deleted, false],
+    ["{", true],
+    [deleted, true],
+    [JSON.stringify({ type: "user.deleted", data: { id: "foreign" } }), true],
+    [JSON.stringify({ type: "user.updated", data: { id: "user_123" } }), true],
+  ]) {
+    const response = await send(body, signed);
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /ACCOUNT_DELETION_NOT_CONFIGURED/);
+    assert.deepEqual(erased, []);
+  }
 });

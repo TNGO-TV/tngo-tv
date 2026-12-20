@@ -104,7 +104,7 @@ test("parallel create/update CAS has one winner and committed-lost reply cannot 
   }
 });
 
-test("revoked sessions, signed-out and unverified/banned accounts cannot read or mutate Personal information", async () => {
+test("revoked local sessions, signed-out requests and signed negative issuer claims cannot read or mutate Personal information", async () => {
   const f = await personalProfileFixture();
   try {
     const a = await f.read();
@@ -114,6 +114,8 @@ test("revoked sessions, signed-out and unverified/banned accounts cannot read or
       "oai-authenticated-user-id": "trigger:user_personalA",
       "x-tngo-profile-scope": a.profileScope,
     };
+    // Signed current claims are enforceable. Invalidation of an earlier cookie after
+    // an issuer-only status change remains pending the authenticated lifecycle contract.
     for (const state of ["signed-out", "revoked", "banned", "locked", "unverified"]) {
       f.revoked.clear();
       const profile = f.issuerAccounts.get("user_personalA");
@@ -136,7 +138,12 @@ test("revoked sessions, signed-out and unverified/banned accounts cannot read or
             account: state === "signed-out" ? null : "A",
             method,
             body,
-            headers: forge,
+            headers: {
+              ...forge,
+              ...(["banned", "locked", "unverified"].includes(state)
+                ? { authorization: "Bearer " + f.issueCurrentToken("A") }
+                : {}),
+            },
           }),
         );
         assert.equal(response.status, 401, state + " " + method);

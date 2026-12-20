@@ -181,10 +181,20 @@ not an assertion that the issuer already implements it. A missing binding, 404, 
 acknowledgement never counts as deletion. A historical non-Trigger subject is refused.
 No deployment or live registration is authorized by this configuration documentation.
 
+Migration 0248 retains separate subject-bound vault/issuer/session acknowledgement timestamps
+in `account_erasure_acknowledgements`. App-side disablement is not external erasure. Both the
+interactive route and scheduler retry the complete vault + issuer chain, including previously
+pending vault work. A legacy `clerk_deleted_at` value alone does not enable delayed purge across
+the cutover. Original request/purge deadlines remain unchanged; legacy unbound identities stay
+pending. Completed receipts are pseudonymized with the deletion tombstone after private cleanup.
+
 External issuer account suspension, verification changes, and revoke-all events still need an
 authenticated lifecycle/invalidation contract before acceptance. The local session store checks
 its own revocation and D1 deletion tombstone on requests; it does not claim an issuer account
-ban immediately invalidates an already-issued session. Existing lifecycle acceptance assertions
-remain mandatory. No unverified callback, fabricated provider event or email mapping is a substitute.
+ban immediately invalidates an already-issued session. The owner has accepted this integration as
+pending, not completed: tests enforce local revocation, signed current negative claims and refusal
+of every unconfigured inbound deletion event without erasure. Existing-session issuer-only
+invalidation and authenticated deletion-event acceptance still require separate release evidence.
+No unverified callback, fabricated provider event or email mapping is a substitute.
 
 Tokens require an explicit authorized party (`azp`) matching both a configured client and the audience. Explicit negative issuer assertions (banned, locked, unverified or pending) are rejected when present; their absence is not evidence of current issuer account status.
