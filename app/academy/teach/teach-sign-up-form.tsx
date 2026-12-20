@@ -9,18 +9,28 @@ type State =
 
 const leadTokenKey = "tngo.teach.leadToken";
 
-/** Instructor sign-up. Field labels only; the API saves the application privately in D1. */
+/** Contact data goes to the write-only vault; operational review uses the signed-in account. */
 export function TeachSignUpForm() {
   const verification = useTurnstile();
+  const [contactConsent, setContactConsent] = useState(false);
   const [state, setState] = useState<State>({ kind: "idle" });
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    if (!contactConsent || fields.get("commsTermsAccepted") !== "on")
+      return setStatusError("Accept the contact-vault terms before applying.");
+    const phone = String(fields.get("phone") ?? "").replace(/[\s().-]+/g, "");
+    if (!/^\+[1-9][0-9]{6,14}$/.test(phone))
+      return setStatusError(
+        "Enter an international phone number beginning with + and its country code.",
+      );
+    fields.set("phone", phone);
     setState({ kind: "busy" });
     try {
       const response = await fetch("/api/academy/instructor-applications", {
         method: "POST",
         headers: verification.headers(),
-        body: new FormData(event.currentTarget),
+        body: fields,
       });
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
@@ -97,11 +107,16 @@ export function TeachSignUpForm() {
               className="tv-input"
               name="phone"
               type="tel"
+              aria-label="Phone"
               autoComplete="tel"
               required
               minLength={5}
               maxLength={40}
+              aria-describedby="instructor-phone-help"
             />
+            <span id="instructor-phone-help">
+              Include + and the country code, for example +12025550100.
+            </span>
           </label>
           <label className="tv-field">
             Country / region
@@ -175,13 +190,32 @@ export function TeachSignUpForm() {
           <input type="checkbox" name="agreed" required />
           <span>I agree to the instructor terms</span>
         </label>
+        <input type="hidden" name="commsTermsVersion" value="2026-12-20" />
+        <label className="tv-check">
+          <input
+            type="checkbox"
+            name="commsTermsAccepted"
+            required
+            checked={contactConsent}
+            onChange={(event) => setContactConsent(event.currentTarget.checked)}
+          />
+          <span>
+            I agree to the TNGO Terms of Use and consent to my email address and phone number being
+            securely vaulted and used by TNGO for product updates, news, security checks, and
+            account communications.
+          </span>
+        </label>
+        <p>
+          <Link href="/terms">Terms of Use</Link> · <Link href="/privacy">Privacy Policy</Link>
+        </p>
+        <p>Keep contact details in the Email and Phone fields, not in review notes or links.</p>
         {state.kind === "error" && (
           <p className="tv-status" role="alert">
             {state.message}
           </p>
         )}
         <div className="tv-actions">
-          <button className="tv-btn-lime" type="submit">
+          <button className="tv-btn-lime" type="submit" disabled={!contactConsent}>
             Apply
           </button>
         </div>

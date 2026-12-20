@@ -3,7 +3,9 @@ import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import ts from "typescript";
-import { insert } from "./helpers/studios-fixture.mjs";
+import { insert, load } from "./helpers/studios-fixture.mjs";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { d1Fixture, loadD1Module } from "./support/academy-d1-fixture.mjs";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -28,6 +30,42 @@ function assertNoContacts(value) {
   }
 }
 const owner = async () => ({ organizationId: "org_tngo", actor, response: null });
+
+test("Studio leads SSR withholds legacy contact text and preserves its owner checks", async (t) => {
+  const f = await d1Fixture(t);
+  f.raw
+    .prepare(
+      "INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)",
+    )
+    .run("legacy-lead", accountUserId, customerEmail, "Phone +12025550123 " + customerEmail);
+  f.raw
+    .prepare(
+      "INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status) VALUES('privacy-owner','org_tngo','',?,'owner','active')",
+    )
+    .run("trigger:owner");
+  let allowed = true;
+  let currentId = "trigger:owner";
+  const page = await load("app/studio/leads/page.tsx", {
+    React,
+    ...(await load("app/studio/leads/leads-content.tsx", { React })),
+    getD1: () => f.db,
+    requireCustomerUser: async () => ({ email: actor, accountUserId: currentId }),
+    ownerIdentityAllowed: () => allowed,
+    notFound: () => {
+      throw new Error("NOT_FOUND");
+    },
+  });
+  const html = renderToStaticMarkup(await page.default());
+  assert.match(html, /legacy-lead/);
+  assert.ok(html.includes(accountUserId));
+  assert.ok(!html.includes(customerEmail));
+  assert.ok(!html.includes("+12025550123"));
+  allowed = false;
+  await assert.rejects(() => page.default(), /NOT_FOUND/);
+  allowed = true;
+  currentId = "trigger:other-account";
+  await assert.rejects(() => page.default(), /NOT_FOUND/);
+});
 
 test("Studio leads HTTP response does not expose contact columns or raw enquiry text", async (t) => {
   const f = await d1Fixture(t);
@@ -774,6 +812,83 @@ test("instructor intake must not reintroduce customer contacts into operational 
     !JSON.stringify(application).includes("+12025550123"),
     "Customer phone persisted inside application payload_json",
   );
+});
+
+test("write-only vault works in the built Worker compatibility and refuses redirected ingest", async (t) => {
+  const { build } = await import("esbuild");
+  const { createWorker, scriptManifest } = await import("./support/miniflare.mjs");
+  const config = JSON.parse(read("dist/server/wrangler.json"));
+  const { outputFiles } = await build({
+    stdin: {
+      contents: `import {vaultExecutiveContact} from './lib/server/executive-contact-vault';
+        export default {async fetch(request){try {
+          const result=await vaultExecutiveContact({TNGO_VAULT_URL:'https://vault.privacy.test',TNGO_VAULT_INGEST_TOKEN:'synthetic-write-only-vault'},await request.json());
+          return Response.json(result);
+        }catch(error){return Response.json({code:error.code},{status:error.status??500});}}};`,
+      loader: "ts",
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+  });
+  let upstreamStatus = 200;
+  let calls = 0;
+  const worker = createWorker(
+    {
+      compatibilityDate: config.compatibility_date,
+      compatibilityFlags: config.compatibility_flags,
+      manifest: scriptManifest(outputFiles[0].text),
+    },
+    {
+      host: "127.0.0.1",
+      port: 0,
+      cf: false,
+      dev: {
+        outboundService: {
+          type: "fetcher",
+          handler: async (request) => {
+            assert.equal(request.url, "https://vault.privacy.test/v1/tngo-vault/contacts");
+            assert.equal(request.method, "POST");
+            assert.equal(request.headers.get("authorization"), "Bearer synthetic-write-only-vault");
+            const contact = await request.json();
+            assert.equal(contact.accountUserId, accountUserId);
+            assert.equal(contact.termsAccepted, true);
+            calls++;
+            return new Response(null, {
+              status: upstreamStatus,
+              headers:
+                upstreamStatus === 302 ? { location: "https://unapproved.privacy.test" } : {},
+            });
+          },
+        },
+      },
+    },
+  );
+  t.after(() => worker.dispose());
+  const { origin } = await worker.ready;
+  const send = () =>
+    fetch(origin, {
+      method: "POST",
+      body: JSON.stringify({
+        accountUserId,
+        email: customerEmail,
+        phoneNumber: "+12025550123",
+        commsTermsAccepted: true,
+        commsTermsVersion: "2026-12-20",
+        source: "web",
+      }),
+    });
+  const accepted = await send();
+  assert.equal(accepted.status, 200, await accepted.clone().text());
+  assert.equal((await accepted.json()).vaulted, true);
+  assert.equal(calls, 1);
+  upstreamStatus = 302;
+  const redirected = await send();
+  assert.equal(redirected.status, 503);
+  assert.equal((await redirected.json()).code, "VAULT_UNAVAILABLE");
+  assert.equal(calls, 2, "A redirect must never forward contact data or the bearer token");
 });
 
 test(

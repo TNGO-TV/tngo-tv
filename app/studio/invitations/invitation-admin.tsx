@@ -9,7 +9,7 @@ import {
 } from "../../../lib/domain/invitations";
 type Invite = {
   id: string;
-  email: string;
+  accountUserId: string | null;
   role: InvitationRole;
   brand: string | null;
   status: string;
@@ -21,7 +21,7 @@ type Invite = {
 type Data = {
   invites: Invite[];
   brands: { id: string; name: string }[];
-  waitlist: { id: string; email: string; role: InvitationRole; notifiedAt: string | null }[];
+  waitlist: { id: string; role: InvitationRole; notifiedAt: string | null }[];
   mailAvailable: boolean;
 };
 export function InvitationAdmin() {
@@ -162,7 +162,7 @@ export function InvitationAdmin() {
         {data?.invites.map((invite) => (
           <article key={invite.id}>
             <div>
-              <strong>{invite.email}</strong>
+              <strong>{invite.accountUserId ?? invite.id}</strong>
               <small>
                 {invitationRoleLabels[invite.role]}
                 {invite.brand ? ` · ${invite.brand}` : ""}
@@ -204,7 +204,7 @@ export function InvitationAdmin() {
       <div className="invitationList">
         {data?.waitlist.map((request) => (
           <article key={request.id}>
-            <strong>{request.email}</strong>
+            <strong>{request.id}</strong>
             <span>{invitationRoleLabels[request.role]}</span>
             <small>{request.notifiedAt ? "Owner notified" : "Owner notification pending"}</small>
           </article>

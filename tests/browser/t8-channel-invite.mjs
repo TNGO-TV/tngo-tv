@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { expect } from "playwright/test";
 
 // Sessions are supplied by the caller. Keep invitation codes entirely in browser memory.
-export async function channelEditorRun(owner, editor, origin, editorEmail) {
+export async function channelEditorRun(owner, editor, origin, editorEmail, editorAccountUserId) {
   const slug = "archon-firearms";
   await owner.goto(origin + "/channel-studio?channel=" + slug);
   await owner
@@ -55,9 +55,11 @@ export async function channelEditorRun(owner, editor, origin, editorEmail) {
   const memberships = await owner.request.get(origin + "/api/studio/brand-access");
   assert.equal(memberships.status(), 200);
   const rows = (await memberships.json()).memberships.filter(
-    (row) => row.userEmail === editorEmail && row.status === "active",
+    (row) => row.accountUserId === editorAccountUserId && row.status === "active",
   );
+  assert.ok(editorAccountUserId && !editorAccountUserId.includes("@"));
   assert.equal(rows.length, 1);
+  assert.ok(!JSON.stringify(rows).includes(editorEmail));
   assert.equal(rows[0].role, "brand_editor");
   assert.equal(rows[0].channelName, "Archon Firearms");
 }

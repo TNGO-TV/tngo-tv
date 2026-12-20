@@ -352,7 +352,9 @@ try {
       members.push({ page, profile: me, flareId: new URL(page.url()).pathname.split("/").at(-1) });
     }
     await desk.reload();
-    const row = desk.locator(".invitationList article").filter({ hasText: account.identity.email });
+    const row = desk
+      .locator(".invitationList article")
+      .filter({ hasText: checkerAccountId(account.identity) });
     await row
       .getByText(/accepted/i)
       .first()

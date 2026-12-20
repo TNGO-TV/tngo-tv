@@ -609,7 +609,22 @@ export async function rehearseCombinedInvitationMigrations() {
     after.channel_relationship_disclosures = after.channel_relationship_disclosures.filter((row) =>
       before.channel_relationship_disclosures.includes(row),
     );
-    assert.deepEqual(after, before, "Every existing table and row must be preserved by upgrade");
+    // 0247 intentionally redacts this populated fixture's contact column only.
+    // Keep every other original field/row in the exact baseline comparison.
+    const expected = {
+      ...before,
+      organization_memberships: before.organization_memberships
+        .map((snapshot) => {
+          const row = JSON.parse(snapshot);
+          assert.equal(typeof row.user_email, "string");
+          return JSON.stringify({ ...row, user_email: "" });
+        })
+        .sort(),
+    };
+    assert.ok(
+      before.organization_memberships.some((snapshot) => JSON.parse(snapshot).user_email !== ""),
+    );
+    assert.deepEqual(after, expected, "Only approved contact redactions may change existing rows");
     for (const name of retiredTables)
       assert.equal(tableColumns(upgrade, name).length, 0, `${name} must be dropped by upgrade`);
     assert.deepEqual(

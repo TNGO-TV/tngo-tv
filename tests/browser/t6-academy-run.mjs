@@ -67,18 +67,51 @@ try {
   const form = learner.getByRole("form", { name: "Instructor application" });
   await form.getByLabel("Name", { exact: true }).fill(title);
   await form.getByLabel("Email", { exact: true }).fill(email);
-  await form.getByLabel("Phone").fill("202-555-0100");
+  await form.getByLabel("Phone", { exact: true }).fill("+12025550100");
   await form.getByLabel("Country / region").fill("United States");
   await form.locator('input[name="channels"]').first().check();
   await form.getByLabel("Experience").fill("Testing the invited Academy member journey.");
   await form.getByLabel("Video link").fill(origin + "/watch");
   await form.getByLabel("I agree to the instructor terms").check();
-  await write(learner, "/instructor-applications", () => button(form, "Apply").click());
+  const vaultConsent = form.getByRole("checkbox", {
+    name: /I agree to the TNGO Terms of Use and consent/,
+  });
+  assert.equal(await vaultConsent.isChecked(), false);
+  assert.equal(await button(form, "Apply").isDisabled(), true);
+  let applicationPosts = 0;
+  learner.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === "/api/academy/instructor-applications"
+    )
+      applicationPosts++;
+  });
+  await form.evaluate((element) =>
+    element.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+  );
+  await form.getByRole("alert").filter({ hasText: "Accept the contact-vault terms" }).waitFor();
+  assert.equal(applicationPosts, 0);
+  await vaultConsent.check();
+  await form.getByLabel("Phone", { exact: true }).fill("202-555-0100");
+  await button(form, "Apply").click();
+  await form.getByRole("alert").filter({ hasText: "international phone number" }).waitFor();
+  assert.equal(applicationPosts, 0);
+  await form.getByLabel("Phone", { exact: true }).fill("+12025550100");
+  const application = await (
+    await write(learner, "/instructor-applications", () => button(form, "Apply").click())
+  ).json();
+  assert.ok(application.id);
+  assert.equal(applicationPosts, 1);
+  if (fixture) {
+    assert.equal(fixture.vaultedContacts.length, 1);
+    assert.equal(fixture.vaultedContacts[0].accountUserId, "clerk:user_learner");
+    assert.equal(fixture.vaultedContacts[0].phoneNumber, "+12025550100");
+  }
   await learner.getByRole("heading", { name: "Application sent" }).waitFor();
   await visit(owner, "/studio/leads");
   await owner
     .getByRole("row")
-    .filter({ hasText: title })
+    .filter({ hasText: application.id })
     .getByText("instructor", { exact: true })
     .waitFor();
   stage = "course creation";
