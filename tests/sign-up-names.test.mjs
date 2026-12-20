@@ -4,8 +4,9 @@ import React from "react";
 import { load } from "./support/page-fixture.mjs";
 
 /** A sign-up frame driven like a browser: state persists across renders. */
-async function harness(signUp) {
-  const states = [];
+async function harness(submitContact) {
+  const states = [],
+    assigned = [];
   let cursor = 0;
   const deps = {
     React,
@@ -16,23 +17,22 @@ async function harness(signUp) {
       return states[index];
     },
     fetch: async (url, init) => {
-      assert.equal(url, "/api/account/vault-contact");
+      assert.equal(url, "/api/auth/login");
       const contact = JSON.parse(init.body);
       assert.equal(contact.phoneNumber, "+12025550123");
       assert.equal(contact.commsTermsAccepted, true);
       assert.equal(contact.commsTermsVersion, "2026-12-20");
-      return Response.json({ vaulted: true, termsVersion: contact.commsTermsVersion });
+      assert.equal("password" in contact, false);
+      return submitContact(contact);
     },
     useState(initial) {
       const index = cursor++;
       if (index === states.length) states.push(initial);
       return [states[index], (value) => (states[index] = value)];
     },
-    useSignUp: () => ({ isLoaded: true, signUp }),
-    useClerk: () => ({ setActive: async () => {} }),
     useUser: () => ({ isSignedIn: false }),
     sessionStorage: { setItem() {} },
-    window: { location: { assign() {} } },
+    window: { location: { assign: (url) => assigned.push(url) } },
     FormData: URLSearchParams,
     layouts: {},
     safeAccountReturnTo: (value) => value || "/account",
@@ -45,7 +45,7 @@ async function harness(signUp) {
     return frame.type(frame.props).props;
   };
   const submit = (fields) => render().submit({ preventDefault() {}, currentTarget: fields });
-  return { render, submit };
+  return { render, submit, assigned };
 }
 const account = {
   email: "member@example.test",
@@ -57,9 +57,9 @@ const account = {
 
 test("sign up asks for a first and a last name and sends both", async () => {
   const created = [];
-  const flow = await harness({
-    create: async (details) => created.push(details),
-    prepareEmailAddressVerification: async () => {},
+  const flow = await harness(async (details) => {
+    created.push(details);
+    return Response.json({ url: "https://issuer.fixture.invalid/authorize" });
   });
   for (const names of [
     {},
@@ -77,33 +77,33 @@ test("sign up asks for a first and a last name and sends both", async () => {
       firstName: "Ada",
       lastName: "Fixture",
       emailAddress: "member@example.test",
-      password: "fixture",
-      legalAccepted: true,
+      phoneNumber: "+12025550123",
+      commsTermsAccepted: true,
+      commsTermsVersion: "2026-12-20",
+      mode: "sign-up",
+      returnTo: "/account",
     },
   ]);
-  assert.equal(flow.render().verify, true);
+  assert.deepEqual(flow.assigned, ["https://issuer.fixture.invalid/authorize"]);
 });
 
-test("a right code with details still missing says so, not that the code is wrong", async () => {
-  let status = "missing_requirements";
-  const flow = await harness({
-    create: async () => {},
-    prepareEmailAddressVerification: async () => {},
-    attemptEmailAddressVerification: async ({ code }) => {
-      if (code !== "123456") throw new Error("incorrect code");
-      return {
-        status,
-        createdSessionId: status === "complete" ? "session_fixture" : null,
-        createdUserId: status === "complete" ? "user_fixture" : null,
-      };
-    },
+test("incomplete issuer setup never claims verification or completion and retry retains required names", async () => {
+  let available = false;
+  const attempts = [];
+  const flow = await harness(async (details) => {
+    attempts.push(details);
+    return available
+      ? Response.json({ url: "https://issuer.fixture.invalid/authorize" })
+      : Response.json({ error: "ACCOUNT_DETAILS_INCOMPLETE" }, { status: 400 });
   });
-  await flow.submit({ firstName: "Ada", lastName: "Fixture", ...account });
-  await flow.submit({ code: "000000" });
-  assert.equal(flow.render().error, "Check your verification code.");
-  await flow.submit({ code: "123456" });
-  assert.equal(flow.render().error, "Complete your account details.");
-  status = "complete";
-  await flow.submit({ code: "123456" });
+  const input = { firstName: "Ada", lastName: "Fixture", ...account };
+  await flow.submit(input);
+  assert.match(flow.render().error, /Account setup could not start/);
+  assert.doesNotMatch(flow.render().error, /incorrect code|verified|complete account/i);
+  assert.deepEqual(flow.assigned, []);
+  available = true;
+  await flow.submit(input);
   assert.equal(flow.render().error, "");
+  assert.deepEqual(attempts[1], attempts[0]);
+  assert.deepEqual(flow.assigned, ["https://issuer.fixture.invalid/authorize"]);
 });

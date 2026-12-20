@@ -74,7 +74,7 @@ export function ChannelAccess({ returnTo }: { returnTo: string }) {
           response.status === 401
             ? "Sign in to accept this invitation."
             : payload.error === "INVITATION_EMAIL_MISMATCH"
-              ? "Sign in with the invited email address."
+              ? "Sign in with the verified intended account."
               : (payload.message ?? "The invitation could not be accepted."),
         );
       }
@@ -96,7 +96,7 @@ export function ChannelAccess({ returnTo }: { returnTo: string }) {
         narrow
         eyebrow="TNGO TV"
         title="Your official channel starts here."
-        lede="Accept the invitation your channel sent you. Sign in with the invited email address first."
+        lede="Accept the invitation your channel sent you. Sign in with the verified intended account first."
       />
       <section className="tv-section">
         <div className="tv-container tv-container--narrow grid gap-6">

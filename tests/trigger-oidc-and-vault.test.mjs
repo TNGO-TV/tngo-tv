@@ -108,6 +108,7 @@ test("Trigger OIDC verifier validates RS256 and ES256 JWKS signatures, enforces 
       iss: issuer,
       sub: "sub_member_42",
       aud: [mobileClientId],
+      azp: mobileClientId,
       exp: nowSec + 600,
       "urn:zitadel:iam:user:resourceowner:id": orgId,
     },
@@ -121,7 +122,14 @@ test("Trigger OIDC verifier validates RS256 and ES256 JWKS signatures, enforces 
 
   // Reject alg:none
   const noneTok = `${toBase64Url(JSON.stringify({ alg: "none" }))}.${toBase64Url(
-    JSON.stringify({ iss: issuer, sub: "sub_x", aud: clientId, exp: nowSec + 600, org_id: orgId }),
+    JSON.stringify({
+      iss: issuer,
+      sub: "sub_x",
+      azp: clientId,
+      aud: clientId,
+      exp: nowSec + 600,
+      org_id: orgId,
+    }),
   )}.AAAA`;
   assert.equal(await trigger.verifyTriggerJwt(noneTok, config, { jwks: [rsaJwk] }), null);
 
@@ -131,6 +139,7 @@ test("Trigger OIDC verifier validates RS256 and ES256 JWKS signatures, enforces 
     JSON.stringify({
       iss: issuer,
       sub: "sub_evil",
+      azp: clientId,
       aud: clientId,
       exp: nowSec + 600,
       org_id: orgId,
@@ -152,10 +161,30 @@ test("Trigger OIDC verifier validates RS256 and ES256 JWKS signatures, enforces 
     },
     { iss: issuer, sub: "sub_1", aud: clientId, exp: nowSec + 600, org_id: "other_org" },
     { iss: issuer, sub: "sub_1", aud: clientId, exp: nowSec - 120, org_id: orgId },
+    ...[
+      { azp: undefined },
+      { azp: mobileClientId },
+      { banned: true },
+      { locked: true },
+      { email_verified: false },
+      { session_status: "pending" },
+    ].map((extra) => ({
+      iss: issuer,
+      sub: "sub_1",
+      aud: clientId,
+      exp: nowSec + 600,
+      org_id: orgId,
+      ...extra,
+    })),
   ]) {
-    const tok = await signJwt({ alg: "RS256", kid: "rsa-1" }, badClaims, rsa.privateKey, {
-      name: "RSASSA-PKCS1-v1_5",
-    });
+    const tok = await signJwt(
+      { alg: "RS256", kid: "rsa-1" },
+      { azp: clientId, ...badClaims },
+      rsa.privateKey,
+      {
+        name: "RSASSA-PKCS1-v1_5",
+      },
+    );
     assert.equal(await trigger.verifyTriggerJwt(tok, config, { jwks: [rsaJwk] }), null);
   }
 

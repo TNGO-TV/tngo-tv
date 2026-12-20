@@ -42,7 +42,7 @@ const JWKS_TTL_MS = 5 * 60 * 1000;
 const CLOCK_SKEW_SEC = 60;
 const MAX_JWT_CHARS = 16_384;
 const ALLOWED_ALGS = new Set(["RS256", "ES256", "EdDSA"]);
-const SUB_PATTERN = /^[A-Za-z0-9._:@-]{1,180}$/;
+const SUB_PATTERN = /^[A-Za-z0-9._:-]{1,180}$/;
 
 const jwksCache = new Map<string, CachedJwks>();
 
@@ -163,7 +163,7 @@ async function loadJwks(
   const discoveryUrl = `${issuer}/.well-known/openid-configuration`;
   const discoveryRes = await fetchImpl(discoveryUrl, {
     method: "GET",
-    redirect: "error",
+    redirect: "manual",
     headers: { accept: "application/json" },
   });
   if (!discoveryRes.ok) throw new Error("TRIGGER_DISCOVERY_UNAVAILABLE");
@@ -178,7 +178,7 @@ async function loadJwks(
   }
   const jwksRes = await fetchImpl(jwksUri, {
     method: "GET",
-    redirect: "error",
+    redirect: "manual",
     headers: { accept: "application/json" },
   });
   if (!jwksRes.ok) throw new Error("TRIGGER_JWKS_UNAVAILABLE");
@@ -205,6 +205,7 @@ export async function verifyTriggerJwt(
     fetchImpl?: typeof fetch;
     jwks?: JsonWebKeyWithMeta[];
     nowMs?: number;
+    nonce?: string;
   } = {},
 ): Promise<VerifiedTriggerSession | null> {
   if (typeof token !== "string" || !token || token.length > MAX_JWT_CHARS) return null;
@@ -215,26 +216,41 @@ export async function verifyTriggerJwt(
   const payload = decodeJsonSegment<Record<string, unknown>>(payloadSeg);
   const signature = base64UrlToBytes(sigSeg);
   if (!header || !payload || !signature) return null;
+  if (header && "crit" in header) return null;
   if (typeof header.alg !== "string" || !ALLOWED_ALGS.has(header.alg)) return null;
 
   const nowMs = options.nowMs ?? Date.now();
   const nowSec = Math.floor(nowMs / 1000);
 
   // Strict claim validation before crypto verification.
-  const iss = typeof payload.iss === "string" ? payload.iss.trim().replace(/\/+$/, "") : "";
+  const iss = typeof payload.iss === "string" ? payload.iss : "";
   if (iss !== config.issuer) return null;
+  if (
+    options.nonce !== undefined &&
+    (payload.nonce !== options.nonce || typeof payload.iat !== "number")
+  )
+    return null;
 
-  const sub = typeof payload.sub === "string" ? payload.sub.trim() : "";
+  const sub = typeof payload.sub === "string" ? payload.sub : "";
   if (!SUB_PATTERN.test(sub)) return null;
+  // Explicit negative issuer assertions never grant access. This does not infer
+  // current issuer status from an old token or replace lifecycle invalidation.
+  if (
+    payload.banned === true ||
+    payload.locked === true ||
+    payload.email_verified === false ||
+    (payload.session_status !== undefined && payload.session_status !== "active")
+  )
+    return null;
 
   const exp = typeof payload.exp === "number" ? payload.exp : NaN;
   if (!Number.isSafeInteger(exp) || exp <= nowSec - CLOCK_SKEW_SEC) return null;
   if (payload.nbf !== undefined) {
-    const nbf = Number(payload.nbf);
+    const nbf = typeof payload.nbf === "number" ? payload.nbf : NaN;
     if (!Number.isSafeInteger(nbf) || nbf > nowSec + CLOCK_SKEW_SEC) return null;
   }
   if (payload.iat !== undefined) {
-    const iat = Number(payload.iat);
+    const iat = typeof payload.iat === "number" ? payload.iat : NaN;
     if (!Number.isSafeInteger(iat) || iat > nowSec + CLOCK_SKEW_SEC) return null;
   }
 
@@ -247,9 +263,12 @@ export async function verifyTriggerJwt(
         : [];
   const allowedAud = audList.some((a) => config.clientIds.includes(a));
   if (!allowedAud) return null;
-  if (payload.azp !== undefined) {
-    if (typeof payload.azp !== "string" || !config.clientIds.includes(payload.azp)) return null;
-  }
+  if (
+    typeof payload.azp !== "string" ||
+    !config.clientIds.includes(payload.azp) ||
+    !audList.includes(payload.azp)
+  )
+    return null;
 
   // Optional native organization pinning (Zitadel / Trigger org claim).
   const tokenOrg =

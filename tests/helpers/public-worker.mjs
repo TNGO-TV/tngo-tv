@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { createWorker, textBindings } from "../support/miniflare.mjs";
+import { createWorker, textBindings, Log, LogLevel } from "../support/miniflare.mjs";
 
 // Mount the production bundle with its static assets and a disposable migrated D1.
 export async function publicWorker(
@@ -10,6 +10,7 @@ export async function publicWorker(
   bindings = {},
   project = process.cwd(),
   outbound = () => new Response(null, { status: 503 }),
+  isolatedBindings = {},
 ) {
   const state = await mkdtemp(join(tmpdir(), "tngo-public-worker-"));
   const dir = resolve(project, "dist/server");
@@ -27,17 +28,31 @@ export async function publicWorker(
       manifest: { mainModule: config.main, modulesRoot: dir, modules },
       compatibilityDate: config.compatibility_date,
       compatibilityFlags: config.compatibility_flags,
+      ...(isolatedBindings.exports ? { exports: isolatedBindings.exports } : {}),
       env: {
         ...textBindings(bindings),
         DB: { type: "d1", id: "DB" },
         BUCKET: { type: "r2", name: "BUCKET" },
         ASSETS: { type: "assets" },
+        ...isolatedBindings.env,
       },
       assets: { directory: resolve(project, "dist/client"), hasUserWorker: true },
     },
     {
       cf: false,
+      ...(isolatedBindings.https
+        ? {
+            https: true,
+            httpsCert: isolatedBindings.httpsCert,
+            httpsKey: isolatedBindings.httpsKey,
+            host: "127.0.0.1",
+            port: 0,
+          }
+        : {}),
       resourcePersistencePath: state,
+      ...(isolatedBindings.resourceTmpPath
+        ? { resourceTmpPath: isolatedBindings.resourceTmpPath, log: new Log(LogLevel.ERROR) }
+        : {}),
       dev: {
         outboundService: { type: "fetcher", handler: outbound },
       },
@@ -65,6 +80,7 @@ export async function publicWorker(
           "INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')",
         );
     }
+    if (isolatedBindings.seedDatabase) await isolatedBindings.seedDatabase(db);
   } finally {
     db.close();
   }

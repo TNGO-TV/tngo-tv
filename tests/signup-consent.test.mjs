@@ -7,8 +7,8 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { load } from "./support/page-fixture.mjs";
 import { launchBrowser } from "./support/browser.mjs";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
-import { checkerAccountId } from "../scripts/local-sessions.mjs";
+import { triggerWorker } from "./helpers/trigger-worker.mjs";
+const checkerAccountId = (identity) => "trigger:" + identity.id;
 import {
   AGE_COOKIE,
   inspectPage,
@@ -90,7 +90,7 @@ async function harness(options = {}) {
       vaulted.push({ url, ...init });
       return options.fetch
         ? options.fetch(url, init)
-        : Response.json({ vaulted: true, termsVersion: contact.commsTermsVersion });
+        : Response.json({ url: "https://customer-auth.tervory.com/authorize?state=fixture" });
     },
     localStorage: {
       setItem() {
@@ -179,96 +179,75 @@ test("form submissions fail closed even when native validation and disabled subm
   assert.equal(h.vaulted.length, 0);
 });
 
-test("sign-up hands off the versioned contact contract only after verification with account scope", async () => {
+test("sign-up hands the consent contract to a server transaction without password or browser storage", async () => {
   const h = await harness();
   await h.submit({ ...fields, phoneNumber: "+1 (202) 555-0123" });
-  assert.deepEqual(h.created, [
-    {
-      firstName: "Ada",
-      lastName: "Fixture",
-      emailAddress: contact.emailAddress,
-      password: details.password,
-      legalAccepted: true,
-    },
-  ]);
-  assert.equal(h.vaulted.length, 0);
-  await h.submit({ code: "123456" });
+  assert.equal(h.vaulted.length, 1);
   const call = h.vaulted[0];
-  assert.equal(call.url, "/api/account/vault-contact");
+  assert.equal(call.url, "/api/auth/login");
   assert.equal(call.method, "POST");
   assert.equal(call.redirect, "error");
-  assert.equal(
-    call.headers["x-tngo-account-scope"],
-    await scope.accountSubjectScope("clerk:user_fixture"),
-  );
   assert.deepEqual(JSON.parse(call.body), {
-    email: contact.emailAddress,
+    mode: "sign-up",
+    returnTo: "/invite/accept",
+    emailAddress: contact.emailAddress,
     phoneNumber: contact.phoneNumber,
+    firstName: "Ada",
+    lastName: "Fixture",
     commsTermsAccepted: true,
     commsTermsVersion: contact.commsTermsVersion,
-    source: "web",
   });
-  assert.deepEqual(h.markers, [["tngo_signup_completed", "1"]]);
-  assert.deepEqual(h.assigned, ["/invite/accept"]);
-  assert.equal(
-    await h.flow().confirm("123456"),
-    false,
-    "completed contacts are discarded from memory",
-  );
+  assert.equal(h.created.length, 0);
+  assert.deepEqual(h.markers, []);
+  assert.deepEqual(h.assigned, ["https://customer-auth.tervory.com/authorize?state=fixture"]);
 });
-
-test("unconfirmed vault responses cannot report signup success and can be retried without recreating", async () => {
-  for (const response of [
+test("unconfirmed transaction responses never navigate or claim signup completion, and offer retry", async () => {
+  for (const bad of [
     () => new Response(null, { status: 503 }),
-    () => Response.json({ vaulted: false }),
-    () => Response.json({ vaulted: true, termsVersion: "old" }),
+    () => Response.json({ vaulted: true }),
     () => Response.json(null),
+    () => Response.json({ url: "http://insecure.invalid" }),
     () => {
-      throw new Error("private provider response");
+      throw Error("private provider response");
     },
   ]) {
     let fail = true;
     const h = await harness({
       fetch: () =>
         fail
-          ? response()
-          : Response.json({ vaulted: true, termsVersion: contact.commsTermsVersion }),
+          ? bad()
+          : Response.json({ url: "https://customer-auth.tervory.com/authorize?state=fixture" }),
     });
     await h.submit(fields);
-    await h.submit({ code: "123456" });
-    assert.equal(h.render().completionPending, true);
-    assert.match(h.render().error, /contact setup is incomplete/);
-    assert.doesNotMatch(h.render().error, /private provider response/);
+    assert.match(h.render().error, /could not start/);
+    assert.doesNotMatch(h.render().error, /private provider/);
     assert.deepEqual(h.assigned, []);
     assert.deepEqual(h.markers, []);
     fail = false;
-    await h.submit({});
-    assert.deepEqual(h.assigned, ["/invite/accept"]);
-    assert.equal(h.created.length, 1);
+    await h.submit(fields);
+    assert.deepEqual(h.assigned, ["https://customer-auth.tervory.com/authorize?state=fixture"]);
+    assert.equal(h.created.length, 0);
   }
 });
-
-test("consent resets when restarting and concurrent submit cannot create two accounts", async () => {
+test("concurrent submit creates one server transaction and fresh mounts require consent again", async () => {
   let release;
   const h = await harness({
-    create: () =>
+    fetch: () =>
       new Promise((resolve) => {
         release = resolve;
       }),
   });
   const pending = h.submit(fields);
   await h.submit(fields);
-  assert.equal(h.created.length, 1);
-  release();
+  assert.equal(h.vaulted.length, 1);
+  release(Response.json({ url: "https://customer-auth.tervory.com/authorize?state=fixture" }));
   await pending;
-  h.render().changeConsent(true);
-  h.render().changePhone(contact.phoneNumber);
-  h.render().restart();
-  assert.equal(h.render().consent, false);
-  assert.equal(h.render().phone, "");
-  assert.equal(h.render().verify, false);
-  assert.equal(await h.flow().confirm("123456"), false);
-  assert.equal(h.vaulted.length, 0);
+  assert.equal(h.markers.length, 0);
+  const fresh = await harness();
+  assert.equal(fresh.render().consent, false);
+  assert.equal(fresh.render().phone, "");
+  await fresh.submit({ ...fields, terms: "" });
+  assert.equal(fresh.vaulted.length, 0);
 });
 
 test("rendered consent is required, unchecked and disables submit until phone and consent are valid", async () => {
@@ -318,26 +297,60 @@ test(
       route: "/account/delete",
       identity: { id: "fixture_signup", email: "signup@tngo.test" },
     };
-    const worker = await startCheckerWorker(
-      process.cwd(),
-      [entry],
-      {},
-      {
-        localDeletion: {
-          accept: (id) => id === checkerAccountId(entry.identity).slice("clerk:".length),
+    const worker = await triggerWorker(t, [entry.identity.id], {
+      bindings: {
+        TNGO_VAULT_URL: "https://vault.fixture.invalid",
+        TNGO_VAULT_INGEST_TOKEN: "isolated-fixture",
+      },
+      outbound: (request) => {
+        assert.equal(new URL(request.url).origin, "https://vault.fixture.invalid");
+        return Response.json({ ok: true });
+      },
+      env: {
+        TRIGGER_ACCOUNT_ADMIN: {
+          type: "fetcher",
+          handler: async (request) =>
+            Response.json({
+              accountUserId: (await request.json()).accountUserId,
+              deleted: true,
+              sessionsRevoked: true,
+            }),
         },
       },
-    );
-    t.after(() => worker.close());
-    const browser = await launchBrowser(chromium);
+    });
+    const db = await worker.runtime.getD1Database("DB");
+    await db
+      .prepare(
+        "INSERT INTO memberships(account_user_id,status,current_period_end,cancel_at_period_end,stripe_customer_id,stripe_subscription_id,stripe_event_created,version) VALUES (?,'active','2099-01-01',0,'fixture-customer','fixture-subscription',0,1)",
+      )
+      .bind(checkerAccountId(entry.identity))
+      .run();
+    await db
+      .prepare(
+        "INSERT INTO community_member_profiles(account_user_id,display_name,created_at,updated_at) VALUES (?,'Fixture member',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)",
+      )
+      .bind(checkerAccountId(entry.identity))
+      .run();
+    await db
+      .prepare(
+        "INSERT INTO community_verifications(account_user_id,status,version,requested_at,reviewed_at,reviewer_account_id,method,evidence_reference,expires_at) VALUES (?,'approved',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'fixture-reviewer','assisted_identity_review','fixture','2099-01-01')",
+      )
+      .bind(checkerAccountId(entry.identity))
+      .run();
+    const browser = await launchBrowser(chromium, worker.browserOptions);
     t.after(() => browser.close());
-    assert.equal(new URL(worker.origin).hostname, "127.0.0.1");
+    assert.equal(worker.origin, "https://tngo.tv");
     for (const signedIn of [false, true]) {
       const context = await browser.newContext({ baseURL: worker.origin });
       t.after(() => context.close());
-      if (signedIn) await worker.configure(context, entry);
+      await worker.configure(context, signedIn ? entry.identity.id : null);
+      const requests = {
+        fetch: (path, options) => worker.api(context, path, options),
+        get: (path, options) => worker.api(context, path, options),
+        post: (path, options) => worker.api(context, path, { ...options, method: "POST" }),
+      };
       for (const method of ["GET", "HEAD"]) {
-        const response = await context.request.fetch("/account/delete", {
+        const response = await requests.fetch("/account/delete", {
           method,
           maxRedirects: 0,
         });
@@ -352,16 +365,10 @@ test(
           "/account/delete/extra",
           "/account/delete-other",
         ])
-          assert.notEqual(
-            (await context.request.get(path, { maxRedirects: 0 })).status(),
-            200,
-            path,
-          );
+          assert.notEqual((await requests.get(path, { maxRedirects: 0 })).status(), 200, path);
         for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
           assert.ok(
-            (
-              await context.request.fetch("/account/delete", { method, maxRedirects: 0 })
-            ).status() >= 300,
+            (await requests.fetch("/account/delete", { method, maxRedirects: 0 })).status() >= 300,
             method,
           );
       }
@@ -430,26 +437,25 @@ test(
           origin: worker.origin,
           "x-tngo-account-scope": await scope.accountSubjectScope(checkerAccountId(entry.identity)),
         };
-        const invalid = await context.request.post("/api/account/delete", {
+        const invalid = await requests.post("/api/account/delete", {
           headers,
           data: { confirm: "delete" },
         });
         assert.equal(invalid.status(), 400);
-        const wrongAccount = await context.request.post("/api/account/delete", {
+        const wrongAccount = await requests.post("/api/account/delete", {
           headers: { ...headers, "x-tngo-account-scope": "wrong" },
           data: { confirm: "DELETE" },
         });
         assert.equal(wrongAccount.status(), 409);
-        const deleted = await context.request.post("/api/account/delete", {
+        const deleted = await requests.post("/api/account/delete", {
           headers,
           data: { confirm: "DELETE" },
         });
-        assert.equal(deleted.status(), 200);
+        assert.equal(deleted.status(), 200, JSON.stringify(worker.outboundCalls));
         const result = await deleted.json();
         assert.equal(result.deleted, true);
         assert.ok(Number.isFinite(Date.parse(result.purgeAfter)));
-        // This local success has no vault binding: it proves that deleted=true does not
-        // establish vault erasure, precisely why the public page does not promise it.
+        // Success requires the actual account-scoped erasure path and both acknowledged adapters.
       }
     }
   },
@@ -477,78 +483,51 @@ test("deletion copy documents limits instead of promising immediate vault, serve
 });
 
 test(
-  "actual sign-up entry rejects bypasses, keeps contacts out of browser storage and retries an unavailable vault",
+  "actual signup entry rejects consent bypasses, retains no contact storage, and safely retries a failed vault handoff",
   { timeout: 180000 },
   async (t) => {
-    const entry = {
-      route: "/sign-up",
-      identity: { id: "fixture_signup", email: "signup@tngo.test" },
-    };
-    const worker = await startCheckerWorker(process.cwd(), [entry]);
-    t.after(() => worker.close());
-    const browser = await launchBrowser(chromium);
-    t.after(() => browser.close());
-    const context = await browser.newContext({ baseURL: worker.origin, serviceWorkers: "block" });
-    t.after(() => context.close());
-    await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
-    const calls = [];
-    await context.exposeBinding("fixtureCreated", (_source, value) => calls.push(value));
-    await context.exposeBinding("fixtureActivate", () => worker.configure(context, entry));
-    await context.addInitScript(
-      ({ origin, userId }) => {
-        if (location.origin !== origin || location.pathname !== "/sign-up") return;
-        const signUp = {
-          create: async (value) => {
-            await window.fixtureCreated(value);
-          },
-          prepareEmailAddressVerification: async () => {},
-          attemptEmailAddressVerification: async ({ code }) => {
-            if (code !== "123456") throw Error("Incorrect synthetic code");
-            return {
-              status: "complete",
-              createdSessionId: "session_fixture",
-              createdUserId: userId,
-            };
-          },
-        };
-        const resources = {
-          client: { sessions: [], signUp },
-          session: null,
-          user: null,
-          organization: null,
-        };
-        window.Clerk = {
-          ...resources,
-          loaded: true,
-          isSignedIn: false,
-          __internal_lastEmittedResources: resources,
-          addListener(callback) {
-            callback(resources);
-            return () => {};
-          },
-          async setActive() {
-            await window.fixtureActivate();
-          },
-        };
+    let vaultAvailable = false;
+    const vaults = [];
+    const worker = await triggerWorker(t, ["fixture_signup"], {
+      bindings: {
+        TNGO_VAULT_URL: "https://vault.fixture.invalid",
+        TNGO_VAULT_INGEST_TOKEN: "isolated-fixture",
       },
-      { origin: worker.origin, userId: checkerAccountId(entry.identity).slice("clerk:".length) },
-    );
-    // Only synthetic identity-provider methods are doubled. The page and first vault request
-    // use the real built Worker; its unconfigured vault must fail closed.
+      outbound: async (request) => {
+        assert.equal(new URL(request.url).origin, "https://vault.fixture.invalid");
+        vaults.push(await request.json());
+        return Response.json({ ok: vaultAvailable }, { status: vaultAvailable ? 200 : 503 });
+      },
+    });
+    const browser = await launchBrowser(chromium, worker.browserOptions);
+    t.after(() => browser.close());
+    const context = await browser.newContext({ baseURL: worker.origin });
+    t.after(() => context.close());
+    await worker.configure(context);
+    await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
+    const authorizations = [];
+    await context.route(worker.issuer.issuer + "/**", async (route) => {
+      authorizations.push(route.request().url());
+      const callback = worker.issuer.authorize(route.request().url(), "fixture_signup");
+      await route.fulfill({ status: 302, headers: { location: callback }, body: "" });
+    });
     const page = await context.newPage();
-    assert.equal((await page.goto("/sign-up?return_to=%2Finvite%2Faccept")).status(), 200);
-    const button = page.getByRole("button", { name: "Create account", exact: true });
-    await button.waitFor();
+    const open = async () => {
+      assert.equal((await page.goto("/sign-up?return_to=%2Finvite%2Faccept")).status(), 200);
+    };
+    await open();
+    const button = page.getByRole("button", { name: "Continue to Trigger", exact: true });
     const phone = page.getByRole("textbox", { name: /Contact Phone Number/ });
     const checkbox = page.getByRole("checkbox", { name: /I agree to the TNGO Terms/ });
     assert.equal(await checkbox.isChecked(), false);
     assert.equal(await button.isDisabled(), true);
-    await page.getByLabel("First name", { exact: true }).fill("Ada");
-    await page.getByLabel("Last name", { exact: true }).fill("Fixture");
-    await page.getByLabel("Email address", { exact: true }).fill(entry.identity.email);
-    await page.getByLabel("Password", { exact: true }).fill(details.password);
-    await page.getByLabel("Confirm password", { exact: true }).fill(details.password);
-    await phone.fill(contact.phoneNumber);
+    const fill = async () => {
+      await page.getByLabel("First name", { exact: true }).fill("Ada");
+      await page.getByLabel("Last name", { exact: true }).fill("Fixture");
+      await page.getByLabel("Email address", { exact: true }).fill("signup@tngo.test");
+      await phone.fill(contact.phoneNumber);
+    };
+    await fill();
     assert.equal(await button.isDisabled(), true);
     const bypass = () =>
       page
@@ -558,13 +537,13 @@ test(
         );
     await bypass();
     await page.getByRole("alert").filter({ hasText: "Consent box" }).waitFor();
-    assert.equal(calls.length, 0);
+    assert.equal(authorizations.length, 0);
     await checkbox.check();
     await phone.fill("2025550123");
     assert.equal(await button.isDisabled(), true);
     await bypass();
     await page.getByRole("alert").filter({ hasText: "country code" }).waitFor();
-    assert.equal(calls.length, 0);
+    assert.equal(authorizations.length, 0);
     await phone.fill("+1 (202) 555-0123");
     assert.equal(await button.isEnabled(), true);
     await checkbox.uncheck();
@@ -577,51 +556,63 @@ test(
         true,
       );
     }
-    await button.click();
-    await page.getByLabel("Verification code").waitFor();
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0].legalAccepted, true);
-    assert.equal(
-      Object.hasOwn(calls[0], "phoneNumber"),
-      false,
-      "contact phone is not an authentication factor",
-    );
-    assert.equal(Object.hasOwn(calls[0], "unsafeMetadata"), false);
-    await page.getByLabel("Verification code").fill("123456");
-    const unavailable = page.waitForResponse(
-      (r) => new URL(r.url()).pathname === "/api/account/vault-contact",
-    );
-    await page.getByRole("button", { name: "Verify email", exact: true }).click();
-    assert.equal((await unavailable).status(), 503);
-    await page.getByRole("heading", { name: "Finish contact setup" }).waitFor();
-    assert.match(await page.getByRole("alert").textContent(), /contact setup is incomplete/);
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("tngo_signup_completed")), null);
-    const stored = await page.evaluate(() =>
-      [JSON.stringify(localStorage), JSON.stringify(sessionStorage)].join(" "),
-    );
-    for (const value of [entry.identity.email, contact.phoneNumber, details.password])
-      assert.ok(!stored.includes(value));
-    let handoff;
-    await page.route("**/api/account/vault-contact", async (route) => {
-      handoff = route.request().postDataJSON();
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ vaulted: true, termsVersion: contact.commsTermsVersion }),
+    const responses = [];
+    page.on("response", (r) => {
+      const path = new URL(r.url()).pathname;
+      if (path.startsWith("/api/auth/")) responses.push({ path, status: r.status() });
+    });
+    const failed = page
+      .waitForResponse((r) => new URL(r.url()).pathname === "/api/auth/callback")
+      .catch(() => {
+        throw Error(
+          JSON.stringify({
+            responses,
+            issuerCalls: worker.issuer.calls,
+            vaultCalls: vaults.length,
+          }),
+        );
       });
-    });
-    const destination = page.waitForRequest(
-      (request) => new URL(request.url()).pathname === "/invite/accept",
+    const loginResponse = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/api/auth/login",
     );
-    await page.getByRole("button", { name: "Retry contact setup" }).click();
-    await destination;
-    assert.deepEqual(handoff, {
-      email: entry.identity.email,
-      phoneNumber: contact.phoneNumber,
-      commsTermsAccepted: true,
-      commsTermsVersion: contact.commsTermsVersion,
-      source: "web",
-    });
-    assert.equal(calls.length, 1);
+    await button.click();
+    const loginResult = await loginResponse;
+    assert.equal(
+      loginResult.status(),
+      200,
+      loginResult.status() === 200 ? undefined : await loginResult.text(),
+    );
+    assert.equal((await failed).status(), 503);
+    assert.equal((await worker.api(context, "/api/auth/session")).status(), 200);
+    assert.equal((await (await worker.api(context, "/api/auth/session")).json()).signedIn, false);
+    assert.equal(vaults.length, 1);
+    assert.equal(vaults[0].accountUserId, "trigger:fixture_signup");
+    for (const url of authorizations) assert.doesNotMatch(url, /signup@|signup%40|12025550123/);
+    assert.doesNotMatch(JSON.stringify(await context.storageState()), /signup@tngo|12025550123/);
+    // A consumed failed transaction cannot mint a session; retry uses fresh consent and PKCE.
+    vaultAvailable = true;
+    await open();
+    assert.equal(await checkbox.isChecked(), false);
+    await fill();
+    await checkbox.check();
+    const success = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/auth/callback");
+    await button.click();
+    assert.equal((await success).status(), 303);
+    await page.waitForURL(
+      (url) => url.pathname === "/invite/accept" || url.pathname === "/sign-up",
+    );
+    assert.equal(vaults.length, 2);
+    assert.equal(vaults[1].accountUserId, vaults[0].accountUserId);
+    assert.equal(vaults[1].termsAccepted, true);
+    assert.equal(authorizations.length, 2);
+    assert.notEqual(
+      new URL(authorizations[0]).searchParams.get("state"),
+      new URL(authorizations[1]).searchParams.get("state"),
+    );
+    assert.equal(
+      (await (await worker.api(context, "/api/auth/session")).json()).userId,
+      "trigger:fixture_signup",
+    );
+    assert.doesNotMatch(JSON.stringify(await context.storageState()), /signup@tngo|12025550123/);
   },
 );

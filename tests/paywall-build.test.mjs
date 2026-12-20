@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { Parser } from "htmlparser2";
-import { publicWorker } from "./helpers/public-worker.mjs";
+import { triggerWorker } from "./helpers/trigger-worker.mjs";
 
 // Checks on the current build only. The one-off comparison with the live build is done at review.
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -29,11 +29,7 @@ test(
       assert.ok(code.includes(route), "navigation route map missing " + route);
 
     const byURL = new Map(chunks.map((chunk) => ["/" + chunk.file, chunk]));
-    const runtime = await publicWorker(t, {
-      TNGO_CLERK_ENABLED: "true",
-      CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from("clerk.tngo.tv$").toString("base64"),
-      CLERK_SECRET_KEY: "sk_test_fixture",
-    });
+    const runtime = (await triggerWorker(t)).runtime;
     // /account is signed-in only; under PAYWALL_ENFORCED=true a visitor is sent to /sign-up.
     const account = await runtime.dispatchFetch("https://tngo.tv/account", {
       headers: { accept: "text/html" },

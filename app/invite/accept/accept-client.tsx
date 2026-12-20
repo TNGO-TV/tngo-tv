@@ -57,8 +57,8 @@ export function AcceptClient() {
         heading="We couldn't accept it yet"
         intro={
           <p>
-            Your invitation is tied to the email address it was sent to. Make sure you&apos;re
-            signed in with that address, or open the link in the invitation email again.
+            Your invitation is bound to a verified account. Sign in with that account, or ask the
+            invitation owner to review the intended recipient.
           </p>
         }
       >

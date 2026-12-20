@@ -9,35 +9,8 @@ import { analyseComponentStyles } from "./support/component-styles.mjs";
 // render on that page; each names its reason.
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-const EXCEPTIONS = [
-  {
-    module: "account/account-panel.tsx",
-    classes: [
-      "accountLoading",
-      "accountDetails",
-      "accountIdentity",
-      "accountAvatar",
-      "accountEyebrow",
-      "accountDestinations",
-      "accountAccess",
-      "accountPrimary",
-      "accountSecondary",
-      "accountChoices",
-      "accountSecurity",
-      "accountNotice",
-      "accountSignOut",
-    ],
-    reason:
-      "SignedInAccount and the signed-in sign-in choices render only through AccountScreen, " +
-      "which imports account.css. Every other page reaches this file for CustomerSession, AccountNavigation " +
-      "and the sign-in and sign-up forms, which render none of these classes.",
-  },
-  {
-    module: "account/newsletter-preferences.tsx",
-    classes: ["accountSecondary", "accountPrimary"],
-    reason: "Rendered only inside SignedInAccount (see account/account-panel.tsx above).",
-  },
-];
+// Trigger's browser account components carry account.css, so no account-style exemptions remain.
+const EXCEPTIONS = [];
 
 test("each page loads the stylesheets for the classes its modules render", () => {
   const { findings } = analyseComponentStyles(root);

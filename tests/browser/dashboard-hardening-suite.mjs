@@ -1,4 +1,4 @@
-// Built application + disposable migrated D1 + per-run synthetic Clerk identities only.
+// Built application + disposable migrated D1 + per-run isolated Trigger identities only.
 import "./dashboard-hardening-data.test.mjs";
 import "./dashboard-hardening-appearance.test.mjs";
 import assert from "node:assert/strict";
@@ -8,6 +8,7 @@ import { chromium, firefox, webkit } from "playwright";
 import { expect } from "playwright/test";
 import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
+import { launchBrowser } from "../support/browser.mjs";
 import { startDashboardWorker } from "./dashboard-hardening-worker.mjs";
 const map = JSON.parse(await readFile("tests/fixtures/pages/routes.json", "utf8")).pages;
 const owner = { id: "fixture_owner", email: "owner@tngo.test" };
@@ -85,7 +86,10 @@ test(
     for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       if (engineName && name !== engineName) continue;
       await t.test(name, async (t) => {
-        const browser = await engine.launch({ timeout: 30000 });
+        const browser =
+          name === "chromium"
+            ? await launchBrowser(engine, { timeout: 30000, ...worker.browserOptions })
+            : await engine.launch({ timeout: 30000, ...worker.crossBrowserOptions });
         t.after(() => browser.close());
         for (const width of selectedWidth ? [selectedWidth] : [1440, 390]) {
           await t.test(`${width} protected compatibility boundary`, async () => {
@@ -97,6 +101,7 @@ test(
               ["other-channel", boundaryIdentities[0].identity, "archon-firearms", 404],
             ]) {
               const context = await browser.newContext({
+                ignoreHTTPSErrors: true,
                 viewport: { width, height: width === 390 ? 844 : 900 },
               });
               try {
@@ -105,10 +110,9 @@ test(
                   identity,
                   signedOut: !identity,
                 });
-                const response = await context.request.get(
-                  worker.origin + "/brand-studio?channel=" + channel,
-                  { maxRedirects: 0 },
-                );
+                const response = await worker
+                  .request(context)
+                  .get(worker.origin + "/brand-studio?channel=" + channel, { maxRedirects: 0 });
                 assert.equal(response.status(), expected, label);
                 const body = await response.text();
                 assert.ok(
@@ -144,6 +148,7 @@ test(
           ))
             await t.test(`${width} ${entry.route}`, async () => {
               const context = await browser.newContext({
+                ignoreHTTPSErrors: true,
                 viewport: { width, height: width === 390 ? 844 : 900 },
                 reducedMotion: "reduce",
               });
@@ -393,7 +398,7 @@ test(
                     .locator('a[href^="/"]')
                     .evaluateAll((nodes) => [...new Set(nodes.map((n) => n.getAttribute("href")))]);
                   for (const href of hrefs) {
-                    const result = await context.request.get(worker.origin + href);
+                    const result = await worker.request(context).get(worker.origin + href);
                     assert.ok(result.status() < 400, `Footer ${href}: ${result.status()}`);
                   }
                   if (hrefs.length) {

@@ -18,10 +18,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       return Response.json({ error: "INVALID_SLOT" }, { status: 400 });
     }
     const token = request.headers.get("x-tngo-pack-token") ?? "";
-    const secret =
-      ((env as unknown as Record<string, string | undefined>).BRAND_PACK_SIGNING_SECRET ??
-        (env as unknown as Record<string, string | undefined>).CLERK_SECRET_KEY) ||
-      "tngo-brand-pack-v1";
+    const secret = (env as unknown as Record<string, string | undefined>).BRAND_PACK_SIGNING_SECRET;
+    if (!secret)
+      return Response.json({ error: "BRAND_PACK_SIGNING_NOT_CONFIGURED" }, { status: 503 });
     const ok = await verifyPackUploadToken(id, token, secret);
     if (!ok) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
 

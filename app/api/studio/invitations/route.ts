@@ -1,3 +1,4 @@
+import { wroteRow } from "../../../../lib/server/d1-changes";
 import { logError } from "../../../../lib/server/log";
 import { invitationEmail, invitationRole } from "../../../../lib/domain/invitations";
 import { getD1 } from "../../../../db";
@@ -60,9 +61,69 @@ export async function POST(request: Request) {
         email?: unknown;
         role?: unknown;
         brand?: unknown;
+        accountUserId?: string;
+        evidenceReference?: string;
       }>(request, 4096),
       db = getD1();
     await invitationRateLimit(db, `owner:invites:${auth.actor}`, 1200);
+    if (input.action === "bind") {
+      const account = input.accountUserId ?? "",
+        reference = input.evidenceReference ?? "";
+      if (
+        input.confirm !== true ||
+        !/^trigger:[A-Za-z0-9._:-]{1,180}$/.test(account) ||
+        !/^[A-Za-z0-9:_./-]{3,200}$/.test(reference)
+      )
+        throw new BrandStudioInputError(
+          "INVITATION_BINDING_REQUIRED",
+          "Confirm the verified account and owner review reference.",
+          400,
+        );
+      const now = new Date().toISOString();
+      const existing = await db
+        .prepare(
+          "SELECT 1 FROM account_identity_bindings WHERE table_name='invitations' AND record_id=?",
+        )
+        .bind(input.id ?? "")
+        .first();
+      if (existing)
+        throw new BrandStudioInputError(
+          "INVITATION_ALREADY_BOUND",
+          "Revoke and reissue this invitation to change its recipient.",
+          409,
+        );
+      const results = await db.batch([
+        db
+          .prepare(
+            "INSERT INTO account_identity_bindings(table_name,record_id,account_user_id,evidence_reference) SELECT 'invitations',id,?,? FROM invitations WHERE id=? AND status='invited' AND expires_at>?",
+          )
+          .bind(account, reference, input.id ?? "", now),
+        db
+          .prepare(
+            "INSERT INTO account_identity_bindings(table_name,record_id,account_user_id,evidence_reference) SELECT 'channel_invitations',channel_invitation_id,?,? FROM invitations WHERE id=? AND channel_invitation_id IS NOT NULL AND status='invited' AND expires_at>?",
+          )
+          .bind(account, reference, input.id ?? "", now),
+        db
+          .prepare(
+            "INSERT INTO audit_events(id,organization_id,actor_email,action,entity_type,entity_id,request_id,payload_json) SELECT ?,'org_tngo',?,'invitation.recipient_bound','invitation',id,?,? FROM invitations WHERE id=? AND status='invited' AND expires_at>?",
+          )
+          .bind(
+            `audit_${crypto.randomUUID()}`,
+            auth.actor,
+            crypto.randomUUID(),
+            JSON.stringify({ accountUserId: account, evidenceReference: reference }),
+            input.id ?? "",
+            now,
+          ),
+      ]);
+      if (!wroteRow(results[0]))
+        throw new BrandStudioInputError(
+          "INVITATION_UNAVAILABLE",
+          "This invitation is unavailable.",
+          409,
+        );
+      return Response.json({ bound: true }, { headers: { "cache-control": "private, no-store" } });
+    }
     if (input.action === "revoke") {
       await revokeInvitationInvite(db, input.id ?? "");
       return Response.json({ revoked: true });

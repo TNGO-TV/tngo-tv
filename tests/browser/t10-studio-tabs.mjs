@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium, expect } from "playwright/test";
-import { startCheckerWorker } from "../../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "../helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "../support/browser.mjs";
 import {
   openChannelNavigation,
@@ -58,10 +58,13 @@ test("an owner can navigate every Studio area and see only the selected tool", a
   const owner = { route: "/studio" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const width = Number(process.env.TNGO_RENDER_WIDTH ?? 1440);
-  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    viewport: { width, height: 900 },
+  });
   await worker.configure(context, owner);
   await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
   const page = await context.newPage();

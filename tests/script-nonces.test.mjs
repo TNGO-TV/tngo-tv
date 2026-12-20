@@ -4,7 +4,7 @@ import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { Parser } from "htmlparser2";
 import { chromium } from "playwright";
-import { publicWorker } from "./helpers/public-worker.mjs";
+import { triggerWorker } from "./helpers/trigger-worker.mjs";
 import { load } from "./helpers/studios-fixture.mjs";
 
 function scripts(html) {
@@ -30,11 +30,7 @@ test(
   "built pages serve nonce-protected executable scripts and each cache delivery gets a new nonce",
   { timeout: 180000 },
   async (t) => {
-    const runtime = await publicWorker(t, {
-      TNGO_CLERK_ENABLED: "true",
-      CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from("clerk.tngo.tv$").toString("base64"),
-      CLERK_SECRET_KEY: "sk_test_fixture",
-    });
+    const runtime = (await triggerWorker(t)).runtime;
     const origin = "https://tngo.tv";
     const read = async (path) =>
       runtime.dispatchFetch(origin + path, {

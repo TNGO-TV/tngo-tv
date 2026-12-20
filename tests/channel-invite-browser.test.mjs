@@ -1,7 +1,6 @@
 import test from "node:test";
-import { checkerAccountId } from "../scripts/local-sessions.mjs";
 import { chromium } from "playwright";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { AGE_COOKIE } from "../scripts/acceptance/rendered-pages-rules.mjs";
 import { channelEditorRun } from "./browser/t8-channel-invite.mjs";
@@ -14,7 +13,7 @@ test("Channel Studio Team grants editor access only to the invited channel", asy
   };
   const worker = await startCheckerWorker(process.cwd(), [owner, editor]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const pages = await Promise.all(
     [owner, editor].map(async (identity) => {
@@ -29,6 +28,7 @@ test("Channel Studio Team grants editor access only to the invited channel", asy
     pages[1],
     worker.origin,
     editor.identity.email,
-    checkerAccountId(editor.identity),
+    "trigger:user_fixtureeditor",
+    (page) => worker.request(page.context()),
   );
 });

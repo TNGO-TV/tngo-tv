@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MembershipPanel from "./membership-panel";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "../trigger-session";
 import { useCustomerSessionEnabled } from "../account-panel";
 import type { CreatorSubscriptionBilling } from "../../../lib/server/creator-subscriptions";
 const money = (amount: number) =>

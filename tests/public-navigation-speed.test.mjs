@@ -24,6 +24,7 @@ test(
       env: {
         ...process.env,
         WRANGLER_SEND_METRICS: "false",
+        WRANGLER_REGISTRY_PATH: join(state, "registry"),
         WRANGLER_LOG_PATH: join(state, "wrangler.log"),
       },
     };

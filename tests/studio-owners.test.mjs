@@ -13,10 +13,9 @@ test("only configured active owners can list, grant and revoke owner rows, with 
     ownerIdentityAllowed,
     getD1: () => f.db,
   });
-  const customer = await load("lib/server/clerk-customer.ts");
   f.raw
     .prepare("UPDATE organization_memberships SET account_user_id=? WHERE id=?")
-    .run("clerk:user_1", "studio-fixture-owner");
+    .run("trigger:user_1", "studio-fixture-owner");
   const owner = f.auth.actor,
     second = "second@example.test",
     unlisted = "third@example.test";
@@ -25,34 +24,20 @@ test("only configured active owners can list, grant and revoke owner rows, with 
     primaryEmailAddressId: "primary",
     emailAddresses: [{ id: "primary", emailAddress: email, verification: { status: "verified" } }],
   }));
-  const env = { TNGO_CLERK_OWNER_USER_ID: "user_1,user_2" };
+  const env = { TRIGGER_OWNER_SUBJECTS: "user_1,user_2" };
   const route = await load("app/api/studio/owners/route.ts", {
     ...requests,
-    ...customer,
     ...(await load("lib/server/crypto.ts")),
     ...(await load("lib/server/brand-studio.ts")),
     env,
     getD1: () => f.db,
     requireStudioOwner,
-    clerkConfiguration: () => ({ enabled: true }),
-    createClerkClient: () => ({
-      users: {
-        getUser: async (id) => members.find((user) => user.id === id),
-        getUserList: async ({ userId, emailAddress }) => ({
-          data: members.filter(
-            (user) =>
-              userId?.includes(user.id) ||
-              emailAddress?.includes(user.emailAddresses[0].emailAddress),
-          ),
-        }),
-      },
-    }),
   });
   function call(method, actor, payload, origin = "https://tngo.tv") {
     const subject = members.find((user) => user.emailAddresses[0].emailAddress === actor)?.id;
     return asCustomer(
-      actor,
-      "clerk:" + subject,
+      "",
+      "trigger:" + subject,
       () =>
         route[method](
           new Request("https://tngo.tv/api/studio/owners", {
@@ -63,13 +48,13 @@ test("only configured active owners can list, grant and revoke owner rows, with 
                 ? undefined
                 : JSON.stringify({
                     accountUserId:
-                      "clerk:" +
+                      "trigger:" +
                       (members.find((user) => user.emailAddresses[0].emailAddress === payload)
                         ?.id ?? "user_missing"),
                   }),
           }),
         ),
-      customer.configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(subject),
+      new Set(env.TRIGGER_OWNER_SUBJECTS.split(",")).has(subject),
     );
   }
   const audit = () =>
@@ -86,15 +71,18 @@ test("only configured active owners can list, grant and revoke owner rows, with 
   assert.equal((await call("POST", owner, "missing@example.test")).status, 404);
   assert.equal((await call("POST", owner, second)).status, 200);
   assert.equal((await call("POST", owner, second)).status, 200);
+  assert.equal((await call("POST", owner, unlisted)).status, 404);
+  env.TRIGGER_OWNER_SUBJECTS += ",user_3";
   assert.equal((await call("POST", owner, unlisted)).status, 200);
+  env.TRIGGER_OWNER_SUBJECTS = "user_1,user_2";
   assert.equal((await call("GET", unlisted)).status, 403);
   const list = await call("GET", second);
   assert.equal(list.status, 200);
   assert.match(list.headers.get("cache-control"), /no-store/);
   assert.deepEqual((await list.json()).owners, [
-    { accountUserId: "clerk:user_1", status: "active", configured: true },
-    { accountUserId: "clerk:user_2", status: "active", configured: true },
-    { accountUserId: "clerk:user_3", status: "active", configured: false },
+    { accountUserId: "trigger:user_1", status: "active", configured: true },
+    { accountUserId: "trigger:user_2", status: "active", configured: true },
+    { accountUserId: "trigger:user_3", status: "active", configured: false },
   ]);
   assert.equal((await (await call("DELETE", owner, owner)).json()).error, "OWNER_SELF_REVOKE");
   f.raw.exec(
@@ -108,7 +96,7 @@ test("only configured active owners can list, grant and revoke owner rows, with 
   assert.equal((await call("GET", second)).status, 403);
   assert.equal(
     (await (await call("GET", owner)).json()).owners.find(
-      (row) => row.accountUserId === "clerk:user_2",
+      (row) => row.accountUserId === "trigger:user_2",
     ).status,
     "revoked",
   );

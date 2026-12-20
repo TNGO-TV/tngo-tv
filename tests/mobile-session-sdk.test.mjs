@@ -1,24 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { verifyToken } from "@clerk/backend";
+import { triggerConfiguration, verifyTriggerJwt } from "../lib/server/trigger-customer.ts";
 import { load } from "./helpers/studios-fixture.mjs";
 
 // Ephemeral local signing keys; no provider request or real credential is used.
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const jwtKey = publicKey.export({ type: "spki", format: "pem" });
+const jwks = [
+  { ...publicKey.export({ format: "jwk" }), kid: "local-fixture", use: "sig", alg: "RS256" },
+];
 const otherKey = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey;
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const settings = {
-  CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngo.tv$").toString("base64")}`,
-  CLERK_SECRET_KEY: "sk_live_localfixtureonly",
-  TNGO_CLERK_ENABLED: "true",
+  TRIGGER_CUSTOMER_ISSUER: "https://customer-auth.tervory.com",
+  TRIGGER_CUSTOMER_MOBILE_CLIENT_ID: "tngo-native",
+  TRIGGER_CUSTOMER_ORG_ID: "org-tngo",
 };
 function token(overrides = {}, key = privateKey) {
   const now = Math.floor(Date.now() / 1000);
   const data = `${encode({ alg: "RS256", typ: "JWT", kid: "local-fixture" })}.${encode({
     sub: "user_nativefixture",
-    iss: "https://clerk.tngo.tv",
+    iss: settings.TRIGGER_CUSTOMER_ISSUER,
+    aud: "tngo-native",
+    azp: "tngo-native",
+    org_id: "org-tngo",
     sid: "sess_fixture",
     iat: now,
     nbf: now - 1,
@@ -31,18 +36,12 @@ function token(overrides = {}, key = privateKey) {
 }
 async function fixture(env = settings) {
   let calls = 0;
-  const configuration = await load("lib/server/clerk-configuration.ts");
   const session = await load("lib/server/mobile-session.ts", {
-    ...configuration,
+    triggerConfiguration,
     env,
-    verifyToken: (value, options) => {
+    verifyTriggerJwt: (value, config) => {
       calls++;
-      assert.deepEqual(
-        options,
-        { secretKey: env.CLERK_SECRET_KEY },
-        "application verifier options remain unchanged",
-      );
-      return verifyToken(value, { ...options, jwtKey });
+      return verifyTriggerJwt(value, config, { jwks });
     },
   });
   const route = await load("app/api/mobile/v1/session/route.ts", session);
@@ -57,9 +56,9 @@ async function fixture(env = settings) {
   };
 }
 
-test("mobile session consumes the installed Clerk SDK payload and returns only its boolean result", async () => {
+test("mobile session consumes a verified Trigger JWT and returns only its boolean result", async () => {
   const value = token();
-  const payload = await verifyToken(value, { jwtKey });
+  const payload = await verifyTriggerJwt(value, triggerConfiguration(settings), { jwks });
   assert.equal(payload.sub, "user_nativefixture");
   assert.equal(Object.hasOwn(payload, "data"), false);
   const f = await fixture();
@@ -71,7 +70,7 @@ test("mobile session consumes the installed Clerk SDK payload and returns only i
   assert.equal(f.calls(), 1);
 });
 
-test("real Clerk verification rejects invalid signature, expiry, future activation and malformed JWTs", async () => {
+test("Trigger verification rejects invalid signature, expiry, future activation and malformed JWTs", async () => {
   const f = await fixture();
   const now = Math.floor(Date.now() / 1000);
   for (const value of [
@@ -85,9 +84,9 @@ test("real Clerk verification rejects invalid signature, expiry, future activati
   assert.equal(f.calls(), 4);
 });
 
-test("mobile session retains its user subject validation after successful SDK signature verification", async () => {
+test("mobile session rejects malformed opaque subjects after signature verification", async () => {
   const f = await fixture();
-  for (const sub of ["organization_fixture", "user_bad-subject", ""]) {
+  for (const sub of ["bad subject", "../subject", ""]) {
     assert.deepEqual(await (await f.get(token({ sub }))).json(), { signedIn: false });
   }
 });
@@ -98,13 +97,8 @@ test("absent sessions and disabled, mismatched or development key modes never in
   assert.equal(absent.calls(), 0);
   for (const env of [
     {},
-    { ...settings, TNGO_CLERK_ENABLED: "false" },
-    { ...settings, CLERK_SECRET_KEY: "sk_test_localfixtureonly" },
-    {
-      ...settings,
-      CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("fixture.clerk.accounts.dev$").toString("base64")}`,
-      CLERK_SECRET_KEY: "sk_test_localfixtureonly",
-    },
+    { ...settings, TRIGGER_CUSTOMER_ISSUER: "http://insecure.invalid" },
+    { ...settings, TRIGGER_CUSTOMER_MOBILE_CLIENT_ID: "" },
   ]) {
     const f = await fixture(env);
     assert.deepEqual(await (await f.get(token())).json(), { signedIn: false });

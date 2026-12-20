@@ -32,6 +32,7 @@ test("a signed-out Follow returns to the same channel and completes exactly once
       useState: (initial) => [initial, () => {}],
       useEffect: (effect) => effect(),
       useLayoutEffect: (effect) => effect(),
+      useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
     };
     const source = await readFile("app/brands/brand-follow.tsx", "utf8");
     const { outputText } = ts.transpileModule(source, {
@@ -52,7 +53,10 @@ test("a signed-out Follow returns to the same channel and completes exactly once
             ? client
             : name === "react/jsx-runtime"
               ? { jsx: React.createElement }
-              : { hasCustomerSession: () => Boolean(user) },
+              : {
+                  customerSessionAccountId: () => user?.accountUserId ?? null,
+                  subscribeCustomerSession: () => () => {},
+                },
         "app/brands/brand-follow.tsx",
       ),
       fetch: async (endpoint, options) => {

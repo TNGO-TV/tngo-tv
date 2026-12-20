@@ -3,8 +3,7 @@
 // Vinext's browser runtime cannot load Next SDK server-action dependencies.
 // Keep browser components on Clerk's framework-independent React SDK.
 import { usePathname } from "next/navigation";
-import { publicBrowsingPage } from "../../lib/domain/public-browsing";
-import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
+import { TriggerProvider, SignIn, SignUp, useAuth, useTrigger, useUser } from "./trigger-session";
 import {
   createContext,
   useContext,
@@ -31,7 +30,7 @@ type AccessResult = { userId: string; attempt: number } & (
 function SignedInAccount({ returnTo }: { returnTo: string }) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { sessionId } = useAuth();
-  const { signOut, openUserProfile } = useClerk();
+  const { signOut, openUserProfile } = useTrigger();
   const [accessResult, setAccessResult] = useState<AccessResult | null>(null);
   const [accessAttempt, setAccessAttempt] = useState(0);
   const [profileError, setProfileError] = useState("");
@@ -263,41 +262,9 @@ export function CustomerSession({
   publishableKey: string;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  if (publicBrowsingPage(pathname ?? ""))
-    return (
-      <PublicAccountNavigationEnabled.Provider value={Boolean(publishableKey)}>
-        {children}
-      </PublicAccountNavigationEnabled.Provider>
-    );
   return (
     <CustomerSessionEnabled.Provider value={Boolean(publishableKey)}>
-      {publishableKey ? (
-        <ClerkProvider
-          publishableKey={publishableKey}
-          signInUrl="/sign-in"
-          signUpUrl="/sign-up"
-          afterSignOutUrl="/sign-in"
-          appearance={{
-            variables: {
-              colorPrimary: "#C8E600",
-              colorPrimaryForeground: "#0B0C0E",
-              colorBackground: "#141619",
-              colorInput: "#0E1013",
-              colorInputForeground: "#FFFFFF",
-              colorForeground: "#FFFFFF",
-              colorMutedForeground: "#9CA3AF",
-              colorNeutral: "#FFFFFF",
-              borderRadius: "0rem",
-              fontFamily: '"Plus Jakarta Sans", Arial, sans-serif',
-            },
-          }}
-        >
-          {children}
-        </ClerkProvider>
-      ) : (
-        children
-      )}
+      <TriggerProvider>{children}</TriggerProvider>
     </CustomerSessionEnabled.Provider>
   );
 }
@@ -415,8 +382,9 @@ export function useHeaderWorkspaces(signedIn: boolean) {
 
 function rememberHeaderName(name: string | null) {
   try {
-    if (name) localStorage.setItem(HEADER_NAME_KEY, name);
-    else localStorage.removeItem(HEADER_NAME_KEY);
+    // Remove the retired profile-name cache; never persist identity in browser storage.
+    void name;
+    localStorage.removeItem(HEADER_NAME_KEY);
   } catch {
     // Private browsing can refuse storage; the header then shows "My account".
   }
@@ -424,7 +392,7 @@ function rememberHeaderName(name: string | null) {
 
 function rememberedHeaderName() {
   try {
-    return localStorage.getItem(HEADER_NAME_KEY);
+    return null;
   } catch {
     return null;
   }
@@ -434,7 +402,7 @@ function rememberedHeaderName() {
 export function HeaderAccount() {
   const enabled = useContext(CustomerSessionEnabled);
   const publicNavigation = useContext(PublicAccountNavigationEnabled);
-  if (enabled && !publicNavigation) return <ClerkHeaderAccount />;
+  if (enabled && !publicNavigation) return <TriggerHeaderAccount />;
   return <CookieHeaderAccount />;
 }
 
@@ -462,9 +430,9 @@ function SignedOutHeaderAccount() {
   );
 }
 
-function ClerkHeaderAccount() {
+function TriggerHeaderAccount() {
   const { isLoaded, isSignedIn, user } = useUser();
-  const { signOut } = useClerk();
+  const { signOut } = useTrigger();
   const name = isSignedIn ? user.firstName || user.username || null : null;
   useEffect(() => {
     if (!isLoaded) return;
@@ -580,8 +548,8 @@ function MemberHeaderAccount({
   );
 }
 
-function ClerkSwitchAccount({ className, returnTo }: { className: string; returnTo: string }) {
-  const { signOut } = useClerk();
+function TriggerSwitchAccount({ className, returnTo }: { className: string; returnTo: string }) {
+  const { signOut } = useTrigger();
   const [error, setError] = useState("");
   const href = `/sign-in?return_to=${encodeURIComponent(safeAccountReturnTo(returnTo))}`;
   return (
@@ -615,7 +583,7 @@ export function SwitchAccountLink({
 }) {
   const enabled = useContext(CustomerSessionEnabled);
   return enabled ? (
-    <ClerkSwitchAccount className={className} returnTo={returnTo} />
+    <TriggerSwitchAccount className={className} returnTo={returnTo} />
   ) : (
     <a
       className={className}
@@ -686,7 +654,7 @@ function LoadedSignIn({ destination, signedIn }: { destination: string; signedIn
           <a className="accountPrimary" href={destination}>
             Continue
           </a>
-          <ClerkSwitchAccount className="accountSecondary accountSwitch" returnTo={destination} />
+          <TriggerSwitchAccount className="accountSecondary accountSwitch" returnTo={destination} />
         </div>
       </div>
     );

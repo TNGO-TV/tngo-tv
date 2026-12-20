@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { chromium } from "playwright";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { expectBroadcastPlayback } from "./browser/t7-broadcast-playback.mjs";
 import { launchMediaBrowser } from "./support/browser.mjs";
 
@@ -10,7 +10,7 @@ test("Broadcast Studio plays a live feed and its stopped-event recording in Tngo
   const owner = { route: "/studio/broadcasts" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchMediaBrowser(chromium);
+  const browser = await launchMediaBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const context = await browser.newContext();
   await worker.configure(context, owner);

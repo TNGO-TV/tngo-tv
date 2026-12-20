@@ -7,6 +7,7 @@ import { load } from "./helpers/studios-fixture.mjs";
 async function fixture() {
   const raw = new DatabaseSync(":memory:");
   raw.exec(`PRAGMA foreign_keys=ON;
+ CREATE TABLE account_identity_bindings(table_name TEXT,record_id TEXT,account_user_id TEXT,evidence_reference TEXT,PRIMARY KEY(table_name,record_id));
  CREATE TABLE channels(id TEXT PRIMARY KEY,organization_id TEXT,channel_type TEXT);
  CREATE TABLE channel_studio_workspaces(channel_id TEXT,organization_id TEXT,status TEXT);
  CREATE TABLE channel_invitations(id TEXT PRIMARY KEY,organization_id TEXT,channel_id TEXT,invited_email TEXT,role TEXT,token_sha256 TEXT,status TEXT,expires_at TEXT,invited_by TEXT,accepted_by TEXT,accepted_at TEXT,revoked_by TEXT,revoked_at TEXT,version INTEGER,created_at TEXT,updated_at TEXT);
@@ -70,7 +71,13 @@ async function fixture() {
   const issue = (extra = {}) =>
     service.issueInvitationInvite(
       db,
-      { email: "invitee@fixture.invalid", role: "viewer", ...extra },
+      {
+        email: "invitee@fixture.invalid",
+        role: "viewer",
+        accountUserId: "trigger:user_invitee",
+        evidenceReference: "fixture:owner-reviewed",
+        ...extra,
+      },
       "owner@fixture.invalid",
     );
   return {
@@ -89,7 +96,7 @@ async function fixture() {
     },
   };
 }
-const user = { email: "invitee@fixture.invalid", accountUserId: "clerk:user_invitee" };
+const user = { email: "", accountUserId: "trigger:user_invitee" };
 
 test("invites last fourteen days and are single-use even under concurrent acceptance", async () => {
   const f = await fixture(),
@@ -125,13 +132,13 @@ test("expired and revoked tokens fail and revoke cannot consume an accepted gran
   }
 });
 
-test("wrong email cannot consume an invite; client role cannot alter the server grant", async () => {
+test("wrong verified subject cannot consume an invite; client role cannot alter the server grant", async () => {
   const f = await fixture(),
     invite = await f.issue(),
     hash = await f.hash(invite.token);
   await assert.rejects(
-    f.service.acceptInvitationInvite(f.db, hash, { ...user, email: "other@fixture.invalid" }),
-    { code: "INVITATION_EMAIL_MISMATCH" },
+    f.service.acceptInvitationInvite(f.db, hash, { ...user, accountUserId: "trigger:other" }),
+    { code: "INVITATION_RECIPIENT_MISMATCH" },
   );
   const result = await f.service.acceptInvitationInvite(f.db, hash, { ...user, role: "owner" });
   assert.deepEqual(result, { role: "viewer", next: "/welcome" });
@@ -211,14 +218,14 @@ test("waitlist rate limits IP and email and preserves requests when mail is unav
     };
   await f.service.requestInvitationAccess(
     f.db,
-    { email: user.email, role: "creator" },
+    { email: "invitee@fixture.invalid", role: "creator" },
     "203.0.113.1",
     mail,
     "owner@fixture.invalid",
   );
   await f.service.requestInvitationAccess(
     f.db,
-    { email: user.email, role: "creator" },
+    { email: "invitee@fixture.invalid", role: "creator" },
     "203.0.113.1",
     mail,
     "owner@fixture.invalid",
@@ -226,7 +233,7 @@ test("waitlist rate limits IP and email and preserves requests when mail is unav
   await assert.rejects(
     f.service.requestInvitationAccess(
       f.db,
-      { email: user.email, role: "creator" },
+      { email: "invitee@fixture.invalid", role: "creator" },
       "203.0.113.2",
       mail,
       "owner@fixture.invalid",
@@ -303,4 +310,38 @@ test("accept route ignores role overrides in the URL and JSON body", async () =>
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { role: "viewer", next: "/welcome" });
   f.raw.close();
+});
+
+test("possession-only and unbound legacy invitation cannot grant; changed email never changes a bound subject", async () => {
+  const f = await fixture();
+  try {
+    const unbound = await f.issue({ accountUserId: undefined, evidenceReference: undefined });
+    await assert.rejects(
+      f.service.acceptInvitationInvite(f.db, await f.hash(unbound.token), user),
+      { code: "INVITATION_RECIPIENT_MISMATCH" },
+    );
+    assert.equal(
+      f.raw.prepare("SELECT status FROM invitations WHERE id=?").get(unbound.id).status,
+      "invited",
+    );
+    await f.service.revokeInvitationInvite(f.db, unbound.id);
+    const bound = await f.issue();
+    await assert.rejects(
+      f.service.acceptInvitationInvite(f.db, await f.hash(bound.token), {
+        ...user,
+        accountUserId: "trigger:attacker",
+        email: "invitee@fixture.invalid",
+      }),
+      { code: "INVITATION_RECIPIENT_MISMATCH" },
+    );
+    assert.deepEqual(
+      await f.service.acceptInvitationInvite(f.db, await f.hash(bound.token), {
+        ...user,
+        email: "different@fixture.invalid",
+      }),
+      { role: "viewer", next: "/welcome" },
+    );
+  } finally {
+    f.raw.close();
+  }
 });

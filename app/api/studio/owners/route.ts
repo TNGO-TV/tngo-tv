@@ -1,16 +1,7 @@
 import { logError } from "../../../../lib/server/log";
 import { env } from "cloudflare:workers";
-import { createClerkClient } from "@clerk/backend";
 import { getD1 } from "../../../../db";
 import { BrandStudioInputError, readBoundedJson } from "../../../../lib/server/brand-studio";
-import {
-  clerkConfiguration,
-  type ClerkEnvironment,
-} from "../../../../lib/server/clerk-configuration";
-import {
-  configuredOwnerSubjects,
-  customerFromClerkUser,
-} from "../../../../lib/server/clerk-customer";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import { apiError, actorUserId } from "../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../lib/server/studio";
@@ -19,12 +10,6 @@ const ownerRows = "organization_id = 'org_tngo' AND role IN ('owner','platform_o
 const activeOwners = ownerRows + " AND status = 'active'";
 const currentActor = `EXISTS (SELECT 1 FROM organization_memberships WHERE ${activeOwners} AND account_user_id = ?)`;
 
-function directory() {
-  const config = clerkConfiguration(env as ClerkEnvironment);
-  if (!config.enabled) throw new Error("Owner directory unavailable");
-  return createClerkClient({ secretKey: config.secretKey, publishableKey: config.publishableKey })
-    .users;
-}
 function failure(error: unknown) {
   if (error instanceof BrandStudioInputError)
     return apiError(error.code, error.message, error.status);
@@ -40,10 +25,7 @@ export async function GET(request: Request) {
   try {
     const auth = await requireStudioOwner(request, { sameOrigin: true });
     if (auth.response) return auth.response;
-    const subjects = [
-      ...configuredOwnerSubjects((env as ClerkEnvironment).TNGO_CLERK_OWNER_USER_ID),
-    ];
-    const configured = new Set(subjects.map((id) => `clerk:${id}`));
+    const configured = new Set<string>();
     for (const sub of (env as { TRIGGER_OWNER_SUBJECTS?: string }).TRIGGER_OWNER_SUBJECTS?.split(
       ",",
     ) ?? []) {
@@ -104,24 +86,15 @@ async function changeOwner(request: Request, grant: boolean) {
     let change: D1PreparedStatement;
     if (grant) {
       // The administrator names the exact subject. Never discover/link it by email.
-      if (accountUserId.startsWith("clerk:")) {
-        const user = await directory().getUser(accountUserId.slice(6));
-        const account = user ? customerFromClerkUser(user) : null;
-        if (!account || account.accountUserId !== accountUserId)
-          return apiError("ACCOUNT_UNAVAILABLE", "An active verified account is required.", 404);
-      } else {
-        const subjects = new Set(
-          ((env as { TRIGGER_OWNER_SUBJECTS?: string }).TRIGGER_OWNER_SUBJECTS ?? "")
-            .split(",")
-            .map((s) => `trigger:${s.trim()}`),
-        );
-        if (!subjects.has(accountUserId))
-          return apiError(
-            "ACCOUNT_UNAVAILABLE",
-            "The owner subject must first be configured.",
-            404,
-          );
-      }
+      const subjects = new Set(
+        ((env as { TRIGGER_OWNER_SUBJECTS?: string }).TRIGGER_OWNER_SUBJECTS ?? "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((s) => `trigger:${s}`),
+      );
+      if (!subjects.has(accountUserId))
+        return apiError("ACCOUNT_UNAVAILABLE", "The owner subject must first be configured.", 404);
       const tombstone = `deleted_${await sha256Hex(accountUserId)}`;
       if (
         await db

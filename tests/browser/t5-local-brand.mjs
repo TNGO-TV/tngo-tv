@@ -27,7 +27,15 @@ export async function publicBrandFixture(owner, worker, neutralImage) {
     const bytes = Buffer.from(bitmap, "base64"),
       asset = "asset_" + slot,
       key = "fixtures/brand/" + slot + ".png";
-    await worker.localMedia.put(key, bytes, { httpMetadata: { contentType: "image/png" } });
+    await worker.localMedia.put(key, bytes, {
+      httpMetadata: { contentType: "image/png" },
+      customMetadata: {
+        organization: "org_tngo",
+        channel: id,
+        slot,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      },
+    });
     await db
       .prepare(
         `INSERT INTO media_assets(id,organization_id,kind,storage_key,status,archive_provider,mime_type,byte_size,sha256,filename,created_by)

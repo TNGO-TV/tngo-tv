@@ -61,7 +61,7 @@ test("every setting read by application code has one documented row and an owner
   }
   assert.deepEqual([...settings].sort(), documented.toSorted());
   const { GET } = await load(route, {
-    env: { DB: {}, CLERK_SECRET_KEY: "private", TNGO_EMBED_CLIENTS: "  " },
+    env: { DB: {}, TRIGGER_SESSION_SECRET: "private", TNGO_EMBED_CLIENTS: "  " },
     getCustomerContext: () => ({ user: {} }),
     requireStudioOwner: async () => ({}),
     ...muxCredentials,
@@ -74,7 +74,7 @@ test("every setting read by application code has one documented row and an owner
   assert.deepEqual(flags.map((s) => s.name).sort(), documented.toSorted());
   for (const { name, configured, ...extra } of flags) {
     assert.deepEqual(extra, {});
-    assert.equal(configured, ["DB", "CLERK_SECRET_KEY"].includes(name));
+    assert.equal(configured, ["DB", "TRIGGER_SESSION_SECRET"].includes(name));
   }
 });
 

@@ -28,8 +28,11 @@ export async function verifyTurnstile(request: Request, action: string) {
       method: "POST",
       body: new URLSearchParams({ secret, response: token }),
       signal: AbortSignal.timeout(10000),
-      redirect: "error",
+      redirect: "manual",
     });
+    // Do not forward a challenge or secret to a redirect destination. Workers
+    // supports manual mode without the fetch_redirect_error compatibility flag.
+    if (response.status >= 300 && response.status < 400) return denied();
     if (!response.ok) return denied();
     const result = (await response.json()) as {
       success?: boolean;

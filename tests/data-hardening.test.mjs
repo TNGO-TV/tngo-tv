@@ -260,7 +260,12 @@ test("shared membership and immutable creator attribution redact only the depart
     ...(await load("lib/server/account-data.ts")),
     ...(await load("lib/server/crypto.ts")),
   });
-  await deletion.requestAccountDeletion(f.db, user, async () => {});
+  await deletion.requestAccountDeletion(f.db, user, async (accountUserId) => ({
+    accountUserId,
+    vaultPurged: true,
+    issuerDeleted: true,
+    sessionsRevoked: true,
+  }));
   f.raw
     .prepare("UPDATE account_deletions SET purge_after='2000-01-01' WHERE account_user_id=?")
     .run(user.accountUserId);

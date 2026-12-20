@@ -10,7 +10,7 @@ test("Worker cron dispatch runs maintenance jobs on the 15-minute schedule only"
       publishScheduledNews: async () => calls.push("publish"),
       recoverMediaJobs: async () => calls.push("recover"),
       runAccountPurgeBatch: async () => calls.push("purge"),
-      createClerkClient: () => ({}),
+      deleteTriggerIdentity: async () => {},
       collectH5pDrafts: async () => calls.push("drafts"),
     })
   ).default;
@@ -24,7 +24,11 @@ test("Worker cron dispatch runs maintenance jobs on the 15-minute schedule only"
     calls.length = 0;
     await worker.scheduled(
       { cron },
-      { DB: {}, BUCKET: {}, CLERK_SECRET_KEY: "fixture" },
+      {
+        DB: {},
+        BUCKET: {},
+        TRIGGER_ACCOUNT_ADMIN: { fetch: async () => Response.json({ deleted: true }) },
+      },
       { waitUntil: (job) => work.push(job) },
     );
     await Promise.all(work);

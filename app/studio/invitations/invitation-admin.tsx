@@ -185,6 +185,50 @@ export function InvitationAdmin() {
                   .join(" · ")}
               </small>
             </div>
+            {invite.status === "invited" && (
+              <form
+                className="invitationForm"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const fields = new FormData(event.currentTarget);
+                  setBusy(true);
+                  void action({
+                    action: "bind",
+                    id: invite.id,
+                    accountUserId: fields.get("accountUserId"),
+                    evidenceReference: fields.get("evidenceReference"),
+                    confirm: fields.get("confirmed") === "on",
+                  })
+                    .then(() => {
+                      setMessage("Intended account bound. The recipient can now accept.");
+                      return load();
+                    })
+                    .catch((error) =>
+                      setMessage(error instanceof Error ? error.message : "Binding unavailable."),
+                    )
+                    .finally(() => setBusy(false));
+                }}
+              >
+                <label>
+                  Verified Trigger account
+                  <input
+                    name="accountUserId"
+                    required
+                    pattern="trigger:[A-Za-z0-9._:-]+"
+                    autoComplete="off"
+                  />
+                </label>
+                <label>
+                  Owner review reference
+                  <input name="evidenceReference" required maxLength={200} autoComplete="off" />
+                </label>
+                <label>
+                  <input type="checkbox" name="confirmed" required />I verified this exact account
+                  is the intended recipient.
+                </label>
+                <button disabled={busy}>Bind verified recipient</button>
+              </form>
+            )}
             <div className="invitationActions">
               {["invited", "expired", "failed"].includes(invite.status) && (
                 <button disabled={busy} onClick={() => void change("resend", invite)}>

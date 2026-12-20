@@ -2,7 +2,6 @@ import { logError } from "../../../../../lib/server/log";
 import { getD1 } from "../../../../../db";
 import { sha256Hex } from "../../../../../lib/server/crypto";
 import {
-  actorEmail,
   actorUserId,
   apiError,
   requestId,
@@ -20,12 +19,12 @@ const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 export async function POST(request: Request) {
   const originError = requireSameOrigin(request);
   if (originError) return originError;
-  const actor = actorEmail();
   const accountUserId = actorUserId();
-  if (!actor || !accountUserId) {
+  const actor = accountUserId;
+  if (!accountUserId) {
     return apiError(
       "INVITATION_AUTHENTICATION_REQUIRED",
-      "Sign in with the exact email address that received this invitation.",
+      "Sign in with the verified intended account.",
       401,
     );
   }
@@ -82,10 +81,16 @@ export async function POST(request: Request) {
         404,
       );
     }
-    if (invitation.invitedEmail !== actor) {
+    const binding = await db
+      .prepare(
+        "SELECT account_user_id FROM account_identity_bindings WHERE table_name='channel_invitations' AND record_id=? AND evidence_reference<>''",
+      )
+      .bind(invitation.id)
+      .first<{ account_user_id: string }>();
+    if (!binding || binding.account_user_id !== accountUserId) {
       return apiError(
-        "INVITATION_EMAIL_MISMATCH",
-        "This invitation belongs to a different signed-in account.",
+        "INVITATION_RECIPIENT_MISMATCH",
+        "This invitation requires the verified intended account.",
         403,
       );
     }
@@ -102,7 +107,7 @@ export async function POST(request: Request) {
       invitationId: invitation.id,
       membershipId,
       channelId: invitation.channelId,
-      userEmail: actor,
+      accountUserId,
       role: invitation.role,
       fromStatus: "pending",
       toStatus: "active",
@@ -123,7 +128,16 @@ export async function POST(request: Request) {
             AND status = 'pending' AND expires_at > ?
         `,
           )
-          .bind(actor, now, now, invitation.id, invitation.channelId, actor, tokenSha256, now),
+          .bind(
+            invitation.invitedEmail,
+            now,
+            now,
+            invitation.id,
+            invitation.channelId,
+            invitation.invitedEmail,
+            tokenSha256,
+            now,
+          ),
         db
           .prepare(
             `
@@ -132,7 +146,7 @@ export async function POST(request: Request) {
              invitation_id, invited_by, invited_at, activated_by, activated_at,
              suspended_by, suspended_at, revoked_by, revoked_at,
              revocation_reason, version, created_at, updated_at)
-          SELECT ?, organization_id, channel_id, invited_email, ?, role, 'active',
+          SELECT ?, organization_id, channel_id, '', ?, role, 'active',
                  id, invited_by, created_at, ?, ?,
                  NULL, NULL, NULL, NULL, NULL, 1, ?, ?
           FROM channel_invitations
@@ -150,9 +164,9 @@ export async function POST(request: Request) {
             now,
             invitation.id,
             invitation.channelId,
-            actor,
+            invitation.invitedEmail,
             tokenSha256,
-            actor,
+            invitation.invitedEmail,
             now,
           ),
         db
@@ -182,9 +196,9 @@ export async function POST(request: Request) {
             now,
             invitation.id,
             invitation.channelId,
-            actor,
+            invitation.invitedEmail,
             tokenSha256,
-            actor,
+            invitation.invitedEmail,
             now,
           ),
       ]);

@@ -44,11 +44,20 @@ async function write(page, path, action, predicate = () => true) {
     ),
     action(),
   ]);
+  if (!response.ok()) {
+    const code = (await response.json().catch(() => ({}))).error;
+    console.error("Academy write response status: " + response.status());
+    if (typeof code === "string" && /^[A-Z_]{1,80}$/.test(code))
+      console.error("Academy write response code: " + code);
+  }
   assert.ok(response.ok(), stage + " HTTP " + response.status());
+  if (fixture && path === "/api/academy/instructor-applications")
+    assert.ok(fixture.challenge.verified > 0);
   return response;
 }
 async function visit(page, url) {
   const res = await page.goto(url);
+  if (!res?.ok()) console.error("Academy page response status: " + (res?.status() ?? "none"));
   assert.ok(res?.ok(), stage + " page unavailable");
   await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
   const age = page.getByRole("button", { name: /^I am 18 or older/ });
@@ -59,7 +68,10 @@ try {
   // This dedicated process exercises real H.264 upload and playback.
   if (process.env.CHROME_BIN && !process.env.TNGO_CHROMIUM_PATH)
     process.env.TNGO_CHROMIUM_PATH = process.env.CHROME_BIN;
-  browser = await launchBrowser(chromium, { headless: !process.argv.includes("--headed") });
+  browser = await launchBrowser(chromium, {
+    ...fixture?.browserOptions,
+    headless: !process.argv.includes("--headed"),
+  });
   owner = await actor("owner", ownerState);
   const learner = await actor("learner", learnerState);
   stage = "instructor application";
@@ -104,7 +116,7 @@ try {
   assert.equal(applicationPosts, 1);
   if (fixture) {
     assert.equal(fixture.vaultedContacts.length, 1);
-    assert.equal(fixture.vaultedContacts[0].accountUserId, "clerk:user_learner");
+    assert.equal(fixture.vaultedContacts[0].accountUserId, "trigger:user_learner");
     assert.equal(fixture.vaultedContacts[0].phoneNumber, "+12025550100");
   }
   await learner.getByRole("heading", { name: "Application sent" }).waitFor();

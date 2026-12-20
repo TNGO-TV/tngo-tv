@@ -1,17 +1,19 @@
 import { env } from "cloudflare:workers";
-import { createClerkClient } from "@clerk/backend";
+import {
+  completeTriggerAccountErasure,
+  type TriggerWebEnvironment,
+} from "../../../../../lib/server/trigger-web-auth";
 import { getD1 } from "../../../../../db";
 import { requireInvitationOwner as requireStudioOwner } from "../../../../../lib/server/invitations-auth";
 import { runAccountPurgeBatch } from "../../../../../lib/server/account-deletion";
-import type { ClerkEnvironment } from "../../../../../lib/server/clerk-configuration";
 export async function POST(request: Request) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });
   if (auth.response) return auth.response;
-  const secret = (env as ClerkEnvironment).CLERK_SECRET_KEY;
-  if (!secret) return Response.json({ error: "CLERK_UNAVAILABLE" }, { status: 503 });
-  const clerk = createClerkClient({ secretKey: secret });
+  const settings = env as TriggerWebEnvironment;
+  if (!settings.TRIGGER_ACCOUNT_ADMIN)
+    return Response.json({ error: "TRIGGER_DELETION_NOT_CONFIGURED" }, { status: 503 });
   return Response.json(
-    await runAccountPurgeBatch(getD1(), (id) => clerk.users.deleteUser(id)),
+    await runAccountPurgeBatch(getD1(), (id) => completeTriggerAccountErasure(settings, id)),
     { headers: { "cache-control": "private, no-store" } },
   );
 }

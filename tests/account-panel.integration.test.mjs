@@ -115,7 +115,7 @@ async function harness(initial = {}) {
     useEffect,
     createContext: (value) => ({ value, Provider: stub("context-provider") }),
     useContext: (context) => context.value,
-    ClerkProvider: stub("clerk-provider"),
+    TriggerProvider: stub("clerk-provider"),
     SignIn: stub("sign-in"),
     SignUp: stub("sign-up"),
     useUser: () => identity,
@@ -123,7 +123,7 @@ async function harness(initial = {}) {
       sessionId: identity.isSignedIn ? (identity.sessionId ?? "session-a") : null,
     }),
     NewsletterPreferences: stub("newsletter-preferences"),
-    useClerk: () => ({
+    useTrigger: () => ({
       signOut: (options) => signOut(options),
       openUserProfile: () => {
         settingsOpened += 1;

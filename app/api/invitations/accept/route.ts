@@ -19,7 +19,8 @@ export async function POST(request: Request) {
   const denied = requireSameOrigin(request);
   if (denied) return denied;
   const user = getCustomerContext()?.user;
-  if (!user) return apiError("SIGN_IN_REQUIRED", "Sign in with your invited email.", 401);
+  if (!user)
+    return apiError("SIGN_IN_REQUIRED", "Sign in with the verified intended account.", 401);
   try {
     const result = await acceptInvitationInvite(getD1(), invitationCookieHash(request), user);
     try {
@@ -35,11 +36,12 @@ export async function POST(request: Request) {
       /* Grant remains committed. */
     }
     try {
-      await sendTngoEmail(env as EmailEnvironment, "welcome", {
-        to: user.email,
-        accountUserId: user.accountUserId,
-        url: new URL(result.next, request.url).href,
-      });
+      if (user.email)
+        await sendTngoEmail(env as EmailEnvironment, "welcome", {
+          to: user.email,
+          accountUserId: user.accountUserId,
+          url: new URL(result.next, request.url).href,
+        });
     } catch (error) {
       if (!request?.signal?.aborted && (error as { name?: string } | null)?.name !== "AbortError")
         logError("public.invitation.welcome", error, { request });

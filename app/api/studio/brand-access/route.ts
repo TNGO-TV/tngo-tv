@@ -7,7 +7,7 @@ import {
   brandStudioError,
   readBoundedJson,
 } from "../../../../lib/server/brand-studio";
-import { requireStudioOwner } from "../../../../lib/server/studio";
+import { requireInvitationOwner as requireStudioOwner } from "../../../../lib/server/invitations-auth";
 import { wroteRow } from "../../../../lib/server/d1-changes";
 
 const invitationRoles = new Set(["brand_admin", "brand_editor", "brand_viewer"]);
@@ -17,18 +17,11 @@ type InvitationRole = "brand_admin" | "brand_editor" | "brand_viewer";
 type InviteRequest = {
   channelId?: string;
   email?: string;
+  accountUserId?: string;
+  evidenceReference?: string;
   role?: string;
   expiresInDays?: number;
 };
-
-function normalizeEmail(value: unknown) {
-  if (typeof value !== "string") return "";
-  return value.trim().toLowerCase();
-}
-
-function validEmail(value: string) {
-  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(value);
-}
 
 function randomInvitationToken() {
   const bytes = new Uint8Array(32);
@@ -134,14 +127,20 @@ export async function POST(request: Request) {
   try {
     const payload = await readBoundedJson<InviteRequest>(request, 8 * 1024);
     const channelId = typeof payload.channelId === "string" ? payload.channelId.trim() : "";
-    const invitedEmail = normalizeEmail(payload.email);
+    const invitedEmail = "";
+    const intendedAccount = typeof payload.accountUserId === "string" ? payload.accountUserId : "";
+    const evidenceReference =
+      typeof payload.evidenceReference === "string" ? payload.evidenceReference.trim() : "";
     const role = typeof payload.role === "string" ? payload.role.trim() : "";
     const expiresInDays = payload.expiresInDays === undefined ? 7 : Number(payload.expiresInDays);
 
-    if (!validEmail(invitedEmail)) {
+    if (
+      !/^trigger:[A-Za-z0-9._:-]{1,180}$/.test(intendedAccount) ||
+      !/^[A-Za-z0-9:_./-]{3,200}$/.test(evidenceReference)
+    ) {
       throw new BrandStudioInputError(
-        "INVITATION_EMAIL_INVALID",
-        "Enter a valid invitation email address.",
+        "INVITATION_BINDING_REQUIRED",
+        "Provide the verified Trigger account and an owner review reference.",
       );
     }
     if (!invitationRoles.has(role)) {
@@ -193,12 +192,12 @@ export async function POST(request: Request) {
         `
         SELECT status
         FROM channel_memberships
-        WHERE organization_id = ? AND channel_id = ? AND user_email = ?
+        WHERE organization_id = ? AND channel_id = ? AND account_user_id = ?
           AND status IN ('invited', 'active', 'suspended')
         LIMIT 1
       `,
       )
-      .bind(auth.organizationId, channel.id, invitedEmail)
+      .bind(auth.organizationId, channel.id, intendedAccount)
       .first<{ status: string }>();
     if (existingMembership) {
       throw new BrandStudioInputError(
@@ -216,6 +215,8 @@ export async function POST(request: Request) {
     const nowIso = now.toISOString();
     const auditPayload = JSON.stringify({
       invitationId,
+      intendedAccount,
+      evidenceReference,
       channelId: channel.id,
       role,
       expiresAt,
@@ -291,6 +292,11 @@ export async function POST(request: Request) {
             channel.id,
             tokenSha256,
           ),
+        db
+          .prepare(
+            "INSERT INTO account_identity_bindings(table_name,record_id,account_user_id,evidence_reference) VALUES('channel_invitations',?,?,?)",
+          )
+          .bind(invitationId, intendedAccount, evidenceReference),
       ]);
     } catch {
       throw new BrandStudioInputError(
@@ -300,7 +306,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!wroteRow(results[1]) || !wroteRow(results[2])) {
+    if (!wroteRow(results[1]) || !wroteRow(results[2]) || !wroteRow(results[3])) {
       throw new BrandStudioInputError(
         "INVITATION_NOT_CREATED",
         "The invitation could not be recorded atomically.",

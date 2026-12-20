@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
-import { checkerSessions, checkerAccountId } from "../scripts/local-sessions.mjs";
-import { publicWorker } from "./helpers/public-worker.mjs";
+import { triggerWorker } from "./helpers/trigger-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { bindingPlan } from "../scripts/account-id-binding-plan.mjs";
 
 test("signed-in profile draft saves return 200 with one version and audit; stale replays return 409", async (t) => {
   const owner = { id: "fixture_owner", email: "owner@tngo.test" };
   const outsider = { id: "fixture_other", email: owner.email };
-  const sessions = checkerSessions([owner, outsider]);
-  sessions.bindings.TNGO_CLERK_OWNER_USER_ID += "," + checkerAccountId(outsider).slice(6);
-  const worker = await publicWorker(t, sessions.bindings, process.cwd(), sessions.outbound);
+  const checkerAccountId = (identity) => "trigger:" + identity.id;
+  const fixture = await triggerWorker(t, [owner.id, outsider.id], {
+    bindings: { TRIGGER_OWNER_SUBJECTS: owner.id + "," + outsider.id },
+  });
+  const worker = fixture.runtime;
   const db = await worker.getD1Database("DB");
   await db
     .prepare(
@@ -36,14 +37,15 @@ test("signed-in profile draft saves return 200 with one version and audit; stale
   const revision = db.prepare("SELECT version FROM watch_public_revision WHERE id=1");
   assert.equal(await profile.first(), null);
   assert.deepEqual((await audits.all()).results, []);
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, fixture.browserOptions);
   t.after(() => browser.close());
-  const context = await browser.newContext();
-  const { origin } = await worker.ready;
-  await sessions.configure(context, origin, owner);
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const { origin } = fixture;
+  await fixture.configure(context, owner.id);
   const url = origin + "/api/brand-studio/channels/" + slug + "/public-profile";
   const attempt = (client) =>
-    client.request.post(url, {
+    fixture.api(client, url, {
+      method: "POST",
       headers: { origin },
       data: {
         expectedVersion: 0,
@@ -84,7 +86,7 @@ test("signed-in profile draft saves return 200 with one version and audit; stale
     checkerAccountId(owner),
   );
   const otherContext = await browser.newContext();
-  await sessions.configure(otherContext, origin, outsider);
+  await fixture.configure(otherContext, outsider.id);
   assert.equal(
     (await attempt(otherContext)).status(),
     403,
@@ -103,7 +105,8 @@ test("signed-in profile draft saves return 200 with one version and audit; stale
       officialContactUrl: "https://example.test/contact",
       recipients: [{ id: "general", label: "General", email: "general@example.test" }],
     };
-    const post = () => context.request.post(url, { headers: { origin }, data: draft });
+    const post = () =>
+      fixture.api(context, url, { method: "POST", headers: { origin }, data: draft });
     const before = await revision.first("version");
     const response = await post();
     assert.equal(response.status(), 200);

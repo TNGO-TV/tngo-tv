@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { startCheckerWorker } from "../local-page-worker.mjs";
+import { startCheckerWorker } from "../../tests/helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "../../tests/support/browser.mjs";
 import { AGE_COOKIE, inspectPage, problemsFor, WIDTHS } from "./rendered-pages-rules.mjs";
 
@@ -44,7 +44,7 @@ assert.ok(pages.length, "No pages to check");
 
 await mkdir(out, { recursive: true });
 const worker = await startCheckerWorker(root, pages);
-const browser = await launchBrowser(chromium);
+const browser = await launchBrowser(chromium, worker.browserOptions);
 const report = [];
 let failed = 0;
 try {
@@ -64,7 +64,10 @@ try {
         console.log("FAIL " + width + " " + target + "\n     - " + result.problems[0]);
         continue;
       }
-      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const context = await browser.newContext({
+        ignoreHTTPSErrors: true,
+        viewport: { width, height: 900 },
+      });
       try {
         await context.addCookies([
           { name: AGE_COOKIE, value: "1", url: worker.origin, sameSite: "Lax" },

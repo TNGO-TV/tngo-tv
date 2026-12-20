@@ -321,15 +321,16 @@ const worker = {
         .then(({ recoverMediaJobs }) => recoverMediaJobs(env.DB, "cron:media-recovery"))
         .catch((error) => logError("cron.recoverMediaJobs", error)),
     );
-    if (env.CLERK_SECRET_KEY) {
-      const secretKey = env.CLERK_SECRET_KEY;
+    if (env.TRIGGER_ACCOUNT_ADMIN) {
       ctx.waitUntil(
-        Promise.all([import("@clerk/backend"), import("../lib/server/account-deletion")])
-          .then(([{ createClerkClient }, { runAccountPurgeBatch }]) => {
-            const clerk = createClerkClient({ secretKey });
-            return runAccountPurgeBatch(env.DB, (id) => clerk.users.deleteUser(id));
-          })
-          .catch((error) => logError("cron.runAccountPurgeBatch", error)),
+        Promise.all([
+          import("../lib/server/trigger-web-auth"),
+          import("../lib/server/account-deletion"),
+        ])
+          .then(([{ completeTriggerAccountErasure }, { runAccountPurgeBatch }]) =>
+            runAccountPurgeBatch(env.DB, (id) => completeTriggerAccountErasure(env, id)),
+          )
+          .catch(() => logError("cron.runAccountPurgeBatch", new Error("Identity purge pending"))),
       );
     }
     ctx.waitUntil(
@@ -343,3 +344,5 @@ const worker = {
 export { EphemeralMessageRelay } from "../lib/server/social-messages";
 
 export default worker;
+
+export { TriggerAuthState } from "../lib/server/trigger-auth-state";

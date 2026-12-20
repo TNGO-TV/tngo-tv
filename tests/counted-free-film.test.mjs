@@ -1,7 +1,8 @@
+import { turnstileProviderFixture } from "./helpers/turnstile-provider-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchMediaBrowser } from "./support/browser.mjs";
 import { playSignedOutFilm, expectChannelViewCounts } from "./browser/t4-free-film-view.mjs";
 
@@ -18,17 +19,33 @@ test("signed-out film playback appears once in Channel Studio's free audience li
     if (previousFetch === undefined) delete process.env.CLOUDFLARE_CF_FETCH_ENABLED;
     else process.env.CLOUDFLARE_CF_FETCH_ENABLED = previousFetch;
   });
-  const worker = await startCheckerWorker(process.cwd(), [film, owner]);
+  const challenge = turnstileProviderFixture();
+  const worker = await startCheckerWorker(
+    process.cwd(),
+    [film, owner],
+    {},
+    { bindings: challenge.bindings, outbound: challenge.outbound },
+  );
   t.after(() => worker.close());
-  const browser = await launchMediaBrowser(chromium);
+  const browser = await launchMediaBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const guest = await browser.newPage();
+  await challenge.configure(guest.context(), [
+    [/^\/api\/v1\/official-channel-media\/[^/]+\/playback$/, "free_play"],
+  ]);
+  const failedRequests = [];
+  guest.on("response", (response) => {
+    if (response.status() >= 400)
+      failedRequests.push({ path: new URL(response.url()).pathname, status: response.status() });
+  });
   const ownerPage = await browser.newPage();
   await worker.configure(ownerPage.context(), owner);
-  const published = await ownerPage.request.post(
-    worker.origin + "/api/studio/brand-public-profiles/pof-usa",
-    { headers: { origin: worker.origin }, data: { action: "publish", expectedVersion: 1 } },
-  );
+  const published = await worker
+    .request(ownerPage.context())
+    .post(worker.origin + "/api/studio/brand-public-profiles/pof-usa", {
+      headers: { origin: worker.origin },
+      data: { action: "publish", expectedVersion: 1 },
+    });
   assert.equal(published.status(), 200, (await published.json()).error);
   const studioUrl = worker.origin + "/channel-studio?channel=pof-usa";
   await expectChannelViewCounts(ownerPage, studioUrl, { free: 0, member: 0 });
@@ -51,7 +68,16 @@ test("signed-out film playback appears once in Channel Studio's free audience li
     }),
   );
   for (let play = 0; play < 2; play++) {
-    await playSignedOutFilm(guest, worker.origin + film.route, { confirmAge: play === 0 });
+    try {
+      await playSignedOutFilm(guest, worker.origin + film.route, { confirmAge: play === 0 });
+    } catch (error) {
+      console.error("Counted-film failed response paths:", JSON.stringify(failedRequests));
+      throw error;
+    }
     await expectChannelViewCounts(ownerPage, studioUrl, { free: 1, member: 0 });
+    assert.ok(
+      challenge.verified > 0,
+      "Production verifier must call the isolated challenge provider",
+    );
   }
 });

@@ -29,8 +29,8 @@ test("brand invitations remain owner-issued, channel-scoped and one-time", async
   assert.match(membershipMutation, /version = \?/);
 
   assert.match(acceptance, /requireSameOrigin\(request\)/);
-  assert.match(acceptance, /const actor = actorEmail\(\)/);
-  assert.match(acceptance, /invitation\.invitedEmail !== actor/);
+  assert.match(acceptance, /const accountUserId = actorUserId\(\)/);
+  assert.match(acceptance, /binding\.account_user_id !== accountUserId/);
   assert.match(acceptance, /status = 'pending' AND expires_at > \?/);
   assert.match(acceptance, /SET status = 'accepted', accepted_by = \?/);
   assert.doesNotMatch(acceptance, /SET status = 'accepted', token_sha256/);

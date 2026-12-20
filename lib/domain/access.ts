@@ -29,6 +29,11 @@ function socialAccess(path: string, read: boolean, method: string): RouteLevel {
 // Social, Stories, Flares, reactions, comments and paid courses stay with members.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/health": "visitor",
+  "/api/auth/login": "visitor",
+  "/api/auth/callback": "visitor",
+  "/api/auth/logout": "visitor",
+  "/api/auth/session": "visitor",
+
   // Infrastructure endpoint served outside app/: the image optimizer.
   "/_vinext/image": "visitor",
   "/": "visitor",

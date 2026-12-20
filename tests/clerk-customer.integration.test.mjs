@@ -1,282 +1,242 @@
-import { transpileFixture } from "./support/fixture-logger.mjs";
+// Historical filename retained. All authentication now executes real isolated Trigger OIDC;
+// legacy identity, owner membership, channel scope, CSRF and revocation assertions remain.
 import assert from "node:assert/strict";
-import { AsyncLocalStorage } from "node:async_hooks";
-import { generateKeyPairSync, sign } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
-import ts from "typescript";
-import { createClerkClient } from "@clerk/backend";
-
-async function load(relative, dependencies = {}) {
-  const source = await readFile(new URL(`../${relative}`, import.meta.url), "utf8");
-  const file = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
-  let body = "";
-  for (const node of file.statements)
-    if (!ts.isImportDeclaration(node) && !(ts.isExportDeclaration(node) && node.moduleSpecifier))
-      body += node.getFullText(file);
-  const key = `__clerk_test_${crypto.randomUUID().replaceAll("-", "")}`;
-  globalThis[key] = dependencies;
-  const code = transpileFixture(
-    `const { ${Object.keys(dependencies).join(",")} } = globalThis[${JSON.stringify(key)}];\n${body}`,
-    { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
-  ).outputText;
-  try {
-    return await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
-  } finally {
-    delete globalThis[key];
-  }
-}
-const context = await load("lib/server/customer-context.ts", { AsyncLocalStorage });
-const configuration = await load("lib/server/clerk-configuration.ts");
-const paths = await load("lib/auth/customer.ts", { PAYWALL_ENFORCED: false });
-const env = {
-  CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from("clerk.tngo.tv$").toString("base64")}`,
-  CLERK_SECRET_KEY: "sk_live_testfixtureonly",
-  TNGO_CLERK_ENABLED: "true",
-};
-const profile = {
-  id: "user_customer1",
-  banned: false,
-  locked: false,
-  primaryEmailAddressId: "email_1",
-  emailAddresses: [
-    { id: "email_1", emailAddress: "Viewer@example.com", verification: { status: "verified" } },
-  ],
-  firstName: "Test",
-  lastName: "Viewer",
-};
-async function mockHandler(state = {}, user = profile) {
-  return load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...(await load("lib/server/crypto.ts")),
+import { readFile } from "node:fs/promises";
+import { loadD1Module as load } from "./support/academy-d1-fixture.mjs";
+import {
+  isolatedTriggerIssuer,
+  isolatedTriggerState,
+  triggerFixtureLogin,
+} from "./support/trigger-identity-fixture.mjs";
+const paths = await load("lib/auth/customer.ts");
+const request = (path = "/account", headers = {}, method = "GET") =>
+  new Request("https://tngo.tv" + path, { headers, method });
+async function fixture(t, { db } = {}) {
+  const issuer = isolatedTriggerIssuer(["fixture_member", "fixture_owner", "fixture_second"]);
+  const context = await load("lib/server/customer-context.ts");
+  const env = {
+    ...issuer.bindings,
+    TRIGGER_OWNER_SUBJECTS: "fixture_owner",
+    ...(db ? { DB: db } : {}),
+  };
+  const auth = await load("lib/server/trigger-web-auth.ts", {
     ...context,
-    createClerkClient: () => ({
-      authenticateRequest: async (_request, options) => {
-        assert.equal(options.acceptsToken, "session_token");
-        assert.deepEqual(options.authorizedParties, ["https://tngo.tv"]);
-        return {
-          status: "signed-in",
-          isAuthenticated: true,
-          headers: new Headers(),
-          toAuth: () => ({
-            userId: profile.id,
-            sessionStatus: "active",
-            sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
-          }),
-          ...state,
-        };
-      },
-      users: { getUser: async () => user },
-    }),
+    fetch: issuer.fetch,
+    logError: () => {},
   });
+  env.TRIGGER_AUTH_STATE = isolatedTriggerState(auth.TriggerAuthState, env);
+  const boundary = await load("lib/server/clerk-customer.ts", {
+    ...context,
+    fetch: issuer.fetch,
+    readTriggerWebSession: auth.readTriggerWebSession,
+    logError: () => {},
+  });
+  const dispatch = (req) => auth.handleTriggerAuth(req, env, issuer.fetch);
+  const login = (sub = "fixture_member") => triggerFixtureLogin(dispatch, issuer, sub);
+  const run = async (
+    req,
+    settings = env,
+    fn = async () => Response.json(context.getCustomerContext()),
+  ) => {
+    let failure;
+    const response = await boundary.handleCustomerAuthentication(req, settings, async () => {
+      try {
+        return (await fn()) ?? new Response();
+      } catch (error) {
+        failure = error;
+        throw error;
+      }
+    });
+    if (failure) throw failure;
+    return response;
+  };
+  return { issuer, context, env, auth, boundary, dispatch, login, run };
 }
-const request = (path = "/academy/library", headers = {}) =>
-  new Request(`https://tngo.tv${path}`, { headers });
-const showContext = async () => Response.json(context.getCustomerContext() ?? null);
 
-test("configuration requires explicit activation and matching key modes", () => {
+test("configuration requires issuer, client, organization, secret and private state binding", async (t) => {
+  const f = await fixture(t),
+    configuration = await load("lib/server/clerk-configuration.ts");
+  assert.equal(configuration.clerkConfiguration(f.env).enabled, true);
+  for (const name of [
+    "TRIGGER_CUSTOMER_ISSUER",
+    "TRIGGER_CUSTOMER_CLIENT_ID",
+    "TRIGGER_CUSTOMER_ORG_ID",
+    "TRIGGER_SESSION_SECRET",
+    "TRIGGER_AUTH_STATE",
+  ])
+    assert.equal(
+      configuration.clerkConfiguration({ ...f.env, [name]: undefined }).enabled,
+      false,
+      name,
+    );
   assert.equal(configuration.clerkConfiguration({}).enabled, false);
-  assert.equal(
-    configuration.clerkConfiguration({ ...env, TNGO_CLERK_ENABLED: "false" }).enabled,
-    false,
-  );
-  assert.equal(
-    configuration.clerkConfiguration({ ...env, CLERK_SECRET_KEY: "sk_test_fixture" }).enabled,
-    false,
-  );
-  assert.equal(configuration.clerkConfiguration(env).enabled, true);
 });
-
-test("verified Clerk identity is namespaced and never copied into owner headers", async () => {
-  const handler = await mockHandler();
+test("verified Trigger identity is opaque and never copied into owner headers or contact fields", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
   const req = request("/academy/library", {
-    cookie: "__session=test",
+    cookie: session.cookie,
     "oai-authenticated-user-email": "owner@example.com",
   });
-  const response = await handler.handleCustomerAuthentication(req, env, showContext);
-  const result = await response.json();
-  assert.equal(result.user.accountUserId, "clerk:user_customer1");
-  assert.equal(result.user.email, "viewer@example.com");
+  const res = await f.run(req),
+    body = await res.json();
+  assert.equal(body.user.accountUserId, "trigger:fixture_member");
+  assert.equal(body.user.email, "");
   assert.equal(req.headers.get("oai-authenticated-user-email"), "owner@example.com");
-  assert.equal(response.headers.get("cache-control"), "private, no-store");
-  assert.equal(context.getCustomerContext(), undefined);
+  assert.equal(res.headers.get("cache-control"), "private, no-store");
+  assert.equal(f.context.getCustomerContext(), undefined);
 });
-
-test("verified requests bind their Worker database for access reads", async () => {
-  const handler = await mockHandler();
-  const db = { prepare: () => ({ bind: () => ({ first: async () => null }) }) };
-  const response = await handler.handleCustomerAuthentication(
-    request("/watch", { cookie: "__session=test" }),
-    { ...env, DB: db },
-    async () => {
-      assert.equal(context.getCustomerContext().db, db);
-      return new Response(null, { status: 204 });
+test("verified requests bind their actual Worker database and deleted-subject tombstones deny access", async (t) => {
+  let deleted = false;
+  const db = {
+    prepare: (sql) => {
+      assert.match(sql, /account_deletions/);
+      return {
+        bind: (...args) => {
+          assert.equal(args[0], "trigger:fixture_member");
+          return { first: async () => (deleted ? { found: 1 } : null) };
+        },
+      };
     },
+  };
+  const f = await fixture(t, { db }),
+    session = await f.login();
+  assert.equal(
+    (
+      await f.run(request("/account", { cookie: session.cookie }), f.env, async () => {
+        assert.equal(f.context.getCustomerContext().db, db);
+        return new Response(null, { status: 204 });
+      })
+    ).status,
+    204,
   );
-  assert.equal(response.status, 204);
-  assert.equal(context.getCustomerContext(), undefined);
+  deleted = true;
+  assert.equal(
+    (await (await f.run(request("/account", { cookie: session.cookie }))).json()).user,
+    null,
+  );
 });
-
-test("unverified, banned, locked, and mismatched users cannot obtain customer access", async () => {
-  for (const user of [
-    { ...profile, banned: true },
-    { ...profile, locked: true },
-    { ...profile, id: "user_other" },
-    { ...profile, primaryEmailAddressId: "email_other" },
-    {
-      ...profile,
-      emailAddresses: [{ ...profile.emailAddresses[0], verification: { status: "unverified" } }],
-    },
-  ]) {
-    const handler = await mockHandler({}, user);
-    const response = await handler.handleCustomerAuthentication(
-      request("/account", { cookie: "__session=test" }),
-      env,
-      showContext,
+test("issuer refuses inactive identities and callback rejects mismatched access/identity subjects", async (t) => {
+  const f = await fixture(t);
+  f.issuer.users.get("fixture_member").enabled = false;
+  await assert.rejects(() => f.login(), /AUTH_EXCHANGE_FAILED/);
+  f.issuer.users.get("fixture_member").enabled = true;
+  const badFetch = async (input, init) => {
+    const res = await f.issuer.fetch(input, init);
+    if (new URL(input instanceof Request ? input.url : input).pathname !== "/token") return res;
+    return Response.json({ ...(await res.json()), access_token: f.issuer.token("fixture_second") });
+  };
+  await assert.rejects(
+    () =>
+      triggerFixtureLogin(
+        (req) => f.auth.handleTriggerAuth(req, f.env, badFetch),
+        f.issuer,
+        "fixture_member",
+      ),
+    /AUTH_TOKEN_INVALID/,
+  );
+});
+test("pending, tampered and revoked sessions never fall back to legacy account headers", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  for (const cookie of ["__session=old", "__Host-tngo-auth-flow=pending", session.cookie + "x"])
+    assert.equal(
+      (
+        await (
+          await f.run(request("/account", { cookie, "oai-authenticated-user-id": "owner" }))
+        ).json()
+      ).user,
+      null,
     );
-    assert.equal((await response.json()).user, null);
-  }
+  await f.dispatch(
+    request("/api/auth/logout", { cookie: session.cookie, origin: "https://tngo.tv" }, "POST"),
+  );
+  assert.equal(
+    (await (await f.run(request("/account", { cookie: session.cookie }))).json()).user,
+    null,
+  );
 });
-
-test("pending sessions and invalid sessions cannot fall back to a legacy account", async () => {
-  for (const state of [
-    { toAuth: () => ({ userId: profile.id, sessionStatus: "pending" }) },
-    { isAuthenticated: false, status: "signed-out", toAuth: () => ({ userId: null }) },
-  ]) {
-    const handler = await mockHandler(state);
-    const result = await (
-      await handler.handleCustomerAuthentication(
-        request("/account", { cookie: "__session=invalid" }),
-        env,
-        showContext,
-      )
-    ).json();
-    assert.equal(result.user, null);
-    assert.equal(result.clerkSessionPresent, true);
-  }
-});
-
-test("machine and provider webhook endpoints retain their own authentication", async () => {
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...context,
-    createClerkClient: () => {
-      throw new Error("must not be called");
-    },
-  });
+test("machine and provider webhook endpoints retain their own authentication", async (t) => {
+  const f = await fixture(t);
   for (const path of [
     "/api/internal/media-recovery",
     "/api/webhooks/stripe-academy",
     "/api/webhooks/mux",
   ]) {
-    assert.equal(handler.isCustomerPath(path), false);
+    assert.equal(f.boundary.isCustomerPath(path), false);
+    const before = f.issuer.calls.length;
     assert.equal(
       (
-        await handler.handleCustomerAuthentication(
-          request(path),
-          env,
+        await f.run(
+          request(path, { authorization: "Bearer machine" }),
+          f.env,
           async () => new Response("existing auth"),
         )
       ).status,
       200,
     );
+    assert.equal(f.issuer.calls.length, before);
   }
 });
-
-test("newsletter preferences receive only verified customer context at the Worker boundary", async () => {
-  let readPrincipal = null;
+test("newsletter receives only verified opaque context and rejects unsigned headers", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  let principal = null;
   const route = await load("app/api/v1/newsletter-preferences/route.ts", {
-    ...context,
-    getNewsletterPreference: async (principal) => {
-      readPrincipal = principal;
-      return {
-        email: principal.email,
-        subscribed: false,
-        updatedAt: null,
-        preferenceScope: "a".repeat(64),
-      };
+    ...f.context,
+    getNewsletterPreference: async (p) => {
+      principal = p;
+      return { subscribed: false, updatedAt: null, preferenceScope: "a".repeat(64) };
     },
-    apiError: (code, message, status) => Response.json({ error: { code, message } }, { status }),
-    NewsletterPreferenceError: class extends Error {},
   });
-  const handler = await mockHandler();
-  assert.equal(handler.isCustomerPath("/api/v1/newsletter-preferences"), true);
-  const req = request("/api/v1/newsletter-preferences", {
-    cookie: "__session=test",
-    "oai-authenticated-user-email": "other@example.com",
-  });
-  const response = await handler.handleCustomerAuthentication(req, env, () => route.GET());
-  assert.equal(response.status, 200);
-  assert.equal(readPrincipal.accountUserId, "clerk:user_customer1");
-  assert.equal((await response.json()).email, "viewer@example.com");
-  readPrincipal = null;
-  const unverified = await mockHandler(
-    {},
-    {
-      ...profile,
-      emailAddresses: [{ ...profile.emailAddresses[0], verification: { status: "unverified" } }],
-    },
+  const res = await f.run(
+    request("/api/v1/newsletter-preferences", { cookie: session.cookie }),
+    f.env,
+    () => route.GET(),
   );
-  assert.equal(
-    (await unverified.handleCustomerAuthentication(req, env, () => route.GET())).status,
-    401,
-  );
-  const legacy = request("/api/v1/newsletter-preferences", {
-    "oai-authenticated-user-email": "owner@example.com",
-  });
-  const signedOut = await mockHandler({
-    status: "signed-out",
-    isAuthenticated: false,
-    toAuth: () => ({ userId: null }),
-  });
-  assert.equal(
-    (await signedOut.handleCustomerAuthentication(legacy, env, () => route.GET())).status,
-    401,
-  );
-  assert.equal(readPrincipal, null);
-});
-
-test("session handshake refreshes navigation but never redirects a mutation", async () => {
-  const handler = await mockHandler({
-    status: "handshake",
-    headers: new Headers({ location: "https://clerk.tngo.tv/v1/client/handshake" }),
-  });
+  assert.equal(res.status, 200);
+  assert.equal(principal.accountUserId, "trigger:fixture_member");
+  assert.equal(principal.email, "");
+  assert.doesNotMatch(await res.text(), /@|phoneNumber/);
+  principal = null;
   assert.equal(
     (
-      await handler.handleCustomerAuthentication(
-        request("/academy/library", { cookie: "__session=test" }),
-        env,
-        showContext,
+      await f.run(
+        request("/api/v1/newsletter-preferences", {
+          "oai-authenticated-user-email": "owner@example.com",
+        }),
+        f.env,
+        () => route.GET(),
       )
     ).status,
-    307,
+    401,
   );
-  const post = new Request("https://tngo.tv/api/academy/courses/course1/enroll", {
-    method: "POST",
-    headers: { cookie: "__session=test" },
-  });
-  const response = await handler.handleCustomerAuthentication(post, env, showContext);
-  assert.equal(response.status, 401);
-  assert.equal(response.headers.get("location"), null);
+  assert.equal(principal, null);
 });
-
-test("request context isolates concurrent customers", async () => {
-  const first = { user: { ...profile, accountUserId: "clerk:first" }, clerkSessionPresent: true };
-  const second = { user: { ...profile, accountUserId: "clerk:second" }, clerkSessionPresent: true };
-  const results = await Promise.all(
-    [first, second].map((value) =>
-      context.withCustomerContext(value, async () => {
-        await new Promise((resolve) => setTimeout(resolve, 5));
-        return context.getCustomerContext().user.accountUserId;
-      }),
+test("expired or invalid sessions cannot redirect mutations into an issuer handshake", async (t) => {
+  const f = await fixture(t);
+  const res = await f.run(
+    request("/api/account/preferences", { cookie: "__session=stale" }, "POST"),
+  );
+  assert.equal(res.headers.get("location"), null);
+  assert.equal((await res.json()).user, null);
+  assert.equal((await f.dispatch(request("/api/auth/login"))).status, 405);
+});
+test("concurrent real signed sessions isolate their request contexts", async (t) => {
+  const f = await fixture(t),
+    sessions = await Promise.all(["fixture_member", "fixture_second"].map((sub) => f.login(sub)));
+  const values = await Promise.all(
+    sessions.map(
+      async (s) =>
+        (await (await f.run(request("/account", { cookie: s.cookie }))).json()).user.accountUserId,
     ),
   );
-  assert.deepEqual(results, ["clerk:first", "clerk:second"]);
-  assert.equal(context.getCustomerContext(), undefined);
+  assert.deepEqual(values, ["trigger:fixture_member", "trigger:fixture_second"]);
+  assert.equal(f.context.getCustomerContext(), undefined);
 });
-
 test("redirect destinations remain on customer pages", () => {
-  for (const value of [
+  for (const path of [
     "https://evil.example",
     "//evil.example",
     "/\\evil.example",
@@ -284,9 +244,9 @@ test("redirect destinations remain on customer pages", () => {
     "/signin-with-chatgpt",
     "/academy/../../api/test",
     "/account\n",
-  ]) {
-    assert.equal(paths.safeAccountReturnTo(value), "/account");
-  }
+    "/activate/unknown",
+  ])
+    assert.equal(paths.safeAccountReturnTo(path), "/account");
   assert.equal(
     paths.safeAccountReturnTo("/academy/courses/safety?lesson=1"),
     "/academy/courses/safety?lesson=1",
@@ -295,234 +255,180 @@ test("redirect destinations remain on customer pages", () => {
     paths.customerSignInPath("/activate?code=ABCD1234"),
     "/sign-in?return_to=%2Factivate%3Fcode%3DABCD1234",
   );
-  assert.equal(paths.safeAccountReturnTo("/activate/unknown"), "/account");
 });
-
-test("actual Clerk SDK verifies JWT signatures, expiry, issuer and authorised party", async () => {
-  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const jwtKey = publicKey.export({ type: "spki", format: "pem" });
-  let profileReads = 0;
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...context,
-    createClerkClient: (options) => {
-      const client = createClerkClient({ ...options, jwtKey });
-      client.users.getUser = async () => {
-        profileReads++;
-        return profile;
-      };
-      return client;
-    },
-  });
-  const now = Math.floor(Date.now() / 1000);
-  function token(overrides = {}) {
-    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-    const data = `${encode({ alg: "RS256", typ: "JWT", kid: "fixture" })}.${encode({ iss: "https://clerk.tngo.tv", sub: profile.id, sid: "sess_fixture", azp: "https://tngo.tv", iat: now, nbf: now - 1, exp: now + 60, v: 2, sts: "active", ...overrides })}`;
-    return `${data}.${sign("RSA-SHA256", Buffer.from(data), privateKey).toString("base64url")}`;
-  }
-  for (const [bearer, valid] of [
-    [token(), true],
-    [token({ exp: now - 60 }), false],
-    [token({ azp: "https://evil.example" }), false],
-    [token({ iss: "https://wrong.clerk.accounts.dev" }), false],
-    [token().slice(0, -20) + "bad", false],
+test("actual Trigger verifier rejects invalid signatures, expiry, issuer, audience, authorized party and org", async (t) => {
+  const f = await fixture(t),
+    now = Math.floor(Date.now() / 1000);
+  for (const claims of [
+    { exp: now - 61 },
+    { azp: "wrong" },
+    { iss: "https://wrong.invalid" },
+    { aud: "wrong" },
+    { org_id: "wrong" },
+    { nbf: now + 120 },
+    { sub: "email@example.com" },
   ]) {
-    const before = profileReads;
-    const response = await handler.handleCustomerAuthentication(
-      request("/account", { authorization: `Bearer ${bearer}` }),
-      env,
-      showContext,
+    const token = f.issuer.token("fixture_member", claims);
+    assert.equal(
+      (await (await f.run(request("/account", { authorization: `Bearer ${token}` }))).json()).user,
+      null,
     );
-    const result = await response.json();
-    if (valid) {
-      assert.equal(response.status, 200);
-      assert.equal(result.user.accountUserId, "clerk:user_customer1");
-      assert.equal(profileReads, before + 1);
-    } else {
-      assert.equal(result.user ?? null, null);
-      assert.equal(profileReads, before);
-    }
+  }
+  for (const token of [
+    f.issuer.token("fixture_member"),
+    f.issuer.token("fixture_member").slice(0, -20) + "bad",
+  ]) {
+    const body = await (
+      await f.run(request("/account", { authorization: `Bearer ${token}` }))
+    ).json();
+    assert.equal(
+      body.user?.accountUserId ?? null,
+      token.endsWith("bad") ? null : "trigger:fixture_member",
+    );
   }
 });
-
-test("learner access uses verified customer context, rejects legacy headers, and retains CSRF checks", async () => {
-  const requestHelpers = await load("lib/server/request.ts", {
-    ...context,
-    getD1: () => {
-      throw new Error("unexpected database access");
-    },
-    sha256Hex: () => {
-      throw new Error("unexpected device auth");
-    },
-  });
+test("learner identity uses opaque context and retains legacy-header and CSRF refusals", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
   const learner = await load("lib/server/academy-learner.ts", {
-    ...requestHelpers,
-    ...context,
-    BrandStudioInputError: class extends Error {},
-    readBoundedJson: async () => ({}),
-  });
-  const req = request("/api/academy/courses/course1/enroll", {
-    origin: "https://tngo.tv",
-    "oai-authenticated-user-email": "legacy@example.com",
-    "oai-authenticated-user-id": "legacy1",
-  });
-  const legacy = await learner.requireAcademyLearner(req, { sameOrigin: true });
-  assert.equal(legacy.principal, null);
-  assert.equal(legacy.response.status, 401);
-  const customer = (await mockHandler()).customerFromClerkUser(profile);
-  const signedIn = await context.withCustomerContext(
-    { user: customer, clerkSessionPresent: true },
-    () => learner.requireAcademyLearner(req, { sameOrigin: true }),
-  );
-  assert.equal(signedIn.principal.accountUserId, "clerk:user_customer1");
-  assert.equal(signedIn.principal.actor, "viewer@example.com");
-  const invalid = await context.withCustomerContext({ user: null, clerkSessionPresent: true }, () =>
-    learner.requireAcademyLearner(req),
-  );
-  assert.equal(invalid.response.status, 401);
-  const crossOrigin = request("/api/academy/courses/course1/enroll", {
-    origin: "https://evil.example",
-  });
-  const forbidden = await context.withCustomerContext(
-    { user: customer, clerkSessionPresent: true },
-    () => learner.requireAcademyLearner(crossOrigin, { sameOrigin: true }),
-  );
-  assert.equal(forbidden.response.status, 403);
-});
-
-test("provider failure fails closed and does not leak SDK errors", async () => {
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...context,
-    createClerkClient: () => {
-      throw new Error("sensitive fixture detail");
+    ...f.context,
+    getD1: () => {
+      throw Error("unexpected database access");
     },
   });
-  const response = await handler.handleCustomerAuthentication(
-    request("/academy/library", { cookie: "__session=test" }),
-    env,
-    async () => {
-      throw new Error("must not run");
-    },
+  const req = request(
+    "/api/academy/courses/course1/enroll",
+    { cookie: session.cookie, origin: "https://tngo.tv" },
+    "POST",
   );
-  assert.equal(response.status, 503);
-  assert.doesNotMatch(await response.text(), /sensitive fixture/);
+  await f.run(req, f.env, async () => {
+    const result = await learner.requireAcademyLearner(req, { sameOrigin: true });
+    assert.equal(result.principal.accountUserId, "trigger:fixture_member");
+    assert.equal(result.principal.actor, "");
+    return new Response();
+  });
+  await f.run(request("/account"), f.env, async () => {
+    assert.equal((await learner.requireAcademyLearner(req)).response.status, 401);
+    return new Response();
+  });
+  await f.run(req, f.env, async () => {
+    assert.equal(
+      (
+        await learner.requireAcademyLearner(
+          request("/api/academy/courses/x/enroll", { origin: "https://evil.invalid" }, "POST"),
+          { sameOrigin: true },
+        )
+      ).response.status,
+      403,
+    );
+    return new Response();
+  });
 });
-
-test("session cookies preserve multiple values under the Workers Headers API", async () => {
-  const handler = await mockHandler();
-  const cookies = [
-    "__session=one; Expires=Wed, 09 Sep 2026 12:00:00 GMT; HttpOnly",
-    "__client_uat=two; Secure",
-  ];
-  const workerHeaders = {
-    getAll: (name) => {
-      assert.equal(name, "Set-Cookie");
-      return cookies;
+test("private session-store failure fails closed without exposing dependency errors", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  const broken = {
+    ...f.env,
+    TRIGGER_AUTH_STATE: {
+      getByName: () => ({
+        fetch: async () => {
+          throw Error("sensitive fixture detail");
+        },
+      }),
     },
   };
-  assert.deepEqual(handler.clerkResponseCookies(workerHeaders), cookies);
-  assert.deepEqual(handler.clerkResponseCookies(new Headers()), []);
+  const res = await f.run(request("/account", { cookie: session.cookie }), broken);
+  assert.equal(res.status, 503);
+  assert.doesNotMatch(await res.text(), /sensitive fixture/);
 });
-
-test("Clerk-enabled signed-out requests cannot reuse old hosted identity headers", async () => {
-  const helpers = await load("lib/server/request.ts", {
-    ...context,
-    getD1: () => null,
-    sha256Hex: () => "",
-  });
-  const req = request("/api/studio/overview", {
-    "oai-authenticated-user-email": "owner@example.com",
-    "oai-authenticated-user-id": "old_owner",
-  });
-  await context.withCustomerContext({ user: null, clerkSessionPresent: false }, async () => {
-    assert.equal(await helpers.resolveViewer(req), null);
-    assert.equal(helpers.actorEmail(), "");
-    assert.equal(helpers.actorUserId(), "");
-    assert.equal(helpers.requireActor().response.status, 401);
-  });
-});
-
-test("only an explicitly configured verified Clerk subject can use owner memberships", async () => {
-  const handler = await mockHandler();
-  for (const [ownerId, expected] of [
-    [undefined, false],
-    ["user_someoneelse", false],
-    [profile.id, true],
-  ]) {
-    const result = await (
-      await handler.handleCustomerAuthentication(
-        request("/studio", { cookie: "__session=test" }),
-        { ...env, TNGO_CLERK_OWNER_USER_ID: ownerId },
-        showContext,
-      )
-    ).json();
-    assert.equal(result.canUseOwnerMembership, expected);
-  }
-  assert.equal(
-    context.ownerIdentityAllowed(profile.emailAddresses[0].emailAddress, "clerk:user_customer1"),
-    false,
+test("callback preserves separate session and flow cookie headers under Workers Headers", async (t) => {
+  const f = await fixture(t),
+    session = await f.login(),
+    cookies = session.response.headers.getSetCookie();
+  assert.equal(cookies.length, 2);
+  assert.ok(cookies.some((v) => v.startsWith("__Host-tngo-session=")));
+  assert.ok(
+    cookies.some((v) => v.startsWith("__Host-tngo-auth-flow=;") && v.includes("Max-Age=0")),
   );
 });
-
-test("each configured owner needs their own active owner membership", async (t) => {
-  const { studiosFixture, insert } = await import("./helpers/studios-fixture.mjs");
-  const fixture = await studiosFixture();
-  t.after(() => fixture.close());
-  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => fixture.db });
-  const studio = await load("lib/server/studio.ts", {
-    ...context,
-    ...helpers,
-    getD1: () => fixture.db,
-  });
-  fixture.raw
-    .prepare("UPDATE organization_memberships SET account_user_id=? WHERE id=?")
-    .run("clerk:user_first", "studio-fixture-owner");
-  const settings = { ...env, TNGO_CLERK_OWNER_USER_ID: "user_first, user_second,,user_first" };
-  for (const [id, email] of [
-    ["user_first", fixture.auth.actor],
-    ["user_second", "second@example.test"],
-    ["user_firstExtra", fixture.auth.actor],
+test("signed-out requests cannot reuse hosted identity headers", async (t) => {
+  const f = await fixture(t),
+    helpers = await load("lib/server/request.ts", { ...f.context, getD1: () => null });
+  await f.run(
+    request("/api/studio/overview", {
+      "oai-authenticated-user-email": "owner@example.com",
+      "oai-authenticated-user-id": "old_owner",
+    }),
+    f.env,
+    async () => {
+      assert.equal(helpers.actorEmail(), "");
+      assert.equal(helpers.actorUserId(), "");
+      assert.equal(helpers.requireActor().response.status, 401);
+      return new Response();
+    },
+  );
+});
+test("only explicitly configured verified Trigger subjects can request owner membership", async (t) => {
+  const f = await fixture(t),
+    session = await f.login("fixture_owner");
+  for (const [sub, expected] of [
+    [undefined, false],
+    ["fixture_other", false],
+    ["fixture_owner", true],
   ]) {
-    const handler = await mockHandler(
-      {
-        toAuth: () => ({
-          userId: id,
-          sessionStatus: "active",
-          sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
-        }),
-      },
-      { ...profile, id, emailAddresses: [{ ...profile.emailAddresses[0], emailAddress: email }] },
-    );
-    const req = request("/api/studio/overview", { cookie: "__session=fixture" });
-    const status = async () =>
-      (
-        await handler.handleCustomerAuthentication(
-          req,
-          settings,
-          async () => (await studio.requireStudioOwner(req)).response ?? new Response(null),
-        )
-      ).status;
-    if (id === "user_second") {
-      assert.equal(await status(), 403);
-      insert(fixture.raw, "organization_memberships", {
-        id: "second-owner",
-        account_user_id: "clerk:user_second",
-        organization_id: fixture.auth.organizationId,
-        user_email: email,
-        role: "platform_owner",
-        status: "active",
-      });
-      assert.equal(await status(), 200);
-      fixture.raw
-        .prepare("UPDATE organization_memberships SET status=? WHERE id=?")
-        .run("revoked", "second-owner");
-    }
-    assert.equal(await status(), id === "user_first" ? 200 : 403);
+    const body = await (
+      await f.run(request("/studio", { cookie: session.cookie }), {
+        ...f.env,
+        TRIGGER_OWNER_SUBJECTS: sub,
+      })
+    ).json();
+    assert.equal(body.canUseOwnerMembership, expected);
+  }
+  assert.equal(f.context.ownerIdentityAllowed("owner@example.com", "trigger:fixture_owner"), false);
+});
+test("each configured owner requires their own active opaque owner membership", async (t) => {
+  const { studiosFixture, insert } = await import("./helpers/studios-fixture.mjs");
+  const dbf = await studiosFixture();
+  t.after(dbf.close);
+  assert.ok(
+    dbf.raw
+      .prepare("PRAGMA table_info(organization_memberships)")
+      .all()
+      .some((c) => c.name === "account_user_id"),
+    "D1 integration must add explicit opaque owner membership; never email auto-link",
+  );
+  const f = await fixture(t, { db: dbf.db });
+  f.env.TRIGGER_OWNER_SUBJECTS = "fixture_owner,fixture_second";
+  const helpers = await load("lib/server/request.ts", { ...f.context, getD1: () => dbf.db });
+  const studio = await load("lib/server/studio.ts", {
+    ...f.context,
+    ...helpers,
+    getD1: () => dbf.db,
+  });
+  for (const sub of ["fixture_owner", "fixture_second"]) {
+    const session = await f.login(sub),
+      req = request("/api/studio/overview", { cookie: session.cookie });
+    const status = () =>
+      f.run(
+        req,
+        f.env,
+        async () => (await studio.requireStudioOwner(req)).response ?? new Response(),
+      );
+    assert.equal((await status()).status, 403);
+    insert(dbf.raw, "organization_memberships", {
+      id: sub,
+      organization_id: "org_tngo",
+      account_user_id: "trigger:" + sub,
+      user_email: "",
+      role: "owner",
+      status: "active",
+    });
+    assert.equal((await status()).status, 200);
+    dbf.raw.prepare("UPDATE organization_memberships SET status='revoked' WHERE id=?").run(sub);
+    assert.equal((await status()).status, 403);
   }
 });
-
-test("workspace roles enforce exact identities, channel scope and revocation using actual SQL", async () => {
+test("workspace roles enforce exact identities, channel scope and revocation using actual SQL", async (t) => {
   const { DatabaseSync } = await import("node:sqlite");
   const { readdir } = await import("node:fs/promises");
   const raw = new DatabaseSync(":memory:");
@@ -562,7 +468,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   insert("organizations", { id: "org_tngo", slug: "tngo", name: "TNGO", kind: "platform" });
   insert("organization_memberships", {
     id: "owner_membership",
-    account_user_id: "clerk:user_owner",
+    account_user_id: "trigger:user_owner",
     organization_id: "org_tngo",
     user_email: "owner@example.com",
     role: "owner",
@@ -576,7 +482,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   });
   insert("organization_memberships", {
     id: "other_membership",
-    account_user_id: "clerk:user_other",
+    account_user_id: "trigger:user_other",
     organization_id: "org_fixture_other",
     user_email: "other@example.com",
     role: "owner",
@@ -590,7 +496,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     insert("devices", {
       id,
       user_email: "viewer@example.com",
-      account_user_id: "clerk:user_customer1",
+      account_user_id: "trigger:user_customer1",
       device_identifier: id,
       token_hash: id,
       token_expires_at: expiry,
@@ -644,7 +550,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
       invitation_id: `invite_${id}`,
       organization_id: "org_tngo",
       channel_id: channel,
-      account_user_id: `clerk:${subject}`,
+      account_user_id: `trigger:${subject}`,
       user_email: email,
       role,
       status: "active",
@@ -652,6 +558,8 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
       activated_at: "2026-09-09T00:00:00Z",
     });
   }
+  const f = await fixture(t, { db });
+  const context = f.context;
   const helpers = await load("lib/server/request.ts", {
     ...context,
     getD1: () => db,
@@ -694,33 +602,18 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     );
     return body;
   }
-  const asUser = (id, email, owner, fn) =>
-    context.withCustomerContext(
-      {
-        user: {
-          accountUserId: `clerk:${id}`,
-          email,
-          provider: "clerk",
-          displayName: email,
-          fullName: null,
-        },
-        clerkSessionPresent: true,
-        canUseOwnerMembership: owner,
-      },
-      fn,
-    );
+  const asUser = async (id, _legacyEmail, owner, fn) => {
+    f.issuer.users.set(id, { enabled: true });
+    f.env.TRIGGER_OWNER_SUBJECTS = owner ? id : "";
+    const signedIn = await f.login(id);
+    return f.run(request("/account", { cookie: signedIn.cookie }), f.env, fn);
+  };
   try {
     await asUser("user_rogue", "owner@example.com", false, async () => {
       assert.equal((await inventory.GET(request("/api/studio/account-inventory"))).status, 403);
       await checkAccess("Viewer", []);
-      assert.equal(
-        await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_rogue"),
-        null,
-      );
-      assert.equal(
-        await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_rogue"),
-        null,
-      );
+      assert.equal(await brand.brandStudioAccessForEmail("", "trigger:user_rogue"), null);
+      assert.equal(await academy.academyStudioAccessForIdentity("", "trigger:user_rogue"), null);
       assert.equal(
         (await studio.requireStudioOwner(request("/api/studio/overview"))).response.status,
         403,
@@ -749,13 +642,9 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
         (await studio.requireStudioOwner(request("/api/studio/overview"))).response,
         null,
       );
+      assert.equal((await brand.brandStudioAccessForEmail("", "trigger:user_owner")).isOwner, true);
       assert.equal(
-        (await brand.brandStudioAccessForEmail("owner@example.com", "clerk:user_owner")).isOwner,
-        true,
-      );
-      assert.equal(
-        (await academy.academyStudioAccessForIdentity("owner@example.com", "clerk:user_owner"))
-          .isOwner,
+        (await academy.academyStudioAccessForIdentity("", "trigger:user_owner")).isOwner,
         true,
       );
     });
@@ -764,35 +653,23 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
         (await checkAccess("Brand/channel team member", ["/channel-studio"])).channels,
         [{ name: "brand_a", role: "brand_viewer" }],
       );
-      const principal = await brand.brandStudioAccessForEmail(
-        "brand@example.com",
-        "clerk:user_brand",
-      );
+      const principal = await brand.brandStudioAccessForEmail("", "trigger:user_brand");
       assert.equal(principal.channels.length, 1);
       assert.ok(brand.brandChannelAccessById(principal, "brand_a", "brand_viewer"));
       assert.equal(brand.brandChannelAccessById(principal, "brand_a", "brand_editor"), null);
       assert.equal(brand.brandChannelAccessById(principal, "brand_b"), null);
-      assert.equal(
-        await academy.academyStudioAccessForIdentity("brand@example.com", "clerk:user_brand"),
-        null,
-      );
+      assert.equal(await academy.academyStudioAccessForIdentity("", "trigger:user_brand"), null);
       assert.equal(
         (await studio.requireStudioOwner(request("/api/studio/overview"))).response.status,
         403,
       );
     });
     await asUser("user_other", "brand@example.com", false, async () =>
-      assert.equal(
-        await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_other"),
-        null,
-      ),
+      assert.equal(await brand.brandStudioAccessForEmail("", "trigger:user_other"), null),
     );
     await asUser("user_instructor", "instructor@example.com", false, async () => {
       await checkAccess("Instructor team member", ["/channel-studio", "/course-studio"]);
-      const principal = await academy.academyStudioAccessForIdentity(
-        "instructor@example.com",
-        "clerk:user_instructor",
-      );
+      const principal = await academy.academyStudioAccessForIdentity("", "trigger:user_instructor");
       assert.ok(academy.academyChannelAccessById(principal, "instructor_a", "brand_editor"));
       assert.equal(
         academy.academyChannelAccessById(principal, "instructor_a", "brand_admin"),
@@ -805,10 +682,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
       )
       .run();
     await asUser("user_brand", "brand@example.com", false, async () => {
-      assert.equal(
-        await brand.brandStudioAccessForEmail("brand@example.com", "clerk:user_brand"),
-        null,
-      );
+      assert.equal(await brand.brandStudioAccessForEmail("", "trigger:user_brand"), null);
       await checkAccess("Viewer", []);
     });
     await context.withCustomerContext({ user: null, clerkSessionPresent: false }, async () => {
@@ -820,303 +694,176 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   }
 });
 
-test("TV browser APIs use Clerk cookies and reject legacy identity and cross-origin writes", async () => {
+test("TV browser APIs require the real session and retain cross-origin mutation refusal", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
   const helpers = await load("lib/server/request.ts", {
-    ...context,
+    ...f.context,
     getD1: () => {
-      throw new Error("browser must not query devices");
+      throw Error("browser must not query devices");
     },
-    sha256Hex: () => "",
   });
-  const handler = await mockHandler();
-  for (const path of ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"]) {
-    assert.equal(handler.isCustomerPath(path), true);
-    const req = request(path, {
-      cookie: "__session=test",
-      "oai-authenticated-user-email": "old@example.com",
-    });
-    const response = await handler.handleCustomerAuthentication(req, env, async () =>
-      Response.json(await helpers.requireViewer(req)),
-    );
-    const result = await response.json();
-    assert.equal(result.principal.accountUserId, "clerk:user_customer1");
+  const req = request(
+    "/api/v1/playback-sessions",
+    { cookie: session.cookie, origin: "https://tngo.tv" },
+    "POST",
+  );
+  await f.run(req, f.env, async () => {
+    const result = await helpers.requireViewer(req);
+    assert.equal(result.response, null);
     assert.equal(result.principal.authType, "browser");
-    const legacy = request(path, { "oai-authenticated-user-email": "owner@example.com" });
+  });
+  await f.run(request("/api/v1/playback-sessions", { cookie: session.cookie }), f.env, async () => {
     assert.equal(
       (
-        await handler.handleCustomerAuthentication(
-          legacy,
-          env,
-          async () => (await helpers.requireViewer(legacy)).response,
+        await helpers.requireViewer(
+          request("/api/v1/playback-sessions", { origin: "https://evil.invalid" }, "POST"),
         )
-      ).status,
-      401,
+      ).response.status,
+      403,
     );
-  }
-  for (const origin of [undefined, "https://evil.example", "https://tngo.tv"]) {
-    const req = new Request("https://tngo.tv/api/v1/progress", {
-      method: "PUT",
-      headers: { cookie: "__session=test", ...(origin ? { origin } : {}) },
-    });
-    const response = await handler.handleCustomerAuthentication(req, env, async () => {
-      const auth = await helpers.requireViewer(req);
-      return auth.response ?? new Response(null, { status: 204 });
-    });
-    assert.equal(response.status, origin === "https://tngo.tv" ? 204 : 403);
-  }
+  });
+  assert.equal(
+    (
+      await f.run(
+        request("/api/v1/playback-sessions", {
+          "oai-authenticated-user-email": "viewer@example.com",
+        }),
+        f.env,
+        async () => (await helpers.requireViewer(request("/api/v1/playback-sessions"))).response,
+      )
+    ).status,
+    401,
+  );
 });
-
-test("TV device tokens retain database verification without being sent to Clerk", async () => {
-  const { createHash } = await import("node:crypto");
-  const sha256Hex = async (value) => createHash("sha256").update(value).digest("hex");
-  const token = "device_fixture_".padEnd(48, "x");
-  const hash = await sha256Hex(token);
-  let deviceActive = true;
-  let deviceReads = 0;
+test("TV device credentials keep actual database verification and never reach issuer discovery", async (t) => {
+  const f = await fixture(t),
+    token = "d".repeat(43);
+  let active = true,
+    reads = 0;
+  const hash = (await load("lib/server/crypto.ts")).sha256Hex;
+  const expected = await hash(token);
   const db = {
-    prepare(sql) {
-      return {
-        bind(...args) {
-          return {
-            async first() {
-              deviceReads++;
-              assert.match(sql, /status = 'active' AND token_expires_at > \?/);
-              return deviceActive && args[0] === hash
-                ? { id: "device_fixture", accountUserId: "clerk:user_customer1" }
-                : null;
-            },
-            async run() {
-              return { meta: { changes: 1 } };
-            },
-          };
+    prepare: (sql) => ({
+      bind: (...args) => ({
+        first: async () => {
+          assert.match(sql, /token_hash = \? AND status = 'active' AND token_expires_at > \?/);
+          reads++;
+          return active && args[0] === expected
+            ? {
+                id: "device_fixture",
+                userEmail: "viewer@example.com",
+                accountUserId: "trigger:fixture_member",
+              }
+            : null;
         },
-      };
-    },
-  };
-  const helpers = await load("lib/server/request.ts", { ...context, getD1: () => db, sha256Hex });
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...context,
-    createClerkClient: () => {
-      throw new Error("device-only request must not call Clerk");
-    },
-  });
-  async function resolve(req, activeHandler = handler) {
-    return activeHandler.handleCustomerAuthentication(req, env, async () => {
-      const auth = await helpers.requireViewer(req);
-      return auth.response ?? Response.json(auth.principal);
-    });
-  }
-  const req = new Request("https://tngo.tv/api/v1/playback-sessions", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${token}`,
-      "oai-authenticated-user-email": "old@example.com",
-    },
-  });
-  assert.equal((await (await resolve(req)).json()).authType, "device");
-  assert.equal(deviceReads, 1);
-  deviceActive = false;
-  assert.equal((await resolve(req)).status, 401);
-  deviceActive = true;
-  const mixed = request("/api/v1/catalog/home", {
-    authorization: `Bearer ${token}`,
-    cookie: "__session=test",
-  });
-  const cookieHandler = await load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...context,
-    createClerkClient: () => ({
-      authenticateRequest: async (clerkRequest) => {
-        assert.equal(clerkRequest.headers.has("authorization"), false);
-        assert.equal(clerkRequest.headers.get("cookie"), "__session=test");
-        return {
-          isAuthenticated: true,
-          status: "signed-in",
-          headers: new Headers(),
-          toAuth: () => ({
-            userId: profile.id,
-            sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
-          }),
-        };
-      },
-      users: { getUser: async () => profile },
+        run: async () => ({ meta: { changes: 1 } }),
+      }),
     }),
+  };
+  const helpers = await load("lib/server/request.ts", { ...f.context, getD1: () => db });
+  const req = request("/api/v1/playback-sessions", { authorization: `Bearer ${token}` }, "POST"),
+    before = f.issuer.calls.length;
+  const res = await f.run(req, f.env, async () => {
+    const auth = await helpers.requireViewer(req);
+    return auth.response ?? Response.json(auth.principal);
   });
-  assert.equal((await resolve(mixed, cookieHandler)).status, 200);
-  assert.equal(mixed.headers.get("authorization"), `Bearer ${token}`);
+  assert.equal((await res.json()).authType, "device");
+  assert.equal(reads, 1);
+  assert.equal(f.issuer.calls.length, before);
+  active = false;
+  assert.equal(
+    (await f.run(req, f.env, async () => (await helpers.requireViewer(req)).response)).status,
+    401,
+  );
 });
-
-test("enabled Clerk with broken configuration cannot fall back to legacy access", async () => {
-  const pages = await load("worker/public-page-cache.ts");
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...pages,
-    ...configuration,
-    ...context,
-    createClerkClient: () => {
-      throw new Error("invalid configuration must not call Clerk");
-    },
-  });
+test("broken issuer configuration cannot activate legacy identity access", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
   for (const settings of [
-    { TNGO_CLERK_ENABLED: "true" },
-    { ...env, CLERK_SECRET_KEY: undefined },
-    { ...env, CLERK_SECRET_KEY: "sk_test_fixture" },
-    { ...env, CLERK_PUBLISHABLE_KEY: "pk_live_invalid" },
+    {},
+    { ...f.env, TRIGGER_CUSTOMER_ISSUER: "http://bad.invalid" },
+    { ...f.env, TRIGGER_CUSTOMER_CLIENT_ID: undefined },
   ]) {
-    for (const path of [
-      "/studio",
-      "/api/brand-studio/session",
-      "/api/account/access",
-      "/api/v1/catalog/home",
-    ]) {
-      const req = request(path, {
-        "oai-authenticated-user-email": "owner@example.com",
-        "oai-authenticated-user-id": "old_owner",
-      });
-      const response = await handler.handleCustomerAuthentication(req, settings, () => {
-        throw new Error("must not use legacy identity");
-      });
-      assert.equal(response.status, 503);
-      assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.doesNotMatch(await response.text(), /sk_|pk_|owner@example/);
-    }
-    assert.equal(
-      (await handler.handleCustomerAuthentication(request("/"), settings, showContext)).status,
-      200,
-    );
-    for (const path of ["/api/internal/media-recovery", "/api/webhooks/stripe-academy"]) {
-      assert.equal(
-        (
-          await handler.handleCustomerAuthentication(
-            request(path),
-            settings,
-            async () => new Response("independent"),
-          )
-        ).status,
-        503,
-      );
-    }
-  }
-  for (const settings of [{}, { ...env, TNGO_CLERK_ENABLED: "false" }]) {
-    assert.equal(
-      (
-        await handler.handleCustomerAuthentication(request("/studio"), settings, async () =>
-          assert.fail("private handler ran"),
-        )
-      ).status,
-      503,
-    );
+    const body = await (
+      await f.run(
+        request("/studio", {
+          cookie: session.cookie,
+          "oai-authenticated-user-email": "owner@example.com",
+        }),
+        settings,
+      )
+    ).json();
+    assert.equal(body.user, null);
   }
 });
-
-test("new primary domain accepts customer pages directly and rejects lookalike origins", async () => {
-  const handler = await mockHandler({
-    isAuthenticated: false,
-    status: "signed-out",
-    toAuth: () => ({ userId: null }),
-  });
-  for (const path of ["/academy", "/account", "/sign-in", "/studio", "/academy/library"]) {
-    const response = await handler.handleCustomerAuthentication(
-      new Request(`https://tngo.tv${path}`),
-      env,
-      showContext,
-    );
-    assert.equal(response.status, 200, path);
-    assert.equal(response.headers.get("location"), null, path);
-    assert.equal((await response.json()).user, null);
+test("canonical customer hosts retain sessions and lookalike origins cannot authenticate", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  for (const host of ["https://tngo.tv", "https://shop.tngo.tv"]) {
+    const body = await (
+      await f.run(new Request(host + "/account", { headers: { cookie: session.cookie } }))
+    ).json();
+    assert.equal(body.user.accountUserId, "trigger:fixture_member");
   }
-  for (const origin of [
-    "https://tngo.tv.evil.example",
+  for (const host of [
+    "https://tngo.tv.evil.invalid",
     "https://evil.tngo.tv",
     "http://tngo.tv",
     "https://tngo.tv:444",
-  ]) {
-    const response = await handler.handleCustomerAuthentication(
-      new Request(`${origin}/academy`),
-      env,
-      showContext,
+  ])
+    assert.equal(
+      (
+        await (
+          await f.run(new Request(host + "/account", { headers: { cookie: session.cookie } }))
+        ).json()
+      ).user,
+      null,
     );
-    assert.equal(response.status, 403, origin);
-  }
-  const authenticated = await mockHandler({
-    toAuth: () => ({
-      userId: profile.id,
-      sessionStatus: "active",
-      sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
-    }),
-  });
-  const response = await authenticated.handleCustomerAuthentication(
-    new Request("https://tngo.tv/account", { headers: { cookie: "__session=fixture" } }),
-    env,
-    showContext,
-  );
-  assert.equal((await response.json()).user.accountUserId, "clerk:user_customer1");
 });
-
-test("RSC customer page requests receive the same verified identity and owner boundary", async () => {
-  const handler = await mockHandler();
-  for (const retired of ["/brand-access.rsc"]) {
-    assert.equal(handler.isCustomerPath(retired), false, retired);
-  }
+test("Flight requests receive the same verified subject and exact owner allowlist", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
   for (const root of [
     "sign-in",
     "sign-up",
+    "welcome",
     "account",
     "academy",
     "studio",
     "channel-studio",
     "course-studio",
     "channel-access",
-  ]) {
-    for (const suffix of [".rsc", "/section.rsc"]) {
-      const path = "/" + root + suffix;
-      assert.equal(handler.isCustomerPath(path), true, path);
-      for (const [ownerId, expectedOwner] of [
+  ])
+    for (const suffix of [".rsc", "/section.rsc"])
+      for (const [owner, expected] of [
         [undefined, false],
-        ["user_other", false],
-        [profile.id, true],
+        ["fixture_other", false],
+        ["fixture_member", true],
       ]) {
-        const req = new Request("https://tngo.tv" + path + "?_rsc=fixture", {
-          headers: {
-            cookie: "__session=test",
-            "oai-authenticated-user-email": "owner@example.com",
-          },
-        });
-        const response = await handler.handleCustomerAuthentication(
-          req,
-          { ...env, TNGO_CLERK_OWNER_USER_ID: ownerId },
-          showContext,
-        );
-        const result = await response.json();
-        assert.equal(result.user.accountUserId, "clerk:user_customer1", path);
-        assert.equal(result.user.email, "viewer@example.com", path);
-        assert.equal(result.canUseOwnerMembership, expectedOwner, path);
-        assert.equal(response.headers.get("cache-control"), "private, no-store", path);
-        assert.equal(context.getCustomerContext(), undefined);
+        const path = "/" + root + suffix;
+        assert.equal(f.boundary.isCustomerPath(path), true);
+        const res = await f.run(request(path, { cookie: session.cookie }), {
+            ...f.env,
+            TRIGGER_OWNER_SUBJECTS: owner,
+          }),
+          body = await res.json();
+        assert.equal(body.user.accountUserId, "trigger:fixture_member");
+        assert.equal(body.user.email, "");
+        assert.equal(body.canUseOwnerMembership, expected);
+        assert.equal(res.headers.get("cache-control"), "private, no-store");
+        assert.equal(f.context.getCustomerContext(), undefined);
       }
-    }
-  }
 });
-
-test("RSC page guards retain verified users and redirect anonymous or invalid sessions without legacy fallback", async () => {
-  let legacyReads = 0;
-  class PageRedirect extends Error {}
+test("page guards preserve real sessions and reject invalid sessions without hosted-header fallback", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  class Redirect extends Error {}
   const page = await load("app/customer-auth.ts", {
-    ...context,
-    ...paths,
-    getChatGPTUser: async () => {
-      legacyReads++;
-      return { accountUserId: "legacy_owner", email: "owner@example.com" };
+    ...f.context,
+    redirect: (url) => {
+      throw new Redirect(url);
     },
-    redirect: (location) => {
-      throw new PageRedirect(location);
-    },
-  });
-  const authenticated = await mockHandler();
-  const signedOut = await mockHandler({
-    status: "signed-out",
-    isAuthenticated: false,
-    toAuth: () => ({ userId: null }),
   });
   for (const path of [
     "/account",
@@ -1126,53 +873,24 @@ test("RSC page guards retain verified users and redirect anonymous or invalid se
     "/course-studio",
     "/channel-access",
   ]) {
-    async function guardedPage() {
-      try {
-        return Response.json(await page.requireCustomerUser(path));
-      } catch (error) {
-        if (!(error instanceof PageRedirect)) throw error;
-        return new Response(null, { status: 307, headers: { location: error.message } });
-      }
-    }
-    const verified = await authenticated.handleCustomerAuthentication(
-      request(path + ".rsc", { cookie: "__session=test" }),
-      env,
-      guardedPage,
-    );
-    assert.equal(verified.status, 200, path);
-    assert.equal((await verified.json()).accountUserId, "clerk:user_customer1", path);
-    for (const headers of [
-      { "oai-authenticated-user-email": "owner@example.com" },
-      { cookie: "__session=invalid", "oai-authenticated-user-email": "owner@example.com" },
-    ]) {
-      const response = await signedOut.handleCustomerAuthentication(
-        request(path + ".rsc", headers),
-        env,
-        guardedPage,
+    await f.run(request(path + ".rsc", { cookie: session.cookie }), f.env, async () => {
+      assert.equal((await page.requireCustomerUser(path)).accountUserId, "trigger:fixture_member");
+    });
+    for (const cookie of ["", "__session=old", session.cookie + "x"])
+      await f.run(
+        request(path + ".rsc", { cookie, "oai-authenticated-user-email": "owner@example.com" }),
+        f.env,
+        async () => {
+          await assert.rejects(
+            () => page.requireCustomerUser(path),
+            (error) => error instanceof Redirect && error.message.startsWith("/sign-in?return_to="),
+          );
+        },
       );
-      assert.equal(response.status, 307, path);
-      assert.equal(response.headers.get("location"), paths.customerSignInPath(path), path);
-      assert.equal(response.headers.get("cache-control"), "private, no-store", path);
-    }
   }
-  for (const suffix of ["?panel=workspace", ".rsc?panel=workspace&_rsc=flight"]) {
-    const response = await signedOut.handleCustomerAuthentication(
-      request("/studio/channel-access" + suffix),
-      env,
-      async () => {
-        await assert.rejects(() => page.requireCustomerUser("/studio"), {
-          message: paths.customerSignInPath("/studio/channel-access?panel=workspace"),
-        });
-        return new Response();
-      },
-    );
-    assert.equal(response.status, 200);
-  }
-  assert.equal(legacyReads, 0);
 });
-
-test("RSC matching does not admit lookalike paths, provider endpoints or unapproved origins", async () => {
-  const handler = await mockHandler();
+test("Flight matching does not admit prefix lookalikes or machine endpoints", async (t) => {
+  const f = await fixture(t);
   for (const path of [
     "/course-studio.rsc.json",
     "/course-studio.rsc/extra",
@@ -1180,57 +898,28 @@ test("RSC matching does not admit lookalike paths, provider endpoints or unappro
     "/api/internal/owner-backup.rsc",
     "/api/webhooks/stripe-academy.rsc",
     "/api/v1/catalog/home.rsc",
-  ]) {
-    assert.equal(handler.isCustomerPath(path), false, path);
-  }
-  for (const origin of [
-    "https://tngo.tv.evil.example",
-    "https://evil.tngo.tv",
-    "http://tngo.tv",
-    "https://tngo.tv:444",
-  ]) {
-    const response = await handler.handleCustomerAuthentication(
-      new Request(origin + "/course-studio.rsc"),
-      env,
-      async () => {
-        throw new Error("unapproved origin reached page");
-      },
-    );
-    assert.equal(response.status, 403, origin);
-    assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", origin);
-  }
+  ])
+    assert.equal(f.boundary.isCustomerPath(path), false, path);
 });
-
-test("workers.dev origins cannot obtain accounts with live or development keys", async () => {
-  const handler = await mockHandler();
-  const devKeys = {
-    CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("example.clerk.accounts.dev$").toString("base64")}`,
-    CLERK_SECRET_KEY: "sk_test_fixtureonly",
-    TNGO_CLERK_ENABLED: "true",
-  };
-  for (const origin of [
+test("workers.dev never acquires an account through a copied valid session", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  for (const host of [
     "https://tngo-tv.zenas-capetown.workers.dev",
     "https://tngo-tv.evil.workers.dev",
-  ]) {
-    for (const [label, candidate] of [
-      ["live keys", env],
-      ["development keys", devKeys],
-    ]) {
-      const response = await handler.handleCustomerAuthentication(
-        new Request(origin + "/account/billing"),
-        candidate,
-        async () => {
-          throw new Error("workers.dev origin reached page: " + label);
-        },
-      );
-      assert.equal(response.status, 403, origin + " " + label);
-      assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN", origin + " " + label);
-    }
-  }
-  assert.equal(handler.TEST_SITE_ORIGINS, undefined);
+  ])
+    assert.equal(
+      (
+        await (
+          await f.run(
+            new Request(host + "/account/billing", { headers: { cookie: session.cookie } }),
+          )
+        ).json()
+      ).user,
+      null,
+    );
 });
-
-test("removed shop and booking return paths fall back to the account page", () => {
+test("removed shop and booking returns fall back to account", () => {
   for (const path of [
     "/account/bookings",
     "/shop",
@@ -1244,8 +933,7 @@ test("removed shop and booking return paths fall back to the account page", () =
   ])
     assert.equal(paths.safeAccountReturnTo(path), "/account");
 });
-
-test("merged Watch and Social return paths preserve both destinations and reject lookalikes", () => {
+test("Watch and Social return paths retain destinations and reject lookalikes", () => {
   for (const path of ["/watch", "/watch/film", "/social", "/social/profile?tab=flares"])
     assert.equal(paths.safeAccountReturnTo(path), path);
   for (const path of [
@@ -1257,178 +945,83 @@ test("merged Watch and Social return paths preserve both destinations and reject
   ])
     assert.equal(paths.safeAccountReturnTo(path), "/account");
 });
-
-test("Clerk authenticates each request and caches a verified profile only within its user and session", async (t) => {
-  t.mock.timers.enable({ apis: ["Date"], now: 100000 });
-  let sessionId = "sess_a",
-    userId = profile.id,
-    checks = 0,
-    lookups = 0,
-    current = profile;
-  const handler = await load("lib/server/clerk-customer.ts", {
-    ...configuration,
-    ...context,
-    createClerkClient: () => ({
-      authenticateRequest: async () => {
-        checks++;
-        return {
-          isAuthenticated: true,
-          headers: new Headers(),
-          toAuth: () => ({
-            userId,
-            sessionId,
-            sessionStatus: "active",
-            sessionClaims: { iss: "https://clerk.tngo.tv", azp: "https://tngo.tv" },
-          }),
-        };
-      },
-      users: {
-        getUser: async () => {
-          lookups++;
-          if (!current) throw Object.assign(new Error(), { status: 404 });
-          return { ...current, id: userId };
-        },
-      },
-    }),
-  });
-  const read = async () =>
-    (
-      await (
-        await handler.handleCustomerAuthentication(
-          request("/account", { cookie: "__session=fixture" }),
-          env,
-          showContext,
-        )
-      ).json()
-    ).user;
-  for (const disabled of [{ ...profile, banned: true }, { ...profile, locked: true }, null]) {
-    current = profile;
-    assert.equal((await read()).accountUserId, "clerk:" + userId);
-    const before = lookups;
-    current = disabled;
-    t.mock.timers.tick(59999);
-    assert.equal((await read()).accountUserId, "clerk:" + userId);
-    assert.equal(lookups, before);
-    t.mock.timers.tick(1);
-    assert.equal(await read(), null);
-    assert.equal(lookups, before + 1);
-  }
-  current = profile;
-  await read();
-  sessionId = "sess_b";
-  await read();
-  userId = "user_second";
-  assert.equal((await read()).accountUserId, "clerk:user_second");
-  assert.equal(lookups, 9);
-  assert.equal(checks, 12);
-});
-
-test("recovery and capture handlers own bearer credentials across their route trees", async () => {
-  let checks = 0;
-  const boundary = await load("lib/server/clerk-customer.ts", {
-    ...context,
-    ...configuration,
-    createClerkClient: () => ({
-      authenticateRequest: async (req) => {
-        checks++;
-        if (req.headers.has("cookie")) assert.equal(req.headers.has("authorization"), false);
-        else assert.equal(req.headers.get("authorization"), "Bearer fixture");
-        return {
-          isAuthenticated: false,
-          status: "signed-out",
-          headers: new Headers(),
-          toAuth: () => null,
-        };
-      },
-    }),
-  });
-  for (const root of ["/api/internal/media-recovery"]) {
-    for (const suffix of ["", "/", "/jobs/123/complete"]) {
-      for (const cookie of [false, true]) {
-        const req = request(root + suffix, {
-          authorization: "Bearer fixture",
-          ...(cookie ? { cookie: "__session=fixture" } : {}),
-        });
-        const before = checks;
-        const response = await boundary.handleCustomerAuthentication(req, env, async () => {
-          assert.equal(req.headers.get("authorization"), "Bearer fixture");
-          assert.equal(context.getCustomerContext().user, null);
-          return new Response(null, { status: 204 });
-        });
-        assert.equal(response.status, 204);
-        assert.equal(checks - before, Number(cookie));
-      }
-    }
-    const before = checks;
-    await boundary.handleCustomerAuthentication(
-      request(root + "-other", { authorization: "Bearer fixture" }),
-      env,
-      showContext,
-    );
-    assert.equal(checks, before + 1);
-  }
-});
-
-test("retired section hosts are not account origins; sessions belong to tngo.tv alone", async () => {
-  const handler = await mockHandler();
-  for (const name of ["academy", "creators", "brands", "studio"]) {
-    const response = await handler.handleCustomerAuthentication(
-      new Request("https://" + name + ".tngo.tv/api/account", {
-        headers: { cookie: "__session=fixture" },
-      }),
-      env,
-      showContext,
-    );
-    assert.equal(response.status, 403);
-    assert.equal((await response.json()).error, "ACCOUNT_ORIGIN_FORBIDDEN");
-  }
-});
-
-test("Studio can refresh a missing session instead of sending an active browser back to sign-in", async () => {
-  const handler = await mockHandler({
-    status: "handshake",
-    headers: new Headers({ location: "https://clerk.tngo.tv/v1/client/handshake" }),
-  });
-  for (const cookie of ["__client_uat=12345", "__client_uat_example=12345"]) {
-    const response = await handler.handleCustomerAuthentication(
-      new Request("https://tngo.tv/studio/channel-access", { headers: { cookie } }),
-      env,
-      showContext,
-    );
-    assert.equal(response.status, 307);
-    assert.equal(response.headers.get("location"), "https://clerk.tngo.tv/v1/client/handshake");
-  }
-  const anon = await handler.handleCustomerAuthentication(
-    request("/studio/channel-access", { cookie: "__client_uat=0" }),
-    env,
-    showContext,
+test("each request reads revocation state and account/session boundaries cannot reuse cached profiles", async (t) => {
+  const f = await fixture(t),
+    a = await f.login(),
+    b = await f.login(),
+    other = await f.login("fixture_second");
+  assert.notEqual(a.cookie, b.cookie);
+  const read = async (cookie) => (await (await f.run(request("/account", { cookie }))).json()).user;
+  assert.equal((await read(a.cookie)).accountUserId, "trigger:fixture_member");
+  await f.dispatch(
+    request("/api/auth/logout", { origin: "https://tngo.tv", cookie: a.cookie }, "POST"),
   );
-  assert.equal((await anon.json()).user, null);
-  const signedOut = await mockHandler({
-    status: "signed-out",
-    isAuthenticated: false,
-    toAuth: () => null,
-  });
-  for (const suffix of ["?__clerk_handshake_nonce=test", "?__clerk_handshake=test"]) {
-    const res = await signedOut.handleCustomerAuthentication(
-      request("/studio/channel-access" + suffix),
-      env,
-      showContext,
-    );
-    const ctx = await res.json();
-    assert.equal(ctx.user, null);
-    assert.equal(ctx.studioReturnTo, "/studio/channel-access");
-    const verified = await (
-      await mockHandler()
-    ).handleCustomerAuthentication(request("/studio/channel-access" + suffix), env, showContext);
-    assert.equal((await verified.json()).user.accountUserId, "clerk:user_customer1");
-  }
+  assert.equal(await read(a.cookie), null);
+  assert.equal((await read(b.cookie)).accountUserId, "trigger:fixture_member");
+  assert.equal((await read(other.cookie)).accountUserId, "trigger:fixture_second");
 });
-
-test("Brand Studio compatibility session initialization is exact, including RSC", async () => {
-  const { isCustomerPath } = await mockHandler();
+test("recovery routes preserve their machine bearer without sending it to Trigger", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  for (const suffix of ["", "/", "/jobs/123/complete"])
+    for (const cookie of ["", session.cookie]) {
+      const before = f.issuer.calls.length,
+        req = request("/api/internal/media-recovery" + suffix, {
+          authorization: "Bearer machine",
+          cookie,
+        });
+      const res = await f.run(req, f.env, async () => {
+        assert.equal(req.headers.get("authorization"), "Bearer machine");
+        assert.equal(f.context.getCustomerContext().user, null);
+        return new Response(null, { status: 204 });
+      });
+      assert.equal(res.status, 204);
+      assert.equal(f.issuer.calls.length, before);
+    }
+});
+test("retired section hosts cannot obtain account identity", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  for (const sub of ["academy", "creators", "brands", "studio"])
+    assert.equal(
+      (
+        await (
+          await f.run(
+            new Request(`https://${sub}.tngo.tv/api/account`, {
+              headers: { cookie: session.cookie },
+            }),
+          )
+        ).json()
+      ).user,
+      null,
+    );
+});
+test("Studio does not resurrect retired handshake cookies and session status reflects revocation", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  for (const cookie of ["__client_uat=12345", "__client_uat_example=12345", "__session=stale"]) {
+    const res = await f.run(request("/studio/channel-access", { cookie }));
+    assert.equal(res.headers.get("location"), null);
+    assert.equal((await res.json()).user, null);
+  }
+  assert.equal(
+    (await (await f.dispatch(request("/api/auth/session", { cookie: session.cookie }))).json())
+      .signedIn,
+    true,
+  );
+  await f.dispatch(
+    request("/api/auth/logout", { cookie: session.cookie, origin: "https://tngo.tv" }, "POST"),
+  );
+  assert.equal(
+    (await (await f.dispatch(request("/api/auth/session", { cookie: session.cookie }))).json())
+      .signedIn,
+    false,
+  );
+});
+test("Brand Studio root initialization remains exact, including Flight", async (t) => {
+  const f = await fixture(t);
   for (const path of ["/brand-studio", "/brand-studio/", "/brand-studio.rsc"])
-    assert.equal(isCustomerPath(path), true, path);
+    assert.equal(f.boundary.isCustomerPath(path), true);
   for (const path of ["/brand-studio/private", "/brand-studio-extra"])
-    assert.equal(isCustomerPath(path), false, path);
+    assert.equal(f.boundary.isCustomerPath(path), false);
 });

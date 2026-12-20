@@ -394,7 +394,8 @@ test("workerd Durable Object survives restart for offline delivery and hard-dele
   assert.equal((await (await call("put", { envelope: e })).json()).status, "acknowledged");
 });
 
-test("EphemeralMessageRelay alarm() purges expired ciphertext and serializes concurrent ACK vs retry", async () => {
+test("EphemeralMessageRelay alarm() purges expired ciphertext and serializes concurrent ACK vs retry", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   const service = await loadD1Module("lib/server/social-messages.ts");
   const kv = new Map();
   let scheduledAlarm = null;
@@ -450,7 +451,7 @@ test("EphemeralMessageRelay alarm() purges expired ciphertext and serializes con
   );
   assert.equal((await post({ action: "put", recipient, envelope: shortEnv })).status, 200);
   assert.equal(scheduledAlarm, shortEnv.header.expiresAt);
-  await new Promise((r) => setTimeout(r, 40));
+  t.mock.timers.tick(40);
   await relay.alarm();
   assert.equal(kv.has("env:msg-alarm-expire"), false);
   assert.equal(scheduledAlarm, null);
@@ -638,80 +639,32 @@ test("public event rooms allow explicit join and rejoin, rotate membership, and 
 // Exercise the built /social/messages entry with a disposable Worker and a
 // test-only DO binding. Production Worker exports/config stay release-owned.
 async function encryptedBrowserWorker() {
-  const { pathToFileURL, fileURLToPath } = await import("node:url");
-  const path = await import("node:path");
-  const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
-  let helper = readFileSync(path.join(root, "scripts/local-page-worker.mjs"), "utf8");
-  helper = helper.replace(
-    "import { createWorker, Log, LogLevel, textBindings }",
-    "import { createWorker as baseCreateWorker, Log, LogLevel, textBindings }",
-  );
-  for (const [relative, absolute] of [
-    ["../tests/support/miniflare.mjs", "tests/support/miniflare.mjs"],
-    ["./local-sessions.mjs", "scripts/local-sessions.mjs"],
-  ])
-    helper = helper.replace(
-      JSON.stringify(relative),
-      JSON.stringify(pathToFileURL(path.join(root, absolute)).href),
-    );
-  // Independently signed fixture claims exercise the unchanged Clerk middleware.
-  let sessions = readFileSync(path.join(root, "scripts/local-sessions.mjs"), "utf8");
-  assert.ok(sessions.includes("canonicalMail = false)"));
-  sessions = sessions
-    .replace("canonicalMail = false)", "canonicalMail = false, claimOverrides = {})")
-    .replace("exp: iat + 3600,", "exp: iat + 3600, ...claimOverrides,");
-  helper = helper.replace(
-    JSON.stringify(pathToFileURL(path.join(root, "scripts/local-sessions.mjs")).href),
-    JSON.stringify("data:text/javascript;base64," + Buffer.from(sessions).toString("base64")),
-  );
-  const source = readFileSync(path.join(root, "lib/server/social-messages.ts"), "utf8");
-  const relaySource = source.slice(
-    source.indexOf("export type RelayEnvelope ="),
-    source.indexOf("export type E2eeRelayNamespace"),
-  );
-  const compiled = ts.transpileModule("class SocialError extends Error {}\n" + relaySource, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  }).outputText;
-  helper += `\nfunction createWorker(config, options) {
-    config.exports={EphemeralMessageRelay:{type:'durable-object',storage:'sqlite'}};
-    config.env.E2EE_RELAY={type:'durable-object',worker:'',exportName:'EphemeralMessageRelay'};
-    config.env.TNGO_E2EE_ENABLED={type:'text',value:'true'};
-    config.manifest.modules['e2ee-relay.js']={type:'esm',contents:${JSON.stringify(compiled)}};
-    if(!config.manifest.modules[config.manifest.mainModule].contents.includes('EphemeralMessageRelay')){
-      config.manifest.modules[config.manifest.mainModule].contents+='\\nexport {EphemeralMessageRelay} from "./e2ee-relay.js";';
-    }
-    return baseCreateWorker(config,options);
-  }`;
-  const anchor = 'assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);';
-  assert.ok(helper.includes(anchor));
-  helper = helper.replace(
-    anchor,
-    `db.exec("UPDATE social_profiles SET account_user_id='clerk:user_fixturepeer' WHERE id='fixture_peer'");\n` +
-      anchor,
-  );
-  const returnAnchor = "      origin,\n      close,";
-  assert.ok(helper.includes(returnAnchor));
-  helper = helper.replace(
-    returnAnchor,
-    '      origin,\n      close,\n      sessionVariant: (context, claims) => sessions.configure(context, origin, checkerIdentity(pages[0]), false, claims),\n      localDatabase: await server.getD1Database("DB"),',
-  );
-  const { startCheckerWorker } = await import(
-    "data:text/javascript;base64," + Buffer.from(helper).toString("base64")
-  );
-  const entries = [
+  const { startCheckerWorker } = await import("./helpers/trigger-page-worker.mjs");
+  const root = process.cwd();
+  const entries = ["social", "peer"].map((name) => ({
+    route: "/social/messages",
+    fixture: "tests/fixtures/pages/social.sql",
+    identity: { id: "fixture_" + name, email: name + "@tngo.test" },
+  }));
+  const worker = await startCheckerWorker(
+    root,
+    entries,
+    {},
     {
-      route: "/social/messages",
-      fixture: "tests/fixtures/pages/social.sql",
-      identity: { id: "fixture_social", email: "social@tngo.test" },
+      bindings: { TNGO_E2EE_ENABLED: "true" },
+      exports: { EphemeralMessageRelay: { type: "durable-object", storage: "sqlite" } },
+      env: {
+        E2EE_RELAY: { type: "durable-object", worker: "", exportName: "EphemeralMessageRelay" },
+      },
+      seedDatabase: (db) =>
+        db.exec(
+          "UPDATE social_profiles SET account_user_id='trigger:user_fixturepeer' WHERE id='fixture_peer'",
+        ),
     },
-    {
-      route: "/social/messages",
-      fixture: "tests/fixtures/pages/social.sql",
-      identity: { id: "fixture_peer", email: "peer@tngo.test" },
-    },
-  ];
-  return { worker: await startCheckerWorker(root, entries), entries };
+  );
+  return { worker, entries };
 }
+
 test(
   "built browser entry and originless native API support encrypted messaging while legacy remains available",
   { timeout: 120000 },
@@ -721,7 +674,7 @@ test(
     const { AGE_COOKIE } = await import("../scripts/acceptance/rendered-pages-rules.mjs");
     const { worker, entries } = await encryptedBrowserWorker();
     t.after(() => worker.close());
-    const browser = await launchBrowser(chromium);
+    const browser = await launchBrowser(chromium, worker.browserOptions);
     t.after(async () => {
       for (const [i, context] of browser.contexts().entries()) {
         const page = context.pages()[0];
@@ -751,7 +704,7 @@ test(
       assert.equal(response.status(), 200);
     }
     for (const context of contexts) {
-      const r = await context.request.get(worker.origin + "/api/social/e2ee");
+      const r = await worker.request(context).get(worker.origin + "/api/social/e2ee");
       const result = await r.json();
       assert.equal(r.status(), 200);
       assert.equal(result.enabled, true);
@@ -832,42 +785,47 @@ test(
     );
     // API auth/origin checks are exercised through the real built route.
     const anonymous = await browser.newContext();
-    const unauth = await anonymous.request.get(worker.origin + "/api/social/e2ee");
+    const unauth = await worker.request(anonymous).get(worker.origin + "/api/social/e2ee");
     assert.equal(unauth.status(), 401);
     await anonymous.close();
-    const forbidden = await contexts[0].request.post(worker.origin + "/api/social/e2ee", {
+    const forbidden = await worker.request(contexts[0]).post(worker.origin + "/api/social/e2ee", {
       headers: { origin: "https://untrusted.invalid" },
       data: { action: "register" },
     });
     assert.equal(forbidden.status(), 403);
     // Expo uses a bearer token without browser Origin/Sec-Fetch headers.
     // This is a functional release gate, not a mocked transport assertion.
-    const sessionCookie = (await contexts[0].cookies()).find((c) => c.name === "__session");
-    assert.ok(sessionCookie);
-    const nativeHeaders = { authorization: "Bearer " + sessionCookie.value };
-    const nativeCapability = await fetch(worker.origin + "/api/social/e2ee", {
-      headers: nativeHeaders,
-    });
+    const nativeToken = worker.issuer.token("user_fixturesocial");
+    const nativeHeaders = { authorization: "Bearer " + nativeToken };
+    const nativeCapability = await worker.runtime.dispatchFetch(
+      worker.origin + "/api/social/e2ee",
+      {
+        headers: nativeHeaders,
+      },
+    );
     assert.equal(nativeCapability.status, 200);
     const capJson = await nativeCapability.json();
-    assert.equal(capJson.accountId, "clerk:user_fixturesocial");
+    assert.equal(capJson.accountId, "trigger:user_fixturesocial");
     assert.equal(capJson.offlineDelivery, true);
     assert.equal(capJson.ttlSeconds, 14 * 24 * 60 * 60);
-    t.diagnostic("Originless bearer GET resolved the expected verified Clerk principal");
-    const nativeDevice = crypto.createDevice("clerk:user_fixturesocial", "synthetic-native-device");
+    t.diagnostic("Originless bearer GET resolved the expected verified Trigger principal");
+    const nativeDevice = crypto.createDevice(
+      "trigger:user_fixturesocial",
+      "synthetic-native-device",
+    );
     const { createE2eeTransport } = await import("../mobile/src/messages-data.ts");
     const nativeTransport = createE2eeTransport(
-      async () => sessionCookie.value,
+      async () => nativeToken,
       (url, init) => {
         assert.equal(url, "https://tngo.tv/api/social/e2ee");
         assert.equal(init.credentials, "omit");
         assert.equal(init.headers.Origin, undefined);
-        return fetch(worker.origin + "/api/social/e2ee", init);
+        return worker.runtime.dispatchFetch(worker.origin + "/api/social/e2ee", init);
       },
     );
     t.after(() => nativeTransport.clear());
     await nativeTransport.request({ action: "register", bundle: nativeDevice.bundle });
-    const nativeResponse = await fetch(worker.origin + "/api/social/e2ee", {
+    const nativeResponse = await worker.runtime.dispatchFetch(worker.origin + "/api/social/e2ee", {
       method: "POST",
       headers: {
         ...nativeHeaders,
@@ -885,7 +843,7 @@ test(
       bundle = nativeDevice.bundle,
       route = "/api/social/e2ee",
     ) =>
-      fetch(worker.origin + route, {
+      worker.runtime.dispatchFetch(worker.origin + route, {
         method: "POST",
         headers: { "content-type": "application/json", ...headers },
         body: JSON.stringify({ action: "register", bundle }),
@@ -898,13 +856,13 @@ test(
       (
         await nativeRegister(
           nativeHeaders,
-          crypto.createDevice("clerk:user_fixturepeer", "wrong-account").bundle,
+          crypto.createDevice("trigger:user_fixturepeer", "wrong-account").bundle,
         )
       ).status,
       403,
     );
     for (const extra of [
-      { cookie: "__session=" + sessionCookie.value },
+      { cookie: "__session=" + nativeToken },
       { origin: "https://untrusted.invalid" },
       { "sec-fetch-site": "cross-site" },
       { referer: "https://untrusted.invalid/" },
@@ -931,33 +889,22 @@ test(
     for (const claims of [
       { azp: undefined },
       { azp: "https://untrusted.invalid" },
-      { iss: "https://wrong.clerk.accounts.dev" },
+      { iss: "https://wrong.fixture.invalid" },
       { exp: Math.floor(Date.now() / 1000) - 120 },
     ]) {
-      let cookies;
-      await worker.sessionVariant(
-        {
-          addCookies: async (value) => {
-            cookies = value;
-          },
-          addInitScript: async () => {},
-        },
-        claims,
-      );
-      const token = cookies.find((cookie) => cookie.name === "__session").value;
+      const token = worker.issuer.token("user_fixturesocial", claims);
       assert.equal((await nativeRegister({ authorization: "Bearer " + token })).status, 401);
     }
-    const legacy = await contexts[0].request.post(
-      worker.origin + "/api/social/messages/fixture_peer",
-      {
+    const legacy = await worker
+      .request(contexts[0])
+      .post(worker.origin + "/api/social/messages/fixture_peer", {
         headers: { origin: worker.origin },
         data: {
           id: globalThis.crypto.randomUUID(),
           body: "Synthetic legacy still available",
           flareId: null,
         },
-      },
-    );
+      });
     assert.equal(legacy.status(), 200);
     assert.equal(
       (

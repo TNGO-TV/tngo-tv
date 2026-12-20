@@ -26,13 +26,14 @@ export function safeAccountReturnTo(value: unknown): string {
       url.pathname !== "/account" &&
       url.pathname !== "/account/settings" &&
       url.pathname !== "/invite/accept" &&
+      url.pathname !== "/welcome" &&
       url.pathname !== "/account/community" &&
       url.pathname !== "/account/templates" &&
       url.pathname !== "/account/billing" &&
       url.pathname !== "/activate" &&
       url.pathname !== "/" &&
       url.pathname !== "/creators/onboarding" &&
-      !/^\/(?:watch|social|academy|studio|channel-studio|course-studio|channel-access)(?:\/|$)/.test(
+      !/^\/(?:watch|social|brands|creators|businesses|academy|studio|channel-studio|course-studio|channel-access)(?:\/|$)/.test(
         url.pathname,
       )
     )

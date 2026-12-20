@@ -1,6 +1,6 @@
 import test from "node:test";
 import { chromium, expect } from "playwright/test";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { listStudioTemplates } from "../lib/domain/studio-templates/index.js";
 import { launchBrowser } from "./support/browser.mjs";
 
@@ -8,7 +8,7 @@ test("the operator can open every template preview and follow each Academy desti
   const owner = { route: "/studio/templates" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   for (const width of [390, 1440, 1920]) {
     await t.test(String(width), async (t) => {

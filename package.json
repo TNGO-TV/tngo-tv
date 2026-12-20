@@ -16,8 +16,6 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@clerk/backend": "3.17.1",
-    "@clerk/react": "6.15.1",
     "@lumieducation/h5p-server": "10.0.4",
     "@noble/ciphers": "2.5.0",
     "@noble/curves": "2.5.1",

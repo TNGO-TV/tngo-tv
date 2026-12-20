@@ -56,14 +56,14 @@ test("/tv shows the pairing status, a switched-off Connect television and no fil
 });
 
 test("TV pairing offers its locally generated 360px code at double density", async (t) => {
-  const { startCheckerWorker } = await import("../scripts/local-page-worker.mjs");
+  const { startCheckerWorker } = await import("./helpers/trigger-page-worker.mjs");
   const entry = {
     route: "/tv",
     identity: { id: "fixture_social", email: "social@tngo.test" },
   };
   const worker = await startCheckerWorker(process.cwd(), [entry]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const context = await browser.newContext({ deviceScaleFactor: 2 });
   await worker.configure(context, entry);

@@ -58,6 +58,7 @@ export default function BrandAccessAdminPage() {
   });
   const [channelId, setChannelId] = useState("");
   const [email, setEmail] = useState("");
+  const [evidenceReference, setEvidenceReference] = useState("");
   const [role, setRole] = useState<BrandRole>("brand_editor");
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [loading, setLoading] = useState(true);
@@ -158,7 +159,13 @@ export default function BrandAccessAdminPage() {
       const response = await fetch("/api/studio/brand-access", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ channelId, email, role, expiresInDays }),
+        body: JSON.stringify({
+          channelId,
+          accountUserId: email,
+          evidenceReference,
+          role,
+          expiresInDays,
+        }),
       });
       const payload = (await response.json()) as {
         message?: string;
@@ -392,15 +399,25 @@ export default function BrandAccessAdminPage() {
               </select>
             </label>
             <label>
-              Invited email
+              Verified Trigger account
               <input
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                type="email"
-                autoComplete="email"
+                type="text"
+                autoComplete="off"
                 maxLength={254}
-                placeholder="name@brand.example"
+                placeholder="trigger:verified-subject"
                 required
+              />
+            </label>
+            <label>
+              Owner review reference
+              <input
+                value={evidenceReference}
+                onChange={(event) => setEvidenceReference(event.target.value)}
+                required
+                maxLength={200}
+                placeholder="review:record-id"
               />
             </label>
             <label>
