@@ -356,3 +356,45 @@ test("tampered session fails without reading any user profile or exposing a toke
     null,
   );
 });
+
+test("noncanonical status is anonymous without reading state; login and logout remain refused", async () => {
+  const f = await fixture();
+  const cookie = sessionCookie(await f.callback(await f.login()));
+  const calls = f.calls.length;
+  const env = {
+    ...f.env,
+    TRIGGER_AUTH_STATE: {
+      getByName() {
+        assert.fail("Unsupported host must not read private state");
+      },
+    },
+  };
+  for (const host of [
+    "http://127.0.0.1:3000",
+    "https://workers.example.invalid",
+    "https://tngo.tv.attacker.invalid",
+  ]) {
+    const status = await f.mod.handleTriggerAuth(
+      new Request(host + "/api/auth/session", { headers: { cookie } }),
+      env,
+      f.fetchImpl,
+    );
+    assert.equal(status.status, 200);
+    assert.deepEqual(await status.json(), { signedIn: false, userId: null, expiresAt: null });
+    assert.match(status.headers.get("cache-control"), /no-store/);
+    assert.equal(status.headers.has("set-cookie"), false);
+    for (const path of ["/api/auth/login", "/api/auth/logout"]) {
+      const response = await f.mod.handleTriggerAuth(
+        new Request(host + path, {
+          method: "POST",
+          headers: { origin: host, cookie, "content-type": "application/json" },
+          body: JSON.stringify({ mode: "sign-in" }),
+        }),
+        env,
+        f.fetchImpl,
+      );
+      assert.equal(response.status, 403);
+    }
+  }
+  assert.equal(f.calls.length, calls);
+});

@@ -278,10 +278,11 @@ export async function handleTriggerAuth(
 ) {
   try {
     const url = new URL(request.url);
-    if (!origins.has(url.origin)) throw new TriggerAuthError("AUTH_ORIGIN_INVALID", 403);
     const path = url.pathname;
     if (path === "/api/auth/session" && request.method === "GET") {
-      const session = await readTriggerWebSession(request, env);
+      // Public status outside the canonical hosts is always anonymous. Do not inspect
+      // cookies or contact the issuer/state store for an unsupported host.
+      const session = origins.has(url.origin) ? await readTriggerWebSession(request, env) : null;
       return Response.json(
         {
           signedIn: Boolean(session),
@@ -291,6 +292,7 @@ export async function handleTriggerAuth(
         { headers: privateHeaders },
       );
     }
+    if (!origins.has(url.origin)) throw new TriggerAuthError("AUTH_ORIGIN_INVALID", 403);
     configuration(env);
     if (path === "/api/auth/login" && request.method === "POST") {
       const denied = requireSameOrigin(request);

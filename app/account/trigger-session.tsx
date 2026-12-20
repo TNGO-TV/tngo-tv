@@ -21,7 +21,10 @@ export function TriggerProvider({ children }: { children: ReactNode }) {
         signal: active.signal,
       })
         .then(async (response) => {
-          if (!response.ok) throw new Error("Session unavailable");
+          if (!response.ok) {
+            await response.body?.cancel();
+            throw new Error("Session unavailable");
+          }
           return (await response.json()) as Session;
         })
         .then((value) => {
