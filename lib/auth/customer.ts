@@ -33,7 +33,7 @@ export function safeAccountReturnTo(value: unknown): string {
       url.pathname !== "/activate" &&
       url.pathname !== "/" &&
       url.pathname !== "/creators/onboarding" &&
-      !/^\/(?:watch|social|academy|studio|channel-studio|course-studio|channel-access)(?:\/|$)/.test(
+      !/^\/(?:watch|social|brands|creators|businesses|academy|studio|channel-studio|course-studio|channel-access)(?:\/|$)/.test(
         url.pathname,
       )
     )

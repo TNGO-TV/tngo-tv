@@ -211,6 +211,9 @@ test("redirect destinations retain real customer pages and refuse arbitrary orig
     "/welcome",
     "/social/messages",
     "/watch/film",
+    "/brands/verified-channel",
+    "/creators/verified-creator",
+    "/businesses/verified-business",
     "/studio",
     "/academy/library",
   ])
@@ -223,4 +226,25 @@ test("redirect destinations retain real customer pages and refuse arbitrary orig
     "/removed-booking",
   ])
     assert.equal(paths.safeAccountReturnTo(path), "/account");
+});
+
+test("public brand pages retain verified context without making signed-out reads private", async () => {
+  const signedIn = await fixture({ session: { sub: "trigger:member" } });
+  for (const path of [
+    "/brands/local-other-brand",
+    "/brands/local-other-brand.rsc",
+    "/creators/verified-creator",
+    "/businesses/verified-business",
+  ]) {
+    const response = await signedIn.run(signedIn.request(path));
+    assert.equal((await response.json()).user.accountUserId, "trigger:member");
+    assert.match(response.headers.get("cache-control"), /private, no-store/);
+  }
+  const anonymous = await fixture();
+  assert.equal(
+    (await (await anonymous.run(anonymous.request("/brands/local-other-brand"))).json()).user,
+    null,
+  );
+  const { isCustomerPath } = await load("lib/server/clerk-customer.ts");
+  assert.equal(isCustomerPath("/brands-secret"), false);
 });
