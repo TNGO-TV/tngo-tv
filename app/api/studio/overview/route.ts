@@ -114,7 +114,7 @@ export async function GET(request: Request) {
       .prepare(
         `
           SELECT action, entity_type AS entityType, entity_id AS entityId,
-                 actor_email AS actorEmail, created_at AS occurredAt
+                 created_at AS occurredAt
           FROM audit_events
           WHERE organization_id = ?
           ORDER BY created_at DESC

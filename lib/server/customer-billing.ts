@@ -19,7 +19,7 @@ export async function getCustomerBillingHistory(db: Database, accountUserId: str
   if (typeof window !== "undefined") throw new CommerceError("SERVER_ONLY", 403);
   if (
     typeof accountUserId !== "string" ||
-    !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(accountUserId) ||
+    !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/.test(accountUserId) ||
     accountUserId.length > 200
   )
     throw new CommerceError("ACCOUNT_REQUIRED", 401);

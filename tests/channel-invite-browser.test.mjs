@@ -1,4 +1,5 @@
 import test from "node:test";
+import { checkerAccountId } from "../scripts/local-sessions.mjs";
 import { chromium } from "playwright";
 import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
@@ -23,5 +24,11 @@ test("Channel Studio Team grants editor access only to the invited channel", asy
       return context.newPage();
     }),
   );
-  await channelEditorRun(pages[0], pages[1], worker.origin, editor.identity.email);
+  await channelEditorRun(
+    pages[0],
+    pages[1],
+    worker.origin,
+    editor.identity.email,
+    checkerAccountId(editor.identity),
+  );
 });

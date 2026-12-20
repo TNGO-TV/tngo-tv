@@ -1,4 +1,5 @@
 import { getD1 } from "../../db";
+import { wroteRow } from "./d1-changes";
 import { academyLeadEmail } from "./academy-lead-email";
 import { sha256Hex } from "./crypto";
 import { academyFailure, rawCourse } from "./academy-d1";
@@ -31,31 +32,29 @@ export async function createD1Lead(input: {
   id?: string;
   courseId?: string;
   accountUserId?: string | null;
-  email: string;
+  /** Legacy caller field; contact data is never retained in an operational lead. */
+  email?: string;
   kind: "free_lesson" | "instructor" | "enquiry";
   message?: string;
 }) {
   if (
+    typeof input.accountUserId !== "string" ||
     !input.accountUserId ||
-    !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(input.accountUserId) ||
-    (input.message?.length ?? 0) > 10000
+    input.accountUserId !== input.accountUserId.trim() ||
+    input.accountUserId.length > 200 ||
+    input.accountUserId.includes("@")
   )
-    return academyFailure("Invalid enquiry.", 400);
+    return academyFailure("A signed-in account is required.", 401);
+  if ((input.message?.length ?? 0) > 10000) return academyFailure("Invalid enquiry.", 400);
   if (input.courseId && !(await rawCourse(input.courseId))) return academyFailure();
   const id = input.id ?? `lead_${crypto.randomUUID()}`;
   const result = await getD1()
     .prepare(
       "INSERT OR IGNORE INTO course_leads(id,organization_id,course_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,?,?,?)",
     )
-    .bind(
-      id,
-      input.courseId ?? null,
-      input.accountUserId ?? null,
-      "",
-      input.kind,
-      input.message ?? "",
-    )
+    .bind(id, input.courseId ?? null, input.accountUserId, "", input.kind, input.message ?? "")
+
     .run();
-  if (result.meta.changes) await notifyAcademyLead(id);
+  if (wroteRow(result)) await notifyAcademyLead(id);
   return { id, status: "submitted" as const };
 }

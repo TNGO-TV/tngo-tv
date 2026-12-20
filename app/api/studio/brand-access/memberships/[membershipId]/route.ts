@@ -49,7 +49,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const membership = await db
       .prepare(
         `
-      SELECT cm.id, cm.channel_id AS channelId, cm.user_email AS userEmail,
+      SELECT cm.id, cm.channel_id AS channelId, cm.account_user_id AS accountUserId,
              cm.role, cm.status, cm.version, c.slug AS channelSlug, c.name AS channelName,
              workspace.status AS workspaceStatus
       FROM channel_memberships cm
@@ -65,7 +65,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       .first<{
         id: string;
         channelId: string;
-        userEmail: string;
+        accountUserId: string | null;
         role: string;
         status: string;
         version: number;
@@ -119,7 +119,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const auditPayload = JSON.stringify({
       membershipId,
       channelId: membership.channelId,
-      userEmail: membership.userEmail,
+      accountUserId: membership.accountUserId,
       role: membership.role,
       fromStatus: membership.status,
       toStatus: nextStatus,

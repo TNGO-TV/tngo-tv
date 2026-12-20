@@ -104,6 +104,8 @@ async function stageLibraries(bucket) {
 
 export async function startAcademyWorker({ forwardStripe = true, paidLearner = false } = {}) {
   let origin;
+  const vaultToken = randomBytes(24).toString("hex");
+  const vaultedContacts = [];
   const root = resolve("dist/server");
   const config = JSON.parse(await readFile(join(root, "wrangler.json"), "utf8"));
   assert.equal(config.d1_databases[0].database_id, "00000000-0000-4000-8000-000000000000");
@@ -167,6 +169,8 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
           BUCKET: { type: "r2", name: "local-academy" },
           ASSETS: { type: "assets" },
           ...textBindings({
+            TNGO_VAULT_URL: "https://vault.academy.test",
+            TNGO_VAULT_INGEST_TOKEN: vaultToken,
             ...stripe,
             STRIPE_TEST_CHECKOUT_ENABLED: "true",
             MUX_TOKEN_ID: "local",
@@ -191,6 +195,19 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
             type: "fetcher",
             handler: async (req) => {
               const url = new URL(req.url);
+              if (url.origin === "https://vault.academy.test") {
+                assert.equal(url.pathname, "/v1/tngo-vault/contacts");
+                assert.equal(req.method, "POST");
+                assert.equal(req.headers.get("authorization"), `Bearer ${vaultToken}`);
+                const contact = await req.json();
+                assert.equal(contact.termsAccepted, true);
+                assert.equal(contact.termsVersion, "2026-12-20");
+                assert.match(contact.accountUserId, /^clerk:user_(learner|instructor)$/);
+                assert.match(contact.email, /^(learner|instructor)@tngo\.test$/);
+                assert.match(contact.phoneNumber, /^\+[1-9][0-9]{6,14}$/);
+                vaultedContacts.push(contact);
+                return Response.json({ vaulted: true });
+              }
               if (url.origin === "https://api.stripe.com" && STRIPE_TEST_SECRET_KEY) {
                 // The fetch client frames the buffered Worker body on the upstream connection.
                 const headers = new Headers(req.headers);
@@ -359,7 +376,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         });
       });
     }
-    return { origin, video, databasePath, configureContext, close };
+    return { origin, video, databasePath, configureContext, vaultedContacts, close };
   } catch (error) {
     await close();
     throw error;

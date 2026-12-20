@@ -19,13 +19,12 @@ export default async function AcademyLeads() {
   const rows = (
     await getD1()
       .prepare(
-        "SELECT id,email,kind,message,status,email_status,created_at FROM course_leads WHERE organization_id='org_tngo' ORDER BY created_at DESC LIMIT 500",
+        "SELECT id,account_user_id,kind,status,email_status,created_at FROM course_leads WHERE organization_id='org_tngo' ORDER BY created_at DESC LIMIT 500",
       )
       .all<{
         id: string;
-        email: string;
+        account_user_id: string | null;
         kind: string;
-        message: string;
         status: string;
         email_status: string;
         created_at: string;
@@ -38,19 +37,19 @@ export default async function AcademyLeads() {
           <table>
             <thead>
               <tr>
-                <th>Email</th>
+                <th>Account</th>
                 <th>Kind</th>
-                <th>Message</th>
+                <th>Application reference</th>
                 <th>Status</th>
-                <th>Email status</th>
+                <th>Notification status</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((l) => (
                 <tr key={l.id}>
-                  <td>{l.email}</td>
+                  <td>{l.account_user_id ?? "Unbound account"}</td>
                   <td>{l.kind}</td>
-                  <td>{l.message}</td>
+                  <td>{l.id}</td>
                   <td>{l.status}</td>
                   <td>{l.email_status}</td>
                 </tr>

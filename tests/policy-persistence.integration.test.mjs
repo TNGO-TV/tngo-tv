@@ -468,3 +468,58 @@ test("channel slug reassignment during submission cannot change the bound entity
     assert.equal((await f.submit(b, f.creator)).status, 409);
     assert.equal(f.count("policy_receipt_batches"), 0);
   }));
+
+test("Trigger account policy receipts require only the verified opaque subject and remain replay/scoped", () =>
+  scenario(async (f) => {
+    f.context.user = {
+      accountUserId: "trigger:privacy-policy-123",
+      email: "",
+      provider: "trigger",
+    };
+    await f.release();
+    f.activate();
+    const presentation = await f.present();
+    assert.equal(presentation.accountUserId, f.context.user.accountUserId);
+    const input = f.body(presentation);
+    const response = await f.submit(input);
+    assert.equal(response.status, 201);
+    const first = await response.json();
+    assert.deepEqual(await (await f.submit(input)).json(), first);
+    assert.equal(f.count("policy_receipt_batches"), 1);
+    const rows = f.raw.prepare("SELECT actor,response FROM policy_receipt_batches").all();
+    assert.equal(rows[0].actor, "trigger:privacy-policy-123");
+    assert.doesNotMatch(JSON.stringify(rows), /policy@fixture.test|phone|email/);
+    f.context.user = { ...f.context.user, accountUserId: "trigger:another-account" };
+    assert.equal((await f.submit(input)).status, 403);
+    assert.equal(f.count("policy_receipt_batches"), 1);
+  }));
+
+test("Trigger policy rejects contact-shaped subjects and fails closed for unbound creator membership", () =>
+  scenario(async (f) => {
+    for (const accountUserId of [
+      undefined,
+      null,
+      37,
+      "trigger:",
+      "trigger:member@example.invalid",
+      "clerk:user_wrongprovider",
+    ]) {
+      f.context.user = { accountUserId, email: "", provider: "trigger" };
+      const response = await f.service.presentPolicyAcceptance(
+        new Request("https://fixture.test/api/policy"),
+        f.account,
+      );
+      assert.equal(response.status, 401);
+    }
+    f.context.user = {
+      accountUserId: "trigger:privacy-policy-123",
+      email: "",
+      provider: "trigger",
+    };
+    const response = await f.service.presentPolicyAcceptance(
+      new Request("https://fixture.test/api/policy"),
+      { ...f.creator, representedParty: { kind: "individual", legalName: "Synthetic Creator" } },
+    );
+    assert.equal(response.status, 403);
+    assert.equal(f.count("policy_presentations"), 0);
+  }));

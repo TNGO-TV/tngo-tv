@@ -10,7 +10,6 @@ type Invitation = {
   id: string;
   channelId: string;
   channelName: string;
-  invitedEmail: string;
   role: BrandRole;
   status: string;
   expiresAt: string;
@@ -21,7 +20,7 @@ type Membership = {
   id: string;
   channelId: string;
   channelName: string;
-  userEmail: string;
+  accountUserId: string | null;
   role: BrandRole;
   status: string;
   activatedAt: string | null;
@@ -164,14 +163,14 @@ export default function BrandAccessAdminPage() {
       const payload = (await response.json()) as {
         message?: string;
         acceptancePath?: string;
-        invitation?: { invitedEmail: string; channelName: string };
+        invitation?: { id: string; channelName: string };
       };
       if (!response.ok || !payload.acceptancePath || !payload.invitation) {
         throw new Error(payload.message ?? "The invitation could not be created.");
       }
       setAcceptanceLink(new URL(payload.acceptancePath, window.location.origin).toString());
       setNotice(
-        `Invitation created for ${payload.invitation.invitedEmail} · ${payload.invitation.channelName}.`,
+        `Invitation created for ${payload.invitation.id} · ${payload.invitation.channelName}.`,
       );
       setEmail("");
       await load();
@@ -193,7 +192,7 @@ export default function BrandAccessAdminPage() {
   }
 
   async function revokeInvitation(invitation: Invitation) {
-    if (!window.confirm(`Revoke the pending invitation for ${invitation.invitedEmail}?`)) return;
+    if (!window.confirm(`Revoke the pending invitation for ${invitation.id}?`)) return;
     setWorking(invitation.id);
     setError("");
     try {
@@ -207,7 +206,7 @@ export default function BrandAccessAdminPage() {
       );
       const payload = (await response.json()) as { message?: string };
       if (!response.ok) throw new Error(payload.message ?? "The invitation could not be revoked.");
-      setNotice(`Invitation for ${invitation.invitedEmail} revoked.`);
+      setNotice(`Invitation for ${invitation.id} revoked.`);
       await load();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The invitation could not be revoked.");
@@ -219,10 +218,10 @@ export default function BrandAccessAdminPage() {
   async function changeMembership(membership: Membership, action: "suspend" | "resume" | "revoke") {
     const confirmed = window.confirm(
       action === "suspend"
-        ? `Suspend ${membership.userEmail}'s access to ${membership.channelName}?`
+        ? `Suspend ${membership.accountUserId ?? membership.id}'s access to ${membership.channelName}?`
         : action === "resume"
-          ? `Resume ${membership.userEmail}'s access to ${membership.channelName}?`
-          : `Permanently revoke ${membership.userEmail}'s access to ${membership.channelName}?`,
+          ? `Resume ${membership.accountUserId ?? membership.id}'s access to ${membership.channelName}?`
+          : `Permanently revoke ${membership.accountUserId ?? membership.id}'s access to ${membership.channelName}?`,
     );
     if (!confirmed) return;
     const reason =
@@ -248,7 +247,7 @@ export default function BrandAccessAdminPage() {
       const payload = (await response.json()) as { message?: string };
       if (!response.ok) throw new Error(payload.message ?? "The membership could not be changed.");
       setNotice(
-        `${membership.userEmail} was ${action === "suspend" ? "suspended" : action === "resume" ? "resumed" : "revoked"}.`,
+        `${membership.accountUserId ?? membership.id} was ${action === "suspend" ? "suspended" : action === "resume" ? "resumed" : "revoked"}.`,
       );
       await load();
     } catch (reasonValue) {
@@ -262,7 +261,6 @@ export default function BrandAccessAdminPage() {
 
   return (
     <main className="brandAccessShell">
-
       <div className="brandAccessMain">
         <header className="brandAccessHeader">
           <div>
@@ -505,7 +503,7 @@ export default function BrandAccessAdminPage() {
               {data.memberships.map((membership) => (
                 <article key={membership.id}>
                   <div>
-                    <b>{membership.userEmail}</b>
+                    <b>{membership.accountUserId ?? membership.id}</b>
                     <span>{membership.channelName}</span>
                   </div>
                   <div>
@@ -564,7 +562,7 @@ export default function BrandAccessAdminPage() {
               {data.invitations.map((invitation) => (
                 <article key={invitation.id}>
                   <div>
-                    <b>{invitation.invitedEmail}</b>
+                    <b>{invitation.id}</b>
                     <span>{invitation.channelName}</span>
                   </div>
                   <div>

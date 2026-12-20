@@ -198,7 +198,7 @@ test("migration preserves legacy contacts and carries forward only unambiguous r
   const raw = new DatabaseSync(":memory:");
   t.after(() => raw.close());
   for (const file of (await readdir("drizzle"))
-    .filter((f) => /^\d.*\.sql$/.test(f) && !f.startsWith("0246_"))
+    .filter((f) => /^\d.*\.sql$/.test(f) && Number(f.slice(0, 4)) < 246)
     .sort())
     raw.exec(await readFile(`drizzle/${file}`, "utf8"));
   raw.exec(

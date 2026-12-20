@@ -10,6 +10,43 @@ import {
 } from "../domain/academy-instructor-application";
 import { notifyAcademyLead, academyLeadRateLimit } from "./academy-d1-leads";
 import { sha256Hex } from "./crypto";
+import {
+  vaultExecutiveContact,
+  validateVaultContactInput,
+  ExecutiveVaultError,
+  type ExecutiveVaultEnvironment,
+} from "./executive-contact-vault";
+
+const contactTermsVersion = "2026-12-20";
+const accountSubject = /^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/;
+
+/** Operational review fields are allowlisted; alternate contact fields are never copied. */
+function requireContactFreeReview(value: unknown, field = "application"): void {
+  if (Array.isArray(value)) {
+    for (const item of value) requireContactFreeReview(item, field);
+  } else if (value && typeof value === "object") {
+    for (const [key, item] of Object.entries(value)) requireContactFreeReview(item, key);
+  } else if (typeof value === "string") {
+    let text = value;
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      /* Still inspect the original text. */
+    }
+    // A numeric Vimeo video identifier is a media reference, not a contact field.
+    // This narrow exception excludes userinfo, queries and fragments entirely.
+    if (field === "sampleVideoUrl" && /^https:\/\/(?:www\.)?vimeo\.com\/[0-9]{6,12}\/?$/.test(text))
+      return;
+    if (
+      /[^\s@]+@[^\s@]+\.[^\s@]+/.test(text) ||
+      /(?:\+\d[\d\s().-]{5,}\d|\b(?:\d[ ().-]?){7,15}\b)/.test(text)
+    )
+      throw new InstructorApplicationError(
+        field,
+        "Keep contact details in the dedicated contact fields.",
+      );
+  }
+}
 export { InstructorApplicationError };
 /** Reads the sign-up form (multipart or JSON) into plain fields plus certification files. */
 export async function readInstructorApplicationRequest(request: Request) {
@@ -35,6 +72,8 @@ export async function readInstructorApplicationRequest(request: Request) {
         sampleVideoUrl: form.get("sampleVideoUrl"),
         socialLinks: form.get("socialLinks"),
         agreed: form.get("agreed"),
+        commsTermsAccepted: ["true", "on"].includes(String(form.get("commsTermsAccepted"))),
+        commsTermsVersion: form.get("commsTermsVersion"),
       } as Record<string, unknown>,
       files,
     };
@@ -67,12 +106,46 @@ export async function createInstructorApplication(
   files: File[],
   accountUserId: string | null,
 ) {
+  if (
+    typeof accountUserId !== "string" ||
+    !accountSubject.test(accountUserId) ||
+    accountUserId.length > 200
+  )
+    throw new InstructorApplicationError(
+      "account",
+      "Sign in before submitting an instructor application.",
+    );
   const input = parseInstructorApplication(fields);
+  if (fields.commsTermsAccepted !== true || fields.commsTermsVersion !== contactTermsVersion)
+    throw new InstructorApplicationError(
+      "commsTermsAccepted",
+      "Accept the current contact-vault terms explicitly.",
+    );
+  const contact = {
+    accountUserId,
+    email: input.email,
+    phoneNumber: input.phone,
+    displayName: input.name,
+    commsTermsAccepted: true,
+    commsTermsVersion: contactTermsVersion,
+    source: "web" as const,
+  };
+  // Validate before D1/R2 work. Missing consent never becomes implicit consent.
+  validateVaultContactInput(contact);
+  const review = {
+    name: input.name,
+    country: input.country,
+    channels: input.channels,
+    experience: input.experience,
+    credentials: input.credentials,
+    certificationLinks: input.certificationLinks,
+    sampleVideoUrl: input.sampleVideoUrl,
+    socialLinks: input.socialLinks,
+    agreed: input.agreed,
+  };
+  requireContactFreeReview(review);
   validateCertificationFiles(files);
-  await academyLeadRateLimit(input.email.toLowerCase());
-  const id = `lead_${crypto.randomUUID()}`,
-    leadToken = crypto.randomUUID() + crypto.randomUUID(),
-    attachments: Array<{ key: string; name: string }> = [];
+  const preparedFiles: Array<{ bytes: Uint8Array; type: string; extension: string }> = [];
   for (const file of files) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const pdf = new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-",
@@ -81,28 +154,51 @@ export async function createInstructorApplication(
       webp =
         new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" &&
         new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
-    if (!(
-      (file.type === "application/pdf" && pdf) ||
-      (file.type === "image/png" && png) ||
-      (file.type === "image/jpeg" && jpg) ||
-      (file.type === "image/webp" && webp)
-    ))
-      throw new InstructorApplicationError("certificationFiles", "Invalid file.");
-    const key = `academy/applications/${id}/${crypto.randomUUID()}`;
-    await env.BUCKET.put(key, bytes, { httpMetadata: { contentType: file.type } });
-    attachments.push({ key, name: file.name.replace(/[^A-Za-z0-9._-]/g, "-").slice(0, 120) });
+    const extension =
+      file.type === "application/pdf" && pdf
+        ? "pdf"
+        : file.type === "image/png" && png
+          ? "png"
+          : file.type === "image/jpeg" && jpg
+            ? "jpg"
+            : file.type === "image/webp" && webp
+              ? "webp"
+              : null;
+    if (!extension) throw new InstructorApplicationError("certificationFiles", "Invalid file.");
+    preparedFiles.push({ bytes, type: file.type, extension });
   }
+  await academyLeadRateLimit(accountUserId);
+  const receipt = await vaultExecutiveContact(env as ExecutiveVaultEnvironment, contact);
+  if (
+    receipt.vaulted !== true ||
+    receipt.termsVersion !== contactTermsVersion ||
+    !Number.isFinite(Date.parse(receipt.consentedAt))
+  )
+    throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
+  const id = `lead_${crypto.randomUUID()}`,
+    leadToken = crypto.randomUUID() + crypto.randomUUID(),
+    attachments: Array<{ key: string; name: string }> = [];
+  for (const [index, file] of preparedFiles.entries()) {
+    const key = `academy/applications/${id}/${crypto.randomUUID()}`;
+    await env.BUCKET.put(key, file.bytes, { httpMetadata: { contentType: file.type } });
+    attachments.push({ key, name: `certification-${index + 1}.${file.extension}` });
+  }
+  const payload = {
+    ...review,
+    commsTermsVersion: receipt.termsVersion,
+    consentedAt: receipt.consentedAt,
+  };
   await getD1().batch([
     getD1()
       .prepare(
         "INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)",
       )
-      .bind(id, accountUserId, input.email.trim().toLowerCase(), input.name),
+      .bind(id, accountUserId, "", input.name),
     getD1()
       .prepare(
         "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)",
       )
-      .bind(id, await sha256Hex(leadToken), JSON.stringify(input), JSON.stringify(attachments)),
+      .bind(id, await sha256Hex(leadToken), JSON.stringify(payload), JSON.stringify(attachments)),
   ]);
   await notifyAcademyLead(id);
   return { id, leadId: id, leadToken, status: "submitted" as const };
@@ -118,7 +214,11 @@ export async function findInstructorApplication(input: {
   email: string;
   leadToken?: string | null;
 }): Promise<InstructorApplicationView | null> {
-  if (!/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(input.accountUserId))
+  if (
+    typeof input.accountUserId !== "string" ||
+    !accountSubject.test(input.accountUserId) ||
+    input.accountUserId.length > 200
+  )
     return null;
   const row = await getD1()
     .prepare(
@@ -154,6 +254,7 @@ export async function submitInstructorOnboarding(
       leadToken: typeof fields.leadToken === "string" ? fields.leadToken : null,
     });
   if (!existing) throw new InstructorApplicationError("application", "Apply first.");
+  requireContactFreeReview(input);
   await getD1()
     .prepare(
       "UPDATE academy_instructor_applications_d1 SET onboarding_json=?,updated_at=CURRENT_TIMESTAMP WHERE lead_id=?",
