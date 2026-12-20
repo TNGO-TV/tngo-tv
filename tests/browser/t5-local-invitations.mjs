@@ -393,6 +393,28 @@ try {
   stage = "unconfigured issuer deletion fails closed";
   console.log("T5 stage: " + stage);
   const account = checkerAccountId(identities[0]);
+  const number = (sql, id) => worker.localDatabase.prepare(sql).bind(id).first("n");
+  assert.equal(
+    await number(
+      "SELECT count(*) n FROM memberships WHERE account_user_id=? AND status='active'",
+      account,
+    ),
+    1,
+  );
+  for (const [table, column, clause] of [
+    ["social_flares", "profile_id", "status='published'"],
+    ["social_stories", "profile_id", "status='published'"],
+    ["social_follows", "follower_id", "1"],
+    ["social_messages", "sender_id", "status='sent'"],
+    ["social_reports", "reporter_id", "resolved_at IS NOT NULL AND status='accepted'"],
+  ])
+    assert.ok(
+      (await number(
+        `SELECT count(*) n FROM ${table} WHERE ${column}=? AND ${clause}`,
+        member.profile.id,
+      )) >= 1,
+      "Missing persisted journey evidence in " + table,
+    );
   const before = await worker.localDatabase
     .prepare("SELECT status FROM social_profiles WHERE account_user_id=?")
     .bind(account)
