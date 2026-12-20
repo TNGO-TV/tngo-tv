@@ -9,7 +9,7 @@ if (
   !/^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/.test(origin || "") ||
   Number(origin.split(":").pop()) > 65535 ||
   !/^[a-f0-9]{48}$/.test(nonce || "") ||
-  !["smoke", "stress"].includes(profile) ||
+  !["smoke", "load", "stress"].includes(profile) ||
   __ENV.BASE_URL !== undefined ||
   __ENV.MAX_VUS !== undefined
 )
@@ -26,9 +26,9 @@ const scenario = (exec) => ({
         { duration: "15s", target: 0 },
       ]
     : [
-        { duration: "2s", target: 1 },
-        { duration: "5s", target: 1 },
-        { duration: "2s", target: 0 },
+        { duration: "5s", target: profile === "load" ? 100 : 10 },
+        { duration: "20s", target: profile === "load" ? 100 : 10 },
+        { duration: "5s", target: 0 },
       ],
   gracefulRampDown: "5s",
 });
@@ -46,6 +46,7 @@ export const options = {
     http_req_duration: ["p(95)<800", "p(99)<1500"],
     http_req_failed: ["rate<0.001"],
     checks: ["rate>0.999"],
+    "checks{gate:no_5xx}": ["rate==1"],
     ...Object.fromEntries(
       ["public_browse", "events", "watch", "security", "capability"].flatMap((name) => [
         [`http_req_duration{scenario:${name}}`, ["p(95)<800", "p(99)<1500"]],
@@ -70,6 +71,7 @@ function request(path, status, expected) {
     "expected fixture status": (r) => r.status === status,
     "expected fixture data": (r) => r.body === JSON.stringify(expected),
   });
+  check(result, { "no HTTP 5xx": (r) => r.status < 500 || r.status >= 600 }, { gate: "no_5xx" });
   sleep(1);
 }
 export function browse() {
