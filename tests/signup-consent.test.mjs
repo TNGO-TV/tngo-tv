@@ -451,7 +451,7 @@ test(
           headers,
           data: { confirm: "DELETE" },
         });
-        assert.equal(deleted.status(), 200);
+        assert.equal(deleted.status(), 200, JSON.stringify(worker.outboundCalls));
         const result = await deleted.json();
         assert.equal(result.deleted, true);
         assert.ok(Number.isFinite(Date.parse(result.purgeAfter)));

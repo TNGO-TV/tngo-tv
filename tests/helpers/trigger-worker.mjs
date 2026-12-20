@@ -17,6 +17,7 @@ import {
 export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}) {
   const issuer = isolatedTriggerIssuer(subjects),
     origin = "https://tngo.tv";
+  const outboundCalls = [];
   const tls = await mkdtemp(join(tmpdir(), "tngo-trigger-tls-"));
   t.after(() => rm(tls, { recursive: true, force: true }));
   execFileSync(
@@ -51,6 +52,8 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
     { ...issuer.bindings, ...extra.bindings },
     process.cwd(),
     async (request) => {
+      const target = new URL(request.url);
+      outboundCalls.push({ origin: target.origin, path: target.pathname, method: request.method });
       if (new URL(request.url).origin === issuer.issuer) return issuer.fetch(request);
       if (extra.outbound) return extra.outbound(request);
       throw Error("Unexpected outbound origin in isolated fixture: " + new URL(request.url).origin);
@@ -60,7 +63,10 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
       https: true,
       httpsCert,
       httpsKey,
-      exports: { TriggerAuthState: { type: "durable-object", storage: "sqlite" } },
+      exports: {
+        TriggerAuthState: { type: "durable-object", storage: "sqlite" },
+        ...extra.exports,
+      },
       env: {
         TRIGGER_AUTH_STATE: { type: "durable-object", worker: "", exportName: "TriggerAuthState" },
         ...extra.env,
@@ -124,5 +130,5 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
       "--host-resolver-rules=MAP tngo.tv 127.0.0.1:" + localOrigin.port + ", MAP * ~NOTFOUND",
     ],
   };
-  return { runtime, issuer, origin, configure, api, dispatch, browserOptions };
+  return { runtime, issuer, origin, configure, api, dispatch, browserOptions, outboundCalls };
 }

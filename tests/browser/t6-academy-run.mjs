@@ -44,11 +44,13 @@ async function write(page, path, action, predicate = () => true) {
     ),
     action(),
   ]);
+  if (!response.ok()) console.error("Academy write response status: " + response.status());
   assert.ok(response.ok(), stage + " HTTP " + response.status());
   return response;
 }
 async function visit(page, url) {
   const res = await page.goto(url);
+  if (!res?.ok()) console.error("Academy page response status: " + (res?.status() ?? "none"));
   assert.ok(res?.ok(), stage + " page unavailable");
   await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
   const age = page.getByRole("button", { name: /^I am 18 or older/ });
@@ -59,7 +61,10 @@ try {
   // This dedicated process exercises real H.264 upload and playback.
   if (process.env.CHROME_BIN && !process.env.TNGO_CHROMIUM_PATH)
     process.env.TNGO_CHROMIUM_PATH = process.env.CHROME_BIN;
-  browser = await launchBrowser(chromium, { headless: !process.argv.includes("--headed") });
+  browser = await launchBrowser(chromium, {
+    ...fixture?.browserOptions,
+    headless: !process.argv.includes("--headed"),
+  });
   owner = await actor("owner", ownerState);
   const learner = await actor("learner", learnerState);
   stage = "instructor application";

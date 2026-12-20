@@ -69,7 +69,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `TRIGGER_CUSTOMER_ORG_ID`              | Optional native organization ID pin for Trigger Customer Sign-In                 | Trigger customer sign-in       | Optional                    | Plain    |
 | `TRIGGER_OWNER_SUBJECTS`               | Comma-separated native Trigger subject IDs granted Studio owner access           | Trigger customer sign-in       | Optional                    | Secret   |
 
-| `TNGO_BOOTSTRAP_OWNER_ACCOUNT_ID`      | Exact verified account subject allowed to initialize an empty Studio             | Studio bootstrap               | Required for first initialization | Variable |
+| `TNGO_BOOTSTRAP_OWNER_ACCOUNT_ID` | Exact verified account subject allowed to initialize an empty Studio | Studio bootstrap | Required for first initialization | Variable |
 
 Email goes out through Cloudflare Email Sending: the `EMAIL` send_email binding, added by scripts/cloudflare-production-config.mjs, sending only from no-reply@tngo.tv. It needs no keys. Academy lead notices go to `TNGO_BOOTSTRAP_OWNER_EMAIL`. The owner can pass `batchSize` (1–25, default 1) and `perSecond` (0.1–100, default 1) on POST /api/studio/invitations/dispatch. Cloudflare's daily quota can stop a batch; the rest stays queued. Stop between batches and resume against the same queue. A failed or unacknowledged delivery is retained for review.
 
@@ -167,11 +167,12 @@ SSO session on other websites.
 ### Explicit integration prerequisites (not accepted deployment proof)
 
 Historical `clerk:` accounts and email-keyed organization memberships are **not auto-linked**.
-Existing membership records must be migrated to verified opaque subjects by the authorized
-migration lane. Owner changes return `OWNER_SUBJECT_MAPPING_REQUIRED` while that schema is
-unavailable. Account deletion returns `ACCOUNT_ERASURE_MIGRATION_REQUIRED` before calling the
-legacy email-keyed erasure helper for a Trigger account with no email, avoiding cross-account
-empty-email matches. The D1 lane must provide account-scoped erasure before enabling it.
+Migration 0246 and the reviewed account binding plan supply opaque organization/device
+memberships. Owner GET returns opaque account IDs and status only. Grant/revoke retains
+last-owner, self-revoke, atomic audit and concurrent revocation protections; a new owner
+subject must also be explicitly configured. Account deletion immediately revokes devices
+and memberships by account ID, and calls the vault and issuer adapters with that same subject.
+No empty-email membership lookup or automatic contact-to-subject linkage is permitted.
 
 `TRIGGER_ACCOUNT_ADMIN` must implement private `POST /v1/account/delete` with
 `{accountUserId: "trigger:<sub>", revokeSessions: true}` and acknowledge
@@ -185,3 +186,5 @@ authenticated lifecycle/invalidation contract before acceptance. The local sessi
 its own revocation and D1 deletion tombstone on requests; it does not claim an issuer account
 ban immediately invalidates an already-issued session. Existing lifecycle acceptance assertions
 remain mandatory. No unverified callback, fabricated provider event or email mapping is a substitute.
+
+Tokens require an explicit authorized party (`azp`) matching both a configured client and the audience. Explicit negative issuer assertions (banned, locked, unverified or pending) are rejected when present; their absence is not evidence of current issuer account status.

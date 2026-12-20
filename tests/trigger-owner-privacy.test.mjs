@@ -11,13 +11,24 @@ test("Studio owner directory returns only opaque identity and configuration stat
   const { GET } = await loadD1Module(route, {
     env,
     requireStudioOwner: async () => ({ response: null }),
+    actorUserId: () => "trigger:opaque-owner",
+    getD1: () => ({
+      prepare: () => ({
+        bind: (id) => {
+          assert.equal(id, "trigger:opaque-owner");
+          return { all: async () => ({ results: [{ accountUserId: id, status: "active" }] }) };
+        },
+      }),
+    }),
   });
   const response = await GET(new Request("https://tngo.tv/api/studio/owners"));
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control"), /no-store/);
   const body = await response.json();
-  assert.deepEqual(body.owners, [{ accountUserId: "trigger:opaque-owner", configured: true }]);
-  assert.deepEqual(Object.keys(body.owners[0]).sort(), ["accountUserId", "configured"]);
+  assert.deepEqual(body.owners, [
+    { accountUserId: "trigger:opaque-owner", status: "active", configured: true },
+  ]);
+  assert.deepEqual(Object.keys(body.owners[0]).sort(), ["accountUserId", "configured", "status"]);
   assert.doesNotMatch(JSON.stringify(body), /email@fixture\.invalid|"email"|"phoneNumber"|"phone"/);
 });
 test("unauthorized owner-directory requests return the authorization denial before reading configuration", async () => {
@@ -34,10 +45,11 @@ test("unauthorized owner-directory requests return the authorization denial befo
   });
   assert.equal((await GET(new Request("https://tngo.tv/api/studio/owners"))).status, 403);
 });
-test("owner mutations cannot auto-link an email or bypass pending opaque membership migration", async () => {
+test("owner mutations cannot auto-link an email or bypass explicit opaque membership binding", async () => {
   const { POST, DELETE } = await loadD1Module(route, {
     env,
-    getCustomerContext: () => ({ user: { accountUserId: "trigger:opaque-owner" } }),
+    apiError: (error, message, status = 400) => Response.json({ error, message }, { status }),
+    readBoundedJson: (request) => request.json(),
     requireStudioOwner: async () => ({ response: null }),
   });
   for (const fn of [POST, DELETE]) {
@@ -48,7 +60,7 @@ test("owner mutations cannot auto-link an email or bypass pending opaque members
         body: JSON.stringify({ email: "other@fixture.invalid" }),
       }),
     );
-    assert.equal(response.status, 409);
-    assert.equal((await response.json()).error, "OWNER_SUBJECT_MAPPING_REQUIRED");
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "INVALID_ACCOUNT");
   }
 });

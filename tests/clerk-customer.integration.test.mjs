@@ -399,7 +399,12 @@ test("each configured owner requires their own active opaque owner membership", 
   );
   const f = await fixture(t, { db: dbf.db });
   f.env.TRIGGER_OWNER_SUBJECTS = "fixture_owner,fixture_second";
-  const studio = await load("lib/server/studio.ts", { ...f.context, getD1: () => dbf.db });
+  const helpers = await load("lib/server/request.ts", { ...f.context, getD1: () => dbf.db });
+  const studio = await load("lib/server/studio.ts", {
+    ...f.context,
+    ...helpers,
+    getD1: () => dbf.db,
+  });
   for (const sub of ["fixture_owner", "fixture_second"]) {
     const session = await f.login(sub),
       req = request("/api/studio/overview", { cookie: session.cookie });
@@ -463,7 +468,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   insert("organizations", { id: "org_tngo", slug: "tngo", name: "TNGO", kind: "platform" });
   insert("organization_memberships", {
     id: "owner_membership",
-    account_user_id: "clerk:user_owner",
+    account_user_id: "trigger:user_owner",
     organization_id: "org_tngo",
     user_email: "owner@example.com",
     role: "owner",
@@ -477,7 +482,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
   });
   insert("organization_memberships", {
     id: "other_membership",
-    account_user_id: "clerk:user_other",
+    account_user_id: "trigger:user_other",
     organization_id: "org_fixture_other",
     user_email: "other@example.com",
     role: "owner",
@@ -491,7 +496,7 @@ test("workspace roles enforce exact identities, channel scope and revocation usi
     insert("devices", {
       id,
       user_email: "viewer@example.com",
-      account_user_id: "clerk:user_customer1",
+      account_user_id: "trigger:user_customer1",
       device_identifier: id,
       token_hash: id,
       token_expires_at: expiry,

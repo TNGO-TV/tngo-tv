@@ -88,7 +88,10 @@ async function changeOwner(request: Request, grant: boolean) {
       // The administrator names the exact subject. Never discover/link it by email.
       const subjects = new Set(
         ((env as { TRIGGER_OWNER_SUBJECTS?: string }).TRIGGER_OWNER_SUBJECTS ?? "")
-          .split(",").map((s) => s.trim()).filter(Boolean).map((s) => `trigger:${s}`),
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((s) => `trigger:${s}`),
       );
       if (!subjects.has(accountUserId))
         return apiError("ACCOUNT_UNAVAILABLE", "The owner subject must first be configured.", 404);

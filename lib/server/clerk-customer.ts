@@ -19,6 +19,7 @@ export function isCustomerPath(pathname: string) {
       pathname,
     ) ||
     isViewerPath(pathname) ||
+    /^\/tv(?:\/?|\.rsc)$/.test(pathname) ||
     /^\/social(?:\/|\.rsc$|$)/.test(pathname) ||
     /^\/brand-studio(?:\/?|\.rsc)$/.test(pathname) ||
     pathname === "/api/v1/device-authorizations/approve" ||

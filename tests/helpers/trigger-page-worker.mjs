@@ -62,6 +62,7 @@ export async function startCheckerWorker(root, pages, setup = {}, options = {}) 
         ...options.bindings,
       },
       env: options.env,
+      exports: options.exports,
       outbound: options.outbound,
       seedDatabase: async (db) => {
         for (const file of new Set(

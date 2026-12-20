@@ -1,9 +1,13 @@
 // A fresh instance of the compiled application for each paid-course walk.
 // Only Stripe uses a remote service. Session verification, video uploads and
 // signed playback run against disposable identity and media provider fixtures.
-import { browserProvider } from "../../scripts/local-sessions.mjs";
+import {
+  isolatedTriggerIssuer,
+  triggerFixtureLogin,
+} from "../support/trigger-identity-fixture.mjs";
+import { triggerLocalTls } from "../support/trigger-local-tls.mjs";
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, randomBytes, sign, verify } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes, verify } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -13,7 +17,6 @@ import { EnvHttpProxyAgent } from "undici";
 import { fromBuffer } from "yauzl-promise";
 
 const roles = ["instructor", "owner", "learner"];
-const issuer = "local.clerk.accounts.dev";
 const keyId = "localSigningKey";
 
 async function seedDatabase(path, paidLearner) {
@@ -27,7 +30,7 @@ async function seedDatabase(path, paidLearner) {
     // lessons, reviewed snapshots, order, enrolment, progress and certificate.
     database.exec(`INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform');
       INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status)
-        VALUES('owner','org_tngo','owner@tngo.test','clerk:user_owner','owner','active');
+        VALUES('owner','org_tngo','owner@tngo.test','trigger:user_owner','owner','active');
       INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)
         VALUES('instructor','org_tngo','instructor','Instructor','instructor','verified','active');
       INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by)
@@ -39,11 +42,11 @@ async function seedDatabase(path, paidLearner) {
       )
       .run(randomBytes(32).toString("hex"));
     database.exec(`INSERT INTO channel_memberships(id,organization_id,channel_id,user_email,account_user_id,role,status,invitation_id,invited_by,invited_at,activated_by,activated_at)
-      VALUES('member','org_tngo','instructor','instructor@tngo.test','clerk:user_instructor','brand_editor','active','invite','owner@tngo.test',CURRENT_TIMESTAMP,'owner@tngo.test',CURRENT_TIMESTAMP)`);
+      VALUES('member','org_tngo','instructor','instructor@tngo.test','trigger:user_instructor','brand_editor','active','invite','owner@tngo.test',CURRENT_TIMESTAMP,'owner@tngo.test',CURRENT_TIMESTAMP)`);
     if (paidLearner) {
       // T6 starts with an invited, paid, verified member. Enrollment, lessons
       // and the certificate still have to be earned through the application.
-      const account = "clerk:user_learner";
+      const account = "trigger:user_learner";
       database
         .prepare(
           `INSERT INTO invitations
@@ -65,7 +68,7 @@ async function seedDatabase(path, paidLearner) {
       database
         .prepare(
           `INSERT INTO community_verifications(account_user_id,status,version,requested_at,reviewed_at,reviewer_account_id,method,evidence_reference,expires_at)
-        VALUES(?,'approved',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'clerk:user_owner','assisted_identity_review','fixture','2099-01-01')`,
+        VALUES(?,'approved',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'trigger:user_owner','assisted_identity_review','fixture','2099-01-01')`,
         )
         .run(account);
     }
@@ -122,12 +125,13 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
     }).filter(([, value]) => value),
   );
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const jwk = { ...publicKey.export({ format: "jwk" }), kid: keyId, use: "sig", alg: "RS256" };
+  const issuer = isolatedTriggerIssuer(roles.map((role) => "user_" + role));
   const uploads = new Map();
   const directory = await mkdtemp(join(tmpdir(), "academy-paid-"));
   const video = resolve("tests/fixtures/media/film-1920x1080.mp4");
   const hlsDirectory = resolve("tests/fixtures/media/academy-hls");
   const stripeDispatcher = new EnvHttpProxyAgent();
+  const tls = await triggerLocalTls(directory);
   let worker;
   async function close() {
     try {
@@ -149,6 +153,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
     );
     worker = createWorker(
       {
+        exports: { TriggerAuthState: { type: "durable-object", storage: "sqlite" } },
         compatibilityDate: config.compatibility_date,
         compatibilityFlags: config.compatibility_flags,
         manifest: {
@@ -165,6 +170,11 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         },
         assets: { directory: resolve("dist/client"), hasUserWorker: true },
         env: {
+          TRIGGER_AUTH_STATE: {
+            type: "durable-object",
+            worker: "",
+            exportName: "TriggerAuthState",
+          },
           DB: { type: "d1", id: config.d1_databases[0].database_id },
           BUCKET: { type: "r2", name: "local-academy" },
           ASSETS: { type: "assets" },
@@ -179,16 +189,13 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
             MUX_SIGNING_PRIVATE_KEY: privateKey
               .export({ type: "pkcs8", format: "der" })
               .toString("base64"),
-            TNGO_CLERK_ENABLED: "true",
-            TNGO_CLERK_OWNER_USER_ID: "user_owner",
-            CLERK_PUBLISHABLE_KEY: "pk_test_" + Buffer.from(issuer + "$").toString("base64"),
-            CLERK_SECRET_KEY: "sk_test_" + randomBytes(24).toString("hex"),
+            ...issuer.bindings,
+            TRIGGER_OWNER_SUBJECTS: "user_owner",
           }),
         },
       },
       {
-        host: "127.0.0.1",
-        port: 0,
+        ...tls.options,
         resourcePersistencePath: directory,
         dev: {
           outboundService: {
@@ -221,25 +228,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
                   body: req.body ? await req.arrayBuffer() : undefined,
                 });
               }
-              if (url.origin === "https://api.clerk.com") {
-                if (url.pathname === "/v1/jwks") return Response.json({ keys: [jwk] });
-                const role = roles.find((r) => url.pathname === "/v1/users/user_" + r);
-                if (role)
-                  return Response.json({
-                    object: "user",
-                    id: "user_" + role,
-                    first_name: role,
-                    primary_email_address_id: "email",
-                    email_addresses: [
-                      {
-                        id: "email",
-                        linked_to: [],
-                        email_address: role + "@tngo.test",
-                        verification: { status: "verified" },
-                      },
-                    ],
-                  });
-              }
+              if (url.origin === issuer.issuer) return issuer.fetch(req);
               if (url.origin === "https://api.mux.com") {
                 if (req.method === "POST" && url.pathname === "/video/v1/uploads") {
                   const settings = (await req.json()).new_asset_settings;
@@ -272,7 +261,8 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         },
       },
     );
-    origin = (await worker.ready).origin;
+    const browserOptions = tls.browserOptions((await worker.ready).origin);
+    origin = "https://tngo.tv";
     await (
       await worker.getD1Database("DB")
     )
@@ -309,45 +299,30 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
     }
     async function configureContext(context, role) {
       assert.ok(roles.includes(role));
-      const iat = Math.floor(Date.now() / 1000);
-      const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-      const head = encode({ alg: "RS256", typ: "JWT", kid: keyId });
-      const claims = encode({
-        iss: "https://" + issuer,
-        azp: origin,
-        sub: "user_" + role,
-        sid: "sess_" + role,
-        iat,
-        nbf: iat - 1,
-        exp: iat + 3600,
-      });
-      const token =
-        head +
-        "." +
-        claims +
-        "." +
-        sign("RSA-SHA256", Buffer.from(head + "." + claims), privateKey).toString("base64url");
-      await context.addCookies(
-        Object.entries({
-          __session: token,
-          __client_uat: String(iat),
-          __clerk_db_jwt: "local",
-        }).map(([name, value]) => ({
-          name,
-          value,
+      const session = await triggerFixtureLogin(
+        async (request) =>
+          worker.dispatchFetch(request.url, {
+            method: request.method,
+            headers: Object.fromEntries(request.headers),
+            redirect: "manual",
+            ...(["GET", "HEAD"].includes(request.method)
+              ? {}
+              : { body: await request.arrayBuffer() }),
+          }),
+        issuer,
+        "user_" + role,
+      );
+      const at = session.cookie.indexOf("=");
+      await context.addCookies([
+        {
+          name: session.cookie.slice(0, at),
+          value: session.cookie.slice(at + 1),
           url: origin,
           httpOnly: true,
+          secure: true,
           sameSite: "Lax",
-        })),
-      );
-      await context.addInitScript(browserProvider, {
-        origin,
-        id: "user_" + role,
-        sid: "sess_" + role,
-        email: role + "@tngo.test",
-        claims: JSON.parse(Buffer.from(claims, "base64url")),
-      });
-      await context.route("https://" + issuer + "/**", (route) => route.abort());
+        },
+      ]);
       await context.route(origin + "/local-video-upload/*", async (route) => {
         const upload = uploads.get(new URL(route.request().url()).pathname.split("/").at(-1));
         assert.ok(
@@ -359,9 +334,14 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         await route.fulfill({ status: 200, body: "" });
       });
       await context.route(origin + "/api/academy/h5p-video/*", async (route) => {
-        const response = await context.request.get(route.request().url(), { maxRedirects: 0 });
-        assert.equal(response.status(), 302);
-        const target = new URL(response.headers().location);
+        const response = await worker.dispatchFetch(route.request().url(), {
+          redirect: "manual",
+          headers: {
+            cookie: (await context.cookies(origin)).map((c) => `${c.name}=${c.value}`).join("; "),
+          },
+        });
+        assert.equal(response.status, 302);
+        const target = new URL(response.headers.get("location"));
         assert.equal(target.origin, mediaOrigin);
         await serveManifest(route, target);
       });
@@ -376,7 +356,7 @@ export async function startAcademyWorker({ forwardStripe = true, paidLearner = f
         });
       });
     }
-    return { origin, video, databasePath, configureContext, vaultedContacts, close };
+    return { origin, video, databasePath, configureContext, vaultedContacts, close, browserOptions };
   } catch (error) {
     await close();
     throw error;

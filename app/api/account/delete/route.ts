@@ -59,19 +59,27 @@ export async function POST(request: Request) {
         "Identity deletion is unavailable. No deletion has been claimed.",
         503,
       );
-    // The legacy erasure helper performs email-keyed writes. Do not let an opaque Trigger
-    // identity with an empty email erase unrelated empty-email records. The operational D1
-    // lane must supply account-scoped erasure before this preflight can be removed.
-    if (!user.email)
-      return apiError(
-        "ACCOUNT_ERASURE_MIGRATION_REQUIRED",
-        "Account-scoped erasure is not configured. No deletion has been performed.",
-        503,
-      );
-    const result = await requestAccountDeletion(getD1(), user, async () => {
+    // Migration 0246 makes immediate device/member revocation account-scoped.
+    // Keep the full opaque subject through each external acknowledgement.
+    const result = await requestAccountDeletion(getD1(), user, async (accountUserId) => {
+      if (accountUserId !== user.accountUserId) throw new Error("Identity mismatch");
       const vault = await purgeExecutiveContact(
         env as ExecutiveVaultEnvironment,
         user.accountUserId,
+        async (input, init) => {
+          try {
+            // workerd requires a separate flag for redirect:"error". A manual
+            // request plus explicit rejection preserves the no-follow boundary
+            // without changing production compatibility configuration.
+            const response = await fetch(input, { ...init, redirect: "manual" });
+            if (response.status >= 300 && response.status < 400)
+              throw new Error("Vault redirects are refused");
+            return response;
+          } catch (error) {
+            logError("public.account.vault-purge", error, { request, status: 503 });
+            throw error;
+          }
+        },
       );
       if (!vault.purged) throw new Error("Contact purge unconfirmed");
       await revokeTriggerWebSession(request, settings);

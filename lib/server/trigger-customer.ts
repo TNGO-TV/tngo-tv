@@ -233,6 +233,15 @@ export async function verifyTriggerJwt(
 
   const sub = typeof payload.sub === "string" ? payload.sub : "";
   if (!SUB_PATTERN.test(sub)) return null;
+  // Explicit negative issuer assertions never grant access. This does not infer
+  // current issuer status from an old token or replace lifecycle invalidation.
+  if (
+    payload.banned === true ||
+    payload.locked === true ||
+    payload.email_verified === false ||
+    (payload.session_status !== undefined && payload.session_status !== "active")
+  )
+    return null;
 
   const exp = typeof payload.exp === "number" ? payload.exp : NaN;
   if (!Number.isSafeInteger(exp) || exp <= nowSec - CLOCK_SKEW_SEC) return null;
@@ -254,10 +263,12 @@ export async function verifyTriggerJwt(
         : [];
   const allowedAud = audList.some((a) => config.clientIds.includes(a));
   if (!allowedAud) return null;
-  if (audList.length > 1 && payload.azp === undefined) return null;
-  if (payload.azp !== undefined) {
-    if (typeof payload.azp !== "string" || !config.clientIds.includes(payload.azp)) return null;
-  }
+  if (
+    typeof payload.azp !== "string" ||
+    !config.clientIds.includes(payload.azp) ||
+    !audList.includes(payload.azp)
+  )
+    return null;
 
   // Optional native organization pinning (Zitadel / Trigger org claim).
   const tokenOrg =

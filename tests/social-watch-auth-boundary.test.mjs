@@ -17,7 +17,7 @@ async function fixture({ invalid = null } = {}) {
     CREATE TABLE channels(id TEXT,slug TEXT,channel_type TEXT,name TEXT,organization_id TEXT);
     CREATE TABLE channel_memberships(channel_id TEXT,organization_id TEXT,account_user_id TEXT,status TEXT,role TEXT);
     CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,status TEXT,role TEXT,account_user_id TEXT);
-    INSERT INTO organization_memberships VALUES('org_tngo','first@fixture.test','active','owner','clerk:user_first');
+    INSERT INTO organization_memberships VALUES('org_tngo','first@fixture.test','active','owner','trigger:user_first');
     CREATE TABLE devices(id TEXT PRIMARY KEY,user_email TEXT,account_user_id TEXT,token_hash TEXT,status TEXT,token_expires_at TEXT,last_seen_at TEXT,updated_at TEXT);`);
   for (const migration of [
     "0076_watch_film_actions",
@@ -70,7 +70,7 @@ async function fixture({ invalid = null } = {}) {
     context,
     subjects: ["user_first", "user_second"],
     db,
-    owners: "user_first",
+    owners: "",
   });
   const handler = trigger.boundary,
     env = trigger.env;
@@ -318,7 +318,7 @@ test("Watch retains device lookup, bearer isolation, mixed identity refusal and 
     };
     f.raw
       .prepare(
-        "INSERT INTO devices(id,user_email,account_user_id,token_hash,status,token_expires_at) VALUES(?,?,'clerk:user_first',?,?,?)",
+        "INSERT INTO devices(id,user_email,account_user_id,token_hash,status,token_expires_at) VALUES(?,?,'trigger:user_first',?,?,?)",
       )
       .run(
         "device",
