@@ -194,3 +194,41 @@ test("newsletter audit writes the account subject and preserves replay/version p
     (error) => error.code === "PREFERENCE_VERSION_CHANGED",
   );
 });
+
+test("actual Academy enquiry handler retains the account subject without copying the sign-in contact", async (t) => {
+  const f = await d1Fixture(t);
+  const context = {
+    user: {
+      provider: "clerk",
+      accountUserId: "clerk:user_LeadPrivacy",
+      email: "synthetic-lead@privacy.invalid",
+    },
+  };
+  const deps = {
+    ...f.deps,
+    getCustomerContext: () => context,
+    academyLeadEmail: () => ({ send: async () => true }),
+  };
+  const route = await loadD1Module("app/api/academy/enquiries/route.ts", deps);
+  const response = await route.POST(
+    new Request("https://tngo.tv/api/academy/enquiries", {
+      method: "POST",
+      headers: { origin: "https://tngo.tv", "content-type": "application/json" },
+      body: JSON.stringify({ courseId: "course", message: "Synthetic scheduling enquiry" }),
+    }),
+  );
+  assert.equal(response.status, 201, await response.clone().text());
+  const { id } = await response.json();
+  const row = f.raw.prepare("SELECT * FROM course_leads WHERE id=?").get(id);
+  assert.equal(row.account_user_id, context.user.accountUserId);
+  assert.equal(row.email, "");
+  assert.equal(row.message, "Synthetic scheduling enquiry");
+  assert.ok(!JSON.stringify(row).includes(context.user.email));
+  const service = await loadD1Module("lib/server/academy-d1-leads.ts", deps);
+  for (const accountUserId of [undefined, null, "", "   ", "synthetic-lead@privacy.invalid"])
+    await assert.rejects(
+      () => service.createD1Lead({ accountUserId, email: context.user.email, kind: "enquiry" }),
+      (error) => error.status === 401,
+    );
+  assert.equal(f.raw.prepare("SELECT COUNT(*) n FROM course_leads").get().n, 1);
+});
