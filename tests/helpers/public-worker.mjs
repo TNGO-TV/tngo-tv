@@ -10,6 +10,7 @@ export async function publicWorker(
   bindings = {},
   project = process.cwd(),
   outbound = () => new Response(null, { status: 503 }),
+  isolatedBindings = {},
 ) {
   const state = await mkdtemp(join(tmpdir(), "tngo-public-worker-"));
   const dir = resolve(project, "dist/server");
@@ -27,11 +28,13 @@ export async function publicWorker(
       manifest: { mainModule: config.main, modulesRoot: dir, modules },
       compatibilityDate: config.compatibility_date,
       compatibilityFlags: config.compatibility_flags,
+      ...(isolatedBindings.exports ? { exports: isolatedBindings.exports } : {}),
       env: {
         ...textBindings(bindings),
         DB: { type: "d1", id: "DB" },
         BUCKET: { type: "r2", name: "BUCKET" },
         ASSETS: { type: "assets" },
+        ...isolatedBindings.env,
       },
       assets: { directory: resolve(project, "dist/client"), hasUserWorker: true },
     },

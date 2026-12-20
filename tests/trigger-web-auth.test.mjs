@@ -1,0 +1,358 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
+const origin = "https://tngo.tv",
+  issuer = "https://customer-auth.tervory.com";
+const b64 = (value) => Buffer.from(value).toString("base64url");
+async function fixture() {
+  const mod = await loadD1Module("lib/server/trigger-web-auth.ts", { logError: () => {} });
+  const objects = new Map(),
+    calls = [];
+  const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
+    "sign",
+    "verify",
+  ]);
+  const jwk = {
+    ...(await crypto.subtle.exportKey("jwk", keys.publicKey)),
+    kid: "fixture",
+    use: "sig",
+    alg: "ES256",
+  };
+  const env = {
+    TRIGGER_CUSTOMER_ISSUER: issuer,
+    TRIGGER_CUSTOMER_CLIENT_ID: "web-client",
+    TRIGGER_CUSTOMER_ORG_ID: "org",
+    TRIGGER_SESSION_SECRET: "isolated-fixture-secret-only-".repeat(3),
+    TNGO_VAULT_URL: "https://vault.fixture.invalid",
+    TNGO_VAULT_INGEST_TOKEN: "fixture-only",
+  };
+  env.TRIGGER_AUTH_STATE = {
+    getByName(name) {
+      if (!objects.has(name)) {
+        const values = new Map();
+        let lock = Promise.resolve();
+        const storage = {
+          async get(k) {
+            return values.get(k);
+          },
+          async put(k, v) {
+            values.set(k, v);
+          },
+          async delete(k) {
+            return values.delete(k);
+          },
+          async deleteAll() {
+            values.clear();
+          },
+          async setAlarm(v) {
+            this.alarm = v;
+          },
+          transaction(fn) {
+            const next = lock.then(() => fn(storage));
+            lock = next.catch(() => {});
+            return next;
+          },
+        };
+        objects.set(name, { ctx: { id: { toString: () => name }, storage }, values });
+      }
+      const obj = objects.get(name);
+      return { fetch: (request) => new mod.TriggerAuthState(obj.ctx, env).fetch(request) };
+    },
+  };
+  let nonce = "",
+    claims = {},
+    revocationFails = false,
+    vaultFails = false;
+  async function token(extra = {}) {
+    const payload = {
+      iss: issuer,
+      sub: "opaque-member",
+      aud: "web-client",
+      azp: "web-client",
+      org_id: "org",
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      ...extra,
+    };
+    const input =
+      b64(JSON.stringify({ alg: "ES256", kid: "fixture" })) + "." + b64(JSON.stringify(payload));
+    return (
+      input +
+      "." +
+      b64(
+        await crypto.subtle.sign(
+          { name: "ECDSA", hash: "SHA-256" },
+          keys.privateKey,
+          new TextEncoder().encode(input),
+        ),
+      )
+    );
+  }
+  const fetchImpl = async (url, options = {}) => {
+    calls.push({ url: String(url), options });
+    if (String(url) === issuer + "/.well-known/openid-configuration")
+      return Response.json({
+        issuer,
+        authorization_endpoint: issuer + "/authorize",
+        token_endpoint: issuer + "/token",
+        revocation_endpoint: issuer + "/revoke",
+        jwks_uri: issuer + "/jwks",
+        code_challenge_methods_supported: ["S256"],
+      });
+    if (String(url) === issuer + "/jwks") return Response.json({ keys: [jwk] });
+    if (String(url) === issuer + "/token")
+      return Response.json({
+        token_type: "Bearer",
+        id_token: await token({ nonce, ...claims }),
+        access_token: await token(),
+        refresh_token: "fixture-refresh-token",
+      });
+    if (String(url) === issuer + "/revoke")
+      return new Response(null, { status: revocationFails ? 503 : 200 });
+    if (String(url).startsWith(env.TNGO_VAULT_URL))
+      return Response.json({ ok: !vaultFails }, { status: vaultFails ? 503 : 200 });
+    throw Error("Unexpected external request " + url);
+  };
+  const request = (path, { method = "GET", body, cookie, site = origin } = {}) =>
+    new Request(origin + path, {
+      method,
+      headers: {
+        ...(method === "POST" ? { origin: site, "content-type": "application/json" } : {}),
+        ...(cookie ? { cookie } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  async function login(input = { mode: "sign-in", returnTo: "/account" }) {
+    const response = await mod.handleTriggerAuth(
+      request("/api/auth/login", { method: "POST", body: input }),
+      env,
+      fetchImpl,
+    );
+    const body = await response.json();
+    if (response.ok) nonce = new URL(body.url).searchParams.get("nonce");
+    return {
+      response,
+      body,
+      cookie: response.headers.get("set-cookie")?.split(";")[0],
+      url: body.url ? new URL(body.url) : null,
+    };
+  }
+  const callback = (flow) =>
+    mod.handleTriggerAuth(
+      request(`/api/auth/callback?code=fixture-code&state=${flow.url.searchParams.get("state")}`, {
+        cookie: flow.cookie,
+      }),
+      env,
+      fetchImpl,
+    );
+  return {
+    mod,
+    env,
+    calls,
+    objects,
+    request,
+    login,
+    callback,
+    fetchImpl,
+    setClaims: (v) => (claims = v),
+    setRevocationFailure: (v) => (revocationFails = v),
+    setVaultFailure: (v) => (vaultFails = v),
+  };
+}
+const contact = {
+  mode: "sign-up",
+  returnTo: "/account",
+  emailAddress: "member@fixture.invalid",
+  phoneNumber: "+12025550123",
+  firstName: "Fixture",
+  lastName: "Member",
+  commsTermsAccepted: true,
+  commsTermsVersion: "2026-12-20",
+};
+function sessionCookie(response) {
+  return response.headers
+    .getSetCookie()
+    .find((s) => s.startsWith("__Host-tngo-session="))
+    .split(";")[0];
+}
+
+test("OIDC login uses S256 and one-use state; callback creates only an opaque signed cookie", async () => {
+  const f = await fixture(),
+    flow = await f.login();
+  assert.equal(flow.response.status, 200);
+  assert.equal(flow.url.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(flow.url.searchParams.get("redirect_uri"), origin + "/api/auth/callback");
+  const response = await f.callback(flow);
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get("location"), "/account");
+  const cookie = sessionCookie(response);
+  assert.match(response.headers.getSetCookie()[0], /HttpOnly; Secure; SameSite=Lax/);
+  const body = JSON.parse(Buffer.from(cookie.split("=")[1].split(".")[0], "base64url"));
+  assert.deepEqual(Object.keys(body).sort(), ["exp", "sub"]);
+  assert.equal(body.sub, "trigger:opaque-member");
+  const read = await f.mod.handleTriggerAuth(
+    f.request("/api/auth/session", { cookie }),
+    f.env,
+    f.fetchImpl,
+  );
+  assert.deepEqual(Object.keys(await read.json()).sort(), ["expiresAt", "signedIn", "userId"]);
+  assert.equal((await f.callback(flow)).status, 400);
+  assert.ok(
+    f.calls.some(
+      (c) =>
+        c.url === issuer + "/token" &&
+        c.options.body.get("code_verifier") &&
+        c.options.redirect === "manual",
+    ),
+  );
+});
+test("sign-up requires explicit consent and valid international phone before issuer access", async () => {
+  for (const patch of [
+    { commsTermsAccepted: false },
+    { commsTermsAccepted: undefined },
+    { phoneNumber: "0202555" },
+    { commsTermsVersion: "old" },
+  ]) {
+    const f = await fixture();
+    const flow = await f.login({ ...contact, ...patch });
+    assert.equal(flow.response.status, 400);
+    assert.equal(f.calls.length, 0);
+  }
+});
+test("pending consent and provider tokens are encrypted server-side; vault handoff is verified-subject scoped", async () => {
+  const f = await fixture(),
+    flow = await f.login(contact);
+  const dump = JSON.stringify([...f.objects.values()].map((o) => [...o.values.values()]));
+  assert.doesNotMatch(dump, /member@fixture|12025550123|Fixture Member/);
+  assert.doesNotMatch(flow.body.url, /member|phone|email/i);
+  const response = await f.callback(flow);
+  assert.equal(response.status, 303);
+  const call = f.calls.find((c) => c.url.includes("/v1/tngo-vault/contacts"));
+  assert.equal(JSON.parse(call.options.body).accountUserId, "trigger:opaque-member");
+  const dump2 = JSON.stringify([...f.objects.values()].map((o) => [...o.values.values()]));
+  assert.doesNotMatch(dump2, /fixture-refresh-token|opaque-member/);
+  assert.equal(
+    (
+      await f.mod.readTriggerWebSession(
+        f.request("/account", { cookie: sessionCookie(response) }),
+        f.env,
+      )
+    ).sub,
+    "trigger:opaque-member",
+  );
+});
+test("failed vault acknowledgement never mints a session", async () => {
+  const f = await fixture();
+  f.setVaultFailure(true);
+  const response = await f.callback(await f.login(contact));
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.has("set-cookie"), false);
+});
+test("state mismatch cannot consume another login transaction", async () => {
+  const f = await fixture(),
+    flow = await f.login();
+  const response = await f.mod.handleTriggerAuth(
+    f.request("/api/auth/callback?code=x&state=wrong", { cookie: flow.cookie }),
+    f.env,
+    f.fetchImpl,
+  );
+  assert.equal(response.status, 400);
+  assert.equal((await f.callback(flow)).status, 303);
+});
+test("nonce, organization and authorized party are mandatory callback bindings", async () => {
+  for (const claims of [
+    { nonce: "wrong" },
+    { org_id: "other" },
+    { azp: "other" },
+    { aud: ["web-client", "other"], azp: undefined },
+    { iss: "https://other.invalid" },
+    { nbf: String(Math.floor(Date.now() / 1000)) },
+  ]) {
+    const f = await fixture();
+    f.setClaims(claims);
+    assert.equal((await f.callback(await f.login())).status, 401);
+  }
+});
+test("login/logout refuse cross-origin mutation and login refuses open redirects", async () => {
+  const f = await fixture();
+  assert.equal(
+    (
+      await f.mod.handleTriggerAuth(
+        f.request("/api/auth/login", {
+          method: "POST",
+          site: "https://other.invalid",
+          body: { mode: "sign-in" },
+        }),
+        f.env,
+        f.fetchImpl,
+      )
+    ).status,
+    403,
+  );
+  const response = await f.callback(
+    await f.login({ mode: "sign-in", returnTo: "//other.invalid" }),
+  );
+  assert.equal(response.headers.get("location"), "/account");
+});
+test("logout revokes access and refresh tokens; failed revocation denies local access and can retry", async () => {
+  const f = await fixture(),
+    response = await f.callback(await f.login()),
+    cookie = sessionCookie(response);
+  f.setRevocationFailure(true);
+  const logout = () =>
+    f.mod.handleTriggerAuth(
+      f.request("/api/auth/logout", { method: "POST", cookie }),
+      f.env,
+      f.fetchImpl,
+    );
+  assert.equal((await logout()).status, 503);
+  assert.equal(await f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env), null);
+  f.setRevocationFailure(false);
+  const done = await logout();
+  assert.equal(done.status, 200);
+  assert.match(done.headers.get("set-cookie"), /Max-Age=0/);
+  assert.deepEqual(
+    f.calls
+      .filter((c) => c.url.endsWith("/revoke"))
+      .slice(-2)
+      .map((c) => c.options.body.get("token_type_hint")),
+    ["refresh_token", "access_token"],
+  );
+});
+test("missing binding and unconfirmed identity deletion never claim deletion", async () => {
+  const f = await fixture();
+  await assert.rejects(
+    f.mod.deleteTriggerIdentity(f.env, "trigger:opaque-member"),
+    /NOT_CONFIGURED/,
+  );
+  f.env.TRIGGER_ACCOUNT_ADMIN = { fetch: async () => new Response(null, { status: 404 }) };
+  await assert.rejects(f.mod.deleteTriggerIdentity(f.env, "trigger:opaque-member"), /PENDING/);
+  f.env.TRIGGER_ACCOUNT_ADMIN = { fetch: async () => Response.json({ deleted: true }) };
+  await assert.rejects(f.mod.deleteTriggerIdentity(f.env, "trigger:opaque-member"), /UNCONFIRMED/);
+  await assert.rejects(f.mod.deleteTriggerIdentity(f.env, "clerk:historical"), /UNMAPPED/);
+});
+test("Durable Object transaction is single-use across instances and expires without returning stored data", async () => {
+  const f = await fixture(),
+    flow = await f.login();
+  const pair = await Promise.all([f.callback(flow), f.callback(flow)]);
+  assert.deepEqual(pair.map((r) => r.status).sort(), [303, 400]);
+  for (const o of f.objects.values())
+    for (const [k, v] of o.values) o.values.set(k, { ...v, expiresAt: Date.now() - 1 });
+  const success = pair.find((r) => r.status === 303);
+  assert.equal(
+    await f.mod.readTriggerWebSession(
+      f.request("/account", { cookie: sessionCookie(success) }),
+      f.env,
+    ),
+    null,
+  );
+});
+test("tampered session fails without reading any user profile or exposing a token", async () => {
+  const f = await fixture(),
+    r = await f.callback(await f.login()),
+    cookie = sessionCookie(r);
+  assert.equal(
+    await f.mod.readTriggerWebSession(f.request("/account", { cookie: cookie + "A" }), f.env),
+    null,
+  );
+});

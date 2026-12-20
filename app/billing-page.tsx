@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, useCallback, type FormEvent } from "react";
 import { useCustomerSessionEnabled } from "./account/account-panel";
-import { useAuth, useClerk } from "@clerk/react";
+import { useAuth, useTrigger } from "./account/trigger-session";
 import { usePathname, useRouter } from "next/navigation";
 import { billingSessionMatches } from "../lib/client/billing-identity";
 import { hasCustomerSession } from "../lib/client/customer-session";
@@ -56,7 +56,7 @@ export function BillingPage(p: Props) {
   );
 }
 function AuthenticatedBillingPage(p: Props) {
-  const live = useClerk();
+  const live = useTrigger();
   const { isLoaded, userId, sessionId } = useAuth();
   return (
     <BillingSessionPage
@@ -152,7 +152,7 @@ function BillingSessionPage(
       const r = await fetch("/api/billing/" + (p.scope === "availability" ? "bookings" : p.scope), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...input, editorAccountUserId: "clerk:" + p.identity!.userId }),
+        body: JSON.stringify({ ...input, editorAccountUserId: p.identity!.userId }),
       });
       const result = (await r.json()) as { code?: string; url?: string };
       if (!current()) return;

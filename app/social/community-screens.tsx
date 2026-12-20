@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useClerk, useReverification, useUser } from "@clerk/react";
+import { useTrigger, useUser } from "../account/trigger-session";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import type { SocialFlare, SocialProfile } from "../../lib/domain/social";
 import { DataState, socialApi, useSocialData } from "./social-data";
@@ -435,26 +435,24 @@ function NotificationList({ kind }: { kind: string }) {
   );
 }
 
-/** Hands the Settings screen the signed-in account's email and Clerk security actions. */
+/** Hands the Settings screen account actions; issuer MFA status is not guessed. */
 export function AccountSecurityBridge({
   onReady,
 }: {
   onReady: (value: {
     email: string;
-    twoFactor: boolean;
+    twoFactor: boolean | null;
     open: () => void;
     remove: () => Promise<void>;
   }) => void;
 }) {
-  const { openUserProfile } = useClerk(),
+  const { openUserProfile } = useTrigger(),
     { user } = useUser();
-  const deleteAccount = useReverification(async () => {
-    if (!user) throw new Error("SIGN_IN_REQUIRED");
-    await user.delete();
-    location.assign("/sign-in");
-  });
+  const deleteAccount = async () => {
+    location.assign("/account/settings");
+  };
   const email = user?.primaryEmailAddress?.emailAddress ?? "",
-    twoFactor = !!user?.twoFactorEnabled;
+    twoFactor = null;
   useEffect(() => {
     onReady({
       email,
@@ -467,22 +465,19 @@ export function AccountSecurityBridge({
   }, [email, twoFactor]);
   return null;
 }
-function ClerkSecurity({ deletionReady }: { deletionReady: boolean }) {
-  const { openUserProfile } = useClerk(),
-    { user } = useUser(),
+function TriggerSecurity({ deletionReady }: { deletionReady: boolean }) {
+  const { openUserProfile } = useTrigger(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const deleteAccount = useReverification(async () => {
-    if (!user) throw new Error("SIGN_IN_REQUIRED");
-    await user.delete();
-    location.assign("/sign-in");
-  });
+  const deleteAccount = async () => {
+    location.assign("/account/settings");
+  };
   return (
     <>
       <div className="sx-setRow">
         <div>
           <strong>Two-step sign-in</strong>
-          <small>{user?.twoFactorEnabled ? "On" : "Off"}</small>
+          <small>{"Managed by Trigger"}</small>
         </div>
         <button type="button" className="sx-btn ghost sm" onClick={() => openUserProfile()}>
           Manage
@@ -676,7 +671,7 @@ function SettingsForm({ value, reload }: { value: Settings; reload: () => void }
           </Link>
         </div>
         {enabled ? (
-          <ClerkSecurity deletionReady={value.deletionReady} />
+          <TriggerSecurity deletionReady={value.deletionReady} />
         ) : (
           <div className="sx-setRow">
             <div>

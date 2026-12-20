@@ -1,12 +1,16 @@
 import { logError } from "../../../../lib/server/log";
 import { accountScopeMatches } from "../../../../lib/server/account-scope";
-import type { ClerkEnvironment } from "../../../../lib/server/clerk-configuration";
+import {
+  deleteTriggerIdentity,
+  clearTriggerCookies,
+  revokeTriggerWebSession,
+  type TriggerWebEnvironment,
+} from "../../../../lib/server/trigger-web-auth";
 import {
   purgeExecutiveContact,
   type ExecutiveVaultEnvironment,
 } from "../../../../lib/server/executive-contact-vault";
 import { env } from "cloudflare:workers";
-import { createClerkClient } from "@clerk/backend";
 import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
@@ -42,27 +46,40 @@ export async function POST(request: Request) {
     const input = await readBoundedJson<{ confirm?: string }>(request, 1024);
     if (input.confirm !== "DELETE")
       return apiError("CONFIRM_REQUIRED", "Type DELETE to continue.", 400);
-    const vaultEnv = env as ExecutiveVaultEnvironment;
-    if (user.accountUserId.startsWith("trigger:")) {
-      const result = await requestAccountDeletion(getD1(), user, async () => {
-        await purgeExecutiveContact(vaultEnv, user.accountUserId);
-      });
-      return Response.json(result, {
-        status: result.deleted ? 200 : 202,
-        headers: { "cache-control": "private, no-store" },
-      });
-    }
-    const secret = (env as ClerkEnvironment).CLERK_SECRET_KEY;
-    if (!secret) return apiError("ACCOUNT_UNAVAILABLE", "Account services unavailable.", 503);
-    const clerk = createClerkClient({ secretKey: secret });
-    const result = await requestAccountDeletion(getD1(), user, async (id) => {
-      await purgeExecutiveContact(vaultEnv, user.accountUserId);
-      await clerk.users.deleteUser(id);
+    const settings = env as TriggerWebEnvironment;
+    if (!user.accountUserId.startsWith("trigger:"))
+      return apiError(
+        "HISTORICAL_IDENTITY_UNMAPPED",
+        "This historical account needs an explicit identity migration.",
+        409,
+      );
+    if (!settings.TRIGGER_ACCOUNT_ADMIN)
+      return apiError(
+        "TRIGGER_DELETION_NOT_CONFIGURED",
+        "Identity deletion is unavailable. No deletion has been claimed.",
+        503,
+      );
+    // The legacy erasure helper performs email-keyed writes. Do not let an opaque Trigger
+    // identity with an empty email erase unrelated empty-email records. The operational D1
+    // lane must supply account-scoped erasure before this preflight can be removed.
+    if (!user.email)
+      return apiError(
+        "ACCOUNT_ERASURE_MIGRATION_REQUIRED",
+        "Account-scoped erasure is not configured. No deletion has been performed.",
+        503,
+      );
+    const result = await requestAccountDeletion(getD1(), user, async () => {
+      const vault = await purgeExecutiveContact(
+        env as ExecutiveVaultEnvironment,
+        user.accountUserId,
+      );
+      if (!vault.purged) throw new Error("Contact purge unconfirmed");
+      await revokeTriggerWebSession(request, settings);
+      await deleteTriggerIdentity(settings, user.accountUserId);
     });
-    return Response.json(result, {
-      status: result.deleted ? 200 : 202,
-      headers: { "cache-control": "private, no-store" },
-    });
+    const headers = new Headers({ "cache-control": "private, no-store" });
+    if (result.deleted) clearTriggerCookies(headers);
+    return Response.json(result, { status: result.deleted ? 200 : 202, headers });
   } catch (error) {
     const response = brandStudioError(error);
     if (

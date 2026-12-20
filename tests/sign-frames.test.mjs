@@ -44,7 +44,7 @@ const signUpDeps = async (deps) => ({
   ...deps,
 });
 
-test("sign up form: first and last name, email, password, confirm, terms with links, Create account and Sign in", async () => {
+test("sign up form: required contact consent precedes hosted Trigger credentials and verification", async () => {
   const { useEmailSignUp } = await load("app/account/email-sign-up.ts", {
     useState: React.useState,
     useRef: React.useRef,
@@ -64,8 +64,6 @@ test("sign up form: first and last name, email, password, confirm, terms with li
     ["lastName", null],
     ["email", "email"],
     ["phoneNumber", "tel"],
-    ["password", "password"],
-    ["confirm", "password"],
   ]) {
     const input = html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0];
     assert.ok(input, name);
@@ -83,33 +81,21 @@ test("sign up form: first and last name, email, password, confirm, terms with li
   assert.match(html, /<button class="ax-btn" type="submit" disabled=""/);
   assert.match(html, /href="\/legal\/terms"[^>]*>TNGO Terms of Use</);
   assert.match(html, /href="\/legal\/privacy"[^>]*>Privacy Policy</);
-  assert.match(html, /<button class="ax-btn" type="submit"[^>]*>Create account/);
+  assert.match(html, /<button class="ax-btn" type="submit"[^>]*>Continue to Trigger/);
   assert.match(html, /href="\/sign-in\?return_to=%2Facademy"/);
-  assert.match(html, /id="clerk-captcha"/);
+  assert.doesNotMatch(html, /id="clerk-captcha"|name="password"|name="confirm"/);
   assert.doesNotMatch(html, /Verification code/);
 });
 
-test("sign up verification asks only for the emailed code and names the address", async () => {
-  const { SignUpView } = await load(
-    "app/account/sign-up-frame.tsx",
-    await signUpDeps({ useEmailSignUp: () => ({}), useUser: () => ({}) }),
-  );
+test("sign-up delegates password and code collection to Trigger without hydrating contact values", async () => {
+  const { SignUpView } = await load("app/account/sign-up-frame.tsx", await signUpDeps({}));
   const html = renderToStaticMarkup(
-    React.createElement(SignUpView, {
-      returnTo: "/invite/accept",
-      enabled: true,
-      isLoaded: true,
-      verify: true,
-      email: "member@example.test",
-    }),
+    React.createElement(SignUpView, { returnTo: "/invite/accept", enabled: true, isLoaded: true }),
   );
-  const code = html.match(/<input[^>]*name="code"[^>]*>/)?.[0];
-  assert.match(code, /one-time-code/);
-  assert.match(code, /required=""/);
-  assert.match(html, /<strong>member@example\.test<\/strong>/);
-  assert.doesNotMatch(html, /name="email"|name="password"|value="member@example\.test"/);
-  assert.match(html, /Verify email/);
-  assert.match(html, /aria-current="step"[^>]*>.*Verify email/s);
+  assert.match(html, /password and verification are handled by Trigger/);
+  assert.doesNotMatch(html, /name="password"|name="code"|value="member@example/);
+  assert.match(html, /Continue to Trigger/);
+  assert.match(html, /href="\/sign-in\?return_to=%2Finvite%2Faccept"/);
 });
 
 test("sign in frame: the sign-in card holds the account provider sign-in; unavailable is stated", async () => {

@@ -8,7 +8,7 @@ test("sign-in already-signed-in view separates Continue and Switch account into 
   const panel = await read("../app/account/account-panel.tsx");
   assert.match(
     panel,
-    /<div className="accountChoices">\s*<a className="accountPrimary" href=\{destination\}>\s*Continue\s*<\/a>\s*<ClerkSwitchAccount className="accountSecondary accountSwitch" returnTo=\{destination\} \/>\s*<\/div>/,
+    /<div className="accountChoices">\s*<a className="accountPrimary" href=\{destination\}>\s*Continue\s*<\/a>\s*<TriggerSwitchAccount className="accountSecondary accountSwitch" returnTo=\{destination\} \/>\s*<\/div>/,
   );
 });
 

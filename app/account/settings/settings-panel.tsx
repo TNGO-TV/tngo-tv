@@ -1,6 +1,6 @@
 "use client";
 import { accountSubjectScope } from "../../../lib/domain/account-scope";
-import { useClerk, useUser } from "@clerk/react";
+import { useTrigger, useUser } from "../trigger-session";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../../invite/invite.css";
 import "./settings.css";
@@ -67,7 +67,7 @@ function Choices({
 /** Account settings state and actions (preferences, profile bio, blocks, deletion). */
 export function useAccountSettings() {
   const { user, isLoaded, isSignedIn } = useUser(),
-    { openUserProfile, signOut } = useClerk();
+    { openUserProfile, signOut } = useTrigger();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
     [notice, setNotice] = useState<{ userId: string; text: string } | null>(null),
     [operation, setOperation] = useState<Operation | null>(null),
@@ -104,7 +104,7 @@ export function useAccountSettings() {
           setNotice({ userId, text: "Settings unavailable." });
           return;
         }
-        if (prefs.value.scope !== (await accountSubjectScope(`clerk:${userId}`))) {
+        if (prefs.value.scope !== (await accountSubjectScope(userId))) {
           setNotice({ userId, text: "Reload your account." });
           return;
         }
@@ -365,7 +365,7 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
           <h3>Two-step sign-in</h3>
           <label className="settingsField">
             Authenticator
-            <input readOnly value={user.totpEnabled ? "Enabled" : "Not enabled"} />
+            <input readOnly value={"Managed by Trigger"} />
           </label>
           <button
             data-tv-focus=""
@@ -373,7 +373,7 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
             className="settingsSecondary"
             onClick={manageProfile}
           >
-            {user.totpEnabled ? "Manage two-step sign-in" : "Enable two-step sign-in"}
+            {"Account security"}
           </button>
           <button
             data-tv-focus=""

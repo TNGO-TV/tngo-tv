@@ -3,7 +3,7 @@ import { shopMoney } from "../../lib/domain/shop-money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
-import { useUser } from "@clerk/react";
+import { useUser } from "../account/trigger-session";
 import { useCustomerSessionEnabled } from "../account/account-panel";
 import { hasCustomerSession } from "../../lib/client/customer-session";
 import { LoyaltyBar } from "./loyalty-bar";

@@ -1,5 +1,5 @@
 "use client";
-import { useClerk } from "@clerk/react";
+import { useTrigger } from "./trigger-session";
 import { useEffect, useState } from "react";
 import { billingAccountDestination } from "../../lib/auth/billing-return";
 
@@ -93,7 +93,7 @@ export function AccountFrame({ enabled, member }: { enabled: boolean; member: Me
 }
 
 function SessionAccountFrame({ member }: { member: Member }) {
-  const { signOut } = useClerk();
+  const { signOut } = useTrigger();
   const [error, setError] = useState("");
   useEffect(() => {
     const target = billingAccountDestination(window.location.search);

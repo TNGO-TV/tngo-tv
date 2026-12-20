@@ -16,10 +16,9 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return Response.json({ error: "INVALID_INPUT" }, { status: 400 });
     }
-    const secret =
-      ((env as unknown as Record<string, string | undefined>).BRAND_PACK_SIGNING_SECRET ??
-        (env as unknown as Record<string, string | undefined>).CLERK_SECRET_KEY) ||
-      "tngo-brand-pack-v1";
+    const secret = (env as unknown as Record<string, string | undefined>).BRAND_PACK_SIGNING_SECRET;
+    if (!secret)
+      return Response.json({ error: "BRAND_PACK_SIGNING_NOT_CONFIGURED" }, { status: 503 });
     const result = await createBrandOnboardingPack(
       body as Record<string, unknown>,
       getD1().withSession("first-primary"),

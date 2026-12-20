@@ -1,6 +1,6 @@
 "use client";
 import { PublicFeed, GuestBanner } from "./social-public";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "../account/trigger-session";
 import { useEffect, useState } from "react";
 import type { SocialProfile } from "../../lib/domain/social";
 import { viewportWidth } from "../viewport";

@@ -90,7 +90,7 @@ async function harness(options = {}) {
       vaulted.push({ url, ...init });
       return options.fetch
         ? options.fetch(url, init)
-        : Response.json({ vaulted: true, termsVersion: contact.commsTermsVersion });
+        : Response.json({ url: "https://customer-auth.tervory.com/authorize?state=fixture" });
     },
     localStorage: {
       setItem() {
@@ -179,96 +179,75 @@ test("form submissions fail closed even when native validation and disabled subm
   assert.equal(h.vaulted.length, 0);
 });
 
-test("sign-up hands off the versioned contact contract only after verification with account scope", async () => {
+test("sign-up hands the consent contract to a server transaction without password or browser storage", async () => {
   const h = await harness();
   await h.submit({ ...fields, phoneNumber: "+1 (202) 555-0123" });
-  assert.deepEqual(h.created, [
-    {
-      firstName: "Ada",
-      lastName: "Fixture",
-      emailAddress: contact.emailAddress,
-      password: details.password,
-      legalAccepted: true,
-    },
-  ]);
-  assert.equal(h.vaulted.length, 0);
-  await h.submit({ code: "123456" });
+  assert.equal(h.vaulted.length, 1);
   const call = h.vaulted[0];
-  assert.equal(call.url, "/api/account/vault-contact");
+  assert.equal(call.url, "/api/auth/login");
   assert.equal(call.method, "POST");
   assert.equal(call.redirect, "error");
-  assert.equal(
-    call.headers["x-tngo-account-scope"],
-    await scope.accountSubjectScope("clerk:user_fixture"),
-  );
   assert.deepEqual(JSON.parse(call.body), {
-    email: contact.emailAddress,
+    mode: "sign-up",
+    returnTo: "/invite/accept",
+    emailAddress: contact.emailAddress,
     phoneNumber: contact.phoneNumber,
+    firstName: "Ada",
+    lastName: "Fixture",
     commsTermsAccepted: true,
     commsTermsVersion: contact.commsTermsVersion,
-    source: "web",
   });
-  assert.deepEqual(h.markers, [["tngo_signup_completed", "1"]]);
-  assert.deepEqual(h.assigned, ["/invite/accept"]);
-  assert.equal(
-    await h.flow().confirm("123456"),
-    false,
-    "completed contacts are discarded from memory",
-  );
+  assert.equal(h.created.length, 0);
+  assert.deepEqual(h.markers, []);
+  assert.deepEqual(h.assigned, ["https://customer-auth.tervory.com/authorize?state=fixture"]);
 });
-
-test("unconfirmed vault responses cannot report signup success and can be retried without recreating", async () => {
-  for (const response of [
+test("unconfirmed transaction responses never navigate or claim signup completion, and offer retry", async () => {
+  for (const bad of [
     () => new Response(null, { status: 503 }),
-    () => Response.json({ vaulted: false }),
-    () => Response.json({ vaulted: true, termsVersion: "old" }),
+    () => Response.json({ vaulted: true }),
     () => Response.json(null),
+    () => Response.json({ url: "http://insecure.invalid" }),
     () => {
-      throw new Error("private provider response");
+      throw Error("private provider response");
     },
   ]) {
     let fail = true;
     const h = await harness({
       fetch: () =>
         fail
-          ? response()
-          : Response.json({ vaulted: true, termsVersion: contact.commsTermsVersion }),
+          ? bad()
+          : Response.json({ url: "https://customer-auth.tervory.com/authorize?state=fixture" }),
     });
     await h.submit(fields);
-    await h.submit({ code: "123456" });
-    assert.equal(h.render().completionPending, true);
-    assert.match(h.render().error, /contact setup is incomplete/);
-    assert.doesNotMatch(h.render().error, /private provider response/);
+    assert.match(h.render().error, /could not start/);
+    assert.doesNotMatch(h.render().error, /private provider/);
     assert.deepEqual(h.assigned, []);
     assert.deepEqual(h.markers, []);
     fail = false;
-    await h.submit({});
-    assert.deepEqual(h.assigned, ["/invite/accept"]);
-    assert.equal(h.created.length, 1);
+    await h.submit(fields);
+    assert.deepEqual(h.assigned, ["https://customer-auth.tervory.com/authorize?state=fixture"]);
+    assert.equal(h.created.length, 0);
   }
 });
-
-test("consent resets when restarting and concurrent submit cannot create two accounts", async () => {
+test("concurrent submit creates one server transaction and fresh mounts require consent again", async () => {
   let release;
   const h = await harness({
-    create: () =>
+    fetch: () =>
       new Promise((resolve) => {
         release = resolve;
       }),
   });
   const pending = h.submit(fields);
   await h.submit(fields);
-  assert.equal(h.created.length, 1);
-  release();
+  assert.equal(h.vaulted.length, 1);
+  release(Response.json({ url: "https://customer-auth.tervory.com/authorize?state=fixture" }));
   await pending;
-  h.render().changeConsent(true);
-  h.render().changePhone(contact.phoneNumber);
-  h.render().restart();
-  assert.equal(h.render().consent, false);
-  assert.equal(h.render().phone, "");
-  assert.equal(h.render().verify, false);
-  assert.equal(await h.flow().confirm("123456"), false);
-  assert.equal(h.vaulted.length, 0);
+  assert.equal(h.markers.length, 0);
+  const fresh = await harness();
+  assert.equal(fresh.render().consent, false);
+  assert.equal(fresh.render().phone, "");
+  await fresh.submit({ ...fields, terms: "" });
+  assert.equal(fresh.vaulted.length, 0);
 });
 
 test("rendered consent is required, unchecked and disables submit until phone and consent are valid", async () => {
