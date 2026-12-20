@@ -266,7 +266,7 @@ async function fixture(overrides = {}) {
     TngoDisappearingTimerIcon: "TimerIcon",
     useThemeColors: () => colors,
     useThemeMode: () => "light",
-    useAuth: () => ({ userId: account, getToken: async () => "synthetic" }),
+    useTriggerAuth: () => ({ userId: account, getToken: async () => "synthetic" }),
     usePublicResource,
     parseMessageInbox: (v) => v,
     parseMessageHistory: (v) => v,

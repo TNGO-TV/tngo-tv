@@ -281,7 +281,7 @@ test("Join TNGO opens canonical web signup while the installed app retains its o
     navigation: { canGoBack: () => false, navigate: (name) => routes.push(name) },
     api: {},
     width: 390,
-    clerkReady: false,
+    authReady: false,
     signOut: async () => {},
   };
   let tree = Page({ ...props, signedIn: false });

@@ -1,30 +1,79 @@
-/** Clerk sessions use the website's configured instance and the phone secure store. */
-import { ClerkProvider, useSSO } from "@clerk/expo";
-import { tokenCache } from "@clerk/expo/token-cache";
-import type { ReactNode } from "react";
-export function PreparedClerkProvider({ children }: { children: ReactNode }) {
-  const key = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  if (!key) throw new Error("Mobile Clerk publishable key required");
-  return (
-    <ClerkProvider publishableKey={key} tokenCache={tokenCache}>
-      {children}
-    </ClerkProvider>
-  );
+import { AuthRequest, CodeChallengeMethod, Prompt, ResponseType } from "expo-auth-session";
+import * as Crypto from "expo-crypto";
+import * as WebBrowser from "expo-web-browser";
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
+import { clearAccountE2eeData } from "./e2ee-storage.ts";
+import { eventPacketStore } from "./event-packet-storage.ts";
+import { TRIGGER_REDIRECT_URI } from "./trigger-config.ts";
+import type { TriggerDependencies } from "./trigger-session.ts";
+
+export const TRIGGER_SESSION_KEY = "tngo.trigger.session.v1";
+const options = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
+let cryptoReady: Promise<void> | undefined;
+async function prepareCrypto() {
+  if (Platform.OS !== "ios" && Platform.OS !== "android")
+    throw new Error("Native sign-in required.");
+  // Hermes has no full WebCrypto. Use the established native implementation for jose.
+  await (cryptoReady ??= import("react-native-quick-crypto").then(({ install }) => {
+    install();
+  }));
 }
-export function usePreparedBrowserSignIn() {
-  const { startSSOFlow } = useSSO();
-  return async (strategy: "oauth_google" | "oauth_apple") => {
-    // Call only for a provider verified enabled in the designated instance.
-    const result = await startSSOFlow({
-      strategy,
-      redirectUrl: "tngo://sso-callback",
-    });
-    if (result.createdSessionId && result.setActive) {
-      await result.setActive({ session: result.createdSessionId });
-      return "signed-in";
-    }
-    if (result.signUp?.status === "missing_requirements")
-      return "requirements-pending";
-    return "cancelled";
+export function nativeTriggerDependencies(): TriggerDependencies {
+  return {
+    send: async (input, init) => {
+      await prepareCrypto();
+      return fetch(input, init);
+    },
+    read: () => SecureStore.getItemAsync(TRIGGER_SESSION_KEY, options),
+    write: (value) => SecureStore.setItemAsync(TRIGGER_SESSION_KEY, value, options),
+    wipe: async () => {
+      // Remove the previous provider's known token cache on explicit sign-out as well.
+      const result = await Promise.allSettled(
+        [TRIGGER_SESSION_KEY, "__clerk_client_jwt"].map((key) =>
+          SecureStore.deleteItemAsync(key, options),
+        ),
+      );
+      if (result.some((item) => item.status === "rejected"))
+        throw new Error("Token cleanup incomplete.");
+    },
+    clearAccount: async (id) => {
+      const results = await Promise.allSettled([
+        clearAccountE2eeData(id),
+        eventPacketStore.clear(),
+      ]);
+      if (results.some((result) => result.status === "rejected"))
+        throw new Error("Account cleanup incomplete.");
+    },
+    authorize: async (config, discovery, signup) => {
+      await prepareCrypto();
+      const nonce = Array.from(Crypto.getRandomBytes(32), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
+      const state = Array.from(Crypto.getRandomBytes(32), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
+      const request = new AuthRequest({
+        state,
+        clientId: config.clientId,
+        redirectUri: TRIGGER_REDIRECT_URI,
+        responseType: ResponseType.Code,
+        prompt: Prompt.Login,
+        usePKCE: true,
+        codeChallengeMethod: CodeChallengeMethod.S256,
+        scopes: ["openid", "offline_access"],
+        extraParams: {
+          nonce,
+          ...(signup ? { screen_hint: "signup", commsTermsAccepted: "true" } : {}),
+        },
+      });
+      await request.makeAuthUrlAsync(discovery);
+      const result = await request.promptAsync(discovery, { preferEphemeralSession: true });
+      if (result.type === "cancel" || result.type === "dismiss") return null;
+      if (result.type !== "success" || !request.codeVerifier)
+        throw new Error("Sign-in was not completed.");
+      return { url: result.url, state: request.state, nonce, codeVerifier: request.codeVerifier };
+    },
   };
 }
+WebBrowser.maybeCompleteAuthSession();

@@ -28,9 +28,8 @@ import {
 } from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { getClerkInstance, useAuth, useUser } from "@clerk/expo";
+import { TriggerAuthProvider, useTriggerAuth } from "./trigger-auth.tsx";
 import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
-import { PreparedClerkProvider } from "./auth-preparation.tsx";
 import { createTransport } from "./transport.ts";
 import { AppError, errorMessage } from "./contracts.ts";
 import {
@@ -42,9 +41,9 @@ import {
   type FilmCard,
   type FlareCard,
 } from "./catalogue.ts";
-import { SITE, clerkPublishableKey } from "./runtime.ts";
+import { SITE, triggerConfiguration, triggerDeletionReady } from "./runtime.ts";
 import { captureAppEvent, flaresFlagEnabled, startAppAnalytics } from "./analytics.ts";
-import { EmailSignIn, UnavailableSignIn } from "./sign-in.tsx";
+import { TriggerSignIn, UnavailableSignIn } from "./sign-in.tsx";
 import {
   colors,
   themeColors,
@@ -210,15 +209,15 @@ export default function App() {
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
-      {clerkPublishableKey() ? (
-        <PreparedClerkProvider>
+      {triggerConfiguration() ? (
+        <TriggerAuthProvider>
           <SignedApp />
-        </PreparedClerkProvider>
+        </TriggerAuthProvider>
       ) : (
         <PhoneApp
           token={anonymousToken}
           signedIn={false}
-          clerkReady={false}
+          authReady={false}
           signOut={async () => {}}
         />
       )}
@@ -226,19 +225,15 @@ export default function App() {
   );
 }
 function SignedApp() {
-  const { getToken, isSignedIn, signOut, userId } = useAuth();
-  const { user } = useUser();
+  const { getToken, isSignedIn, signOut, userId } = useTriggerAuth();
   const token = useCallback(() => getToken(), [getToken]);
   return (
     <PhoneApp
       key={userId ?? "signed-out"}
       token={token}
       signedIn={Boolean(isSignedIn)}
-      clerkReady
-      profile={{
-        name: user?.fullName ?? "",
-        email: user?.primaryEmailAddress?.emailAddress ?? "",
-      }}
+      authReady
+      userId={userId ?? undefined}
       signOut={() => signOut()}
     />
   );
@@ -246,15 +241,15 @@ function SignedApp() {
 function PhoneApp({
   token,
   signedIn,
-  clerkReady,
+  authReady,
   signOut,
-  profile,
+  userId,
 }: {
   token: () => Promise<string | null>;
   signedIn: boolean;
-  clerkReady: boolean;
+  authReady: boolean;
   signOut: () => Promise<void>;
-  profile?: { name: string; email: string };
+  userId?: string;
 }) {
   const system = useColorScheme();
   const [preference, setPreference] = useState<ThemePreference>("light");
@@ -291,7 +286,10 @@ function PhoneApp({
     void write.catch(() => setPreferenceError(true));
   };
   const mode = resolveTheme(preference, system);
-  const api = useMemo(() => createTransport(SITE, token), [token]);
+  const api = useMemo(
+    () => createTransport(SITE, token, fetch, { accountDeletion: triggerDeletionReady() }),
+    [token],
+  );
   const [analytics, setAnalytics] = useState<PostHog | null>(null);
   useEffect(() => {
     let alive = true;
@@ -309,8 +307,8 @@ function PhoneApp({
     api,
     width,
     signedIn,
-    clerkReady,
-    profile,
+    authReady,
+    userId,
     preference,
     preferenceReady,
     preferenceError,
@@ -435,9 +433,9 @@ function Page({
   api,
   width,
   signedIn,
-  clerkReady,
+  authReady,
   signOut,
-  profile,
+  userId,
   preference,
   preferenceReady,
   preferenceError,
@@ -450,9 +448,9 @@ function Page({
   api: Api;
   width: number;
   signedIn: boolean;
-  clerkReady: boolean;
+  authReady: boolean;
   signOut: () => Promise<void>;
-  profile?: { name: string; email: string };
+  userId?: string;
 }) {
   const preferredMode = useThemeMode();
   const cinema = ["Player", "SocialStory"].includes(route.name);
@@ -722,18 +720,21 @@ function Page({
             {route.name === "SocialNotifications" && (
               <SocialNotificationsScreen api={api} navigate={socialNavigation} />
             )}
-            {route.name === "SocialMessages" && (
-              <MessagesScreen
-                key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"}
-                api={api}
-                width={width - 40}
-                peerId={(route.params as Routes["SocialMessages"])?.peerId}
-                sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId}
-                open={socialNavigation.messages}
-                profile={socialNavigation.profile}
-                flare={socialNavigation.flare}
-              />
-            )}
+            {route.name === "SocialMessages" &&
+              (authReady ? (
+                <MessagesScreen
+                  key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"}
+                  api={api}
+                  width={width - 40}
+                  peerId={(route.params as Routes["SocialMessages"])?.peerId}
+                  sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId}
+                  open={socialNavigation.messages}
+                  profile={socialNavigation.profile}
+                  flare={socialNavigation.flare}
+                />
+              ) : (
+                <UnavailableSignIn />
+              ))}
             {route.name === "SocialStory" && (
               <SocialStoryScreen
                 key={(route.params as Routes["SocialStory"]).id}
@@ -957,8 +958,8 @@ function Page({
               />
             )}
             {route.name === "SignIn" &&
-              (clerkReady ? (
-                <EmailSignIn onDone={() => navigation.navigate("Home")} />
+              (authReady ? (
+                <TriggerSignIn onDone={() => navigation.navigate("Home")} />
               ) : (
                 <UnavailableSignIn />
               ))}
@@ -992,12 +993,6 @@ function Page({
                     </Copy>
                   )}
                 </View>
-                {signedIn && profile && (
-                  <View style={{ gap: 16 }} testID="account-profile">
-                    {Boolean(profile.name) && <Copy kind="h3">{profile.name}</Copy>}
-                    {Boolean(profile.email) && <Copy kind="small">{profile.email}</Copy>}
-                  </View>
-                )}
                 <Action
                   label="Feed"
                   secondary
@@ -1008,19 +1003,18 @@ function Page({
                   onPress={() => navigation.navigate(signedIn ? "MyLearning" : "SignIn")}
                 />
                 {signedIn ? (
-                  <Action label="Sign out" raised onPress={() => void signOut()} />
+                  <Action label="Sign out" raised onPress={() => void signOut().catch(() => {})} />
                 ) : (
                   <Action label="Sign in" onPress={() => navigation.navigate("SignIn")} />
                 )}
                 {(() => {
-                  const accountId =
-                    signedIn && clerkReady ? getClerkInstance()?.user?.id : undefined;
+                  const accountId = signedIn && authReady ? userId : undefined;
                   return (
                     <AccountComplianceSection
-                      key={signedIn && clerkReady ? (accountId ?? "account-loading") : "signed-out"}
+                      key={signedIn && authReady ? (accountId ?? "account-loading") : "signed-out"}
                       appearance={mode}
                       deletion={
-                        accountId
+                        accountId && triggerDeletionReady()
                           ? {
                               requestDeletion: () =>
                                 api.request("/api/account/delete", parseDeletionResult, {
@@ -1029,7 +1023,7 @@ function Page({
                                   idempotencyKey: `account-delete-${accountId}-${Date.now()}`,
                                   auth: "required",
                                 }),
-                              clearLocalData: () => clearAccountE2eeData(`clerk:${accountId}`),
+                              clearLocalData: () => clearAccountE2eeData(accountId),
                             }
                           : undefined
                       }

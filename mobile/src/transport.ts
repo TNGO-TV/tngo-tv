@@ -94,6 +94,7 @@ export function createTransport(
   origin: string,
   token: () => Promise<string | null>,
   send: typeof fetch = fetch,
+  capabilities: { accountDeletion?: boolean } = {},
 ) {
   const base = new URL(origin);
   if (
@@ -126,6 +127,8 @@ export function createTransport(
       } = {},
     ): Promise<T> {
       if (
+        (path === "/api/account/delete" &&
+          (capabilities.accountDeletion !== true || options.auth !== "required")) ||
         !allowedPath(path, options.body !== undefined, options.method ?? "POST") ||
         (options.method !== undefined && options.body === undefined) ||
         (options.response === "file" &&

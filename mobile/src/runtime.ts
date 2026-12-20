@@ -1,8 +1,16 @@
+import { triggerConfig } from "./trigger-config.ts";
 /** tngo.tv is the only TNGO site (owner, 27 Oct). */
 export const SITE = "https://tngo.tv";
-
-/** The Clerk publishable key for tngo.tv. */
-export function clerkPublishableKey() {
-  const key = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ?? "";
-  return /^pk_(?:live|test)_/.test(key) ? key : "";
+export function triggerConfiguration() {
+  return triggerConfig({
+    issuer: process.env.EXPO_PUBLIC_TRIGGER_ISSUER,
+    clientId: process.env.EXPO_PUBLIC_TRIGGER_CLIENT_ID,
+    nativeReady: process.env.EXPO_PUBLIC_TRIGGER_NATIVE_READY,
+  });
+}
+/** Enable only after the server confirms identity-provider deletion, not just vault purge. */
+export function triggerDeletionReady() {
+  return (
+    !!triggerConfiguration() && process.env.EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY === "true"
+  );
 }

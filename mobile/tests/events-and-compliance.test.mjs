@@ -572,7 +572,7 @@ test("leaving during account-scoped cleanup prevents a late sign-out", async () 
 async function accountRouteHarness() {
   let mode = "light",
     accountId = "user_a",
-    instanceReads = 0;
+    deletionReady = true;
   const opened = [],
     signedOut = [],
     requests = [],
@@ -606,10 +606,7 @@ async function accountRouteHarness() {
     useState: (value) => [value, () => {}],
     useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
     useWindowDimensions: () => ({ width: 390, height: 844 }),
-    getClerkInstance: () => {
-      instanceReads++;
-      return accountId ? { user: { id: accountId } } : undefined;
-    },
+    triggerDeletionReady: () => deletionReady,
     palette: { light: { page: "#F6F7F4" }, dark: { page: "#0B0D0C" } },
     colors: { cinema: "#0B0D0C", accent: "#C6D92C", navIdle: "#9BA59E", text: "#F4F5EF" },
     tabs: names,
@@ -642,9 +639,8 @@ async function accountRouteHarness() {
     },
     width: 390,
     signedIn: true,
-    clerkReady: true,
+    authReady: true,
     signOut,
-    profile: { name: "Local account", email: "same@fixture.test" },
     preference: "system",
     preferenceReady: true,
     preferenceError: false,
@@ -662,8 +658,11 @@ async function accountRouteHarness() {
     setAccount: (value) => {
       accountId = value;
     },
-    instanceReads: () => instanceReads,
-    render: (props = {}) => Page({ ...base, ...props }),
+    setDeletionReady: (value) => {
+      deletionReady = value;
+    },
+    render: (props = {}) =>
+      Page({ ...base, userId: accountId ? `trigger:${accountId}` : undefined, ...props }),
   };
 }
 function pathTo(tree, target, path = []) {
@@ -705,7 +704,7 @@ test("Account route mounts compliance in its resolved theme and wires native del
     assert.equal(ui.requests.at(-1).path, "/api/account/delete");
     assert.deepEqual(ui.requests.at(-1).options.body, { confirm: "DELETE" });
     await section.props.deletion.clearLocalData();
-    assert.equal(ui.clearedE2ee.at(-1), "clerk:user_a");
+    assert.equal(ui.clearedE2ee.at(-1), "trigger:user_a");
     section.props.openLink("/social/security");
     assert.equal(ui.opened.at(-1), "https://tngo.tv/social/security");
     await section.props.signOut();
@@ -713,17 +712,15 @@ test("Account route mounts compliance in its resolved theme and wires native del
   }
 });
 
-test("Account compliance key follows Clerk identity, remounting across accounts but not profile edits", async () => {
+test("Account compliance key follows Trigger identity, remounting across accounts but not appearance edits", async () => {
   const ui = await accountRouteHarness();
   const first = complianceMount(ui.render());
-  assert.equal(first.props.key, "user_a");
-  const edited = complianceMount(
-    ui.render({ profile: { name: "Renamed", email: "changed@fixture.test" } }),
-  );
+  assert.equal(first.props.key, "trigger:user_a");
+  const edited = complianceMount(ui.render({ preference: "dark" }));
   assert.equal(edited.props.key, first.props.key);
   ui.setAccount("user_b");
   const second = complianceMount(ui.render());
-  assert.equal(second.props.key, "user_b");
+  assert.equal(second.props.key, "trigger:user_b");
   assert.notEqual(second.props.key, first.props.key); // React replaces keyed component state.
   const signedOut = complianceMount(ui.render({ signedIn: false }));
   assert.equal(signedOut.props.key, "signed-out");
@@ -731,51 +728,47 @@ test("Account compliance key follows Clerk identity, remounting across accounts 
   assert.notEqual(signedOut.props.key, second.props.key);
 });
 
-test("unconfigured and signed-out Account mounts do not initialize Clerk; web instance loading remains safe", async () => {
+test("unconfigured and signed-out Account mounts never expose deletion", async () => {
   const ui = await accountRouteHarness();
   for (const props of [
-    { signedIn: false, clerkReady: false },
-    { signedIn: false, clerkReady: true },
+    { signedIn: false, authReady: false },
+    { signedIn: false, authReady: true },
   ]) {
     assert.equal(complianceMount(ui.render(props)).props.key, "signed-out");
   }
-  assert.equal(ui.instanceReads(), 0);
+  ui.setDeletionReady(false);
+  assert.equal(complianceMount(ui.render()).props.deletion, undefined);
+  assert.equal(ui.requests.length, 0);
   ui.setAccount(undefined);
   assert.equal(complianceMount(ui.render()).props.key, "account-loading");
   ui.setAccount("user_ready");
-  assert.equal(complianceMount(ui.render()).props.key, "user_ready");
+  assert.equal(complianceMount(ui.render()).props.key, "trigger:user_ready");
 });
 
-test("SignedApp keeps the Clerk identity remount boundary and the actual Clerk sign-out callback", async () => {
-  let userId = "user_a";
+test("SignedApp keeps the Trigger identity remount boundary and the actual Trigger sign-out callback", async () => {
+  let userId = "trigger:user_a";
   const calls = [];
-  const clerkSignOut = async () => {
+  const triggerSignOut = async () => {
     calls.push(userId);
   };
   const { SignedApp } = await loadFunctions("App.tsx", ["SignedApp"], {
     h,
     PhoneApp: "PhoneApp",
     useCallback: (fn) => fn,
-    useAuth: () => ({
+    useTriggerAuth: () => ({
       userId,
       isSignedIn: !!userId,
       getToken: async () => null,
-      signOut: clerkSignOut,
-    }),
-    useUser: () => ({
-      user: {
-        fullName: "Same profile",
-        primaryEmailAddress: { emailAddress: "same@fixture.test" },
-      },
+      signOut: triggerSignOut,
     }),
   });
   const first = SignedApp();
-  assert.equal(first.props.key, "user_a");
+  assert.equal(first.props.key, "trigger:user_a");
   await first.props.signOut();
-  assert.deepEqual(calls, ["user_a"]);
-  userId = "user_b";
+  assert.deepEqual(calls, ["trigger:user_a"]);
+  userId = "trigger:user_b";
   const second = SignedApp();
-  assert.equal(second.props.key, "user_b");
+  assert.equal(second.props.key, "trigger:user_b");
   assert.notEqual(first.props.key, second.props.key);
   userId = null;
   assert.equal(SignedApp().props.key, "signed-out");

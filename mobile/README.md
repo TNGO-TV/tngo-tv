@@ -10,7 +10,7 @@ The G mark is the app icon and app-bar mark. Shared colours and Plus Jakarta San
 
 Lesson file delivery uses authenticated requests and transient cache files, cleared when their view unmounts or the account changes, and at App startup. Native PDFs use the OS document/share sheet; images preserve their aspect ratio. This is not offline video permission or an owned downloads library. Quiz attempts, grades and progress remain server-authoritative. Resource files and these learner clients still need authenticated device acceptance.
 
-Sign in and email verification use the approved form geometry and Continue / Verify / Resend code actions. Account reads the signed-in name and email from Clerk. Clerk email-code authentication uses the same configured Clerk instance as tngo.tv. Clerk's native secure token cache holds the session. The app has no provider signing keys and accepts server-issued signed playback. Stripe uses test keys; there is no in-app payment implementation.
+Native sign-in uses Trigger Customer OIDC Authorization Code + PKCE. The app launches a system browser only after the user chooses sign-in; sign-up first requires an unchecked Terms of Use and Email/Phone Updates, News & Security Checks consent. Identity is the verified opaque `trigger:<sub>`. No email/phone inputs or profile fields are retained on the device. See [native authentication contract and release gates](TRIGGER-AUTH.md).
 
 ## Local checks
 
@@ -51,13 +51,13 @@ The latest code-phase brief authorizes an internal Android preview build, but no
 
 1. In the owner's Expo organization, select/create `tngo-mobile`. Set its public identifiers in `expo.owner` and `expo.extra.eas.projectId` in `app.json`. Both are currently absent.
 2. Supply `EXPO_TOKEN`, with access to that project, securely to the cloud build environment for a direct build. Never put it in source or chat. No GitHub workflow change is part of this preparation.
-3. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` to the publishable key for the same Clerk instance as tngo.tv in the EAS preview environment. Enable Clerk native applications and email-code authentication. Never supply a Clerk secret key to the app. A key from a different development instance cannot authenticate against the website's existing users.
+3. Register the Trigger customer public native client for the exact `tv.tngo.app://auth/callback` redirect, set `EXPO_PUBLIC_TRIGGER_CLIENT_ID`, and complete the [native readiness contract](TRIGGER-AUTH.md) before enabling `EXPO_PUBLIC_TRIGGER_NATIVE_READY`. Never provide an executive issuer or client secret.
 4. Configure the preview Android keystore in EAS. No Play Store or Apple password is needed for an internal APK.
 5. Run `eas build --platform android --profile preview --non-interactive` only once those prerequisites are available. The preview profile pins Node 22.23.4 and builds an internal APK. Wait for a successful build and attach the completed APK link to PR #30. A queued build or a skipped workflow is not an APK.
 
 No EAS build has been attempted. The four owner prerequisites above are still
 absent: an Expo organization/project with its public owner/project ID,
-`EXPO_TOKEN`, the Clerk publishable key for the website's Clerk instance, and
+`EXPO_TOKEN`, the registered Trigger customer native client and verified bearer contract, and
 the EAS Android keystore. Do not invoke EAS until all four exist. No workflow
 change is required for this preparation. iOS credentials have not been verified
 and no iOS build is claimed.
@@ -66,7 +66,7 @@ and no iOS build is claimed.
 
 Maestro flows in `.maestro/` require an installed preview APK, Maestro and an Android emulator/device. The brand-film flow requires `TNGO_BRAND_NAME` and `TNGO_FILM_TITLE` from the real published catalogue. It must reach actual playback; no conditional content skips remain.
 
-The learning flow requires an enrolled learner, email/code supplied securely for that execution, and real course/lesson titles. It requires the implemented native My learning collection before the enrolled lesson screen. The shared PR APIs must be available with compatible native authentication, and an installed APK/device is required. It cannot pass merely by opening the website or a successful bundle export.
+The Maestro learning flow requires a learner already signed in through the hosted Trigger browser flow, plus course/lesson titles. It asserts the signed-in state before proceeding and does not claim to automate hosted authentication. It requires the implemented native My learning collection before the enrolled lesson screen. The shared PR APIs must be available with compatible native authentication, and an installed APK/device is required. It cannot pass merely by opening the website or a successful bundle export.
 
 The existing GitHub app-journeys job can report success when tooling is absent. Only a recorded Maestro run against an installed APK counts as execution. No such execution is claimed here.
 

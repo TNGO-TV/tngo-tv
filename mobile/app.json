@@ -3,7 +3,7 @@
     "name": "TNGO",
     "slug": "tngo-mobile",
     "version": "0.1.0",
-    "scheme": "tngo",
+    "scheme": ["tv.tngo.app", "tngo"],
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",

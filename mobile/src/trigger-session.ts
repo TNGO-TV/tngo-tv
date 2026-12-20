@@ -1,0 +1,280 @@
+import {
+  authorizationCode,
+  authFailure,
+  discover,
+  verifyTokens,
+  type Discovery,
+  type Session,
+  type TokenResponse,
+} from "./trigger-oidc.ts";
+import { TRIGGER_REDIRECT_URI, type TriggerConfig } from "./trigger-config.ts";
+export type AuthState = {
+  isLoaded: boolean;
+  isSignedIn: boolean;
+  userId: string | null;
+  cleanupIncomplete?: boolean;
+};
+export type TriggerDependencies = {
+  send: typeof fetch;
+  read: () => Promise<string | null>;
+  write: (value: string) => Promise<void>;
+  wipe: () => Promise<void>;
+  clearAccount: (userId: string) => Promise<void>;
+  authorize: (
+    config: TriggerConfig,
+    discovery: Discovery,
+    signup: boolean,
+  ) => Promise<{ url: string; state: string; nonce: string; codeVerifier: string } | null>;
+  now?: () => number;
+};
+/** Tokens and pending PKCE material never enter React state, logs or ordinary disk storage. */
+export function createTriggerSession(config: TriggerConfig | null, deps: TriggerDependencies) {
+  let state: AuthState = { isLoaded: false, isSignedIn: false, userId: null };
+  let session: Session | null = null;
+  let pendingCleanup: Session | null = null;
+  let generation = 0;
+  let initialized: Promise<void> | undefined;
+  let queue: Promise<unknown> = Promise.resolve();
+  const listeners = new Set<() => void>();
+  const now = deps.now ?? Date.now;
+  const publish = (value: Session | null, loaded = true) => {
+    session = value;
+    state = { isLoaded: loaded, isSignedIn: !!value, userId: value?.userId ?? null };
+    listeners.forEach((listener) => listener());
+  };
+  const serial = <T>(fn: () => Promise<T>): Promise<T> => {
+    const result = queue.then(fn);
+    queue = result.catch(() => {});
+    return result;
+  };
+  const check = (version: number) => {
+    if (version !== generation) throw authFailure();
+  };
+  const tokenRequest = async (
+    discovery: Discovery,
+    fields: Record<string, string>,
+  ): Promise<TokenResponse> => {
+    const response = await deps.send(discovery.tokenEndpoint, {
+      method: "POST",
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({ client_id: config!.clientId, ...fields }).toString(),
+    });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
+      throw authFailure();
+    const body = await response.json();
+    if (
+      !body ||
+      typeof body.access_token !== "string" ||
+      typeof body.token_type !== "string" ||
+      (body.id_token !== undefined && typeof body.id_token !== "string") ||
+      (body.refresh_token !== undefined && typeof body.refresh_token !== "string")
+    )
+      throw authFailure();
+    return {
+      accessToken: body.access_token,
+      refreshToken: body.refresh_token,
+      idToken: body.id_token,
+      tokenType: body.token_type,
+      expiresIn: body.expires_in,
+    };
+  };
+  const persist = async (value: Session, version: number) => {
+    check(version);
+    await deps.write(JSON.stringify(value));
+    check(version);
+    publish(value);
+  };
+  const refresh = async (old: Session, version: number) => {
+    if (!config || !old.refreshToken) throw authFailure();
+    const discovery = await discover(config, deps.send);
+    check(version);
+    const tokens = await tokenRequest(discovery, {
+      grant_type: "refresh_token",
+      refresh_token: old.refreshToken,
+    });
+    const next = await verifyTokens(
+      config,
+      discovery,
+      { ...tokens, refreshToken: tokens.refreshToken ?? old.refreshToken },
+      deps.send,
+      { userId: old.userId, nonce: old.nonce },
+      now(),
+    );
+    pendingCleanup = next;
+    await persist(next, version);
+    pendingCleanup = null;
+    return next.accessToken;
+  };
+  const cleanup = async (old: Session | null) => {
+    // Revocation failure must not prevent local key/token removal; retain only an in-memory retry.
+    const results = await Promise.allSettled([
+      deps.wipe(),
+      ...(old
+        ? [
+            deps.clearAccount(old.userId),
+            (async () => {
+              if (!config) throw authFailure();
+              const discovery = await discover(config, deps.send);
+              const revocations = await Promise.allSettled(
+                [
+                  [old.refreshToken, "refresh_token"],
+                  [old.accessToken, "access_token"],
+                ]
+                  .filter(([token]) => !!token)
+                  .map(async ([token, hint]) => {
+                    const response = await deps.send(discovery.revocationEndpoint, {
+                      method: "POST",
+                      credentials: "omit",
+                      redirect: "error",
+                      cache: "no-store",
+                      signal: AbortSignal.timeout(15000),
+                      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                      body: new URLSearchParams({
+                        token: token!,
+                        token_type_hint: hint!,
+                        client_id: config.clientId,
+                      }).toString(),
+                    });
+                    if (!response.ok) throw authFailure();
+                  }),
+              );
+              if (revocations.some((result) => result.status === "rejected")) throw authFailure();
+            })(),
+          ]
+        : []),
+    ]);
+    const failed = results.some((result) => result.status === "rejected");
+    state = { ...state, cleanupIncomplete: failed };
+    listeners.forEach((listener) => listener());
+    if (failed) throw new Error("Sign-out cleanup incomplete. Try again.");
+    pendingCleanup = null;
+  };
+  const initialize = () =>
+    (initialized ??= serial(async () => {
+      const version = generation;
+      if (!config) {
+        publish(null);
+        return;
+      }
+      try {
+        const raw = await deps.read();
+        check(version);
+        if (!raw) {
+          publish(null);
+          return;
+        }
+        const old = JSON.parse(raw) as Session;
+        if (
+          typeof old.nonce !== "string" ||
+          !/^[A-Za-z0-9_-]{16,128}$/.test(old.nonce) ||
+          old.issuer !== config.issuer ||
+          old.clientId !== config.clientId ||
+          typeof old.userId !== "string" ||
+          !/^trigger:[A-Za-z0-9_-]{1,180}$/.test(old.userId) ||
+          typeof old.refreshToken !== "string" ||
+          !/^[A-Za-z0-9_-]{32,2048}$/.test(old.refreshToken)
+        )
+          throw authFailure();
+        // A persisted flag/userId is never sufficient authentication: restore through a verified refresh.
+        await refresh(old, version);
+      } catch {
+        if (version === generation) {
+          publish(null);
+          await cleanup(pendingCleanup).catch(() => {});
+        }
+      } finally {
+        if (version === generation && !state.isLoaded) publish(null);
+      }
+    }));
+  const start = async (signup: boolean, consent?: { commsTermsAccepted: boolean }) => {
+    if (signup && consent?.commsTermsAccepted !== true)
+      throw new Error("Consent is required to create an account.");
+    if (!config) throw new Error("Sign-in is unavailable in this build.");
+    const version = generation;
+    await initialize();
+    check(version);
+    return serial(async () => {
+      check(version);
+      if (pendingCleanup || session || state.cleanupIncomplete)
+        throw new Error("Sign out before switching accounts.");
+      try {
+        const discovery = await discover(config, deps.send);
+        check(version);
+        const result = await deps.authorize(config, discovery, signup);
+        check(version);
+        if (!result) return false;
+        if (
+          !result.state ||
+          !result.nonce ||
+          !/^[A-Za-z0-9._~-]{43,128}$/.test(result.codeVerifier)
+        )
+          throw authFailure();
+        const code = authorizationCode(result.url, result.state, config.issuer);
+        const tokens = await tokenRequest(discovery, {
+          grant_type: "authorization_code",
+          code,
+          code_verifier: result.codeVerifier,
+          redirect_uri: TRIGGER_REDIRECT_URI,
+        });
+        const next = await verifyTokens(
+          config,
+          discovery,
+          tokens,
+          deps.send,
+          { nonce: result.nonce, requireIdToken: true },
+          now(),
+        );
+        // Keep issued credentials available for cleanup if persistence fails or sign-out wins the race.
+        pendingCleanup = next;
+        await persist(next, version);
+        pendingCleanup = null;
+        return true;
+      } catch {
+        if (pendingCleanup) await cleanup(pendingCleanup).catch(() => {});
+        throw authFailure();
+      }
+    });
+  };
+  return {
+    snapshot: () => state,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    initialize,
+    signIn: () => start(false),
+    signUp: (consent: { commsTermsAccepted: boolean }) => start(true, consent),
+    async getToken() {
+      const version = generation;
+      await initialize();
+      check(version);
+      return serial(async () => {
+        check(version);
+        if (!session) return null;
+        if (session.expiresAt > now() + 60000) return session.accessToken;
+        try {
+          return await refresh(session, version);
+        } catch {
+          if (version === generation) {
+            pendingCleanup = pendingCleanup ?? session;
+            publish(null);
+            await cleanup(pendingCleanup).catch(() => {});
+          }
+          throw authFailure();
+        }
+      });
+    },
+    signOut() {
+      generation++;
+      pendingCleanup = session ?? pendingCleanup;
+      publish(null);
+      return serial(() => cleanup(pendingCleanup));
+    },
+  };
+}
