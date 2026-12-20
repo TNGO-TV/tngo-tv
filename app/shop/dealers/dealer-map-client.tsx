@@ -174,28 +174,6 @@ export function DealerMapClient({
                   role="img"
                   aria-label="Interactive US FFL dealer locator map"
                 >
-                  {/* Coordinate grid */}
-                  {[104, 208, 312, 416].map((y) => (
-                    <line
-                      key={`h-${y}`}
-                      x1="0"
-                      y1={y}
-                      x2="960"
-                      y2={y}
-                      stroke="rgba(255,255,255,0.045)"
-                    />
-                  ))}
-                  {[192, 384, 576, 768].map((x) => (
-                    <line
-                      key={`v-${x}`}
-                      x1={x}
-                      y1="0"
-                      x2={x}
-                      y2="520"
-                      stroke="rgba(255,255,255,0.045)"
-                    />
-                  ))}
-
                   {/* Interactive 50-state anchor nodes */}
                   {statePoints.map((st) => {
                     const selected = stateFilter === st.code;
@@ -212,18 +190,16 @@ export function DealerMapClient({
                         <circle
                           cx={st.x}
                           cy={st.y}
-                          r={selected ? 14 : 6}
-                          fill={selected ? "rgba(200,230,0,0.22)" : "rgba(255,255,255,0.08)"}
-                          stroke={selected ? "#c8e600" : "rgba(255,255,255,0.22)"}
-                          strokeWidth={selected ? "1.8" : "1"}
+                          r="14"
+                          fill={selected ? "#C6D92C" : "#111315"}
                         />
                         <text
                           x={st.x}
                           y={st.y + 3.5}
                           textAnchor="middle"
-                          fill={selected ? "#c8e600" : "rgba(255,255,255,0.52)"}
-                          fontSize="9"
-                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                          fill={selected ? "#111315" : "#FFFFFF"}
+                          fontSize="13"
+                          fontFamily="var(--body)"
                           fontWeight="700"
                         >
                           {st.code}
@@ -241,15 +217,12 @@ export function DealerMapClient({
                         className="dm-pin"
                         onClick={() => setActiveLicense(dealer.licenseNumber)}
                       >
-                        {isSelected ? (
-                          <circle cx={x} cy={y} r="14" fill="rgba(200,230,0,0.28)" />
-                        ) : null}
                         <circle
                           cx={x}
                           cy={y}
                           r={isSelected ? 7 : 5}
-                          fill={isSelected || dealer.preferred ? "#c8e600" : "#ffffff"}
-                          stroke="#090b0a"
+                          fill={isSelected || dealer.preferred ? "#C6D92C" : "#FFFFFF"}
+                          stroke="#111315"
                           strokeWidth="1.5"
                         />
                       </g>

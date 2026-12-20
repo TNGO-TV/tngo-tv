@@ -374,6 +374,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/social": publicRead,
   "/social/security": publicRead,
   "/social/[[...path]]": "member_unverified",
+  "/store": "visitor",
   "/studio": "studio",
   "/studio/academy": "studio",
   "/studio/accounts": "studio",

@@ -59,7 +59,7 @@ export async function normaliseToStudio4x5(
       ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
     } else {
       // Architectural plinth framing with subtle 6% breathing room
-      ctx.fillStyle = mode === "plinth-alabaster" ? "#F5F6F1" : "#FFFFFF";
+      ctx.fillStyle = mode === "plinth-alabaster" ? "#F6F7F8" : "#FFFFFF";
       ctx.fillRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
       const padX = Math.round(TARGET_WIDTH * 0.06);
       const padY = Math.round(TARGET_HEIGHT * 0.06);

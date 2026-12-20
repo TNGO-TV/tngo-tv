@@ -159,7 +159,9 @@ export function StoreCatalogue({
                         {shopMoney(product.price_minor, product.currency)}
                         {product.compare_at_minor &&
                         product.compare_at_minor > product.price_minor ? (
-                          <s style={{ marginLeft: 8, opacity: 0.45, fontSize: "0.82em" }}>
+                          <s
+                            style={{ marginLeft: 8, color: "var(--st-muted)", fontSize: "0.82em" }}
+                          >
                             {shopMoney(product.compare_at_minor, product.currency)}
                           </s>
                         ) : null}

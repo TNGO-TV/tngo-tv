@@ -1,8 +1,8 @@
 /* TNGO Store Flagship Checkout & Sandbox Pay Screen — component-owned .chk-* classes */
 
 .chk-page {
-  background: #faf9f6;
-  color: #0e110f;
+  background: #f6f7f8;
+  color: #111315;
   min-height: 75vh;
   padding: 28px 0 64px;
 }
@@ -14,18 +14,18 @@
   justify-content: space-between;
   gap: 14px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #e5e2db;
+  border-bottom: 1px solid #e5e7eb;
   margin-bottom: 28px;
 }
 
 .chk-eyebrow {
   margin: 0;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #4b5700;
+  color: #111315;
 }
 
 .chk-h1 {
@@ -34,7 +34,7 @@
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  color: #0e110f;
+  color: #111315;
 }
 
 .chk-sandboxPill {
@@ -42,10 +42,10 @@
   align-items: center;
   gap: 7px;
   border-radius: 999px;
-  background: #0e110f;
-  color: #c8e600;
+  background: #111315;
+  color: #c6d92c;
   padding: 6px 14px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -72,8 +72,6 @@
 }
 
 .chk-card {
-  border-radius: 14px;
-  border: 1px solid #e5e2db;
   background: #ffffff;
   padding: 22px;
 }
@@ -89,9 +87,9 @@
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: #0e110f;
-  color: #c8e600;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  background: #111315;
+  color: #c6d92c;
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 800;
   display: inline-flex;
@@ -104,7 +102,7 @@
   margin: 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: #0e110f;
+  color: #111315;
 }
 
 .chk-fields {
@@ -128,28 +126,26 @@
   gap: 5px;
   font-size: 12px;
   font-weight: 700;
-  color: #363d38;
+  color: #333333;
 }
 
 .chk-input {
   min-height: 42px;
   border-radius: 8px;
-  border: 1px solid #cfc9bc;
+  border: 1px solid #4a4f55;
   background: #ffffff;
-  color: #0e110f;
+  color: #111315;
   font-size: 14px;
   padding: 0 12px;
 }
 
 .chk-stateHint {
   margin-top: 12px;
-  border-radius: 8px;
-  border: 1px solid #d9e58c;
-  background: #f7fbe2;
+  background: #f6f7f8;
   padding: 10px 14px;
   font-size: 12px;
   line-height: 1.5;
-  color: #2b3508;
+  color: #111315;
 }
 
 .chk-ageCheck {
@@ -159,14 +155,12 @@
   margin-top: 14px;
   font-size: 13px;
   line-height: 1.45;
-  color: #2b312d;
+  color: #333333;
   cursor: pointer;
 }
 
 .chk-fflBox {
-  border-radius: 10px;
-  border: 1px solid #dcd8ce;
-  background: #faf9f6;
+  background: #f6f7f8;
   padding: 14px 16px;
   display: flex;
   flex-wrap: wrap;
@@ -179,19 +173,18 @@
   margin: 0;
   font-size: 14px;
   font-weight: 800;
-  color: #0e110f;
+  color: #111315;
 }
 
 .chk-fflSub {
   margin: 3px 0 0;
   font-size: 12px;
-  color: #4f5751;
+  color: #4a4f55;
 }
 
 .chk-gatewayCard {
-  border-radius: 12px;
-  background: #141715;
-  color: #f8f8f5;
+  background: #111315;
+  color: #ffffff;
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -204,11 +197,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0b0d0c;
+  background: #111315;
   padding: 12px 14px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--body);
   font-size: 13px;
 }
 
@@ -220,10 +211,10 @@
 
 .chk-scenarioBtn {
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid #4a4f55;
   background: transparent;
-  color: rgba(248, 248, 245, 0.78);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: #f6f7f8;
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -233,14 +224,12 @@
 }
 
 .chk-scenarioBtn[data-active="true"] {
-  background: #c8e600;
-  border-color: #c8e600;
-  color: #0e110f;
+  background: #c6d92c;
+  border-color: #c6d92c;
+  color: #111315;
 }
 
 .chk-summaryCard {
-  border-radius: 14px;
-  border: 1px solid #e5e2db;
   background: #ffffff;
   padding: 22px;
 }
@@ -259,7 +248,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-bottom: 1px solid #e5e2db;
+  border-bottom: 1px solid #e5e7eb;
   padding-bottom: 14px;
 }
 
@@ -281,7 +270,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  color: #4a524c;
+  color: #4a4f55;
 }
 
 .chk-totalRowGrand {
@@ -290,21 +279,19 @@
   gap: 10px;
   padding-top: 10px;
   margin-top: 6px;
-  border-top: 1.5px solid #0e110f;
+  border-top: 1.5px solid #111315;
   font-size: 1.15rem;
   font-weight: 900;
-  color: #0e110f;
+  color: #111315;
 }
 
 .chk-pointsRow {
   margin-top: 12px;
-  border-radius: 8px;
-  background: #f7fbe2;
-  border: 1px solid #d9e58c;
+  background: #f6f7f8;
   padding: 10px 12px;
   font-size: 12px;
   font-weight: 700;
-  color: #2b3508;
+  color: #111315;
 }
 
 .chk-payBtn {
@@ -313,9 +300,9 @@
   min-height: 48px;
   border-radius: 10px;
   border: 0;
-  background: #0e110f;
-  color: #c8e600;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  background: #111315;
+  color: #c6d92c;
+  font-family: var(--body);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -324,24 +311,23 @@
 }
 
 .chk-payBtn:disabled {
-  opacity: 0.5;
+  background: #333333;
+  color: #ffffff;
   cursor: not-allowed;
 }
 
 .chk-error {
   margin-top: 12px;
   border-radius: 8px;
-  border: 1px solid #f5b8b8;
-  background: #fff1f1;
-  color: #8b1e1e;
+  border: 1px solid #f6f7f8;
+  background: #f6f7f8;
+  color: #111315;
   padding: 10px 12px;
   font-size: 12px;
   font-weight: 700;
 }
 
 .chk-successCard {
-  border-radius: 14px;
-  border: 1.5px solid #0e110f;
   background: #ffffff;
   padding: 28px;
   max-width: 680px;

@@ -6,7 +6,6 @@ import { shopCatalogue } from "../../lib/server/shop";
 import { getPublishedShopCms } from "../../lib/server/shop-cms";
 import { buildCatalogueJsonLd, SHOP_ORIGIN } from "../../lib/domain/shop-seo";
 import { AgeGateBoundary } from "../age-gate";
-import { LoyaltyBar } from "./loyalty-bar";
 import { StoreHomepage } from "./store-homepage";
 import "./storefront.css";
 
@@ -69,8 +68,7 @@ export default async function ShopPage({
     <div className="storePage">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <AgeGateBoundary />
-      <main id="main-content" className="tv-surface">
-        <LoyaltyBar />
+      <main id="main-content" className="tv-surface storeSurface">
         <StoreHomepage
           cms={cms}
           products={products}

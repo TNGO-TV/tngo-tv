@@ -356,7 +356,7 @@ export function BulkCsvModal({
                         <td style={{ fontWeight: 700 }}>{header}</td>
                         <td
                           style={{
-                            color: "rgba(244,245,240,0.62)",
+                            color: "#4A4F55",
                             maxWidth: 260,
                             overflow: "hidden",
                             textOverflow: "ellipsis",
@@ -500,7 +500,7 @@ export function BulkCsvModal({
                       <td>{r.line}</td>
                       <td>
                         <div style={{ fontWeight: 700 }}>{String(r.payload.title || "—")}</div>
-                        <div style={{ fontSize: 11, color: "rgba(244,245,240,0.55)" }}>
+                        <div style={{ fontSize: 11, color: "#4A4F55" }}>
                           {String(r.payload.brand || "TNGO")}
                           {r.payload.sku ? ` · ${String(r.payload.sku)}` : ""}
                         </div>
@@ -509,15 +509,13 @@ export function BulkCsvModal({
                       <td>
                         ${(Number(r.payload.priceMinor || 0) / 100).toFixed(2)}
                         {r.payload.costMinor ? (
-                          <span
-                            style={{ fontSize: 11, color: "rgba(244,245,240,0.5)", marginLeft: 6 }}
-                          >
+                          <span style={{ fontSize: 11, color: "#4A4F55", marginLeft: 6 }}>
                             (Cost ${(Number(r.payload.costMinor) / 100).toFixed(2)})
                           </span>
                         ) : null}
                       </td>
                       <td>{String(r.payload.stock ?? 0)}</td>
-                      <td style={{ fontSize: 12, color: r.error ? "#fca5a5" : "#c6d92c" }}>
+                      <td style={{ fontSize: 12, fontWeight: r.error ? 700 : 400 }}>
                         {r.error
                           ? r.error
                           : ["Ready", r.payload.requiresFfl ? "FFL" : "", ...r.warnings]
@@ -534,7 +532,7 @@ export function BulkCsvModal({
               className="ps-header-actions"
               style={{ justifyContent: "space-between", alignItems: "center" }}
             >
-              <span style={{ fontSize: 12, color: "rgba(244,245,240,0.68)" }}>
+              <span style={{ fontSize: 12, color: "#4A4F55" }}>
                 {validRows.length} ready to import
                 {invalidCount > 0 ? ` · ${invalidCount} rows need attention` : ""} (up to 100 per
                 batch)

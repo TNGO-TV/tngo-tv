@@ -12,6 +12,14 @@ import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
+const SAFE_STORE_PATH = /^(?:\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@/?#%-]*|#[A-Za-z0-9._-]+)$/;
+
+function safeStoreHref(raw: string | null | undefined, fallback = "#catalogue"): string {
+  const value = (raw ?? "").trim();
+  if (!value || !SAFE_STORE_PATH.test(value)) return fallback;
+  return value;
+}
+
 function memberPriceMinor(priceMinor: number, discountPct = 10) {
   const pct = Math.max(0, Math.min(50, discountPct));
   return Math.max(1, Math.round((priceMinor * (100 - pct)) / 100));
@@ -39,15 +47,15 @@ function LuxuryProductCard({
   return (
     <article className="sfLux-card">
       <div className="sfLux-cardMedia">
-        <Link
-          href={`/shop/${encodeURIComponent(product.slug)}`}
-          className="flex h-full w-full items-center justify-center"
-        >
-          {product.image ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
+        {product.image ? (
+          <Link
+            href={`/shop/${encodeURIComponent(product.slug)}`}
+            className="flex h-full w-full items-center justify-center"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={product.image} alt={product.image_alt || product.title} loading="lazy" />
-          ) : null}
-        </Link>
+          </Link>
+        ) : null}
         <div className="sfLux-cardBadges">
           {product.badge ? (
             <span className="sfLux-badge">{product.badge}</span>
@@ -73,21 +81,21 @@ function LuxuryProductCard({
 
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-base font-extrabold text-[#0e110f]">
+            <span className="text-base font-extrabold text-[#111315]">
               {shopMoney(product.price_minor, product.currency)}
               {product.compare_at_minor && product.compare_at_minor > product.price_minor ? (
-                <s className="ml-2 text-xs font-normal text-[#7a827c]">
+                <s className="ml-2 text-xs font-normal text-[#4A4F55]">
                   {shopMoney(product.compare_at_minor, product.currency)}
                 </s>
               ) : null}
             </span>
-            <span className="tv-mono text-[11px] font-bold text-[#4e6100]">
+            <span className="text-[11px] font-bold text-[#111315]">
               +{pointsEarned(product.price_minor, ptsMultiplier)} pts
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-[#545c56]">
+          <p className="mt-0.5 text-xs text-[#4A4F55]">
             Member{" "}
-            <strong className="text-[#0e110f]">
+            <strong className="text-[#111315]">
               {shopMoney(memberPriceMinor(product.price_minor, discountPct), product.currency)}
             </strong>
           </p>
@@ -181,13 +189,16 @@ export function StoreHomepage({
   }
 
   return (
-    <div>
+    <div className="storeTheme">
       {/* 1. CMS ANNOUNCEMENT BAR */}
       {cms.announcement.enabled ? (
         <div className="sfLux-announce" data-tone={cms.announcement.tone}>
           <span>{cms.announcement.text}</span>
           {cms.announcement.ctaLabel ? (
-            <Link href={cms.announcement.ctaHref} className="sfLux-announceCta">
+            <Link
+              href={safeStoreHref(cms.announcement.ctaHref, "/sign-up")}
+              className="sfLux-announceCta"
+            >
               {cms.announcement.ctaLabel} →
             </Link>
           ) : null}
@@ -197,116 +208,92 @@ export function StoreHomepage({
       {/* 2. FLAGSHIP LUXURY HERO */}
       <header className="sfLux-hero">
         <div className="tv-container">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#dedad0] pb-4">
-            <span className="tv-mono text-xs font-extrabold tracking-widest text-[#0e110f]">
-              SHOP.TNGO.TV
-            </span>
-            <nav className="flex flex-wrap items-center gap-3" aria-label="Shop navigation">
-              <a
-                href="#catalogue"
-                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
-              >
+          <div className="sfLux-nav">
+            <span className="text-xs font-extrabold tracking-widest">TNGO STORE</span>
+            <nav aria-label="Shop navigation">
+              <a href="#catalogue" className="hover:underline">
                 Catalogue
               </a>
-              <a
-                href="#departments"
-                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
-              >
+              <a href="#departments" className="hover:underline">
                 Departments
               </a>
-              <Link
-                href="/shop/collections/tngo-collabs"
-                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
-              >
+              <Link href="/shop/collections/tngo-collabs" className="hover:underline">
                 TNGO Collabs
               </Link>
-              <Link
-                href="/shop/configurator"
-                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
-              >
+              <Link href="/shop/configurator" className="hover:underline">
                 Rifle Configurator
               </Link>
-              <Link
-                href="/shop/dealers"
-                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
-              >
+              <Link href="/shop/dealers" className="hover:underline">
                 Dealer Map
               </Link>
-              <Link
-                href="/shop/ffl-guide"
-                className="tv-mono text-xs font-bold text-[#0e110f] hover:underline"
-              >
+              <Link href="/shop/ffl-guide" className="hover:underline">
                 How Buying Works
               </Link>
-              <Link href="/shop/cart" className="sfLux-btnOutline !min-h-[36px] !px-4 !text-[11px]">
+            </nav>
+            <div className="sfLux-accountLinks">
+              <Link href="/shop/cart" className="sfLux-btnOutline">
                 Bag
               </Link>
-              <Link
-                href="/shop/orders"
-                className="sfLux-btnOutline !min-h-[36px] !px-4 !text-[11px]"
-              >
+              <Link href="/shop/orders" className="sfLux-btnOutline">
                 Orders
               </Link>
-            </nav>
+            </div>
           </div>
 
-          <div className="sfLux-heroGrid">
-            <div>
-              {cms.hero.badgeText ? (
-                <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
-              ) : null}
-              <p className="sfLux-heroKicker">{cms.hero.kicker}</p>
-              <h1 className="sfLux-heroTitle">{cms.hero.headline}</h1>
-              <p className="sfLux-heroSub">{cms.hero.subheadline}</p>
-              <div className="sfLux-heroActions">
-                <a href={cms.hero.primaryCtaHref} className="sfLux-btnDark">
-                  {cms.hero.primaryCtaLabel}
-                </a>
-                {cms.hero.secondaryCtaLabel ? (
-                  <a href={cms.hero.secondaryCtaHref} className="sfLux-btnOutline">
-                    {cms.hero.secondaryCtaLabel}
-                  </a>
+          <div className="sfLux-heroGrid" data-media={Boolean(cms.hero.imageUrl)}>
+            <div className="sfLux-campaign">
+              <div>
+                {cms.hero.badgeText ? (
+                  <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
                 ) : null}
+                <p className="sfLux-heroKicker">{cms.hero.kicker}</p>
+                <h1 className="sfLux-heroTitle">{cms.hero.headline}</h1>
+              </div>
+              <div>
+                <p className="sfLux-heroSub">{cms.hero.subheadline}</p>
+                <div className="sfLux-heroActions">
+                  <Link
+                    href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")}
+                    className="sfLux-btnDark"
+                  >
+                    {cms.hero.primaryCtaLabel}
+                  </Link>
+                  {cms.hero.secondaryCtaLabel ? (
+                    <Link
+                      href={safeStoreHref(
+                        cms.hero.secondaryCtaHref,
+                        "/shop/collections/tngo-collabs",
+                      )}
+                      className="sfLux-btnOutline"
+                    >
+                      {cms.hero.secondaryCtaLabel}
+                    </Link>
+                  ) : null}
+                </div>
               </div>
             </div>
-
-            <div className="sfLux-heroStage">
-              {cms.hero.imageUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
+            {cms.hero.imageUrl ? (
+              <div className="sfLux-heroStage">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={cms.hero.imageUrl}
                   alt={cms.hero.imageAlt}
                   className="sfLux-heroStageImg"
                 />
-              ) : (
-                <div className="sfLux-heroStageFallback">
-                  <p className="tv-mono text-[11px] font-bold tracking-widest text-[#c8e600]">
-                    TNGO FLAGSHIP ARMORY
-                  </p>
-                  <p className="mt-2 text-lg font-bold text-white">
-                    Upload your campaign hero in shop.tngo.tv/cms
-                  </p>
-                </div>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
 
       {/* 3. SHOP BY DEPARTMENT */}
       {enabledDepartments.length > 0 ? (
-        <section id="departments" className="sfLux-section bg-[#faf9f6]">
+        <section id="departments" className="sfLux-section">
           <div className="tv-container">
             <div className="sfLux-sectionHead">
-              <div>
-                <p className="sfLux-eyebrow">ARCHITECTURAL DEPARTMENTS</p>
-                <h2 className="sfLux-h2">Shop by Category</h2>
-              </div>
+              <h2 className="sfLux-h2">Shop by Category</h2>
               {query || collection === "tngo-collabs" ? (
-                <Link
-                  href="/shop#catalogue"
-                  className="sfLux-btnOutline !min-h-[36px] !px-4 !text-[11px]"
-                >
+                <Link href="/shop#catalogue" className="sfLux-btnOutline">
                   Reset Filter
                 </Link>
               ) : null}
@@ -322,7 +309,8 @@ export function StoreHomepage({
                   <button
                     key={dept.id}
                     type="button"
-                    data-selected={isSelected ? "true" : "false"}
+                    data-selected={isSelected}
+                    aria-pressed={isSelected}
                     onClick={() => {
                       if (matchedCol) {
                         router.push(`/shop/collections/${matchedCol.slug}`);
@@ -339,7 +327,7 @@ export function StoreHomepage({
                     {dept.imageUrl ? (
                       <div className="sfLux-deptMedia">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={dept.imageUrl} alt={dept.title} loading="lazy" />
+                        <img src={dept.imageUrl} alt="" loading="lazy" />
                       </div>
                     ) : null}
                     <div>
@@ -356,18 +344,18 @@ export function StoreHomepage({
 
       {/* 4. FEATURED DROPS SHELF */}
       {isDefaultFirstPage && cms.featuredShelf.enabled && featuredProducts.length > 0 ? (
-        <section className="sfLux-section bg-white">
+        <section className="sfLux-section">
           <div className="tv-container">
             <div className="sfLux-sectionHead">
               <div>
                 <p className="sfLux-eyebrow">{cms.featuredShelf.eyebrow}</p>
                 <h2 className="sfLux-h2">{cms.featuredShelf.title}</h2>
                 {cms.featuredShelf.subtitle ? (
-                  <p className="mt-1 text-sm text-[#545c56]">{cms.featuredShelf.subtitle}</p>
+                  <p className="mt-1 text-sm text-[#4A4F55]">{cms.featuredShelf.subtitle}</p>
                 ) : null}
               </div>
               {bagNotice ? (
-                <div role="status" className="tv-mono text-xs font-bold text-[#2b4200]">
+                <div role="status" className="text-xs font-bold text-[#111315]">
                   {bagNotice}{" "}
                   <Link href="/shop/cart" className="underline">
                     View Bag →
@@ -393,65 +381,50 @@ export function StoreHomepage({
 
       {/* 5. TNGO COLLABS EDITORIAL SPOTLIGHT */}
       {cms.collabs.enabled ? (
-        <section id="collabs" className="sfLux-section bg-[#0e110f] text-white">
+        <section id="collabs" className="sfLux-section sfLux-collabs">
           <div className="tv-container">
-            <div className="sfLux-heroGrid">
+            <div className="sfLux-heroGrid" data-media={Boolean(cms.collabs.imageUrl)}>
               <div>
-                <p className="tv-mono text-xs font-bold tracking-widest text-[#c8e600]">
+                <p className="text-xs font-bold tracking-widest text-[#C6D92C]">
                   {cms.collabs.eyebrow}
                 </p>
                 <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                   {cms.collabs.headline}
                 </h2>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-[#b8c0ba]">
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-[#FFFFFF]">
                   {cms.collabs.body}
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
                   {cms.collabs.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="tv-mono border border-[#2a312d] bg-[#161a18] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#d9dfd9]"
-                    >
+                    <span key={tag} className="text-xs font-bold uppercase tracking-wider">
                       {tag}
                     </span>
                   ))}
                 </div>
                 <div className="mt-7">
-                  <Link
-                    href="/shop?collection=tngo-collabs#catalogue"
-                    className="inline-flex min-h-[46px] items-center justify-center bg-[#c8e600] px-6 font-mono text-xs font-bold uppercase tracking-wider text-[#0e110f] hover:bg-[#d8f61f]"
-                  >
+                  <Link href="/shop?collection=tngo-collabs#catalogue" className="sfLux-btnDark">
                     {cms.collabs.ctaLabel} →
                   </Link>
                 </div>
               </div>
 
-              <div className="sfLux-heroStage border-[#262c28] bg-[#141816]">
-                {cms.collabs.imageUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
+              {cms.collabs.imageUrl ? (
+                <div className="sfLux-heroStage">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={cms.collabs.imageUrl}
                     alt={cms.collabs.headline}
                     className="sfLux-heroStageImg"
                   />
-                ) : (
-                  <div className="sfLux-heroStageFallback">
-                    <p className="tv-mono text-[11px] font-bold tracking-widest text-[#c8e600]">
-                      TNGO COLLABS
-                    </p>
-                    <p className="mt-2 text-sm text-[#a6afa8]">
-                      Custom Cerakote drops &amp; monthly kit boxes
-                    </p>
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
       ) : null}
 
       {/* 6. FULL SERVER-PAGINATED CATALOGUE */}
-      <section id="catalogue" className="sfLux-section bg-[#faf9f6]">
+      <section id="catalogue" className="sfLux-section">
         <div className="tv-container">
           <div className="sfLux-sectionHead">
             <div>
@@ -508,15 +481,15 @@ export function StoreHomepage({
           onClick={() => setQuickViewProduct(null)}
         >
           <div className="sfLux-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="sfLux-modalMedia">
-              {quickViewProduct.image ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
+            {quickViewProduct.image ? (
+              <div className="sfLux-modalMedia">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={quickViewProduct.image}
                   alt={quickViewProduct.image_alt || quickViewProduct.title}
                 />
-              ) : null}
-            </div>
+              </div>
+            ) : null}
             <div className="sfLux-modalBody">
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -524,18 +497,18 @@ export function StoreHomepage({
                   <button
                     type="button"
                     onClick={() => setQuickViewProduct(null)}
-                    className="tv-mono text-xs font-bold text-[#0e110f]"
+                    className="text-xs font-bold text-[#111315]"
                   >
                     CLOSE ✕
                   </button>
                 </div>
-                <h3 className="mt-2 text-2xl font-extrabold text-[#0e110f]">
+                <h3 className="mt-2 text-2xl font-extrabold text-[#111315]">
                   {quickViewProduct.title}
                 </h3>
-                <p className="mt-3 text-xl font-extrabold text-[#0e110f]">
+                <p className="mt-3 text-xl font-extrabold text-[#111315]">
                   {shopMoney(quickViewProduct.price_minor, quickViewProduct.currency)}
                 </p>
-                <p className="mt-1 text-xs text-[#545c56]">
+                <p className="mt-1 text-xs text-[#4A4F55]">
                   TNGO Member Price:{" "}
                   <strong>
                     {shopMoney(
@@ -554,7 +527,7 @@ export function StoreHomepage({
                   pts
                 </p>
                 {quickViewProduct.requires_ffl ? (
-                  <p className="mt-3 border border-[#c8e600] bg-[#f7fbd9] p-3 text-xs text-[#243000]">
+                  <p className="mt-3 bg-[#F6F7F8] p-3 text-xs text-[#111315]">
                     <strong>Welcoming FFL Coordination:</strong> Ships safely to your preferred
                     local licensed FFL dealer.
                   </p>

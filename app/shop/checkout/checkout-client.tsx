@@ -171,7 +171,7 @@ export function CheckoutClient() {
           <div className="chk-successCard" role="status">
             <span className="chk-sandboxPill">SANDBOX ORDER CONFIRMED</span>
             <h1 className="chk-h1 mt-4">Order Placed &amp; Tracked.</h1>
-            <p className="mt-2 text-sm text-[#4f5751]">
+            <p className="mt-2 text-sm text-[#4A4F55]">
               Order <strong>{receipt.orderId}</strong> · Gateway Reference{" "}
               <strong>{receipt.reference || "TNGO-SBX"}</strong>
             </p>
@@ -189,7 +189,7 @@ export function CheckoutClient() {
               </Link>
               <Link
                 href="/shop"
-                className="inline-flex min-h-[48px] items-center rounded-lg border border-[#cfc9bc] px-5 text-xs font-bold uppercase tracking-wider text-[#0e110f] no-underline"
+                className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4A4F55] px-5 text-xs font-bold uppercase tracking-wider text-[#111315] no-underline"
               >
                 Back to Store
               </Link>
@@ -213,7 +213,7 @@ export function CheckoutClient() {
 
         {cartError ? (
           <div className="chk-card">
-            <p className="text-sm font-bold text-[#0e110f]">{cartError}</p>
+            <p className="text-sm font-bold text-[#111315]">{cartError}</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href="/sign-in?redirect_url=/shop/checkout"
@@ -223,7 +223,7 @@ export function CheckoutClient() {
               </Link>
               <Link
                 href="/shop"
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#cfc9bc] px-5 text-xs font-bold uppercase text-[#0e110f] no-underline"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#4A4F55] px-5 text-xs font-bold uppercase text-[#111315] no-underline"
               >
                 Browse Store
               </Link>
@@ -231,12 +231,12 @@ export function CheckoutClient() {
           </div>
         ) : loadingCart ? (
           <div className="chk-card">
-            <p className="text-sm text-[#4f5751]">Loading your cart…</p>
+            <p className="text-sm text-[#4A4F55]">Loading your cart…</p>
           </div>
         ) : items.length === 0 ? (
           <div className="chk-card">
-            <p className="text-base font-extrabold text-[#0e110f]">Your bag is currently empty.</p>
-            <p className="mt-1 text-sm text-[#4f5751]">
+            <p className="text-base font-extrabold text-[#111315]">Your bag is currently empty.</p>
+            <p className="mt-1 text-sm text-[#4A4F55]">
               Add any item from the store to test the full Add-to-Cart → Checkout → Sandbox Pay
               flow.
             </p>
@@ -399,7 +399,7 @@ export function CheckoutClient() {
                   )}
                   <Link
                     href="/shop/dealers"
-                    className="inline-flex min-h-[38px] items-center rounded-lg bg-[#0e110f] px-4 text-[11px] font-bold uppercase tracking-wider text-[#c8e600] no-underline"
+                    className="inline-flex min-h-[38px] items-center rounded-lg bg-[#111315] px-4 text-[11px] font-bold uppercase tracking-wider text-[#C6D92C] no-underline"
                   >
                     {selectedFfl ? "Change FFL Dealer" : "Choose Local FFL →"}
                   </Link>
@@ -416,9 +416,9 @@ export function CheckoutClient() {
                 <div className="chk-gatewayCard">
                   <div className="chk-cardPreview">
                     <span>TOKENIZED SANDBOX CARD · •••• •••• •••• 4242</span>
-                    <span className="text-[#c8e600]">NO REAL CHARGE</span>
+                    <span className="text-[#C6D92C]">NO REAL CHARGE</span>
                   </div>
-                  <p className="m-0 text-xs leading-relaxed text-white/75">
+                  <p className="m-0 text-xs leading-relaxed text-white">
                     Strictly isolated from Stripe. Test both approved and declined outcomes right
                     now — once the TNGO Group 2A gateway endpoint &amp; key go live, this exact
                     checkout switches over seamlessly.
@@ -468,7 +468,7 @@ export function CheckoutClient() {
                 </div>
                 <div className="chk-totalRow">
                   <span>TNGO Member Discount (10%)</span>
-                  <span className="font-bold text-[#3a4612]">
+                  <span className="font-bold text-[#333333]">
                     -{shopMoney(discountMinor, "usd")}
                   </span>
                 </div>

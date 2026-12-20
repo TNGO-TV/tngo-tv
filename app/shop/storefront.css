@@ -1,17 +1,20 @@
 /* TNGO Flagship Light Architectural Storefront (shop.tngo.tv / /shop).
-   Swiss-grid precision: Pure Crisp White #FFFFFF canvas, #F7F7F7 subtle plinths,
-   #E2E4E2 1px hairlines, TNGO Logo Charcoal #333333 ink, exact #C6D92C lime accents. */
+   Swiss-grid precision: Pure Crisp White #ffffff canvas, #f6f7f8 subtle plinths,
+   #e5e7eb 1px hairlines, TNGO Logo Charcoal #333333 ink, exact #c6d92c lime accents. */
 
+.storeTheme,
 .storePage {
+  color-scheme: light;
   --st-canvas: #ffffff;
   --st-white: #ffffff;
-  --st-stone: #f7f7f7;
-  --st-line: #e2e4e2;
-  --st-ink: #333333;
-  --st-slate: #4b504d;
-  --st-muted: #636965;
+  --st-stone: #f6f7f8;
+  --st-line: #e5e7eb;
+  --st-ink: #111315;
+  --st-slate: #4a4f55;
+  --st-muted: #4a4f55;
   --st-lime: #c6d92c;
-  --st-lime-ink: #222222;
+}
+.storePage {
   min-height: 100dvh;
   background: var(--st-canvas);
   color: var(--st-ink);
@@ -46,7 +49,7 @@
   gap: 10px;
   margin: 0;
   color: var(--st-slate);
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -55,8 +58,7 @@
 .storeEyebrowDot {
   width: 8px;
   height: 8px;
-  background: var(--st-lime);
-  border: 1px solid var(--st-ink);
+  background: var(--st-ink);
 }
 .storeHeroTitle {
   margin: 0;
@@ -106,7 +108,8 @@
   color: var(--st-ink);
 }
 .storeBtnPrimary:disabled {
-  opacity: 0.45;
+  color: #ffffff;
+  background: #4a4f55;
   cursor: not-allowed;
 }
 .storeBtnGhost {
@@ -167,7 +170,7 @@
   padding: 3px 9px;
   background: var(--st-ink);
   color: var(--st-lime);
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -177,7 +180,7 @@
   color: var(--st-ink);
 }
 .storeLoyaltyLink {
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -204,7 +207,7 @@
   border-right: 0;
 }
 .storeStandardNum {
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -241,7 +244,7 @@
 }
 .storeCollabsEyebrow {
   margin: 0;
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -260,7 +263,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.6;
-  color: #b4bcb4;
+  color: #ffffff;
 }
 .storeCollabsTags {
   display: flex;
@@ -269,9 +272,9 @@
 }
 .storeCollabsTags span {
   padding: 7px 14px;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  border: 1px solid #4a4f55;
   color: var(--st-white);
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -331,7 +334,7 @@
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--st-line);
+  border: 1px solid var(--st-slate);
   background: var(--st-white);
   color: var(--st-ink);
   font-size: 14px;
@@ -342,12 +345,13 @@
 }
 .storeSearchInput:focus {
   border-color: var(--st-ink);
-  outline: none;
+  outline: 2px solid var(--st-ink);
+  outline-offset: 2px;
 }
 .storeSortSelect {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--st-line);
+  border: 1px solid var(--st-slate);
   background: var(--st-white);
   color: var(--st-ink);
   font-size: 13px;
@@ -379,18 +383,13 @@
   aspect-ratio: 4 / 5;
   width: 100%;
   overflow: hidden;
-  border-bottom: 1px solid var(--st-line);
   background: var(--st-stone);
 }
 .storeCardMedia img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 320ms ease;
-}
-.storeCard:hover .storeCardMedia img {
-  transform: scale(1.03);
+  object-fit: contain;
 }
 .storeStockBadge {
   position: absolute;
@@ -400,7 +399,7 @@
   background: var(--st-white);
   border: 1px solid var(--st-line);
   color: var(--st-ink);
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -435,14 +434,14 @@
 }
 .storeCardPrice {
   margin: 0;
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 15px;
   font-weight: 800;
   color: var(--st-ink);
 }
 .storeMemberPrice {
   margin: 0;
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   color: var(--st-slate);
@@ -450,14 +449,14 @@
 .storeMemberPrice b {
   color: var(--st-ink);
   background: var(--st-lime);
-  padding: 1px 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
 }
 
 /* Empty State */
 .storeEmpty {
   margin-top: 28px;
-  padding: 44px 32px;
-  border: 1px solid var(--st-line);
+  padding: 0;
   background: var(--st-white);
   display: grid;
   gap: 12px;
@@ -489,21 +488,19 @@
   gap: clamp(28px, 4.5vw, 60px);
   margin-top: 32px;
   padding: clamp(24px, 3.5vw, 44px);
-  border: 1px solid var(--st-line);
   background: var(--st-white);
 }
 .storeProductStage {
   aspect-ratio: 4 / 5;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--st-line);
   background: var(--st-stone);
 }
 .storeProductStage img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .storeProductInfo {
   display: flex;
@@ -512,7 +509,7 @@
   gap: 24px;
 }
 .storeProductMeta {
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -546,7 +543,7 @@
   color: var(--st-white);
 }
 .storeDualPriceLabel {
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -557,7 +554,7 @@
   color: var(--st-lime);
 }
 .storeDualPriceValue {
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 22px;
   font-weight: 800;
 }
@@ -566,19 +563,17 @@
   color: var(--st-slate);
 }
 .storeDualPriceCell.isMember .storeDualPriceSub {
-  color: #cbd2cb;
+  color: #ffffff;
 }
 .storeConcierge {
   display: grid;
   gap: 12px;
   padding: 20px 22px;
-  border: 1px solid var(--st-line);
-  border-left: 3px solid var(--st-ink);
   background: var(--st-canvas);
 }
 .storeConciergeTitle {
   margin: 0;
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -620,7 +615,7 @@
   grid-column: 1 / -1;
 }
 .storeGuestField label {
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -631,14 +626,15 @@
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--st-line);
+  border: 1px solid var(--st-slate);
   background: var(--st-white);
   color: var(--st-ink);
   font-size: 14px;
 }
 .storeGuestField input:focus {
   border-color: var(--st-ink);
-  outline: none;
+  outline: 2px solid var(--st-ink);
+  outline-offset: 2px;
 }
 .storeGuestCheck {
   display: flex;
@@ -657,9 +653,9 @@
 .storeGuestAlert {
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid #991b1b;
-  background: #fef2f2;
-  color: #991b1b;
+  border: 1px solid #111315;
+  background: #f6f7f8;
+  color: #111315;
   font-size: 13px;
   font-weight: 600;
 }
@@ -696,7 +692,6 @@
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px;
-  border: 1px solid var(--st-line);
   background: var(--st-white);
 }
 .storeCartCard h2 {
@@ -707,7 +702,7 @@
 }
 .storeCartCard p {
   margin: 4px 0 0;
-  font-family: var(--font-tv-mono);
+  font-family: var(--body);
   font-size: 12px;
   color: var(--st-slate);
 }
@@ -726,7 +721,7 @@
 .storeQtyBtn {
   width: 34px;
   height: 34px;
-  border: 1px solid var(--st-line);
+  border: 1px solid var(--st-slate);
   background: var(--st-canvas);
   color: var(--st-ink);
   font-weight: 700;
@@ -770,4 +765,24 @@
   .storeGrid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+main.storeSurface {
+  color: #111315;
+  background: #ffffff;
+  font-family: var(--body);
+}
+.storeCardMedia:not(:has(img)) {
+  aspect-ratio: auto;
+  background: #ffffff;
+  border: 0;
+}
+.storeCardMedia:not(:has(img)) .storeStockBadge {
+  position: static;
+  display: inline-block;
+  margin: 16px 16px 0;
+}
+.storeProductShell:not(:has(.storeProductStage)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
 }

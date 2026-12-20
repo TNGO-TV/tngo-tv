@@ -1,27 +1,27 @@
 .shopShell {
-  --page: var(--shop-light-page);
-  --deep: var(--shop-light-deep);
-  --panel: var(--shop-light-deep);
-  --raised: var(--shop-light-raised);
-  --border: var(--shop-light-border);
-  --text: var(--shop-light-text);
-  --muted: var(--shop-light-muted);
-  --subdued: var(--shop-light-subdued);
+  color-scheme: light;
+  accent-color: #111315;
+  --page: #ffffff;
+  --deep: #f6f7f8;
+  --panel: #ffffff;
+  --raised: #f6f7f8;
+  --border: #4a4f55;
+  --text: #111315;
+  --muted: #4a4f55;
+  --subdued: #4a4f55;
+  --accent: #111315;
   min-height: 900px;
   background: var(--page);
   color: var(--text);
   letter-spacing: 0;
   font-family: var(--body);
 }
+.shopShell :is(input, textarea)::placeholder {
+  color: #4a4f55;
+  opacity: 1;
+  font-weight: 400;
+}
 .shopShell[data-studio] {
-  --page: #0b0c0e;
-  --deep: #0d0f12;
-  --panel: #141619;
-  --raised: #1a1d22;
-  --border: #262a30;
-  --text: #ffffff;
-  --muted: #9ca3af;
-  --subdued: #d1d5db;
   min-height: 100%;
 }
 .shopContent {
@@ -34,7 +34,7 @@
   width: 100%;
 }
 .shopContent h1 {
-  font: 800 48px/1.05 var(--display);
+  font: 800 48px/1.05 var(--body);
   letter-spacing: -1.5px;
   margin: 0;
   overflow-wrap: anywhere;
@@ -86,7 +86,7 @@
   padding: 14px 24px;
   font: 700 15px/1.2 var(--body);
   background: var(--accent);
-  color: var(--shop-dark-page);
+  color: #ffffff;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -129,8 +129,9 @@
   text-decoration: underline;
 }
 .shopShell :is(a, button, input, select):focus-visible {
-  outline: 4px solid var(--accent);
-  outline-offset: 4px;
+  outline: 2px solid #111315;
+  box-shadow: 0 0 0 4px #ffffff;
+  outline-offset: 2px;
 }
 .shopBottom {
   display: none;
@@ -311,7 +312,7 @@
     padding: 48px 20px;
   }
   .shopContent h1 {
-    font: 700 32px/1.15 var(--display);
+    font: 700 32px/1.15 var(--body);
     letter-spacing: -0.5px;
   }
   .shopBottom {
@@ -522,7 +523,7 @@
 .shopShell[data-studio] .shopTabs {
   gap: 4px;
   margin: 0 0 24px;
-  border-bottom: 1px solid var(--color-tv-line);
+  border-bottom: 1px solid #e5e7eb;
 }
 .shopShell[data-studio] .shopButton {
   min-height: 40px;
@@ -540,8 +541,8 @@
   max-width: none;
   margin: 0 0 16px;
   padding: 24px;
-  border: 1px solid var(--color-tv-line);
-  background: var(--color-tv-panel);
+  border: 1px solid #e5e7eb;
+  background: var(--panel);
 }
 .shopShell[data-studio] .shopProductForm label {
   margin: 0;
@@ -550,21 +551,21 @@
 .shopShell[data-studio] .shopImagePicker {
   width: 100%;
   min-height: 44px;
-  border: 1px solid var(--color-tv-line);
+  border: 1px solid #e5e7eb;
   border-radius: 0;
-  background: var(--color-tv-ink);
-  color: #fff;
+  background: var(--panel);
+  color: var(--text);
 }
 .shopShell[data-studio] .shopProductForm > button {
   min-height: 44px;
 }
 .shopShell[data-studio] .shopStudioRows {
-  border: 1px solid var(--color-tv-line);
-  background: var(--color-tv-panel);
+  border: 1px solid #e5e7eb;
+  background: var(--panel);
   padding: 0 24px;
 }
 .shopShell[data-studio] .shopStudioRows .shopRow {
-  border-bottom: 1px solid var(--color-tv-line);
+  border-bottom: 1px solid #e5e7eb;
 }
 .shopShell[data-studio] .shopStudioRows .shopRow:last-child {
   border-bottom: 0;
@@ -572,12 +573,12 @@
 .shopEmpty {
   margin: 0;
   padding: 40px 0;
-  color: var(--color-tv-muted);
+  color: var(--muted);
   font-size: 14px;
   text-align: center;
 }
 .shopShell[data-studio] .shopProductForm input::placeholder {
-  color: var(--color-tv-subdued);
+  color: var(--subdued);
 }
 .shopShell[data-studio] .shopTabs button {
   padding: 14px 12px 12px;

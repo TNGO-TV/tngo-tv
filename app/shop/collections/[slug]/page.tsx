@@ -112,7 +112,7 @@ export default async function ShopCollectionPage({
   return (
     <ShopShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
-      <main id="main-content" className="si-page">
+      <main id="main-content" className="si-page storeTheme">
         <header className="si-hero">
           <div className="tv-container">
             <nav className="si-breadcrumbs" aria-label="Breadcrumb">

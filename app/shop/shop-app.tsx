@@ -307,11 +307,11 @@ function ShopView({
 
   return (
     <div className={inAccount ? "" : "storePage"}>
-      <main id="main-content" className="tv-surface tv-surface-light" aria-busy={busy}>
+      <main id="main-content" className="tv-surface storeSurface storeTheme" aria-busy={busy}>
         {!inAccount ? <LoyaltyBar /> : null}
         <section className="py-10 lg:py-14">
           <div className="tv-container">
-            <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#E2E4E2] pb-6">
+            <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#E5E7EB] pb-6">
               <div>
                 <p className="storeEyebrow">
                   <span className="storeEyebrowDot" aria-hidden="true" />
@@ -353,13 +353,13 @@ function ShopView({
 
             {error ? (
               <div
-                className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#8E392C] bg-[#25120F] px-5 py-4 text-sm text-[#FFC4BA]"
+                className="mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#F6F7F8] px-5 py-4 text-sm text-[#111315]"
                 role="alert"
               >
                 <span>{error}</span>
                 <button
                   type="button"
-                  className="tv-btn-ghost"
+                  className="storeBtnGhost"
                   data-tv-focus=""
                   onClick={() => {
                     setError("");
@@ -372,14 +372,14 @@ function ShopView({
             ) : null}
 
             {privatePage && !signedIn ? (
-              <div className="mt-8 border border-tv-line bg-tv-panel p-8 text-center">
-                <p className="text-base text-[#D1D5DB]">
+              <div className="mt-8 bg-white p-8 text-center">
+                <p className="text-base text-[#333333]">
                   Sign in to view your cart and order history.
                 </p>
                 <div className="mt-5">
                   <Link
                     href={`/sign-in?return_to=${encodeURIComponent(inAccount ? "/account/orders" : `/shop/${mode}`)}`}
-                    className="tv-btn-lime"
+                    className="storeBtnPrimary"
                   >
                     Sign in
                   </Link>
@@ -396,25 +396,25 @@ function ShopView({
                         key={product.id}
                         prefetch={false}
                         href={`/shop/${encodeURIComponent(product.slug)}`}
-                        className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
+                        className="group flex flex-col bg-white transition-colors hover:underline"
                         data-tv-focus=""
                       >
-                        <div className="aspect-[4/5] w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+                        <div className="w-full">
                           {product.image ? (
                             /* eslint-disable-next-line @next/next/no-img-element */
                             <img
                               src={product.image}
                               alt={product.title}
                               loading="lazy"
-                              className="h-full w-full object-cover object-center"
+                              className="aspect-[4/5] w-full object-contain"
                             />
                           ) : null}
                         </div>
                         <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                          <h2 className="text-base font-bold text-white group-hover:text-tv-lime">
+                          <h2 className="text-base font-bold text-[#111315] group-hover:underline">
                             {product.title}
                           </h2>
-                          <p className="tv-mono text-sm font-semibold text-tv-lime">
+                          <p className="text-sm font-semibold text-[#111315]">
                             {shopMoney(product.price_minor, product.currency)}
                           </p>
                         </div>
@@ -422,9 +422,9 @@ function ShopView({
                     ))}
                   </div>
                 ) : (
-                  <div className="border border-tv-line bg-tv-panel p-8">
-                    <h2 className="text-lg font-bold text-white">No merchandise yet</h2>
-                    <p className="mt-2 text-sm text-tv-muted">
+                  <div className="bg-white p-8">
+                    <h2 className="text-lg font-bold text-[#111315]">No merchandise yet</h2>
+                    <p className="mt-2 text-sm text-[#4A4F55]">
                       TNGO gear will be listed here once it goes on sale.
                     </p>
                   </div>
@@ -434,7 +434,7 @@ function ShopView({
                   <div className="mt-8">
                     <button
                       type="button"
-                      className="tv-btn-ghost"
+                      className="storeBtnGhost"
                       data-tv-focus=""
                       onClick={async () => {
                         try {
@@ -459,19 +459,17 @@ function ShopView({
 
             {mode === "product" ? (
               <div className="storeProductShell">
-                <div>
+                {data.product?.image ? (
                   <div className="storeProductStage">
-                    {data.product?.image ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={data.product.image}
-                        alt={data.product.title}
-                        loading="eager"
-                        fetchPriority="high"
-                      />
-                    ) : null}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={data.product.image}
+                      alt={data.product.title}
+                      loading="eager"
+                      fetchPriority="high"
+                    />
                   </div>
-                </div>
+                ) : null}
                 <div className="storeProductInfo">
                   {data.product ? (
                     <>
@@ -559,7 +557,7 @@ function ShopView({
                       </div>
                     </>
                   ) : (
-                    <p className="text-sm text-[#4B534C]">Product not available.</p>
+                    <p className="text-sm text-[#4A4F55]">Product not available.</p>
                   )}
                 </div>
               </div>
@@ -590,7 +588,7 @@ function ShopView({
                             >
                               −
                             </button>
-                            <span className="tv-mono text-sm font-bold text-[#0B0D0C]">
+                            <span className="text-sm font-bold text-[#111315]">
                               {line.quantity}
                             </span>
                             <button
@@ -630,19 +628,19 @@ function ShopView({
 
                 <aside className="storeSummaryCard" aria-label="Order summary">
                   <p className="storeConciergeTitle">Order Summary</p>
-                  <div className="flex items-baseline justify-between gap-4 border-b border-[#D8DCD2] pb-4">
-                    <span className="text-sm text-[#4B534C]">Estimated Total</span>
-                    <span className="tv-mono text-2xl font-extrabold text-[#0B0D0C]">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-[#E5E7EB] pb-4">
+                    <span className="text-sm text-[#4A4F55]">Estimated Total</span>
+                    <span className="text-2xl font-extrabold text-[#111315]">
                       {shopMoney(total)}
                     </span>
                   </div>
-                  <p className="tv-mono text-xs font-bold text-[#4B534C]">
+                  <p className="text-xs font-bold text-[#4A4F55]">
                     Est. Loyalty Points Earned:{" "}
-                    <strong className="text-[#0B0D0C]">
+                    <strong className="text-[#111315]">
                       +{Math.floor((total / 100) * 10)} pts
                     </strong>
                   </p>
-                  <p className="text-xs leading-relaxed text-[#4B534C]">
+                  <p className="text-xs leading-relaxed text-[#4A4F55]">
                     Fast, respectful checkout via TNGO Group Pay. Shipping and any applicable FFL
                     transfer details are confirmed clearly before payment.
                   </p>
@@ -682,11 +680,11 @@ function ShopView({
                   orders.map((order) => (
                     <article
                       key={order.id}
-                      className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
+                      className="flex flex-wrap items-center justify-between gap-4 bg-white p-5"
                     >
                       <div>
-                        <h2 className="text-base font-bold text-white">Order {order.id}</h2>
-                        <p className="tv-mono mt-1 text-xs text-tv-muted">
+                        <h2 className="text-base font-bold text-[#111315]">Order {order.id}</h2>
+                        <p className="mt-1 text-xs text-[#4A4F55]">
                           {order.status.replaceAll("_", " ")} ·{" "}
                           {shopMoney(order.amount_minor, order.currency)}
                         </p>
@@ -694,7 +692,7 @@ function ShopView({
                       <Link
                         prefetch={false}
                         href={`/shop/orders/${encodeURIComponent(order.id)}`}
-                        className="tv-btn-ghost"
+                        className="storeBtnGhost"
                         data-tv-focus=""
                       >
                         View Order
@@ -702,7 +700,7 @@ function ShopView({
                     </article>
                   ))
                 ) : (
-                  <div className="border border-tv-line bg-tv-panel p-8 text-center text-sm text-tv-muted">
+                  <div className="bg-white p-8 text-center text-sm text-[#4A4F55]">
                     No orders yet.
                   </div>
                 )}
@@ -716,18 +714,18 @@ function ShopView({
                     {lines.map((line) => (
                       <article
                         key={line.product_id}
-                        className="flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-5"
+                        className="flex flex-wrap items-center justify-between gap-4 bg-white p-5"
                       >
                         <div>
-                          <h2 className="text-base font-bold text-white">{line.title}</h2>
-                          <p className="tv-mono mt-1 text-xs text-tv-muted">
+                          <h2 className="text-base font-bold text-[#111315]">{line.title}</h2>
+                          <p className="mt-1 text-xs text-[#4A4F55]">
                             Qty {line.quantity} · {shopMoney(line.price_minor * line.quantity)}
                           </p>
                         </div>
                         <Link
                           prefetch={false}
                           href="/shop"
-                          className="tv-btn-ghost"
+                          className="storeBtnGhost"
                           data-tv-focus=""
                         >
                           Shop
@@ -738,28 +736,26 @@ function ShopView({
                 ) : null}
 
                 {data.order ? (
-                  <dl className="grid grid-cols-1 gap-4 border border-tv-line bg-tv-panel p-6 sm:grid-cols-3">
+                  <dl className="grid grid-cols-1 gap-4 bg-white p-6 sm:grid-cols-3">
                     <div>
-                      <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                      <dt className="text-[11px] uppercase tracking-wider text-[#4A4F55]">
                         STATUS
                       </dt>
-                      <dd className="mt-1 text-base font-bold text-white">
+                      <dd className="mt-1 text-base font-bold text-[#111315]">
                         {data.order.status.replaceAll("_", " ")}
                       </dd>
                     </div>
                     <div>
-                      <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
-                        TOTAL
-                      </dt>
-                      <dd className="tv-mono mt-1 text-base font-bold text-tv-lime">
+                      <dt className="text-[11px] uppercase tracking-wider text-[#4A4F55]">TOTAL</dt>
+                      <dd className="mt-1 text-base font-bold text-[#111315]">
                         {shopMoney(data.order.amount_minor, data.order.currency)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                      <dt className="text-[11px] uppercase tracking-wider text-[#4A4F55]">
                         REFUNDED
                       </dt>
-                      <dd className="tv-mono mt-1 text-base font-bold text-white">
+                      <dd className="mt-1 text-base font-bold text-[#111315]">
                         {shopMoney(data.order.refunded_minor, data.order.currency)}
                       </dd>
                     </div>
@@ -770,7 +766,7 @@ function ShopView({
                   {data.order?.checkout_key ? (
                     <button
                       type="button"
-                      className="tv-btn-lime"
+                      className="storeBtnPrimary"
                       data-tv-focus=""
                       disabled={busy || !signedIn || !data.scope}
                       onClick={() => void checkout()}
@@ -778,7 +774,12 @@ function ShopView({
                       Complete Checkout
                     </button>
                   ) : (
-                    <Link prefetch={false} href="/shop" className="tv-btn-lime" data-tv-focus="">
+                    <Link
+                      prefetch={false}
+                      href="/shop"
+                      className="storeBtnPrimary"
+                      data-tv-focus=""
+                    >
                       Back to Shop
                     </Link>
                   )}

@@ -153,18 +153,18 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
   return (
     <div>
       {/* ACTION BAR */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border border-[#e2e4e2] bg-white rounded-lg p-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border border-[#E5E7EB] bg-white rounded-lg p-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="scms-pill">
             {loading ? "Loading…" : `${meta.status.toUpperCase()} · v${meta.version}`}
           </span>
           {notice ? (
-            <span role="status" className="text-xs font-semibold text-[#4b5700]">
+            <span role="status" className="text-xs font-semibold text-[#111315]">
               {notice}
             </span>
           ) : null}
           {error ? (
-            <span role="alert" className="text-xs font-semibold text-red-400">
+            <span role="alert" className="text-xs font-semibold text-[#111315]">
               {error}
             </span>
           ) : null}
@@ -221,12 +221,12 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
               <div className="scms-panelHead">
                 <div>
                   <h2 className="text-xl font-bold text-[#333333]">01 · Announcement Bar</h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     Top promotional strip across shop.tngo.tv (free shipping, member discounts,
                     limited drops).
                   </p>
                 </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-[#4b5700]">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111315]">
                   <input
                     type="checkbox"
                     checked={cms.announcement.enabled}
@@ -300,7 +300,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                     }
                   >
                     <option value="obsidian">Obsidian Dark (Luxury Default)</option>
-                    <option value="lime">TNGO Lime (#C8E600 High Impact)</option>
+                    <option value="lime">TNGO Lime on Charcoal</option>
                     <option value="stone">Warm Alabaster Stone</option>
                   </select>
                 </label>
@@ -313,7 +313,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
               <div className="scms-panelHead">
                 <div>
                   <h2 className="text-xl font-bold text-[#333333]">02 · Flagship Hero Campaign</h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     Controls the architectural opening stage on shop.tngo.tv. Images auto-optimize
                     to crisp WebP with zero cropping.
                   </p>
@@ -436,7 +436,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                       <p className="text-xs font-bold text-[#333333]">
                         Hero Campaign Image (Zero Crop)
                       </p>
-                      <p className="text-[11px] text-[#636965]">
+                      <p className="text-[11px] text-[#4A4F55]">
                         Drop any raw PNG, JPG or WebP — auto-compressed in your browser.
                       </p>
                     </div>
@@ -463,14 +463,14 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                       <img
                         src={cms.hero.imageUrl}
                         alt={cms.hero.imageAlt}
-                        className="h-20 w-36 border border-[#e2e4e2] bg-[#f7f7f7] object-contain"
+                        className="h-20 w-36 border border-[#E5E7EB] bg-[#F6F7F8] object-contain"
                       />
                       <button
                         type="button"
                         onClick={() =>
                           setCms((prev) => ({ ...prev, hero: { ...prev.hero, imageUrl: "" } }))
                         }
-                        className="text-xs text-red-400 underline"
+                        className="text-xs text-[#111315] underline"
                       >
                         Remove image
                       </button>
@@ -488,7 +488,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                   <h2 className="text-xl font-bold text-[#333333]">
                     03 · Shop by Department Tiles
                   </h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     Toggle, rename, or attach photography to each department filter card.
                   </p>
                 </div>
@@ -497,7 +497,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                 {cms.departments.map((dept, idx) => (
                   <div key={dept.id} className="scms-cardItem">
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="tv-mono text-xs font-bold text-[#4b5700]">
+                      <span className="text-xs font-bold text-[#111315]">
                         DEPT 0{idx + 1} · {dept.title}
                       </span>
                       <label className="flex items-center gap-2 text-xs text-[#333333]">
@@ -556,7 +556,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                         <button
                           type="button"
                           onClick={() => updateDept(idx, { imageUrl: "" })}
-                          className="text-xs text-red-400 underline"
+                          className="text-xs text-[#111315] underline"
                         >
                           Remove photo
                         </button>
@@ -573,12 +573,12 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
               <div className="scms-panelHead">
                 <div>
                   <h2 className="text-xl font-bold text-[#333333]">04 · TNGO Collabs Spotlight</h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     Editorial showcase for custom Cerakote builds, monthly kit boxes, and partner
                     drops.
                   </p>
                 </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-[#4b5700]">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111315]">
                   <input
                     type="checkbox"
                     checked={cms.collabs.enabled}
@@ -685,12 +685,12 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
               <div className="scms-panelHead">
                 <div>
                   <h2 className="text-xl font-bold text-[#333333]">05 · Featured Drops Shelf</h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     Pin up to 4 flagship products at the top of the storefront. Leave empty to
                     auto-feature newest stock.
                   </p>
                 </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-[#4b5700]">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111315]">
                   <input
                     type="checkbox"
                     checked={cms.featuredShelf.enabled}
@@ -734,7 +734,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                   </label>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs font-bold text-[#525754]">
+                  <p className="mb-2 text-xs font-bold text-[#4A4F55]">
                     Pin Products ({cms.featuredShelf.productSlugs.length} selected)
                   </p>
                   {products.length > 0 ? (
@@ -763,7 +763,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#636965]">
+                    <p className="text-xs text-[#4A4F55]">
                       Add products in the Products &amp; Inventory tab first to pin specific items.
                     </p>
                   )}
@@ -779,12 +779,12 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                   <h2 className="text-xl font-bold text-[#333333]">
                     06 · Upsell &amp; Cross-Sell Engine
                   </h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     Powers &ldquo;Complete Your Rig&rdquo; upsell cards on Product Detail pages,
                     Cart, and Homepage + the Free Express Shipping progress bar.
                   </p>
                 </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-[#4b5700]">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111315]">
                   <input
                     type="checkbox"
                     checked={cms.upsell.enabled}
@@ -850,7 +850,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                   />
                 </label>
                 <div>
-                  <p className="mb-2 text-xs font-bold text-[#525754]">
+                  <p className="mb-2 text-xs font-bold text-[#4A4F55]">
                     Pin Upsell Products ({cms.upsell.productSlugs.length} selected)
                   </p>
                   {products.length > 0 ? (
@@ -879,7 +879,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#636965]">
+                    <p className="text-xs text-[#4A4F55]">
                       Add products in Products &amp; Inventory to pin custom upsells (auto-fills
                       from in-stock catalogue when empty).
                     </p>
@@ -896,7 +896,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                   <h2 className="text-xl font-bold text-[#333333]">
                     07 · Storefront Trust Standards
                   </h2>
-                  <p className="mt-1 text-xs text-[#525754]">
+                  <p className="mt-1 text-xs text-[#4A4F55]">
                     The 3 architectural value pillars displayed at the bottom of shop.tngo.tv.
                   </p>
                 </div>
@@ -947,7 +947,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
       {/* LIVE STOREFRONT PREVIEW */}
       {showPreview ? (
         <div className="scms-previewFrame">
-          <div className="border-b border-[#222824] bg-[#0e110f] px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#4b5700]">
+          <div className="border-b border-[#333333] bg-[#111315] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#C6D92C]">
             LIVE DRAFT PREVIEW · SHOP.TNGO.TV
           </div>
           <StoreHomepage cms={cms} products={products} />

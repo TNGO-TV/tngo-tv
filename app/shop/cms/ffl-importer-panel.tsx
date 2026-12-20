@@ -95,52 +95,55 @@ export function FflImporterPanel() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6 text-[#333333]">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-5">
         <div>
-          <p className="tv-mono text-xs font-bold tracking-widest text-[#4b5700]">
+          <p className="text-xs font-bold tracking-widest text-[#111315]">
             OWNED US FFL DIRECTORY · ZERO MONTHLY SAAS FEE
           </p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#333333]">
             Monthly ATF FFL Database Importer
           </h2>
-          <p className="mt-1 text-sm text-[#525754]">
+          <p className="mt-1 text-sm text-[#4A4F55]">
             Drop the official ATF monthly FFL CSV/TXT file (or your custom dealer CSV). Retail
             transfer-eligible Types 01/02/07/08/09 are automatically filtered, deduplicated, and
             published live to the dealer map.
           </p>
         </div>
-        <Link href="/shop/dealers" className="tv-btn-ghost !min-h-[38px] !text-xs">
+        <Link
+          href="/shop/dealers"
+          className="scms-tab inline-flex items-center !min-h-[38px] !text-xs"
+        >
           Open Live Dealer Map ↗
         </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
+        <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
             Active Dealers
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#333333]">
             {stats ? stats.totalActive.toLocaleString() : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
+        <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
             States Covered
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#4b5700]">
+          <p className="mt-1 text-2xl font-extrabold text-[#111315]">
             {stats ? stats.stateCount : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
+        <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
             FFL On File
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#333333]">
             {stats ? stats.onFileCount.toLocaleString() : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-[#e2e4e2] bg-white p-4">
-          <p className="tv-mono text-[10px] font-bold uppercase tracking-wider text-[#636965]">
+        <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
             Preferred FFLs
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#333333]">
@@ -149,19 +152,19 @@ export function FflImporterPanel() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-dashed border-[#cfd3cf] bg-white p-6">
+      <div className="rounded-xl border border-dashed border-[#4A4F55] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-bold text-[#333333]">
               Select ATF Monthly File (.csv or .txt)
             </p>
-            <p className="mt-1 text-xs text-[#525754]">
+            <p className="mt-1 text-xs text-[#4A4F55]">
               Supports official ATF columns (LIC_REGN..LIC_SEQN, LICENSE_NAME, BUSINESS_NAME,
               PREMISE_*) and simplified CSVs (license_number, business_name, street, city, state,
               zip, phone, latitude, longitude, ffl_on_file, preferred).
             </p>
           </div>
-          <label className="tv-btn-lime cursor-pointer !min-h-[40px] !text-xs">
+          <label className="scms-tab inline-flex items-center cursor-pointer !min-h-[40px] !text-xs">
             Choose ATF CSV / TXT
             <input
               type="file"
@@ -178,14 +181,14 @@ export function FflImporterPanel() {
         </div>
 
         {statusNote ? (
-          <p className="mt-4 rounded-lg border border-[#c8d68a] bg-[#f5f9e6] px-4 py-3 text-xs font-semibold text-[#3b4600]">
+          <p className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F6F7F8] px-4 py-3 text-xs font-semibold text-[#111315]">
             {statusNote}
           </p>
         ) : null}
 
         {parsed && parsed.dealers.length > 0 ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <span className="text-xs text-[#525754]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-4">
+            <span className="text-xs text-[#4A4F55]">
               File: <strong>{parsed.fileName}</strong> ·{" "}
               <strong>{parsed.dealers.length.toLocaleString()}</strong> dealers queued
             </span>
@@ -193,7 +196,7 @@ export function FflImporterPanel() {
               type="button"
               disabled={importing}
               onClick={() => void runImport()}
-              className="tv-btn-lime !min-h-[40px] !text-xs"
+              className="scms-tab inline-flex items-center !min-h-[40px] !text-xs"
             >
               {importing
                 ? `Importing ${progress.done.toLocaleString()} / ${progress.total.toLocaleString()}…`

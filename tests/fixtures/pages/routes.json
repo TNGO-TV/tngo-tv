@@ -479,6 +479,10 @@
       "route": "/sign-up",
       "source": "app/sign-up/page.tsx"
     },
+    "/store": {
+      "route": "/store",
+      "source": "app/store/page.tsx"
+    },
     "/studio": {
       "route": "/studio",
       "source": "app/studio/page.tsx"
