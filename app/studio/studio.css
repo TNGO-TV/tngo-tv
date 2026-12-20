@@ -1,22 +1,18 @@
 /* Studio Overview (/studio) and shared Studio page parts — Tervory Pay crisp light + TNGO Logo Charcoal (#333333). */
 .studioShell {
-  --studio-bg: #f7f7f7;
+  --studio-bg: #f6f7f8;
   --studio-panel: #ffffff;
-  --studio-raised: #f2f4f2;
+  --studio-raised: #f6f7f8;
   --studio-line: #e2e4e2;
-  --studio-muted: #525754;
-  --studio-subdued: #636965;
-  --studio-green: #4b5700;
+  --studio-muted: #333333;
+  --studio-subdued: #626870;
+  --studio-green: #111315;
   --studio-red: #991b1b;
   --studio-mono: var(--body);
   min-height: 100vh;
   background: var(--studio-bg);
   color: #333333;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
 }
 .studioMain {
   min-width: 0;
@@ -87,8 +83,8 @@
 }
 .studioHeaderActions a:hover {
   border-color: #333333;
-  background: #f2f4f2;
-  color: #222222;
+  background: #f6f7f8;
+  color: #111315;
 }
 .studioHeaderActions button,
 .studioSetup button,
@@ -103,8 +99,8 @@
 .studioSetup button:hover:not(:disabled),
 .createPanel button:hover:not(:disabled),
 .playbackTestButton:hover:not(:disabled) {
-  background: #222222;
-  border-color: #222222;
+  background: #111315;
+  border-color: #111315;
 }
 .studioHeaderActions button:disabled,
 .studioSetup button:disabled,
@@ -114,7 +110,7 @@
   cursor: not-allowed;
 }
 .studioShell :is(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid #4b5700;
+  outline: 2px solid #111315;
   outline-offset: 2px;
 }
 
@@ -157,9 +153,9 @@
   color: #991b1b;
 }
 .studioAlert.success {
-  border-color: #d4e09b;
-  background: #f5f9e6;
-  color: #3b4600;
+  border-color: #333333;
+  background: #f6f7f8;
+  color: #111315;
 }
 
 /* First run */
@@ -214,7 +210,6 @@
   border: 1px solid var(--studio-line);
   border-radius: 10px;
   background: var(--studio-panel);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .studioMetrics article:first-child {
   background: #333333;
@@ -264,7 +259,6 @@
   border: 1px solid var(--studio-line);
   border-radius: 10px;
   background: var(--studio-panel);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .studioGrid > .studioPanel {
   align-self: stretch;
@@ -303,7 +297,7 @@
   padding: 24px;
   border: 1px dashed #cfd3cf;
   border-radius: 8px;
-  background: #f7f7f7;
+  background: #f6f7f8;
   text-align: center;
   color: var(--studio-muted);
   font-size: 14px;
@@ -365,7 +359,7 @@
   padding: 5px 9px;
   border: 1px solid #cfd3cf;
   border-radius: 6px;
-  background: #f2f4f2;
+  background: #f6f7f8;
   color: #333333;
   font-family: var(--studio-mono);
   font-size: 12px;
@@ -380,9 +374,9 @@
 .destinationList i.ready,
 .destinationList i.connected,
 .channelRegistry i {
-  border-color: #c8d68a;
-  background: #f5f9e6;
-  color: #3b4600;
+  border-color: #333333;
+  background: #f6f7f8;
+  color: #111315;
 }
 
 /* Create programme */
@@ -413,7 +407,7 @@
 .createPanel input:focus,
 .createPanel select:focus,
 .createPanel textarea:focus {
-  border-color: #4b5700;
+  border-color: #111315;
 }
 .createPanel textarea {
   resize: vertical;
@@ -458,7 +452,7 @@
 .destinationMark.tngo {
   background: #c6d92c;
   border-color: #c6d92c;
-  color: #222222;
+  color: #111315;
 }
 .destinationMark.youtube {
   background: #b91c1c;
@@ -473,8 +467,8 @@
   border-color: #7e22ce;
 }
 .destinationMark.x {
-  background: #222222;
-  border-color: #222222;
+  background: #111315;
+  border-color: #111315;
 }
 .destinationList article > div:nth-child(2),
 .channelRegistry article > div {
@@ -648,7 +642,7 @@
 }
 .studioNeedsAction a:hover {
   border-color: #333333;
-  background: #f2f4f2;
+  background: #f6f7f8;
 }
 .studioNeedsAction strong {
   font-size: 20px;
@@ -722,12 +716,12 @@
   font: 400 15px/1.5 var(--body);
   text-transform: none;
   letter-spacing: 0;
-  color: #525754;
+  color: #333333;
   margin: 8px 0 0;
 }
 .studioOverviewNote {
   font-size: 14px;
-  color: #525754;
+  color: #333333;
   margin: 0 0 24px;
 }
 .studioShell :is(th, td) {

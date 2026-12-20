@@ -282,7 +282,7 @@ export function HomepageSlotsPanel() {
             fontWeight: 800,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "#4b5700",
+            color: "#111315",
           }}
         >
           AUTO-WEBP &amp; VIDEO SLOTS · ZERO CROPPING
@@ -302,9 +302,9 @@ export function HomepageSlotsPanel() {
             padding: "10px 14px",
             borderRadius: 8,
             marginBottom: 14,
-            background: "rgba(200,230,0,0.12)",
-            border: "1px solid rgba(200,230,0,0.4)",
-            color: "#e4f56b",
+            background: "#f6f7f8",
+            border: "1px solid #333333",
+            color: "#111315",
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -341,7 +341,7 @@ export function HomepageSlotsPanel() {
             >
               <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
                 <strong style={{ fontSize: 12, color: "#333333" }}>{spec.label}</strong>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "#4b5700" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#111315" }}>
                   {spec.ratio}
                 </span>
               </div>
@@ -355,7 +355,7 @@ export function HomepageSlotsPanel() {
                     width: "100%",
                     height: 96,
                     objectFit: "contain",
-                    background: "#f7f7f7",
+                    background: "#f6f7f8",
                     borderRadius: 6,
                     border: "1px solid var(--color-tv-line)",
                   }}
@@ -369,7 +369,7 @@ export function HomepageSlotsPanel() {
                     width: "100%",
                     height: 96,
                     objectFit: "contain",
-                    background: "#f7f7f7",
+                    background: "#f6f7f8",
                     borderRadius: 6,
                     border: "1px solid var(--color-tv-line)",
                   }}
@@ -379,13 +379,13 @@ export function HomepageSlotsPanel() {
                   style={{
                     height: 96,
                     borderRadius: 6,
-                    border: "1px solid rgba(200,230,0,0.4)",
-                    background: "#f7f7f7",
+                    border: "1px solid #333333",
+                    background: "#f6f7f8",
                     display: "grid",
                     placeItems: "center",
                     fontSize: 11,
                     fontWeight: 700,
-                    color: "#4b5700",
+                    color: "#111315",
                     padding: "0 8px",
                     textAlign: "center",
                   }}
@@ -454,7 +454,7 @@ export function HomepageSlotsPanel() {
                       fontSize: 11,
                       borderRadius: 6,
                       border: "1px solid var(--color-tv-line)",
-                      background: "#f7f7f7",
+                      background: "#f6f7f8",
                       color: "#333333",
                     }}
                   />

@@ -1,0 +1,148 @@
+name: Release security audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_mobsf:
+        description: Build and statically inspect a release-mode Android APK
+        type: boolean
+        default: true
+      run_zap:
+        description: Check fixed anonymous responses and analyze them offline with ZAP
+        type: boolean
+        default: true
+      run_k6:
+        description: Benchmark the isolated loopback fixture
+        type: boolean
+        default: true
+      k6_profile:
+        description: Synthetic traffic profile; never targets the public site
+        type: choice
+        options: [smoke, load_500, stress_2000]
+        default: smoke
+
+permissions:
+  contents: read
+
+jobs:
+  mobsf-masvs:
+    if: inputs.run_mobsf
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
+      EXPO_PUBLIC_TRIGGER_ISSUER: https://customer-auth.tervory.com
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: "404840740061972995"
+      EXPO_PUBLIC_TRIGGER_ORG_ID: "466967818264006861032333092885"
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install root and mobile dependencies
+        run: |
+          npm run install:ci
+          npm --prefix mobile ci
+      - name: Build an audit APK with disposable signing
+        run: |
+          npm --prefix mobile run prebuild -- --platform android --clean
+          keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/audit.p12" \
+            -alias audit -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass audit-only -keypass audit-only -dname "CN=Temporary audit build"
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          path = Path("mobile/android/app/src/main/AndroidManifest.xml")
+          xml = path.read_text()
+          if 'android:debuggable=' not in xml:
+              if xml.count("<application ") != 1:
+                  raise SystemExit("Generated manifest does not contain one application")
+              path.write_text(xml.replace("<application ", '<application android:debuggable="false" ', 1))
+          PYTHON
+          cd mobile/android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/audit.p12" \
+            -Pandroid.injected.signing.store.password=audit-only \
+            -Pandroid.injected.signing.key.alias=audit \
+            -Pandroid.injected.signing.key.password=audit-only
+      - name: Verify Android binary
+        run: |
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          AAPT2="$build_tools/aapt2" ZIPALIGN="$build_tools/zipalign" \
+            bash scripts/security/verify-android-binary.sh mobile/android/app/build/outputs/apk/release/app-release.apk
+      - name: Run static MobSF assessment
+        run: |
+          bash scripts/security/mobsf-scan.sh \
+            mobile/android/app/build/outputs/apk/release/app-release.apk \
+            "$RUNNER_TEMP/mobsf-private" "$RUNNER_TEMP/mobsf-summary"
+      - name: Archive the redacted assessment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobsf-static-summary
+          path: ${{ runner.temp }}/mobsf-summary/
+          if-no-files-found: ignore
+
+  owasp-zap-passive:
+    if: inputs.run_zap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Check offline response contracts
+        run: node scripts/security/passive-response-checks.mjs
+      - name: Capture fixed ordinary responses and run offline ZAP passive analysis
+        run: bash scripts/security/owasp-zap-api-scan.sh --passive-capture "$RUNNER_TEMP/passive-summary"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: passive-response-and-zap-summary
+          path: ${{ runner.temp }}/passive-summary/
+          if-no-files-found: ignore
+
+  k6-scale:
+    if: inputs.run_k6
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "1.8.3"
+      - name: Benchmark the disposable loopback fixture
+        env:
+          K6_PROFILE: ${{ inputs.k6_profile }}
+        run: |
+          case "$K6_PROFILE" in
+            smoke) profile=--smoke ;;
+            load_500) profile=--load ;;
+            stress_2000) profile=--stress ;;
+            *) exit 2 ;;
+          esac
+          node scripts/load/run-synthetic-scale.mjs "$profile" "$RUNNER_TEMP/k6-summary.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-synthetic-summary
+          path: |
+            ${{ runner.temp }}/k6-summary.json
+            ${{ runner.temp }}/k6-summary.html
+          if-no-files-found: ignore

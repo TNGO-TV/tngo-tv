@@ -192,7 +192,7 @@ export async function ArticleFrame({
             {/* MAIN EDITORIAL COLUMN */}
             <div className="min-w-0 lg:col-span-8">
               {/* Top Meta & Sponsor Strip */}
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-tv-line pb-4">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Link prefetch={false} href="/news" className="tv-btn-ghost">
                     ← Newsroom
@@ -231,7 +231,7 @@ export async function ArticleFrame({
                     {article.blurb}
                   </p>
                 ) : null}
-                <div className="tv-mono mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-tv-line py-3 text-xs text-tv-muted">
+                <div className="tv-mono mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-xs text-tv-muted">
                   <span className="font-semibold text-white">TNGO.TV EDITORIAL DESK</span>
                   <span aria-hidden="true">·</span>
                   <time dateTime={article.editionDate}>
@@ -272,7 +272,7 @@ export async function ArticleFrame({
                     <figcaption className="nw-lead-caption">
                       <span>{article.imageAlt || article.headline}</span>
                       {article.imageCredit ? (
-                        <span className="tv-mono text-[10px] uppercase tracking-wider text-tv-lime">
+                        <span className="tv-mono text-xs uppercase tracking-wider text-tv-lime">
                           {article.imageCredit}
                         </span>
                       ) : null}
@@ -288,7 +288,7 @@ export async function ArticleFrame({
 
               {/* Brand Spotlight Review Film & Channel Link */}
               {review ? (
-                <section className="mt-10 border border-tv-line bg-tv-panel p-6">
+                <section className="mt-10">
                   <div className="tv-mono mb-3 text-xs font-semibold uppercase tracking-wider text-tv-lime">
                     REVIEW FILM
                   </div>
@@ -305,7 +305,7 @@ export async function ArticleFrame({
               ) : null}
 
               {spotlight?.brandHref ? (
-                <div className="mt-8 flex flex-wrap gap-3 border-t border-tv-line pt-6">
+                <div className="mt-8 flex flex-wrap gap-3 pt-6">
                   {review ? (
                     <Link
                       prefetch={false}
@@ -362,14 +362,14 @@ export async function ArticleFrame({
                             ) : null}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="tv-mono block text-[10px] font-semibold uppercase tracking-wider text-tv-lime">
+                            <span className="tv-mono block text-xs font-semibold uppercase tracking-wider text-tv-lime">
                               {seriesTitle(item.series)}
                             </span>
-                            <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:text-tv-lime">
+                            <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:underline">
                               {item.headline}
                             </h3>
                             <time
-                              className="tv-mono mt-1 block text-[11px] text-tv-muted"
+                              className="tv-mono mt-1 block text-xs text-tv-muted"
                               dateTime={item.editionDate}
                             >
                               {displayEditionDate(item.editionDate)}
@@ -404,7 +404,7 @@ export async function ArticleFrame({
 
       {/* 3. MORE FROM TNGO NEWS (Always Balanced 3-Column Strip) */}
       {related.length > 0 ? (
-        <section className="border-t border-tv-line bg-tv-ink py-12">
+        <section className="bg-tv-ink py-12">
           <div className="tv-container">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -425,9 +425,9 @@ export async function ArticleFrame({
                   prefetch={false}
                   key={item.slug}
                   href={articlePath(item.slug)}
-                  className="group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
+                  className="group flex flex-col"
                 >
-                  <div className="aspect-video w-full overflow-hidden border-b border-tv-line bg-tv-ink">
+                  <div className="aspect-video w-full overflow-hidden bg-tv-ink">
                     {hasNewsPhoto(item) ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -440,12 +440,12 @@ export async function ArticleFrame({
                       />
                     ) : null}
                   </div>
-                  <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                  <div className="flex flex-1 flex-col justify-between gap-3 pt-4">
                     <div>
-                      <span className="tv-mono block text-[10px] font-semibold uppercase tracking-wider text-tv-lime">
+                      <span className="tv-mono block text-xs font-semibold uppercase tracking-wider text-tv-lime">
                         {seriesTitle(item.series)}
                       </span>
-                      <h3 className="mt-1.5 text-base font-bold leading-snug text-white group-hover:text-tv-lime">
+                      <h3 className="mt-1.5 text-base font-bold leading-snug text-white group-hover:underline">
                         {item.headline}
                       </h3>
                     </div>

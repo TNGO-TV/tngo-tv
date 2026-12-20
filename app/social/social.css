@@ -28,7 +28,7 @@
 }
 
 .sx :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--sc-lime);
+  outline: 2px solid var(--sc-accent-ink);
   outline-offset: 2px;
 }
 
@@ -374,7 +374,7 @@
 
 .sx .sx-tabs.chips button.active {
   border-color: var(--sc-accent-ink);
-  background: rgba(200, 230, 0, 0.1);
+  background: var(--sc-surface-2);
   color: var(--sc-accent-ink);
 }
 
@@ -554,7 +554,7 @@
   border: 1px solid var(--sc-border-strong, #363c45);
   background: var(--sc-surface, #141619);
   color: var(--sc-ink, #fff);
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: var(--body);
 }
 
 .sx-modal.wide {
@@ -694,7 +694,7 @@
 .sx :is(input, textarea, select):focus,
 .sx-modal :is(input, textarea, select):focus {
   outline: none;
-  border-color: var(--sc-lime, #c8e600);
+  border-color: var(--sc-accent-ink);
 }
 
 .sx-formActions {
@@ -728,11 +728,11 @@
 }
 
 .sx-reason:has(input:checked) {
-  border-color: var(--sc-lime, #c8e600);
+  border-color: var(--sc-accent-ink);
 }
 
 .sx-reason input {
-  accent-color: #c8e600;
+  accent-color: #c6d92c;
 }
 
 .sx-blockRow {
@@ -763,9 +763,9 @@
 }
 
 .sx-modal .sx-btn.primary {
-  background: #c8e600;
-  border-color: #c8e600;
-  color: #0b0c0e;
+  background: #c6d92c;
+  border-color: #c6d92c;
+  color: #111315;
 }
 
 .sx-modal .sx-btn.danger {
@@ -1463,7 +1463,7 @@
   gap: 12px;
   padding: 14px 24px;
   border-top: 1px solid var(--sc-border);
-  background: rgba(200, 230, 0, 0.06);
+  background: var(--sc-surface-2);
   color: var(--sc-accent-ink);
   font-size: 14px;
   font-weight: 700;
@@ -1713,7 +1713,7 @@
 }
 
 .sx-notice[data-unread="true"] {
-  background: rgba(200, 230, 0, 0.04);
+  background: #f6f7f8;
 }
 
 .sx-noticeText {
@@ -1813,7 +1813,7 @@
 }
 
 .sx .sx-switch:checked {
-  background: rgba(200, 230, 0, 0.15);
+  background: #f6f7f8;
   border-color: var(--sc-accent-ink);
 }
 
@@ -1856,12 +1856,13 @@
   gap: 8px;
   margin-bottom: 20px;
   padding: 16px;
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  background: rgba(250, 204, 21, 0.06);
+  border-left: 3px solid #c6d92c;
+  background: #111315;
+  color: #ffffff;
 }
 
 .sx-warning strong {
-  color: #fde68a;
+  color: #ffffff;
 }
 
 /* Messages */
@@ -2330,7 +2331,7 @@
 
 .sx-range input {
   width: 100%;
-  accent-color: #c8e600;
+  accent-color: #c6d92c;
 }
 
 .sx-range output {
@@ -2343,7 +2344,7 @@
 .sx-meter {
   width: 100%;
   height: 8px;
-  accent-color: #c8e600;
+  accent-color: #c6d92c;
 }
 
 .sx-sourceButtons {
@@ -2380,12 +2381,12 @@
 
 .sx-storyView {
   --sc-danger-ink: #fca5a5;
-  --sc-ink: #f4f5ef;
-  --sc-soft: #f4f5ef;
+  --sc-ink: #ffffff;
+  --sc-soft: #ffffff;
   --sc-muted: #dfe3dc;
   --sc-accent-ink: #c6d92c;
-  --sc-surface: #111412;
-  color: #f4f5ef;
+  --sc-surface: #111315;
+  color: #ffffff;
   background: #0b0d0c;
   padding: 16px;
   display: grid;
@@ -2808,7 +2809,7 @@
   overflow: hidden;
 }
 .sp-logo[data-surface="light"] {
-  background: #f4f5ef;
+  background: #ffffff;
 }
 .sp-logo img {
   width: 100%;
@@ -2925,7 +2926,7 @@
   background: #0b0d0c;
   border: 1px solid #2e3430;
   border-radius: 10px;
-  color: #f4f5ef;
+  color: #ffffff;
 }
 .sp-join > span {
   flex: 1;
@@ -2965,7 +2966,7 @@
   padding: 0;
   margin: 0;
   background: #0b0d0c;
-  color: #f4f5ef;
+  color: #ffffff;
 }
 .sp-viewer::backdrop {
   background: #0b0d0c;
@@ -3160,12 +3161,12 @@
 
 .sx-storyView {
   --sc-danger-ink: #fca5a5;
-  --sc-ink: #f4f5ef;
-  --sc-soft: #f4f5ef;
+  --sc-ink: #ffffff;
+  --sc-soft: #ffffff;
   --sc-muted: #dfe3dc;
   --sc-accent-ink: #c6d92c;
-  --sc-surface: #111412;
-  color: #f4f5ef;
+  --sc-surface: #111315;
+  color: #ffffff;
   background: #0b0d0c;
   padding: 16px;
   position: fixed;
@@ -3178,7 +3179,7 @@
   border: 0;
   padding: 16px;
   background: #0b0d0c;
-  color: #f4f5ef;
+  color: #ffffff;
   overflow: auto;
   z-index: 200;
 }
@@ -3209,7 +3210,7 @@
   height: 44px;
   border: 1px solid #262b27;
   background: #151816;
-  color: #f4f5ef;
+  color: #ffffff;
   display: grid;
   place-items: center;
   z-index: 2;
@@ -3291,14 +3292,14 @@
 /* Unified messaging: this stylesheet owns every sx-message* class. */
 .sx-messageWorkspace,
 .sx-messageDialog {
-  --sc-ink: #141618;
-  --sc-muted: #50575b;
+  --sc-ink: #111315;
+  --sc-muted: #333333;
   --sc-border: #c2c8cb;
   --sc-surface: #ffffff;
-  --sc-surface-2: #f5f6f4;
-  --sc-lime: #4b5700;
+  --sc-surface-2: #f6f7f8;
+  --sc-lime: #111315;
   --sc-lime-ink: #111315;
-  color: #141618;
+  color: #111315;
   background: #ffffff;
   font-family: "Barlow", sans-serif;
   font-size: 16px;
@@ -3320,7 +3321,7 @@
 }
 .sx-messageWorkspace :is(h1, h2, h3),
 .sx-messageDialog :is(h2, h3) {
-  color: #141618;
+  color: #111315;
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -3336,11 +3337,11 @@
 }
 .sx-messageWorkspace a,
 .sx-messageDialog a {
-  color: #4b5700;
+  color: #111315;
 }
 .sx-messageWorkspace :is(button, a, input, textarea, select):focus-visible,
 .sx-messageDialog :is(button, a, input, textarea, select):focus-visible {
-  outline: 3px solid #4b5700;
+  outline: 3px solid #111315;
   outline-offset: 3px;
 }
 .sx-messageRail {
@@ -3364,13 +3365,13 @@
   min-width: 0;
   min-height: 44px;
   border: 0;
-  color: #141618;
+  color: #111315;
   background: #ffffff;
   font-size: 16px;
 }
 .sx-messageSearch input::placeholder,
 .sx-messageField textarea::placeholder {
-  color: #50575b;
+  color: #333333;
   opacity: 1;
 }
 .sx-messageActions {
@@ -3389,7 +3390,7 @@
   border: 1px solid #737b80;
   border-radius: 8px;
   background: #ffffff;
-  color: #141618;
+  color: #111315;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
@@ -3399,18 +3400,18 @@
 .sx-messageButton[data-primary="true"] {
   background: #c6d92c;
   color: #111315;
-  border-color: #4b5700;
+  border-color: #111315;
 }
 .sx-messageWorkspace .sx-messageButton:disabled,
 .sx-messageDialog .sx-messageButton:disabled {
   opacity: 1;
-  color: #50575b;
+  color: #333333;
   background: #f1f2ef;
   border-color: #c2c8cb;
   cursor: not-allowed;
 }
 .sx-messageButton:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px #4b5700;
+  box-shadow: inset 0 0 0 1px #111315;
 }
 .sx-messageTabs {
   display: grid;
@@ -3425,15 +3426,15 @@
   border: 0;
   border-bottom: 3px solid transparent;
   background: #ffffff;
-  color: #50575b;
+  color: #333333;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
 }
 .sx-messageTabs button[aria-pressed="true"] {
-  color: #4b5700;
-  border-bottom-color: #4b5700;
+  color: #111315;
+  border-bottom-color: #111315;
 }
 .sx-messageList {
   display: flex;
@@ -3449,7 +3450,7 @@
   padding: 14px 10px;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #141618;
+  color: #111315;
   background: #ffffff;
   text-align: left;
   min-width: 0;
@@ -3460,7 +3461,7 @@
 }
 .sx-messageRow > svg {
   flex-shrink: 0;
-  color: #4b5700;
+  color: #111315;
 }
 .sx-messageRow strong,
 .sx-messageRow small {
@@ -3470,17 +3471,17 @@
   white-space: nowrap;
 }
 .sx-messageRow strong {
-  color: #141618;
+  color: #111315;
   font-size: 16px;
 }
 .sx-messageRow small {
-  color: #50575b;
+  color: #333333;
   font-size: 14px;
 }
 .sx-messageRow[aria-pressed="true"],
 .sx-messageRow[aria-current="page"] {
-  border-color: #4b5700;
-  background: #f5f6f4;
+  border-color: #111315;
+  background: #f6f7f8;
 }
 .sx-messagePane {
   display: flex;
@@ -3509,7 +3510,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #4b5700;
+  color: #111315;
   font-size: 13px;
   font-weight: 600;
 }
@@ -3529,7 +3530,7 @@
   padding: 10px 12px;
   border: 1px solid #737b80;
   border-radius: 8px;
-  color: #141618;
+  color: #111315;
   background: #ffffff;
   font-size: 16px;
 }
@@ -3555,13 +3556,13 @@
 }
 .sx-messageEmpty p {
   max-width: 440px;
-  color: #50575b;
+  color: #333333;
   margin: 0;
 }
 .sx-messageEmpty > svg {
   width: 32px;
   height: 32px;
-  color: #4b5700;
+  color: #111315;
 }
 .sx-messageStream {
   display: flex;
@@ -3583,7 +3584,7 @@
 }
 .sx-messageBubble[data-sent="true"] {
   align-self: flex-end;
-  background: #f5f6f4;
+  background: #f6f7f8;
   border-radius: 12px 12px 3px 12px;
 }
 .sx-messageBubble p {
@@ -3600,7 +3601,7 @@
   align-items: center;
   gap: 12px;
   margin-top: 8px;
-  color: #50575b;
+  color: #333333;
   font-size: 13px;
 }
 .sx-messageComposer {
@@ -3610,7 +3611,7 @@
   border-top: 1px solid #c2c8cb;
 }
 .sx-messageComposer p {
-  color: #50575b;
+  color: #333333;
   font-size: 14px;
   margin: 0;
 }
@@ -3623,11 +3624,11 @@
 }
 .sx-messageComposerFoot > span {
   font-size: 13px;
-  color: #50575b;
+  color: #333333;
 }
 .sx-messageNotice {
   padding: 12px;
-  color: #50575b;
+  color: #333333;
   font-size: 14px;
 }
 .sx-messageDialog {
@@ -3673,7 +3674,7 @@
 .sx-messageMembers input {
   width: 20px;
   height: 20px;
-  accent-color: #4b5700;
+  accent-color: #111315;
 }
 .sx-messageVerification {
   display: grid;

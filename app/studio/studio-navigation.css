@@ -1,30 +1,26 @@
 /* Production Studio Shell & 4-Pillar Sidebar — Tervory Pay crisp light + TNGO Logo Charcoal (#333333) standard. */
 .operationsStudio {
   --site-header-height: 0px;
-  --page: #f7f7f7;
+  --page: #f6f7f8;
   --deep: #ffffff;
   --panel: #ffffff;
-  --raised: #f2f4f2;
+  --raised: #f6f7f8;
   --text: #333333;
-  --muted: #525754;
-  --subdued: #636965;
+  --muted: #333333;
+  --subdued: #626870;
   --border: #e2e4e2;
   --accent: #333333;
   --on-accent: #ffffff;
   --color-tv-ink: #ffffff;
   --color-tv-panel: #ffffff;
-  --color-tv-raised: #f2f4f2;
+  --color-tv-raised: #f6f7f8;
   --color-tv-line: #e2e4e2;
-  --color-tv-muted: #525754;
-  --color-tv-subdued: #636965;
-  background: #f7f7f7;
+  --color-tv-muted: #333333;
+  --color-tv-subdued: #626870;
+  background: #f6f7f8;
   min-height: calc(100dvh - var(--site-header-height, 0px));
   color: #333333;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   display: flex;
   flex-direction: column;
 }
@@ -33,7 +29,7 @@
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  background: #f7f7f7;
+  background: #f6f7f8;
 }
 
 /* Mobile / Tablet Top Utility Bar */
@@ -73,7 +69,7 @@
 
 .operationsMenuButton:hover {
   border-color: #333333;
-  background: #f2f4f2;
+  background: #f6f7f8;
 }
 
 .operationsMobileBrand {
@@ -92,7 +88,7 @@
   display: none;
   font-size: 13px;
   font-weight: 600;
-  color: #525754;
+  color: #333333;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -169,7 +165,7 @@
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #636965;
+  color: #626870;
 }
 
 .operationsSidebarNav {
@@ -193,7 +189,7 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #636965;
+  color: #626870;
 }
 
 .operationsPillarLinks {
@@ -216,8 +212,8 @@
 }
 
 .operationsPillarLinks a:hover {
-  background: #f2f4f2;
-  color: #222222;
+  background: #f6f7f8;
+  color: #111315;
 }
 
 .operationsPillarLinks a[aria-current="page"],
@@ -256,14 +252,14 @@
 
 .operationsSiteButton:hover {
   border-color: #333333;
-  background: #f2f4f2;
-  color: #222222;
+  background: #f6f7f8;
+  color: #111315;
 }
 
 .operationsSidebar a:focus-visible,
 .operationsMobileBar a:focus-visible,
 .operationsMobileBar button:focus-visible {
-  outline: 2px solid #4b5700;
+  outline: 2px solid #111315;
   outline-offset: 2px;
 }
 
@@ -316,7 +312,7 @@
 
 .operationsWorkspace > p {
   max-width: 720px;
-  color: #525754;
+  color: #333333;
 }
 
 @media (max-width: 720px) {

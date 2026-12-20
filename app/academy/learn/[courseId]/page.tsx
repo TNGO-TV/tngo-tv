@@ -31,16 +31,12 @@ export default async function LearnerCoursePage({ params, searchParams }: Learne
         <section className="tv-container grid gap-8 py-10 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           {course.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={course.coverUrl}
-              alt=""
-              className="aspect-video w-full border border-tv-line object-cover"
-            />
+            <img src={course.coverUrl} alt="" className="aspect-video w-full object-cover" />
           ) : (
-            <div className="tv-neutral-box aspect-video border border-tv-line" aria-hidden="true" />
+            <div className="tv-neutral-box aspect-video" aria-hidden="true" />
           )}
           <div className="grid content-start gap-4">
-            <p className="tv-mono text-[11px] font-semibold uppercase tracking-wider text-tv-lime">
+            <p className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
               {course.academyChannelName}
             </p>
             <h1 className="m-0 text-3xl font-extrabold leading-tight">{course.title}</h1>

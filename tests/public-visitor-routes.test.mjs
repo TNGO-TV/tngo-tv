@@ -188,8 +188,7 @@ test(
         'a[href="/news/fixture-article"]',
         {
           href: "/news/fixture-article",
-          class:
-            "group flex flex-col border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime",
+          class: "group flex flex-col",
         },
       ],
       [

@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+// Only numeric rule IDs, risk levels and counts leave the private scan directory.
+// ZAP evidence, descriptions, URLs, cookies and response bodies never reach artifacts.
+export function summarizeZap(report) {
+  assert.ok(Array.isArray(report?.site) && report.site.length === 2, "Incomplete ZAP report");
+  assert.deepEqual(report.site.map((s) => s["@name"]).sort(), [
+    "https://shop.tngo.tv",
+    "https://tngo.tv",
+  ]);
+  const alerts = [];
+  for (const site of report.site) {
+    assert.ok(Array.isArray(site.alerts));
+    for (const alert of site.alerts) {
+      assert.match(String(alert.pluginid), /^\d+$/);
+      assert.match(String(alert.riskcode), /^[0-3]$/);
+      assert.ok(Array.isArray(alert.instances));
+      alerts.push({
+        rule: Number(alert.pluginid),
+        risk: Number(alert.riskcode),
+        instances: alert.instances.length,
+      });
+    }
+  }
+  return {
+    mode: "passive HAR import; no crawler or active scan",
+    high: alerts.filter((a) => a.risk === 3).length,
+    medium: alerts.filter((a) => a.risk === 2).length,
+    passed: alerts.every((a) => a.risk < 2),
+    alerts,
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
+    const [, , input, output] = process.argv;
+    const summary = summarizeZap(JSON.parse(readFileSync(input, "utf8")));
+    mkdirSync(output, { recursive: true });
+    writeFileSync(join(output, "zap.json"), JSON.stringify(summary, null, 2) + "\n");
+    const rows = summary.alerts.map((a) => `${a.rule} | ${a.risk} | ${a.instances}`).join("\n");
+    const text = `ZAP passive assessment\nHigh: ${summary.high} | Medium: ${summary.medium} | Passed: ${summary.passed}\nRule | Risk (0–3) | Instances\n${rows}\nAnonymous fixed responses only; no authenticated coverage or full DAST certification.\n`;
+    writeFileSync(join(output, "zap.md"), text);
+    writeFileSync(
+      join(output, "zap.html"),
+      "<!doctype html><meta charset=utf-8><title>ZAP passive assessment</title><pre>" +
+        text +
+        "</pre>",
+    );
+    console.log(`ZAP passive assessment: High=${summary.high}, Medium=${summary.medium}`);
+    if (!summary.passed) process.exitCode = 1;
+  } catch {
+    console.error("ZAP passive assessment missing or invalid; details redacted.");
+    process.exitCode = 1;
+  }
+}

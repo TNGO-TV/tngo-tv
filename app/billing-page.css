@@ -1,12 +1,8 @@
 .billingStudioWorkspace {
   min-height: 100%;
-  background: #f7f7f7;
+  background: #f6f7f8;
   color: #333333;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   padding: 36px 40px 72px;
   max-width: 1120px;
   width: 100%;
@@ -37,16 +33,12 @@
 
 .billingStudioKicker {
   margin: 0 0 6px;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #4b5700;
+  color: #111315;
 }
 
 .billingStudioNav {
@@ -71,8 +63,8 @@
 
 .billingStudioNav a:hover {
   border-color: #333333;
-  background: #f2f4f2;
-  color: #222222;
+  background: #f6f7f8;
+  color: #111315;
 }
 
 .billingStudioCard {
@@ -121,7 +113,7 @@
 }
 
 .billingStudioForm input:focus {
-  outline: 2px solid #4b5700;
+  outline: 2px solid #111315;
   outline-offset: 1px;
 }
 
@@ -142,8 +134,8 @@
 }
 
 .billingStudioBtnPrimary:hover:not(:disabled) {
-  background: #222222;
-  border-color: #222222;
+  background: #111315;
+  border-color: #111315;
 }
 
 .billingStudioBtnSecondary {
@@ -163,7 +155,7 @@
 
 .billingStudioBtnSecondary:hover:not(:disabled) {
   border-color: #333333;
-  background: #f2f4f2;
+  background: #f6f7f8;
 }
 
 .billingStudioBtnPrimary:disabled,
@@ -209,7 +201,7 @@
 .billingStudioRowMeta p {
   margin: 0;
   font-size: 13px;
-  color: #525754;
+  color: #333333;
   overflow-wrap: anywhere;
 }
 
@@ -224,8 +216,8 @@
   padding: 28px 20px;
   border: 1px dashed #cfd3cf;
   border-radius: 8px;
-  background: #f7f7f7;
-  color: #525754;
+  background: #f6f7f8;
+  color: #333333;
   font-size: 14px;
   text-align: center;
 }
@@ -251,7 +243,7 @@
 
 .billingStudioLede {
   margin: 8px 0 0;
-  color: #525754;
+  color: #333333;
   font-size: 14px;
   line-height: 1.5;
   max-width: 68ch;

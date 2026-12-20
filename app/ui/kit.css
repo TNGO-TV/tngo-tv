@@ -4,11 +4,7 @@
 .tv-surface {
   background-color: var(--color-tv-ink);
   color: #ffffff;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   min-height: 70vh;
@@ -23,12 +19,12 @@
 .tv-surface-light {
   --color-tv-ink: #ffffff;
   --color-tv-panel: #ffffff;
-  --color-tv-raised: #f7f7f7;
-  --color-tv-line: #e2e4e2;
+  --color-tv-raised: #f6f7f8;
+  --color-tv-line: #333333;
   --color-tv-lime: #c6d92c;
-  --color-tv-lime-hover: #d4e63b;
-  --color-tv-muted: #4b504d;
-  --color-tv-subdued: #636965;
+  --color-tv-lime-hover: #c6d92c;
+  --color-tv-muted: #333333;
+  --color-tv-subdued: #626870;
   background-color: #ffffff;
   color: #333333;
 }
@@ -36,59 +32,69 @@
   color: #333333;
 }
 .tv-surface-light .text-tv-lime {
-  color: #4b5700;
+  color: #111315;
 }
 .tv-surface-light .hover\:text-tv-lime:hover,
 .tv-surface-light .group:hover .group-hover\:text-tv-lime {
-  color: #4b5700;
+  color: #111315;
 }
 .tv-surface-light .bg-tv-lime {
   background-color: #c6d92c;
-  color: #222222;
+  color: #111315;
 }
 .tv-surface-light .tv-btn-lime {
   background-color: #c6d92c;
   border-color: #c6d92c;
-  color: #222222;
+  color: #111315;
+}
+.tv-surface-light .tv-btn-lime:hover:not(:disabled) {
+  background-color: #111315;
+  border-color: #111315;
+  color: #ffffff;
+}
+.tv-surface-light .tv-btn-ghost[aria-pressed="true"] {
+  color: #111315;
+  background: #c6d92c;
+  border-color: #c6d92c;
 }
 .tv-surface-light .tv-btn-ghost {
   background-color: #ffffff;
-  border-color: #cfd3cf;
+  border-color: #333333;
   color: #333333;
 }
 .tv-surface-light .tv-btn-ghost:hover:not(:disabled) {
-  background-color: #f7f7f7;
+  background-color: #f6f7f8;
   border-color: #333333;
 }
 .tv-surface-light .tv-neutral-box {
-  background: #f3f4f3;
-  border-bottom: 1px solid #e2e4e2;
+  background: #f6f7f8;
+  border: 0;
 }
 .tv-surface-light .tv-chip {
   background-color: #ffffff;
-  border-color: #cfd3cf;
+  border-color: #333333;
   color: #333333;
 }
 .tv-surface-light .tv-chip:hover:not(:disabled) {
   border-color: #333333;
   color: #333333;
-  background-color: #f7f7f7;
+  background-color: #f6f7f8;
 }
 .tv-surface-light .tv-chip[aria-pressed="true"],
 .tv-surface-light .tv-chip[aria-selected="true"],
 .tv-surface-light .tv-chip[aria-current="page"] {
   background-color: #c6d92c;
   border-color: #c6d92c;
-  color: #222222;
+  color: #111315;
 }
 .tv-surface-light .tv-input,
 .tv-surface-light .tv-select {
   background-color: #ffffff;
-  border-color: #cfd3cf;
+  border-color: #333333;
   color: #333333;
 }
 .tv-surface-light .tv-eyebrow {
-  color: #4b5700;
+  color: #111315;
 }
 .tv-surface-light .tv-h1,
 .tv-surface-light .tv-h2,
@@ -105,11 +111,11 @@
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding-inline: 20px;
 }
 @media (min-width: 768px) {
   .tv-container {
-    padding: 0 32px;
+    padding-inline: 32px;
   }
 }
 .tv-container--narrow {
@@ -117,11 +123,7 @@
 }
 
 .tv-mono {
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
@@ -148,7 +150,7 @@
 .tv-btn-lime {
   background-color: var(--color-tv-lime);
   border: 1px solid var(--color-tv-lime);
-  color: #222222;
+  color: #111315;
 }
 .tv-btn-lime:hover:not(:disabled) {
   background-color: var(--color-tv-lime-hover);
@@ -211,7 +213,7 @@
 .tv-chip[aria-current="page"] {
   background-color: var(--color-tv-lime);
   border-color: var(--color-tv-lime);
-  color: #222222;
+  color: #111315;
 }
 .tv-chip:disabled {
   opacity: 0.4;
@@ -255,11 +257,7 @@ textarea.tv-input {
   }
 }
 .tv-eyebrow {
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -296,11 +294,7 @@ textarea.tv-input {
   margin: 0 0 14px;
   padding: 0;
   list-style: none;
-  font-family:
-    var(--body),
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--body);
   font-size: 12px;
   color: var(--color-tv-subdued);
 }
@@ -403,4 +397,13 @@ textarea.tv-input {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.tv-surface-light :is(a, input, select, button, textarea):focus-visible {
+  outline-color: #111315;
+}
+.tv-surface-light .tv-section,
+.tv-surface-light .tv-empty,
+.tv-surface-light .tv-panel {
+  border: 0;
 }

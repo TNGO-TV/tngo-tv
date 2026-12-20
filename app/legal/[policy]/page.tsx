@@ -37,7 +37,7 @@ export default async function PolicyPage({ params, searchParams }: Props) {
     >
       <div className="py-10 lg:py-14">
         <div className="tv-container">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-4">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4">
             <Link href="/legal" className="tv-btn-ghost">
               ← All Policies
             </Link>
@@ -49,8 +49,8 @@ export default async function PolicyPage({ params, searchParams }: Props) {
                   aria-current={item.key === policy ? "page" : undefined}
                   className={
                     item.key === policy
-                      ? "border border-tv-lime bg-tv-panel px-3 py-1.5 text-xs font-bold text-tv-lime"
-                      : "border border-tv-line bg-tv-panel px-3 py-1.5 text-xs font-semibold text-tv-muted hover:border-tv-lime hover:text-white"
+                      ? "bg-tv-lime px-3 py-1.5 text-xs font-bold text-[#111315]"
+                      : "px-3 py-1.5 text-xs font-semibold text-tv-muted hover:underline hover:text-white"
                   }
                 >
                   {item.title}
@@ -59,8 +59,8 @@ export default async function PolicyPage({ params, searchParams }: Props) {
             </nav>
           </div>
 
-          <article className="border border-tv-line bg-tv-panel p-6 sm:p-10">
-            <header className="mb-8 border-b border-tv-line pb-6">
+          <article>
+            <header className="mb-8 pb-6">
               <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
                 {version}
               </div>

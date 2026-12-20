@@ -135,18 +135,15 @@
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease;
+    transform 180ms ease;
 }
 .wxHeroPlay {
   background: var(--color-tv-lime);
   color: var(--color-tv-ink);
-  box-shadow: 0 8px 28px rgb(200 230 0 / 0.22);
 }
 .wxHeroPlay:hover {
   background: var(--color-tv-lime-hover);
   transform: translateY(-1px);
-  box-shadow: 0 12px 32px rgb(200 230 0 / 0.32);
 }
 .wxHeroPlayIcon {
   width: 0;
@@ -258,7 +255,6 @@
   background: var(--color-tv-panel);
   outline: 1px solid rgb(255 255 255 / 0.09);
   outline-offset: -1px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.32);
   transition:
     outline-color 200ms ease,
     box-shadow 200ms ease,
@@ -281,7 +277,6 @@
   height: 42px;
   border-radius: 50%;
   background: var(--color-tv-lime);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
   opacity: 0;
   transform: translateY(6px);
   transition:
@@ -311,7 +306,6 @@
 .wxTile:is(:hover, :focus-visible) .wxMedia {
   outline: 2px solid var(--color-tv-lime);
   outline-offset: -2px;
-  box-shadow: 0 14px 32px rgb(0 0 0 / 0.5);
 }
 .wxTile:is(:hover, :focus-visible) .wxMedia img {
   transform: scale(1.04);
@@ -382,7 +376,7 @@
 }
 .wxActions [aria-pressed="true"] {
   border-color: var(--color-tv-lime);
-  background: rgb(200 230 0 / 0.1);
+  background: #111315;
   color: var(--color-tv-lime);
 }
 .wxActions [data-action="miss"][aria-pressed="true"] {

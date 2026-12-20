@@ -1,31 +1,31 @@
 /* Executive Dashboard Shell (Brand Studio, Channel Studio, Member Account).
    Clean light editorial workspace modeled on the Tervory Pay benchmark:
-   subtle #F7F7F7 canvas, pure #FFFFFF cards, solid TNGO Logo Charcoal (#333333) lead KPI & active nav pill,
+   subtle #f6f7f8 canvas, pure #FFFFFF cards, solid TNGO Logo Charcoal (#333333) lead KPI & active nav pill,
    exact #C6D92C brand lime focus/status accents, single Barlow typeface. */
 .execDashboard {
-  --page: #f7f7f7;
+  --page: #f6f7f8;
   --deep: #ffffff;
   --panel: #ffffff;
-  --raised: #f2f4f2;
+  --raised: #f6f7f8;
   --text: #333333;
-  --muted: #525754;
-  --subdued: #636965;
+  --muted: #333333;
+  --subdued: #626870;
   --border: #e2e4e2;
   --accent: #333333;
   --on-accent: #ffffff;
   --lime: #c6d92c;
   --color-tv-ink: #ffffff;
   --color-tv-panel: #ffffff;
-  --color-tv-raised: #f2f4f2;
+  --color-tv-raised: #f6f7f8;
   --color-tv-line: #e2e4e2;
-  --color-tv-muted: #525754;
-  --color-tv-subdued: #636965;
-  --account-page: #f7f7f7;
+  --color-tv-muted: #333333;
+  --color-tv-subdued: #626870;
+  --account-page: #f6f7f8;
   --account-panel: #ffffff;
-  --account-raised: #f2f4f2;
+  --account-raised: #f6f7f8;
   --account-border: #e2e4e2;
   --account-text: #333333;
-  --account-muted: #525754;
+  --account-muted: #333333;
   --account-accent: #333333;
   --account-deep: #ffffff;
   display: grid;
@@ -98,7 +98,7 @@
 .execNavigation a:hover,
 .execNavigation button:hover {
   background: var(--raised);
-  color: #222222;
+  color: #111315;
 }
 .execNavigation a[aria-current="page"],
 .execNavigation a[aria-current="page"]:hover,
@@ -174,7 +174,7 @@
 .execActions button:hover:not(:disabled),
 .execEmpty button:hover:not(:disabled),
 .execEmpty a:hover {
-  background: #f2f4f2;
+  background: #f6f7f8;
   border-color: #333333;
 }
 .execActions :first-child {
@@ -183,8 +183,8 @@
   border-color: #333333;
 }
 .execActions :first-child:hover:not(:disabled) {
-  background: #222222;
-  border-color: #222222;
+  background: #111315;
+  border-color: #111315;
   color: #ffffff;
 }
 .execActions :disabled {
@@ -202,7 +202,6 @@
   background: var(--panel, #ffffff);
   padding: 20px 18px;
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   min-width: 0;
 }
 /* Lead KPI card in solid TNGO Logo Charcoal (#333333), matching the Tervory Pay hero card. */
@@ -221,7 +220,7 @@
 .execMetrics span,
 .execMetrics small {
   display: block;
-  color: var(--muted, #525754);
+  color: var(--muted, #333333);
   font-size: 13px;
 }
 .execMetrics strong {
@@ -240,7 +239,6 @@
   border: 1px solid var(--border, #e2e4e2);
   border-radius: 10px;
   background: var(--panel, #ffffff);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   margin-bottom: 20px;
   color: #333333;
 }
@@ -257,7 +255,7 @@
   color: #333333;
 }
 .execPanel p {
-  color: var(--muted, #525754);
+  color: var(--muted, #333333);
   font-size: 14px;
 }
 .execReports {
@@ -292,11 +290,11 @@
 .execEmpty {
   text-align: center;
   padding: 24px 12px;
-  color: var(--muted, #525754);
+  color: var(--muted, #333333);
 }
 .execEmpty svg {
   margin: auto;
-  color: #636965;
+  color: #626870;
 }
 .execEmpty p {
   max-width: 48ch;
@@ -320,7 +318,7 @@
   font: inherit;
 }
 .execDashboard :is(button, a, select, input, textarea):focus-visible {
-  outline: 2px solid #4b5700;
+  outline: 2px solid #111315;
   outline-offset: 2px;
 }
 .execDashboard :is(th, td) {
@@ -330,7 +328,7 @@
 }
 .execDashboard th {
   font-weight: 700;
-  color: #525754;
+  color: #333333;
 }
 
 .execMobileBar {
@@ -411,7 +409,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
-  color: #525754;
+  color: #333333;
   margin-bottom: 14px;
 }
 

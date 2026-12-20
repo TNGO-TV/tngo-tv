@@ -107,7 +107,7 @@
   background: var(--color-tv-raised);
 }
 .csLesson[aria-pressed="true"] {
-  border-color: #4b5700;
+  border-color: #111315;
   background: var(--color-tv-raised);
 }
 .csLesson:focus-visible,
@@ -147,7 +147,7 @@
 }
 .csToggle[aria-checked="true"]::after {
   content: "On";
-  color: #4b5700;
+  color: #111315;
 }
 .csToggle:disabled {
   opacity: 0.5;
@@ -208,8 +208,8 @@
   cursor: pointer;
 }
 .csCorrect[aria-pressed="true"] {
-  border-color: #4b5700;
-  color: #4b5700;
+  border-color: #111315;
+  color: #111315;
 }
 .csVideo {
   position: relative;
@@ -241,7 +241,7 @@
   overflow: visible;
   border: 3px dashed var(--color-tv-lime);
   border-radius: 50%;
-  background: #f5f9e6;
+  background: #f6f7f8;
 }
 .csHotspotLabel {
   position: absolute;

@@ -9,7 +9,7 @@ import { CourseCard } from "./_ui/course-card";
 
 /** One plain line when a course list is empty; never rows of placeholder cards. */
 function EmptyCourseMessage({ text }: { text: string }) {
-  return <p className="border border-tv-line bg-tv-panel p-5 text-sm text-tv-muted">{text}</p>;
+  return <p className="text-sm text-tv-muted">{text}</p>;
 }
 
 export function AcademyHomeView({
@@ -41,9 +41,9 @@ export function AcademyHomeView({
   return (
     <main id="main-content" className="tv-surface tv-surface-light">
       {/* 1. HERO */}
-      <section className="border-b border-tv-line py-10 lg:py-14">
+      <section className="py-10 lg:py-14">
         <div className="tv-container">
-          <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
               <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
                 TNGO Academy
@@ -72,7 +72,7 @@ export function AcademyHomeView({
                     prefetch={false}
                     href={featureBanner.destination}
                     section="academy"
-                    className="block overflow-hidden border border-tv-line bg-tv-ink"
+                    className="block overflow-hidden bg-tv-ink"
                   >
                     <div className="aspect-video overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -84,7 +84,7 @@ export function AcademyHomeView({
                     </div>
                   </Link>
                 ) : (
-                  <div className="aspect-video overflow-hidden border border-tv-line bg-tv-ink">
+                  <div className="aspect-video overflow-hidden bg-tv-ink">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={featureBanner.imageUrl}
@@ -94,10 +94,7 @@ export function AcademyHomeView({
                   </div>
                 )
               ) : (
-                <div
-                  className="tv-neutral-box aspect-video border border-tv-line"
-                  aria-hidden="true"
-                />
+                <div className="tv-neutral-box aspect-video" aria-hidden="true" />
               )}
             </div>
           </div>
@@ -105,9 +102,9 @@ export function AcademyHomeView({
       </section>
 
       {/* 2. FIVE OFFICIAL ACADEMY CHANNELS */}
-      <section className="border-b border-tv-line py-12 lg:py-16">
+      <section className="py-8 lg:py-10">
         <div className="tv-container">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-tv-line pb-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
             <div>
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 FIVE TRAINING CHANNELS
@@ -145,11 +142,11 @@ export function AcademyHomeView({
                   key={channel.slug}
                   prefetch={false}
                   href={academyChannelPath(channel.slug)}
-                  className="flex flex-col justify-between border border-tv-line bg-tv-panel transition-colors hover:border-tv-lime"
+                  className="group flex flex-col justify-between"
                 >
                   <div>
                     {channelBanner ? (
-                      <div className="aspect-video overflow-hidden border-b border-tv-line bg-tv-ink">
+                      <div className="aspect-video overflow-hidden bg-tv-ink">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={channelBanner.imageUrl}
@@ -161,25 +158,27 @@ export function AcademyHomeView({
                     ) : (
                       <div className="tv-neutral-box aspect-video" aria-hidden="true" />
                     )}
-                    <div className="p-4">
+                    <div className="pt-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="tv-mono text-[11px] font-semibold text-tv-lime">
+                        <span className="tv-mono text-xs font-semibold text-tv-lime">
                           0{index + 1}
                         </span>
                         {count > 0 ? (
-                          <span className="tv-mono text-[11px] text-tv-muted">
+                          <span className="tv-mono text-xs text-tv-muted">
                             {count} {count === 1 ? "course" : "courses"}
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="mt-1.5 text-base font-bold text-white">{channel.name}</h3>
+                      <h3 className="mt-1.5 text-base font-bold text-white group-hover:underline">
+                        {channel.name}
+                      </h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-tv-muted">
                         {channel.description}
                       </p>
                     </div>
                   </div>
-                  <div className="border-t border-tv-line px-4 py-3">
-                    <span className="tv-mono text-[11px] font-semibold text-tv-lime">
+                  <div className="pt-3">
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">
                       Explore channel →
                     </span>
                   </div>
@@ -191,9 +190,9 @@ export function AcademyHomeView({
       </section>
 
       {/* 3. PUBLISHED COURSE CATALOGUE */}
-      <section id="catalogue" className="border-b border-tv-line bg-tv-raised py-12 lg:py-16">
+      <section id="catalogue" className="py-8 lg:py-10">
         <div className="tv-container">
-          <div className="flex flex-col gap-4 border-b border-tv-line pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-4 pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 COURSE CATALOGUE
@@ -281,9 +280,9 @@ export function AcademyHomeView({
 
       {/* 4. SKILLS AND TRAINING ROW (only when it has published courses) */}
       {skillsCourses.length > 0 ? (
-        <section className="border-b border-tv-line py-12 lg:py-16">
+        <section className="py-8 lg:py-10">
           <div className="tv-container">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
               <div>
                 <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                   RANGE STANDARDS
@@ -314,7 +313,7 @@ export function AcademyHomeView({
 
       {/* 5. OPTIONAL ACTIVE SPONSOR BANNER FROM /studio/academy CMS */}
       {sponsorBanner ? (
-        <section className="border-b border-tv-line bg-tv-panel py-10">
+        <section className="py-10">
           <div className="tv-container">
             {sponsorBanner.destination ? (
               <Link
@@ -322,7 +321,7 @@ export function AcademyHomeView({
                 href={sponsorBanner.destination}
                 section="academy"
                 paidPlacement={sponsorBanner.slot === "academy_sponsor"}
-                className="block overflow-hidden border border-tv-line bg-tv-ink"
+                className="block overflow-hidden bg-tv-ink"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -332,7 +331,7 @@ export function AcademyHomeView({
                 />
               </Link>
             ) : (
-              <div className="overflow-hidden border border-tv-line bg-tv-ink">
+              <div className="overflow-hidden bg-tv-ink">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={sponsorBanner.imageUrl}
@@ -348,7 +347,7 @@ export function AcademyHomeView({
       {/* 6. TEACH ON TNGO CTA */}
       <section className="py-12 lg:py-16">
         <div className="tv-container">
-          <div className="grid grid-cols-1 gap-6 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
               <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
                 TEACH ON TNGO

@@ -256,7 +256,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
               </section>
             ) : null}
           </div>
-          <aside className="cdBuy border border-tv-line bg-tv-panel" aria-label="Course access">
+          <aside className="cdBuy" aria-label="Course access">
             {introEndpoint && intro ? (
               <CourseVideo
                 title={intro.title || course.title}
@@ -266,7 +266,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
             ) : (
               <CourseCover src={course.coverUrl} />
             )}
-            <div className="grid gap-5 p-6">
+            <div className="grid gap-5 pt-6">
               <AcademyCoursePaywall
                 course={course}
                 signedIn={Boolean(user)}
@@ -291,7 +291,7 @@ export default async function AcademyCoursePage({ params }: CoursePageProps) {
           </aside>
         </div>
       </div>
-      <section className="tv-section border-t border-tv-line" aria-labelledby="more-title">
+      <section className="tv-section" aria-labelledby="more-title">
         <div className="tv-container">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="more-title" className="tv-h2">

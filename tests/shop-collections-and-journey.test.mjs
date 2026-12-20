@@ -81,6 +81,6 @@ test("shop.tngo.tv shorthand rewrites cover /cms, /collections/*, and /ffl-guide
   assert.match(workerSrc, /url\.pathname === "\/ffl-guide"/);
 
   const globalsCss = fs.readFileSync(path.join(root, "app/globals.css"), "utf8");
-  assert.match(globalsCss, /dialog\.age\s*\{[^}]*color:\s*#f4f6f4/);
+  assert.match(globalsCss, /dialog\.age\s*\{[^}]*color:\s*#ffffff/);
   assert.match(globalsCss, /dialog\.age \.ageCard h1\s*\{[^}]*color:\s*#ffffff/);
 });

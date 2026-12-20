@@ -1,17 +1,15 @@
 .director {
-  --d-border: #34434c;
-  --d-muted: #a6b7bd;
-  --d-accent: #c6ed89;
-  color: #f2f5f4;
-  background: #101a20;
+  --d-border: #333333;
+  --d-muted: #f6f7f8;
+  --d-accent: #c6d92c;
+  color: #ffffff;
+  background: #111315;
   border: 1px solid var(--d-border);
   border-radius: 16px;
   padding: clamp(16px, 3vw, 32px);
   margin: 24px 0;
   min-width: 0;
-  font:
-    15px/1.5 Arial,
-    sans-serif;
+  font: 15px/1.5 var(--body);
 }
 .director * {
   box-sizing: border-box;
@@ -47,10 +45,10 @@
 }
 .director button,
 .director-news a {
-  border: 1px solid #53676e;
+  border: 1px solid #626870;
   border-radius: 7px;
-  background: #21343d;
-  color: #f5f8f7;
+  background: #333333;
+  color: #ffffff;
   padding: 10px 14px;
   font: inherit;
   cursor: pointer;
@@ -71,19 +69,20 @@
 }
 .director button[aria-pressed="true"] {
   border-color: var(--d-accent);
-  background: #283d32;
+  background: var(--d-accent);
+  color: #111315;
 }
 .director-fixture,
 .director-alert,
 .director-notice {
   padding: 12px;
   border-radius: 6px;
-  background: #33301f;
-  color: #f0d99c;
+  background: #333333;
+  color: #ffffff;
 }
 .director-notice {
-  background: #20392f;
-  color: #bce6c3;
+  background: #111315;
+  color: #ffffff;
 }
 .director-alert {
   background: #442d2a;
@@ -109,7 +108,7 @@
 .director label {
   display: grid;
   gap: 8px;
-  color: #d3dedf;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
 }
@@ -119,14 +118,12 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  background: #0d151a;
-  border: 1px solid #50646b;
+  background: #0e1012;
+  border: 1px solid #626870;
   border-radius: 5px;
-  color: #f2f5f4;
+  color: #ffffff;
   padding: 10px;
-  font:
-    15px/1.4 Arial,
-    sans-serif;
+  font: 15px/1.4 var(--body);
 }
 .director textarea {
   resize: vertical;
@@ -139,9 +136,9 @@
 }
 .director-drop {
   margin-top: 18px;
-  border: 1px dashed #829b95;
+  border: 1px dashed #626870;
   padding: 20px;
-  background: #17292b;
+  background: #111315;
 }
 .director-workspace {
   display: grid;
@@ -184,7 +181,7 @@
   border-radius: 10px;
 }
 .director-version {
-  font: 11px/1.6 monospace;
+  font: 11px/1.6 var(--body);
   color: var(--d-muted);
   overflow-wrap: anywhere;
 }
@@ -192,7 +189,7 @@
   min-height: 210px;
   display: grid;
   place-items: center;
-  background: #080e12;
+  background: #0e1012;
   border-radius: 6px;
   overflow: hidden;
   margin: 16px 0;
@@ -222,7 +219,7 @@
   margin: 24px 0;
 }
 .director-timer {
-  background: #1b2b32;
+  background: #333333;
   border-radius: 7px;
   padding: 16px;
   margin: 20px 0;
@@ -243,7 +240,7 @@
   margin: 0;
 }
 .director-timer output {
-  font: 24px monospace;
+  font: 24px var(--body);
   min-width: 45px;
 }
 .director-actions {
@@ -254,7 +251,7 @@
 }
 .director-actions button:first-child {
   background: var(--d-accent);
-  color: #17241c;
+  color: #111315;
   font-weight: 700;
 }
 .director-help {
@@ -345,7 +342,7 @@
 
 .director-artifact-decisions {
   margin-top: 24px;
-  border-top: 1px solid #354852;
+  border-top: 1px solid #333333;
   padding-top: 20px;
   overflow-wrap: anywhere;
 }
@@ -356,7 +353,7 @@
   gap: 16px;
 }
 .director-artifact-decisions li {
-  border: 1px solid #354852;
+  border: 1px solid #333333;
   border-radius: 8px;
   padding: 16px;
   min-width: 0;

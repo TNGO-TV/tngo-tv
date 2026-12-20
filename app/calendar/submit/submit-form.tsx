@@ -311,7 +311,7 @@ export function EventSubmitForm({
           type="checkbox"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-[#c8e600]"
+          className="mt-0.5 h-4 w-4 accent-[#c6d92c]"
         />
         <span>
           I agree that TNGO.TV may store and review these event details to publish them on the TNGO

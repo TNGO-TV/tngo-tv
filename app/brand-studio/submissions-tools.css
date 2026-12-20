@@ -36,9 +36,7 @@
   border-radius: 0;
   color: var(--muted);
   display: grid;
-  font:
-    500 14px/1.4 "Plus Jakarta Sans",
-    sans-serif;
+  font: 500 14px/1.4 var(--body);
   gap: 8px;
   justify-self: stretch;
   min-height: 54px;
@@ -76,7 +74,7 @@
 }
 .bsCaptionText,
 .bsCaptionSnapshot {
-  font-family: ui-monospace, monospace;
+  font-family: var(--body);
 }
 .bsCaptionSnapshot {
   color: var(--muted);

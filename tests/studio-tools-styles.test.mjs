@@ -162,10 +162,10 @@ test("tools render in the Studio panel with the site colour tokens", async () =>
   const shared = await read("app/brand-studio/studio-tools.css");
   const foundation = (await read("app/globals.css")).toLowerCase();
   for (const [token, color] of Object.entries({
-    panel: "#151816",
-    border: "#303630",
-    text: "#f4f5ef",
-    muted: "#a5ada5",
+    panel: "#111315",
+    border: "#333333",
+    text: "#ffffff",
+    muted: "#f6f7f8",
     accent: "#c6d92c",
   })) {
     assert.ok(shared.includes(`var(--${token})`), `Studio uses the ${token} token`);
