@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 import { expected } from "../security/passive-response-checks.mjs";
 
 export async function startSyntheticServer() {
@@ -43,11 +44,17 @@ export async function startSyntheticServer() {
 
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length !== 1 || !["--smoke", "--stress", "--dry-run"].includes(args[0]))
-    throw new Error("Usage: node scripts/load/run-synthetic-scale.mjs --dry-run|--smoke|--stress");
+  if (
+    args.length < 1 ||
+    args.length > 2 ||
+    !["--smoke", "--load", "--stress", "--dry-run"].includes(args[0])
+  )
+    throw new Error(
+      "Usage: node scripts/load/run-synthetic-scale.mjs --dry-run|--smoke|--load|--stress [summary.json]",
+    );
   if (args[0] === "--dry-run") {
     console.log(
-      "Synthetic loopback only: smoke peaks at 5 VUs; stress peaks at 2,000 VUs across five scenarios. No app/provider forwarding.",
+      "Synthetic loopback only: smoke peaks at 50 VUs; load at 500; stress at 2,000. No app/provider forwarding.",
     );
     return;
   }
@@ -55,7 +62,11 @@ async function main() {
   try {
     const child = spawn(
       "k6",
-      ["run", fileURLToPath(new URL("./tngo-k6-scale.js", import.meta.url))],
+      [
+        "run",
+        ...(args[1] ? ["--summary-export", resolve(args[1])] : []),
+        fileURLToPath(new URL("./tngo-k6-scale.js", import.meta.url)),
+      ],
       {
         stdio: "inherit",
         // Do not inherit cloud credentials, proxy configuration or k6 target/CLI overrides.
@@ -76,6 +87,27 @@ async function main() {
         child.once("error", reject);
         child.once("exit", (code) => resolve(code ?? 1));
       });
+      if (args[1]) {
+        const summary = JSON.parse(readFileSync(args[1], "utf8"));
+        const names = ["http_req_duration", "http_req_failed", "checks{gate:no_5xx}"];
+        const numbers = [
+          summary.metrics?.[names[0]]?.["p(95)"],
+          summary.metrics?.[names[1]]?.value,
+          summary.metrics?.[names[2]]?.value,
+        ];
+        if (!numbers.every(Number.isFinite)) throw new Error("Required k6 summary metrics missing");
+        writeFileSync(
+          args[1].replace(/\.json$/, "") + ".html",
+          "<!doctype html><meta charset=utf-8><title>k6 loopback audit</title><h1>k6 synthetic loopback audit</h1>" +
+            "<p>p95: " +
+            numbers[0] +
+            " ms | request error rate: " +
+            numbers[1] +
+            " | non-5xx rate: " +
+            numbers[2] +
+            "</p><p>Not a production benchmark.</p>",
+        );
+      }
     } finally {
       process.off("SIGINT", stop);
       process.off("SIGTERM", stop);
