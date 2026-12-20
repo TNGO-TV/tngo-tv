@@ -65,6 +65,11 @@ export default defineConfig(async () => {
                     name: "site-layout",
                     test: /[/\\]app[/\\]layout\.tsx$/,
                     priority: ROUTE_STYLES_NAMED_PRIORITY + 2,
+                    // The Worker also imports the pure viewport helper. Capturing
+                    // layout dependencies in a single chunk pulls the entire
+                    // layout/router into startup through that shared helper.
+                    // Split by entry reachability, preserving strict RSC exports.
+                    entriesAware: true,
                   },
                   {
                     name: "brands-layout",

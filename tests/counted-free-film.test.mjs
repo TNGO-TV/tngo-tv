@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchMediaBrowser } from "./support/browser.mjs";
 import { playSignedOutFilm, expectChannelViewCounts } from "./browser/t4-free-film-view.mjs";
 
@@ -20,15 +20,17 @@ test("signed-out film playback appears once in Channel Studio's free audience li
   });
   const worker = await startCheckerWorker(process.cwd(), [film, owner]);
   t.after(() => worker.close());
-  const browser = await launchMediaBrowser(chromium);
+  const browser = await launchMediaBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const guest = await browser.newPage();
   const ownerPage = await browser.newPage();
   await worker.configure(ownerPage.context(), owner);
-  const published = await ownerPage.request.post(
-    worker.origin + "/api/studio/brand-public-profiles/pof-usa",
-    { headers: { origin: worker.origin }, data: { action: "publish", expectedVersion: 1 } },
-  );
+  const published = await worker
+    .request(ownerPage.context())
+    .post(worker.origin + "/api/studio/brand-public-profiles/pof-usa", {
+      headers: { origin: worker.origin },
+      data: { action: "publish", expectedVersion: 1 },
+    });
   assert.equal(published.status(), 200, (await published.json()).error);
   const studioUrl = worker.origin + "/channel-studio?channel=pof-usa";
   await expectChannelViewCounts(ownerPage, studioUrl, { free: 0, member: 0 });

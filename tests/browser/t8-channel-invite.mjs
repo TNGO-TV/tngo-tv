@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { expect } from "playwright/test";
 
 // Sessions are supplied by the caller. Keep invitation codes entirely in browser memory.
-export async function channelEditorRun(owner, editor, origin, editorEmail, editorAccountUserId) {
+export async function channelEditorRun(
+  owner, editor, origin, editorEmail, editorAccountUserId,
+  requestFor = (page) => page.request,
+) {
   const slug = "archon-firearms";
   await owner.goto(origin + "/channel-studio?channel=" + slug);
   await owner
@@ -42,7 +45,7 @@ export async function channelEditorRun(owner, editor, origin, editorEmail, edito
     .getByRole("button", { name: "Team" })
     .click();
   await expect(editor.getByRole("region", { name: "Your access" })).toContainText("Channel editor");
-  const accessResponse = await editor.request.get(origin + "/api/brand-studio/session");
+  const accessResponse = await requestFor(editor).get(origin + "/api/brand-studio/session");
   assert.equal(accessResponse.status(), 200);
   const access = await accessResponse.json();
   assert.equal(access.isOwner, false);
@@ -50,9 +53,9 @@ export async function channelEditorRun(owner, editor, origin, editorEmail, edito
     access.channels.map(({ slug, role }) => ({ slug, role })),
     [{ slug, role: "brand_editor" }],
   );
-  const otherChannel = await editor.request.get(origin + "/api/brand-studio/channels/pof-usa");
+  const otherChannel = await requestFor(editor).get(origin + "/api/brand-studio/channels/pof-usa");
   assert.ok([403, 404].includes(otherChannel.status()), "Another channel must be inaccessible");
-  const memberships = await owner.request.get(origin + "/api/studio/brand-access");
+  const memberships = await requestFor(owner).get(origin + "/api/studio/brand-access");
   assert.equal(memberships.status(), 200);
   const rows = (await memberships.json()).memberships.filter(
     (row) => row.accountUserId === editorAccountUserId && row.status === "active",

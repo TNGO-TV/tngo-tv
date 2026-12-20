@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium, expect } from "playwright/test";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
 test("late profile save responses preserve newer edits", async (t) => {
   const owner = { route: "/studio" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   await t.test("a newer edit on the same channel saves at the advanced version", async (t) => {
     const context = await browser.newContext();

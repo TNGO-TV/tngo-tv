@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { AGE_COOKIE } from "../scripts/acceptance/rendered-pages-rules.mjs";
 
@@ -19,7 +19,7 @@ test(
     const worker = await startCheckerWorker(process.cwd(), [owner]);
     let browser;
     try {
-      browser = await launchBrowser(chromium);
+      browser = await launchBrowser(chromium, worker.browserOptions);
       const sanitizerPage = await browser.newPage();
       await sanitizerPage.addScriptTag({ path: "node_modules/dompurify/dist/purify.js" });
       const sanitized = await sanitizerPage.evaluate(() => ({
@@ -156,7 +156,7 @@ test(
         "/shop/feed.xml",
         "/shop/sitemap.xml",
       ]) {
-        const response = await context.request.get(worker.origin + path);
+        const response = await worker.request(context).get(worker.origin + path);
         assert.equal(response.status(), 200);
         assert.doesNotMatch(
           await response.text(),

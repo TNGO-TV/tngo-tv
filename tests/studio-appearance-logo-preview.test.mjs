@@ -1,14 +1,14 @@
 import test from "node:test";
 import { PNG } from "pngjs";
 import { chromium, expect } from "playwright/test";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
 test("Appearance shows whole logos with a separate status and a square optional mark", async (t) => {
   const owner = { route: "/studio" };
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   const context = await browser.newContext();
   t.after(() => context.close());

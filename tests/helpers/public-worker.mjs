@@ -77,6 +77,7 @@ export async function publicWorker(
           "INSERT INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform')",
         );
     }
+    if (isolatedBindings.seedDatabase) await isolatedBindings.seedDatabase(db);
   } finally {
     db.close();
   }

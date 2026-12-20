@@ -56,6 +56,7 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
       throw Error("Unexpected outbound origin in isolated fixture: " + new URL(request.url).origin);
     },
     {
+      seedDatabase: extra.seedDatabase,
       https: true,
       httpsCert,
       httpsKey,
@@ -105,6 +106,7 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
     });
     const body = Buffer.from(await response.arrayBuffer());
     return {
+      ok: () => response.ok,
       status: () => response.status,
       headers: () => Object.fromEntries(response.headers),
       body: async () => body,

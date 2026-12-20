@@ -2,7 +2,7 @@ import test from "node:test";
 import { checkChannelStudio } from "./browser/t9-channel-studio.mjs";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright/test";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { editStudioOverview } from "./support/studio-overview-comparison.mjs";
 
@@ -13,7 +13,7 @@ test("selected channel and unsaved Description determine the Overview comparison
   const owner = map.pages["/channel-studio"];
   const worker = await startCheckerWorker(process.cwd(), [owner]);
   t.after(() => worker.close());
-  const browser = await launchBrowser(chromium);
+  const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
   for (const width of [390, 1440, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
