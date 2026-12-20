@@ -15,8 +15,8 @@ export function SecurityExplainerScreen({ mode = "light" }: { mode?: Mode }) {
       "Encryption keys are generated on your device and protected by iOS Keychain (ThisDeviceOnly, excluded from cloud sync) or Android Keystore-backed storage. Encrypted chat history lives on your device, not in TNGO's database, and is wiped when you delete your account.",
     ],
     [
-      "Zero Server Chat History",
-      "Encrypted envelopes pass through TNGO's volatile in-memory relay (never written to D1 or disk) and are hard-deleted immediately on recipient delivery acknowledgment. Undelivered envelopes expire automatically.",
+      "Zero Server Chat History & Offline Delivery",
+      "Encrypted envelopes queue in an isolated per-device Durable Object relay (never written to D1 or Time Travel) for up to 14 days so offline phones receive messages when they reconnect. The instant the recipient acknowledges delivery, the ciphertext is hard-deleted from the relay; undelivered envelopes auto-purge via scheduled alarm after 14 days.",
     ],
     [
       "Disappearing Timers, Public Rooms & Reports",

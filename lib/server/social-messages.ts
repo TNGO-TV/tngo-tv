@@ -317,11 +317,41 @@ export interface RelayEnvelopeStore {
   acknowledge(recipient: RelayRecipient, messageId: string): void;
   expire(): void;
 }
-const RELAY_TTL_MS = 60_000;
+const RELAY_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const RELAY_MAX_RECORDS = 256;
 const relayId = (value: unknown): value is string =>
   typeof value === "string" && /^[A-Za-z0-9_:.-]{1,160}$/.test(value);
 function relayError(): never {
   throw new SocialError("E2EE_RELAY_REJECTED", 409);
+}
+function validateRelayEnvelope(recipient: RelayRecipient, envelope: RelayEnvelope, now: number) {
+  const h = envelope?.header;
+  if (
+    !h ||
+    Object.keys(envelope).sort().join(",") !==
+      "ciphertext_b64,ephemeralKey,header,nonce_b64,signature" ||
+    Object.keys(h).sort().join(",") !==
+      "conversationId,counter,epoch,expiresAt,kind,membership,messageId,recipientDeviceId,senderDeviceId,version" ||
+    h.version !== 1 ||
+    !["pairwise", "sender-key"].includes(h.kind) ||
+    ![h.conversationId, h.senderDeviceId, h.recipientDeviceId, h.messageId].every(relayId) ||
+    h.recipientDeviceId !== recipient.deviceId ||
+    !Number.isSafeInteger(h.expiresAt) ||
+    h.expiresAt <= now ||
+    h.expiresAt > now + RELAY_TTL_MS ||
+    !Number.isSafeInteger(h.epoch) ||
+    h.epoch < 1 ||
+    !Number.isSafeInteger(h.counter) ||
+    h.counter < 0 ||
+    !/^[0-9a-f]{64}$/.test(h.membership) ||
+    !/^[0-9a-f]{128}$/.test(envelope.signature) ||
+    !/^(?:[0-9a-f]{32}|[0-9a-f]{64})$/.test(envelope.ephemeralKey) ||
+    !/^[A-Za-z0-9+/]{32}$/.test(envelope.nonce_b64) ||
+    !/^[A-Za-z0-9+/]+={0,2}$/.test(envelope.ciphertext_b64) ||
+    envelope.ciphertext_b64.length < 24 ||
+    envelope.ciphertext_b64.length > 11000
+  )
+    return relayError();
 }
 /** Only call with recipient identity verified by the API's server sign-in
  * context/device proof. This low-level class is not an authorization service. */
@@ -346,33 +376,8 @@ export class VolatileRelayEnvelopeStore implements RelayEnvelopeStore {
   }
   put(recipient: RelayRecipient, envelope: RelayEnvelope): "queued" | "acknowledged" {
     this.expire();
-    const h = envelope?.header;
-    if (
-      !h ||
-      Object.keys(envelope).sort().join(",") !==
-        "ciphertext_b64,ephemeralKey,header,nonce_b64,signature" ||
-      Object.keys(h).sort().join(",") !==
-        "conversationId,counter,epoch,expiresAt,kind,membership,messageId,recipientDeviceId,senderDeviceId,version" ||
-      h.version !== 1 ||
-      !["pairwise", "sender-key"].includes(h.kind) ||
-      ![h.conversationId, h.senderDeviceId, h.recipientDeviceId, h.messageId].every(relayId) ||
-      h.recipientDeviceId !== recipient.deviceId ||
-      !Number.isSafeInteger(h.expiresAt) ||
-      h.expiresAt <= this.clock() ||
-      h.expiresAt > this.clock() + RELAY_TTL_MS ||
-      !Number.isSafeInteger(h.epoch) ||
-      h.epoch < 1 ||
-      !Number.isSafeInteger(h.counter) ||
-      h.counter < 0 ||
-      !/^[0-9a-f]{64}$/.test(h.membership) ||
-      !/^[0-9a-f]{128}$/.test(envelope.signature) ||
-      !/^(?:[0-9a-f]{32}|[0-9a-f]{64})$/.test(envelope.ephemeralKey) ||
-      !/^[A-Za-z0-9+/]{32}$/.test(envelope.nonce_b64) ||
-      !/^[A-Za-z0-9+/]+={0,2}$/.test(envelope.ciphertext_b64) ||
-      envelope.ciphertext_b64.length < 24 ||
-      envelope.ciphertext_b64.length > 11000
-    )
-      return relayError();
+    validateRelayEnvelope(recipient, envelope, this.clock());
+    const h = envelope.header;
     const key = this.key(recipient, h.messageId);
     if (this.acknowledged.has(key)) return "acknowledged";
     const encoded = JSON.stringify(envelope),
@@ -381,7 +386,7 @@ export class VolatileRelayEnvelopeStore implements RelayEnvelopeStore {
       if (existing.encoded !== encoded) return relayError();
       return "queued";
     }
-    if (this.records.size + this.acknowledged.size >= 256)
+    if (this.records.size + this.acknowledged.size >= RELAY_MAX_RECORDS)
       throw new SocialError("E2EE_RELAY_FULL", 429);
     this.records.set(key, {
       recipient: { ...recipient },
@@ -414,58 +419,246 @@ export class VolatileRelayEnvelopeStore implements RelayEnvelopeStore {
     });
   }
 }
-/** Binding-only DO using the supported fetch-style class interface. No default
- * public fetch handler is exported. Release integration must supply authenticated
- * recipient identity from the API, never forward browser-provided identity.
- * Each named DO is scoped to one recipient device; all contents are volatile. */
+
+type DurableObjectStorageLike = {
+  get<T = unknown>(key: string): Promise<T | undefined>;
+  put<T = unknown>(key: string, value: T): Promise<void>;
+  delete(key: string | string[]): Promise<boolean | number>;
+  list<T = unknown>(options?: { prefix?: string }): Promise<Map<string, T>>;
+  getAlarm(): Promise<number | null>;
+  setAlarm(scheduledTime: number | Date): Promise<void>;
+  deleteAlarm(): Promise<void>;
+};
+type DurableObjectStateLike = { storage: DurableObjectStorageLike };
+type StoredEnvelopeRow = {
+  recipient: RelayRecipient;
+  envelope: RelayEnvelope;
+  encoded: string;
+};
+type StoredAckRow = {
+  recipient: RelayRecipient;
+  expiresAt: number;
+};
+
+/** Binding-only Durable Object scoped to one authenticated recipient device.
+ * Stores pending ciphertext envelopes outside D1 for up to 14 days so offline
+ * devices reliably receive messages across restarts, hard-deletes ciphertext
+ * immediately upon valid recipient delivery ACK, and auto-purges expired items
+ * via Durable Object alarms. Zero plaintext ever reaches this object. */
 export class EphemeralMessageRelay {
-  private store = new VolatileRelayEnvelopeStore();
+  private fallback = new VolatileRelayEnvelopeStore();
   private recipient: RelayRecipient | undefined;
-  async fetch(request: Request): Promise<Response> {
-    try {
-      if (request.method !== "POST" || request.headers.get("content-type") !== "application/json")
-        return new Response(null, { status: 405 });
-      const raw = await request.text();
-      if (raw.length > 16000) return new Response(null, { status: 413 });
-      const command = JSON.parse(raw) as {
-        action: string;
-        recipient: RelayRecipient;
-        envelope?: RelayEnvelope;
-        messageId?: string;
-      };
-      const recipient = command.recipient;
-      if (!recipient || !relayId(recipient.accountId) || !relayId(recipient.deviceId))
-        return new Response(null, { status: 400 });
-      if (
-        this.recipient &&
-        (this.recipient.accountId !== recipient.accountId ||
-          this.recipient.deviceId !== recipient.deviceId)
-      )
-        return new Response(null, { status: 403 });
-      this.recipient = { ...recipient };
-      let result: unknown;
-      if (command.action === "put" && command.envelope) {
-        result = { status: this.store.put(recipient, command.envelope), volatile: true };
-        // A timer avoids retaining expired ciphertext in a live isolate. It is
-        // not an alarm and does not persist state or guarantee object lifetime.
-        setTimeout(
-          () => this.store.expire(),
-          Math.max(0, command.envelope.header.expiresAt - Date.now()),
-        );
-      } else if (command.action === "receive")
-        result = { envelopes: this.store.receive(recipient), volatile: true };
-      else if (command.action === "ack" && command.messageId) {
-        this.store.acknowledge(recipient, command.messageId);
-        result = { ok: true };
-      } else return new Response(null, { status: 400 });
-      return Response.json(result, { headers: { "cache-control": "no-store" } });
-    } catch {
-      // Do not log input, ciphertext, signatures, account IDs or raw exceptions.
-      return Response.json(
-        { error: "E2EE_RELAY_REJECTED" },
-        { status: 409, headers: { "cache-control": "no-store" } },
-      );
+  private storage: DurableObjectStorageLike | undefined;
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(ctx?: DurableObjectStateLike) {
+    this.storage = ctx?.storage;
+  }
+
+  private serial<T>(action: () => Promise<T>): Promise<T> {
+    const run = this.queue.catch(() => {}).then(action);
+    this.queue = run;
+    return run;
+  }
+
+  private async expireAndSchedule(now = Date.now()) {
+    if (!this.storage) {
+      this.fallback.expire();
+      return;
     }
+    const [envs, acks] = await Promise.all([
+      this.storage.list<StoredEnvelopeRow>({ prefix: "env:" }),
+      this.storage.list<StoredAckRow>({ prefix: "ack:" }),
+    ]);
+    const expiredKeys: string[] = [];
+    let earliest: number | null = null;
+    for (const [key, row] of envs) {
+      const exp = row?.envelope?.header?.expiresAt ?? 0;
+      if (exp <= now) expiredKeys.push(key);
+      else if (earliest === null || exp < earliest) earliest = exp;
+    }
+    for (const [key, row] of acks) {
+      const exp = row?.expiresAt ?? 0;
+      if (exp <= now) expiredKeys.push(key);
+      else if (earliest === null || exp < earliest) earliest = exp;
+    }
+    if (expiredKeys.length) await this.storage.delete(expiredKeys);
+    if (earliest !== null) await this.storage.setAlarm(earliest);
+    else await this.storage.deleteAlarm();
+  }
+
+  async alarm() {
+    await this.serial(() => this.expireAndSchedule(Date.now()));
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    return this.serial(async () => {
+      try {
+        if (request.method !== "POST" || request.headers.get("content-type") !== "application/json")
+          return new Response(null, { status: 405 });
+        const raw = await request.text();
+        if (raw.length > 16000) return new Response(null, { status: 413 });
+        const command = JSON.parse(raw) as {
+          action: string;
+          recipient: RelayRecipient;
+          envelope?: RelayEnvelope;
+          messageId?: string;
+        };
+        const recipient = command.recipient;
+        if (!recipient || !relayId(recipient.accountId) || !relayId(recipient.deviceId))
+          return new Response(null, { status: 400 });
+
+        if (this.storage && !this.recipient) {
+          this.recipient = await this.storage.get<RelayRecipient>("meta:recipient");
+        }
+        if (
+          this.recipient &&
+          (this.recipient.accountId !== recipient.accountId ||
+            this.recipient.deviceId !== recipient.deviceId)
+        )
+          return new Response(null, { status: 403 });
+        if (!this.recipient) {
+          this.recipient = { accountId: recipient.accountId, deviceId: recipient.deviceId };
+          if (this.storage) await this.storage.put("meta:recipient", this.recipient);
+        }
+
+        if (!this.storage) {
+          let result: unknown;
+          if (command.action === "put" && command.envelope) {
+            result = {
+              status: this.fallback.put(recipient, command.envelope),
+              volatile: true,
+              offlineDelivery: false,
+            };
+          } else if (command.action === "receive")
+            result = {
+              envelopes: this.fallback.receive(recipient),
+              volatile: true,
+              offlineDelivery: false,
+            };
+          else if (command.action === "ack" && command.messageId) {
+            this.fallback.acknowledge(recipient, command.messageId);
+            result = { ok: true };
+          } else return new Response(null, { status: 400 });
+          return Response.json(result, { headers: { "cache-control": "no-store" } });
+        }
+
+        const now = Date.now();
+        await this.expireAndSchedule(now);
+
+        if (command.action === "put" && command.envelope) {
+          validateRelayEnvelope(recipient, command.envelope, now);
+          const id = command.envelope.header.messageId;
+          const envKey = `env:${id}`;
+          const ackKey = `ack:${id}`;
+          if (await this.storage.get<StoredAckRow>(ackKey)) {
+            return Response.json(
+              {
+                status: "acknowledged",
+                volatile: false,
+                offlineDelivery: true,
+                ttlSeconds: RELAY_TTL_MS / 1000,
+              },
+              { headers: { "cache-control": "no-store" } },
+            );
+          }
+          const encoded = JSON.stringify(command.envelope);
+          const existing = await this.storage.get<StoredEnvelopeRow>(envKey);
+          if (existing) {
+            if (existing.encoded !== encoded) return relayError();
+            return Response.json(
+              {
+                status: "queued",
+                volatile: false,
+                offlineDelivery: true,
+                ttlSeconds: RELAY_TTL_MS / 1000,
+              },
+              { headers: { "cache-control": "no-store" } },
+            );
+          }
+          const [envs, acks] = await Promise.all([
+            this.storage.list({ prefix: "env:" }),
+            this.storage.list({ prefix: "ack:" }),
+          ]);
+          if (envs.size + acks.size >= RELAY_MAX_RECORDS) {
+            return Response.json(
+              { error: "E2EE_RELAY_FULL" },
+              { status: 429, headers: { "cache-control": "no-store" } },
+            );
+          }
+          await this.storage.put<StoredEnvelopeRow>(envKey, {
+            recipient: { ...recipient },
+            envelope: structuredClone(command.envelope),
+            encoded,
+          });
+          const currentAlarm = await this.storage.getAlarm();
+          if (currentAlarm === null || command.envelope.header.expiresAt < currentAlarm) {
+            await this.storage.setAlarm(command.envelope.header.expiresAt);
+          }
+          return Response.json(
+            {
+              status: "queued",
+              volatile: false,
+              offlineDelivery: true,
+              ttlSeconds: RELAY_TTL_MS / 1000,
+            },
+            { headers: { "cache-control": "no-store" } },
+          );
+        }
+
+        if (command.action === "receive") {
+          const envs = await this.storage.list<StoredEnvelopeRow>({ prefix: "env:" });
+          const envelopes: RelayEnvelope[] = [];
+          for (const row of envs.values()) {
+            if (
+              row.recipient.accountId === recipient.accountId &&
+              row.recipient.deviceId === recipient.deviceId &&
+              row.envelope.header.expiresAt > now
+            ) {
+              envelopes.push(row.envelope);
+            }
+          }
+          return Response.json(
+            { envelopes, volatile: false, offlineDelivery: true },
+            { headers: { "cache-control": "no-store" } },
+          );
+        }
+
+        if (command.action === "ack" && command.messageId) {
+          if (!relayId(command.messageId)) return relayError();
+          const envKey = `env:${command.messageId}`;
+          const row = await this.storage.get<StoredEnvelopeRow>(envKey);
+          if (
+            row &&
+            row.recipient.accountId === recipient.accountId &&
+            row.recipient.deviceId === recipient.deviceId
+          ) {
+            // Immediately hard-delete ciphertext from Durable Object storage upon recipient ACK.
+            await this.storage.delete(envKey);
+            await this.storage.put<StoredAckRow>(`ack:${command.messageId}`, {
+              recipient: { ...recipient },
+              expiresAt: row.envelope.header.expiresAt,
+            });
+            await this.expireAndSchedule(now);
+          }
+          return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+        }
+
+        return new Response(null, { status: 400 });
+      } catch (err) {
+        if (err instanceof SocialError && err.status === 429) {
+          return Response.json(
+            { error: "E2EE_RELAY_FULL" },
+            { status: 429, headers: { "cache-control": "no-store" } },
+          );
+        }
+        // Do not log input, ciphertext, signatures, account IDs or raw exceptions.
+        return Response.json(
+          { error: "E2EE_RELAY_REJECTED" },
+          { status: 409, headers: { "cache-control": "no-store" } },
+        );
+      }
+    });
   }
 }
 

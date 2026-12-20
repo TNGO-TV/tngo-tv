@@ -11,6 +11,7 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, concatBytes } from "@noble/hashes/utils.js";
 
+export const E2EE_RELAY_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 export type Entropy = (length: number) => Uint8Array;
 export type LocalHistoryItem = {
   id: string;
@@ -743,7 +744,7 @@ export function createE2eeSession(
           entropy,
         );
         const targets = group.devices.filter((d) => d.deviceId !== device.bundle.deviceId),
-          expiresAt = Date.now() + 60000,
+          expiresAt = Date.now() + E2EE_RELAY_TTL_MS,
           messageId = uid();
         const header = (
           recipientDeviceId: string,
