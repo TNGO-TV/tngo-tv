@@ -25,7 +25,7 @@ async function fixture() {
     sha256Hex: async (value) => "hash:" + value,
     requireViewer: async (request) =>
       request.headers.has("x-test-viewer")
-        ? { principal: { userEmail: request.headers.get("x-test-viewer") }, response: null }
+        ? { principal: { accountUserId: request.headers.get("x-test-viewer") }, response: null }
         : { response: new Response(null, { status: 401 }) },
     requireSameOrigin: (request) =>
       request.headers.get("origin") === "https://tngo.tv"

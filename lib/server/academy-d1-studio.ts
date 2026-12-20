@@ -424,12 +424,12 @@ export async function mutateStudioCourse(
         JOIN channels ch ON ch.id=m.channel_id AND ch.organization_id=m.organization_id
         JOIN channel_studio_workspaces w ON w.channel_id=ch.id AND w.organization_id=ch.organization_id
         WHERE c.id=? AND c.organization_id=? AND c.instructor_user_id=? AND c.status<>'archived'
-        AND m.account_user_id=c.instructor_user_id AND m.user_email=? AND m.status='active'
+        AND m.account_user_id=c.instructor_user_id AND m.status='active'
         AND m.role IN ('brand_admin','brand_editor') AND w.status='active' AND ch.channel_type='instructor'
         AND ch.verification_status='verified' AND ch.publishing_status='active'
       ) THEN json('course version changed') END`,
           )
-          .bind(id, p.organizationId, p.accountUserId, p.actor),
+          .bind(id, p.organizationId, p.accountUserId),
       );
     }
     const intro = current.lessons.find((l) => l.tags.includes("intro"));

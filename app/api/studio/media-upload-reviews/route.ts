@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../lib/server/request";
 import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { studioMediaMailStatement } from "../../../../lib/server/studio-media-mail";
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
       WHERE media.id=? AND media.organization_id=? AND media.source_provider='tngo_portal'
       AND channel.channel_type IN ('manufacturer','business') AND media.inclusion_status='included_private' AND media.release_status='draft_only'
       AND COALESCE((SELECT version FROM studio_media_reviews WHERE media_id=media.id),0)=?
-      AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=media.organization_id AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))
+      AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=media.organization_id AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))
       ON CONFLICT(media_id) DO UPDATE SET asset_id=excluded.asset_id,upload_version=excluded.upload_version,status=excluded.status,note=excluded.note,
       version=studio_media_reviews.version+1,reviewed_by=excluded.reviewed_by,reviewed_at=excluded.reviewed_at`,
       )
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
         body.mediaId,
         auth.organizationId,
         body.version,
-        auth.actor,
+        actorUserId(),
       );
     const results = await db.batch([
       update,

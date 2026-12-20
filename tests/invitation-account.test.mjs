@@ -9,9 +9,9 @@ async function fixture() {
   raw.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE social_profiles(id TEXT PRIMARY KEY,account_user_id TEXT,name TEXT,bio TEXT,privacy TEXT,status TEXT,settings_json TEXT DEFAULT '{}',interests_json TEXT,updated_at TEXT);
  CREATE TABLE social_blocks(blocker_id TEXT,blocked_id TEXT);
- CREATE TABLE devices(user_email TEXT,status TEXT,updated_at TEXT);
+ CREATE TABLE devices(user_email TEXT,status TEXT,updated_at TEXT,account_user_id TEXT);
  CREATE TABLE channel_memberships(account_user_id TEXT,status TEXT,revoked_by TEXT,revoked_at TEXT,revocation_reason TEXT,version INTEGER,updated_at TEXT,CHECK(status<>'revoked' OR (revoked_by IS NOT NULL AND revoked_at IS NOT NULL AND revocation_reason IS NOT NULL)));
- CREATE TABLE organization_memberships(user_email TEXT,status TEXT);
+ CREATE TABLE organization_memberships(user_email TEXT,status TEXT,account_user_id TEXT);
  CREATE TABLE invitations(id TEXT,accepted_user_id TEXT,email TEXT,role TEXT,status TEXT,created_at TEXT,accepted_at TEXT);
  CREATE TABLE invitation_waitlist(email TEXT);
  CREATE TABLE invitation_delivery_queue(email TEXT);
@@ -19,9 +19,9 @@ async function fixture() {
  CREATE TABLE community_verifications(account_user_id TEXT);
  CREATE TABLE community_verification_audit(account_user_id TEXT);
  INSERT INTO social_profiles VALUES('profile-one','clerk:user_one','Member','Personal bio','public','active','{}','[]','now'),('profile-two','clerk:user_two','Other','Other bio','public','active','{}','[]','now');
- INSERT INTO devices VALUES('one@fixture.invalid','active','now'),('two@fixture.invalid','active','now');
+ INSERT INTO devices VALUES('one@fixture.invalid','active','now','clerk:user_one'),('two@fixture.invalid','active','now','clerk:user_two');
  INSERT INTO channel_memberships VALUES('clerk:user_one','active',NULL,NULL,NULL,1,'now');
- INSERT INTO organization_memberships VALUES('one@fixture.invalid','active');`);
+ INSERT INTO organization_memberships VALUES('one@fixture.invalid','active','clerk:user_one');`);
   raw.exec(await readFile(new URL("../drizzle/0103_member_accounts.sql", import.meta.url), "utf8"));
   raw.exec(
     await readFile(

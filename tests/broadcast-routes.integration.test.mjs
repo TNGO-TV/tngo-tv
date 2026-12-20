@@ -100,6 +100,15 @@ async function migratedDatabase({ through = Number.POSITIVE_INFINITY, reapplyLat
       "INSERT INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo',?,'platform_owner','active','now')",
     )
     .run(OWNER);
+  if (
+    raw
+      .prepare("PRAGMA table_info(organization_memberships)")
+      .all()
+      .some((c) => c.name === "account_user_id")
+  )
+    raw.exec(
+      "UPDATE organization_memberships SET account_user_id='clerk:broadcast-owner' WHERE id='membership_broadcast_owner'",
+    );
   return new D1Database(raw);
 }
 
@@ -108,7 +117,7 @@ async function loadRoute(name, dependencies) {
   source = source.replace(/^import .*;\r?\n/gm, "");
   const key = `__tngoRouteDeps_${crypto.randomUUID().replaceAll("-", "")}`;
   globalThis[key] = dependencies;
-  const injected = `const { env = {}, getD1, BROADCAST_PROVIDERS, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
+  const injected = `const { env = {}, actorUserId, getD1, BROADCAST_PROVIDERS, validateBroadcastDestination, assertDestinationPolicy, validateOfficialSocialProfile, nextBroadcastStatus, channelAuditStatement, readBoundedJson, channelSecretInsertStatement, prepareChannelSecret, readChannelSecret, apiError, requireStudioOwner, sha256Hex, provisionBroadcast, startBroadcast, stopAndVerifyBroadcast, recoverBroadcastInput, removeBroadcastTarget } = globalThis[${JSON.stringify(key)}];\n`;
   const code = transpileFixture(injected + source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
@@ -127,7 +136,7 @@ async function loadRealChannelAudit(database) {
     apiError: (code, message, status) => Response.json({ code, message }, { status }),
     ownerIdentityAllowed: () => true,
     actorEmail: () => "",
-    actorUserId: () => "",
+    actorUserId: () => "clerk:broadcast-owner",
     requireSameOrigin: () => null,
     requestId: (request) => request.headers.get("x-request-id") ?? "test-request-id",
   };
@@ -169,6 +178,7 @@ async function socialRouteDependencies(db) {
         { status, headers: { "cache-control": "private, no-store" } },
       ),
     channelAuditStatement: await loadRealChannelAudit(db),
+    actorUserId: () => "clerk:broadcast-owner",
   };
 }
 
@@ -191,6 +201,11 @@ async function body(response) {
 
 test("released initializer failure is reproduced through migration 0024 with the real audit statement", async () => {
   const db = await migratedDatabase({ through: 24, reapplyLatest: false });
+  // Retain the exact 0024 audit trigger while supplying the additive actor columns
+  // required by today's handler, so the original audit denial is still exercised.
+  db.raw.exec(
+    "ALTER TABLE channel_social_links ADD COLUMN actor_account_user_id TEXT; ALTER TABLE channel_audit_events ADD COLUMN actor_account_user_id TEXT",
+  );
   const collection = await loadRoute(
     "app/api/studio/broadcasts/route.ts",
     await socialRouteDependencies(db),
@@ -516,6 +531,7 @@ for (const destinationCount of [1, 2])
       assertDestinationPolicy: domain.assertDestinationPolicy,
       validateOfficialSocialProfile: domain.validateOfficialSocialProfile,
       nextBroadcastStatus: domain.nextBroadcastStatus,
+      actorUserId: () => "clerk:broadcast-owner",
       requireStudioOwner: async (request, options = {}) => {
         if (request.headers.get("x-test-owner") !== OWNER)
           return { response: Response.json({ message: "Owner required." }, { status: 401 }) };

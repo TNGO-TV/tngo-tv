@@ -66,7 +66,7 @@ async function fixture(t) {
     "INSERT INTO shop_products(id,slug,title,price_minor,stock,status) VALUES('p','p','Title',2500,3,'published')",
   );
   f.raw.exec(
-    "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('shop_owner','org_tngo','owner@fixture.test','owner','active')",
+    "INSERT INTO organization_memberships(id,organization_id,user_email,role,status,account_user_id) VALUES('shop_owner','org_tngo','owner@fixture.test','owner','active','clerk:user_owner')",
   );
   const setUser = (id) => {
     user = id ? { accountUserId: `clerk:user_${id}`, email: `${id}@fixture.test` } : null;
@@ -321,7 +321,7 @@ test("Studio read tabs authorize every role and omit bulk contact/provider data"
     )
     .run(JSON.stringify({ name: marker, email: marker, address: { line1: marker } }), marker);
   f.raw.exec(
-    "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('shop_editor','org_tngo','editor@fixture.test','brand_editor','active')",
+    "INSERT INTO organization_memberships(id,organization_id,user_email,role,status,account_user_id) VALUES('shop_editor','org_tngo','editor@fixture.test','brand_editor','active','clerk:user_editor')",
   );
   for (const identity of [null, "a", "editor", "owner"]) {
     f.setUser(identity);

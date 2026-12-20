@@ -233,17 +233,15 @@ export async function invitationAccessStatus(db: D1Database) {
   if (!user) return { accepted: false, role: null };
   const staff = await db
     .prepare(
-      `SELECT role FROM organization_memberships WHERE organization_id='org_tngo' AND user_email=? AND status='active' AND role IN ('owner','platform_owner','staff')`,
+      `SELECT role FROM organization_memberships WHERE organization_id='org_tngo' AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner','staff')`,
     )
-    .bind(user.email)
+    .bind(user.accountUserId)
     .first<{ role: string }>();
   if (staff && (staff.role === "staff" || ownerIdentityAllowed(user.email, user.accountUserId)))
     return { accepted: true, role: staff.role };
   const grant = await db
-    .prepare(
-      `SELECT role FROM invitations WHERE accepted_user_id=? AND email=? AND status='accepted'`,
-    )
-    .bind(user.accountUserId, user.email)
+    .prepare(`SELECT role FROM invitations WHERE accepted_user_id=? AND status='accepted'`)
+    .bind(user.accountUserId)
     .first<{ role: string }>();
   return { accepted: Boolean(grant), role: grant?.role ?? null };
 }

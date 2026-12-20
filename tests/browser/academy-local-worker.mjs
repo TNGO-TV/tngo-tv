@@ -26,8 +26,8 @@ async function seedDatabase(path, paidLearner) {
     // Only the role memberships are seeded. The browser creates the course,
     // lessons, reviewed snapshots, order, enrolment, progress and certificate.
     database.exec(`INSERT OR IGNORE INTO organizations(id,slug,name,kind) VALUES('org_tngo','tngo','TNGO','platform');
-      INSERT INTO organization_memberships(id,organization_id,user_email,role,status)
-        VALUES('owner','org_tngo','owner@tngo.test','owner','active');
+      INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status)
+        VALUES('owner','org_tngo','owner@tngo.test','clerk:user_owner','owner','active');
       INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status)
         VALUES('instructor','org_tngo','instructor','Instructor','instructor','verified','active');
       INSERT INTO channel_studio_workspaces(channel_id,organization_id,status,terms_version,created_by,updated_by)

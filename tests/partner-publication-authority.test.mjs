@@ -23,6 +23,7 @@ for (const method of ["POST", "PATCH", "DELETE"])
         requireSameOrigin: f.deps.requireSameOrigin,
         requireActor: () => ({ actor: f.auth.actor, response: null }),
         ownerIdentityAllowed: () => true,
+        actorUserId: () => "clerk:fixture-owner",
       });
       const route = await f.route(
         method === "POST"

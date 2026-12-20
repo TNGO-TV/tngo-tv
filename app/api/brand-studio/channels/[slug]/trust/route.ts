@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../../../lib/server/request";
 import { logError } from "../../../../../../lib/server/log";
 import { getD1 } from "../../../../../../db";
 import {
@@ -23,7 +24,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
       .prepare(
         `UPDATE channels SET trusted_publisher=?,version=version+1,updated_at=?
       WHERE id=? AND organization_id=? AND channel_type IN ('manufacturer','business')
-      AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))`,
+      AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=? AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))`,
       )
       .bind(
         body.trusted ? 1 : 0,
@@ -31,7 +32,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
         auth.channel.id,
         auth.principal.organizationId,
         auth.principal.organizationId,
-        auth.principal.actor,
+        actorUserId(),
       );
     const audit = await channelAuditStatement(db, {
       actor: auth.principal.actor,

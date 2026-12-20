@@ -79,7 +79,7 @@ async function fixture(t) {
   const cryptoHelpers = await load("lib/server/crypto.ts");
   const requestHelpers = await load("lib/server/request.ts", {
     getD1: () => db,
-    getCustomerContext: () => null,
+    getCustomerContext: () => ({ user: { accountUserId: "clerk:user_owner" } }),
     ...cryptoHelpers,
   });
   const auth = { actor: "owner@tngo.test", organizationId: "org_tngo" };
@@ -139,7 +139,10 @@ test("TV activation hashes codes, throttles polls, approves once and denies expi
   assert.equal((await approve.POST(request("POST", { userCode: codes.userCode }))).status, 409);
   assert.equal((await (await poll.GET(request("GET"), ctx)).json()).status, "approved");
   const viewerRequest = request("GET", undefined, { authorization: `Bearer ${secret}` });
-  assert.equal((await f.dependencies.resolveViewer(viewerRequest)).userEmail, f.auth.actor);
+  assert.equal(
+    (await f.dependencies.resolveViewer(viewerRequest)).accountUserId,
+    "clerk:user_owner",
+  );
   f.raw.exec("UPDATE devices SET status='revoked'");
   assert.equal(await f.dependencies.resolveViewer(viewerRequest), null);
   f.raw.exec("UPDATE devices SET status='active',token_expires_at='2000-01-01T00:00:00Z'");
@@ -162,7 +165,7 @@ test("partner draft, explicit placement, pause and delete keep public projection
   const f = await fixture(t);
   f.raw
     .prepare(
-      "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('partner_owner','org_tngo',?,'owner','active')",
+      "INSERT INTO organization_memberships(id,organization_id,user_email,role,status,account_user_id) VALUES('partner_owner','org_tngo',?,'owner','active','clerk:user_owner')",
     )
     .run(f.auth.actor);
   const domain = await load("lib/domain/partner-messages.ts");
@@ -254,7 +257,7 @@ test("instructor approval is explicit, audited, repeatable and does not publish 
   const f = await fixture(t);
   f.raw
     .prepare(
-      "INSERT INTO organization_memberships(id,organization_id,user_email,role,status) VALUES('cp4_owner','org_tngo',?,'owner','active')",
+      "INSERT INTO organization_memberships(id,organization_id,user_email,role,status,account_user_id) VALUES('cp4_owner','org_tngo',?,'owner','active','clerk:user_owner')",
     )
     .run(f.auth.actor);
   const channelId = "channel_instructor_" + "a".repeat(24);

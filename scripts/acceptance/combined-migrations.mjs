@@ -229,6 +229,34 @@ async function seedUpgrade(raw) {
     await load("lib/server/brand-studio.ts", dependencies),
     await load("lib/domain/channel-studio.ts"),
   );
+  // Seed the historical pre-0044 schema with its original audit shape. The
+  // current audit writer requires 0246's additive actor subject column; the
+  // migration rehearsal must not add that column early or alter baseline SQL.
+  dependencies.channelAuditStatement = async (db, input) => {
+    const now = new Date().toISOString();
+    const payload = JSON.stringify(input.payload ?? {});
+    return db
+      .prepare(
+        `INSERT INTO channel_audit_events
+      (id,organization_id,channel_id,actor_email,actor_role,action,entity_type,entity_id,request_id,payload_json,payload_sha256,occurred_at,created_at)
+      SELECT ?,'org_tngo',?,?,?,?,?,?,?,?,?,?,?${input.guard ? ` WHERE ${input.guard.clause}` : ""}`,
+      )
+      .bind(
+        `legacy_audit_${crypto.randomUUID()}`,
+        input.channelId,
+        input.actor,
+        input.actorRole ?? "brand_viewer",
+        input.action,
+        input.entityType,
+        input.entityId,
+        crypto.randomUUID(),
+        payload,
+        await dependencies.sha256Hex(payload),
+        now,
+        now,
+        ...(input.guard?.binds ?? []),
+      );
+  };
   const profile = await load("lib/server/brand-public-profiles.ts", dependencies);
   for (const [slot, status] of [
     ["logo_on_light", "approved"],

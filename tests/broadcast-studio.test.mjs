@@ -397,7 +397,7 @@ function seedDestination(db) {
     "INSERT OR IGNORE INTO channels (id,organization_id,slug,name,description,channel_type,verification_status,publishing_status,version,created_at,updated_at) VALUES ('channel_tngo_originals','org_tngo','tngo-originals','TNGO Originals','','platform','verified','active',1,'now','now')",
   ).run();
   db.prepare(
-    "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status,created_at) VALUES ('membership_broadcast_owner','org_tngo','broadcast-owner@tngo.tv','platform_owner','active','now')",
+    "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status,created_at,account_user_id) VALUES ('membership_broadcast_owner','org_tngo','broadcast-owner@tngo.tv','platform_owner','active','now','clerk:broadcast-owner')",
   ).run();
   const owner = db
     .prepare(
@@ -422,7 +422,7 @@ test("full migration chain enforces tenant, secret ownership, immutable snapshot
   const db = await fullDatabase();
   const { id, owner } = seedDestination(db);
   db.prepare(
-    "INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at) VALUES ('social_tngo_youtube','org_tngo','channel_tngo_originals','youtube','YouTube','@TNGOTV','https://www.youtube.com/@TNGOTV','public',0,1,?,?, 'now','now')",
+    "INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at,actor_account_user_id) VALUES ('social_tngo_youtube','org_tngo','channel_tngo_originals','youtube','YouTube','@TNGOTV','https://www.youtube.com/@TNGOTV','public',0,1,?,?, 'now','now','clerk:broadcast-owner')",
   ).run(owner, owner);
   assert.equal(
     db

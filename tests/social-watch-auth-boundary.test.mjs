@@ -36,9 +36,9 @@ async function fixture({ invalid = null } = {}) {
     CREATE TABLE official_channel_media(id TEXT PRIMARY KEY); INSERT INTO official_channel_media VALUES('published');
     CREATE TABLE channels(id TEXT,slug TEXT,channel_type TEXT,name TEXT,organization_id TEXT);
     CREATE TABLE channel_memberships(channel_id TEXT,organization_id TEXT,account_user_id TEXT,status TEXT,role TEXT);
-    CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,status TEXT,role TEXT);
-    INSERT INTO organization_memberships VALUES('org_tngo','first@fixture.test','active','owner');
-    CREATE TABLE devices(id TEXT PRIMARY KEY,user_email TEXT,token_hash TEXT,status TEXT,token_expires_at TEXT,last_seen_at TEXT,updated_at TEXT);`);
+    CREATE TABLE organization_memberships(organization_id TEXT,user_email TEXT,status TEXT,role TEXT,account_user_id TEXT);
+    INSERT INTO organization_memberships VALUES('org_tngo','first@fixture.test','active','owner','clerk:user_first');
+    CREATE TABLE devices(id TEXT PRIMARY KEY,user_email TEXT,account_user_id TEXT,token_hash TEXT,status TEXT,token_expires_at TEXT,last_seen_at TEXT,updated_at TEXT);`);
   for (const migration of [
     "0076_watch_film_actions",
     "0081_social_phase1",
@@ -239,7 +239,7 @@ test("verified Social and Watch sessions traverse the actual boundary and persis
     );
     assert.equal(
       f.raw.prepare("SELECT viewer_hash FROM watch_film_actions").get().viewer_hash,
-      await f.crypto.sha256Hex("watch\nfirst@fixture.test"),
+      await f.crypto.sha256Hex("watch\nclerk:user_first"),
     );
     assert.match(action.headers.get("cache-control"), /private, no-store/);
     assert.ok(f.authentications.length >= 5);
@@ -342,7 +342,7 @@ test("Watch retains device lookup, bearer isolation, mixed identity refusal and 
     };
     f.raw
       .prepare(
-        "INSERT INTO devices(id,user_email,token_hash,status,token_expires_at) VALUES(?,?,?,?,?)",
+        "INSERT INTO devices(id,user_email,account_user_id,token_hash,status,token_expires_at) VALUES(?,?,'clerk:user_first',?,?,?)",
       )
       .run(
         "device",

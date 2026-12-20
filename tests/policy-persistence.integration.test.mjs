@@ -53,6 +53,7 @@ async function fixture() {
   const channel = raw.prepare("SELECT id,slug FROM channels WHERE slug='pof-usa'").get();
   insert(raw, "organization_memberships", {
     id: "policy-owner",
+    account_user_id: "clerk:user_fixture",
     organization_id: "org_tngo",
     user_email: context.user.email,
     role: "owner",
@@ -79,19 +80,17 @@ async function fixture() {
     raw
       .prepare("INSERT INTO policy_releases VALUES (?,?,?)")
       .run(id, JSON.stringify(documents), published ? "2026-01-01T00:00:00.000Z" : null);
-    raw
-      .prepare("INSERT INTO policy_templates VALUES (?,?,?)")
-      .run(
-        id,
-        purpose,
-        JSON.stringify({
-          wording: "Synthetic test wording only",
-          items: keys.map((documentKey) => ({
-            documentKey,
-            action: documentKey === "privacy" ? "acknowledge" : "assent",
-          })),
-        }),
-      );
+    raw.prepare("INSERT INTO policy_templates VALUES (?,?,?)").run(
+      id,
+      purpose,
+      JSON.stringify({
+        wording: "Synthetic test wording only",
+        items: keys.map((documentKey) => ({
+          documentKey,
+          action: documentKey === "privacy" ? "acknowledge" : "assent",
+        })),
+      }),
+    );
   }
   function activate(id = "release1", purpose = "account") {
     if (raw.prepare("SELECT 1 FROM policy_requirements WHERE purpose=?").get(purpose))

@@ -19,9 +19,9 @@ test("Studio owners panel refreshes membership and handles refused or unauthoriz
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const first = "first@example.test",
-    second = "second@example.test";
-  let owners = [{ email: first, status: "active", configured: true }];
+  const first = "clerk:user_1",
+    second = "clerk:user_2";
+  let owners = [{ accountUserId: first, status: "active", configured: true }];
   let deny = false;
   const changes = [];
   await page.route("http://localhost/**", async (route) => {
@@ -30,15 +30,15 @@ test("Studio owners panel refreshes membership and handles refused or unauthoriz
       return route.fulfill({ contentType: "text/html", body: '<main id="root"></main>' });
     if (deny) return route.fulfill({ status: 403, json: { error: "STUDIO_OWNER_REQUIRED" } });
     if (request.method() === "GET") return route.fulfill({ json: { owners } });
-    const { email } = request.postDataJSON();
+    const { accountUserId: email } = request.postDataJSON();
     changes.push([request.method(), email]);
     if (request.method() === "POST")
-      owners = [owners[0], { email, status: "active", configured: false }];
+      owners = [owners[0], { accountUserId: email, status: "active", configured: false }];
     else if (email === first)
       return route.fulfill({ status: 409, json: { error: "OWNER_SELF_REVOKE" } });
     else
       owners = owners.map((owner) =>
-        owner.email === email ? { ...owner, status: "revoked" } : owner,
+        owner.accountUserId === email ? { ...owner, status: "revoked" } : owner,
       );
     return route.fulfill({ json: { status: request.method() === "POST" ? "active" : "revoked" } });
   });
@@ -50,12 +50,12 @@ test("Studio owners panel refreshes membership and handles refused or unauthoriz
     page.getByRole("button", { name: "Confirm revocation for " + email, exact: true });
   await revoke(first).waitFor();
   assert.equal(await revoke(first).isDisabled(), true);
-  await page.getByLabel("Account email").fill(second);
+  await page.getByLabel("Verified account ID").fill(second);
   await page.getByRole("button", { name: "Grant owner membership" }).click();
   await revoke(second).waitFor();
   assert.match(
     await page.getByRole("listitem").filter({ hasText: second }).innerText(),
-    /Clerk account not configured/,
+    /Sign-in account not configured/,
   );
   await revoke(first).click();
   await confirm(first).click();
@@ -69,12 +69,12 @@ test("Studio owners panel refreshes membership and handles refused or unauthoriz
   ]);
   await revoke(second).click();
   await confirm(second).click();
-  await page.getByText("revoked · Clerk account not configured").waitFor();
+  await page.getByText("revoked · Sign-in account not configured").waitFor();
   assert.equal(await revoke(first).isDisabled(), true);
   assert.deepEqual(changes.at(-1), ["DELETE", second]);
   deny = true;
   await page.getByRole("button", { name: "Refresh owners list" }).click();
   await page.getByRole("button", { name: "Retry owners list" }).waitFor();
   assert.equal(await page.getByRole("listitem").count(), 0);
-  assert.equal(await page.getByLabel("Account email").count(), 0);
+  assert.equal(await page.getByLabel("Verified account ID").count(), 0);
 });

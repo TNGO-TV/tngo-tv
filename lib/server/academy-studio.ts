@@ -48,7 +48,7 @@ type AcademyOwnerResult =
 function normalizedIdentity(email: string, accountUserId: string) {
   const actor = email.trim().toLowerCase();
   const stableAccountUserId = accountUserId.trim();
-  if (!actor || actor.length > 320 || !stableAccountUserId || stableAccountUserId.length > 200) {
+  if (!stableAccountUserId || stableAccountUserId.length > 200) {
     return null;
   }
   return { actor, accountUserId: stableAccountUserId };
@@ -77,13 +77,13 @@ export async function academyStudioAccessForIdentity(
       SELECT 1 AS allowed
       FROM organization_memberships
       WHERE organization_id = 'org_tngo'
-        AND user_email = ?
+        AND account_user_id = ?
         AND status = 'active'
         AND role IN ('owner', 'platform_owner')
       LIMIT 1
     `,
         )
-        .bind(identity.actor)
+        .bind(identity.accountUserId)
         .first<{ allowed: number }>()
     : null;
 
@@ -133,7 +133,6 @@ export async function academyStudioAccessForIdentity(
          AND workspace.organization_id = c.organization_id
          AND workspace.status = 'active'
         WHERE cm.organization_id = 'org_tngo'
-          AND cm.user_email = ?
           AND cm.account_user_id = ?
           AND cm.status = 'active'
           AND cm.role IN ('brand_admin', 'brand_editor', 'brand_viewer')
@@ -143,7 +142,7 @@ export async function academyStudioAccessForIdentity(
         ORDER BY c.name ASC
       `,
       )
-      .bind(identity.actor, identity.accountUserId)
+      .bind(identity.accountUserId)
       .all<AcademyStudioChannel>();
     channels = rows.results;
   }
@@ -169,7 +168,7 @@ export async function requireAcademyStudio(
   }
 
   const actor = actorEmail();
-  if (!actor) {
+  if (!actorUserId()) {
     return {
       principal: null,
       response: apiError(

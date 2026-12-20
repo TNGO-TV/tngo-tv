@@ -8,10 +8,10 @@ import { socialReply } from "../../../lib/server/social-http";
 import { SEARCH_TABS, type SearchTab } from "../../../lib/domain/search";
 export async function GET(request: Request) {
   const auth = await requireViewer(request);
-  const signedInEmail = auth.response ? null : auth.principal.userEmail;
+  const signedInAccountId = auth.response ? null : auth.principal.accountUserId;
   return socialReply(async () => {
-    const rateKey = signedInEmail
-      ? "search\n" + signedInEmail
+    const rateKey = signedInAccountId
+      ? "search\n" + signedInAccountId
       : "search-visitor\n" +
         (request.headers.get("cf-connecting-ip") ||
           request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
       value = url.searchParams.get("tab") ?? "all";
     const tab: SearchTab = SEARCH_TABS.includes(value as SearchTab) ? (value as SearchTab) : "all";
     let viewer: string | null = null;
-    if (signedInEmail) {
+    if (signedInAccountId) {
       try {
         viewer = (await currentSocialProfile(request)).id;
       } catch (error) {

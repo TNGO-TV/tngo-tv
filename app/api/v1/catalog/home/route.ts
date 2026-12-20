@@ -56,13 +56,13 @@ export async function GET(request: Request) {
         ON ma.id = mb.asset_id AND ma.organization_id = e.organization_id
        AND ma.status = 'ready'
       LEFT JOIN playback_progress pp
-        ON pp.episode_id = e.id AND pp.user_email = ?
+        ON pp.episode_id = e.id AND pp.account_user_id = ?
       WHERE e.status = 'published' AND p.status = 'published'
         AND p.organization_id = e.organization_id AND p.rights_confirmed = 1
       ORDER BY e.updated_at DESC, e.created_at DESC
     `,
     )
-    .bind(auth.principal.userEmail)
+    .bind(auth.principal.accountUserId)
     .all<CatalogRow>();
 
   const origin = new URL(request.url).origin;

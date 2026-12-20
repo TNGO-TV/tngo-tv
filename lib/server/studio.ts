@@ -1,6 +1,6 @@
 import { ownerIdentityAllowed } from "./customer-context";
 import { getD1 } from "../../db";
-import { apiError, requireActor, requireSameOrigin } from "./request";
+import { apiError, actorUserId, requireActor, requireSameOrigin } from "./request";
 
 type StudioOwnerResult =
   | { actor: string; organizationId: string; response: null }
@@ -20,7 +20,7 @@ export async function requireStudioOwner(
     return { actor: null, organizationId: null, response: auth.response };
   }
 
-  if (!ownerIdentityAllowed(auth.actor, "", request)) {
+  if (!ownerIdentityAllowed(auth.actor, actorUserId(), request)) {
     return {
       actor: null,
       organizationId: null,
@@ -32,12 +32,12 @@ export async function requireStudioOwner(
       `
       SELECT organization_id AS organizationId
       FROM organization_memberships
-      WHERE organization_id = 'org_tngo' AND user_email = ?
+      WHERE organization_id = 'org_tngo' AND account_user_id = ?
         AND status = 'active' AND role IN ('owner', 'platform_owner')
       LIMIT 1
     `,
     )
-    .bind(auth.actor)
+    .bind(actorUserId())
     .first<{ organizationId: string }>();
 
   if (!membership) {

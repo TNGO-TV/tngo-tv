@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../lib/server/request";
 import { logError } from "../../../../lib/server/log";
 import { getD1 } from "../../../../db";
 import { requireStudioOwner } from "../../../../lib/server/studio";
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
         .prepare(
           `UPDATE studio_flare_reviews SET status=?,note=?,version=version+1,reviewed_by=?,reviewed_at=?
         WHERE flare_id=? AND organization_id=? AND version=?
-        AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=? AND user_email=? AND status='active' AND role IN ('owner','platform_owner'))`,
+        AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=? AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))`,
         )
         .bind(
           storedReviewStatus(outcome),
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
           auth.organizationId,
           body.version,
           auth.organizationId,
-          auth.actor,
+          actorUserId(),
         ),
       db
         .prepare(

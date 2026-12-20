@@ -21,12 +21,12 @@ export default async function StudioLayout({ children }: { children: React.React
       `
       SELECT 1 AS allowed
       FROM organization_memberships
-      WHERE organization_id = 'org_tngo' AND user_email = ?
+      WHERE organization_id = 'org_tngo' AND account_user_id = ?
         AND status = 'active' AND role IN ('owner', 'platform_owner')
       LIMIT 1
     `,
     )
-    .bind(user.email.trim().toLowerCase())
+    .bind(user.accountUserId)
     .first<{ allowed: number }>();
 
   if (!membership) {
@@ -40,11 +40,14 @@ export default async function StudioLayout({ children }: { children: React.React
       `,
       )
       .first<{ count: number }>();
-    const bootstrapOwner = env.TNGO_BOOTSTRAP_OWNER_EMAIL?.trim().toLowerCase() ?? "";
+    const bootstrapOwner =
+      (
+        env as typeof env & { TNGO_BOOTSTRAP_OWNER_ACCOUNT_ID?: string }
+      ).TNGO_BOOTSTRAP_OWNER_ACCOUNT_ID?.trim() ?? "";
     const canBootstrap =
       Number(ownerCount?.count ?? 0) === 0 &&
       Boolean(bootstrapOwner) &&
-      user.email.trim().toLowerCase() === bootstrapOwner;
+      user.accountUserId === bootstrapOwner;
     if (!canBootstrap) notFound();
   }
   return (

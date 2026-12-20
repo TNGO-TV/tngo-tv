@@ -45,10 +45,8 @@ export async function exportAccountData(
     .first<{ id: string }>();
   if (profile) data.social = await socialExport(profile.id);
   const invites = await db
-    .prepare(
-      "SELECT role,status,created_at,accepted_at FROM invitations WHERE accepted_user_id=? AND email=?",
-    )
-    .bind(user.accountUserId, user.email)
+    .prepare("SELECT role,status,created_at,accepted_at FROM invitations WHERE accepted_user_id=?")
+    .bind(user.accountUserId)
     .all();
   data.invitations = invites.results ?? [];
   return data;
@@ -197,8 +195,8 @@ export async function* streamAccountJson(
   yield ',"invitations":';
   yield* jsonRows(
     db,
-    "SELECT role,status,created_at,accepted_at FROM invitations WHERE accepted_user_id=? AND email=? ORDER BY rowid",
-    [user.accountUserId, user.email],
+    "SELECT role,status,created_at,accepted_at FROM invitations WHERE accepted_user_id=? ORDER BY rowid",
+    [user.accountUserId],
   );
   yield "}";
 }

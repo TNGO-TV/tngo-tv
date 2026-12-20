@@ -5,6 +5,7 @@ import { launchManufacturerChannels } from "../../../../lib/domain/manufacturer-
 import { housePartnerMessages } from "../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../lib/server/crypto";
 import {
+  actorUserId,
   apiError,
   requireActor,
   requireSameOrigin,
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
   const auth = requireActor();
   if (auth.response) return auth.response;
 
-  if (!ownerIdentityAllowed(auth.actor))
+  if (!ownerIdentityAllowed(auth.actor, actorUserId(), request))
     return apiError(
       "BOOTSTRAP_OWNER_FORBIDDEN",
       "An explicitly authorised owner account is required.",
@@ -83,8 +84,11 @@ export async function POST(request: Request) {
     const owner = await requireStudioOwner(request);
     if (owner.response) return owner.response;
   } else {
-    const bootstrapOwner = env.TNGO_BOOTSTRAP_OWNER_EMAIL?.trim().toLowerCase() ?? "";
-    if (!bootstrapOwner || auth.actor !== bootstrapOwner) {
+    const bootstrapOwner =
+      (
+        env as typeof env & { TNGO_BOOTSTRAP_OWNER_ACCOUNT_ID?: string }
+      ).TNGO_BOOTSTRAP_OWNER_ACCOUNT_ID?.trim() ?? "";
+    if (!bootstrapOwner || actorUserId() !== bootstrapOwner) {
       return apiError(
         "BOOTSTRAP_OWNER_FORBIDDEN",
         "Studio can only be initialised by the configured TNGO owner.",
@@ -114,11 +118,19 @@ export async function POST(request: Request) {
       .prepare(
         `
         INSERT OR IGNORE INTO organization_memberships
-          (id, organization_id, user_email, role, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
+          (id, organization_id, user_email, account_user_id, role, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
       )
-      .bind(`membership_${crypto.randomUUID()}`, "org_tngo", auth.actor, "owner", "active", now),
+      .bind(
+        `membership_${crypto.randomUUID()}`,
+        "org_tngo",
+        "",
+        actorUserId(),
+        "owner",
+        "active",
+        now,
+      ),
     db
       .prepare(
         `
@@ -349,8 +361,5 @@ export async function POST(request: Request) {
 
   await db.batch(statements);
 
-  return Response.json(
-    { initialized: true },
-    { status: 201 },
-  );
+  return Response.json({ initialized: true }, { status: 201 });
 }

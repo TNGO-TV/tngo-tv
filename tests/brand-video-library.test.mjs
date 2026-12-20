@@ -58,6 +58,7 @@ async function fixture() {
   };
   const deps = {
     getD1: () => db,
+    actorUserId: () => "clerk:capacity-owner",
     requestId: () => crypto.randomUUID(),
     ...(await load("lib/server/crypto.ts")),
   };
@@ -733,6 +734,7 @@ async function capacity(f, plan = "premium") {
   )
     insert(f.raw, "organization_memberships", {
       id: "capacity-owner",
+      account_user_id: "clerk:capacity-owner",
       organization_id: "org_tngo",
       user_email: "owner@fixture.test",
       role: "owner",

@@ -118,30 +118,23 @@ export async function findInstructorApplication(input: {
   email: string;
   leadToken?: string | null;
 }): Promise<InstructorApplicationView | null> {
+  if (!/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(input.accountUserId))
+    return null;
   const row = await getD1()
     .prepare(
-      "SELECT l.id,l.account_user_id,l.email,l.status,a.claim_token_hash,a.onboarding_json FROM course_leads l JOIN academy_instructor_applications_d1 a ON a.lead_id=l.id WHERE l.organization_id='org_tngo' AND l.kind='instructor' AND (l.account_user_id=? OR (l.account_user_id IS NULL AND l.email=?)) ORDER BY l.created_at DESC LIMIT 1",
+      "SELECT l.id,l.account_user_id,l.status,a.claim_token_hash,a.onboarding_json FROM course_leads l JOIN academy_instructor_applications_d1 a ON a.lead_id=l.id WHERE l.organization_id='org_tngo' AND l.kind='instructor' AND l.account_user_id=? ORDER BY l.created_at DESC LIMIT 1",
     )
-    .bind(input.accountUserId, input.email.trim().toLowerCase())
+    .bind(input.accountUserId)
     .first<{
       id: string;
       account_user_id: string | null;
-      email: string;
       status: string;
       claim_token_hash: string;
       onboarding_json: string | null;
     }>();
   if (!row) return null;
-  if (row.account_user_id === null) {
-    if (!input.leadToken || (await sha256Hex(input.leadToken)) !== row.claim_token_hash)
-      return null;
-    await getD1()
-      .prepare(
-        "UPDATE course_leads SET account_user_id=? WHERE id=? AND account_user_id IS NULL AND email=?",
-      )
-      .bind(input.accountUserId, row.id, input.email.trim().toLowerCase())
-      .run();
-  }
+  // Anonymous legacy submissions need an operator-reviewed subject binding.
+  // Neither matching contact text nor possession of a browser claim token links accounts.
   return {
     id: row.id,
     leadId: row.id,

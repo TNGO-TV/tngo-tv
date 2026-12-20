@@ -31,7 +31,7 @@ test("only TNGO's owner switches Zin.Zan, for brands only, with an audit record"
   const patch = (email, body, slug = "pof-usa", origin = "https://fixture.test") =>
     asCustomer(
       email,
-      "account_owner",
+      email === "owner@fixture.test" ? "clerk:fixture-owner" : "clerk:fixture-visitor",
       () =>
         route.PATCH(
           new Request("https://fixture.test/api/zinzan", {

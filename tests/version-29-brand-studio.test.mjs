@@ -958,9 +958,10 @@ test("owner Studio and public profile boundaries stay separate from invited Bran
   assert.doesNotMatch(acceptance, /INSERT INTO organization_memberships|site_memberships/i);
   assert.doesNotMatch(requestAuth, /oai-authenticated-user-id/);
   assert.match(requestAuth, /getCustomerContext\(\)\?\.user\?\.accountUserId/);
-  assert.match(brandStudioServer, /cm\.user_email = \?/);
   assert.match(brandStudioServer, /cm\.account_user_id = \?/);
-  assert.match(brandStudioServer, /\.bind\(actor, accountUserId\)/);
+  assert.match(brandStudioServer, /cm\.account_user_id = \?/);
+  assert.match(brandStudioServer, /\.bind\(accountUserId\)/);
+  assert.doesNotMatch(brandStudioServer, /cm\.user_email\s*=\s*\?/);
   assert.match(brandStudioServer, /brandStudioAccessForEmail\(actor, actorUserId\(\)\)/);
   assert.match(acceptancePage, /window\.location\.hash\.slice\(1\)/);
   assert.match(acceptancePage, /window\.history\.replaceState/);

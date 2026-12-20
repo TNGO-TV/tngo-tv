@@ -11,23 +11,23 @@ export function actorUserId() {
 }
 
 export type ViewerPrincipal = {
-  userEmail: string;
+  accountUserId: string;
   authType: "browser" | "device";
   deviceId: string | null;
   scopes: readonly ["catalogue:read", "playback:create", "progress:read", "progress:write"];
 };
 
 export async function resolveViewer(request: Request): Promise<ViewerPrincipal | null> {
-  const browserEmail = actorEmail();
+  const browserAccountId = actorUserId();
   const authorization = request.headers.get("authorization");
 
   if (authorization && !/^Bearer\s+\S+$/i.test(authorization.trim())) return null;
   const bearer = authorization?.trim().replace(/^Bearer\s+/i, "") ?? "";
 
   if (!bearer) {
-    return browserEmail
+    return browserAccountId
       ? {
-          userEmail: browserEmail,
+          accountUserId: browserAccountId,
           authType: "browser",
           deviceId: null,
           scopes: ["catalogue:read", "playback:create", "progress:read", "progress:write"],
@@ -41,18 +41,17 @@ export async function resolveViewer(request: Request): Promise<ViewerPrincipal |
   const device = await getD1()
     .prepare(
       `
-      SELECT id, user_email AS userEmail
+      SELECT id, account_user_id AS accountUserId
       FROM devices
       WHERE token_hash = ? AND status = 'active' AND token_expires_at > ?
       LIMIT 1
     `,
     )
     .bind(tokenHash, now)
-    .first<{ id: string; userEmail: string }>();
+    .first<{ id: string; accountUserId: string | null }>();
 
-  if (!device) return null;
-  const normalizedDeviceEmail = device.userEmail.trim().toLowerCase();
-  if (browserEmail && browserEmail !== normalizedDeviceEmail) return null;
+  if (!device?.accountUserId) return null;
+  if (browserAccountId && browserAccountId !== device.accountUserId) return null;
 
   const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   await getD1()
@@ -66,7 +65,7 @@ export async function resolveViewer(request: Request): Promise<ViewerPrincipal |
     .run();
 
   return {
-    userEmail: normalizedDeviceEmail,
+    accountUserId: device.accountUserId,
     authType: "device",
     deviceId: device.id,
     scopes: ["catalogue:read", "playback:create", "progress:read", "progress:write"],
@@ -98,7 +97,7 @@ export async function requireViewer(request: Request) {
 
 export function requireActor() {
   const actor = actorEmail();
-  if (!actor) {
+  if (!actorUserId()) {
     return {
       actor: null,
       response: Response.json(

@@ -34,7 +34,7 @@ export function ownerIdentityAllowed(
   return Boolean(
     context.user &&
     context.canUseOwnerMembership &&
-    context.user.email === email.trim().toLowerCase() &&
-    (!accountUserId || context.user.accountUserId === accountUserId),
+    Boolean(accountUserId) &&
+    context.user.accountUserId === accountUserId,
   );
 }

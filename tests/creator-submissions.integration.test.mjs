@@ -31,6 +31,7 @@ async function fixture(t, { channelType = "manufacturer", paid = true } = {}) {
   const other = raw.prepare("SELECT id,slug FROM channels WHERE slug='hardy-rifles'").get();
   insert(raw, "organization_memberships", {
     id: "fixture_owner",
+    account_user_id: "account_owner",
     organization_id: "org_tngo",
     user_email: "owner@fixture.test",
     role: "owner",

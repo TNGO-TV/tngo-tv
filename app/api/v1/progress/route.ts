@@ -73,7 +73,7 @@ export async function PUT(request: Request) {
   const normalizedOccurredAt = new Date(occurredAtMs).toISOString();
   const payloadSha256 = await sha256Hex(
     JSON.stringify({
-      userEmail: auth.principal.userEmail,
+      accountUserId: auth.principal.accountUserId,
       episodeId,
       positionMs,
       durationMs,
@@ -86,11 +86,18 @@ export async function PUT(request: Request) {
     .prepare(
       `
       INSERT OR IGNORE INTO playback_progress_events
-        (id, user_email, episode_id, payload_sha256, occurred_at, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)
+        (id, user_email, account_user_id, episode_id, payload_sha256, occurred_at, created_at)
+      VALUES (?, '', ?, ?, ?, ?, ?)
     `,
     )
-    .bind(eventId, auth.principal.userEmail, episodeId, payloadSha256, normalizedOccurredAt, now)
+    .bind(
+      eventId,
+      auth.principal.accountUserId,
+      episodeId,
+      payloadSha256,
+      normalizedOccurredAt,
+      now,
+    )
     .run();
   if (Number(receipt.meta.changes ?? 0) === 0) {
     const existing = await db
@@ -98,11 +105,11 @@ export async function PUT(request: Request) {
         `
         SELECT payload_sha256 AS payloadSha256
         FROM playback_progress_events
-        WHERE id = ? AND user_email = ?
+        WHERE id = ? AND account_user_id = ?
         LIMIT 1
       `,
       )
-      .bind(eventId, auth.principal.userEmail)
+      .bind(eventId, auth.principal.accountUserId)
       .first<{ payloadSha256: string }>();
     if (existing?.payloadSha256 === payloadSha256) {
       return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
@@ -119,10 +126,10 @@ export async function PUT(request: Request) {
       .prepare(
         `
       INSERT INTO playback_progress
-        (id, user_email, episode_id, position_ms, duration_ms, completed,
+        (id, user_email, account_user_id, episode_id, position_ms, duration_ms, completed,
          last_event_id, occurred_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(user_email, episode_id) DO UPDATE SET
+      VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(account_user_id, episode_id) WHERE account_user_id IS NOT NULL DO UPDATE SET
         position_ms = excluded.position_ms,
         duration_ms = excluded.duration_ms,
         completed = excluded.completed,
@@ -134,7 +141,7 @@ export async function PUT(request: Request) {
       )
       .bind(
         `progress_${crypto.randomUUID()}`,
-        auth.principal.userEmail,
+        auth.principal.accountUserId,
         episodeId,
         positionMs,
         durationMs,
@@ -146,8 +153,8 @@ export async function PUT(request: Request) {
       .run();
   } catch (reason) {
     await db
-      .prepare("DELETE FROM playback_progress_events WHERE id = ? AND user_email = ?")
-      .bind(eventId, auth.principal.userEmail)
+      .prepare("DELETE FROM playback_progress_events WHERE id = ? AND account_user_id = ?")
+      .bind(eventId, auth.principal.accountUserId)
       .run();
     throw reason;
   }

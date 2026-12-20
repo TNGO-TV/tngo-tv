@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { normalizeNewsletterEmail } from "../../lib/domain/newsletter-preferences";
 import "./newsletter-preferences.css";
 
 type Preference = {
-  email: string;
+  accountUserId: string;
   version: number;
   subscribed: boolean;
   updatedAt: string | null;
@@ -29,11 +28,11 @@ type RequestState = {
 };
 class PreferenceError extends Error {}
 const endpoint = "/api/v1/newsletter-preferences";
-function readPreference(value: unknown, expectedEmail: string): Preference | null {
+function readPreference(value: unknown, expectedAccountId: string): Preference | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const item = value as Record<string, unknown>;
   if (
-    normalizeNewsletterEmail(item.email) !== expectedEmail ||
+    item.accountUserId !== expectedAccountId ||
     typeof item.subscribed !== "boolean" ||
     !Number.isSafeInteger(item.version) ||
     Number(item.version) < 0 ||
@@ -48,7 +47,7 @@ function readPreference(value: unknown, expectedEmail: string): Preference | nul
   )
     return null;
   return {
-    email: expectedEmail,
+    accountUserId: expectedAccountId,
     version: item.version as number,
     subscribed: item.subscribed,
     updatedAt: item.updatedAt as string | null,
@@ -58,21 +57,18 @@ function readPreference(value: unknown, expectedEmail: string): Preference | nul
 
 export function NewsletterPreferences({
   accountId,
-  email,
   sessionId,
 }: {
   accountId: string;
   email: string;
   sessionId: string;
 }) {
-  const normalized = normalizeNewsletterEmail(email);
-  if (!accountId || !sessionId || !normalized) return null;
-  return (
-    <NewsletterPreferenceForm key={`${accountId}:${normalized}:${sessionId}`} email={normalized} />
-  );
+  if (!accountId || !sessionId) return null;
+  const subject = accountId.startsWith("user_") ? `clerk:${accountId}` : accountId;
+  return <NewsletterPreferenceForm key={`${subject}:${sessionId}`} accountUserId={subject} />;
 }
 
-function NewsletterPreferenceForm({ email }: { email: string }) {
+function NewsletterPreferenceForm({ accountUserId }: { accountUserId: string }) {
   const [preference, setPreference] = useState<Preference | null>(null);
   const [consent, setConsent] = useState(false);
   const [pending, setPending] = useState<Attempt | null>(null);
@@ -117,7 +113,7 @@ function NewsletterPreferenceForm({ email }: { email: string }) {
         signal: operation.controller.signal,
         headers: { accept: "application/json" },
       });
-      const value = readPreference(await response.json().catch(() => null), email);
+      const value = readPreference(await response.json().catch(() => null), accountUserId);
       if (current.current !== operation) return null;
       if (response.status === 401 || response.status === 403)
         throw new PreferenceError(
@@ -129,7 +125,7 @@ function NewsletterPreferenceForm({ email }: { email: string }) {
         );
       return value;
     },
-    [email],
+    [accountUserId],
   );
   const reconcile = useCallback((value: Preference, attempt: Attempt | null) => {
     setPreference(value);
@@ -265,8 +261,7 @@ function NewsletterPreferenceForm({ email }: { email: string }) {
     <section className="accountNewsletter" aria-labelledby="newsletter-heading">
       <div>
         <h3 id="newsletter-heading">Email updates</h3>
-        <p>Manage TNGo newsletter updates for your verified email.</p>
-        <p className="newsletterEmail ph-mask">{email}</p>
+        <p>Manage TNGO newsletter consent for your account.</p>
       </div>
       {busy && (
         <p role="status">

@@ -30,7 +30,7 @@ export async function requireAcademyLearner(
   const context = getCustomerContext();
   const actor = context?.user?.email ?? (context ? "" : actorEmail());
   const accountUserId = context?.user?.accountUserId ?? (context ? "" : actorUserId());
-  if (!actor) {
+  if (!accountUserId) {
     return {
       principal: null,
       response: apiError(
@@ -40,7 +40,7 @@ export async function requireAcademyLearner(
       ),
     };
   }
-  if (actor.length > 320 || actor.indexOf("@") < 1 || !accountUserId) {
+  if (!/^[A-Za-z0-9._:-]+$/.test(accountUserId) || accountUserId.length > 200) {
     return {
       principal: null,
       response: apiError(

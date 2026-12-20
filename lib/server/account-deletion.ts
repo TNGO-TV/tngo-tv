@@ -28,8 +28,8 @@ export async function requestAccountDeletion(
       )
       .bind(at, user.accountUserId),
     db
-      .prepare("UPDATE devices SET status='revoked',updated_at=? WHERE user_email=?")
-      .bind(at, user.email),
+      .prepare("UPDATE devices SET status='revoked',updated_at=? WHERE account_user_id=?")
+      .bind(at, user.accountUserId),
     db
       .prepare(
         "UPDATE channel_memberships SET status='revoked',revoked_by=?,revoked_at=?,revocation_reason='Account deleted',version=version+1,updated_at=? WHERE account_user_id=? AND status IN ('active','invited','suspended')",
@@ -37,9 +37,9 @@ export async function requestAccountDeletion(
       .bind(user.email, at, at, user.accountUserId),
     db
       .prepare(
-        "UPDATE organization_memberships SET status='revoked' WHERE user_email=? AND status='active'",
+        "UPDATE organization_memberships SET status='revoked' WHERE account_user_id=? AND status='active'",
       )
-      .bind(user.email),
+      .bind(user.accountUserId),
   ]);
   const stored = await db
     .prepare("SELECT purge_after FROM account_deletions WHERE account_user_id=?")

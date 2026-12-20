@@ -11,7 +11,7 @@ async function scope(request: Request, context: Context) {
   const { itemId } = await context.params;
   if (!(await getPublicWatchFilm(itemId)))
     return { response: Response.json({ error: "NOT_FOUND" }, { status: 404, headers }) } as const;
-  return { itemId, viewer: await sha256Hex(`watch\n${auth.principal.userEmail}`) } as const;
+  return { itemId, viewer: await sha256Hex(`watch\n${auth.principal.accountUserId}`) } as const;
 }
 async function state(itemId: string, viewer: string) {
   const row = await getD1()

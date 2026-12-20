@@ -150,8 +150,15 @@ export async function startDashboardWorker(
       }
       if (identities.some((identity) => identity.id === "fixture_owner")) {
         db.prepare(
-          "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,role,status) VALUES (?,?,?,?,?)",
-        ).run("fixture_owner", "org_tngo", "owner@tngo.test", "owner", "active");
+          "INSERT OR IGNORE INTO organization_memberships (id,organization_id,user_email,account_user_id,role,status) VALUES (?,?,?,?,?,?)",
+        ).run(
+          "fixture_owner",
+          "org_tngo",
+          "owner@tngo.test",
+          checkerAccountId(identities.find((identity) => identity.id === "fixture_owner")),
+          "owner",
+          "active",
+        );
       }
       assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
     } finally {

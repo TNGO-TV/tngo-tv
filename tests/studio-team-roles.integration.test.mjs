@@ -42,6 +42,9 @@ async function fixture(t) {
       activated_at: "2026-09-14T00:00:00Z",
     });
   }
+  f.raw
+    .prepare("UPDATE organization_memberships SET account_user_id=? WHERE id=?")
+    .run("clerk:owner", "studio-fixture-owner");
   // studiosFixture already seeds the exact active owner; reuse it for the real context guards.
   assert.equal(
     f.raw.prepare("SELECT role FROM organization_memberships WHERE id='studio-fixture-owner'").get()

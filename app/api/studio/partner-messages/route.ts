@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../lib/server/request";
 import { getD1 } from "../../../../db";
 import { validatePartnerMessageInput } from "../../../../lib/domain/partner-messages";
 import { sha256Hex } from "../../../../lib/server/crypto";
@@ -127,7 +128,7 @@ export async function POST(request: Request) {
         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, NULL
         WHERE EXISTS (
           SELECT 1 FROM organization_memberships
-          WHERE organization_id = ? AND user_email = ?
+          WHERE organization_id = ? AND account_user_id = ?
             AND status = 'active' AND role IN ('owner', 'platform_owner')
         )
       `,
@@ -159,7 +160,7 @@ export async function POST(request: Request) {
         now,
         now,
         auth.organizationId,
-        auth.actor,
+        actorUserId(),
       ),
     db
       .prepare(

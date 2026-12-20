@@ -19,7 +19,7 @@ test("a timeline read and cart add check the published film without signing anot
   };
   const { POST } = await load("app/api/v1/official-channel-media/[itemId]/shopping/route.ts", {
     env: { ZINZAN_SHOPPER_ORIGIN: "https://store.invalid" },
-    requireViewer: async () => ({ principal: { userEmail: "member@example.test" } }),
+    requireViewer: async () => ({ principal: { accountUserId: "member@example.test" } }),
     socialJson: (request) => request.json(),
     zinzanLinkSettings: () => ({ tankOrigin: "https://tank.invalid", serviceToken: "fixture" }),
     getD1: () => ({}),

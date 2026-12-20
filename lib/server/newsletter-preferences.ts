@@ -1,11 +1,7 @@
 import { logError } from "./log";
 import { getD1 } from "../../db";
 import type { CustomerUser } from "../auth/customer";
-import {
-  NEWSLETTER_CONSENT_VERSION,
-  NEWSLETTER_SOURCE,
-  normalizeNewsletterEmail,
-} from "../domain/newsletter-preferences";
+import { NEWSLETTER_CONSENT_VERSION, NEWSLETTER_SOURCE } from "../domain/newsletter-preferences";
 import { sha256Hex } from "./crypto";
 
 export class NewsletterPreferenceError extends Error {
@@ -33,50 +29,52 @@ type PreferenceResult = {
 type Database = Pick<D1Database, "prepare" | "batch">;
 const allowedKeys = ["consentConfirmed", "subscribed", "preferenceScope", "expectedVersion"];
 
-function verifiedEmail(principal: CustomerUser | null) {
-  const email = normalizeNewsletterEmail(principal?.email);
+function verifiedAccount(principal: CustomerUser | null) {
   if (
     !principal ||
-    principal.provider !== "clerk" ||
-    !/^clerk:user_[A-Za-z0-9]+$/.test(principal.accountUserId) ||
     principal.accountUserId.length > 200 ||
-    !email
+    !(
+      (principal.provider === "clerk" &&
+        /^clerk:user_[A-Za-z0-9]+$/.test(principal.accountUserId)) ||
+      (principal.provider === "trigger" &&
+        /^trigger:[A-Za-z0-9._:-]+$/.test(principal.accountUserId))
+    )
   )
     throw new NewsletterPreferenceError("AUTHENTICATION_REQUIRED", 401);
-  return email;
+  return principal.accountUserId;
 }
 
 export async function getNewsletterPreference(
   principal: CustomerUser | null,
   database: Database = getD1().withSession("first-primary"),
 ) {
-  const email = verifiedEmail(principal);
+  const accountUserId = verifiedAccount(principal);
   const preferenceScope = await sha256Hex(
-    JSON.stringify(["org_tngo", "newsletter-preferences-v1", principal!.accountUserId, email]),
+    JSON.stringify(["org_tngo", "newsletter-preferences-v2", accountUserId]),
   );
   const preference = await database
     .prepare(
-      `SELECT status,version,updated_at AS updatedAt FROM newsletter_preferences WHERE organization_id='org_tngo' AND email=?`,
+      `SELECT status,version,updated_at AS updatedAt FROM newsletter_preferences WHERE organization_id='org_tngo' AND account_user_id=?`,
     )
-    .bind(email)
+    .bind(accountUserId)
     .first<{ status: string; version: number; updatedAt: string }>();
   return {
     preferenceScope,
-    email,
+    accountUserId,
     subscribed: preference?.status === "subscribed",
     version: preference?.version ?? 0,
     updatedAt: preference?.updatedAt ?? null,
   };
 }
 
-/** A verified account may change only its own verified primary email's consent. */
+/** Consent belongs to a verified subject; contacts are not authorization keys. */
 export async function saveNewsletterPreference(
   body: unknown,
   idempotencyKey: string | null,
   principal: CustomerUser | null,
   database: Database = getD1().withSession("first-primary"),
 ) {
-  const email = verifiedEmail(principal);
+  const accountUserId = verifiedAccount(principal);
   if (!principal) throw new NewsletterPreferenceError("AUTHENTICATION_REQUIRED", 401);
   if (
     !body ||
@@ -98,7 +96,7 @@ export async function saveNewsletterPreference(
   )
     throw new NewsletterPreferenceError("INVALID_REQUEST", 400);
   const preferenceScope = await sha256Hex(
-    JSON.stringify(["org_tngo", "newsletter-preferences-v1", principal.accountUserId, email]),
+    JSON.stringify(["org_tngo", "newsletter-preferences-v2", accountUserId]),
   );
   if (input.preferenceScope !== preferenceScope)
     throw new NewsletterPreferenceError("PREFERENCE_SCOPE_CHANGED", 409);
@@ -110,16 +108,22 @@ export async function saveNewsletterPreference(
     JSON.stringify({
       preferenceScope,
       expectedVersion: input.expectedVersion,
-      email,
+      accountUserId,
       status,
       consentConfirmed: input.consentConfirmed,
     }),
   );
   const requestKeySha256 = await sha256Hex(idempotencyKey);
   const receiptId = `newsletter_receipt_${await sha256Hex(`org_tngo|${principal.accountUserId}|${requestKeySha256}`)}`;
-  const identityHash = (await sha256Hex(`org_tngo|${email}`)).slice(0, 32);
-  const externalId = `tngo_newsletter_${identityHash}`;
-  const preferenceId = `newsletter_${identityHash}`;
+  const identityHash = (await sha256Hex(`org_tngo|${accountUserId}`)).slice(0, 32);
+  const bound = await database
+    .prepare(
+      "SELECT id,external_id AS externalId FROM newsletter_preferences WHERE organization_id='org_tngo' AND account_user_id=?",
+    )
+    .bind(accountUserId)
+    .first<{ id: string; externalId: string }>();
+  const externalId = bound?.externalId ?? `tngo_newsletter_${identityHash}`;
+  const preferenceId = bound?.id ?? `newsletter_${identityHash}`;
   const receipt = async () => {
     const recorded = await database
       .prepare(
@@ -176,12 +180,12 @@ export async function saveNewsletterPreference(
           database
             .prepare(
               `INSERT INTO newsletter_preferences
-        (id,organization_id,email,external_id,status,version,source,consent_text_version,request_sha256,created_at,updated_at)
-        VALUES (?,'org_tngo',?,?,?,?,?,?,?,?,?)`,
+        (id,organization_id,email,account_user_id,external_id,status,version,source,consent_text_version,request_sha256,created_at,updated_at)
+        VALUES (?,'org_tngo','',?,?,?,?,?,?,?,?,?)`,
             )
             .bind(
               preferenceId,
-              email,
+              accountUserId,
               externalId,
               status,
               version,
@@ -201,7 +205,7 @@ export async function saveNewsletterPreference(
         )
         .bind(
           auditId,
-          email,
+          "",
           preferenceId,
           idempotencyKey,
           JSON.stringify({ version, status, consentTextVersion: NEWSLETTER_CONSENT_VERSION }),

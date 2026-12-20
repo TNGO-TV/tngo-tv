@@ -7,7 +7,7 @@ async function route(request: Request) {
   const auth = await requireViewer(request);
   if (auth.response) return auth.response;
   return socialReply(async () => {
-    const viewer = await sha256Hex(`watch\n${auth.principal.userEmail}`),
+    const viewer = await sha256Hex(`watch\n${auth.principal.accountUserId}`),
       value = new URL(request.url).searchParams.get("film"),
       film = value ? opaqueId(value) : undefined;
     if (request.method === "GET") return readWatchProgress(viewer, film);

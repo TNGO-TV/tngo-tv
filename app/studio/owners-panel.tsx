@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import "./owners-panel.css";
 
-type Owner = { email: string; status: string; configured: boolean };
+type Owner = { accountUserId: string | null; status: string; configured: boolean };
 const endpoint = "/api/studio/owners";
 
 const errors: Record<string, string> = {
-  INVALID_EMAIL: "Enter a valid email address.",
-  ACCOUNT_UNAVAILABLE: "An active account with a verified email address is required.",
+  INVALID_ACCOUNT: "Enter the verified account ID.",
+  ACCOUNT_UNAVAILABLE: "An active verified account is required.",
   LAST_OWNER: "The last active owner must keep access.",
   OWNER_SELF_REVOKE: "You cannot revoke your own membership.",
   OWNER_CHANGE_REFUSED: "The membership has changed. Refresh the owners list.",
@@ -37,7 +37,7 @@ export function OwnersPanel() {
           !Array.isArray(rows) ||
           !rows.every(
             (row) =>
-              typeof row?.email === "string" &&
+              (row?.accountUserId === null || typeof row?.accountUserId === "string") &&
               typeof row.status === "string" &&
               typeof row.configured === "boolean",
           )
@@ -70,7 +70,7 @@ export function OwnersPanel() {
         method,
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: address }),
+        body: JSON.stringify({ accountUserId: address }),
       });
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
@@ -127,28 +127,28 @@ export function OwnersPanel() {
         )
       ) : (
         <>
-          <p>Owner access requires an active membership and a configured Clerk account.</p>
+          <p>Owner access requires an active membership and a configured sign-in account.</p>
           {owners.length ? (
             <ul>
               {owners.map((owner) => (
-                <li key={owner.email}>
+                <li key={owner.accountUserId ?? "unbound"}>
                   <div>
-                    <strong>{owner.email}</strong>
+                    <strong>{owner.accountUserId ?? "Unbound legacy membership"}</strong>
                     <span>
                       {owner.status} ·{" "}
                       {owner.configured
                         ? "Clerk account configured"
-                        : "Clerk account not configured"}
+                        : "Sign-in account not configured"}
                     </span>
                   </div>
                   {owner.status === "active" &&
-                    (confirmEmail === owner.email ? (
+                    (confirmEmail === owner.accountUserId ? (
                       <div className="ownerActions">
                         <button
                           type="button"
                           disabled={saving}
-                          aria-label={`Confirm revocation for ${owner.email}`}
-                          onClick={() => void change("DELETE", owner.email)}
+                          aria-label={`Confirm revocation for ${owner.accountUserId ?? "Unbound legacy membership"}`}
+                          onClick={() => void change("DELETE", owner.accountUserId ?? "")}
                         >
                           Confirm revoke
                         </button>
@@ -159,9 +159,9 @@ export function OwnersPanel() {
                     ) : (
                       <button
                         type="button"
-                        disabled={saving || activeCount <= 1}
-                        aria-label={`Revoke membership for ${owner.email}`}
-                        onClick={() => setConfirmEmail(owner.email)}
+                        disabled={saving || activeCount <= 1 || !owner.accountUserId}
+                        aria-label={`Revoke membership for ${owner.accountUserId ?? "Unbound legacy membership"}`}
+                        onClick={() => setConfirmEmail(owner.accountUserId ?? "")}
                       >
                         Revoke
                       </button>
@@ -178,9 +178,9 @@ export function OwnersPanel() {
               void change("POST", email.trim());
             }}
           >
-            <label htmlFor="owner-email">Account email</label>
+            <label htmlFor="owner-email">Verified account ID</label>
             <input
-              type="email"
+              type="text"
               id="owner-email"
               autoComplete="off"
               required

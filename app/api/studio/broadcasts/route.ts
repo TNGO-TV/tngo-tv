@@ -1,3 +1,4 @@
+import { actorUserId } from "../../../../lib/server/request";
 import { getD1 } from "../../../../db";
 import {
   BROADCAST_PROVIDERS,
@@ -173,7 +174,7 @@ async function initializeProfiles(request: Request, actor: string, channelId: st
   const statements = profiles.map(([provider, label, handle, url, order]) =>
     db
       .prepare(
-        `INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at) SELECT ?,'org_tngo',?,?,?,?,?,'public',?,1,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM channel_social_links WHERE organization_id='org_tngo' AND channel_id=? AND provider=?)`,
+        `INSERT INTO channel_social_links (id,organization_id,channel_id,provider,label,handle,profile_url,visibility,sort_order,version,created_by,updated_by,created_at,updated_at,actor_account_user_id) SELECT ?,'org_tngo',?,?,?,?,?,'public',?,1,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM channel_social_links WHERE organization_id='org_tngo' AND channel_id=? AND provider=?)`,
       )
       .bind(
         `channel_social_${crypto.randomUUID()}`,
@@ -187,6 +188,7 @@ async function initializeProfiles(request: Request, actor: string, channelId: st
         actor,
         now,
         now,
+        actorUserId(),
         channelId,
         provider,
       ),
@@ -231,9 +233,18 @@ async function updateProfile(request: Request, actor: string, channelId: string,
   const results = await db.batch([
     db
       .prepare(
-        `UPDATE channel_social_links SET profile_url=?,visibility=?,version=version+1,updated_by=?,updated_at=? WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND version=?`,
+        `UPDATE channel_social_links SET profile_url=?,visibility=?,version=version+1,updated_by=?,updated_at=?,actor_account_user_id=? WHERE id=? AND organization_id='org_tngo' AND channel_id=? AND version=?`,
       )
-      .bind(profileUrl, input.visibility, actor, now, input.profileId, channelId, input.version),
+      .bind(
+        profileUrl,
+        input.visibility,
+        actor,
+        now,
+        actorUserId(),
+        input.profileId,
+        channelId,
+        input.version,
+      ),
     await channelAuditStatement(db, {
       actor,
       actorRole: "owner",

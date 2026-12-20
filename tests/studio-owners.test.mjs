@@ -14,6 +14,9 @@ test("only configured active owners can list, grant and revoke owner rows, with 
     getD1: () => f.db,
   });
   const customer = await load("lib/server/clerk-customer.ts");
+  f.raw
+    .prepare("UPDATE organization_memberships SET account_user_id=? WHERE id=?")
+    .run("clerk:user_1", "studio-fixture-owner");
   const owner = f.auth.actor,
     second = "second@example.test",
     unlisted = "third@example.test";
@@ -34,6 +37,7 @@ test("only configured active owners can list, grant and revoke owner rows, with 
     clerkConfiguration: () => ({ enabled: true }),
     createClerkClient: () => ({
       users: {
+        getUser: async (id) => members.find((user) => user.id === id),
         getUserList: async ({ userId, emailAddress }) => ({
           data: members.filter(
             (user) =>
@@ -54,7 +58,15 @@ test("only configured active owners can list, grant and revoke owner rows, with 
           new Request("https://tngo.tv/api/studio/owners", {
             method,
             headers: { origin, "content-type": "application/json" },
-            body: method === "GET" ? undefined : JSON.stringify({ email: payload }),
+            body:
+              method === "GET"
+                ? undefined
+                : JSON.stringify({
+                    accountUserId:
+                      "clerk:" +
+                      (members.find((user) => user.emailAddresses[0].emailAddress === payload)
+                        ?.id ?? "user_missing"),
+                  }),
           }),
         ),
       customer.configuredOwnerSubjects(env.TNGO_CLERK_OWNER_USER_ID).has(subject),
@@ -80,9 +92,9 @@ test("only configured active owners can list, grant and revoke owner rows, with 
   assert.equal(list.status, 200);
   assert.match(list.headers.get("cache-control"), /no-store/);
   assert.deepEqual((await list.json()).owners, [
-    { email: owner, status: "active", configured: true },
-    { email: second, status: "active", configured: true },
-    { email: unlisted, status: "active", configured: false },
+    { accountUserId: "clerk:user_1", status: "active", configured: true },
+    { accountUserId: "clerk:user_2", status: "active", configured: true },
+    { accountUserId: "clerk:user_3", status: "active", configured: false },
   ]);
   assert.equal((await (await call("DELETE", owner, owner)).json()).error, "OWNER_SELF_REVOKE");
   f.raw.exec(
@@ -95,7 +107,9 @@ test("only configured active owners can list, grant and revoke owner rows, with 
   assert.equal((await call("DELETE", owner, second)).status, 200);
   assert.equal((await call("GET", second)).status, 403);
   assert.equal(
-    (await (await call("GET", owner)).json()).owners.find((row) => row.email === second).status,
+    (await (await call("GET", owner)).json()).owners.find(
+      (row) => row.accountUserId === "clerk:user_2",
+    ).status,
     "revoked",
   );
   assert.deepEqual(

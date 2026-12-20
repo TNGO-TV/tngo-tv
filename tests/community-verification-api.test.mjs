@@ -37,9 +37,11 @@ async function fixture() {
       ),
     getD1: () => ({
       prepare: () => ({
-        bind: (email) => ({
+        bind: (accountUserId) => ({
           first: async () =>
-            membership && email === user.email ? { organizationId: "org_tngo" } : null,
+            membership && accountUserId === user.accountUserId
+              ? { organizationId: "org_tngo" }
+              : null,
         }),
       }),
     }),

@@ -4,8 +4,8 @@ export function seedAcademyInstructor(db, { legacyAcademyChannel = false } = {})
   db.exec(`
     INSERT INTO organizations (id, slug, name, kind)
     VALUES ('org_tngo', 'tngo', 'TNGO', 'platform');
-    INSERT INTO organization_memberships (id, organization_id, user_email, role, status)
-    VALUES ('stripe_owner_membership', 'org_tngo', '${owner}', 'owner', 'active');
+    INSERT INTO organization_memberships (id, organization_id, user_email, role, status, account_user_id)
+    VALUES ('stripe_owner_membership', 'org_tngo', '${owner}', 'owner', 'active', 'clerk:academy-owner');
     INSERT INTO channels
       (id, organization_id, slug, name, channel_type, verification_status, publishing_status)
     VALUES
@@ -20,9 +20,9 @@ export function seedAcademyInstructor(db, { legacyAcademyChannel = false } = {})
       ('stripe_instructor_channel', 'org_tngo', 'active', 'standard_channel_v1', 1,
        'channel_media_terms_v1', '${owner}', '${owner}');
     INSERT INTO academy_instructor_profiles
-      (channel_id, organization_id, display_name, created_by, updated_by)
+      (channel_id, organization_id, display_name, created_by, updated_by, actor_account_user_id)
     VALUES
-      ('stripe_instructor_channel', 'org_tngo', 'Stripe Instructor', '${owner}', '${owner}');
+      ('stripe_instructor_channel', 'org_tngo', 'Stripe Instructor', '${owner}', '${owner}', 'clerk:academy-owner');
     UPDATE academy_instructor_profiles
     SET verification_status = 'verified', verification_evidence_json = '{}',
         verification_evidence_sha256 = '${"1".repeat(64)}', verified_by = '${owner}',
