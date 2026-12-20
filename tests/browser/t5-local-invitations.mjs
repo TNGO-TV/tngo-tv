@@ -39,6 +39,7 @@ const inbox = await mkdtemp(path.join(tmpdir(), "tngo-test-inbox-"));
 const mux = localStoryProvider(() => browser);
 const seen = new Set();
 const members = [];
+const storyStatusReceipts = [];
 let neutralImage;
 let worker,
   browser,
@@ -362,6 +363,17 @@ try {
   }
   const [member, peer] = members;
   stage = "publish local Story";
+  member.page.on("response", async (response) => {
+    if (!/^\/api\/social\/stories\/[^/]+\/status$/.test(new URL(response.url()).pathname)) return;
+    const receipt = await response.json().catch(() => null);
+    if (receipt)
+      storyStatusReceipts.push({
+        status: receipt.status,
+        duration: receipt.duration,
+        width: receipt.width,
+        height: receipt.height,
+      });
+  });
   await publishStory(member.page, mux.clip, "Local Story");
   stage = "follow, message, react and moderate";
   await interact(
@@ -399,6 +411,8 @@ try {
   if (/^Member operation returned HTTP [0-9]{3} \([A-Z_]+\)$/.test(error.message))
     console.error(error.message);
   console.error("Local invitation check failed at " + stage);
+  if (stage === "publish local Story")
+    console.error("Synthetic Story metadata: " + JSON.stringify(storyStatusReceipts));
   process.exitCode = 1;
 } finally {
   await browser?.close();
