@@ -419,10 +419,16 @@ test("account download excludes internal delivery actors and secrets while keepi
         ...accountData,
         socialExport: async () => ({}),
       });
+    await f.preferences.saveAccountPreferences(f.db, user.accountUserId, {
+      privacy: "private",
+      notifications: { email: true, follow: false, reply: true, upload: true, course: true },
+    });
     const data = await exports.exportAccountData(f.db, user);
-    assert.deepEqual(JSON.parse(JSON.stringify(data.invitation_delivery_queue)), [
-      { email: user.email },
-    ]);
+    assert.equal(data.account.id, user.accountUserId);
+    assert.equal(data.account_preferences[0].privacy, "private");
+    // This fixture's queue has only contact/credential fields, so none is exportable.
+    assert.equal(Object.hasOwn(data, "invitation_delivery_queue"), false);
+    assert.ok(!JSON.stringify(data).includes(user.email));
     assert.ok(!JSON.stringify(data).includes("@internal.invalid"));
     assert.ok(!JSON.stringify(data).includes("private-claim"));
   } finally {

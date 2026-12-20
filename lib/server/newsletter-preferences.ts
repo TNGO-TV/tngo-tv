@@ -206,6 +206,7 @@ export async function saveNewsletterPreference(
         .bind(
           auditId,
           "",
+
           preferenceId,
           idempotencyKey,
           JSON.stringify({ version, status, consentTextVersion: NEWSLETTER_CONSENT_VERSION }),

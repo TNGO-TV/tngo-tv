@@ -42,12 +42,17 @@ export function ownedAccountScopes(
   tables: Set<string>,
   user: { accountUserId: string; email: string },
 ): AccountScope[] {
+  if (!user.accountUserId || user.accountUserId !== user.accountUserId.trim())
+    throw new Error("Account subject required");
+  // Trigger deliberately supplies no contact email. Never turn an absent contact
+  // into an ownership predicate matching every redacted/anonymous legacy row.
+  const legacyEmail = user.email?.trim() || null;
   const scopes: AccountScope[] = directAccountTables
     .filter((table) => tables.has(table))
     .map((table) => ({ table, where: "account_user_id=?", values: [user.accountUserId] }));
   for (const table of ["invitation_waitlist", "invitation_delivery_queue"])
-    if (user.email && tables.has(table))
-      scopes.push({ table, where: "email=?", values: [user.email] });
+    if (legacyEmail && tables.has(table))
+      scopes.push({ table, where: "email=?", values: [legacyEmail] });
   for (const table of ["sponsor_billing_orders", "advertising_accounting_contracts"])
     if (tables.has(table))
       scopes.push({ table, where: "sponsor_account_user_id=?", values: [user.accountUserId] });
@@ -103,6 +108,11 @@ export async function remainingAccountData(
   tables: Set<string>,
   user: { accountUserId: string; email: string },
 ) {
+  if (!user.accountUserId || user.accountUserId !== user.accountUserId.trim())
+    throw new Error("Account subject required");
+  const identities = [
+    ...new Set([user.accountUserId, user.email].filter((value) => value?.trim())),
+  ];
   const pending: string[] = [];
   for (const table of tables) {
     if (table === "account_deletions" || !/^[a-z_][a-z0-9_]*$/.test(table)) continue;
@@ -121,18 +131,13 @@ export async function remainingAccountData(
     const conditions: string[] = [],
       values: string[] = [];
     for (const column of columns) {
-      conditions.push(`"${column.name}" = ?`);
-      values.push(user.accountUserId);
-      if (user.email) {
-        conditions.push(`"${column.name}" = ?`);
-        values.push(user.email);
-      }
+      conditions.push(`"${column.name}" IN (${identities.map(() => "?").join(",")})`);
+      values.push(...identities);
       if (/_json|snapshot|payload/.test(column.name)) {
-        conditions.push(`instr("${column.name}",?)>0`);
-        values.push(user.accountUserId);
-        if (user.email) {
+        for (const identity of identities) {
           conditions.push(`instr("${column.name}",?)>0`);
-          values.push(user.email);
+          values.push(identity);
+
         }
       }
     }
