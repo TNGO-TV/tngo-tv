@@ -1,6 +1,10 @@
 import { logError } from "../../../../lib/server/log";
 import { accountScopeMatches } from "../../../../lib/server/account-scope";
 import type { ClerkEnvironment } from "../../../../lib/server/clerk-configuration";
+import {
+  purgeExecutiveContact,
+  type ExecutiveVaultEnvironment,
+} from "../../../../lib/server/executive-contact-vault";
 import { env } from "cloudflare:workers";
 import { createClerkClient } from "@clerk/backend";
 import { getD1 } from "../../../../db";
@@ -23,11 +27,14 @@ export async function POST(request: Request) {
     if (denied) return denied;
   }
   const user = nativeBearer
-    ? context?.clerkSessionPresent && context.user?.provider === "clerk"
+    ? context?.user && (context.user.provider === "trigger" || context.clerkSessionPresent)
       ? context.user
       : null
     : context?.user;
-  if (!user || !user.accountUserId.startsWith("clerk:"))
+  if (
+    !user ||
+    (!user.accountUserId.startsWith("clerk:") && !user.accountUserId.startsWith("trigger:"))
+  )
     return apiError("SIGN_IN_REQUIRED", "Sign in.", 401);
   if (!nativeBearer && !(await accountScopeMatches(request, user.accountUserId)))
     return apiError("ACCOUNT_CHANGED", "Reload your account.", 409);
@@ -35,10 +42,23 @@ export async function POST(request: Request) {
     const input = await readBoundedJson<{ confirm?: string }>(request, 1024);
     if (input.confirm !== "DELETE")
       return apiError("CONFIRM_REQUIRED", "Type DELETE to continue.", 400);
+    const vaultEnv = env as ExecutiveVaultEnvironment;
+    if (user.accountUserId.startsWith("trigger:")) {
+      const result = await requestAccountDeletion(getD1(), user, async () => {
+        await purgeExecutiveContact(vaultEnv, user.accountUserId);
+      });
+      return Response.json(result, {
+        status: result.deleted ? 200 : 202,
+        headers: { "cache-control": "private, no-store" },
+      });
+    }
     const secret = (env as ClerkEnvironment).CLERK_SECRET_KEY;
     if (!secret) return apiError("ACCOUNT_UNAVAILABLE", "Account services unavailable.", 503);
     const clerk = createClerkClient({ secretKey: secret });
-    const result = await requestAccountDeletion(getD1(), user, (id) => clerk.users.deleteUser(id));
+    const result = await requestAccountDeletion(getD1(), user, async (id) => {
+      await purgeExecutiveContact(vaultEnv, user.accountUserId);
+      await clerk.users.deleteUser(id);
+    });
     return Response.json(result, {
       status: result.deleted ? 200 : 202,
       headers: { "cache-control": "private, no-store" },
