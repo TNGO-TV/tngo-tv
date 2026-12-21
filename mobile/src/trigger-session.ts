@@ -1,7 +1,9 @@
 import {
   authorizationCode,
   authFailure,
+  AuthUnavailable,
   discover,
+  issuerKeys,
   verifyTokens,
   type Discovery,
   type Session,
@@ -32,6 +34,8 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
   let state: AuthState = { isLoaded: false, isSignedIn: false, userId: null };
   let session: Session | null = null;
   let pendingCleanup: Session | null = null;
+  // Saved on this device, but the issuer could not be reached yet to verify it.
+  let unverified: Session | null = null;
   let generation = 0;
   let initialized: Promise<void> | undefined;
   let queue: Promise<unknown> = Promise.resolve();
@@ -50,11 +54,20 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
   const check = (version: number) => {
     if (version !== generation) throw authFailure();
   };
+  /** Tells "no connection" apart from "refused", so only a refusal ends a session. */
+  const send: typeof fetch = async (input, init) => {
+    const response = await deps.send(input, init).catch(() => {
+      throw new AuthUnavailable("Sign-in is temporarily unavailable.");
+    });
+    if (response.status >= 500 || response.status === 429)
+      throw new AuthUnavailable("Sign-in is temporarily unavailable.");
+    return response;
+  };
   const tokenRequest = async (
     discovery: Discovery,
     fields: Record<string, string>,
   ): Promise<TokenResponse> => {
-    const response = await deps.send(discovery.tokenEndpoint, {
+    const response = await send(discovery.tokenEndpoint, {
       method: "POST",
       credentials: "omit",
       redirect: "error",
@@ -86,11 +99,14 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
     check(version);
     await deps.write(JSON.stringify(value));
     check(version);
+    unverified = null;
     publish(value);
   };
   const refresh = async (old: Session, version: number) => {
     if (!config || !old.refreshToken) throw authFailure();
-    const discovery = await discover(config, deps.send);
+    const discovery = await discover(config, send);
+    // Fetched first: once the refresh token is exchanged, nothing else may fail for lack of signal.
+    const keys = await issuerKeys(discovery, send);
     check(version);
     const tokens = await tokenRequest(discovery, {
       grant_type: "refresh_token",
@@ -100,8 +116,8 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
       config,
       discovery,
       { ...tokens, refreshToken: tokens.refreshToken ?? old.refreshToken },
-      deps.send,
-      { userId: old.userId, nonce: old.nonce },
+      send,
+      { userId: old.userId, nonce: old.nonce, keys },
       now(),
     );
     pendingCleanup = next;
@@ -160,6 +176,7 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
         publish(null);
         return;
       }
+      let saved: Session | null = null;
       try {
         const raw = await deps.read();
         check(version);
@@ -179,10 +196,16 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
           !/^[A-Za-z0-9_-]{32,2048}$/.test(old.refreshToken)
         )
           throw authFailure();
+        saved = old;
         // A persisted flag/userId is never sufficient authentication: restore through a verified refresh.
         await refresh(old, version);
-      } catch {
-        if (version === generation) {
+      } catch (error) {
+        if (version === generation && saved && error instanceof AuthUnavailable) {
+          // No connection at start-up: stay signed out, keep the session, and verify it next time.
+          unverified = saved;
+          initialized = undefined;
+          publish(null);
+        } else if (version === generation) {
           publish(null);
           await cleanup(pendingCleanup).catch(() => {});
         }
@@ -195,8 +218,11 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
       throw new Error("Consent is required to create an account.");
     if (!config) throw new Error("Sign-in is unavailable in this build.");
     const version = generation;
+    const signedIn = !!session;
     await initialize();
     check(version);
+    // The saved session was verified just now, so there is nothing to sign in to.
+    if (!signedIn && session) return true;
     return serial(async () => {
       check(version);
       if (pendingCleanup || session || state.cleanupIncomplete)
@@ -260,7 +286,11 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
         if (session.expiresAt > now() + 60000) return session.accessToken;
         try {
           return await refresh(session, version);
-        } catch {
+        } catch (error) {
+          if (error instanceof AuthUnavailable) {
+            if (session.expiresAt > now()) return session.accessToken;
+            throw error;
+          }
           if (version === generation) {
             pendingCleanup = pendingCleanup ?? session;
             publish(null);
@@ -272,7 +302,8 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
     },
     signOut() {
       generation++;
-      pendingCleanup = session ?? pendingCleanup;
+      pendingCleanup = session ?? pendingCleanup ?? unverified;
+      unverified = null;
       publish(null);
       return serial(() => cleanup(pendingCleanup));
     },

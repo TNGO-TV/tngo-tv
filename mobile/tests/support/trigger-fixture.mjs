@@ -4,7 +4,12 @@ import { createTriggerSession } from "../../src/trigger-session.ts";
 import { TRIGGER_REDIRECT_URI } from "../../src/trigger-config.ts";
 
 export async function triggerFixture(options = {}) {
-  const config = { issuer: "https://customer.fixture.test", clientId: "native-fixture-client" };
+  const config = {
+    issuer: "https://customer.fixture.test",
+    clientId: "native-fixture-client",
+    orgId: "123456789012345678901234567890",
+  };
+  const organization = "urn:zitadel:iam:user:resourceowner";
   const { privateKey, publicKey } = await generateKeyPair(options.alg ?? "ES256");
   const jwk = {
     ...(await exportJWK(publicKey)),
@@ -47,6 +52,8 @@ export async function triggerFixture(options = {}) {
   const send = async (url, init = {}) => {
     const path = new URL(url).pathname;
     calls.push({ path, init });
+    if (faults.offline) throw new TypeError("Network request failed");
+    if (faults.issuerDown) return new Response(null, { status: 503 });
     if (path === "/.well-known/openid-configuration") return Response.json(metadata());
     if (path === "/jwks") return Response.json({ keys: [jwk] });
     if (path === "/token") {
@@ -66,7 +73,15 @@ export async function triggerFixture(options = {}) {
       return Response.json({
         token_type: "Bearer",
         expires_in: 300,
-        access_token: await jwt(faults.access),
+        // ZITADEL's shape: no `azp` here, the project in the audience, and TNGO's organization.
+        access_token: await jwt({
+          aud: [config.clientId, "123456789012345678"],
+          client_id: config.clientId,
+          [organization + ":id"]: config.orgId,
+          [organization + ":name"]: "Fixture organization",
+          [organization + ":primary_domain"]: "customer.fixture.test",
+          ...faults.access,
+        }),
         refresh_token: faults.noRefresh
           ? undefined
           : (faults.refresh ?? "opaque-refresh-fixture-value-abcdefghijklmnopqrstuvwxyz"),

@@ -25,6 +25,10 @@ export type Session = {
   nonce: string;
 };
 export const authFailure = () => new Error("Customer sign-in could not be verified.");
+/** The issuer could not be reached or is failing. This says nothing about the saved session. */
+export class AuthUnavailable extends Error {}
+/** The server allows the same difference between its clock and the issuer's. */
+const CLOCK_TOLERANCE_SECONDS = 60;
 export function opaqueSubject(value: unknown): value is string {
   return (
     typeof value === "string" && /^[A-Za-z0-9_-]{1,180}$/.test(value) && !/^\d{7,15}$/.test(value)
@@ -98,6 +102,7 @@ export function authorizationCode(url: string, state: string, issuer: string): s
   if (!code || code.length > 4096) throw authFailure();
   return code;
 }
+const ORGANIZATION = "urn:zitadel:iam:user:resourceowner";
 const accessClaims = new Set([
   "iss",
   "sub",
@@ -109,6 +114,10 @@ const accessClaims = new Set([
   "azp",
   "client_id",
   "scope",
+  // The organization that holds the account: TNGO's own ID, name and domain, never the person's.
+  `${ORGANIZATION}:id`,
+  `${ORGANIZATION}:name`,
+  `${ORGANIZATION}:primary_domain`,
 ]);
 /** Do not persist ID tokens, profile claims, custom claims or JWT refresh tokens. */
 export function privacySafeAccess(payload: JWTPayload, clientId: string) {
@@ -138,12 +147,20 @@ export function privacySafeAccess(payload: JWTPayload, clientId: string) {
     }
   }
 }
+export function issuerKeys(discovery: Discovery, send: typeof fetch) {
+  return oidcJSON(discovery.jwksUri, send);
+}
 export async function verifyTokens(
   config: TriggerConfig,
   discovery: Discovery,
   tokens: TokenResponse,
   send: typeof fetch,
-  expected: { nonce?: string; userId?: string; requireIdToken?: boolean },
+  expected: {
+    nonce?: string;
+    userId?: string;
+    requireIdToken?: boolean;
+    keys?: Record<string, unknown>;
+  },
   now = Date.now(),
 ): Promise<Session> {
   if (
@@ -153,7 +170,7 @@ export async function verifyTokens(
     (expected.requireIdToken && !tokens.idToken)
   )
     throw authFailure();
-  const jwks = await oidcJSON(discovery.jwksUri, send);
+  const jwks = expected.keys ?? (await issuerKeys(discovery, send));
   if (!Array.isArray(jwks.keys) || !jwks.keys.length || jwks.keys.length > 32) throw authFailure();
   const keys = createLocalJWKSet(jwks as unknown as Parameters<typeof createLocalJWKSet>[0]);
   const verify = async (token: string) => {
@@ -163,14 +180,17 @@ export async function verifyTokens(
       audience: config.clientId,
       requiredClaims: ["iss", "sub", "aud", "exp", "iat"],
       currentDate: new Date(now),
-      clockTolerance: 0,
+      clockTolerance: CLOCK_TOLERANCE_SECONDS,
     });
+    // Access tokens name the client only as `client_id`; ID tokens also carry `azp`.
+    const party = payload.azp ?? payload.client_id;
     if (
       !opaqueSubject(payload.sub) ||
       !Number.isSafeInteger(payload.iat) ||
-      payload.iat! > now / 1000 ||
+      payload.iat! > now / 1000 + CLOCK_TOLERANCE_SECONDS ||
       (payload.azp !== undefined && payload.azp !== config.clientId) ||
-      (Array.isArray(payload.aud) && payload.aud.length > 1 && payload.azp !== config.clientId)
+      (payload.client_id !== undefined && payload.client_id !== config.clientId) ||
+      (Array.isArray(payload.aud) && payload.aud.length > 1 && party !== config.clientId)
     )
       throw authFailure();
     return payload;
@@ -180,7 +200,7 @@ export async function verifyTokens(
   if (
     access.exp! - access.iat! > 3600 ||
     access.exp! * 1000 <= now + 30000 ||
-    (access.client_id !== undefined && access.client_id !== config.clientId)
+    (config.orgId && access[`${ORGANIZATION}:id`] !== config.orgId)
   )
     throw authFailure();
   if (tokens.idToken) {

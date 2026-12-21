@@ -264,7 +264,10 @@ test("actual Trigger verifier rejects invalid signatures, expiry, issuer, audien
     { azp: "wrong" },
     { iss: "https://wrong.invalid" },
     { aud: "wrong" },
-    { org_id: "wrong" },
+    { client_id: "wrong" },
+    { client_id: undefined },
+    { "urn:zitadel:iam:user:resourceowner:id": "wrong" },
+    { scope: "openid offline_access" },
     { nbf: now + 120 },
     { sub: "email@example.com" },
   ]) {
@@ -286,6 +289,37 @@ test("actual Trigger verifier rejects invalid signatures, expiry, issuer, audien
       token.endsWith("bad") ? null : "trigger:fixture_member",
     );
   }
+});
+test("a signed-in member is recognised on every route that needs one, from the website and the app", async (t) => {
+  const f = await fixture(t),
+    session = await f.login();
+  const jwt = f.issuer.token("fixture_member");
+  for (const [method, path] of [
+    ["GET", "/api/search"],
+    ["GET", "/api/v1/watch/progress"],
+    ["PUT", "/api/v1/watch/film/actions"],
+    ["GET", "/api/v1/catalog/home"],
+    ["POST", "/api/v1/creator-onboarding"],
+    ["GET", "/api/v1/short-form-videos"],
+    ["GET", "/api/v1/homepage/slots/lead/playback"],
+    ["POST", "/api/v1/partners/message/click"],
+    ["PUT", "/api/v1/channels/channel/flares/flare/reactions"],
+    ["GET", "/api/v1/official-channel-media/item/playback"],
+    ["GET", "/api/v1/official-channel-media/item/shopping"],
+    ["GET", "/api/v1/creator-films/item/playback"],
+    ["GET", "/api/v1/business-films/item/playback"],
+    ["GET", "/api/mobile/v1/films/film/playback"],
+    ["GET", "/api/social/feed"],
+  ])
+    for (const headers of [{ cookie: session.cookie }, { authorization: `Bearer ${jwt}` }])
+      assert.equal(
+        (await (await f.run(request(path, headers, method))).json()).user?.accountUserId,
+        "trigger:fixture_member",
+        `${method} ${path} ${Object.keys(headers)}`,
+      );
+  // Pages of public artwork stay cacheable: reading them needs no account.
+  assert.equal(f.boundary.isCustomerPath("/api/v1/brand-artwork/brand/logo"), false);
+  assert.equal(f.boundary.isCustomerPath("/api/mobile/v1/catalogue"), false);
 });
 test("learner identity uses opaque context and retains legacy-header and CSRF refusals", async (t) => {
   const f = await fixture(t),

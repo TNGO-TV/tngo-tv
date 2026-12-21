@@ -10,6 +10,13 @@ export function actorUserId() {
   return getCustomerContext()?.user?.accountUserId ?? "";
 }
 
+/** Customer access tokens are JWTs. TV device tokens and machine secrets are opaque strings. */
+export function isJwtBearer(request: Request) {
+  return /^Bearer\s+[\w-]+\.[\w-]+\.[\w-]+$/i.test(
+    request.headers.get("authorization")?.trim() ?? "",
+  );
+}
+
 export type ViewerPrincipal = {
   accountUserId: string;
   authType: "browser" | "device";
@@ -24,7 +31,8 @@ export async function resolveViewer(request: Request): Promise<ViewerPrincipal |
   if (authorization && !/^Bearer\s+\S+$/i.test(authorization.trim())) return null;
   const bearer = authorization?.trim().replace(/^Bearer\s+/i, "") ?? "";
 
-  if (!bearer) {
+  // An app's JWT was already verified with the request; only opaque device tokens are looked up.
+  if (!bearer || isJwtBearer(request)) {
     return browserAccountId
       ? {
           accountUserId: browserAccountId,

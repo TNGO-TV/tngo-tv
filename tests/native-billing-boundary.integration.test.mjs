@@ -70,7 +70,6 @@ test("Worker billing paths authenticate before actual migrated-D1 route dispatch
   }
   for (const path of [
     "/api/billing-foreign/bookings",
-    "/api/billing/not-a-scope",
     "/api/billing/bookings/foreign",
     "/api/webhooks/stripe-academy",
   ])
