@@ -25,16 +25,154 @@ test("release audit is dispatch-only, does not request credentials, and archives
 
 test("MobSF requires valid evidence, zero highs and a score of at least 85", () => {
   const report = (score, findings = []) => ({ appsec: { high: findings, security_score: score } });
-  assert.throws(() => evaluateMobSF({}));
-  assert.throws(() => evaluateMobSF(report("85")));
-  assert.throws(() => evaluateMobSF(report(101)));
+  for (const invalid of [
+    {},
+    { appsec: { high: {}, security_score: 100 } },
+    ...["85", 101, -1, NaN, Infinity].map((score) => report(score)),
+  ]) {
+    assert.throws(() => evaluateMobSF(invalid));
+  }
   assert.equal(evaluateMobSF(report(84)).passed, false);
   assert.deepEqual(evaluateMobSF(report(100, [{ secret: "do not export" }])), {
     high: 1,
     score: 100,
     passed: false,
+    highTitles: [{ title: "Unrecognized MobSF rule (details withheld)", section: "unknown" }],
+    warningCount: 0,
+    warningTitles: [],
   });
   assert.equal(evaluateMobSF(report(85)).passed, true);
+  assert.equal(evaluateMobSF(report(100)).passed, true);
+});
+
+test("MobSF emits bounded rule metadata without echoing paths, source, values or unrecognized titles", () => {
+  const report = {
+    appsec: {
+      security_score: 45,
+      high: [
+        {
+          title: "Application vulnerable to Janus Vulnerability",
+          section: "certificate",
+          description: "sentinel-description",
+          files: ["/private/sentinel.java"],
+          code: "sentinel-code",
+        },
+        {
+          title:
+            "App Link assetlinks.json file not found[android:name=sentinel-name][android:host=sentinel-host]",
+          section: "manifest",
+        },
+        {
+          title: "<script>sentinel-secret</script> /private/sentinel.java password=sentinel-value",
+          section: "code",
+        },
+        { title: "sentinel-plain-secret", section: "/private/sentinel-section" },
+        null,
+        ...Array.from({ length: 60 }, () => ({
+          title: "Application signed with debug certificate",
+          section: "certificate",
+        })),
+      ],
+      warning: Array.from({ length: 51 }, () => ({
+        title: "Base config is configured to trust system certificates",
+        section: "network",
+        description: "sentinel-warning",
+      })),
+    },
+  };
+  const result = evaluateMobSF(report);
+  assert.equal(result.high, 65);
+  assert.equal(result.warningCount, 51);
+  assert.equal(result.highTitles.length, 50);
+  assert.equal(result.warningTitles.length, 50);
+  assert.equal(result.passed, false);
+  assert.deepEqual(result.highTitles[0], {
+    title: "Application vulnerable to Janus Vulnerability",
+    section: "certificate",
+  });
+  assert.deepEqual(result.highTitles[1], {
+    title: "App Link verification file missing or invalid",
+    section: "manifest",
+  });
+  assert.doesNotMatch(JSON.stringify(result), /sentinel|private|<script>/);
+  for (const finding of [...result.highTitles, ...result.warningTitles]) {
+    assert.deepEqual(Object.keys(finding), ["title", "section"]);
+    assert.ok(finding.title.length <= 160 && finding.section.length <= 160);
+  }
+  report.appsec.warning = {};
+  assert.equal(evaluateMobSF(report).warningCount, 0);
+  assert.deepEqual(evaluateMobSF(report).warningTitles, []);
+  report.appsec.high = [{ title: "x".repeat(10000), section: "code" }];
+  assert.equal(
+    evaluateMobSF(report).highTitles[0].title,
+    "Unrecognized MobSF rule (details withheld)",
+  );
+});
+
+test("MobSF HTML escapes titles and sections as defense in depth", async () => {
+  const { renderMobSFSummary } = await import("../scripts/security/mobsf-release-gate.mjs");
+  const html = renderMobSFSummary({
+    high: 1,
+    score: 45,
+    passed: false,
+    warningCount: 2,
+    highTitles: [{ title: "<script>\"rule\" & 'title'</script>", section: "<manifest>" }],
+    warningTitles: [{ title: "<warning>", section: "code & network" }],
+  });
+  assert.doesNotMatch(html, /<script>|<manifest>|<warning>/);
+  assert.match(html, /&lt;script&gt;&quot;rule&quot; &amp; &#39;title&#39;&lt;\/script&gt;/);
+  assert.match(html, /&lt;manifest&gt;/);
+  assert.match(html, /code &amp; network: &lt;warning&gt;/);
+  assert.match(html, /Warnings: 2/);
+});
+
+test("MobSF CLI archives and prints only sanitized metadata, preserving failing exit codes", async () => {
+  const fs = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const { spawnSync } = await import("node:child_process");
+  const root = fs.mkdtempSync(join(tmpdir(), "mobsf-summary-"));
+  try {
+    const input = join(root, "report.json");
+    const output = join(root, "summary");
+    const run = (appsec) => {
+      fs.writeFileSync(input, JSON.stringify({ appsec }));
+      return spawnSync(
+        process.execPath,
+        [
+          fileURLToPath(new URL("../scripts/security/mobsf-release-gate.mjs", import.meta.url)),
+          input,
+          output,
+        ],
+        { encoding: "utf8" },
+      );
+    };
+    const result = run({
+      security_score: 100,
+      high: [
+        {
+          title: "Application vulnerable to Janus Vulnerability",
+          section: "certificate",
+          description: "sentinel-code",
+        },
+      ],
+      warning: [{ title: "/private/sentinel", section: "sentinel" }],
+    });
+    assert.equal(result.status, 2);
+    const json = fs.readFileSync(join(output, "summary.json"), "utf8");
+    const html = fs.readFileSync(join(output, "summary.html"), "utf8");
+    assert.equal(JSON.parse(json).warningCount, 1);
+    for (const value of [json, html, result.stdout, result.stderr])
+      assert.doesNotMatch(value, /sentinel/);
+    for (const value of [json, html, result.stdout])
+      assert.match(value, /Application vulnerable to Janus Vulnerability/);
+    assert.equal(run({ high: [], security_score: 84 }).status, 2);
+    assert.equal(run({ high: [], security_score: 85 }).status, 0);
+    assert.equal(run({ high: [], security_score: "sentinel" }).status, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("k6 keeps strict latency, error and zero-5xx gates on the isolated runner", () => {
