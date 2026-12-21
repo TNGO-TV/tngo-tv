@@ -28,7 +28,7 @@
 .partnerStudioHeader p,
 .partnerStudioPanelHead p {
   color: var(--ps-red);
-  font-size: 8px;
+  font-size: var(--text-xs);
   font-weight: 900;
   letter-spacing: 0.16em;
   margin: 0 0 8px;
@@ -51,7 +51,7 @@
   color: var(--text);
   padding: 10px 14px;
   text-decoration: none;
-  font-size: 9px;
+  font-size: var(--text-xs);
   font-weight: 900;
 }
 .partnerStudioHeader button,
@@ -64,7 +64,7 @@
   border: 1px solid;
   margin: 0 0 16px;
   padding: 12px 15px;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .partnerStudioAlert.error {
   border-color: #fecaca;
@@ -92,7 +92,7 @@
 }
 .partnerStudioMetrics span {
   color: var(--ps-muted);
-  font-size: 9px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -124,12 +124,12 @@
 }
 .partnerStudioPanelHead > span {
   color: var(--subdued);
-  font-size: 9px;
+  font-size: var(--text-xs);
 }
 .partnerMessageForm label {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-xs);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
   color: var(--text);
   padding: 10px;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-xs);
   outline: none;
 }
 .partnerMessageForm input:focus,
@@ -168,7 +168,7 @@
 }
 .partnerFormRule {
   color: var(--subdued);
-  font-size: 9px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   padding: 0 0 13px;
 }
@@ -191,12 +191,12 @@
 }
 .partnerArtworkDrop b {
   color: var(--text);
-  font-size: 11px;
+  font-size: var(--text-xs);
   text-transform: none;
 }
 .partnerArtworkDrop span {
   color: var(--subdued);
-  font-size: 8px;
+  font-size: var(--text-xs);
   line-height: 1.5;
   margin-top: 6px;
   text-transform: none;
@@ -230,11 +230,11 @@
   font-size: 26px;
 }
 .partnerPreviewPanel .partnerCreativeCopy p {
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 .partnerPreviewNote {
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 .partnerPolicyPanel > div + div {
@@ -243,14 +243,14 @@
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
   padding: 11px 0;
-  font-size: 9px;
+  font-size: var(--text-xs);
 }
 .partnerPolicyPanel > div + div span {
   color: var(--muted);
 }
 .partnerPolicyPanel > div + div b {
   color: var(--ps-green);
-  font-size: 7px;
+  font-size: var(--text-xs);
   letter-spacing: 0.1em;
 }
 .partnerRegistry {
@@ -274,14 +274,14 @@
 }
 .partnerRegistryTop > span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
 }
 .partnerRegistryTop i {
   font-style: normal;
   border: 1px solid #333333;
   color: #111315;
-  font-size: 7px;
+  font-size: var(--text-xs);
   letter-spacing: 0.08em;
   padding: 4px 6px;
   text-transform: uppercase;
@@ -301,7 +301,7 @@
 }
 .partnerRegistryGrid > article > p {
   color: var(--subdued);
-  font-size: 9px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 .partnerRegistryNumbers {
@@ -312,12 +312,12 @@
   padding: 12px 0;
 }
 .partnerRegistryNumbers span {
-  font-size: 8px;
+  font-size: var(--text-xs);
   color: var(--subdued);
 }
 .partnerRegistryNumbers b {
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--text-xs);
   margin-right: 3px;
 }
 .partnerRegistryActions {
@@ -410,7 +410,7 @@
   width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .partnerRegistry thead,
 .partnerRegistry tbody {
@@ -424,7 +424,7 @@
   border-bottom: 1px solid var(--ps-line);
   color: var(--ps-muted);
   font-family: var(--font-tv-mono);
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-align: left;

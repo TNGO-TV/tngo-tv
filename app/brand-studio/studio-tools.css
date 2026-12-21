@@ -252,7 +252,7 @@
   color: var(--page);
   display: inline-block;
   font:
-    700 12px/1.3 var(--body),
+    700 var(--text-xs)/1.3 var(--body),
     sans-serif;
   justify-self: start;
   letter-spacing: 0.6px;
@@ -308,7 +308,7 @@
 }
 .studioLibrary span:last-child {
   color: var(--color-tv-muted);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .stoTable {
   width: 100%;

@@ -108,7 +108,7 @@
   border: 0;
   background: #333333;
   color: #ffffff;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 700;
   cursor: pointer;
 }

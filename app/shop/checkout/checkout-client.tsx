@@ -399,7 +399,7 @@ export function CheckoutClient() {
                   )}
                   <Link
                     href="/shop/dealers"
-                    className="inline-flex min-h-[38px] items-center rounded-lg bg-[#111315] px-4 text-[11px] font-bold uppercase tracking-wider text-[#C6D92C] no-underline"
+                    className="inline-flex min-h-[38px] items-center rounded-lg bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#C6D92C] no-underline"
                   >
                     {selectedFfl ? "Change FFL Dealer" : "Choose Local FFL →"}
                   </Link>

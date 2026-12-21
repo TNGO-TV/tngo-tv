@@ -143,7 +143,7 @@ export function EventSubmitForm({
           <h2 className="mt-1 text-2xl font-bold text-white">Send Your Event Details to TNGO</h2>
         </div>
         <div className="inline-flex items-center gap-2 border border-tv-line bg-tv-ink px-3 py-1.5">
-          <span className="tv-mono text-[10px] font-bold uppercase tracking-wider text-tv-muted">
+          <span className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-muted">
             Sponsored by
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}

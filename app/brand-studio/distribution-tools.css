@@ -63,7 +63,7 @@
   color: var(--text);
   display: inline-flex;
   flex: none;
-  font: 700 12px/1 var(--body);
+  font: 700 var(--text-xs)/1 var(--body);
   height: 36px;
   justify-content: center;
   width: 36px;

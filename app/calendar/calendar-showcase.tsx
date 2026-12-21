@@ -6,6 +6,7 @@ import {
   BETA_JAN_FEB_2027_EVENTS,
   CALENDAR_ORGANIZER_LOGOS,
   EVENT_CALENDAR_COPY,
+  EVENT_HIGHLIGHTS,
   MASTER_CALENDAR_2027_EVENTS,
   SHOT_BONUS_SPONSOR,
   type MasterCalendarEvent,
@@ -150,8 +151,54 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
   );
 }
 
-export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) {
-  const [filter, setFilter] = useState<FilterTab>("beta");
+function EventHighlights() {
+  const rail = React.useRef<HTMLDivElement>(null);
+  function move(direction: number) {
+    const el = rail.current;
+    if (!el) return;
+    const step =
+      el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left;
+    el.scrollBy({ left: step * direction });
+  }
+  return (
+    <section className="calShow-featured" aria-label="Featured events">
+      <div className="calShow-featuredHead">
+        <h3>Event Highlights</h3>
+        <button type="button" aria-label="Previous event" onClick={() => move(-1)}>
+          ←
+        </button>
+        <button type="button" aria-label="Next event" onClick={() => move(1)}>
+          →
+        </button>
+      </div>
+      <div className="calShow-highlightRail" ref={rail}>
+        {EVENT_HIGHLIGHTS.map((item) => (
+          <button
+            key={item.image}
+            type="button"
+            className="calShow-highlight"
+            onClick={() => openExternal(item.url)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={"/calendar/highlights/" + item.image + ".webp"}
+              width={900}
+              height={506}
+              alt=""
+              loading="lazy"
+            />
+            <span>{item.date}</span>
+            <strong>{item.name}</strong>
+            <span>{item.venue}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "news" }) {
+  const [filter, setFilter] = useState<FilterTab>(mode === "home" ? "beta" : "all-2027");
   const [activeOrg, setActiveOrg] = useState<string>(mode === "home" ? "NRL Hunter" : "ALL");
   const [inviteOpen, setInviteOpen] = useState<boolean>(mode === "page");
 
@@ -193,23 +240,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
     return mode === "home" ? (orgTabs[0]?.name ?? "ALL") : "ALL";
   }, [activeOrg, mode, orgTabs]);
 
-  const visibleEvents = useMemo(() => {
-    const filtered =
-      selectedOrg === "ALL"
-        ? windowEvents
-        : windowEvents.filter((ev) => ev.organization === selectedOrg);
-    return mode === "home" ? filtered.slice(0, 5) : filtered;
-  }, [mode, selectedOrg, windowEvents]);
-
-  const organizerGroups = useMemo(() => groupEventsByOrganization(visibleEvents), [visibleEvents]);
-
-  const totalInSelectedOrg = useMemo(
-    () =>
-      selectedOrg === "ALL"
-        ? windowEvents.length
-        : windowEvents.filter((ev) => ev.organization === selectedOrg).length,
-    [selectedOrg, windowEvents],
-  );
+  const organizerGroups = useMemo(() => groupEventsByOrganization(windowEvents), [windowEvents]);
 
   async function handleInviteSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -276,104 +307,117 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
 
   return (
     <div>
-      {/* BROADCAST HEADER + SHOT BONUS SPONSOR LOCKUP */}
-      <div className="calShow-header">
-        <div className="calShow-headerMain">
-          <div className="calShow-headerTop">
-            <div className="calShow-sponsor">
-              <span className="calShow-sponsorLabel">SPONSORED BY</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={SHOT_BONUS_SPONSOR.logo}
-                alt={SHOT_BONUS_SPONSOR.name}
-                width={816}
-                height={116}
-                className="calShow-sponsorLogo"
-              />
+      {mode !== "news" && (
+        <>
+          {/* BROADCAST HEADER + SHOT BONUS SPONSOR LOCKUP */}
+          <div className="calShow-header">
+            <div className="calShow-headerMain">
+              <div className="calShow-headerTop">
+                <div className="calShow-sponsor">
+                  <span className="calShow-sponsorLabel">SPONSORED BY</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={SHOT_BONUS_SPONSOR.logo}
+                    alt={SHOT_BONUS_SPONSOR.name}
+                    width={816}
+                    height={116}
+                    className="calShow-sponsorLogo"
+                  />
+                </div>
+              </div>
+              {mode === "page" ? (
+                <h1 className="calShow-titlePage">2027 Event Calendar</h1>
+              ) : (
+                <h2 className="calShow-titleHome">2027 Event Calendar</h2>
+              )}
+              <p className="calShow-copy">{EVENT_CALENDAR_COPY}</p>
+            </div>
+
+            <div className="calShow-headerCtas">
+              <Link prefetch={false} href="/calendar/submit" className="tv-btn-lime">
+                Submit an Event
+              </Link>
+              {mode === "home" ? (
+                <Link prefetch={false} href="/calendar" className="tv-btn-ghost">
+                  Full Calendar
+                </Link>
+              ) : null}
             </div>
           </div>
-          {mode === "page" ? (
-            <h1 className="calShow-titlePage">Event Calendar</h1>
-          ) : (
-            <h2 className="calShow-titleHome">Event Calendar</h2>
-          )}
-          <p className="calShow-copy">{EVENT_CALENDAR_COPY}</p>
-        </div>
 
-        <div className="calShow-headerCtas">
-          <Link prefetch={false} href="/calendar/submit" className="tv-btn-lime">
-            Submit an Event
-          </Link>
-          {mode === "home" ? (
-            <Link prefetch={false} href="/calendar" className="tv-btn-ghost">
-              Full Calendar
-            </Link>
-          ) : null}
-        </div>
-      </div>
-
-      {/* PARTICIPATING ASSOCIATIONS & SANCTIONING SERIES — SEAMLESS INFINITE MARQUEE */}
-      <div className="calShow-marqueeWrap" aria-label="Sanctioning bodies and series">
-        <p className="calShow-marqueeEyebrow">SANCTIONING BODIES &amp; SERIES</p>
-        <div className="calShow-marqueeViewport">
-          <div className="calShow-marqueeTrack">
-            {[0, 1].map((dupIndex) =>
-              organizerItems.map((org) => {
-                const opticalHeights: Record<string, number> = {
-                  idpa: 32,
-                  "nrl-hunter": 38,
-                  "prs-usa": 38,
-                  "nrl-22": 40,
-                  pcsl: 40,
-                  nra: 42,
-                  "ncsa-nssa": 42,
-                  "ipsc-uspsa": 42,
-                  "nsca-championship": 44,
-                  "tactical-games": 44,
-                };
-                const h = opticalHeights[org.id] ?? 40;
-                const isDup = dupIndex === 1;
-                return (
-                  <button
-                    key={`${org.id}-${dupIndex}`}
-                    type="button"
-                    title={isDup ? undefined : `Visit ${org.name}`}
-                    tabIndex={isDup ? -1 : undefined}
-                    aria-hidden={isDup ? true : undefined}
-                    onClick={() => openExternal(org.url)}
-                    className={
-                      isDup ? "calShow-marqueeItem calShow-marqueeItemDup" : "calShow-marqueeItem"
-                    }
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={org.logo}
-                      alt={isDup ? "" : org.name}
-                      loading="eager"
-                      style={{ height: `${h}px` }}
-                      className="calShow-marqueeLogo"
-                    />
-                  </button>
-                );
-              }),
-            )}
+          <EventHighlights />
+          {/* PARTICIPATING ASSOCIATIONS & SANCTIONING SERIES — SEAMLESS INFINITE MARQUEE */}
+          <div
+            className="calShow-marqueeWrap"
+            aria-label="Organisations, Associations and Tour Operators"
+          >
+            <p className="calShow-marqueeEyebrow">
+              Organisations, Associations &amp; Tour Operators
+            </p>
+            <div className="calShow-marqueeViewport">
+              <div className="calShow-marqueeTrack">
+                {[0, 1].map((dupIndex) =>
+                  organizerItems.map((org) => {
+                    const opticalHeights: Record<string, number> = {
+                      idpa: 32,
+                      "nrl-hunter": 38,
+                      "prs-usa": 38,
+                      "nrl-22": 40,
+                      pcsl: 40,
+                      nra: 42,
+                      "ncsa-nssa": 42,
+                      "ipsc-uspsa": 42,
+                      "nsca-championship": 44,
+                      "tactical-games": 44,
+                    };
+                    const h = opticalHeights[org.id] ?? 40;
+                    const isDup = dupIndex === 1;
+                    return (
+                      <button
+                        key={`${org.id}-${dupIndex}`}
+                        type="button"
+                        title={isDup ? undefined : `Visit ${org.name}`}
+                        tabIndex={isDup ? -1 : undefined}
+                        aria-hidden={isDup ? true : undefined}
+                        onClick={() => openExternal(org.url)}
+                        className={
+                          isDup
+                            ? "calShow-marqueeItem calShow-marqueeItemDup"
+                            : "calShow-marqueeItem"
+                        }
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={org.logo}
+                          alt={isDup ? "" : org.name}
+                          loading="eager"
+                          style={{ height: `${h}px` }}
+                          className="calShow-marqueeLogo"
+                        />
+                      </button>
+                    );
+                  }),
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
+        </>
+      )}
       {/* UPCOMING EVENTS SCHEDULE */}
       <div className="calShow-schedHead">
         <div>
-          <h3 className="calShow-schedTitle">Jan – Feb 2027 Schedule</h3>
+          <h3 className="calShow-schedTitle">
+            {mode === "home" ? "2027 Jan – Feb Full Event Schedule" : "2027 Event Schedule"}
+          </h3>
         </div>
 
-        {mode === "page" ? (
+        {mode !== "home" ? (
           <div className="calShow-tabRow" role="tablist" aria-label="Calendar filter">
             {(
               [
                 ["beta", `Jan – Feb (${BETA_JAN_FEB_2027_EVENTS.length})`],
-                ["2027-01", "Jan 2027 (12)"],
-                ["2027-02", "Feb 2027 (13)"],
+                ["2027-01", "Jan 2027"],
+                ["2027-02", "Feb 2027"],
                 ["all-2027", `All 2027 (${MASTER_CALENDAR_2027_EVENTS.length})`],
               ] as const
             ).map(([key, label]) => (
@@ -382,7 +426,10 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
                 type="button"
                 role="tab"
                 aria-selected={filter === key}
-                onClick={() => setFilter(key)}
+                onClick={() => {
+                  setFilter(key);
+                  setActiveOrg("ALL");
+                }}
                 className={
                   filter === key ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
                 }
@@ -400,7 +447,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
 
       {/* SLEEK BROADCAST UNDERLINE SERIES TABS */}
       <div className="calShow-orgTabs" role="tablist" aria-label="Filter events by organization">
-        {mode === "page" ? (
+        {mode !== "home" ? (
           <button
             type="button"
             role="tab"
@@ -430,18 +477,25 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
       </div>
 
       {/* ORGANIZER-GROUPED SCHEDULE */}
-      <div className="calShow-groupStack" aria-label="Event schedule">
-        {organizerGroups.map((group) => (
-          <OrganizerScheduleGroup key={group.organization} group={group} />
-        ))}
+      {/* Overlap the home panels so the tallest organization's rendered rows determine the height, including after reflow. */}
+      <div
+        className="calShow-groupStack"
+        data-stable={mode === "home" || undefined}
+        aria-label="Event schedule"
+      >
+        {organizerGroups.map((group) => {
+          const inactive = selectedOrg !== "ALL" && selectedOrg !== group.organization;
+          if (mode !== "home" && inactive) return null;
+          return (
+            <div key={group.organization} aria-hidden={inactive} inert={inactive}>
+              <OrganizerScheduleGroup group={group} />
+            </div>
+          );
+        })}
       </div>
 
       {mode === "home" ? (
         <div className="calShow-homeFooter">
-          <span className="calShow-homeFooterMeta">
-            Showing {visibleEvents.length} of {totalInSelectedOrg} {selectedOrg} events (Jan–Feb
-            2027)
-          </span>
           <div className="calShow-homeFooterActions">
             <button
               type="button"

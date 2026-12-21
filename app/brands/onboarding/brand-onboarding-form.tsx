@@ -202,7 +202,7 @@ export function BrandOnboardingForm() {
               Your banner, logo, story, links, and featured products are safely uploaded to TNGO
               Studio. Our team can publish your official brand page in minutes.
             </p>
-            <p style={{ marginTop: 14, fontSize: 13, color: "#c6d92c" }}>
+            <p style={{ marginTop: 14, fontSize: "var(--text-xs)", color: "#c6d92c" }}>
               Reference ID: <strong>{submitted.id}</strong> · Planned URL:{" "}
               <strong>tngo.tv/brands/{submitted.slug}</strong>
             </p>
@@ -409,7 +409,13 @@ export function BrandOnboardingForm() {
                   <strong>
                     {banner ? `✓ Banner: ${banner.name}` : "Upload Hero Banner (16:9)"}
                   </strong>
-                  <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
+                  <p
+                    style={{
+                      margin: "6px 0 0",
+                      fontSize: "var(--text-xs)",
+                      color: "rgba(244,245,240,0.6)",
+                    }}
+                  >
                     Any JPG, PNG or WebP — auto-framed to 1920×1080
                   </p>
                 </div>
@@ -431,7 +437,13 @@ export function BrandOnboardingForm() {
                     }}
                   />
                   <strong>{logo ? `✓ Logo: ${logo.name}` : "Upload Horizontal Logo"}</strong>
-                  <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
+                  <p
+                    style={{
+                      margin: "6px 0 0",
+                      fontSize: "var(--text-xs)",
+                      color: "rgba(244,245,240,0.6)",
+                    }}
+                  >
                     Any PNG, WebP or SVG — auto-fitted with transparency
                   </p>
                 </div>
@@ -460,7 +472,13 @@ export function BrandOnboardingForm() {
                 <strong>
                   {mark ? `✓ Mark: ${mark.name}` : "Optional: Square Avatar / Brand Mark"}
                 </strong>
-                <p style={{ margin: "6px 0 0", fontSize: 12, color: "rgba(244,245,240,0.6)" }}>
+                <p
+                  style={{
+                    margin: "6px 0 0",
+                    fontSize: "var(--text-xs)",
+                    color: "rgba(244,245,240,0.6)",
+                  }}
+                >
                   Any PNG, JPG, WebP or SVG — auto-fitted to 1:1
                 </p>
               </div>
@@ -579,7 +597,12 @@ export function BrandOnboardingForm() {
                     />
                   </label>
                   <label
-                    style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: "var(--text-xs)",
+                    }}
                   >
                     <input
                       type="checkbox"
@@ -617,7 +640,7 @@ export function BrandOnboardingForm() {
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={banner.previewUrl} alt="Banner preview" />
                 ) : (
-                  <span style={{ fontSize: 12, color: "rgba(244,245,240,0.45)" }}>
+                  <span style={{ fontSize: "var(--text-xs)", color: "rgba(244,245,240,0.45)" }}>
                     16:9 Unified Brand Banner
                   </span>
                 )}
@@ -629,7 +652,7 @@ export function BrandOnboardingForm() {
               <h3 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 800 }}>
                 {brandName || "Your Brand Name"}
               </h3>
-              <p style={{ margin: 0, fontSize: 13, color: "rgba(244,245,240,0.68)" }}>
+              <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "rgba(244,245,240,0.68)" }}>
                 {tagline || "Your one-line brand positioning appears right under your logo."}
               </p>
 

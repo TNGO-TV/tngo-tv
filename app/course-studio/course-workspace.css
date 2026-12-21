@@ -66,7 +66,7 @@
 }
 .csOutlineList h3 {
   margin: 16px 0 8px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   font-family: var(--font-tv-mono);
   letter-spacing: 0.1em;
@@ -124,7 +124,7 @@
 .csLesson .csMeta {
   flex: none;
   color: var(--color-tv-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .csToggle {
   display: flex;
@@ -142,7 +142,7 @@
 .csToggle::after {
   content: "Off";
   font-family: var(--font-tv-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-tv-muted);
 }
 .csToggle[aria-checked="true"]::after {
@@ -170,7 +170,7 @@
   cursor: progress;
 }
 .csHint {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 400;
   color: var(--color-tv-muted);
 }
@@ -204,7 +204,7 @@
   background: transparent;
   color: var(--color-tv-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .csCorrect[aria-pressed="true"] {
@@ -266,7 +266,7 @@
   border-bottom: 1px solid var(--color-tv-line);
 }
 .csStudents .csMeta {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-tv-muted);
 }
 .csFigures {
@@ -276,7 +276,7 @@
   margin: 0;
 }
 .csFigures dt {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-tv-muted);
 }
 .csFigures dd {
@@ -295,7 +295,7 @@
   text-align: left;
 }
 .csTable th {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-tv-muted);
 }
 .csDialog {

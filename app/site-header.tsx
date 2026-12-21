@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "./visitor-navigation";
 import { HeaderAccount, headerSignInHref, useHeaderWorkspaces } from "./account/account-panel";
 import { hasCustomerSession, subscribeCustomerSession } from "../lib/client/customer-session";
+import { ChannelLinkIcon } from "./channels/channel-link-icons";
 import "./site-header.css";
 
 export type SiteNavItem = {
@@ -15,6 +16,7 @@ export type SiteNavItem = {
 export type SiteNavGroup = {
   readonly id: string;
   readonly label: string;
+  readonly href?: string;
   readonly alignEnd?: boolean;
   readonly items: readonly SiteNavItem[];
 };
@@ -40,15 +42,8 @@ export const SITE_NAVIGATION: readonly SiteNavGroup[] = [
       { label: "Be an Instructor", href: "/academy/teach" },
     ],
   },
-  {
-    id: "news",
-    label: "News",
-    items: [
-      { label: "Sport Shooting", href: "/news?category=sport" },
-      { label: "Product Spotlights", href: "/news?category=products" },
-      { label: "Industry Watch", href: "/news?category=industry" },
-    ],
-  },
+  { id: "news", label: "News", href: "/news", items: [] },
+  { id: "social", label: "Social", href: "/social", items: [] },
   {
     id: "shop",
     label: "Shop Now",
@@ -78,6 +73,7 @@ export function currentSection(pathname: string, href: string) {
 }
 
 export function activeNavGroup(pathname: string, group: SiteNavGroup) {
+  if (group.href) return currentSection(pathname, group.href);
   return group.items.some((item) => currentSection(pathname, item.href));
 }
 
@@ -102,6 +98,24 @@ function ChevronIcon({ open }: { open: boolean }) {
   );
 }
 
+const socialProfiles = [
+  { label: "X", href: "https://x.com/officialtngo" },
+  { label: "Instagram", href: "https://www.instagram.com/tngo.tv" },
+  { label: "YouTube", href: "https://www.youtube.com/@tngotv" },
+];
+
+const socialLaunch = Date.parse("2027-02-01T00:00:00Z");
+function subscribeLaunch(update: () => void) {
+  let timer: ReturnType<typeof setTimeout>;
+  function check() {
+    const remaining = socialLaunch - Date.now();
+    if (remaining <= 0) update();
+    else timer = setTimeout(check, Math.min(remaining, 2147483647));
+  }
+  check();
+  return () => clearTimeout(timer);
+}
+
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
   // The phone menu and desktop dropdown belong to the current page so navigation resets them closed.
@@ -124,6 +138,16 @@ export function SiteHeader() {
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const signedIn = useSyncExternalStore(subscribeCustomerSession, hasCustomerSession, () => false);
+  const registrationOpen = useSyncExternalStore(
+    subscribeLaunch,
+    () => Date.now() >= socialLaunch,
+    () => false,
+  );
+  const navigation = SITE_NAVIGATION.map((group) =>
+    group.id === "social" && !signedIn
+      ? { ...group, href: registrationOpen ? "/sign-up" : "/#flares-app" }
+      : group,
+  );
   const workspaces = useHeaderWorkspaces(signedIn);
 
   useEffect(() => {
@@ -189,24 +213,78 @@ export function SiteHeader() {
         }
       }}
     >
+      <div className="tngoHeaderUtility">
+        <div>
+          <Link href="/shop">Shop</Link>
+          <Link href="/brands">Partners</Link>
+          <Link href="/contact">Contact</Link>
+        </div>
+      </div>
       <div className="tngoHeaderInner">
         <Link prefetch={false} href="/" aria-label="TNGO TV home" className="tngoHeaderBrand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/branding/tngo-white-380.webp"
-            srcSet="/branding/tngo-white-160.webp 160w, /branding/tngo-white-380.webp 380w"
-            sizes="112px"
-            alt="TNGO"
-            width={112}
-            height={45}
-          />
+          <img src="/branding/tngo-charcoal.png" alt="TNGO" width={112} height={45} />
         </Link>
 
+        <form className="tngoHeaderSearch" role="search" action="/search" method="get">
+          <input
+            type="search"
+            name="q"
+            maxLength={100}
+            placeholder="Search TNGO"
+            aria-label="Search TNGO"
+          />
+          <button type="submit" aria-label="Submit search">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+          </button>
+        </form>
+        <div className="tngoHeaderSocial">
+          {socialProfiles.map((link) => (
+            <Link
+              forceJoin
+              key={link.label}
+              href={link.href}
+              aria-label={link.label}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ChannelLinkIcon link={link} size={19} />
+            </Link>
+          ))}
+        </div>
         <nav className="tngoHeaderNav" aria-label="Primary">
           <ul className="tngoHeaderNavList">
-            {SITE_NAVIGATION.map((group) => {
+            {navigation.map((group) => {
               const isOpen = activeDesktopId === group.id;
-              const isCurrent = activeNavGroup(pathname, group);
+              const isCurrent =
+                group.id === "social"
+                  ? currentSection(pathname, "/social")
+                  : activeNavGroup(pathname, group);
+              if (group.href)
+                return (
+                  <li key={group.id}>
+                    <Link
+                      className="tngoHeaderDropTrigger"
+                      href={group.href}
+                      data-active={isCurrent || undefined}
+                      aria-current={isCurrent ? "page" : undefined}
+                      onClick={() => setDesktopMenu(null)}
+                    >
+                      {group.label}
+                    </Link>
+                  </li>
+                );
               const panelId = `tngo-nav-panel-${group.id}`;
               return (
                 <li
@@ -322,9 +400,23 @@ export function SiteHeader() {
         }}
       >
         <div className="tngoHeaderAccList">
-          {SITE_NAVIGATION.map((group) => {
+          {navigation.map((group) => {
             const expanded = activeMobileGroupId === group.id;
-            const isCurrent = activeNavGroup(pathname, group);
+            const isCurrent =
+              group.id === "social"
+                ? currentSection(pathname, "/social")
+                : activeNavGroup(pathname, group);
+            if (group.href)
+              return (
+                <Link
+                  key={group.id}
+                  href={group.href}
+                  className="tngoHeaderAccTrigger"
+                  aria-current={isCurrent ? "page" : undefined}
+                >
+                  {group.label}
+                </Link>
+              );
             const mobilePanelId = `tngo-mobile-panel-${group.id}`;
             return (
               <div key={group.id} className="tngoHeaderAccGroup">
@@ -374,10 +466,10 @@ export function SiteHeader() {
         {!signedIn && (
           <div className="tngoHeaderMenuAuth">
             <a className="tngoHeaderJoin tngoHeaderMenuJoin" href="/sign-up">
-              Join
+              Sign Up
             </a>
             <a className="tngoHeaderMenuSignIn" href={headerSignInHref(pathname)}>
-              Sign In
+              Log in
             </a>
           </div>
         )}

@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 .verificationDeskEyebrow {
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 1.5px;
   color: var(--accent);
 }
@@ -59,19 +59,19 @@
   margin: 0;
 }
 .verificationAccount {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
   overflow-wrap: anywhere;
   margin: 6px 0;
 }
 .verificationStatus {
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-transform: capitalize;
   color: #111315;
 }
 .verificationMeta,
 .verificationHint {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 .verificationReview label {
@@ -111,7 +111,7 @@
   border: 1px solid var(--border);
   background: var(--page);
   color: var(--text);
-  font: 600 13px/1.5 var(--body);
+  font: 600 var(--text-xs)/1.5 var(--body);
   padding: 10px 16px;
   cursor: pointer;
 }

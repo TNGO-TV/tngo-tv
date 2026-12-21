@@ -1,12 +1,52 @@
 /* Shared type system for brand discovery, channels, viewing and management. */
-:root{--brand-font:var(--body)}
-body .officialLibrary.officialLibrary h2{font-size:clamp(28px,2.5vw,36px);font-weight:400;line-height:1.2;letter-spacing:-.02em;text-transform:none;font-style:normal}
-body .brandSetupGuide h3,body .officialLibrary.officialLibrary h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:0;text-transform:none;font-style:normal}
-body .brandSetupGuide .setupEyebrow{font-size:11px;letter-spacing:1.2px;font-weight:600}
-body .brandSetupGuide .setupLead{font-size:17px;line-height:1.65}
-body .officialLibrary .officialMediaBody p{font-size:14px;line-height:1.6}
-body .officialLibrary .officialLibraryHead>div>p,body .officialLibrary .officialFilmSectionHead p{font-size:12px;line-height:1.5}
-@media(max-width:600px){body .officialLibrary.officialLibrary h2{font-size:26px}}
+:root {
+  --brand-font: var(--body);
+}
+body .officialLibrary.officialLibrary h2 {
+  font-size: clamp(28px, 2.5vw, 36px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-style: normal;
+}
+body .brandSetupGuide h3,
+body .officialLibrary.officialLibrary h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  font-style: normal;
+}
+body .brandSetupGuide .setupEyebrow {
+  font-size: var(--text-xs);
+  letter-spacing: 1.2px;
+  font-weight: 600;
+}
+body .brandSetupGuide .setupLead {
+  font-size: 17px;
+  line-height: 1.65;
+}
+body .officialLibrary .officialMediaBody p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body .officialLibrary .officialLibraryHead > div > p,
+body .officialLibrary .officialFilmSectionHead p {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  body .officialLibrary.officialLibrary h2 {
+    font-size: 26px;
+  }
+}
 
-body .legalFooter a,body .brandChannelSwitcher :is(a,label,select){font-family:var(--body)}
-body .siteHeader :is(a,button,span,summary){font-family:var(--body)}
+body .legalFooter a,
+body .brandChannelSwitcher :is(a, label, select) {
+  font-family: var(--body);
+}
+body .siteHeader :is(a, button, span, summary) {
+  font-family: var(--body);
+}

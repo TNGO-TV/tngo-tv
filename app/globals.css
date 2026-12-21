@@ -11,6 +11,8 @@
   --color-tv-subdued: #8f98a0;
   --text-xs: 0.875rem;
   --text-sm: 1rem;
+  --text-6xl: 3.5rem;
+  --font-sans: "Barlow", Arial, sans-serif;
 }
 /* Homepage hero colour. */
 :root {
@@ -177,9 +179,10 @@
   --red: #f04a32;
   --lime: var(--accent);
   --display: var(--body);
+  --public-title-size: clamp(2rem, 4.2vw, 3.5rem);
   --body: "Barlow", Arial, sans-serif;
   --font-tv-mono: var(--body);
-  --site-header-height: 88px;
+  --site-header-height: var(--site-header-h, 88px);
   --page-gutter: clamp(24px, 4.445vw, 80px);
 }
 * {
@@ -397,7 +400,7 @@ button {
 }
 .hero h1 {
   font-family: var(--display);
-  font-size: clamp(62px, 8vw, 116px);
+  font-size: var(--public-title-size);
   font-weight: 400;
   font-style: italic;
   line-height: 1.05;
@@ -458,7 +461,7 @@ button {
 .economics h2,
 .cta h2 {
   font-family: var(--display);
-  font-size: clamp(38px, 5vw, 66px);
+  font-size: var(--public-title-size);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: 0.01em;
@@ -509,7 +512,7 @@ button {
 }
 .safety h2 {
   font-family: var(--display);
-  font-size: clamp(42px, 5vw, 68px);
+  font-size: var(--public-title-size);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: 0.01em;
@@ -627,7 +630,7 @@ button {
 }
 @media (max-width: 900px) {
   :root {
-    --site-header-height: 72px;
+    --site-header-height: var(--site-header-h, 72px);
     --page-gutter: 20px;
   }
   .sitePrimaryNav {
@@ -680,7 +683,7 @@ button {
     padding: 70px 22px;
   }
   .hero h1 {
-    font-size: 64px;
+    font-size: var(--public-title-size);
   }
   .content,
   .review,
@@ -974,10 +977,10 @@ dialog.age .ageCard h1:focus {
 }
 
 body :is(p, input, select, textarea) {
-  font-size: max(16px, 1em) !important;
+  font-size: max(16px, var(--reading-size, 1em)) !important;
 }
 body :is(button, nav a, label, summary, small, time, a[class*="btn"], a[class*="Btn"]) {
-  font-size: max(14px, 0.875rem) !important;
+  font-size: max(14px, var(--control-size, 0.875rem)) !important;
 }
 body :is(code, pre) {
   font-family: monospace;

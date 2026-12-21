@@ -82,7 +82,7 @@ export function UpsellRail({
                   ? `Add ${shopMoney(remaining, "USD")} more to unlock Free Express Gear Shipping.`
                   : `Free Express Gear Shipping on orders ${shopMoney(threshold, "USD")}+ · TNGO Members save 10%.`}
             </span>
-            <span className="text-[11px] text-[#4A4F55]">{progressPct}%</span>
+            <span className="text-xs text-[#4A4F55]">{progressPct}%</span>
           </div>
           <div className="sfLux-shipTrack">
             <div
@@ -139,7 +139,7 @@ export function UpsellRail({
                   type="button"
                   disabled={addingId === product.id}
                   onClick={() => void quickAdd(product)}
-                  className="sfLux-quickAdd !min-h-[30px] !px-2.5 !text-[10px]"
+                  className="sfLux-quickAdd !min-h-[30px] !px-2.5 !text-xs"
                 >
                   {addingId === product.id ? "Adding…" : "+ Add"}
                 </button>

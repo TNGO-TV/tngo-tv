@@ -11,7 +11,7 @@
 .homeCMS a {
   color: #111315;
   text-underline-offset: 4px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 .homeCMS h1 {
@@ -43,7 +43,7 @@
   padding: 10px 16px;
   min-height: 42px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 .homeCMS button:hover:not(:disabled),
@@ -76,7 +76,7 @@
 }
 .homeCMSToolbar > span {
   margin-right: auto;
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: #333333;
 }
 .homeCMSLayout {
@@ -95,7 +95,7 @@
 }
 .homeCMSLayout aside > p {
   font-family: var(--body);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #333333;
@@ -127,7 +127,7 @@
 }
 .homeCMSLayout aside small {
   display: block;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: #333333;
 }
 .homeCMS fieldset {
@@ -144,7 +144,7 @@
 }
 .homeCMS legend {
   font-family: var(--body);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -156,7 +156,7 @@
   flex-direction: column;
   gap: 6px;
   margin-bottom: 16px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: #333333;
 }
@@ -181,7 +181,7 @@
   resize: vertical;
 }
 .homeCMS input[type="file"] {
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .homeCMSPicture > img {
   max-width: 100%;
@@ -241,7 +241,7 @@
 }
 .homeCMSPublish summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: #333333;
 }
 .homeCMSMessage {
@@ -276,7 +276,7 @@
   margin-left: auto;
 }
 .homeCMSPreviewBar span {
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: #333333;
 }
 .homepageEditorPreview .siteHeader {

@@ -121,6 +121,7 @@ test("the approved copy deck opens as four private Studio drafts and three launc
   }
   const publishedSlugs = await f.reads.listNewsSlugs();
   assert.deepEqual(publishedSlugs, [
+    "monday-muse-2026-12-20",
     "proof-research-pxt-barrels",
     "austin-buschman-2026-prs-champion-profile",
     "shot-show-2027-schedule-dates-hours",
@@ -128,6 +129,17 @@ test("the approved copy deck opens as four private Studio drafts and three launc
     "springfield-model-2020-boundary-7mm-backcountry",
     "how-to-zero-a-rifle-scope-100-yards",
   ]);
+  const muse = await f.reads.getNewsArticle("monday-muse-2026-12-20");
+  assert.equal(muse.series, "monday-muse");
+  assert.equal(news.articleImage(muse, 1280), "/news/launch/monday-muse-2026-12-20.webp");
+  assert.match(muse.bodyJson, /Ongoing Developments/);
+  assert.match(muse.bodyJson, /AmmoLand — Recent Posts/);
+  assert.equal(
+    JSON.parse(muse.bodyJson)
+      .flatMap((block) => block.spans)
+      .filter((s) => s.href?.startsWith("https://")).length,
+    21,
+  );
   const lead = await f.reads.getNewsArticle("shot-show-2027-schedule-dates-hours");
   assert.ok(lead);
   assert.equal(news.hasNewsPhoto(lead), true);

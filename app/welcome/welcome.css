@@ -27,7 +27,7 @@
   gap: 10px;
   color: var(--ax-lime);
   font-family: var(--ax-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -70,7 +70,7 @@
 
 .wl-title {
   margin: 0;
-  font-size: clamp(36px, 5.6vw, 72px);
+  font-size: var(--public-title-size);
   line-height: 1.02;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -125,7 +125,7 @@
   margin: 0;
   color: var(--ax-muted);
   font-family: var(--ax-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -337,7 +337,7 @@
   border: 1px solid var(--ax-border-strong);
   color: var(--ax-muted);
   font-family: var(--ax-mono);
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -415,7 +415,7 @@
   background: var(--ax-lime);
   color: var(--ax-lime-ink);
   font-family: var(--ax-mono);
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -459,7 +459,7 @@
 .wl-fine {
   margin: 14px 0 0;
   color: var(--ax-subtle);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 
 .wl-note,
@@ -551,6 +551,6 @@
 .wl-inside b {
   margin-top: 8px;
   color: var(--ax-lime);
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }

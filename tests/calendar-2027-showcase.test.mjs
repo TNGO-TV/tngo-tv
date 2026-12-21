@@ -24,7 +24,7 @@ test("2027 Event Calendar assets, Shot Bonus sponsor, and Jan-Feb 2027 schedule 
     assert.match(org.url, /^https:\/\//);
   }
 
-  assert.equal(mod.BETA_JAN_FEB_2027_EVENTS.length, 25);
+  assert.equal(mod.BETA_JAN_FEB_2027_EVENTS.length, 31);
   for (const ev of mod.BETA_JAN_FEB_2027_EVENTS) {
     assert.ok(
       ev.month === "2027-01" || ev.month === "2027-02",
@@ -48,10 +48,35 @@ test("CalendarShowcase groups events under one organization logo, labels the inv
   assert.match(tsx, /className="calShow-label"/);
   assert.match(css, /\.calShow-sponsorLogo[\s\S]*height:\s*44px/);
   assert.match(css, /\.calShow-input[\s\S]*font-size:\s*16px/);
-  assert.match(tsx, /SANCTIONING BODIES &amp; SERIES/);
+  assert.match(tsx, /Organisations, Associations &amp; Tour Operators/);
   assert.match(css, /@keyframes calShowMarquee/);
   assert.match(css, /mask-image:\s*linear-gradient/);
   assert.match(css, /animation-play-state:\s*paused/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /\.calShow-marqueeItem[\s\S]*border:\s*0;[\s\S]*background:\s*transparent;/);
+});
+
+test("the highlights and the complete first-half majors are available without duplicate Nationals", async () => {
+  const {
+    EVENT_HIGHLIGHTS,
+    MASTER_CALENDAR_2027_EVENTS: events,
+    BETA_JAN_FEB_2027_EVENTS: home,
+  } = await loadD1Module("lib/domain/calendar-2027.ts");
+  assert.equal(EVENT_HIGHLIGHTS.length, 7);
+  for (const item of EVENT_HIGHLIGHTS) {
+    assert.match(item.url, /^https:/);
+    assert.ok(fs.existsSync(path.join(root, "public/calendar/highlights", item.image + ".webp")));
+  }
+  assert.equal(new Set(events.map((e) => e.id)).size, events.length);
+  for (const [org, firstHalf, firstTwo] of [
+    ["IDPA", 20, 4],
+    ["U.S. IPSC / USPSA", 25, 1],
+    ["PCSL", 2, 1],
+  ]) {
+    assert.equal(
+      events.filter((e) => e.organization === org && e.month < "2027-07").length,
+      firstHalf,
+    );
+    assert.equal(home.filter((e) => e.organization === org).length, firstTwo);
+  }
 });

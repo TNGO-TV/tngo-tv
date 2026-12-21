@@ -130,6 +130,7 @@
 
 .tv-btn-lime,
 .tv-btn-ghost {
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -195,7 +196,7 @@
   background-color: var(--color-tv-panel);
   border: 1px solid var(--color-tv-line);
   color: var(--color-tv-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -227,7 +228,7 @@
   background-color: var(--color-tv-panel);
   border: 1px solid var(--color-tv-line);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tv-input {
   width: 100%;
@@ -258,7 +259,7 @@ textarea.tv-input {
 }
 .tv-eyebrow {
   font-family: var(--body);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -295,7 +296,7 @@ textarea.tv-input {
   padding: 0;
   list-style: none;
   font-family: var(--body);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-tv-subdued);
 }
 .tv-crumbs li + li::before {
@@ -325,7 +326,7 @@ textarea.tv-input {
   padding: 10px 14px;
   border: 1px solid var(--color-tv-line);
   background-color: var(--color-tv-raised);
-  font-size: 13px;
+  font-size: 14px;
   color: #ffffff;
 }
 .tv-status[role="alert"] {
@@ -366,7 +367,7 @@ textarea.tv-input {
 .tv-field {
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #e5e7eb;
 }
@@ -386,7 +387,7 @@ textarea.tv-input {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-tv-muted);
 }
 .tv-check input {

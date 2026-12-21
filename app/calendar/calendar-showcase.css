@@ -1,5 +1,4 @@
-/* Scoped styles for TNGO Event Calendar Showcase — Deep Broadcast Obsidian (#111315) on home band,
-   Pure Crisp White (#FFFFFF) inside .tv-surface-light (/calendar). All sizes >= 14px, Barlow only. */
+/* Event Calendar on Home, News and Calendar */
 
 .calShow-header {
   display: flex;
@@ -38,7 +37,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #9ba3ab;
+  color: #cfd5da;
   white-space: nowrap;
 }
 
@@ -93,7 +92,7 @@
   border-bottom: 1px solid #24282d;
 }
 
-.calShow-marqueeEyebrow {
+.calShow-marqueeWrap .calShow-marqueeEyebrow {
   margin: 0 0 18px;
   text-align: center;
   font-family: var(--body);
@@ -101,7 +100,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #9ba3ab;
+  color: #fff;
 }
 
 .calShow-marqueeViewport {
@@ -212,71 +211,132 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #9ba3ab;
+  color: #cfd5da;
 }
 
-.calShow-tabRow {
+.calShow-featured {
+  margin: 12px 0 36px;
+  color: #111315;
+}
+.calShow-featuredHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.calShow-featuredHead h3 {
+  margin-right: auto;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.2;
+}
+.calShow-featuredHead button {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: #111315;
+  color: #fff;
+  --control-size: 22px;
+}
+.calShow-highlightRail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 20px;
+  grid-auto-columns: calc((100% - 60px) / 4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  padding-bottom: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calShow-highlightRail {
+    scroll-behavior: smooth;
+  }
+}
+@media (max-width: 1023px) {
+  .calShow-highlightRail {
+    grid-auto-columns: calc((100% - 20px) / 2);
+  }
+}
+@media (max-width: 599px) {
+  .calShow-highlightRail {
+    grid-auto-columns: 86%;
+  }
+}
+.calShow-highlight {
+  --control-size: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  scroll-snap-align: start;
+  text-align: left;
+  line-height: 1.3;
+  font-size: 16px;
+}
+.calShow-highlight img {
+  display: block;
+  aspect-ratio: 16/9;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.calShow-highlight strong {
+  font-size: clamp(18px, 1.4vw, 21px);
+}
+.calShow-highlight span:first-of-type {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.calShow-highlight:hover strong {
+  text-decoration: underline;
+}
+.calShow-highlight:focus-visible {
+  outline-offset: -2px;
+}
+.calShow-tabRow,
+.calShow-orgTabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 8px;
 }
-
 .calShow-orgTabs {
   margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  border-bottom: 1px solid #262a2f;
 }
-
 .calShow-tabBtn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 10px 2px 12px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  background: transparent;
-  color: #9ba3ab;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    border-color 140ms ease,
-    color 140ms ease;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 6px;
+  background: #333;
+  color: #fff;
+  font: 600 14px/1.3 var(--body);
 }
-
-.calShow-tabBtn:hover {
-  color: #ffffff;
-}
-
+.calShow-tabBtn:hover,
 .calShow-tabBtnActive {
-  border-bottom-color: #c6d92c;
-  color: #ffffff;
-  font-weight: 800;
+  background: #111315;
+  box-shadow: inset 0 -3px #c6d92c;
 }
-
-.calShow-tabBtnActive:hover {
-  color: #ffffff;
-}
-
 .calShow-tabCount {
   font-size: 14px;
-  font-weight: 600;
-  color: #8f98a0;
 }
-
 .calShow-tabBtnActive .calShow-tabCount {
   color: #c6d92c;
 }
-
+.calShow-groupStack[data-stable] {
+  display: grid;
+  gap: 0;
+}
+.calShow-groupStack[data-stable] > div {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.calShow-groupStack [aria-hidden="true"][inert] {
+  visibility: hidden;
+}
 /* ORGANIZER-GROUPED SCHEDULE: UNBOXED SERIES RAIL + BKFC BROADCAST FIXTURE ROWS */
 .calShow-groupStack {
   margin-top: 12px;
@@ -319,7 +379,7 @@
 
   .calShow-orgRailSticky {
     position: sticky;
-    top: 96px;
+    top: calc(var(--site-header-height) + 12px);
   }
 }
 
@@ -399,7 +459,7 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
-  padding: 22px 12px;
+  padding: 16px 4px;
   border-bottom: 1px solid #23272c;
   transition: background-color 140ms ease;
 }
@@ -413,7 +473,7 @@
     grid-template-columns: 152px minmax(0, 1fr) auto;
     align-items: center;
     gap: 24px;
-    padding: 22px 16px;
+    padding: 16px;
   }
 }
 
@@ -431,7 +491,7 @@
 .calShow-datePrimary {
   font-family: var(--body);
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.03em;
   color: #ffffff;
@@ -442,7 +502,7 @@
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #9ba3ab;
+  color: #cfd5da;
 }
 
 .calShow-fixtureInfo {
@@ -710,7 +770,7 @@
 
 .calShow-opt {
   font-weight: 500;
-  color: #9ba3ab;
+  color: #cfd5da;
 }
 
 .calShow-input {
@@ -747,7 +807,7 @@
   color: #111315;
   font-family: var(--body);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
   white-space: nowrap;
@@ -823,8 +883,7 @@
 .tv-surface-light .calShow-orgCount,
 .tv-surface-light .calShow-inviteEyebrow,
 .tv-surface-light .calShow-fixtureStatus,
-.tv-surface-light .calShow-req,
-.tv-surface-light .calShow-tabBtnActive .calShow-tabCount {
+.tv-surface-light .calShow-req {
   color: #111315;
 }
 
@@ -834,28 +893,6 @@
 
 .tv-surface-light .calShow-dateBlock {
   border-left-color: #111315;
-}
-
-.tv-surface-light .calShow-orgTabs {
-  border-bottom-color: #e2e4e2;
-}
-
-.tv-surface-light .calShow-tabBtn {
-  color: #333333;
-}
-
-.tv-surface-light .calShow-tabBtn:hover,
-.tv-surface-light .calShow-tabBtnActive,
-.tv-surface-light .calShow-tabBtnActive:hover {
-  color: #111315;
-}
-
-.tv-surface-light .calShow-tabBtnActive {
-  border-bottom-color: #111315;
-}
-
-.tv-surface-light .calShow-tabCount {
-  color: #626870;
 }
 
 .tv-surface-light .calShow-orgLogoFrame {

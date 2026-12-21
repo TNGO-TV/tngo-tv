@@ -418,13 +418,10 @@ function SignedOutHeaderAccount() {
   return (
     <div className="tngoHeaderAuth">
       <a className="tngoHeaderJoin" href="/sign-up">
-        Join
+        Sign Up
       </a>
-      <span className="tngoHeaderAuthSep" aria-hidden="true">
-        |
-      </span>
       <a className="tngoHeaderGhost" href={headerSignInHref(pathname)}>
-        Sign In
+        Log in
       </a>
     </div>
   );

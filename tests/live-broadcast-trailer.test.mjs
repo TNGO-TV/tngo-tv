@@ -80,5 +80,5 @@ test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shoo
     assert.doesNotMatch(css, /radial-gradient|linear-gradient|background-clip:\s*text|text-shadow/);
   }
 
-  assert.match(homeCss, /\.homeFlaresMedia\s*\{[^}]*object-fit:\s*cover/);
+  assert.match(homeCss, /\.homeFlaresMedia\s*\{[^}]*object-fit:\s*contain/);
 });

@@ -65,7 +65,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(62px, 6.6vw, 112px);
+  font-size: var(--public-title-size);
   font-style: normal;
   line-height: 0.8;
   margin: 30px 0 34px;
@@ -86,7 +86,7 @@
 
 .sports h2 {
   font-family: var(--display);
-  font-size: clamp(38px, 5vw, 67px);
+  font-size: var(--public-title-size);
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.05;
@@ -180,7 +180,7 @@
 
 .partnerCreativeHouseArt span {
   color: var(--accent);
-  font-size: 8px;
+  font-size: var(--text-xs);
   font-weight: 900;
   letter-spacing: 0.17em;
   position: relative;
@@ -195,7 +195,7 @@
 .partnerDisclosure {
   color: var(--accent);
   display: block;
-  font-size: 9px;
+  font-size: var(--text-xs);
   font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -222,7 +222,7 @@
 .partnerCreativeCopy b {
   color: var(--accent);
   display: block;
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.08em;
   margin-top: 20px;
   text-transform: uppercase;
@@ -271,7 +271,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(66px, 10vw, 104px);
+    font-size: var(--public-title-size);
   }
 }
 
@@ -340,7 +340,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(52px, 16vw, 72px);
+    font-size: var(--public-title-size);
     line-height: 0.82;
     margin: 22px 0 28px;
   }
@@ -364,30 +364,115 @@
 }
 
 /* Product navigation and touch controls, September 2026. */
-.mobileNavToggle { display: none; }
-.sitePrimaryNav a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
-.discoveryFilter { margin: 24px 0; }
-.discoveryFilter label { display: block; margin: 12px 0; font-size: 16px; }
-.discoveryFilter input, .discoveryFilter select { display: block; width: 100%; max-width: 640px; min-height: 44px; margin-top: 8px; padding: 10px 14px; background: var(--panel); color: var(--text); border: 1px solid var(--subdued); border-radius: 4px; font: inherit; }
-.discoveryFilter button { min-height: 44px; padding: 10px 16px; }
-.officialPlayerHead button { min-width: 44px; min-height: 44px; }
+.mobileNavToggle {
+  display: none;
+}
+.sitePrimaryNav a[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.discoveryFilter {
+  margin: 24px 0;
+}
+.discoveryFilter label {
+  display: block;
+  margin: 12px 0;
+  font-size: 16px;
+}
+.discoveryFilter input,
+.discoveryFilter select {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--subdued);
+  border-radius: 4px;
+  font: inherit;
+}
+.discoveryFilter button {
+  min-height: 44px;
+  padding: 10px 16px;
+}
+.officialPlayerHead button {
+  min-width: 44px;
+  min-height: 44px;
+}
 @media (max-width: 900px) {
-  .siteHeader { min-height: 80px; padding: 10px 16px; gap: 10px; }
-  .mobileNavToggle { display: block; min-width: 64px; min-height: 44px; margin-left: auto; padding: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--border); }
-  .siteHeader .headActions { margin-left: 0; }
-  .sitePrimaryNav { display: none; height: auto; overflow: visible; }
-  .sitePrimaryNav.isOpen { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; }
-  .sitePrimaryNav > a { min-height: 44px; padding: 8px 12px; }
+  .siteHeader {
+    min-height: 80px;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .mobileNavToggle {
+    display: block;
+    min-width: 64px;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 8px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .siteHeader .headActions {
+    margin-left: 0;
+  }
+  .sitePrimaryNav {
+    display: none;
+    height: auto;
+    overflow: visible;
+  }
+  .sitePrimaryNav.isOpen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: 12px;
+  }
+  .sitePrimaryNav > a {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
 }
 @media (max-width: 650px) {
-  .review > *, .charter > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-  .review, .charter { grid-template-columns: minmax(0, 1fr); }
-  .score { min-width: 0; }
+  .review > *,
+  .charter > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .review,
+  .charter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .score {
+    min-width: 0;
+  }
 }
 
 /* Compact icon control with a clear touch target. */
-@media(max-width:900px) {
-  .siteHeader .mobileNavToggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--panel); padding: 10px; }
-  .siteHeader .mobileNavToggle:hover { background: var(--raised); }
-  .siteHeader .mobileNavToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 900px) {
+  .siteHeader .mobileNavToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--panel);
+    padding: 10px;
+  }
+  .siteHeader .mobileNavToggle:hover {
+    background: var(--raised);
+  }
+  .siteHeader .mobileNavToggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 }

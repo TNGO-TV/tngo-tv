@@ -89,7 +89,7 @@ function LuxuryProductCard({
                 </s>
               ) : null}
             </span>
-            <span className="text-[11px] font-bold text-[#111315]">
+            <span className="text-xs font-bold text-[#111315]">
               +{pointsEarned(product.price_minor, ptsMultiplier)} pts
             </span>
           </div>

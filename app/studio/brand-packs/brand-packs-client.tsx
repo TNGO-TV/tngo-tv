@@ -103,7 +103,7 @@ export function BrandPacksClient() {
             <p
               style={{
                 margin: "0 0 6px",
-                fontSize: 11,
+                fontSize: "var(--text-xs)",
                 fontWeight: 800,
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
@@ -144,7 +144,7 @@ export function BrandPacksClient() {
               background: "#f6f7f8",
               border: "1px solid #333333",
               color: "#111315",
-              fontSize: 13,
+              fontSize: "var(--text-xs)",
               fontWeight: 600,
             }}
           >
@@ -162,7 +162,7 @@ export function BrandPacksClient() {
               background: "#fef2f2",
               border: "1px solid rgba(239,68,68,0.45)",
               color: "#991b1b",
-              fontSize: 13,
+              fontSize: "var(--text-xs)",
             }}
           >
             {error}
@@ -199,7 +199,7 @@ export function BrandPacksClient() {
                     <span
                       style={{
                         display: "inline-block",
-                        fontSize: 11,
+                        fontSize: "var(--text-xs)",
                         fontWeight: 800,
                         textTransform: "uppercase",
                         letterSpacing: "0.08em",
@@ -221,7 +221,13 @@ export function BrandPacksClient() {
                         {pack.tagline}
                       </p>
                     )}
-                    <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--color-tv-muted)" }}>
+                    <p
+                      style={{
+                        margin: "6px 0 0",
+                        fontSize: "var(--text-xs)",
+                        color: "var(--color-tv-muted)",
+                      }}
+                    >
                       Contact: {pack.contactName ? `${pack.contactName} · ` : ""}
                       {pack.contactEmail}
                       {pack.websiteUrl ? ` · ${pack.websiteUrl}` : ""}
@@ -306,13 +312,19 @@ export function BrandPacksClient() {
                         />
                       ) : null}
                       {pack.about && (
-                        <p style={{ margin: 0, fontSize: 13, color: "var(--color-tv-muted)" }}>
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: "var(--text-xs)",
+                            color: "var(--color-tv-muted)",
+                          }}
+                        >
                           {pack.about.slice(0, 280)}
                           {pack.about.length > 280 ? "…" : ""}
                         </p>
                       )}
                       {pack.featuredVideoUrl && (
-                        <p style={{ margin: "8px 0 0", fontSize: 12 }}>
+                        <p style={{ margin: "8px 0 0", fontSize: "var(--text-xs)" }}>
                           Film link:{" "}
                           <OutboundLink
                             section="brand_studio"
@@ -347,8 +359,10 @@ export function BrandPacksClient() {
                           border: "1px solid var(--color-tv-line)",
                         }}
                       >
-                        <div style={{ fontWeight: 700, fontSize: 13 }}>{prod.title}</div>
-                        <div style={{ fontSize: 13, color: "#111315", marginTop: 4 }}>
+                        <div style={{ fontWeight: 700, fontSize: "var(--text-xs)" }}>
+                          {prod.title}
+                        </div>
+                        <div style={{ fontSize: "var(--text-xs)", color: "#111315", marginTop: 4 }}>
                           {shopMoney(prod.priceMinor)}
                           {prod.sku ? ` · ${prod.sku}` : ""}
                           {prod.requiresFfl ? " · FFL" : ""}

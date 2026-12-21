@@ -119,7 +119,7 @@ export function FflImporterPanel() {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">
             Active Dealers
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#333333]">
@@ -127,7 +127,7 @@ export function FflImporterPanel() {
           </p>
         </div>
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">
             States Covered
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#111315]">
@@ -135,15 +135,13 @@ export function FflImporterPanel() {
           </p>
         </div>
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
-            FFL On File
-          </p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">FFL On File</p>
           <p className="mt-1 text-2xl font-extrabold text-[#333333]">
             {stats ? stats.onFileCount.toLocaleString() : "—"}
           </p>
         </div>
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#4A4F55]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">
             Preferred FFLs
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#333333]">

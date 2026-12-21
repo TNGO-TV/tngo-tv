@@ -9,7 +9,7 @@ test("the site header keeps the wordmark at every width and small spaces use the
     read("../app/site-header.tsx"),
     read("../app/homepage-partner-slot.tsx"),
   ]);
-  assert.match(header, /src="\/branding\/tngo-white-380\.webp"/);
+  assert.match(header, /src="\/branding\/tngo-charcoal\.png"/);
   assert.match(header, /alt="TNGO"/);
   assert.match(partner, /className="partnerHouseMark"\s+src="\/branding\/tngo-icon\.png"/);
 });

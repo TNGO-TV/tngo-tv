@@ -97,7 +97,7 @@
 }
 .creatorField small {
   color: var(--red);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .creatorReview {
   display: grid;
@@ -303,7 +303,7 @@
     justify-items: center;
     gap: 4px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--text-xs);
     text-decoration: none;
   }
   .creatorBottom a[aria-current="page"] {

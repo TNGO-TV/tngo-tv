@@ -187,7 +187,10 @@ test("Flares row is never hidden: no Flares shows its 4:5 labeled placeholders",
   // A packaged Flare photo lists its copies with the drawn width; others stay one file.
   const packaged = { ...flare, imagePath: "/p.webp", srcSet: "/p-384.webp 384w, /p.webp 1440w" };
   const row = await render([packaged], {});
-  assert.match(row, /srcSet="\/p-384\.webp 384w, \/p\.webp 1440w" sizes="\(min-width: 1680px\) 336px, 318px"/);
+  assert.match(
+    row,
+    /srcSet="\/p-384\.webp 384w, \/p\.webp 1440w" sizes="\(min-width: 1680px\) 336px, 318px"/,
+  );
   const dialog = await render([packaged], { embedded: true });
   assert.match(dialog, /sizes="min\(calc\(100vw - 40px\), 500px\)"/);
   assert.match(real, /srcSet="\/fixture\/f1\.webp 1x"/);
@@ -212,7 +215,7 @@ test("row tiles use the media standard: 16:9 films, 9:16 Stories, 4:5 Flares, co
   assert.match(rows, /border-radius: 12px;/);
   assert.match(
     rows,
-    /\.brandRowTile--placeholder \.brandRowMedia \{ background: var\(--raised\); \}/,
+    /\.brandRowTile--placeholder \.brandRowMedia \{\s+background: var\(--raised\);\s+\}/,
   );
   assert.doesNotMatch(rows, /object-fit: contain/);
 });
@@ -249,7 +252,7 @@ test("tiles only show a source that already has the tile's shape, so nothing is 
   assert.match(artwork, /\[item\.posterPath, item\.cardArtworkPath\]/);
   assert.match(artwork, /fitsRowRatio\(image\.naturalWidth, image\.naturalHeight, ratio\)/);
   const css = await read("app/manufacturers/official-media-library.css");
-  assert.match(css, /\.brandRowMedia > img\[data-fits="false"\] \{ visibility: hidden; \}/);
+  assert.match(css, /\.brandRowMedia > img\[data-fits="false"\] \{\s+visibility: hidden;\s+\}/);
   const flares = await read("app/manufacturers/brand-flares.tsx");
   assert.match(flares, /items\?\.filter\(\(item\) => isFourByFive\(/, "only 4:5 Flares are drawn");
 });

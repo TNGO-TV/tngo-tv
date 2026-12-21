@@ -62,14 +62,14 @@
 }
 .execSidebarHeading span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .execNavigation {
   display: grid;
   gap: 4px;
 }
 .execNavigation p {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -221,7 +221,7 @@
 .execMetrics small {
   display: block;
   color: var(--muted, #333333);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .execMetrics strong {
   display: block;
@@ -408,7 +408,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: #333333;
   margin-bottom: 14px;
 }

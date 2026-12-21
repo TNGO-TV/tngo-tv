@@ -71,15 +71,13 @@ export function CalendarEventView({
 
               <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-tv-line pt-6 sm:grid-cols-3">
                 <div>
-                  <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
-                    DATE
-                  </dt>
+                  <dt className="tv-mono text-xs uppercase tracking-wider text-tv-muted">DATE</dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
                     {formatShortDate(event.date)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                  <dt className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
                     DISCIPLINE
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
@@ -87,7 +85,7 @@ export function CalendarEventView({
                   </dd>
                 </div>
                 <div>
-                  <dt className="tv-mono text-[11px] uppercase tracking-wider text-tv-muted">
+                  <dt className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
                     LOCATION
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
