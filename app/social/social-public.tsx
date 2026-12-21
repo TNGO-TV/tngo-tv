@@ -114,6 +114,7 @@ export function DiscoveryRail({ children }: { children?: ReactNode } = {}) {
           .map((f) => (
             <SocialLink
               className="sp-trend"
+              data-member-action="flare"
               key={f.id}
               href={"/social?flare=" + encodeURIComponent(f.id)}
             >
@@ -132,6 +133,7 @@ export function DiscoveryRail({ children }: { children?: ReactNode } = {}) {
         {stories.slice(0, 2).map((s) => (
           <SocialLink
             className="sp-trend"
+            data-member-action="story"
             key={s.id}
             href={"/social?story=" + encodeURIComponent(s.id)}
           >
@@ -146,6 +148,7 @@ export function DiscoveryRail({ children }: { children?: ReactNode } = {}) {
 }
 
 export function PublicFeed({ path }: { path: string[] }) {
+  const openJoin = useOpenJoin();
   const { flares, unavailable } = usePublicSocial();
   const [mode, setMode] = useState<"discover" | "following" | "brands" | "flares">("discover");
   const [query, setQuery] = useState("");
@@ -202,7 +205,7 @@ export function PublicFeed({ path }: { path: string[] }) {
             ["flares", "Flares"],
           ]}
           value={mode}
-          onChange={setMode}
+          onChange={(next) => (next === "following" && openJoin ? openJoin() : setMode(next))}
         />
         {path[0] === "discover" && (
           <label className="sp-search">
@@ -272,6 +275,7 @@ export function PublicStories({
   includeCreate?: boolean;
   embedded?: boolean;
 }) {
+  const openJoin = useOpenJoin();
   const { stories, flares } = usePublicSocial();
   const [selected, setSelected] = useState<number | null>(null);
   const entries: ViewerEntry[] = [
@@ -297,13 +301,14 @@ export function PublicStories({
     if (id) {
       const index = entries.findIndex((e) => e.id === id);
       if (index >= 0) {
-        const frame = requestAnimationFrame(() => setSelected(index));
+        // A shared Flare or Story link asks a visitor to join, as pressing it does.
+        const frame = requestAnimationFrame(() => (openJoin ? openJoin() : setSelected(index)));
         return () => cancelAnimationFrame(frame);
       }
     }
     // The published collection is the stable server snapshot for this navigation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stories, flares]);
+  }, [stories, flares, openJoin]);
   return (
     <section className="sp-stories" data-embedded={embedded} aria-label="Public Stories and Flares">
       <div className="sp-storyTrack">
@@ -319,6 +324,7 @@ export function PublicStories({
           <button
             className="sp-story"
             type="button"
+            data-member-action={entry.kind}
             key={entry.kind + entry.id}
             onClick={() => setSelected(i)}
             aria-label={`Open ${entry.name} ${entry.kind === "story" ? "Story" : "Flare"}`}

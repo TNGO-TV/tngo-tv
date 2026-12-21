@@ -291,33 +291,49 @@ try {
                 liveFlares: 2,
                 privateOrRemovedRecords: 0,
               });
-              await page
-                .getByRole("button", { name: "Open Berger Bullets Flare", exact: true })
-                .first()
-                .click();
-              const viewer = page.getByRole("dialog", {
-                name: "Berger Bullets flare",
-                exact: true,
-              });
-              await viewer.waitFor();
-              await page.screenshot({
-                path: path.join(output, `${engine}-${viewport.width}-visitor-viewer.png`),
-              });
-              await viewer.getByRole("button", { name: "Close viewer", exact: true }).click();
-              await page
-                .locator(".sx-brandFlare")
-                .first()
-                .getByRole("button", { name: "Hit", exact: true })
-                .click();
-              await page.getByRole("dialog", { name: "Members only.", exact: true }).waitFor();
-              await page
-                .getByRole("dialog", { name: "Members only.", exact: true })
-                .getByRole("button", { name: "Close", exact: true })
-                .click();
+              // Every press on a Flare or Story, and every reaction, asks the visitor to join.
+              const join = page.getByRole("dialog", { name: "Members only.", exact: true });
+              const flare = page.locator(".sx-brandFlare").first();
+              const presses = {
+                "Flare ring": page
+                  .getByRole("button", { name: "Open Berger Bullets Flare", exact: true })
+                  .first(),
+                "Flare picture": flare.locator(".sx-brandFlareTrigger"),
+                "Hit reaction": flare.getByRole("button", { name: "Hit", exact: true }),
+                "Following tab": page.getByRole("button", { name: "Following", exact: true }),
+                "Latest Flares link": page.locator(".sp-trend").first(),
+                "Follow button": page.locator(".sp-channel > button").first(),
+              };
+              const pressed = [];
+              for (const [name, control] of Object.entries(presses)) {
+                // The side rail is hidden on narrow screens.
+                if (!(await control.isVisible())) continue;
+                await control.click();
+                await join.waitFor();
+                assert.equal(
+                  await page.locator(".sp-viewer").count(),
+                  0,
+                  name + " opened the post",
+                );
+                assert.equal(new URL(page.url()).search, "", name + " left the page");
+                await page.screenshot({
+                  path: path.join(output, `${engine}-${viewport.width}-visitor-join.png`),
+                });
+                await join.getByRole("button", { name: "Close", exact: true }).click();
+                pressed.push(name);
+              }
+              assert.ok(pressed.includes("Flare picture") && pressed.includes("Flare ring"));
+              await page.goto(
+                worker.origin + "/social?flare=flare_0123456789abcdef0123456789abcdef",
+                { waitUntil: "networkidle" },
+              );
+              await join.waitFor();
+              assert.equal(await page.locator(".sp-viewer").count(), 0, "Shared link opened");
+              await join.getByRole("button", { name: "Close", exact: true }).click();
               row.checks.push({
                 state,
                 status: "public-preview-passed",
-                actions: ["approved feed", "public Flare viewer", "reaction Join gate"],
+                actions: ["approved feed", ...pressed],
               });
             }
             const geometry = await page.evaluate(() => {
