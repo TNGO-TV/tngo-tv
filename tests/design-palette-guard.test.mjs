@@ -52,17 +52,6 @@ function violations(source) {
   return hits;
 }
 
-// The founder owns these two pre-existing declarations. Remove each allowance
-// with its homepage edit. No other selector or extra occurrence is exempt.
-function existingHomeRules(css) {
-  return css
-    .replace(
-      /(\.homeBandLight\s+:is\(\s*\.homeBandEyebrow,\s*\.homeNewsLeadDate,\s*\.homeNewsRowDate,\s*\.homeFlaresEyebrow,\s*\.homeFlaresActionMeaning\s*\)\s*\{\s*color: )#4b5700;/,
-      "$1",
-    )
-    .replace(/(\.homeAcademyCta\s*\{[^{}]*?color: )#4b5700;/, "$1");
-}
-
 test("app styles and inline UI respect the locked TNGO palette and typography", async () => {
   const failures = [];
   for (const name of await readdir(app, { recursive: true })) {
@@ -70,9 +59,7 @@ test("app styles and inline UI respect the locked TNGO palette and typography", 
     // Remove the shop exclusion when the parallel Store rebuild merges.
     if (file.startsWith("shop/") || !/\.(css|tsx)$/.test(file)) continue;
     const source = await readFile(path.join(app, name), "utf8");
-    const hits = violations(
-      file === "homepage/home-redesign.css" ? existingHomeRules(source) : source,
-    );
+    const hits = violations(source);
     if (hits.length) failures.push(`app/${file}: ${[...new Set(hits)].join(", ")}`);
   }
   assert.deepEqual(failures, []);

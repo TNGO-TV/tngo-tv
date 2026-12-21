@@ -1,12 +1,10 @@
-/* The one TNGO site header: matte charcoal broadcast bar, 5 dropdown menus, Join | Sign In, zero blur/glow. */
-
 :root {
-  --site-header-h: 56px;
+  --site-header-h: 90px;
 }
 
 @media (min-width: 1024px) {
   :root {
-    --site-header-h: 64px;
+    --site-header-h: 104px;
   }
 }
 
@@ -27,10 +25,10 @@
   top: 0;
   z-index: 60;
   width: 100%;
-  background: var(--th-bg);
+  background: #fff;
   border-bottom: 1px solid var(--th-border);
   color: var(--th-ink);
-  font-family: "Barlow", Arial, sans-serif;
+  font-family: var(--body);
   font-size: 14px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -53,13 +51,14 @@
 }
 
 .tngoHeaderInner {
+  color: #111315;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
   max-width: 1360px;
-  height: calc(var(--site-header-h) - 1px);
+  height: calc(var(--site-header-h) - 33px);
   margin-inline: auto;
   padding-inline: 16px;
 }
@@ -96,7 +95,7 @@
   }
 }
 
-/* Desktop 5-menu dropdown navigation */
+/* Primary navigation */
 .tngoHeaderNav {
   display: none;
   align-items: center;
@@ -116,19 +115,20 @@
 }
 
 .tngoHeaderDropTrigger {
+  --control-size: 16px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  padding: 6px 12px;
+  padding: 6px 8px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  color: var(--th-muted);
+  color: #111315;
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -139,7 +139,7 @@
 .tngoHeaderDropTrigger:hover,
 .tngoHeaderDropTrigger[aria-expanded="true"],
 .tngoHeaderDropTrigger[data-active="true"] {
-  color: var(--th-ink);
+  color: #111315;
 }
 
 .tngoHeaderDropTrigger[aria-expanded="true"],
@@ -235,12 +235,6 @@
   gap: 8px;
 }
 
-.tngoHeaderAuthSep {
-  color: var(--th-border-strong);
-  font-size: 14px;
-  user-select: none;
-}
-
 .tngoHeaderIcon,
 .tngoHeaderGhost,
 .tngoHeaderJoin,
@@ -267,17 +261,6 @@
   padding: 0 10px;
 }
 
-.tngoHeaderGhost {
-  border-color: transparent;
-  background: transparent;
-  padding: 0 8px;
-  color: var(--th-ink);
-}
-
-.tngoHeaderGhost:hover {
-  color: var(--th-lime);
-}
-
 .tngoHeaderIcon:hover,
 .tngoHeaderMenuToggle:hover,
 .tngoHeaderAccountButton:hover {
@@ -285,13 +268,16 @@
   background: var(--th-surface-2);
 }
 
+.tngoHeaderGhost,
 .tngoHeaderJoin {
+  border-radius: 6px;
   border-color: var(--th-lime);
   background: var(--th-lime);
   color: var(--th-lime-ink);
   font-weight: 700;
 }
 
+.tngoHeader a.tngoHeaderGhost,
 .tngoHeader a.tngoHeaderJoin {
   color: var(--th-lime-ink);
 }
@@ -315,7 +301,7 @@
   background: var(--th-panel);
   color: var(--th-lime);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -472,11 +458,19 @@
   font-weight: 600;
 }
 
-/* Phones: keep header clean with Logo, Search, Join and Menu. Sign In lives in drawer. */
+@media (max-width: 359px) {
+  .tngoHeaderGhost {
+    display: none;
+  }
+  .tngoHeaderUtility > div {
+    gap: 12px;
+  }
+}
 @media (max-width: 639px) {
   .tngoHeaderGhost,
-  .tngoHeaderAuthSep {
-    display: none;
+  .tngoHeaderJoin {
+    padding-inline: 9px;
+    min-height: 36px;
   }
 
   .tngoHeaderAccountName {
@@ -489,10 +483,6 @@
 
   .tngoHeaderActions {
     gap: 6px;
-  }
-
-  .tngoHeaderJoin {
-    padding: 0 12px;
   }
 }
 
@@ -528,5 +518,115 @@
   .tngoHeaderDropTrigger,
   .tngoHeaderDropLink {
     transition: none;
+  }
+}
+
+.tngoHeaderUtility {
+  background: #111315;
+  color: white;
+}
+.tngoHeaderUtility > div {
+  max-width: 1360px;
+  margin: auto;
+  padding-inline: 32px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  height: 32px;
+  font-weight: 600;
+}
+.tngoHeaderUtility a:hover {
+  text-decoration: underline;
+}
+
+.tngoHeaderDropPanel,
+.tngoHeaderAccountMenu {
+  color: #fff;
+}
+.tngoHeader a.tngoHeaderDropTrigger:hover {
+  border-bottom-color: var(--th-lime);
+}
+.tngoHeaderSearch,
+.tngoHeaderSocial {
+  display: flex;
+  align-items: center;
+}
+.tngoHeaderSocial a,
+.tngoHeaderSearch button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  cursor: pointer;
+}
+.tngoHeaderSearch {
+  min-width: 0;
+  max-width: 244px;
+  flex: 1;
+  border-radius: 6px;
+  background: #f6f7f8;
+  border: 1px solid #ccc;
+}
+.tngoHeaderSearch input {
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+  padding-left: 12px;
+}
+.tngoHeaderActions .tngoHeaderIcon {
+  display: none;
+}
+.tngoHeaderMenuToggle,
+.tngoHeaderAccountButton {
+  border-radius: 6px;
+}
+@media (max-width: 1180px) {
+  .tngoHeaderInner {
+    gap: 8px;
+    padding-inline: 16px;
+  }
+  .tngoHeaderDropTrigger {
+    --control-size: 14px;
+    padding-inline: 5px;
+  }
+  .tngoHeaderSocial a {
+    width: 29px;
+  }
+  .tngoHeaderAccountName {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .tngoHeaderSearch {
+    display: none;
+  }
+  .tngoHeaderActions .tngoHeaderIcon {
+    display: inline-flex;
+    background: white;
+    color: #111315;
+    border: 0;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 639px) {
+  .tngoHeaderUtility > div {
+    padding-inline: 16px;
+  }
+  .tngoHeaderSocial {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    color: white;
+  }
+  .tngoHeaderSocial a {
+    height: 32px;
+    width: 34px;
+  }
+  .tngoHeaderInner {
+    padding-inline: 12px;
+  }
+  .tngoHeaderMenuToggle {
+    padding-inline: 10px;
   }
 }

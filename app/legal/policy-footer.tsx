@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "./legal.css";
 
-/** The one site footer, under every page except Social (an app screen). */
 export function PolicyFooter() {
   const pathname = usePathname();
   if (pathname === "/social" || pathname?.startsWith("/social/")) return null;
@@ -11,38 +10,50 @@ export function PolicyFooter() {
     <footer className="legalFooter">
       <div className="legalFooterInner">
         <div className="legalFooterTop">
-          <div className="legalFooterBrand">
+          <Link href="/" aria-label="TNGO home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/tngo-white-160.webp" alt="TNGO" width={72} height={28} />
-            <span>© 2026 The Tactical Nation, Inc. (TNGO TV) · 18+</span>
-          </div>
-          <nav aria-label="Website policies">
-            <Link prefetch={false} href="/legal/terms">
-              Terms
-            </Link>
-            <Link prefetch={false} href="/legal/privacy">
-              Privacy
-            </Link>
-            <Link prefetch={false} href="/legal">
-              Legal &amp; Policies
-            </Link>
-            <Link prefetch={false} href="/contact">
-              Contact
-            </Link>
+            <img src="/branding/tngo-white-160.webp" alt="TNGO" width={100} height={40} />
+          </Link>
+          <nav aria-label="Explore TNGO">
+            <Link href="/watch">Watch</Link>
+            <Link href="/academy">Academy</Link>
+            <Link href="/news">News</Link>
+            <Link href="/calendar">Events</Link>
+            <Link href="/shop">Shop</Link>
+            <Link href="/brands">Partners</Link>
           </nav>
         </div>
-        <div className="legalFooterProp65">
-          <span>
-            <strong>⚠ PROP 65 WARNING:</strong> Cancer and Reproductive Harm —
-            www.P65Warnings.ca.gov.{" "}
-          </span>
-          <span>
-            <strong>LEAD WARNING:</strong> Discharging or cleaning firearms, or handling ammunition,
-            may expose you to lead.{" "}
-            <Link prefetch={false} href="/legal#prop-65">
-              Read full warning
-            </Link>
-          </span>
+        <div className="legalFooterDetails">
+          <section>
+            <h2>Who we are</h2>
+            <p>
+              TNGO TV is an independent media platform for firearms, hunting and adventure. Watch
+              live competitions, explore brand channels and learn from instructors at TNGO Academy.
+            </p>
+            <Link href="/advertise">Advertise with us →</Link>
+          </section>
+          <div className="legalFooterActions">
+            <Link href="/sign-up">Sign Up</Link>
+            <Link href="/sign-in">Log in</Link>
+          </div>
+          <section>
+            <h2>Contact</h2>
+            <p>
+              For streaming help, account questions and customer service, contact the TNGO TV team.
+            </p>
+            <Link href="/contact" aria-label="Contact">
+              Contact us →
+            </Link>{" "}
+            <Link href="/contact#support">Get support →</Link>
+          </section>
+        </div>
+        <div className="legalFooterTop">
+          <span>© 2026 The Tactical Nation, Inc. (TNGO TV) · All rights reserved · 18+</span>
+          <nav aria-label="Website policies">
+            <Link href="/legal/privacy">Privacy Policy</Link>
+            <Link href="/legal/terms">Terms of Use</Link>
+            <Link href="/account/settings#settings-privacy">Your Privacy Choices</Link>
+          </nav>
         </div>
       </div>
     </footer>

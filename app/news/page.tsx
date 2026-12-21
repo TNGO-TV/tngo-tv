@@ -12,6 +12,7 @@ import {
   seriesTitle,
 } from "../../lib/domain/news";
 import type { HomeNewsStory } from "../../lib/domain/home-news";
+import { CalendarShowcase } from "../calendar/calendar-showcase";
 import "./news-redesign.css";
 
 export const dynamic = "force-dynamic";
@@ -284,8 +285,8 @@ export default async function NewsIndexPage() {
         );
       })}
 
-      {/* 3. UPCOMING SPORTING CALENDAR STRIP */}
-      <section className="py-12">
+      {/* Full schedule and additional Studio fixtures */}
+      <section id="calendar" className="py-12">
         <div className="tv-container">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -301,6 +302,7 @@ export default async function NewsIndexPage() {
             </Link>
           </div>
 
+          <CalendarShowcase mode="news" />
           {events.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
               {events.map((event) => (
@@ -324,9 +326,7 @@ export default async function NewsIndexPage() {
                 </Link>
               ))}
             </div>
-          ) : (
-            <p className="text-sm text-tv-muted">No upcoming events are published yet.</p>
-          )}
+          ) : null}
         </div>
       </section>
     </main>

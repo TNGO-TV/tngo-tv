@@ -57,17 +57,17 @@ const NEWS_DESKS = [
   {
     title: "Sport Shooting",
     desc: "Competition coverage across PRS, NRL, 3-Gun, IPSC, and Clay Shooting.",
-    href: "/news?category=sport",
+    href: "/news#sport",
   },
   {
     title: "Brand Spotlight",
     desc: "New product launches, technical field testing, and engineering dispatches.",
-    href: "/news?category=products",
+    href: "/news#brand-spotlight",
   },
   {
     title: "Industry Watch",
     desc: "Trade show reporting, manufacturing updates, and policy briefs.",
-    href: "/news?category=industry",
+    href: "/news#industry-watch",
   },
 ] as const;
 
@@ -85,28 +85,91 @@ function formatDate(iso: string): string {
     .toUpperCase();
 }
 
-const SOCIAL_ACTIONS: ReadonlyArray<{
-  kind: TngoActionKind;
-  name: string;
-  meaning: string;
-  desc: string;
-}> = [
-  { kind: "hit", name: "Hit", meaning: "Like", desc: "Endorse a Flare or Story" },
-  { kind: "miss", name: "Miss", meaning: "Pass", desc: "Mark a miss in the feed" },
-  { kind: "flip", name: "Flip", meaning: "Share", desc: "Repost to your squad" },
-  { kind: "bunker", name: "Bunker", meaning: "Save", desc: "Bookmark for range day" },
+const SOCIAL_ACTIONS: readonly TngoActionKind[] = ["hit", "miss", "flip", "bunker"];
+const PHONE_TABS = ["Flares", "Stories", "Chat"] as const;
+const PRIVACY = [
+  {
+    title: "True Privacy",
+    text: "Private 1-on-1 DMs and Squad chats are end-to-end encrypted on your device before they ever leave your phone or browser, using audited open-source cryptography (X25519 + XChaCha20-Poly1305 + rotating Squad Sender Keys).",
+    more: "TNGO cannot read your private messages, and we don’t store your chat history on our servers — encrypted delivery envelopes are permanently deleted the moment your device receives them.",
+  },
+  {
+    title: "User Safety",
+    text: "Verify anyone’s cryptographic safety fingerprint, set disappearing timers (24h or 7d), and if you ever report an abusive message, only the single message you explicitly choose is shared with moderation — never the rest of your chat.",
+  },
+  {
+    title: "Offsite Encryption",
+    text: "Your email and contact number are never stored in our social database and are never visible to moderators, support staff, or general employees — they’re encrypted at rest in an isolated offsite vault.",
+  },
+  {
+    title: "Zero Tracking",
+    text: "No trackers, scraping or location tracking. TNGO is built to the privacy standards expected by our customers and governments alike.",
+    more: "No ad trackers, no contact-list scraping, no background location tracking, no Android cloud backup of your private keys, and real in-app account deletion that deletes your keys.",
+  },
 ];
 
-function SocialActionGlyph({
-  kind,
-  size = 18,
-  active = false,
-}: {
-  kind: TngoActionKind;
-  size?: number;
-  active?: boolean;
-}) {
-  return <TngoActionIcon kind={kind} size={size} active={active} />;
+function brandPriority(brand: HomepageBrandSummary) {
+  const rank = ["pof", "keltec", "archon", "mdt"].findIndex((prefix) =>
+    [brand.slug, brand.name].some((value) =>
+      value
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .startsWith(prefix),
+    ),
+  );
+  return rank < 0 ? 4 : rank;
+}
+
+function PrivacyTabs() {
+  const [active, select] = React.useState(0);
+  return (
+    <>
+      <div className="homePrivacyTabs" role="group" aria-label="Social privacy">
+        {PRIVACY.map(({ title }, index) => (
+          <button
+            key={title}
+            type="button"
+            aria-pressed={active === index}
+            aria-controls={"privacy-" + index}
+            onClick={() => select(index)}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      <div className="homePrivacyPanels">
+        {PRIVACY.map(({ title, text, more }, index) => (
+          <div key={title} id={"privacy-" + index} aria-hidden={active !== index}>
+            <p>{text}</p>
+            {more && <p>{more}</p>}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ChatPreview() {
+  const [answered, setAnswered] = React.useState(false);
+  return (
+    <div className="homeChat">
+      <strong>Range Squad</strong>
+      <span className="homeChatNotice">
+        Only this Squad can read these end-to-end encrypted messages.
+      </span>
+      <span className="homeChatBubble">Who’s going to Ghost Hunter?</span>
+      <span className="homeChatBubble homeChatSent">I’ll be at Gunsite on Friday.</span>
+      <span className="homeChatBubble">Meet at the range?</span>
+      {answered && (
+        <span className="homeChatBubble homeChatSent" aria-live="polite">
+          See you there!
+        </span>
+      )}
+      <button type="button" onClick={() => setAnswered(!answered)}>
+        {answered ? "Reset chat" : "Reply · See you there!"}
+      </button>
+    </div>
+  );
 }
 
 const STORIES_MOBILE_VIDEO = "/homepage/stories-mobile.mp4";
@@ -163,7 +226,7 @@ function LazyAutoplayVideo({
       controls={showControls}
       preload={activated ? "metadata" : "none"}
       aria-label={label}
-      className={fit === "cover" ? "homeFlaresMedia" : "h-full w-full object-contain"}
+      className={fit === "cover" ? "h-full w-full object-cover" : "homeFlaresMedia"}
     />
   );
 }
@@ -224,7 +287,7 @@ function SlotVisual({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           draggable={false}
-          className={fit === "cover" ? "homeFlaresMedia" : "h-full w-full object-contain"}
+          className={fit === "cover" ? "h-full w-full object-cover" : "homeFlaresMedia"}
         />
       </div>
     );
@@ -375,12 +438,12 @@ const DEFAULT_HOME_MEDIA: readonly HomeMediaRecord[] = [
   },
   {
     slot: "flares",
-    image: "/homepage/tab-flare.webp",
+    image: "/homepage/pof-flare.webp",
     muxPlaybackId: null,
     width: 1080,
     height: 1350,
     title: "POF USA Flare",
-    alt: "POF USA Phoenix 9mm Flare photo post on TNGO Social",
+    alt: "POF USA Revolution Flare on TNGO Social",
     href: "/social",
     published: 1,
   },
@@ -422,10 +485,31 @@ export function HomepageView(props: {
     hasCustomerSession,
     () => false,
   );
-  const [socialTab, setSocialTab] = React.useState<"posts" | "stories">("posts");
-  const [activeReaction, setActiveReaction] = React.useState<"hit" | "miss" | null>(null);
-  const [flipped, setFlipped] = React.useState(false);
-  const [bunkered, setBunkered] = React.useState(false);
+  const [socialTab, setSocialTab] = React.useState(0);
+  const [reactions, setReactions] = React.useState(() =>
+    PHONE_TABS.map(() => ({ hit: false, miss: false, flip: false, bunker: false })),
+  );
+  const brandRail = React.useRef<HTMLDivElement>(null);
+  function scrollBrands(direction: 1 | -1) {
+    const rail = brandRail.current;
+    if (!rail || rail.children.length < 2) return;
+    const [first, second] = rail.children;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    rail.scrollBy({ left: direction * step });
+  }
+
+  function toggleAction(kind: TngoActionKind) {
+    setReactions((previous) =>
+      previous.map((state, index) => {
+        if (index !== socialTab) return state;
+        const updated = { ...state, [kind]: !state[kind] };
+        if (kind === "hit") updated.miss = false;
+        if (kind === "miss") updated.hit = false;
+        return updated;
+      }),
+    );
+  }
+
   const phoneSwipeRef = React.useRef<{ id: number; x: number; y: number } | null>(null);
 
   function onPhonePointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -442,7 +526,7 @@ export function HomepageView(props: {
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
-      setSocialTab(dx < 0 ? "stories" : "posts");
+      setSocialTab((index) => (index + (dx < 0 ? 1 : -1) + PHONE_TABS.length) % PHONE_TABS.length);
     }
   }
 
@@ -456,7 +540,7 @@ export function HomepageView(props: {
     event.preventDefault();
     const direction = event.key === "ArrowRight" ? 1 : -1;
     const nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
-    setSocialTab(nextIndex === 0 ? "posts" : "stories");
+    setSocialTab(nextIndex);
     tabs[nextIndex].focus();
   }
 
@@ -488,14 +572,16 @@ export function HomepageView(props: {
     .filter((item): item is HomeMediaRecord => Boolean(item && item.href));
 
   const heroTitleCustom = heroRecord?.title || customSectionTitle(heroSection, "Card wheel");
-  const heroKicker = heroSection?.label?.trim() || "TNGO.TV · INDEPENDENT BROADCAST NETWORK";
+  const heroKicker = heroSection?.label?.trim();
   const heroIntro =
     heroSection?.text?.trim() ||
     "Live sport shooting broadcasts, official Brand Channels, and independent industry coverage.";
 
-  const publishedBrands = (props.brands ?? []).filter((brand) => brand.slug !== "proof-research");
+  const publishedBrands = (props.brands ?? [])
+    .filter((brand) => brand.slug !== "proof-research")
+    .sort((a, b) => brandPriority(a) - brandPriority(b));
   const feed = props.news ?? emptyHomeNewsFeed();
-  const events = props.events ?? [];
+  const events = (props.events ?? []).filter((event) => /^2027-0[12]-/.test(event.date));
 
   return (
     <div id="home-exact" className="tv-surface">
@@ -530,7 +616,7 @@ export function HomepageView(props: {
 
           <div className="tv-container">
             <div className="homeHeroInner">
-              <p className="homeHeroKicker">{heroKicker}</p>
+              {heroKicker && <p className="homeHeroKicker">{heroKicker}</p>}
 
               <h1 className="homeHeroTitle">
                 {heroTitleCustom ? (
@@ -573,126 +659,54 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 1B. LIVE BROADCASTS STAGE (FITS ONE WIDESCREEN LAPTOP VIEWPORT WITH ZERO SCROLL) */}
-        <LiveBroadcastTrailer record={d1SlotMap.get("live-broadcast-trailer")} mode="home" />
-
-        {/* 2. NOW STREAMING — FOUNDING BRANDS & ORIGINALS */}
-        <section id="channels" className="homeBand homeBandPanel">
-          <div className="tv-container">
-            <div className="homeBandHead">
-              <div>
-                <h2 className="homeBandTitle">
-                  {customSectionTitle(brandsSection, "Brands") ||
-                    "Now Streaming — Founding Brands & Originals"}
-                </h2>
-              </div>
-              <div className="homeBandActions">
-                <Link prefetch={false} href="/watch" className="tv-btn-lime !min-h-[40px] !text-sm">
-                  Watch Originals
-                </Link>
-                <Link
-                  prefetch={false}
-                  href="/brands"
-                  className="tv-btn-ghost !min-h-[40px] !text-sm"
-                >
-                  All Brand Channels
-                </Link>
-              </div>
-            </div>
-
-            <div className="homeStreamGrid">
-              {publishedBrands.map((brand) => {
-                const imgSrc =
-                  brand.slug === "pof-usa" &&
-                  channelBrandsRecord?.image &&
-                  !isDirectVideoUrl(channelBrandsRecord.image)
-                    ? channelBrandsRecord.image
-                    : brand.hero?.image;
-                const imgAlt = brand.hero?.alt || `${brand.name} Brand Channel`;
-                return (
-                  <Link
-                    key={brand.slug}
-                    prefetch={false}
-                    href={brand.channelPath}
-                    className="homeStreamCard"
-                  >
-                    <div>
-                      <div className="homeStreamFrame">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {imgSrc ? (
-                          <img src={imgSrc} alt={imgAlt} loading="lazy" className="homeStreamImg" />
-                        ) : (
-                          <div className="homeCardBackdrop h-full" aria-hidden="true" />
-                        )}
-                      </div>
-                      <div className="homeStreamBody">
-                        <span className="homeStreamTag">BRAND CHANNEL</span>
-                        <h3 className="homeStreamName">{brand.name}</h3>
-                      </div>
-                    </div>
-                    <span className="homeStreamCta">
-                      <span>Open Channel</span>
-                      <span aria-hidden="true">→</span>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {publishedBrands.length === 0 ? (
-              <p className="homeChannelEmpty">
-                Approved Brand Channels will appear here when published.
+        <section className="homeIntro homeBandLight" aria-label="About TNGO">
+          <div className="tv-container homeIntroGrid">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/homepage/intro.webp"
+              alt="Watching TNGO TV on a laptop at a worksite"
+              width={1440}
+              height={960}
+            />
+            <div>
+              <p>
+                <strong>TNGO</strong> (pronounced TANG-goh, US IPA: /ˈtæŋɡoʊ/) is a multi-year
+                project culminating in what will become the largest dedicated firearms, hunting and
+                adventure media platform in the world.
               </p>
-            ) : null}
-
-            <div className="homeOriginalsBar">
-              <p className="homeOriginalsCopy">
-                <strong className="text-white">TNGO Feature Originals:</strong> Widescreen broadcast
-                films, factory tours, and match coverage streaming on demand.
+              <p>
+                Designed and engineered to be completely independent, with multiple servers, backup
+                servers, security protocols and more to prevent any form of collusion by current
+                social media conglomerates to stifle the rights and independence of lawfully armed
+                citizens across the world.
               </p>
-              <Link prefetch={false} href="/watch" className="tv-btn-ghost !min-h-[38px] !text-sm">
-                Browse All Films →
-              </Link>
             </div>
           </div>
         </section>
+        {/* 1B. LIVE BROADCASTS STAGE (FITS ONE WIDESCREEN LAPTOP VIEWPORT WITH ZERO SCROLL) */}
+        <LiveBroadcastTrailer record={d1SlotMap.get("live-broadcast-trailer")} mode="home" />
 
         {/* 2B. TNGO SOCIAL PLATFORM INTERACTIVE SHOWCASE */}
         <section id="flares-app" className="homeBand homeBandLight">
           <div className="tv-container">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
-                <p className="homeFlaresEyebrow">TNGO SOCIAL PLATFORM</p>
-                <h2 className="homeFlaresTitle">Flares and Stories</h2>
+                <h2 className="homeBandTitle">TNGO Social</h2>
                 <p className="homeFlaresCopy">
-                  Social has two formats, <strong>Flares</strong> for photos and{" "}
-                  <strong>Stories</strong> for vertical video.
+                  Streaming on demand, live broadcasts and live shopping on the one side with
+                  Flares, Stories, a fully serviced online store and Encrypted Chat on the other.
                 </p>
-
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  {SOCIAL_ACTIONS.map((act) => (
-                    <div key={act.name} className="homeFlaresActionCard">
-                      <div className="homeFlaresActionHead">
-                        <span className="homeFlaresActionName">
-                          <span className="homeFlaresActionBadge" aria-hidden="true">
-                            <SocialActionGlyph kind={act.kind} size={16} />
-                          </span>
-                          {act.name}
-                        </span>
-                        <span className="homeFlaresActionMeaning">{act.meaning}</span>
-                      </div>
-                      <p className="homeFlaresActionDesc">{act.desc}</p>
-                    </div>
-                  ))}
-                </div>
-
+                <p className="homeFlaresCopy">
+                  <strong>This is TNGO.</strong>
+                </p>
+                <PrivacyTabs />
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link prefetch={false} href="/social" className="tv-btn-lime">
                     Open TNGO Social
                   </Link>
-                  <Link prefetch={false} href="/sign-up" className="tv-btn-ghost">
-                    Claim Your @Handle
-                  </Link>
+                  {!signedIn && (
+                    <span className="homeSignupDate">Sign up from 1 February 2027</span>
+                  )}
                 </div>
 
                 {appDownloadSlots.length > 0 ? (
@@ -774,66 +788,47 @@ export function HomepageView(props: {
                         </span>
                       </div>
 
-                      <div className="homeFlaresDeviceBar">
-                        <span className="homeFlaresDeviceBrand">TNGO SOCIAL</span>
-                        <span className="homeFlaresDeviceFormat">
-                          {socialTab === "stories" ? "STORIES · 9:16" : "FLARES · 4:5"}
-                        </span>
-                      </div>
-
                       <div
                         className="homeFlaresTabs"
                         role="tablist"
-                        aria-label="Switch between Flares and Stories"
+                        aria-label="TNGO Social"
                         onKeyDown={onPhoneKeyDown}
                       >
-                        <button
-                          type="button"
-                          id="flares-tab-posts"
-                          role="tab"
-                          aria-selected={socialTab === "posts"}
-                          tabIndex={socialTab === "posts" ? 0 : -1}
-                          aria-controls="flares-phone-panel"
-                          onClick={() => setSocialTab("posts")}
-                          className="homeFlaresTab"
-                        >
-                          Posts (Flares)
-                        </button>
-                        <button
-                          type="button"
-                          id="flares-tab-stories"
-                          role="tab"
-                          aria-selected={socialTab === "stories"}
-                          tabIndex={socialTab === "stories" ? 0 : -1}
-                          aria-controls="flares-phone-panel"
-                          onClick={() => setSocialTab("stories")}
-                          className="homeFlaresTab"
-                        >
-                          Stories (Video)
-                        </button>
+                        {PHONE_TABS.map((name, i) => (
+                          <button
+                            key={name}
+                            type="button"
+                            role="tab"
+                            id={"phone-" + name}
+                            aria-controls="flares-phone-panel"
+                            aria-selected={socialTab === i}
+                            tabIndex={socialTab === i ? 0 : -1}
+                            onClick={() => setSocialTab(i)}
+                          >
+                            {name}
+                          </button>
+                        ))}
                       </div>
-
                       <div
+                        className="homePhonePanel"
                         id="flares-phone-panel"
                         role="tabpanel"
-                        tabIndex={0}
-                        aria-labelledby={
-                          socialTab === "stories" ? "flares-tab-stories" : "flares-tab-posts"
-                        }
+                        aria-labelledby={"phone-" + PHONE_TABS[socialTab]}
                       >
-                        {socialTab === "stories" ? (
+                        {socialTab === 2 ? (
+                          <ChatPreview />
+                        ) : (
                           <>
-                            {/* Full-bleed Archon Firearms 9:16 vertical Story video — zero floating discs */}
-                            <div className="homeFlaresMediaFrame homeFlaresMediaFrameStory">
-                              <div
-                                className="pointer-events-none absolute inset-x-3 top-3 z-20 grid grid-cols-3 gap-1.5"
-                                aria-hidden="true"
-                              >
-                                <span className="h-0.5 rounded-full bg-tv-lime" />
-                                <span className="h-0.5 rounded-full bg-white/35" />
-                                <span className="h-0.5 rounded-full bg-white/35" />
+                            {socialTab === 0 ? (
+                              <div className="homeFlarePost">
+                                <strong>POF USA</strong>
+                                <SlotVisual
+                                  record={slotMap.get("flares")}
+                                  aspectClass="aspect-[4/5]"
+                                  fallbackLabel="POF USA Flare"
+                                />
                               </div>
-
+                            ) : (
                               <SlotVisual
                                 record={
                                   d1SlotMap.get("stories") ??
@@ -843,119 +838,30 @@ export function HomepageView(props: {
                                 videoSrc={
                                   d1SlotMap.has("stories") ? undefined : STORIES_MOBILE_VIDEO
                                 }
-                                fallbackLabel="Archon Firearms vertical 9:16 Story on TNGO Social"
+                                fallbackLabel="Archon Firearms Story"
                                 aspectClass="h-full w-full"
-                                fit="cover"
-                                showControls={false}
+                                showControls={true}
                               />
-                            </div>
-
-                            <div className="homeFlaresPostMeta">
-                              <span className="homeFlaresCaptionEyebrow">
-                                STORIES · VERTICAL VIDEO
-                              </span>
-                              <p className="homeFlaresCaptionCopy">
-                                9:16 range reels, stage runs, and match-day updates.
-                              </p>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            {/* POF USA 4:5 Flare photo preview */}
-                            <div className="homeFlaresMediaFrame homeFlaresMediaFramePost">
-                              <SlotVisual
-                                record={d1SlotMap.get("flares") ?? defaultSlotMap.get("flares")}
-                                fallbackLabel="POF USA Phoenix 9mm Flare photo post on TNGO Social"
-                                aspectClass="h-full w-full"
-                                fit="cover"
-                              />
-                            </div>
-                            <div className="homeFlaresPostMeta">
-                              <span className="homeFlaresCaptionEyebrow">FLARES · PHOTO POSTS</span>
-                              <p className="homeFlaresCaptionCopy">
-                                Photo updates from the community, match days, and behind the scenes.
-                              </p>
+                            )}
+                            <div className="homeFlaresActionBar">
+                              {SOCIAL_ACTIONS.map((kind) => {
+                                const active = reactions[socialTab][kind];
+                                return (
+                                  <button
+                                    key={kind}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => toggleAction(kind)}
+                                  >
+                                    <TngoActionIcon size={18} kind={kind} active={active} />
+                                    {kind}
+                                  </button>
+                                );
+                              })}
                             </div>
                           </>
                         )}
-
-                        <div
-                          className="homeFlaresActionBar"
-                          aria-label={
-                            socialTab === "stories" ? "Story actions" : "Flare post actions"
-                          }
-                        >
-                          <button
-                            type="button"
-                            aria-pressed={activeReaction === "hit"}
-                            onClick={() =>
-                              setActiveReaction((prev) => (prev === "hit" ? null : "hit"))
-                            }
-                            className={
-                              activeReaction === "hit"
-                                ? "homeFlaresActionBtn homeFlaresActionBtnActive"
-                                : "homeFlaresActionBtn"
-                            }
-                          >
-                            <SocialActionGlyph
-                              kind="hit"
-                              size={18}
-                              active={activeReaction === "hit"}
-                            />
-                            <span className="text-sm font-bold">Hit</span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={activeReaction === "miss"}
-                            onClick={() =>
-                              setActiveReaction((prev) => (prev === "miss" ? null : "miss"))
-                            }
-                            className={
-                              activeReaction === "miss"
-                                ? "homeFlaresActionBtn homeFlaresActionBtnMutedActive"
-                                : "homeFlaresActionBtn"
-                            }
-                          >
-                            <SocialActionGlyph
-                              kind="miss"
-                              size={18}
-                              active={activeReaction === "miss"}
-                            />
-                            <span className="text-sm font-bold">Miss</span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={flipped}
-                            onClick={() => setFlipped((prev) => !prev)}
-                            className={
-                              flipped
-                                ? "homeFlaresActionBtn homeFlaresActionBtnTextActive"
-                                : "homeFlaresActionBtn"
-                            }
-                          >
-                            <SocialActionGlyph kind="flip" size={18} active={flipped} />
-                            <span className="text-sm font-bold">
-                              {flipped ? "Flipped" : "Flip"}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={bunkered}
-                            onClick={() => setBunkered((prev) => !prev)}
-                            className={
-                              bunkered
-                                ? "homeFlaresActionBtn homeFlaresActionBtnTextActive"
-                                : "homeFlaresActionBtn"
-                            }
-                          >
-                            <SocialActionGlyph kind="bunker" size={18} active={bunkered} />
-                            <span className="text-sm font-bold">
-                              {bunkered ? "Bunkered" : "Bunker"}
-                            </span>
-                          </button>
-                        </div>
                       </div>
-
                       <div className="homeFlaresHomeIndicator" aria-hidden="true">
                         <span className="homeFlaresHomePill" />
                       </div>
@@ -967,7 +873,91 @@ export function HomepageView(props: {
           </div>
         </section>
 
-        {/* 4. LATEST NEWS — SPACIOUS 2-COLUMN EDITORIAL SHOWCASE */}
+        {/* Brand channels */}
+        <section id="channels" className="homeBand homeBandPanel">
+          <div className="tv-container">
+            <div className="homeBandHead">
+              <div>
+                <h2 className="homeBandTitle">
+                  {customSectionTitle(brandsSection, "Brands") || "Brand Channels Begin Loading"}
+                </h2>
+              </div>
+              <div className="homeBandActions">
+                <Link prefetch={false} href="/watch" className="tv-btn-lime !min-h-[40px] !text-sm">
+                  Watch Originals
+                </Link>
+                <Link
+                  prefetch={false}
+                  href="/brands"
+                  className="tv-btn-ghost !min-h-[40px] !text-sm"
+                >
+                  All Brand Channels
+                </Link>
+                {publishedBrands.length > 4 && (
+                  <div className="homeBrandControls">
+                    <button
+                      type="button"
+                      aria-label="Previous brand"
+                      onClick={() => scrollBrands(-1)}
+                    >
+                      ←
+                    </button>
+                    <button type="button" aria-label="Next brand" onClick={() => scrollBrands(1)}>
+                      →
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div ref={brandRail} className="homeStreamGrid" aria-label="Brand Channels">
+              {publishedBrands.map((brand) => {
+                const imgSrc =
+                  brand.slug === "pof-usa" &&
+                  channelBrandsRecord?.image &&
+                  !isDirectVideoUrl(channelBrandsRecord.image)
+                    ? channelBrandsRecord.image
+                    : brand.hero?.image;
+                const imgAlt = brand.hero?.alt || `${brand.name} Brand Channel`;
+                return (
+                  <Link
+                    key={brand.slug}
+                    prefetch={false}
+                    href={brand.channelPath}
+                    className="homeStreamCard"
+                  >
+                    <div>
+                      <div className="homeStreamFrame">
+                        {imgSrc ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={imgSrc} alt={imgAlt} loading="lazy" className="homeStreamImg" />
+                        ) : (
+                          <div className="homeCardBackdrop h-full" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="homeStreamBody">
+                        <span className="homeStreamTag">BRAND CHANNEL</span>
+                        <h3 className="homeStreamName">{brand.name}</h3>
+                      </div>
+                    </div>
+                    <span className="homeStreamCta">
+                      <span>Open Channel</span>
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {publishedBrands.length === 0 ? (
+              <p className="homeChannelEmpty">
+                Approved Brand Channels will appear here when published.
+              </p>
+            ) : null}
+          </div>
+        </section>
+
+        {/* Latest news */}
         <section id="news" className="homeBand homeBandLight homeNewsBand">
           <div className="tv-container">
             <div className="homeBandHead">
@@ -978,13 +968,16 @@ export function HomepageView(props: {
                 </h2>
               </div>
               <div className="homeDeskLinks">
-                <Link prefetch={false} href="/news?category=sport" className="homeDeskLink">
+                <Link prefetch={false} href="/news#monday-muse" className="homeDeskLink">
+                  Monday Muse
+                </Link>
+                <Link prefetch={false} href="/news#sport" className="homeDeskLink">
                   Sport Shooting
                 </Link>
-                <Link prefetch={false} href="/news?category=products" className="homeDeskLink">
+                <Link prefetch={false} href="/news#brand-spotlight" className="homeDeskLink">
                   Product Spotlights
                 </Link>
-                <Link prefetch={false} href="/news?category=industry" className="homeDeskLink">
+                <Link prefetch={false} href="/news#industry-watch" className="homeDeskLink">
                   Industry Watch
                 </Link>
                 <Link prefetch={false} href="/news" className="tv-btn-ghost !min-h-[36px] !text-sm">
@@ -1013,25 +1006,35 @@ export function HomepageView(props: {
                   story.slug !== "austin-buschman-2026-prs-champion-profile" &&
                   story.slug !== "proof-research-pxt-barrels",
               );
-              const sideStories: HomeNewsStory[] = [proofStory, ...feedStories.slice(0, 2)];
+              const lead = feedStories[0];
+              const sideStories: HomeNewsStory[] = [proofStory, ...feedStories.slice(1, 3)];
+              if (lead)
+                sideStories.splice(1, 0, {
+                  slug: "austin-buschman-2026-prs-champion-profile",
+                  series: "sport",
+                  headline: "Austin Buschman: The Left-Handed Engineer Who Ran the Table",
+                  date: "2026-12-17",
+                  href: "/news/austin-buschman-2026-prs-champion-profile",
+                  image: introRecord?.image ?? null,
+                  alt: introRecord?.alt || "Austin Buschman",
+                });
+              const leadImage = lead ? lead.image : introRecord?.image;
+              const leadHref = lead?.href ?? "/news/austin-buschman-2026-prs-champion-profile";
 
               return (
                 <>
                   <div className="homeNewsGrid">
-                    {/* LEFT COLUMN: Lead Editorial Feature — Austin Buschman */}
+                    {/* LEFT COLUMN: Lead Editorial Feature */}
                     <article className="homeNewsLead">
-                      <Link
-                        prefetch={false}
-                        href="/news/austin-buschman-2026-prs-champion-profile"
-                        className="homeNewsLeadMedia"
-                      >
-                        {introRecord?.image ? (
+                      <Link prefetch={false} href={leadHref} className="homeNewsLeadMedia">
+                        {leadImage ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
-                            src={introRecord.image}
-                            srcSet={introRecord.srcSet ?? `${introRecord.image} 1x`}
+                            src={leadImage}
+                            srcSet={lead ? lead.srcSet : introRecord?.srcSet}
                             alt={
-                              introRecord.alt ||
+                              lead?.alt ||
+                              introRecord?.alt ||
                               "Austin Buschman — 2026 PRS Champion shooting left-handed"
                             }
                             loading="lazy"
@@ -1042,26 +1045,24 @@ export function HomepageView(props: {
                         )}
                       </Link>
                       <h3 className="homeNewsLeadTitle">
-                        <Link
-                          prefetch={false}
-                          href="/news/austin-buschman-2026-prs-champion-profile"
-                        >
-                          Austin Buschman: The Left-Handed Engineer Who Ran the Table
+                        <Link prefetch={false} href={leadHref}>
+                          {lead?.headline ??
+                            "Austin Buschman: The Left-Handed Engineer Who Ran the Table"}
                         </Link>
                       </h3>
                       <p className="homeNewsLeadDate">
-                        DEC 17, 2026 · PLAYER SPOTLIGHT · 2026 PRS CHAMPION
+                        {lead
+                          ? formatDate(lead.date) +
+                            (lead.series === "monday-muse" ? " · MONDAY MUSE" : "")
+                          : "DEC 17, 2026 · PLAYER SPOTLIGHT · 2026 PRS CHAMPION"}
                       </p>
                       <p className="homeNewsLeadCopy">
-                        A perfect 500-point season, a second Golden Bullet, and a third straight
-                        IPRF world title—from a shooter who relearned the rifle on his weak side.
+                        {lead
+                          ? lead.blurb
+                          : "A perfect 500-point season, a second Golden Bullet, and a third straight IPRF world title—from a shooter who relearned the rifle on his weak side."}
                       </p>
                       <div className="homeNewsLeadActions">
-                        <Link
-                          prefetch={false}
-                          href="/news/austin-buschman-2026-prs-champion-profile"
-                          className="tv-btn-lime"
-                        >
+                        <Link prefetch={false} href={leadHref} className="tv-btn-lime">
                           Read Article
                         </Link>
                       </div>
@@ -1069,7 +1070,7 @@ export function HomepageView(props: {
 
                     {/* RIGHT COLUMN: 3 Spacious Stacked Editorial Rows (Zero Duplicates) */}
                     <div className="homeNewsStack">
-                      {sideStories.map((story) => (
+                      {sideStories.slice(0, 3).map((story) => (
                         <NewsStoryRow key={story.slug} story={story} />
                       ))}
                     </div>
@@ -1105,7 +1106,7 @@ export function HomepageView(props: {
         </section>
 
         {/* 5A. 2027 SPORTING CALENDAR */}
-        <section id="sporting-calendar" className="homeBand homeBandInk">
+        <section id="sporting-calendar" className="homeBand tv-surface-light">
           <div className="tv-container">
             <CalendarShowcase mode="home" />
 

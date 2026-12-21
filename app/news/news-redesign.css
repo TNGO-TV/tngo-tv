@@ -52,7 +52,7 @@
   border-radius: 4px;
   border: 1px solid transparent;
   font-family: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -141,7 +141,7 @@
   padding-bottom: 4px;
   font-family: var(--body);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #111315;
@@ -299,7 +299,7 @@
   display: block;
   padding: 8px 0;
   font-family: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   color: #333333;
   text-decoration: none;
@@ -326,7 +326,7 @@
 
 .nw-article-prose figcaption {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: #333333;
 }
 
@@ -339,7 +339,7 @@
 
 .nw-article-prose .nwDateLine {
   font-family: var(--body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -353,6 +353,6 @@
 }
 
 .nw-article-prose .nwDateline {
-  font-size: 13px;
+  font-size: 14px;
   color: #333333;
 }

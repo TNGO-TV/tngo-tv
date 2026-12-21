@@ -26,57 +26,65 @@
   justify-content: space-between;
   gap: 16px 32px;
 }
-.legalFooterBrand {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.legalFooterBrand img {
-  display: block;
-  width: auto;
-  height: 28px;
-}
+
 .legalFooter nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 6px 24px;
   font-weight: 600;
 }
-.legalFooterProp65 {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px 32px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid rgb(255 255 255 / 18%);
-  color: rgb(255 255 255 / 80%);
-  text-wrap: pretty;
+.legalFooterTop:first-child nav {
+  font-size: 16px;
 }
-@media (max-width: 1100px) {
-  .legalFooterProp65 {
-    grid-template-columns: 1fr;
-  }
+.legalFooterDetails {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8%;
+  margin-block: 28px;
+  padding-block: 32px;
+  border-block: 1px solid #333;
+  font-size: 16px;
+}
+.legalFooterDetails h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.legalFooterDetails p {
+  color: #cfd5da;
+  margin-bottom: 12px;
+}
+.legalFooterDetails section a {
+  font-weight: 600;
+  margin-right: 12px;
+}
+.legalFooterActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: center;
+}
+.legalFooterActions a[href] {
+  border-radius: 6px;
+  background: #c6d92c;
+  color: #111315;
+  justify-content: center;
+  font-weight: 700;
+  padding: 10px 32px;
 }
 @media (max-width: 767px) {
   .legalFooterInner {
-    padding: 32px 20px 24px;
+    padding: 32px 20px;
   }
-  .legalFooterBrand {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .legalFooterDetails {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .legalFooterActions {
+    flex-direction: row;
   }
   .legalFooter nav {
-    gap: 4px 16px;
+    gap: 6px 16px;
   }
-  .legalFooterProp65 {
-    margin-top: 16px;
-    padding-top: 16px;
-  }
-}
-.legalFooterProp65 strong {
-  color: #ffffff;
-  font-weight: 700;
 }
 .siteFooterHelp {
   padding: 0 5vw 14px;
@@ -91,12 +99,6 @@
   font: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
-}
-.legalFooterProp65 a {
-  display: inline;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 .legalFooter a:hover,
 .siteFooterHelp a:hover {

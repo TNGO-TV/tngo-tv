@@ -1,4 +1,4 @@
-// The one site header: 5 matte broadcast dropdown menus, Join | Sign In, Search icon,
+// The one site header: four dropdown menus, direct News and Social links, Sign Up and Log in, Search icon,
 // and matching mobile accordion drawer rendered once by the root page frame.
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -7,7 +7,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { load } from "./helpers/studios-fixture.mjs";
 
-const Link = ({ children, prefetch: _prefetch, ...props }) =>
+const Link = ({ children, prefetch: _prefetch, forceJoin: _forceJoin, ...props }) =>
   React.createElement("a", props, children);
 
 function find(tree, predicate) {
@@ -19,7 +19,12 @@ function find(tree, predicate) {
   }
 }
 
-async function header({ pathname = "/brands", signedIn = false, workspaces = [] } = {}) {
+async function header({
+  pathname = "/brands",
+  signedIn = false,
+  workspaces = [],
+  now = Date.now(),
+} = {}) {
   const states = [];
   let stateCursor = 0;
   let refCursor = 0;
@@ -34,6 +39,8 @@ async function header({ pathname = "/brands", signedIn = false, workspaces = [] 
       React,
       Link,
       HeaderAccount,
+      ChannelLinkIcon: () => null,
+      Date: { now: () => now, parse: Date.parse },
       headerSignInHref: (path) => `/sign-in?return_to=${encodeURIComponent(path)}`,
       useHeaderWorkspaces: (session) => (session ? workspaces : []),
       hasCustomerSession: () => signedIn,
@@ -111,11 +118,11 @@ async function header({ pathname = "/brands", signedIn = false, workspaces = [] 
   };
 }
 
-test("the header carries the five dropdown menus and exact destinations with zero blur or glow", async () => {
+test("the header carries the primary menus and exact destinations with zero blur or glow", async () => {
   const fixture = await header();
   assert.deepEqual(
     fixture.SITE_NAVIGATION.map((group) => group.label),
-    ["Watch", "Academy", "News", "Shop Now", "Contact"],
+    ["Watch", "Academy", "News", "Social", "Shop Now", "Contact"],
   );
   assert.deepEqual(
     fixture.SITE_NAVIGATION.map((group) => group.items.map((item) => [item.label, item.href])),
@@ -131,11 +138,8 @@ test("the header carries the five dropdown menus and exact destinations with zer
         ["Courses", "/academy"],
         ["Be an Instructor", "/academy/teach"],
       ],
-      [
-        ["Sport Shooting", "/news?category=sport"],
-        ["Product Spotlights", "/news?category=products"],
-        ["Industry Watch", "/news?category=industry"],
-      ],
+      [],
+      [],
       [
         ["Live Shopping", "/shop"],
         ["Our Store", "/shop"],
@@ -150,6 +154,12 @@ test("the header carries the five dropdown menus and exact destinations with zer
     ],
   );
   const html = renderToStaticMarkup(fixture.render());
+  assert.match(html, /href="\/news"/);
+  assert.doesNotMatch(html, /tngo-nav-panel-news|tngo-mobile-panel-news/);
+  assert.match(html, /action="\/search"/);
+  assert.match(html, /name="q"/);
+  for (const label of ["X", "Instagram", "YouTube"])
+    assert.ok(html.includes('aria-label="' + label + '"'));
   assert.doesNotMatch(html, /Community|Explore/);
   assert.match(html, /href="\/search"/);
   assert.match(html, /aria-label="TNGO TV home"/);
@@ -171,7 +181,7 @@ test("the current section is marked on the desktop dropdown trigger, active link
   assert.equal(fixture.currentSection("/news", "/news?category=sport"), true);
 });
 
-test("the account area is the shared session component, and the phone menu offers Join and Sign In only when signed out", async () => {
+test("the account area is the shared session component, and the phone menu offers Sign Up and Log in only when signed out", async () => {
   for (const signedIn of [false, true]) {
     const fixture = await header({ pathname: "/news", signedIn });
     const tree = fixture.render();
@@ -199,7 +209,7 @@ test("the phone menu lists the Studio workspaces the signed-in member may open",
   assert.doesNotMatch(visitor, /TNGO Studio/);
 });
 
-test("the account menu puts the member's Studio workspaces first and signed-out rail renders Join | Sign In", async () => {
+test("the account menu puts the member's Studio workspaces first and signed-out rail renders Sign Up and Log in", async () => {
   const source = await readFile(
     new URL("../app/account/account-panel.tsx", import.meta.url),
     "utf8",
@@ -212,7 +222,7 @@ test("the account menu puts the member's Studio workspaces first and signed-out 
   assert.match(source, /rememberWorkspaces\(null\);\s*await onSignOut\(\)/);
   assert.match(
     source,
-    /className="tngoHeaderJoin"[^>]*href="\/sign-up"[\s\S]*?>\s*Join\s*<\/a>[\s\S]*?className="tngoHeaderGhost"[^>]*href=\{headerSignInHref\(pathname\)\}[\s\S]*?>\s*Sign In\s*<\/a>/,
+    /className="tngoHeaderJoin"[^>]*href="\/sign-up"[\s\S]*?>\s*Sign Up\s*<\/a>[\s\S]*?className="tngoHeaderGhost"[^>]*href=\{headerSignInHref\(pathname\)\}[\s\S]*?>\s*Log in\s*<\/a>/,
   );
 });
 
@@ -290,4 +300,19 @@ test("only the site chrome renders the header, and the old headers are gone", as
   }
   await walk("app");
   assert.deepEqual(offenders, []);
+});
+
+test("Social opens the preview before February, sign-up on launch, and the member feed for signed-in users", async () => {
+  for (const [time, signedIn, destination] of [
+    ["2027-01-31T23:59:59Z", false, "/#flares-app"],
+    ["2027-02-01T00:00:00Z", false, "/sign-up"],
+    ["2027-02-01T00:00:00Z", true, "/social"],
+  ]) {
+    const fixture = await header({ now: Date.parse(time), signedIn });
+    const html = renderToStaticMarkup(fixture.render());
+    const destinations = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>Social<\/a>/g)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(destinations, [destination, destination]);
+  }
 });

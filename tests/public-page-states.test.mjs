@@ -326,13 +326,15 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   for (const retired of ["about", "how-it-works", "opportunities"]) {
     assert.doesNotMatch(html, new RegExp(`id="${retired}"`));
   }
-  assert.match(html, /Posts \(Flares\)/);
-  assert.match(html, /Stories \(Video\)/);
-  assert.match(html, /\/homepage\/tab-flare\.webp/);
+  assert.match(html, />Flares<\/button>/);
+  assert.match(html, />Stories<\/button>/);
+  assert.match(html, />Chat<\/button>/);
+  assert.doesNotMatch(html, /Posts \(Flares\)|Stories \(Video\)/);
+  assert.match(html, /\/homepage\/pof-flare\.webp/);
   assert.doesNotMatch(html, /homeFlaresEditorial|homeFlaresRail|Stories \(Still preview\)/);
   assert.doesNotMatch(html, /For a Like|For a dud|Save for later/);
   assert.match(html, /Open TNGO Social/);
-  assert.match(html, /Claim Your @Handle/);
+  assert.match(html, /Sign up from 1 February 2027/);
   assert.ok(html.includes('href="/watch"'));
   assert.match(html, /Approved Brand Channels will appear here when published/);
   assert.doesNotMatch(
@@ -385,9 +387,26 @@ for (const [device, width] of [
     const trailerIdx = html.indexOf('data-live-broadcast-trailer="home"');
     const channelsIdx = html.indexOf('id="channels"');
     assert.ok(heroIdx > 0 && trailerIdx > heroIdx && channelsIdx > trailerIdx);
-    assert.match(html, /Now Streaming — Founding Brands &amp; Originals/);
+    assert.match(html, /Brand Channels Begin Loading/);
   });
 }
+test("published channels prioritize POF USA, KelTec, Archon and MDT in a single rail", () => {
+  const brands = [
+    "berger-bullets",
+    "archon-firearms",
+    "grayboe-rifle-stocks",
+    "keltec",
+    "mdt",
+    "pof-usa",
+  ].map((slug) => ({ slug, name: slug, channelPath: "/brands/" + slug }));
+  const html = renderToStaticMarkup(
+    React.createElement(HomepageView, { content: domain.defaultHomepage, brands }),
+  );
+  assert.deepEqual(
+    [...html.matchAll(/class="homeStreamName">([^<]+)/g)].map((m) => m[1]),
+    ["pof-usa", "keltec", "archon-firearms", "mdt", "berger-bullets", "grayboe-rifle-stocks"],
+  );
+});
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
   const item = {
     slot: "channel-brands",
@@ -903,9 +922,10 @@ test("Homepage uses the redesigned master section order without the superseded w
   );
   const order = [
     "edHomeHero",
+    'class="homeIntro',
     'data-live-broadcast-trailer="home"',
-    'id="channels"',
     'id="flares-app"',
+    'id="channels"',
     'id="news"',
     'id="sporting-calendar"',
     'id="academy"',

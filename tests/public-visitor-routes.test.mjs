@@ -162,11 +162,7 @@ test(
     // Server-rendered navigation attributes recorded on the integration base with these fixtures.
     const anchors = [
       // One site header on every page (app/site-header.tsx).
-      [
-        "/",
-        '.tngoHeaderNav a[href="/news?category=sport"]',
-        { href: "/news?category=sport", class: "tngoHeaderDropLink" },
-      ],
+      ["/", '.tngoHeaderNav a[href="/news"]', { href: "/news", class: "tngoHeaderDropTrigger" }],
       [
         "/",
         '.tngoHeader a[href="/search"]',
@@ -174,12 +170,11 @@ test(
       ],
       [
         "/news",
-        '.tngoHeaderNav button[aria-controls="tngo-nav-panel-news"]',
+        '.tngoHeaderNav a[href="/news"]',
         {
-          type: "button",
+          href: "/news",
           class: "tngoHeaderDropTrigger",
-          "aria-expanded": "false",
-          "aria-controls": "tngo-nav-panel-news",
+          "aria-current": "page",
           "data-active": "true",
         },
       ],

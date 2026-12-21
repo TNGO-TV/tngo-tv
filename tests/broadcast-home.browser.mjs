@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { startCheckerWorker } from "../scripts/local-page-worker.mjs";
+import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 import { AGE_COOKIE } from "../scripts/acceptance/rendered-pages-rules.mjs";
 
-const out = "tests/broadcast-evidence/after";
+const out = "artifacts/broadcast-home";
 await mkdir(out, { recursive: true });
 const worker = await startCheckerWorker(process.cwd(), [{ route: "/" }]);
-const browser = await launchBrowser(chromium);
+const browser = await launchBrowser(chromium, worker.browserOptions);
 const results = [];
 function visibleSvgRatios() {
   return [...document.querySelectorAll("svg")]
@@ -43,9 +43,10 @@ async function checkPage(page, route, width, errors) {
   results.push({ route, width, status: 200, svgRatios: "pass", overflow: "none" });
 }
 try {
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 390, 1920]) {
     const context = await browser.newContext({
-      viewport: { width, height: width === 390 ? 844 : 900 },
+      ignoreHTTPSErrors: true,
+      viewport: { width, height: width === 390 ? 844 : width === 1440 ? 900 : 1080 },
       hasTouch: width === 390,
     });
     await context.addCookies([{ name: AGE_COOKIE, value: "1", url: worker.origin }]);
@@ -85,15 +86,21 @@ try {
     await capture("hero", ".homeHeroBand");
     const phone = page.getByRole("region", { name: "Interactive TNGO Social phone preview" });
     await phone.scrollIntoViewIfNeeded();
-    const postsTab = phone.getByRole("tab", { name: "Posts (Flares)" });
-    const storiesTab = phone.getByRole("tab", { name: "Stories (Video)" });
+    const postsTab = phone.getByRole("tab", { name: "Flares" });
+    const storiesTab = phone.getByRole("tab", { name: "Stories" });
     assert.equal(await postsTab.getAttribute("aria-selected"), "true");
-    const flareImg = phone.locator('img[src*="/homepage/tab-flare.webp"]');
+    const flareImg = phone.locator('img[src*="/homepage/pof-flare.webp"]');
     await flareImg.scrollIntoViewIfNeeded();
     await flareImg.evaluate((img) => img.decode());
     assert.ok(
       await flareImg.evaluate((img) => img.complete && img.naturalWidth > 0),
       "POF USA Flare artwork loaded inside phone",
+    );
+    assert.equal(await flareImg.evaluate((el) => getComputedStyle(el).objectFit), "contain");
+    assert.ok(
+      await phone.evaluate(
+        (el) => el.offsetHeight < innerHeight - document.querySelector(".tngoHeader").offsetHeight,
+      ),
     );
     const flareHitBtn = phone.getByRole("button", { name: "Hit" });
     await flareHitBtn.click();
@@ -104,16 +111,29 @@ try {
     assert.equal(await storiesTab.getAttribute("aria-selected"), "true");
     assert.ok((await phone.locator("video").count()) > 0, "Archon 9:16 Story video rendered");
     await page.waitForTimeout(450);
+    assert.equal(
+      await flareHitBtn.getAttribute("aria-pressed"),
+      "false",
+      "Story reactions are independent",
+    );
     const storyFlipBtn = phone.getByRole("button", { name: "Flip" });
     await storyFlipBtn.click();
     assert.equal(
-      await phone.getByRole("button", { name: "Flipped" }).getAttribute("aria-pressed"),
+      await phone.getByRole("button", { name: "Flip" }).getAttribute("aria-pressed"),
       "true",
     );
     await capture("flares-stories", width === 390 ? ".homeFlaresDevice" : "#flares-app");
 
+    const chatTab = phone.getByRole("tab", { name: "Chat" });
+    await storiesTab.press("ArrowRight");
+    assert.equal(await chatTab.getAttribute("aria-selected"), "true");
+    await phone.getByRole("button", { name: /Reply/ }).click();
+    assert.ok(await phone.getByText("See you there!", { exact: true }).isVisible());
+    await capture("chat", ".homeFlaresDevice");
+    await chatTab.press("ArrowLeft");
     await storiesTab.press("ArrowLeft");
     assert.equal(await postsTab.getAttribute("aria-selected"), "true");
+    assert.equal(await flareHitBtn.getAttribute("aria-pressed"), "true");
     const panel = phone.getByRole("tabpanel");
     await panel.scrollIntoViewIfNeeded();
     const rect = await panel.boundingBox();
@@ -142,6 +162,35 @@ try {
       "true",
       "Native swipe switches from Flares to Stories",
     );
+    for (const [selectors, panel] of [
+      [".homePrivacyTabs button", ".homePrivacyPanels"],
+      [".calShow-orgTabs button", ".calShow-groupStack"],
+    ]) {
+      const heights = new Set();
+      const controls = page.locator(selectors);
+      for (const tab of await controls.all()) {
+        await tab.click();
+        heights.add(await page.locator(panel).evaluate((el) => el.offsetHeight));
+      }
+      assert.equal(heights.size, 1, panel + " should keep its height across all tabs");
+      await controls.first().click();
+    }
+    const rail = page.locator(".calShow-highlightRail");
+    assert.equal(await rail.locator("button").count(), 7);
+    if (width >= 1440)
+      assert.equal(
+        await rail.evaluate(
+          (el) =>
+            [...el.children].filter(
+              (card) => card.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1,
+            ).length,
+        ),
+        4,
+      );
+    await page.getByRole("button", { name: "Next event", exact: true }).click();
+    await page.waitForFunction(
+      () => document.querySelector(".calShow-highlightRail").scrollLeft > 0,
+    );
     const artworkAxe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
@@ -152,7 +201,7 @@ try {
     for (const logo of await page.locator(".calShow-marqueeLogo").all()) {
       await logo.evaluate((image) => image.decode());
     }
-    for (const logo of await page.locator(".calShow-logoImg, .calShow-sponsorLogo").all()) {
+    for (const logo of await page.locator(".calShow-logoImg:visible, .calShow-sponsorLogo").all()) {
       await logo.scrollIntoViewIfNeeded();
       await logo.evaluate((image) => image.decode());
     }
@@ -178,7 +227,9 @@ try {
         unboxed: boxes.every((el) => {
           const c = getComputedStyle(el);
           return (
-            c.backgroundColor === "rgba(0, 0, 0, 0)" &&
+            (el.matches(".calShow-orgLogoFrame,.calShow-sponsor")
+              ? c.backgroundColor === "rgb(17, 19, 21)"
+              : c.backgroundColor === "rgba(0, 0, 0, 0)") &&
             [c.borderTopWidth, c.borderBottomWidth, c.borderLeftWidth, c.borderRightWidth].every(
               (v) => parseFloat(v) === 0,
             )
@@ -217,7 +268,7 @@ try {
     await page.locator("footer").getByRole("link", { name: "Contact", exact: true }).click();
     await page.waitForURL(worker.origin + "/contact");
     await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
-    assert.equal((await context.request.get(worker.origin + "/contact")).status(), 200);
+    assert.equal(await page.evaluate(async () => (await fetch("/contact")).status), 200);
     for (const name of ["Support", "Advertise", "Pro Squad", "Inquiries"])
       assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
     await page.screenshot({ path: `${out}/contact-${width}.png`, fullPage: true });
@@ -231,6 +282,7 @@ try {
     if (width === 390) await header.getByRole("button", { name: "Menu", exact: true }).click();
     await header.getByRole("button", { name: "Contact", exact: true }).click();
     await header
+      .locator(width === 390 ? ".tngoHeaderMenu" : ".tngoHeaderNav")
       .getByRole("link", { name: "Contact", exact: true })
       .filter({ visible: true })
       .click();
