@@ -11,6 +11,11 @@ on:
         description: Check fixed anonymous responses and analyze them offline with ZAP
         type: boolean
         default: true
+      passive_target:
+        description: Local real build by default; public_origin explicitly sends fixed anonymous GETs
+        type: choice
+        options: [local_build, public_origin]
+        default: local_build
       run_k6:
         description: Benchmark the isolated loopback fixture
         type: boolean
@@ -97,7 +102,7 @@ jobs:
   owasp-zap-passive:
     if: inputs.run_zap
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,10 +110,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
+      - name: Install locked dependencies
+        run: npm run install:ci
       - name: Check offline response contracts
         run: node scripts/security/passive-response-checks.mjs
       - name: Capture fixed ordinary responses and run offline ZAP passive analysis
-        run: bash scripts/security/owasp-zap-api-scan.sh --passive-capture "$RUNNER_TEMP/passive-summary"
+        env:
+          PASSIVE_TARGET: ${{ inputs.passive_target }}
+        run: bash scripts/security/owasp-zap-api-scan.sh --passive-capture "$RUNNER_TEMP/passive-summary" "$PASSIVE_TARGET"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
