@@ -377,6 +377,7 @@ for align in ['0x4000','0x10000']: elf_alignment(' LOAD 0x0000 0x0000 0x0000 0x1
 for text in ['', ' LOAD 0x0000 0x0000 0x0000 0x100 0x100 R E 0x1000',' LOAD 0x1000 0x0000 0x0000 0x100 0x100 R E 0x4000']: fails(lambda: elf_alignment(text))
 xmltree = 'E: manifest\\n  E: uses-sdk\\n    A: android:targetSdkVersion(0x01010270)=(type 0x10)0x24\\n  E: application\\n    A: android:debuggable(0x0101000f)=(type 0x12)0x0\\n    A: android:usesCleartextTraffic(0x010104ec)=(type 0x12)0x0'
 apk_manifest(xmltree,36)
+apk_manifest('E: manifest\\n  E: uses-sdk\\n    A: http://schemas.android.com/apk/res/android:targetSdkVersion(0x01010270)=36\\n  E: application\\n    A: http://schemas.android.com/apk/res/android:debuggable(0x0101000f)=false\\n    A: http://schemas.android.com/apk/res/android:usesCleartextTraffic(0x010104ec)=false',36)
 fails(lambda: apk_manifest(xmltree.replace('0x24','0x23'),36))
 fails(lambda: apk_manifest(xmltree.replace('  E: application','  E: application\\n    E: activity'),36))
 `,
