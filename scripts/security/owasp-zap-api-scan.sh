@@ -41,10 +41,13 @@ test -s "$PRIVATE_DIR/capture.har"
 cp "$ROOT/scripts/security/zap-passive-plan.yaml" "$PRIVATE_DIR/plan.yaml"
 # The container cannot send requests, including from imported content or add-ons.
 # Keep all raw scan logs/reports private, and export a numeric-only summary.
+mkdir -p "$PRIVATE_DIR/home"
 scan_status=0
 timeout --signal=TERM --kill-after=15s 10m docker run --rm --name "$CONTAINER" --network none --user "$(id -u):$(id -g)" \
+  -e HOME=/zap/wrk/home \
   -v "$PRIVATE_DIR:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
   zap.sh -cmd -dir /zap/wrk/home -autorun /zap/wrk/plan.yaml \
+  -config start.checkForUpdates=false -config start.checkAddonUpdates=false \
   > "$PRIVATE_DIR/zap.log" 2>&1 || scan_status=$?
 node "$ROOT/scripts/security/zap-passive-summary.mjs" "$PRIVATE_DIR/zap-private.json" "$SUMMARY_DIR" "$scan_status" "$TARGET"
 if [[ $scan_status != 0 ]]; then
