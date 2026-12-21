@@ -14,7 +14,7 @@ import zipfile
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 FORBIDDEN = {'READ_MEDIA_IMAGES', 'READ_EXTERNAL_STORAGE', 'ACCESS_FINE_LOCATION', 'READ_CONTACTS'}
-SECRET = re.compile(rb'(?:sk_(?:live|test)_[A-Za-z0-9]{12,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:CLERK_SECRET_KEY|API_SECRET|API_KEY)\s*[=:]\s*[\"\x27]?[A-Za-z0-9_/-]{16,})', re.I)
+SECRET = re.compile(rb'(?:(?<![A-Za-z0-9_-])sk_(?:live|test)_[A-Za-z0-9]{12,}|(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\s+[A-Za-z0-9+/=\r\n]{32,}|(?<![A-Za-z0-9_])(?:CLERK_SECRET_KEY|API_SECRET|API_KEY)\s*[=:]\s*[\"\x27]?[A-Za-z0-9_/-]{16,})', re.I)
 
 
 class CheckFailure(ValueError):

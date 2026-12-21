@@ -414,6 +414,24 @@ test("archive verifier checks actual members, tools fail closed and secret outpu
   const failed = invoke();
   assert.notEqual(failed.status, 0);
   assert.ok(!`${failed.stdout}${failed.stderr}`.includes(sentinel));
+  // Real PEM private key material fails closed, while jose PEM parser constants and CSS mask-border-* strings do not false-positive.
+  const pemStart = ["-----BEGIN ", "PRIVATE KEY-----"].join("");
+  const pemEnd = ["-----END ", "PRIVATE KEY-----"].join("");
+  zip(apk, {
+    "AndroidManifest.xml": "synthetic",
+    "classes.dex": "synthetic",
+    "assets/index.android.bundle": `const pemHeader = "${pemStart}"; const css = "mask-border-slicmask-border-widtkground-position";`,
+  });
+  ok(invoke());
+  const pemBody = "A".repeat(48);
+  zip(apk, {
+    "AndroidManifest.xml": "synthetic",
+    "classes.dex": "synthetic",
+    "assets/index.android.bundle": `${pemStart}\n${pemBody}\n${pemEnd}`,
+  });
+  const pemFailed = invoke();
+  assert.notEqual(pemFailed.status, 0);
+  assert.ok(!`${pemFailed.stdout}${pemFailed.stderr}`.includes(pemBody));
   zip(apk, {
     "AndroidManifest.xml": "synthetic",
     "classes.dex": "synthetic",
