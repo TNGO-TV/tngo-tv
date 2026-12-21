@@ -772,7 +772,7 @@ export function ProductStudioEditor({
               <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
                 Drop Primary Hero + Gallery Photos Here, or Click to Browse
               </p>
-              <p style={{ margin: 0, fontSize: 12, color: "#4A4F55" }}>
+              <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "#4A4F55" }}>
                 Instant 4:5 studio normalization · Zero rejections · Up to 8 gallery angles
               </p>
             </div>
@@ -1409,12 +1409,12 @@ export function ProductStudioEditor({
                     <span className="ps-live-price">
                       {priceMinor > 0 ? shopMoney(priceMinor) : "$0.00"}
                       {compareAtMinor && compareAtMinor > priceMinor ? (
-                        <s style={{ marginLeft: 6, color: "#4A4F55", fontSize: 13 }}>
+                        <s style={{ marginLeft: 6, color: "#4A4F55", fontSize: "var(--text-xs)" }}>
                           {shopMoney(compareAtMinor)}
                         </s>
                       ) : null}
                     </span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: "#333333" }}>
+                    <span style={{ fontSize: "var(--text-xs)", fontWeight: 700, color: "#333333" }}>
                       +{pointsAwarded} pts
                     </span>
                   </div>

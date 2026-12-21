@@ -28,8 +28,8 @@
 }
 .sportsHeroTitle {
   margin: 0;
-  font-size: clamp(40px, 6.2vw, 72px);
-  font-weight: 800;
+  font-size: var(--public-title-size);
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
   color: #ffffff;
@@ -62,7 +62,7 @@
   padding-left: 12px;
   border-left: 3px solid var(--color-tv-lime);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.015em;
   color: #ffffff;
 }
@@ -88,7 +88,7 @@
 .sportsPillarCard h2 {
   margin: 0 0 10px;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   color: #ffffff;
 }
 .sportsPillarCard p {

@@ -738,23 +738,19 @@ function ShopView({
                 {data.order ? (
                   <dl className="grid grid-cols-1 gap-4 bg-white p-6 sm:grid-cols-3">
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wider text-[#4A4F55]">
-                        STATUS
-                      </dt>
+                      <dt className="text-xs uppercase tracking-wider text-[#4A4F55]">STATUS</dt>
                       <dd className="mt-1 text-base font-bold text-[#111315]">
                         {data.order.status.replaceAll("_", " ")}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wider text-[#4A4F55]">TOTAL</dt>
+                      <dt className="text-xs uppercase tracking-wider text-[#4A4F55]">TOTAL</dt>
                       <dd className="mt-1 text-base font-bold text-[#111315]">
                         {shopMoney(data.order.amount_minor, data.order.currency)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] uppercase tracking-wider text-[#4A4F55]">
-                        REFUNDED
-                      </dt>
+                      <dt className="text-xs uppercase tracking-wider text-[#4A4F55]">REFUNDED</dt>
                       <dd className="mt-1 text-base font-bold text-[#111315]">
                         {shopMoney(data.order.refunded_minor, data.order.currency)}
                       </dd>

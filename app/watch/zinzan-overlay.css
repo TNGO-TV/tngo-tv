@@ -28,7 +28,9 @@
   border-radius: 32%;
   background: #f2f2f2;
   transform: rotate(45deg);
-  box-shadow: 0 0 0 1px rgb(64 79 87 / 0.7), 0 2px 6px rgb(0 0 0 / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(64 79 87 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.45);
   transition: transform 120ms ease-out;
 }
 .zinzanDot::after {
@@ -89,7 +91,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--color-tv-muted);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .zinzanPanelHeader button {
   width: 44px;

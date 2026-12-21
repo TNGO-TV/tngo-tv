@@ -10,14 +10,15 @@ const migrationRoot = path.join(projectRoot, "drizzle");
 const read = (relative) => readFile(path.join(projectRoot, relative), "utf8");
 
 async function migrationFiles() {
-  return (await readdir(migrationRoot))
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-    .sort();
+  return (await readdir(migrationRoot)).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 }
 
 async function applyMigration(db, name) {
   const source = await readFile(path.join(migrationRoot, name), "utf8");
-  for (const statement of source.split("--> statement-breakpoint").map((value) => value.trim()).filter(Boolean)) {
+  for (const statement of source
+    .split("--> statement-breakpoint")
+    .map((value) => value.trim())
+    .filter(Boolean)) {
     db.exec(statement);
   }
 }
@@ -66,9 +67,8 @@ function editorialInsert({
   artwork = "/brands/pof/media/pof-rifle-lakeside.webp",
   status = "draft",
 } = {}) {
-  const approval = status === "approved"
-    ? "'owner@tngo.tv', '2026-09-01T12:00:00.000Z'"
-    : "NULL, NULL";
+  const approval =
+    status === "approved" ? "'owner@tngo.tv', '2026-09-01T12:00:00.000Z'" : "NULL, NULL";
   return `
     INSERT INTO official_channel_media_editorial_versions
       (id, media_id, version, curated_title, curated_synopsis, channel_section,
@@ -90,24 +90,67 @@ test("Version 35 installs an idempotent append-only editorial journal with brand
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master").get().count, before);
 
     db.exec(editorialInsert());
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM official_channel_media_editorial_versions").get().count, 1);
-    assert.throws(() => db.exec(editorialInsert({ id: "editorial_duplicate", title: "Duplicate" })), /UNIQUE constraint failed/);
-    assert.throws(() => db.exec("UPDATE official_channel_media_editorial_versions SET curated_title = 'Changed' WHERE id = 'editorial_test_v1'"), /editorial versions are immutable/);
-    assert.throws(() => db.exec("UPDATE official_channel_media SET title = 'Changed.mp4' WHERE id = 'official_media_pof_review_0001'"), /canonical media source identity is immutable/);
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM official_channel_media_editorial_versions").get()
+        .count,
+      1,
+    );
     assert.throws(
-      () => db.exec(editorialInsert({ id: "editorial_cross_brand", mediaId: "official_media_hardy_review_01", artwork: "/brands/pof/media/pof-rifle-lakeside.webp" })),
+      () => db.exec(editorialInsert({ id: "editorial_duplicate", title: "Duplicate" })),
+      /UNIQUE constraint failed/,
+    );
+    assert.throws(
+      () =>
+        db.exec(
+          "UPDATE official_channel_media_editorial_versions SET curated_title = 'Changed' WHERE id = 'editorial_test_v1'",
+        ),
+      /editorial versions are immutable/,
+    );
+    assert.throws(
+      () =>
+        db.exec(
+          "UPDATE official_channel_media SET title = 'Changed.mp4' WHERE id = 'official_media_pof_review_0001'",
+        ),
+      /canonical media source identity is immutable/,
+    );
+    assert.throws(
+      () =>
+        db.exec(
+          editorialInsert({
+            id: "editorial_cross_brand",
+            mediaId: "official_media_hardy_review_01",
+            artwork: "/brands/pof/media/pof-rifle-lakeside.webp",
+          }),
+        ),
       /editorial artwork must belong to the film brand/,
     );
     assert.throws(
-      () => db.exec(editorialInsert({ id: "editorial_nonfounding", mediaId: "official_media_nonfounding_01" })),
+      () =>
+        db.exec(
+          editorialInsert({
+            id: "editorial_nonfounding",
+            mediaId: "official_media_nonfounding_01",
+          }),
+        ),
       /editorial (?:media must be a founding verified brand film|artwork must belong to the film brand)/,
     );
     assert.throws(
-      () => db.exec(editorialInsert({ id: "editorial_bad_approval", version: 2, status: "approved" }).replace("'owner@tngo.tv', '2026-09-01T12:00:00.000Z'", "NULL, NULL")),
+      () =>
+        db.exec(
+          editorialInsert({ id: "editorial_bad_approval", version: 2, status: "approved" }).replace(
+            "'owner@tngo.tv', '2026-09-01T12:00:00.000Z'",
+            "NULL, NULL",
+          ),
+        ),
       /official_media_editorial_approval_check/,
     );
     db.exec("DELETE FROM official_channel_media WHERE id = 'official_media_pof_review_0001'");
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM official_channel_media_editorial_versions").get().count, 0, "parent retirement must cascade cleanly");
+    assert.equal(
+      db.prepare("SELECT COUNT(*) AS count FROM official_channel_media_editorial_versions").get()
+        .count,
+      0,
+      "parent retirement must cascade cleanly",
+    );
   } finally {
     db.close();
   }
@@ -116,27 +159,64 @@ test("Version 35 installs an idempotent append-only editorial journal with brand
 test("approved editorial versions remain public while a newer draft stays private", async () => {
   const db = await mediaReviewDatabase();
   try {
-    db.exec(editorialInsert({ id: "editorial_approved_v1", status: "approved", title: "Approved one" }));
-    db.exec(editorialInsert({ id: "editorial_draft_v2", version: 2, title: "Unpublished draft two" }));
-    assert.equal(db.prepare(`
+    db.exec(
+      editorialInsert({ id: "editorial_approved_v1", status: "approved", title: "Approved one" }),
+    );
+    db.exec(
+      editorialInsert({ id: "editorial_draft_v2", version: 2, title: "Unpublished draft two" }),
+    );
+    assert.equal(
+      db
+        .prepare(
+          `
       SELECT curated_title AS title
       FROM official_channel_media_editorial_versions
       WHERE media_id = 'official_media_pof_review_0001' AND status = 'approved'
       ORDER BY version DESC LIMIT 1
-    `).get().title, "Approved one");
-    db.exec(editorialInsert({ id: "editorial_approved_v3", version: 3, status: "approved", title: "Approved three" }));
-    assert.equal(db.prepare(`
+    `,
+        )
+        .get().title,
+      "Approved one",
+    );
+    db.exec(
+      editorialInsert({
+        id: "editorial_approved_v3",
+        version: 3,
+        status: "approved",
+        title: "Approved three",
+      }),
+    );
+    assert.equal(
+      db
+        .prepare(
+          `
       SELECT curated_title AS title
       FROM official_channel_media_editorial_versions
       WHERE media_id = 'official_media_pof_review_0001' AND status = 'approved'
       ORDER BY version DESC LIMIT 1
-    `).get().title, "Approved three");
+    `,
+        )
+        .get().title,
+      "Approved three",
+    );
     assert.deepEqual(
-      { ...db.prepare(`SELECT inclusion_status AS inclusionStatus, release_status AS releaseStatus,
+      {
+        ...db
+          .prepare(
+            `SELECT inclusion_status AS inclusionStatus, release_status AS releaseStatus,
           release_version AS releaseVersion, automatic_publish AS automaticPublish,
           automatic_syndication AS automaticSyndication
-        FROM official_channel_media WHERE id = 'official_media_pof_review_0001'`).get() },
-      { inclusionStatus: "included_public", releaseStatus: "public_preview", releaseVersion: 1, automaticPublish: 0, automaticSyndication: 0 },
+        FROM official_channel_media WHERE id = 'official_media_pof_review_0001'`,
+          )
+          .get(),
+      },
+      {
+        inclusionStatus: "included_public",
+        releaseStatus: "public_preview",
+        releaseVersion: 1,
+        automaticPublish: 0,
+        automaticSyndication: 0,
+      },
     );
   } finally {
     db.close();
@@ -171,11 +251,23 @@ test("the owner review routes and desk keep curation separate from release and s
   assert.match(publicRoute, /WHERE status = 'approved'/);
   assert.match(publicRoute, /isAllowedFoundingBrandArtwork/);
   assert.match(publicRoute, /presentationArtwork = [\s\S]*?isAllowedFoundingBrandArtwork/);
-  assert.match(publicRoute, /Number\(item\.editorialVersion\) > 0[\s\S]*?publicText\(item\.publicTitle, "Official film", 160\)/);
+  assert.match(
+    publicRoute,
+    /Number\(item\.editorialVersion\) > 0[\s\S]*?publicText\(item\.publicTitle, "Official film", 160\)/,
+  );
   assert.match(publicRoute, /automatic_publish = 0/);
   assert.match(publicRoute, /automatic_syndication = 0/);
 
-  for (const copy of ["Public title", "Synopsis", "Channel section", "Display order", "Authentic poster artwork", "Save draft", "Approve curation", "expectedVersion"]) {
+  for (const copy of [
+    "Public title",
+    "Synopsis",
+    "Channel section",
+    "Display order",
+    "Authentic poster artwork",
+    "Save draft",
+    "Approve curation",
+    "expectedVersion",
+  ]) {
     assert.match(page, new RegExp(copy));
   }
   assert.match(page, /maxLength=\{160\}/);
@@ -187,10 +279,12 @@ test("the owner review routes and desk keep curation separate from release and s
   assert.match(page, /RELEASE SEPARATE/);
   assert.match(page, /does not syndicate|no syndication was triggered/i);
   assert.match(css, /\.mediaReviewPlayCue/);
-  assert.match(css, /position:sticky/);
-  assert.match(css, /@media\(max-width:1050px\)/);
-  assert.match(css, /\.mediaReviewEditor\{order:-1\}/);
-  assert.match(css, /\.mediaReviewShell\{min-width:0;max-width:100%;overflow-x:clip\}/);
+  // Check the same layout rules in compact and Prettier-formatted stylesheets.
+  const compact = css.replace(/\s+/g, "").replace(/;}/g, "}");
+  assert.match(compact, /position:sticky/);
+  assert.match(compact, /@media\(max-width:1050px\)/);
+  assert.match(compact, /\.mediaReviewEditor\{order:-1\}/);
+  assert.match(compact, /\.mediaReviewShell\{min-width:0;max-width:100%;overflow-x:clip\}/);
   // The Studio layout's sidebar is the only navigation: the page draws no rail of its own.
   assert.doesNotMatch(page, /studioRail|studioNav/);
   assert.doesNotMatch(css, /studioRail|studioNav/);

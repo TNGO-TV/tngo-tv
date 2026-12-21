@@ -37,6 +37,6 @@
 }
 .pvOutline small {
   font-family: var(--font-tv-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-tv-subdued);
 }

@@ -436,7 +436,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
                       <p className="text-xs font-bold text-[#333333]">
                         Hero Campaign Image (Zero Crop)
                       </p>
-                      <p className="text-[11px] text-[#4A4F55]">
+                      <p className="text-xs text-[#4A4F55]">
                         Drop any raw PNG, JPG or WebP — auto-compressed in your browser.
                       </p>
                     </div>
@@ -947,7 +947,7 @@ export function StorefrontCmsEditor({ products }: { products: StorefrontProduct[
       {/* LIVE STOREFRONT PREVIEW */}
       {showPreview ? (
         <div className="scms-previewFrame">
-          <div className="border-b border-[#333333] bg-[#111315] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#C6D92C]">
+          <div className="border-b border-[#333333] bg-[#111315] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#C6D92C]">
             LIVE DRAFT PREVIEW · SHOP.TNGO.TV
           </div>
           <StoreHomepage cms={cms} products={products} />

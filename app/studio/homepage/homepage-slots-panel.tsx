@@ -278,7 +278,7 @@ export function HomepageSlotsPanel() {
         <p
           style={{
             margin: "0 0 4px",
-            fontSize: 11,
+            fontSize: "var(--text-xs)",
             fontWeight: 800,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
@@ -290,7 +290,9 @@ export function HomepageSlotsPanel() {
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#333333" }}>
           Publish Photos or Videos Straight Into Any Homepage Slot
         </h2>
-        <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--color-tv-muted)" }}>
+        <p
+          style={{ margin: "4px 0 0", fontSize: "var(--text-xs)", color: "var(--color-tv-muted)" }}
+        >
           Upload photos (scaled proportionally with zero cropping) or paste a direct MP4 URL / Mux
           Playback ID into any video slot — live in one click.
         </p>
@@ -305,7 +307,7 @@ export function HomepageSlotsPanel() {
             background: "#f6f7f8",
             border: "1px solid #333333",
             color: "#111315",
-            fontSize: 13,
+            fontSize: "var(--text-xs)",
             fontWeight: 600,
           }}
         >
@@ -340,8 +342,10 @@ export function HomepageSlotsPanel() {
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
-                <strong style={{ fontSize: 12, color: "#333333" }}>{spec.label}</strong>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "#111315" }}>
+                <strong style={{ fontSize: "var(--text-xs)", color: "#333333" }}>
+                  {spec.label}
+                </strong>
+                <span style={{ fontSize: "var(--text-xs)", fontWeight: 700, color: "#111315" }}>
                   {spec.ratio}
                 </span>
               </div>
@@ -383,7 +387,7 @@ export function HomepageSlotsPanel() {
                     background: "#f6f7f8",
                     display: "grid",
                     placeItems: "center",
-                    fontSize: 11,
+                    fontSize: "var(--text-xs)",
                     fontWeight: 700,
                     color: "#111315",
                     padding: "0 8px",
@@ -400,7 +404,7 @@ export function HomepageSlotsPanel() {
                     border: "1px dashed var(--color-tv-line)",
                     display: "grid",
                     placeItems: "center",
-                    fontSize: 11,
+                    fontSize: "var(--text-xs)",
                     color: "var(--color-tv-muted)",
                   }}
                 >
@@ -411,7 +415,7 @@ export function HomepageSlotsPanel() {
                 className="tv-btn-ghost"
                 style={{
                   minHeight: 34,
-                  fontSize: 12,
+                  fontSize: "var(--text-xs)",
                   textAlign: "center",
                   cursor: isBusy ? "wait" : "pointer",
                   opacity: isBusy ? 0.6 : 1,
@@ -451,7 +455,7 @@ export function HomepageSlotsPanel() {
                       flex: 1,
                       minWidth: 0,
                       padding: "6px 8px",
-                      fontSize: 11,
+                      fontSize: "var(--text-xs)",
                       borderRadius: 6,
                       border: "1px solid var(--color-tv-line)",
                       background: "#f6f7f8",
@@ -463,7 +467,7 @@ export function HomepageSlotsPanel() {
                     className="tv-btn-lime"
                     disabled={Boolean(busySlot) || !(videoDrafts[spec.slot] ?? "").trim()}
                     onClick={() => void saveVideoToSlot(spec)}
-                    style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }}
+                    style={{ minHeight: 30, padding: "0 10px", fontSize: "var(--text-xs)" }}
                   >
                     Set Video
                   </button>

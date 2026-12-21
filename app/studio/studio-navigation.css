@@ -62,7 +62,7 @@
   border: 1px solid #cfd3cf;
   border-radius: 8px;
   color: #333333;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 700;
   cursor: pointer;
 }
@@ -86,7 +86,7 @@
 
 .operationsMobileCurrent {
   display: none;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: #333333;
   white-space: nowrap;
@@ -101,7 +101,7 @@
 }
 
 .operationsSiteLink {
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 700;
   color: #333333;
   text-decoration: none;
@@ -116,7 +116,7 @@
   background: #333333;
   color: #ffffff;
   font-family: var(--body);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -161,7 +161,7 @@
 
 .operationsSidebarSub {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -185,7 +185,7 @@
   margin: 0 0 4px;
   padding: 0 12px;
   font-family: var(--body);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -241,7 +241,7 @@
   background: #ffffff;
   border: 1px solid #cfd3cf;
   color: #333333;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-decoration: none;
   transition:

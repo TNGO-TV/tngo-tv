@@ -117,7 +117,7 @@ export default function AdvertisePage() {
                 <article key={item.code} className="border border-tv-line bg-tv-panel p-6">
                   <div className="flex items-center justify-between gap-2">
                     <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
-                    <span className="tv-mono text-[11px] text-tv-muted">{item.label}</span>
+                    <span className="tv-mono text-xs text-tv-muted">{item.label}</span>
                   </div>
                   <h3 className="mt-3 text-lg font-bold text-white">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>

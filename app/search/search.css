@@ -31,7 +31,7 @@
   background: #ffffff;
   border: 1px solid #333333;
   color: #333333;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -46,7 +46,7 @@
   background: #c6d92c;
   border-color: #c6d92c;
   color: #111315;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .sr-status {

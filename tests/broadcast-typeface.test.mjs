@@ -42,6 +42,17 @@ test("owned UI styles have a readable font floor and use body type for labels", 
   const files = [
     "app/globals.css",
     "app/site-header.css",
+    "app/legal/legal.css",
+    "app/watch/watch.css",
+    "app/news/news-redesign.css",
+    "app/shop/store-luxury.css",
+    "app/shop/storefront.css",
+    "app/shop/buyer-journey.css",
+    "app/access-kit/access.css",
+    "app/account/account.css",
+    "app/ui/kit.css",
+    "app/search/search.css",
+
     "app/channels/channel-link-icons.css",
     "app/calendar/calendar-showcase.css",
   ];
@@ -55,4 +66,26 @@ test("owned UI styles have a readable font floor and use body type for labels", 
       assert.ok(Number(size) >= 14, `${file}: ${size}px`);
     assert.doesNotMatch(css, /ui-monospace|Plus Jakarta/);
   }
+});
+
+test("all app styles and component labels follow the shared 14–56px type scale", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const tokens = await read("app/globals.css");
+  assert.match(tokens, /--text-xs:\s*0\.875rem;/);
+  assert.match(tokens, /--public-title-size:\s*clamp\(2rem, 4\.2vw, 3\.5rem\);/);
+  const files = await readdir(new URL("app/", root), { recursive: true });
+  const errors = [];
+  for (const file of files.filter((name) => /\.(css|tsx)$/.test(name))) {
+    const source = await read("app/" + file);
+    for (const [, size, unit] of source.matchAll(
+      /(?:\bfont-size:\s*(?:clamp\([^;{}]*,\s*)?|\bfont:\s*(?:[1-9]00\s+)?|\btext-\[)([\d.]+)(px|rem)\b/g,
+    )) {
+      const px = Number(size) * (unit === "rem" ? 16 : 1);
+      if (px && (px < 14 || px > 56)) errors.push(file + " " + size + unit);
+    }
+    for (const [, size] of source.matchAll(/\bfontSize:\s*(\d+)(?=[,}\s])/g))
+      if (Number(size) && (Number(size) < 14 || Number(size) > 56))
+        errors.push(file + " " + size + "px");
+  }
+  assert.deepEqual(errors, []);
 });

@@ -330,7 +330,7 @@
   margin: 0;
   color: var(--sc-ink);
   font-family: inherit;
-  font-size: clamp(32px, 4.6vw, 58px);
+  font-size: var(--public-title-size);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.035em;

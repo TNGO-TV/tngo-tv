@@ -16,7 +16,7 @@
 }
 .bo-eyebrow {
   margin: 0 0 8px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -67,7 +67,7 @@
 }
 .bo-card-sub {
   margin: 0 0 16px;
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: rgba(244, 245, 240, 0.6);
 }
 .bo-grid-2 {
@@ -90,7 +90,7 @@
   margin-bottom: 0;
 }
 .bo-label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   color: rgba(244, 245, 240, 0.84);
 }
@@ -141,7 +141,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 800;
   color: #c6d92c;
 }
@@ -168,7 +168,7 @@
 .bo-btn-sm {
   min-height: 32px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .bo-preview-rail {
   position: sticky;
@@ -207,7 +207,7 @@
   color: #0b0d0c;
   border-radius: 8px;
   padding: 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .bo-alert {
   padding: 12px 14px;
@@ -215,7 +215,7 @@
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.4);
   color: #fecaca;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .bo-success {
   padding: 28px;

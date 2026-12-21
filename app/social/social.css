@@ -3511,7 +3511,7 @@
   align-items: center;
   gap: 5px;
   color: #111315;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 .sx-messageTimer {
@@ -3602,7 +3602,7 @@
   gap: 12px;
   margin-top: 8px;
   color: #333333;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 .sx-messageComposer {
   display: grid;
@@ -3623,7 +3623,7 @@
   gap: 12px;
 }
 .sx-messageComposerFoot > span {
-  font-size: 13px;
+  font-size: var(--text-xs);
   color: #333333;
 }
 .sx-messageNotice {

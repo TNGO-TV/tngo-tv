@@ -1,5 +1,5 @@
 .accountEyebrow {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.1em;
@@ -25,7 +25,7 @@
   margin: 0 0 8px;
 }
 .accountDetails p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
   overflow-wrap: anywhere;
   color: var(--account-muted);
@@ -51,7 +51,7 @@
   min-height: 44px;
   padding: 11px 16px;
   border-radius: 4px;
-  font: 600 12px/1.5 var(--body);
+  font: 600 var(--text-xs)/1.5 var(--body);
   text-decoration: none;
   cursor: pointer;
 }
@@ -69,7 +69,7 @@
   border-color: var(--account-accent);
 }
 .accountLoading {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--account-muted);
   margin: 0;
@@ -85,7 +85,7 @@
 }
 .accountIdentity .accountEyebrow {
   color: var(--account-muted);
-  font-size: 10px;
+  font-size: 14px;
   margin: 0 0 6px;
 }
 .accountIdentity h2 {
@@ -130,7 +130,7 @@
   background: var(--account-raised);
 }
 .accountDestinations .accountEyebrow {
-  font-size: 10px;
+  font-size: 14px;
   margin: 0;
   color: var(--account-muted);
 }
@@ -147,7 +147,7 @@
 .accountDestinations > a > span:last-child,
 .accountDestinations > article > span:last-child {
   color: var(--account-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .accountAccess {
@@ -194,7 +194,7 @@
 .accountSignOut p {
   max-width: 390px;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (max-width: 1150px) {
   .accountDestinations {
@@ -242,7 +242,7 @@
 }
 
 .signUpFrameHelp {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   font-weight: 400;
 }
@@ -278,7 +278,7 @@
   margin-top: 32px;
 }
 .accountDeleteEyebrow {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }

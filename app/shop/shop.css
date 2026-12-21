@@ -529,7 +529,7 @@
   min-height: 40px;
   padding: 0 16px;
   border-radius: 0;
-  font-size: 13px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 .shopShell[data-studio] .shopProductForm {

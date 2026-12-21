@@ -76,7 +76,7 @@
   background: #ffffff;
   color: #333333;
   font:
-    700 13px/18px var(--body),
+    700 var(--text-xs)/18px var(--body),
     sans-serif;
   cursor: pointer;
 }

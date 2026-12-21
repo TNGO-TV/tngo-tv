@@ -491,7 +491,7 @@ export function MerchandiseView({
                               <div style={{ fontWeight: 700, color: "#111315" }}>
                                 {product.title}
                               </div>
-                              <div style={{ fontSize: 12, color: "#4A4F55" }}>
+                              <div style={{ fontSize: "var(--text-xs)", color: "#4A4F55" }}>
                                 {product.brand ? `${product.brand} · ` : ""}
                                 {product.sku || product.slug}
                                 {product.requires_ffl ? " · FFL" : ""}
@@ -506,7 +506,7 @@ export function MerchandiseView({
                         </td>
                         <td>
                           <div style={{ fontWeight: 700 }}>{shopMoney(product.price_minor)}</div>
-                          <div style={{ fontSize: 11, color: "#111315" }}>
+                          <div style={{ fontSize: "var(--text-xs)", color: "#111315" }}>
                             Member {shopMoney(memberPrice)}
                           </div>
                         </td>
