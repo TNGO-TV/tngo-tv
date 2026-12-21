@@ -94,7 +94,10 @@ test("MobSF emits bounded rule metadata without echoing paths, source, values or
     title: "App Link verification file missing or invalid",
     section: "manifest",
   });
-  assert.doesNotMatch(JSON.stringify(result), /sentinel|private|<script>/);
+  const serialized = JSON.stringify(result).toLowerCase();
+  for (const forbidden of ["sentinel", "private", "<script>"]) {
+    assert.ok(!serialized.includes(forbidden));
+  }
   for (const finding of [...result.highTitles, ...result.warningTitles]) {
     assert.deepEqual(Object.keys(finding), ["title", "section"]);
     assert.ok(finding.title.length <= 160 && finding.section.length <= 160);
@@ -119,7 +122,10 @@ test("MobSF HTML escapes titles and sections as defense in depth", async () => {
     highTitles: [{ title: "<script>\"rule\" & 'title'</script>", section: "<manifest>" }],
     warningTitles: [{ title: "<warning>", section: "code & network" }],
   });
-  assert.doesNotMatch(html, /<script>|<manifest>|<warning>/);
+  const lowerHtml = html.toLowerCase();
+  for (const forbidden of ["<script>", "<manifest>", "<warning>"]) {
+    assert.ok(!lowerHtml.includes(forbidden));
+  }
   assert.match(html, /&lt;script&gt;&quot;rule&quot; &amp; &#39;title&#39;&lt;\/script&gt;/);
   assert.match(html, /&lt;manifest&gt;/);
   assert.match(html, /code &amp; network: &lt;warning&gt;/);
