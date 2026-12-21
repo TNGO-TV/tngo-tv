@@ -72,11 +72,22 @@ function withD1Changes(source) {
 }
 
 // The same applies to the shared SVG marks from app/ui/glyph.tsx. The stub keeps the name visible.
+// One fixed stub per JSX factory the fixtures use, so no fixture text is built into code here.
+const glyphStubs = [
+  [
+    "React.createElement(Glyph",
+    'const Glyph = ({ name }) => React.createElement("svg", { "data-glyph": name, "aria-hidden": "true" });\n',
+  ],
+  [
+    "h(Glyph",
+    'const Glyph = ({ name }) => h("svg", { "data-glyph": name, "aria-hidden": "true" });\n',
+  ],
+];
+
 function withGlyph(source) {
-  const factory = /\b([\w.]+)\(Glyph\b/.exec(source)?.[1];
-  return factory && !/(?:const|function|import)[^;(]*\bGlyph\b/.test(source)
-    ? `const Glyph = ({ name }) => ${factory}("svg", { "data-glyph": name, "aria-hidden": "true" });\n${source}`
-    : source;
+  if (/(?:const|function|import)[^;(]*\bGlyph\b/.test(source)) return source;
+  const stub = glyphStubs.find(([call]) => source.includes(call))?.[1];
+  return stub ? stub + source : source;
 }
 
 export function transpileFixture(source, options) {
