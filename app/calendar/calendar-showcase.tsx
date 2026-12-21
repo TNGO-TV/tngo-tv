@@ -211,16 +211,19 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
     [selectedOrg, windowEvents],
   );
 
-  async function handleInviteSubmit(event: React.FormEvent) {
+  async function handleInviteSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setInviteError("");
     setInviteMessage("");
     setFallbackMailto("");
     setBusy(true);
     try {
+      const csrfToken = String(new FormData(event.currentTarget).get("csrf_token") ?? "").trim();
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (csrfToken) headers["x-tngo-csrf"] = csrfToken;
       const res = await fetch("/api/v1/calendar/invite", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body: JSON.stringify({
           organizerName: organizerName.trim(),
           organizerEmail: organizerEmail.trim(),
@@ -474,7 +477,18 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" }) 
             </button>
           </div>
 
-          <form className="calShow-inviteForm" onSubmit={(e) => void handleInviteSubmit(e)}>
+          <form
+            className="calShow-inviteForm"
+            method="post"
+            onSubmit={(e) => void handleInviteSubmit(e)}
+          >
+            <input
+              type="hidden"
+              name="csrf_token"
+              data-tngo-csrf="1"
+              defaultValue=""
+              suppressHydrationWarning
+            />
             <div className="calShow-field">
               <label htmlFor="calShow-org-name" className="calShow-label">
                 Club, Range or Match Name

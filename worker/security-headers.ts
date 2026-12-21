@@ -15,7 +15,8 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
   // App Router and Clerk inject inline scripts and styles. External scripts stay limited.
   "script-src 'self' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com",
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self'",
+  "style-src-attr 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https://img.clerk.com https://*.stripe.com https://*.mux.com",
   "media-src 'self' blob: https://*.mux.com",
@@ -50,6 +51,8 @@ export function applySecurityHeaders(headers: Headers, request: Request, embedOr
     : CONTENT_SECURITY_POLICY;
   const storedNonce = headers.get("x-tngo-render-nonce");
   headers.delete("x-tngo-render-nonce");
+  const csrfToken = headers.get("x-tngo-csrf-token");
+  headers.delete("x-tngo-csrf-token");
   const ownPolicy = !headers.has("content-security-policy");
   headers.set("x-content-type-options", "nosniff");
   if (!headers.has("referrer-policy"))
@@ -68,27 +71,45 @@ export function applySecurityHeaders(headers: Headers, request: Request, embedOr
   ) {
     headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   }
-  if (
-    headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "text/html" ||
-    !ownPolicy ||
-    !storedNonce ||
-    !/^[A-Za-z0-9+/]{24}$/.test(storedNonce)
-  )
-    return;
-  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
-  headers.set(
-    "content-security-policy",
-    policy.replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"),
-  );
-  // The Cache API retains the render copy; downstream caches must not replay a delivered nonce.
-  headers.set("cache-control", "private, no-store, no-transform");
-  for (const name of ["content-length", "etag", "last-modified"]) headers.delete(name);
-  return (response: Response) =>
-    new HTMLRewriter()
-      .on("script[nonce]", {
-        element(script) {
-          if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
+  const isHtml = headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "text/html";
+  const applyNonce =
+    isHtml && ownPolicy && Boolean(storedNonce) && /^[A-Za-z0-9+/]{24}$/.test(storedNonce ?? "");
+  if (!applyNonce && !(isHtml && csrfToken)) return;
+  let nonce = "";
+  if (applyNonce) {
+    nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+    headers.set(
+      "content-security-policy",
+      policy
+        .replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'")
+        .replace("style-src 'self'", "style-src 'self' 'nonce-" + nonce + "'"),
+    );
+    // The Cache API retains the render copy; downstream caches must not replay a delivered nonce.
+    headers.set("cache-control", "private, no-store, no-transform");
+    for (const name of ["content-length", "etag", "last-modified"]) headers.delete(name);
+  }
+  return (response: Response) => {
+    const rewriter = new HTMLRewriter();
+    if (applyNonce) {
+      rewriter
+        .on("script[nonce]", {
+          element(script) {
+            if (script.getAttribute("nonce") === storedNonce) script.setAttribute("nonce", nonce);
+          },
+        })
+        .on("style[nonce]", {
+          element(style) {
+            if (style.getAttribute("nonce") === storedNonce) style.setAttribute("nonce", nonce);
+          },
+        });
+    }
+    if (csrfToken) {
+      rewriter.on("input[name='csrf_token'][data-tngo-csrf]", {
+        element(input) {
+          input.setAttribute("value", csrfToken);
         },
-      })
-      .transform(response);
+      });
+    }
+    return rewriter.transform(response);
+  };
 }

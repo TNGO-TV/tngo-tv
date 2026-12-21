@@ -948,7 +948,7 @@ dialog.age .ageCard h1:focus {
 .visitorJoin p {
   line-height: 1.5;
 }
-.visitorJoin form {
+.visitorJoinClose {
   float: right;
 }
 .visitorJoin button {

@@ -186,6 +186,9 @@ test(
                 });
                 record.status = response.status();
                 async function inspect(state) {
+                  // Snapshot real app errors before Playwright screenshot() and axe-core
+                  // inject temporary un-nonced <style> elements (which WebKit reports under strict style-src).
+                  const pageErrors = [...errors];
                   await page.screenshot({
                     path: `artifacts/dashboard-hardening/${name}-${width}-${entry.route.replaceAll("/", "_")}-${state}.png`,
                     fullPage: true,
@@ -250,6 +253,7 @@ test(
                   const axe = await new AxeBuilder({ page })
                     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
                     .analyze();
+                  errors.length = pageErrors.length;
                   const violations = axe.violations
                     .filter((v) => ["critical", "serious"].includes(v.impact))
                     .map((v) => ({
@@ -261,7 +265,7 @@ test(
                     state,
                     geometry,
                     violations,
-                    errors: [...errors],
+                    errors: pageErrors,
                     failures: [...failures],
                   });
                 }

@@ -22,46 +22,57 @@ jobs:
       - name: Imported /
         type: url
         url: https://tngo.tv/
+        operator: and
         onFail: error
       - name: Imported /sign-in
         type: url
         url: https://tngo.tv/sign-in
+        operator: and
         onFail: error
       - name: Imported /sign-up
         type: url
         url: https://tngo.tv/sign-up
+        operator: and
         onFail: error
       - name: Imported /account/delete
         type: url
         url: https://tngo.tv/account/delete
+        operator: and
         onFail: error
       - name: Imported /api/auth/session
         type: url
         url: https://tngo.tv/api/auth/session
+        operator: and
         onFail: error
       - name: Imported /api/social/e2ee
         type: url
         url: https://tngo.tv/api/social/e2ee
+        operator: and
         onFail: error
       - name: Imported /social/security
         type: url
         url: https://tngo.tv/social/security
+        operator: and
         onFail: error
       - name: Imported /watch
         type: url
         url: https://tngo.tv/watch
+        operator: and
         onFail: error
       - name: Imported /social
         type: url
         url: https://tngo.tv/social
+        operator: and
         onFail: error
       - name: Imported /calendar
         type: url
         url: https://tngo.tv/calendar
+        operator: and
         onFail: error
       - name: Imported /shop
         type: url
         url: https://tngo.tv/shop
+        operator: and
         onFail: error
   - type: passiveScan-wait
     parameters:

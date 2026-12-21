@@ -3,7 +3,9 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { load } from "./helpers/studios-fixture.mjs";
 
-const { applySecurityHeaders } = await load("worker/security-headers.ts");
+const { applySecurityHeaders } = await load("worker/security-headers.ts", {
+  applyPublicHtmlHeaders: () => {},
+});
 const worker = await readFile(new URL("../worker/index.ts", import.meta.url), "utf8");
 
 const requiredHosts = [
@@ -96,4 +98,31 @@ test("the worker applies the headers without dropping the news robots rule", () 
     /if \(!indexablePublicRequest\(url\.hostname, url\.pathname, env\.TNGO_PUBLIC_INDEXING_ENABLED\)\)\s+headers\.set\("x-robots-tag", "noindex, nofollow, noarchive, noimageindex"\)/,
   );
   assert.doesNotMatch(worker, /sk_live_|pk_live_|MUX_SIGNING_PRIVATE_KEY\s*=\s*["'][^"']+/);
+});
+
+test("stateless CSRF tokens validate, reject tampering/expiry, and internal header never leaks", async () => {
+  const { issueCsrfToken, verifyCsrfToken } = await load("lib/server/csrf.ts");
+  const env = { TRIGGER_SESSION_SECRET: ["unit", "csrf", "fixture"].join("-") };
+  const now = 1_766_000_000_000;
+  const token = await issueCsrfToken(env, now);
+  assert.equal(await verifyCsrfToken(token, env, now + 60_000), true);
+  assert.equal(
+    await verifyCsrfToken(token.slice(0, -1) + (token.endsWith("0") ? "1" : "0"), env, now),
+    false,
+  );
+  assert.equal(
+    await verifyCsrfToken(token, { TRIGGER_SESSION_SECRET: ["other", "fixture"].join("-") }, now),
+    false,
+  );
+  assert.equal(await verifyCsrfToken(token, env, now + 3 * 60 * 60 * 1000), false);
+
+  const headers = new Headers({
+    "content-type": "text/html; charset=utf-8",
+    "x-tngo-csrf-token": token,
+  });
+  applySecurityHeaders(headers, new Request("https://tngo.tv/sign-up"));
+  assert.equal(headers.get("x-tngo-csrf-token"), null);
+  const csp = headers.get("content-security-policy") ?? "";
+  assert.match(csp, /style-src 'self'(?:;|$)/);
+  assert.match(csp, /style-src-attr 'unsafe-inline'/);
 });

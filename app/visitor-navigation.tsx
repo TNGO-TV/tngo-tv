@@ -144,11 +144,16 @@ export function VisitorView({ children }: { children: React.ReactNode }) {
             if (event.target === dialog.current) dialog.current?.close();
           }}
         >
-          <form method="dialog">
-            <button aria-label="Close" autoFocus>
+          <div className="visitorJoinClose">
+            <button
+              type="button"
+              aria-label="Close"
+              autoFocus
+              onClick={() => dialog.current?.close()}
+            >
               ×
             </button>
-          </form>
+          </div>
           <h2 id="visitor-join-heading">Members only.</h2>
           <p>
             Social, Stories, Flares and full Academy courses are for verified TNGO members. Free
