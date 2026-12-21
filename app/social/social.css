@@ -1006,6 +1006,7 @@
 .sx-flareTrack :is(picture, img) {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
 }
@@ -1026,6 +1027,39 @@
 .sx-brandFlareFoot {
   display: flex;
   padding: 0 18px 18px;
+}
+
+/* Compact feed on anything wider than a phone: the whole 4:5 picture at TNGO's fixed 240x300,
+   with the name, caption and actions beside it. */
+@media (min-width: 640px) {
+  .sx-flare:not([data-detail="true"]) {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .sx-flare:not([data-detail="true"]) > * {
+    grid-column: 2;
+  }
+  .sx-flare:not([data-detail="true"]) > .sx-flareMedia {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: start;
+    width: 240px;
+    height: 300px;
+  }
+  .sx-flare:not([data-detail="true"]) > :is(.sx-actions, .sx-draftBar) {
+    grid-row: 3;
+    align-self: end;
+  }
+  .sx-flare:not([data-detail="true"]) > .sx-caption {
+    padding-top: 0;
+  }
+  /* A Flare on its own page is larger, and still whole on a laptop screen. */
+  .sx-flare[data-detail="true"] > .sx-flareMedia {
+    width: 360px;
+    max-width: 100%;
+    margin-inline: auto;
+  }
 }
 
 /* Channel Stories get a lime frame so they read as official. */
@@ -1164,6 +1198,9 @@
   overflow: hidden;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
+  /* Space below as margin: a clamped box paints the fifth line inside bottom padding. */
+  margin-bottom: 14px;
+  padding-bottom: 0;
 }
 
 .sx-draftBar {

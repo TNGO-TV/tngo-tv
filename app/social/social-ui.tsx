@@ -382,7 +382,7 @@ function FlareImages({ flare, detail }: { flare: SocialFlare; detail: boolean })
                 srcSet={[360, 720, 1080]
                   .map((w) => `/api/social/images/${im.id}?width=${w} ${w}w`)
                   .join(",")}
-                sizes="(max-width:767px) 100vw, 640px"
+                sizes={detail ? "(max-width:639px) 100vw, 360px" : "(max-width:639px) 100vw, 240px"}
                 width={im.width}
                 height={im.height}
                 alt={im.alt}
