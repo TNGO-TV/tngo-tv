@@ -114,6 +114,8 @@ jobs:
         run: npm run install:ci
       - name: Check offline response contracts
         run: node scripts/security/passive-response-checks.mjs
+      - name: Pull official OWASP ZAP image before timed offline scan
+        run: docker pull ghcr.io/zaproxy/zaproxy:stable
       - name: Capture fixed ordinary responses and run offline ZAP passive analysis
         env:
           PASSIVE_TARGET: ${{ inputs.passive_target }}

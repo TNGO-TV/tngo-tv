@@ -148,6 +148,10 @@ test("R8 and resource shrinking replace duplicate false properties without losin
       [{ type: "property", key, value: "true" }],
     );
   }
+  assert.deepEqual(
+    output.filter((item) => item.key === "android.minSdkVersion"),
+    [{ type: "property", key: "android.minSdkVersion", value: "29" }],
+  );
   assert.ok(output.some((item) => item.key === "hermesEnabled" && item.value === "true"));
   assert.ok(output.some((item) => item.value === "fixture comment"));
   assert.deepEqual(plugin.applyGradleProperties(output), output);

@@ -113,13 +113,15 @@ function applyAndroidSecurityHardening(manifest) {
 }
 
 function applyGradleProperties(properties) {
-  const flags = [
-    "android.enableMinifyInReleaseBuilds",
-    "android.enableShrinkResourcesInReleaseBuilds",
+  const enforced = [
+    ["android.enableMinifyInReleaseBuilds", "true"],
+    ["android.enableShrinkResourcesInReleaseBuilds", "true"],
+    ["android.minSdkVersion", "29"],
   ];
+  const keys = enforced.map(([key]) => key);
   return [
-    ...properties.filter((item) => item.type !== "property" || !flags.includes(item.key)),
-    ...flags.map((key) => ({ type: "property", key, value: "true" })),
+    ...properties.filter((item) => item.type !== "property" || !keys.includes(item.key)),
+    ...enforced.map(([key, value]) => ({ type: "property", key, value })),
   ];
 }
 
