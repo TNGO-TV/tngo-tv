@@ -3,7 +3,7 @@
 env:
   contexts:
     - name: Fixed anonymous responses
-      urls: [https://tngo.tv, https://shop.tngo.tv]
+      urls: [https://tngo.tv]
   parameters:
     failOnError: true
     failOnWarning: true
@@ -18,9 +18,54 @@ jobs:
       fileName: /zap/wrk/capture.har
       sendRequests: false
       maxMessages: 11
+    tests:
+      - name: Imported /
+        type: url
+        url: https://tngo.tv/
+        onFail: error
+      - name: Imported /sign-in
+        type: url
+        url: https://tngo.tv/sign-in
+        onFail: error
+      - name: Imported /sign-up
+        type: url
+        url: https://tngo.tv/sign-up
+        onFail: error
+      - name: Imported /account/delete
+        type: url
+        url: https://tngo.tv/account/delete
+        onFail: error
+      - name: Imported /api/auth/session
+        type: url
+        url: https://tngo.tv/api/auth/session
+        onFail: error
+      - name: Imported /api/social/e2ee
+        type: url
+        url: https://tngo.tv/api/social/e2ee
+        onFail: error
+      - name: Imported /social/security
+        type: url
+        url: https://tngo.tv/social/security
+        onFail: error
+      - name: Imported /watch
+        type: url
+        url: https://tngo.tv/watch
+        onFail: error
+      - name: Imported /social
+        type: url
+        url: https://tngo.tv/social
+        onFail: error
+      - name: Imported /calendar
+        type: url
+        url: https://tngo.tv/calendar
+        onFail: error
+      - name: Imported /shop
+        type: url
+        url: https://tngo.tv/shop
+        onFail: error
   - type: passiveScan-wait
     parameters:
-      maxDuration: 2
+      maxDuration: 5
   - type: report
     parameters:
       template: traditional-json

@@ -48,6 +48,10 @@ test("k6 keeps strict latency, error and zero-5xx gates on the isolated runner",
 
 import {
   passiveUrls,
+  passivePaths,
+  checkTarget,
+  captureLocalResponses,
+  checkNoPrivateData,
   captureResponses,
   checkAnonymousResponse,
 } from "../scripts/security/capture-passive-responses.mjs";
@@ -60,6 +64,8 @@ const safeHeaders = () =>
       "default-src 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self'",
     "strict-transport-security": "max-age=31536000; includeSubDomains",
     "x-content-type-options": "nosniff",
+    "x-frame-options": "SAMEORIGIN",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), usb=()",
     "referrer-policy": "same-origin",
     "cache-control": "no-store",
   });
@@ -74,7 +80,7 @@ function anonymousResponse(url) {
   if (url.endsWith("/api/social/e2ee")) {
     headers.set("content-type", "application/json");
     status = 401;
-    body = JSON.stringify({ error: "SIGN_IN_REQUIRED" });
+    body = JSON.stringify({ error: "AUTHENTICATION_REQUIRED" });
   }
   return new Response(body, { status, headers });
 }
@@ -108,6 +114,7 @@ test("passive capture sends exactly the allowlisted anonymous GETs without follo
     async () => {},
   );
   assert.equal(redirected.summary.passed, false);
+  assert.equal(redirected.har, null);
   assert.equal(redirected.summary.checked, 11);
   await assert.rejects(
     captureResponses(
@@ -119,11 +126,29 @@ test("passive capture sends exactly the allowlisted anonymous GETs without follo
 
 test("passive response gates reject headers, unsafe cookies and signed-in or private anonymous data", async () => {
   for (const change of [
-    (h) => h.delete("content-security-policy"),
+    ...[
+      "content-security-policy",
+      "strict-transport-security",
+      "x-frame-options",
+      "x-content-type-options",
+      "referrer-policy",
+      "permissions-policy",
+    ].map((name) => (h) => h.delete(name)),
+    (h) => h.set("permissions-policy", "camera=*, microphone=(), geolocation=(), usb=()"),
+    (h) => h.set("x-frame-options", "ALLOWALL"),
+    (h) => h.set("cf-mitigated", "challenge"),
     (h) => h.set("strict-transport-security", "max-age=0"),
     (h) =>
       h.set("content-security-policy", "default-src *; object-src 'none'; frame-ancestors 'self'"),
-    (h) => h.set("set-cookie", "private=sentinel"),
+    ...["Secure", "HttpOnly", "SameSite=Strict"].map(
+      (flag) => (h) =>
+        h.set(
+          "set-cookie",
+          "private=sentinel; Secure; HttpOnly; SameSite=Strict".replace("; " + flag, ""),
+        ),
+    ),
+    (h) => h.set("set-cookie", "private=sentinel; Secure; HttpOnly; SameSite=None"),
+    (h) => h.set("set-cookie", "private=sentinel; Secure; HttpOnly; SameSite=Lax; Domain=tngo.tv"),
     (h) => h.set("access-control-allow-origin", "*"),
   ]) {
     const headers = safeHeaders();
@@ -145,7 +170,7 @@ test("passive response gates reject headers, unsafe cookies and signed-in or pri
       "https://tngo.tv/api/social/e2ee",
       401,
       headers,
-      JSON.stringify({ error: "SIGN_IN_REQUIRED", privateKey: "sentinel" }),
+      JSON.stringify({ error: "AUTHENTICATION_REQUIRED", privateKey: "sentinel" }),
     ),
   );
 });
@@ -158,6 +183,11 @@ test("ZAP has only offline import/passive/report jobs and has no network namespa
   );
   assert.equal(plan.jobs[1].parameters.sendRequests, false);
   assert.equal(plan.jobs[1].parameters.maxMessages, 11);
+  assert.deepEqual(
+    plan.jobs[1].tests.map((t) => t.url),
+    passiveUrls,
+  );
+  assert.ok(plan.jobs[1].tests.every((t) => t.type === "url" && t.onFail === "error"));
   assert.equal(plan.jobs[4].parameters.errorLevel, "Medium");
   assert.equal(plan.env.parameters.failOnWarning, true);
   const wrapper = read("scripts/security/owasp-zap-api-scan.sh");
@@ -170,12 +200,14 @@ test("ZAP has only offline import/passive/report jobs and has no network namespa
 
 test("ZAP summary fails closed on missing evidence and exports no response content", () => {
   const report = {
-    site: [
-      { "@name": "https://tngo.tv", alerts: [] },
-      { "@name": "https://shop.tngo.tv", alerts: [] },
-    ],
+    site: [{ "@name": "https://tngo.tv", alerts: [] }],
   };
   assert.equal(summarizeZap(report).passed, true);
+  for (const status of [1, 2, 124, 137]) {
+    assert.equal(summarizeZap(report, status).passed, false);
+    assert.equal(summarizeZap(report, status).scannerExitCode, status);
+  }
+  for (const status of [-1, 256, NaN, "0"]) assert.throws(() => summarizeZap(report, status));
   assert.throws(() => summarizeZap({}));
   assert.throws(() => summarizeZap({ site: [] }));
   for (const riskcode of ["2", "3"]) {
@@ -190,4 +222,262 @@ test("ZAP summary fails closed on missing evidence and exports no response conte
     assert.equal(result.passed, false);
     assert.doesNotMatch(JSON.stringify(result), /sentinel/);
   }
+});
+
+test(
+  "local real-build capture runs all eleven anonymous routes with isolated D1 and no outbound calls",
+  { timeout: 120_000 },
+  async () => {
+    const result = await captureLocalResponses(async () => {});
+    assert.equal(result.summary.target, "local_build");
+    assert.equal(result.summary.checked, 11);
+    assert.equal(result.summary.passed, true, JSON.stringify(result.summary));
+    assert.deepEqual(
+      result.har.log.entries.map((e) => new URL(e.request.url).pathname),
+      passivePaths,
+    );
+    assert.ok(result.har.log.entries.some((e) => e.response.content.text.includes("TNGO")));
+    assert.doesNotMatch(JSON.stringify(result.har), /privacy@tngo.tv/);
+  },
+);
+
+test("public mode is explicit, fixed-scope and rejects challenge pages without bypass", async () => {
+  assert.equal(checkTarget("local_build"), "local_build");
+  assert.equal(checkTarget("public_origin"), "public_origin");
+  for (const mode of ["https://tngo.tv", "localhost", "", undefined])
+    assert.throws(() => checkTarget(mode));
+  await assert.rejects(captureResponses());
+  assert.deepEqual(passivePaths, [
+    "/",
+    "/sign-in",
+    "/sign-up",
+    "/account/delete",
+    "/api/auth/session",
+    "/api/social/e2ee",
+    "/social/security",
+    "/watch",
+    "/social",
+    "/calendar",
+    "/shop",
+  ]);
+  for (const body of [
+    "<title>Just a moment...</title>",
+    "<script>window._cf_chl_opt={}</script>",
+    '<script src="/cdn-cgi/challenge-platform/a.js"></script>',
+  ]) {
+    const result = await captureResponses(
+      async () => new Response(body, { headers: safeHeaders() }),
+      async () => {},
+      "public_origin",
+    );
+    assert.equal(result.summary.passed, false);
+    assert.equal(result.har, null);
+  }
+  for (const url of [
+    "https://shop.tngo.tv/",
+    "https://tngo.tv/sign-in?next=/",
+    "https://example.invalid/",
+  ]) {
+    assert.throws(() => checkAnonymousResponse(url, 200, safeHeaders(), ""));
+  }
+});
+
+test("auth pages and APIs require no-store; PII fails before HAR and cookie values are redacted", async () => {
+  for (const path of [
+    "/sign-in",
+    "/sign-up",
+    "/account/delete",
+    "/api/auth/session",
+    "/api/social/e2ee",
+  ]) {
+    const url = "https://tngo.tv" + path,
+      response = anonymousResponse(url);
+    response.headers.set("cache-control", "public, max-age=3600");
+    assert.throws(() => checkAnonymousResponse(url, response.status, response.headers, ""));
+  }
+  for (const text of [
+    "person@example.test",
+    "person&#64;example.test",
+    '{"userId":"private-user"}',
+    '{"phone":"12345"}',
+    '{"address":"private"}',
+    '{"privateKey":"private"}',
+    '{\\"email\\":\\"private\\"}',
+    "Bearer secret",
+    "tel:+27123456789",
+  ]) {
+    assert.throws(() => checkNoPrivateData(text));
+    const result = await captureResponses(
+      async () => new Response(text, { headers: safeHeaders() }),
+      async () => {},
+    );
+    assert.equal(result.har, null);
+    assert.doesNotMatch(JSON.stringify(result.summary), /private-user|person@/);
+  }
+  const result = await captureResponses(
+    async (url) => {
+      const response = anonymousResponse(url);
+      response.headers.append(
+        "set-cookie",
+        "__Host-safe=sentinel-secret; Path=/; Secure; HttpOnly; SameSite=Strict",
+      );
+      response.headers.set("x-request-id", "sentinel-correlation");
+      return response;
+    },
+    async () => {},
+  );
+  assert.equal(result.summary.passed, true);
+  assert.doesNotMatch(JSON.stringify(result.har), /sentinel/);
+  assert.match(JSON.stringify(result.har), /Secure; HttpOnly; SameSite=Strict/);
+});
+
+test("passive workflow defaults local, permits only explicit public mode and bounds foreground Docker", () => {
+  const workflow = require("js-yaml").load(read(".github/workflows/release-security-audit.yml"));
+  assert.deepEqual(workflow.on.workflow_dispatch.inputs.passive_target.options, [
+    "local_build",
+    "public_origin",
+  ]);
+  assert.equal(workflow.on.workflow_dispatch.inputs.passive_target.default, "local_build");
+  const job = workflow.jobs["owasp-zap-passive"];
+  assert.equal(job["timeout-minutes"], 30);
+  assert.ok(job.steps.some((s) => s.run === "npm run install:ci"));
+  const wrapper = read("scripts/security/owasp-zap-api-scan.sh");
+  assert.match(wrapper, /TARGET="\$\{3:-local_build\}"/);
+  assert.match(wrapper, /if ! timeout[^\n]+capture-passive-responses/);
+  assert.match(wrapper, /timeout --signal=TERM --kill-after=15s 10m docker run --rm/);
+  assert.match(wrapper, /zap.sh -cmd -dir \/zap\/wrk\/home -autorun/);
+  assert.doesNotMatch(wrapper, /docker run[^\n]+(?:--detach| -d )/);
+  assert.match(wrapper, /trap cleanup EXIT/);
+  assert.match(wrapper, /docker rm -f/);
+  assert.ok(wrapper.indexOf("npm run build") < wrapper.indexOf("capture-passive-responses.mjs"));
+});
+
+test("ZAP report rejects wrong origins, malformed risk evidence and every High/Medium finding", () => {
+  const report = { site: [{ "@name": "https://tngo.tv", alerts: [] }] };
+  for (const riskcode of ["0", "1", "2", "3"]) {
+    const copy = structuredClone(report);
+    copy.site[0].alerts = [{ pluginid: "10001", riskcode, instances: [{}] }];
+    assert.equal(summarizeZap(copy).passed, Number(riskcode) < 2);
+  }
+  for (const site of [
+    [],
+    [{ "@name": "http://127.0.0.1", alerts: [] }],
+    [...report.site, ...report.site],
+  ])
+    assert.throws(() => summarizeZap({ site }));
+  for (const alert of [
+    { pluginid: "oops", riskcode: "1", instances: [{}] },
+    { pluginid: "1", riskcode: "4", instances: [{}] },
+    { pluginid: "1", riskcode: "2", instances: [] },
+  ]) {
+    assert.throws(() => summarizeZap({ site: [{ ...report.site[0], alerts: [alert] }] }));
+  }
+});
+
+// Process doubles exercise the shell failure paths, never scanner effectiveness.
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+
+test("passive wrapper stops before ZAP on invalid capture and tears down on scanner failure or timeout", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "zap-wrapper-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const bin = join(dir, "bin"),
+    trace = join(dir, "trace");
+  mkdirSync(bin);
+  function executable(name, source) {
+    writeFileSync(join(bin, name), "#!/bin/bash\nset -eu\n" + source, { mode: 0o700 });
+  }
+  executable("npm", 'echo "build $*" >> "$TRACE"\n');
+  executable(
+    "node",
+    `
+if [[ "$1" == */capture-passive-responses.mjs ]]; then
+  echo "capture $4" >> "$TRACE"
+  echo "$2" > "$TRACE.private"
+  printf '{}' > "$2/capture.har"
+  exit "\${CAPTURE_STATUS:-0}"
+fi
+if [[ "$1" == */zap-passive-summary.mjs ]]; then
+  echo summary >> "$TRACE"
+  exec "$REAL_NODE" "$@"
+fi
+exit 90
+`,
+  );
+  executable(
+    "docker",
+    `
+echo "docker $*" >> "$TRACE"
+if [[ "$1" == run ]]; then
+  private=$(cat "$TRACE.private")
+  if [[ "\${MISSING_REPORT:-0}" == 0 ]]; then
+    printf '{"site":[{"@name":"https://tngo.tv","alerts":[]}]}' > "$private/zap-private.json"
+  fi
+  exit "\${SCAN_STATUS:-0}"
+fi
+`,
+  );
+  executable(
+    "timeout",
+    `
+echo "timeout $1 $2 $3 $4" >> "$TRACE"
+shift 3
+if [[ "$1" == docker && "$2" == run && "\${SCAN_TIMEOUT:-0}" == 1 ]]; then exit 124; fi
+exec "$@"
+`,
+  );
+  const run = (env = {}, args = []) => {
+    rmSync(trace, { force: true });
+    mkdirSync(join(dir, "summary"), { recursive: true });
+    writeFileSync(join(dir, "summary", "zap.json"), '{"passed":true,"stale":true}');
+    const result = spawnSync(
+      "bash",
+      [
+        "scripts/security/owasp-zap-api-scan.sh",
+        "--passive-capture",
+        join(dir, "summary"),
+        ...args,
+      ],
+      {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: bin + ":" + process.env.PATH,
+          TRACE: trace,
+          REAL_NODE: process.execPath,
+          ...env,
+        },
+        timeout: 10_000,
+      },
+    );
+    return { result, calls: existsSync(trace) ? readFileSync(trace, "utf8") : "" };
+  };
+  for (const env of [
+    { CAPTURE_STATUS: "1" },
+    { SCAN_STATUS: "1" },
+    { SCAN_TIMEOUT: "1" },
+    { MISSING_REPORT: "1" },
+    {},
+  ]) {
+    const { result, calls } = run(env);
+    assert.equal(result.status, Object.keys(env).length ? 1 : 0, result.stderr);
+    assert.match(calls, /capture local_build/);
+    assert.match(calls, /docker rm -f tngo-zap-passive-/);
+    assert.equal(existsSync(readFileSync(trace + ".private", "utf8").trim()), false);
+    if (env.CAPTURE_STATUS) {
+      assert.doesNotMatch(calls, /docker run|summary/);
+      assert.equal(existsSync(join(dir, "summary", "zap.json")), false);
+    } else if (!env.SCAN_TIMEOUT)
+      assert.match(calls, /docker run --rm .*--network none .*zap.sh -cmd .* -autorun/);
+    assert.match(calls, /timeout --signal=TERM --kill-after=10s 5m node/);
+  }
+  const publicRun = run({}, ["public_origin"]);
+  assert.equal(publicRun.result.status, 0);
+  assert.match(publicRun.calls, /capture public_origin/);
+  assert.doesNotMatch(publicRun.calls, /build/);
+  const invalid = run({}, ["https://example.invalid"]);
+  assert.equal(invalid.result.status, 2);
+  assert.equal(invalid.calls, "");
 });
