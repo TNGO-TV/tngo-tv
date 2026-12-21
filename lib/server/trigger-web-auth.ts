@@ -1,7 +1,12 @@
 import { triggerWebConfiguration } from "./trigger-web-config";
 export { triggerWebEnabled } from "./trigger-web-config";
 import { safeAccountReturnTo } from "../auth/customer";
-import { verifyTriggerJwt, type TriggerEnvironment } from "./trigger-customer";
+import {
+  triggerConfiguration,
+  triggerSignInScope,
+  verifyTriggerJwt,
+  type TriggerEnvironment,
+} from "./trigger-customer";
 import {
   vaultExecutiveContact,
   purgeExecutiveContact,
@@ -209,7 +214,9 @@ export async function triggerAccountAccessToken(
     throw new TriggerAuthError("TRIGGER_ACCOUNT_AUTH_REQUIRED", 401);
   if (request.headers.has("authorization")) {
     const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
-    const verified = token && (await verifyTriggerJwt(token, configuration(env)));
+    // A bearer comes from the mobile app, whose client is not the website's.
+    const config = triggerConfiguration(env);
+    const verified = token && config && (await verifyTriggerJwt(token, config));
     if (!verified || verified.user.accountUserId !== accountUserId)
       throw new TriggerAuthError("TRIGGER_ACCOUNT_AUTH_REQUIRED", 401);
     return token!;
@@ -382,7 +389,7 @@ export async function handleTriggerAuth(
         response_type: "code",
         client_id: env.TRIGGER_CUSTOMER_CLIENT_ID!,
         redirect_uri: `${url.origin}/api/auth/callback`,
-        scope: "openid offline_access",
+        scope: triggerSignInScope(configuration(env).orgId),
         state: flow.state,
         nonce: flow.nonce,
         code_challenge: await digest(flow.verifier),

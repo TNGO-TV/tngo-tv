@@ -643,6 +643,7 @@ export function BrandFlareCard({ flare }: { flare: BrandFeedFlare }) {
         <button
           type="button"
           className="sx-brandFlareTrigger"
+          data-member-action="flare"
           onClick={() => setOpen(true)}
           aria-label={"Open " + flare.channel.name + "'s Flare"}
         >

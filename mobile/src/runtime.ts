@@ -5,6 +5,7 @@ export function triggerConfiguration() {
   return triggerConfig({
     issuer: process.env.EXPO_PUBLIC_TRIGGER_ISSUER,
     clientId: process.env.EXPO_PUBLIC_TRIGGER_CLIENT_ID,
+    orgId: process.env.EXPO_PUBLIC_TRIGGER_ORG_ID,
     nativeReady: process.env.EXPO_PUBLIC_TRIGGER_NATIVE_READY,
   });
 }

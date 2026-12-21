@@ -14,8 +14,11 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
     users = new Map(subjects.map((sub) => [sub, { enabled: true }]));
   const revoked = [],
     calls = [];
+  const organizationScope = "urn:zitadel:iam:user:resourceowner";
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  function token(sub, claims = {}) {
+  // As ZITADEL does: the client is `azp` and `client_id` on an ID token but only `client_id` on an
+  // access token, the audience also lists the project, and the organization needs its scope.
+  function token(sub, { scope = organizationScope, ...claims } = {}) {
     const now = Math.floor(Date.now() / 1000);
     const account = users.get(sub);
     const data =
@@ -24,9 +27,11 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
       encode({
         iss: issuer,
         sub,
-        aud: clientId,
-        azp: clientId,
-        org_id: orgId,
+        aud: [clientId, "isolated-project"],
+        client_id: clientId,
+        ...(scope.split(" ").includes(organizationScope)
+          ? { [organizationScope + ":id"]: orgId, [organizationScope + ":name"]: "Isolated" }
+          : {}),
         iat: now,
         nbf: now - 1,
         exp: now + 3600,
@@ -57,6 +62,7 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
       sub,
       challenge: url.searchParams.get("code_challenge"),
       nonce: url.searchParams.get("nonce"),
+      scope: url.searchParams.get("scope"),
       redirect: callback.href,
     });
     callback.search = new URLSearchParams({
@@ -113,8 +119,8 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
         return Response.json({ error: "invalid_grant" }, { status: 400 });
       return Response.json({
         token_type: "Bearer",
-        id_token: token(flow.sub, { nonce: flow.nonce }),
-        access_token: token(flow.sub),
+        id_token: token(flow.sub, { scope: flow.scope, nonce: flow.nonce, azp: clientId }),
+        access_token: token(flow.sub, { scope: flow.scope }),
         refresh_token: randomBytes(32).toString("base64url"),
       });
     }

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPair } from "jose";
 import { createTriggerSession } from "../src/trigger-session.ts";
-import { triggerConfig, TRIGGER_REDIRECT_URI } from "../src/trigger-config.ts";
+import { triggerConfig, triggerScopes, TRIGGER_REDIRECT_URI } from "../src/trigger-config.ts";
 import { authorizationCode, discover, verifyTokens } from "../src/trigger-oidc.ts";
 import { createTransport } from "../src/transport.ts";
 import { triggerFixture } from "./support/trigger-fixture.mjs";
@@ -124,7 +124,10 @@ test("wrong issuer, audience, azp, nonce, subject, expiry, at_hash or PII claims
     { access: { iss: "https://executive.tervory.com" } },
     { access: { aud: "executive-client" } },
     { access: { azp: "wrong" } },
-    { access: { aud: ["native-fixture-client", "other"] } },
+    { access: { aud: ["native-fixture-client", "other"], client_id: undefined } },
+    { access: { client_id: "wrong" } },
+    { access: { "urn:zitadel:iam:user:resourceowner:id": "999999999999999999" } },
+    { access: { "urn:zitadel:iam:user:resourceowner:id": undefined } },
     { access: { exp: 1 } },
     { access: { iat: 9999999999 } },
     { identity: { nonce: "other" } },
@@ -154,6 +157,68 @@ test("real JOSE signature verification rejects token signed by a different key",
   await assert.rejects(
     verifyTokens(f.config, discovery, { accessToken: token, tokenType: "Bearer" }, f.deps.send, {}),
   );
+});
+
+test("sign-in asks for TNGO's organization, which tngo.tv requires in every token", () => {
+  const input = { clientId: "native-client", nativeReady: "true" };
+  const orgId = "123456789012345678901234567890";
+  assert.deepEqual(triggerScopes(triggerConfig({ ...input, orgId })), [
+    "openid",
+    "offline_access",
+    "urn:zitadel:iam:user:resourceowner",
+    "urn:zitadel:iam:org:id:" + orgId,
+  ]);
+  assert.equal(triggerConfig({ ...input, orgId: "not an id" }), null);
+});
+
+test("a phone clock a few seconds behind the issuer can still sign in", async () => {
+  const f = await triggerFixture();
+  f.faults.access = { iat: Math.floor(f.deps.now() / 1000) + 5 };
+  assert.equal(await f.controller.signIn(), true);
+});
+
+test("losing the connection never signs a member out or deletes their messages", async () => {
+  for (const fault of ["offline", "issuerDown"]) {
+    const f = await triggerFixture();
+    await f.controller.signIn();
+    const saved = f.saved();
+    f.faults[fault] = true;
+    f.tick(250);
+    assert.equal(await f.controller.getToken(), JSON.parse(saved).accessToken, "still valid");
+    f.tick(600);
+    await assert.rejects(f.controller.getToken(), /temporarily unavailable/);
+    assert.equal(f.controller.snapshot().isSignedIn, true);
+    assert.equal(f.saved(), saved);
+    // The app starts with no connection, then finds one.
+    const restarted = createTriggerSession(f.config, f.deps);
+    await restarted.initialize();
+    assert.deepEqual(restarted.snapshot(), { isLoaded: true, isSignedIn: false, userId: null });
+    assert.equal(await restarted.getToken(), null);
+    assert.equal(f.saved(), saved);
+    assert.deepEqual([f.cleared, f.revoked], [[], []]);
+    f.faults[fault] = false;
+    assert.ok(await restarted.getToken());
+    assert.equal(restarted.snapshot().userId, "trigger:synthetic-account-a");
+    // A refusal is different: the session really has ended.
+    f.tick(600);
+    f.faults.tokenError = true;
+    await assert.rejects(restarted.getToken());
+    assert.equal(f.saved(), null);
+    assert.deepEqual(f.cleared, ["trigger:synthetic-account-a"]);
+  }
+});
+
+test("signing out of a session that could not be verified yet still removes everything", async () => {
+  const f = await triggerFixture();
+  await f.controller.signIn();
+  f.faults.offline = true;
+  const restarted = createTriggerSession(f.config, f.deps);
+  await restarted.initialize();
+  f.faults.offline = false;
+  await restarted.signOut();
+  assert.equal(f.saved(), null);
+  assert.deepEqual(f.cleared, ["trigger:synthetic-account-a"]);
+  assert.equal(await restarted.getToken(), null);
 });
 
 test("refresh coalesces concurrent callers, rotates token, and re-verifies restoration", async () => {

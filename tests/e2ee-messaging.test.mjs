@@ -887,7 +887,7 @@ test(
       403,
     );
     for (const claims of [
-      { azp: undefined },
+      { client_id: undefined },
       { azp: "https://untrusted.invalid" },
       { iss: "https://wrong.fixture.invalid" },
       { exp: Math.floor(Date.now() / 1000) - 120 },

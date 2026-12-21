@@ -1,6 +1,7 @@
 import { logError } from "./log";
 import { routeAccess } from "../domain/access";
 import { sha256Hex } from "./crypto";
+import { isJwtBearer } from "./request";
 import { triggerConfiguration, verifyTriggerJwt } from "./trigger-customer";
 import { readTriggerWebSession, type TriggerWebEnvironment } from "./trigger-web-auth";
 import { withCustomerContext } from "./customer-context";
@@ -9,13 +10,38 @@ const CUSTOMER_ORIGINS = ["https://tngo.tv", "https://shop.tngo.tv"];
 
 function isViewerPath(pathname: string) {
   return (
-    ["/api/v1/catalog/home", "/api/v1/playback-sessions", "/api/v1/progress"].includes(pathname) ||
+    [
+      "/api/search",
+      "/api/v1/catalog/home",
+      "/api/v1/playback-sessions",
+      "/api/v1/progress",
+      "/api/v1/watch/progress",
+    ].includes(pathname) ||
+    /^\/api\/v1\/official-channel-media\/[^/]+\/(?:playback|shopping)$/.test(pathname) ||
     /^\/api\/v1\/watch\/[^/]+\/actions$/.test(pathname)
   );
 }
 
-export function isCustomerPath(pathname: string) {
+/** Open to visitors, but the handler serves members in full and free viewers by the free rules. */
+function isTieredPlayback(pathname: string) {
   return (
+    /^\/api\/v1\/(?:official-channel-media|creator-films|business-films)\/[^/]+\/playback$/.test(
+      pathname,
+    ) || /^\/api\/mobile\/v1\/films\/[^/]+\/playback$/.test(pathname)
+  );
+}
+
+/** API routes that only signed-in people may use need to know who is asking. */
+function requiresCustomer(pathname: string, method: string) {
+  if (typeof routeAccess !== "function") return false;
+  const level = routeAccess(pathname, method);
+  return level !== undefined && level !== "visitor" && level !== "machine";
+}
+
+export function isCustomerPath(pathname: string, method = "GET") {
+  return (
+    requiresCustomer(pathname, method) ||
+    isTieredPlayback(pathname) ||
     (!pathname.startsWith("/api/") &&
       typeof routeAccess === "function" &&
       routeAccess(pathname) !== undefined) ||
@@ -55,14 +81,16 @@ export async function handleCustomerAuthentication(
       next,
     );
   const path = new URL(request.url).pathname;
-  if (!isCustomerPath(path) || path.startsWith("/api/auth/")) return anonymous();
+  if (!isCustomerPath(path, request.method) || path.startsWith("/api/auth/")) return anonymous();
   if (!CUSTOMER_ORIGINS.includes(new URL(request.url).origin)) return anonymous();
   const config = typeof triggerConfiguration === "function" ? triggerConfiguration(env) : null;
   if (!config) return anonymous();
+  // These handlers read an opaque TV device token or machine secret themselves. A signed-in app
+  // sends a JWT to the same viewer routes, and that one is a customer.
   const reservedBearer =
-    isViewerPath(path) ||
     /^\/api\/social\/story-source\//.test(path) ||
-    /^\/api\/v1\/official-channel-media\//.test(path);
+    /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(path) ||
+    (isViewerPath(path) && !isJwtBearer(request));
   try {
     let sub: string | null = null;
     if (!reservedBearer && request.headers.has("authorization")) {

@@ -198,7 +198,10 @@ test("native screen + real Expo AuthRequest + local issuer: consent, PKCE, token
     assert.equal(requestURL.searchParams.get("code_challenge_method"), "S256");
     assert.equal(requestURL.searchParams.get("response_type"), "code");
     assert.equal(requestURL.searchParams.get("prompt"), "login");
-    assert.equal(requestURL.searchParams.get("scope"), "openid offline_access");
+    assert.equal(
+      requestURL.searchParams.get("scope"),
+      "openid offline_access urn:zitadel:iam:user:resourceowner",
+    );
     assert.equal(requestURL.searchParams.get("screen_hint"), "signup");
     assert.equal(requestURL.searchParams.get("commsTermsAccepted"), "true");
     assert.match(requestURL.searchParams.get("state"), /^[a-f0-9]{64}$/);

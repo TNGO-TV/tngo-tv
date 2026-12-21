@@ -24,8 +24,9 @@ function socialAccess(path: string, read: boolean, method: string): RouteLevel {
 
 // Keys are App Router patterns. Handlers retain responsibility for studio roles and machine credentials.
 // Free tier (owner, 6-7 Dec 2026): visitors browse the public pages, the Watch feed and Academy
-// course pages and free lessons. Film playback routes are "visitor" because their handlers apply
-// the free rules themselves (daily meter, 720p, network and human checks, Stories for members).
+// course pages and free lessons, on the website and in the app. Film playback routes are "visitor"
+// because their handlers apply the free rules themselves (daily meter, 720p, network and human
+// checks, Stories for members).
 // Social, Stories, Flares, reactions, comments and paid courses stay with members.
 export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/health": "visitor",
@@ -173,12 +174,12 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/internal/asset-source/[assetId]": "machine",
   "/api/invitations": "machine",
   "/api/invitations/accept": "signed_in",
-  "/api/mobile/v1/analytics": "member_unverified",
-  "/api/mobile/v1/brands": "member_unverified",
-  "/api/mobile/v1/brands/[slug]": "member_unverified",
-  "/api/mobile/v1/catalogue": "member_unverified",
-  "/api/mobile/v1/films/[filmId]": "member_unverified",
-  "/api/mobile/v1/films/[filmId]/playback": "member_unverified",
+  "/api/mobile/v1/analytics": "visitor",
+  "/api/mobile/v1/brands": "visitor",
+  "/api/mobile/v1/brands/[slug]": "visitor",
+  "/api/mobile/v1/catalogue": "visitor",
+  "/api/mobile/v1/films/[filmId]": "visitor",
+  "/api/mobile/v1/films/[filmId]/playback": "visitor",
   "/api/mobile/v1/session": "machine",
   "/api/search": "visitor",
   "/api/shop/[...path]": (path) =>

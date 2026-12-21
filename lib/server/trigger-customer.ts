@@ -8,7 +8,8 @@ import type { CustomerUser } from "../auth/customer";
  * Security invariants:
  * - Identity is strictly the opaque verified `sub` (`trigger:<sub>`), never email.
  * - Rejects `alg: "none"`, symmetric algorithms (`HS*`), malformed tokens, and tokens > 16 KB.
- * - Verifies `iss`, `aud` / `azp`, `exp`, `nbf`, `iat`, and optional native `org` pin.
+ * - Verifies `iss`, `aud`, the client (`azp` or `client_id`), `exp`, `nbf`, `iat`, and optional
+ *   native `org` pin.
  * - Never logs raw JWTs, secrets, emails, or phone numbers.
  */
 export interface TriggerEnvironment {
@@ -43,6 +44,20 @@ const CLOCK_SKEW_SEC = 60;
 const MAX_JWT_CHARS = 16_384;
 const ALLOWED_ALGS = new Set(["RS256", "ES256", "EdDSA"]);
 const SUB_PATTERN = /^[A-Za-z0-9._:-]{1,180}$/;
+
+/**
+ * Scopes every TNGO sign-in asks for. ZITADEL puts the organization on ID and access tokens only
+ * when it is requested, and verifyTriggerJwt refuses a token without the configured one. Naming
+ * the organization also keeps new accounts out of the issuer's default organization.
+ */
+export function triggerSignInScope(orgId: string | null) {
+  return [
+    "openid",
+    "offline_access",
+    "urn:zitadel:iam:user:resourceowner",
+    ...(orgId ? [`urn:zitadel:iam:org:id:${orgId}`] : []),
+  ].join(" ");
+}
 
 const jwksCache = new Map<string, CachedJwks>();
 
@@ -263,10 +278,15 @@ export async function verifyTriggerJwt(
         : [];
   const allowedAud = audList.some((a) => config.clientIds.includes(a));
   if (!allowedAud) return null;
+  // ZITADEL names the client as `azp` and `client_id` on ID tokens, but only as `client_id` on
+  // access tokens. At least one is required, and each one present must be a TNGO client.
+  const parties = [payload.azp, payload.client_id].filter((value) => value !== undefined);
   if (
-    typeof payload.azp !== "string" ||
-    !config.clientIds.includes(payload.azp) ||
-    !audList.includes(payload.azp)
+    !parties.length ||
+    parties.some(
+      (party) =>
+        typeof party !== "string" || !config.clientIds.includes(party) || !audList.includes(party),
+    )
   )
     return null;
 

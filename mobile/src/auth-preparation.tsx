@@ -5,7 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { clearAccountE2eeData } from "./e2ee-storage.ts";
 import { eventPacketStore } from "./event-packet-storage.ts";
-import { TRIGGER_REDIRECT_URI } from "./trigger-config.ts";
+import { TRIGGER_REDIRECT_URI, triggerScopes } from "./trigger-config.ts";
 import type { TriggerDependencies } from "./trigger-session.ts";
 
 export const TRIGGER_SESSION_KEY = "tngo.trigger.session.v1";
@@ -61,7 +61,7 @@ export function nativeTriggerDependencies(): TriggerDependencies {
         prompt: Prompt.Login,
         usePKCE: true,
         codeChallengeMethod: CodeChallengeMethod.S256,
-        scopes: ["openid", "offline_access"],
+        scopes: triggerScopes(config),
         extraParams: {
           nonce,
           ...(signup ? { screen_hint: "signup", commsTermsAccepted: "true" } : {}),

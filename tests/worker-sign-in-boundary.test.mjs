@@ -92,7 +92,7 @@ test("off-list requests stay anonymous and in-lane requests use verified Trigger
     { authorization: "Basic anonymous" },
     { cookie: session.cookie },
   ])
-    assert.equal((await (await run("/api/v1/watch/progress", headers)).json()).user, null);
+    assert.equal((await (await run("/api/v1/news", headers)).json()).user, null);
   assert.equal(
     (await (await run("/account", { cookie: session.cookie })).json()).user.accountUserId,
     "trigger:user_fixture",
