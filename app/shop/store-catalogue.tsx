@@ -52,17 +52,17 @@ export function StoreCatalogue({
   if (products.length === 0 && !query && collection !== "tngo-collabs" && !after) {
     return (
       <div className="storeEmpty">
-        <h2>Store catalogue is preparing for launch</h2>
+        <h2>Nothing is on sale yet</h2>
         <p>
-          Official TNGO gear, TNGO Collabs (custom Cerakote releases and monthly kit boxes), and
-          range equipment will appear here as inventory publishes.
+          Products will be listed here when the store opens. In the meantime, watch the brands that
+          make them.
         </p>
         <div className="storeEmptyActions">
           <Link href="/watch" className="storeBtnPrimary">
-            Watch TNGO TV
+            Watch films
           </Link>
           <Link href="/brands" className="storeBtnGhost">
-            Explore Brands
+            See the brands
           </Link>
         </div>
       </div>
@@ -83,7 +83,7 @@ export function StoreCatalogue({
             aria-current={collection !== "tngo-collabs" ? "page" : undefined}
             href={pageHref("", "all")}
           >
-            All Gear
+            All products
           </Link>
           <Link
             className="storeFilterTab"
@@ -102,7 +102,7 @@ export function StoreCatalogue({
             id="store-search"
             type="search"
             className="storeSearchInput"
-            placeholder="Search gear, brands, collabs, apparel, kits…"
+            placeholder="Search products and brands"
             name="q"
             defaultValue={query}
           />
@@ -187,13 +187,11 @@ export function StoreCatalogue({
         </div>
       ) : (
         <div className="storeEmpty">
-          <h2>No matching items</h2>
-          <p>
-            Try a different search term or switch back to All Gear to browse the full catalogue.
-          </p>
+          <h2>Nothing here yet</h2>
+          <p>No products match this selection. The store has not opened for orders yet.</p>
           <div className="storeEmptyActions">
             <Link href="/shop" className="storeBtnGhost">
-              Show all gear
+              Show all products
             </Link>
           </div>
         </div>

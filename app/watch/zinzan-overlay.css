@@ -124,7 +124,13 @@
   display: none;
 }
 .zinzanDetail [data-cart="added"]::before {
-  content: "✓";
+  content: "";
+  display: inline-block;
+  width: 0.35em;
+  height: 0.65em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
   color: var(--color-tv-lime);
   margin-inline-end: 8px;
 }

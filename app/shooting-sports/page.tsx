@@ -11,14 +11,25 @@ import "./shooting-sports.css";
 export const metadata: Metadata = {
   alternates: { canonical: "/shooting-sports" },
   title: "Shooting Sports | TNGO TV",
-  description: "Shooting Sports on TNGO TV.",
+  description: "Match coverage, competitors and the 2027 shooting sports calendar on TNGO TV.",
 };
 
 const AREAS = [
-  ["Match coverage", "Films and Stories from the line.", "/watch", "Watch films"],
-  ["Competitors", "The shooters, their gear and how they got there.", "/creators", "Meet creators"],
-  ["Calendar", "Every match we cover, month by month.", "/calendar", "Open calendar"],
+  ["Match coverage", "Films and Stories from matches.", "/watch", "Watch films"],
+  ["Competitors", "Who is shooting, and what they shoot with.", "/creators", "Meet creators"],
+  ["Calendar", "Matches and events for 2027.", "/calendar", "Open calendar"],
 ] as const;
+
+function displayDate(value: string) {
+  const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 export default async function ShootingSportsPage() {
   const [events, newsFeed, homeMedia] = await Promise.all([
@@ -37,11 +48,9 @@ export default async function ShootingSportsPage() {
       <header className="sportsHero">
         <div className="tv-container">
           <div className="sportsHeroInner">
-            <p className="sportsEyebrow">Shooting sports</p>
-            <h1 className="sportsHeroTitle">Beyond the score.</h1>
+            <h1 className="sportsHeroTitle">Shooting sports</h1>
             <p className="sportsHeroLede">
-              Competition, people and perspective. Match coverage, competitor stories and the
-              sporting calendar.
+              Match films, the people who shoot them, and the dates for the 2027 season.
             </p>
           </div>
         </div>
@@ -59,7 +68,7 @@ export default async function ShootingSportsPage() {
                   <p>{text}</p>
                 </div>
                 <Link href={href} className="tv-link">
-                  {action} →
+                  {action}
                 </Link>
               </section>
             ))}
@@ -72,7 +81,7 @@ export default async function ShootingSportsPage() {
           <div className="sportsSectionHead">
             <h2>Upcoming matches</h2>
             <Link href="/calendar" className="tv-link">
-              Full sporting calendar →
+              Full calendar
             </Link>
           </div>
           {events.length > 0 ? (
@@ -80,7 +89,7 @@ export default async function ShootingSportsPage() {
               {events.map((event) => (
                 <article key={event.id} className="sportsItemCard">
                   <span className="sportsItemMeta">
-                    {event.date}
+                    {displayDate(event.date)}
                     {event.discipline ? ` · ${event.discipline}` : ""}
                   </span>
                   <h3>
@@ -92,11 +101,11 @@ export default async function ShootingSportsPage() {
             </div>
           ) : (
             <p className="sportsEmptyBox">
-              No upcoming matches scheduled yet. Check the{" "}
+              The 2027 match dates are on the{" "}
               <Link href="/calendar" className="tv-link">
-                Sporting Calendar
-              </Link>{" "}
-              for season dates.
+                event calendar
+              </Link>
+              .
             </p>
           )}
         </div>
@@ -105,16 +114,16 @@ export default async function ShootingSportsPage() {
       <section className="sportsSection" aria-label="TNGO Sport News">
         <div className="tv-container">
           <div className="sportsSectionHead">
-            <h2>TNGO Sport News</h2>
+            <h2>Sport news</h2>
             <Link href="/news" className="tv-link">
-              All TNGO News →
+              All news
             </Link>
           </div>
           {sportStories.length > 0 ? (
             <div className="sportsCardGrid">
               {sportStories.map((story) => (
                 <article key={story.slug} className="sportsItemCard">
-                  <span className="sportsItemMeta">{story.date}</span>
+                  <span className="sportsItemMeta">{displayDate(story.date)}</span>
                   <h3>
                     <Link href={story.href}>{story.headline}</Link>
                   </h3>
@@ -122,9 +131,7 @@ export default async function ShootingSportsPage() {
               ))}
             </div>
           ) : (
-            <p className="sportsEmptyBox">
-              Sport News stories publish here as they are approved in the TNGO Newsroom.
-            </p>
+            <p className="sportsEmptyBox">No sport news yet.</p>
           )}
         </div>
       </section>

@@ -249,8 +249,6 @@
   color: var(--color-tv-lime);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
 }
 .channelRow header a:hover,
@@ -317,8 +315,7 @@
   padding: 5px 10px 5px 8px;
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 0.14);
-  background: rgb(11 12 14 / 0.8);
-  backdrop-filter: blur(8px);
+  background: #0e1012;
   color: #ffffff;
   font-size: var(--text-xs);
   font-weight: 700;
@@ -638,8 +635,7 @@
 }
 .channelSubnavWrap {
   border-top: 1px solid var(--color-tv-line);
-  background: rgba(11, 13, 12, 0.92);
-  backdrop-filter: blur(8px);
+  background: #0e1012;
 }
 .channelSubnav {
   display: flex;
@@ -756,8 +752,6 @@
 .channelSpotlightEyebrow {
   margin: 0 0 8px;
   font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   font-weight: 800;
   color: var(--color-tv-lime);
 }
@@ -803,8 +797,6 @@
   margin: 0 0 4px;
   font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
   color: #111315;
 }
 .channelShopHead h2 {
@@ -888,8 +880,6 @@
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 .channelShopCardBody {
   padding: 14px;

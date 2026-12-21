@@ -125,7 +125,6 @@
 .tv-mono {
   font-family: var(--body);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
 }
 
 .tv-btn-lime,
@@ -261,8 +260,6 @@ textarea.tv-input {
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-tv-lime);
   margin: 0;
 }

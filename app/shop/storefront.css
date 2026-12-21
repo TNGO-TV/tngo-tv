@@ -52,8 +52,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 .storeEyebrowDot {
   width: 8px;
@@ -93,8 +91,6 @@
   color: var(--st-white);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -124,8 +120,6 @@
   color: var(--st-ink);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -173,8 +167,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .storeLoyaltyText strong {
   color: var(--st-ink);
@@ -183,8 +175,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--st-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -196,12 +186,16 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-bottom: 1px solid var(--st-line);
   background: var(--st-white);
+  padding-inline: var(--page-gutter);
 }
 .storeStandard {
   display: grid;
   gap: 6px;
-  padding: 22px 28px;
+  padding: 22px 28px 22px 0;
   border-right: 1px solid var(--st-line);
+}
+.storeStandard + .storeStandard {
+  padding-left: 28px;
 }
 .storeStandard:last-child {
   border-right: 0;
@@ -210,7 +204,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
   color: var(--st-muted);
 }
 .storeStandard strong {
@@ -247,8 +240,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--st-lime);
 }
 .storeCollabsCopy h2 {
@@ -277,8 +268,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* Catalogue Controls */
@@ -309,8 +298,6 @@
   color: var(--st-slate);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -402,8 +389,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .storeCardBody {
   display: flex;
@@ -512,8 +497,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--st-slate);
 }
 .storeProductTitle {
@@ -546,8 +529,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--st-muted);
 }
 .storeDualPriceCell.isMember .storeDualPriceLabel {
@@ -576,8 +557,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--st-ink);
 }
 .storeConciergeSteps {
@@ -618,8 +597,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--st-slate);
 }
 .storeGuestField input {
@@ -740,6 +717,10 @@
   }
   .storeStandards {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .storeStandard,
+  .storeStandard + .storeStandard {
+    padding-left: 0;
   }
   .storeStandard {
     border-right: 0;

@@ -6,7 +6,7 @@ const PILLARS = [
   {
     key: "watch",
     title: "Watch",
-    text: "Films, series and live broadcasts from independent creators.",
+    text: "Films and Stories from creators and brands.",
     icon: (
       <path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM10 9.5v5l4.5-2.5z" />
     ),
@@ -14,7 +14,7 @@ const PILLARS = [
   {
     key: "academy",
     title: "Academy",
-    text: "Courses and lessons taught by qualified instructors.",
+    text: "Firearms, hunting and outdoor courses.",
     icon: (
       <path d="M3 9.5 12 5l9 4.5-9 4.5zM7 11.5V16c1.4 1.3 3.1 2 5 2s3.6-.7 5-2v-4.5M21 9.5V15" />
     ),
@@ -22,7 +22,7 @@ const PILLARS = [
   {
     key: "brands",
     title: "Brands",
-    text: "Official channels run by the makers themselves, each one verified.",
+    text: "Official channels run by the companies that make the gear.",
     icon: <path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6zM9 12l2.2 2.2L15.5 10" />,
   },
   {

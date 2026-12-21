@@ -11,14 +11,14 @@ import {
 import { buildShopSitemapXml } from "../lib/domain/shop-seo.ts";
 import { publicBrowsingPage } from "../lib/domain/public-browsing.ts";
 
-test("US_STATE_JOURNEYS covers all 50 US states with welcoming state-specific FFL notes", () => {
+test("US_STATE_JOURNEYS covers all 50 US states with state-specific pickup notes", () => {
   assert.equal(US_STATE_JOURNEYS.length, 50);
   const codes = new Set(US_STATE_JOURNEYS.map((s) => s.code));
   assert.equal(codes.size, 50);
 
   const tx = getStateJourney("TX");
   assert.equal(tx.tier, "express");
-  assert.match(tx.pickupBadge, /Same-Day/i);
+  assert.match(tx.pickupBadge, /No state waiting period/i);
 
   const ca = getStateJourney("CA");
   assert.equal(ca.tier, "waiting-period");

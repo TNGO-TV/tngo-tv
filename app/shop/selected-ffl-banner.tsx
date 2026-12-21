@@ -69,7 +69,7 @@ export function SelectedFflBanner() {
           <>
             <div>
               <p className="si-pdpTrustTitle">
-                Preferred Local FFL Selected: {dealer.dbaName || dealer.businessName}
+                Your dealer: {dealer.dbaName || dealer.businessName}
               </p>
               <p className="si-pdpTrustCopy">
                 {dealer.street ? `${dealer.street}, ` : ""}
@@ -79,7 +79,7 @@ export function SelectedFflBanner() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/shop/dealers" className="si-pdpTrustLink">
-                Change FFL
+                Change dealer
               </Link>
               <button
                 type="button"
@@ -94,14 +94,14 @@ export function SelectedFflBanner() {
         ) : (
           <>
             <div>
-              <p className="si-pdpTrustTitle">Buying a Firearm? Pick Your Preferred Local FFL</p>
+              <p className="si-pdpTrustTitle">Buying a firearm?</p>
               <p className="si-pdpTrustCopy">
-                Optics, gear, and TNGO Collabs ship straight to your door. For firearms, choose your
-                local licensed dealer on our interactive map and we verify their FFL for you.
+                Choose a licensed dealer (FFL) near you to receive it. Everything else ships to your
+                address.
               </p>
             </div>
             <Link href="/shop/dealers" className="si-pdpTrustLink">
-              Find Local FFL Dealer →
+              Find a dealer
             </Link>
           </>
         )}

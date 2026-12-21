@@ -30,14 +30,14 @@ export function AccountScreen({ mode, returnTo, member }: Props) {
             </>
           ) : (
             <>
-              Independent firearms media, <em>built for shooters.</em>
+              Films, courses and news <em>for shooters.</em>
             </>
           )
         }
         lead={
           invited
             ? "Someone at TNGO has invited you in. Create your account to accept it."
-            : "Create your account to watch, learn and follow the brands you trust."
+            : "Create your account to watch films, take courses and follow brands."
         }
       >
         <SignUpFrame returnTo={destination} enabled={config.enabled} />

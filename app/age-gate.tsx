@@ -151,7 +151,7 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
           Built for Shooters.
         </h1>
         <button type="button" suppressHydrationWarning disabled={!interactive} onClick={enter}>
-          I am 18 or older <b aria-hidden="true">→</b>
+          I am 18 or older
         </button>
         <nav className="agePolicies" aria-label="Policies before entry">
           <Link prefetch={false} href="/legal/terms">

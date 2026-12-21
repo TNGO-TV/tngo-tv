@@ -65,16 +65,12 @@ export default function LegalIndex() {
       <section className="py-10 lg:py-14">
         <div className="tv-container">
           <header className="pb-8">
-            <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-              <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
-              <span>THE TACTICAL NATION, INC.</span>
-            </div>
             <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
-              Legal &amp; Policies
+              Legal and policies
             </h1>
             <p className="mt-3 max-w-2xl text-base text-tv-muted">
-              Governing policies, supplemental legal notices, and regulatory warnings for TNGO TV,
-              TNGO Academy, Social, Brand Channels, and TNGO Store (shop.tngo.tv).
+              The policies and legal notices for TNGO TV, Academy, Social, brand channels and the
+              store.
             </p>
           </header>
 
@@ -94,23 +90,18 @@ export default function LegalIndex() {
                     {POLICY_SUMMARIES[policy.key] ?? "Read the full TNGO policy document."}
                   </p>
                 </div>
-                <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                  Read Policy →
-                </span>
+                <span className="tv-mono text-xs font-semibold text-tv-lime">Read Policy</span>
               </Link>
             ))}
           </div>
 
           {/* Supplemental Platform Policies from All Policies Hub */}
           <section className="mt-12" aria-label="Supplemental platform policies">
-            <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-              SUPPLEMENTAL PLATFORM POLICIES
-            </div>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               {SUPPLEMENTAL_NOTICES.map((notice) => (
                 <article key={notice.id} id={notice.id}>
                   <span className="tv-mono text-xs font-semibold text-tv-lime">
-                    NOTICE {notice.code}
+                    Notice {notice.code}
                   </span>
                   <h2 className="mt-1.5 text-lg font-bold text-white">{notice.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">{notice.body}</p>
@@ -125,8 +116,8 @@ export default function LegalIndex() {
             className="mt-10 border-l-4 border-tv-lime pl-6"
             aria-label="California Proposition 65 and Lead Exposure Warnings"
           >
-            <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-              ⚠ CALIFORNIA PROPOSITION 65 &amp; LEAD EXPOSURE WARNINGS
+            <div className="tv-mono text-xs font-semibold text-tv-lime">
+              California Proposition 65 and lead exposure warnings
             </div>
             <div className="mt-4 grid grid-cols-1 gap-6 text-sm leading-relaxed text-tv-muted md:grid-cols-2">
               <div>
@@ -162,8 +153,8 @@ export default function LegalIndex() {
           </section>
 
           <section className="mt-10">
-            <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-              COMPLIANCE, LEGAL &amp; SUPPORT DESKS
+            <div className="tv-mono text-xs font-semibold text-tv-lime">
+              Compliance, legal and support
             </div>
             <div className="mt-4 grid grid-cols-1 gap-4 text-sm text-tv-muted sm:grid-cols-2 lg:grid-cols-5">
               <div>

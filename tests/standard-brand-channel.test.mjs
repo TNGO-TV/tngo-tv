@@ -141,7 +141,7 @@ test("guide preserves artwork dimensions and offers one named download for every
       templateLinks[0].includes(`download="tngo-${s.slot.replaceAll("_", "-")}-template.svg"`),
       `${s.slot} has a useful SVG download filename`,
     );
-    assert.match(templateLinks[0], />Download SVG template /);
+    assert.match(templateLinks[0], />Download SVG template</);
     assert.doesNotMatch(templateLinks[0], /target=|new tab|Open size template/);
   }
   assert.match(html, /no custom page, theme, CSS or layout option/);

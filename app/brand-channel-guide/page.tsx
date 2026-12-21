@@ -23,22 +23,17 @@ export default function BrandChannelGuide() {
       <main className="brandSetupGuide">
         <header className="setupHero">
           <div className="setupHeroCopy">
-            <p className="setupEyebrow">THE BRAND CHANNEL HANDBOOK</p>
-            <h1>
-              Your brand.
-              <br />
-              Ready to watch.
-            </h1>
+            <h1>Set up your brand channel</h1>
             <p className="setupLead">
-              One consistent channel. Your identity, your films, your audience. Here’s what to
-              prepare before you open Studio.
+              What to prepare before you open Brand Studio: your brand details, three artwork files
+              and your films.
             </p>
             <div className="setupActions">
               <Link className="setupButton" href="/channel-studio">
-                Open Brand Studio <span aria-hidden="true">↗</span>
+                Open Brand Studio
               </Link>
               <a className="setupTextLink" href="#artwork">
-                Get the artwork sizes ↓
+                Get the artwork sizes
               </a>
             </div>
             <p className="setupHeroNote">
@@ -47,7 +42,6 @@ export default function BrandChannelGuide() {
           </div>
           <figure className="setupChannelPreview" aria-labelledby="setup-preview-caption">
             <div className="setupPreviewTop">
-              <span>YOUR CHANNEL</span>
               <span>ILLUSTRATIVE LAYOUT</span>
             </div>
             <div className="setupPreviewBanner">
@@ -71,9 +65,7 @@ export default function BrandChannelGuide() {
                     <path fill="#f6dda0" d="M4 7h1v12H4z" />
                   </svg>
                 </div>
-                <small>
-                  Official website <span aria-hidden="true">↗</span>
-                </small>
+                <small>Official website</small>
                 <span className="setupPreviewSocials">
                   <i aria-hidden="true" />
                   <i aria-hidden="true" />
@@ -87,9 +79,7 @@ export default function BrandChannelGuide() {
               <span>Stories</span>
               <span>Flares</span>
               <span>About</span>
-              <span>
-                Buy Now <span aria-hidden="true">↗</span>
-              </span>
+              <span>Buy Now</span>
             </div>
             <div className="setupPreviewFilms">
               <span className="setupPreviewLabel">Films · 16:9 (1920×1080 or exact multiple)</span>
@@ -142,8 +132,7 @@ export default function BrandChannelGuide() {
 
         <section className="setupSection setupProfile" id="profile">
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">01 / START WITH THE BASICS</p>
-            <h2>Make it unmistakably yours.</h2>
+            <h2>Brand details</h2>
             <p>
               In Brand Studio, open your channel’s Appearance area and save the Public channel
               profile.
@@ -187,8 +176,7 @@ export default function BrandChannelGuide() {
 
         <section className="setupSection" id="artwork">
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">02 / YOUR ARTWORK KIT</p>
-            <h2>Three files. One recognisable channel.</h2>
+            <h2>Artwork</h2>
             <p>
               Start with these required assets. Upload them in Appearance with a short description
               of what each image shows.
@@ -245,7 +233,7 @@ export default function BrandChannelGuide() {
                     href={channelArtworkTemplatePath(spec.slot)}
                     download={`tngo-${spec.slot.replaceAll("_", "-")}-template.svg`}
                   >
-                    Download SVG template <span aria-hidden="true">↓</span>
+                    Download SVG template
                     <span className="setupSrOnly"> for {artworkNames[spec.slot]}</span>
                   </a>
                 </div>
@@ -301,7 +289,7 @@ export default function BrandChannelGuide() {
                     href={channelArtworkTemplatePath(spec.slot)}
                     download={`tngo-${spec.slot.replaceAll("_", "-")}-template.svg`}
                   >
-                    Download SVG template <span aria-hidden="true">↓</span>
+                    Download SVG template
                     <span className="setupSrOnly"> for {spec.title}</span>
                   </a>
                 </article>
@@ -317,8 +305,7 @@ export default function BrandChannelGuide() {
 
         <section className="setupSection setupFilmSection" id="films">
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">03 / BUILD YOUR LIBRARY</p>
-            <h2>Give every film a reason to play.</h2>
+            <h2>Films</h2>
             <p>
               Upload landscape films in 16:9 (1920×1080 or an exact whole multiple). Films play in
               TngoPlayer across your brand channel and TNGO Watch once reviewed and published.
@@ -354,8 +341,7 @@ export default function BrandChannelGuide() {
           aria-labelledby="setup-optional-heading"
         >
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">CHANNEL SECTIONS</p>
-            <h2 id="setup-optional-heading">More of your brand, in the same layout.</h2>
+            <h2 id="setup-optional-heading">Stories, Flares and links</h2>
             <p>
               Only use genuine, approved material. Empty sections stay hidden on your public brand
               page.
@@ -392,8 +378,7 @@ export default function BrandChannelGuide() {
 
         <section className="setupSection setupShortForm" id="short-form">
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">PORTRAIT VIDEO / OPTIONAL</p>
-            <h2>Made for the vertical screen.</h2>
+            <h2>Vertical video (optional)</h2>
             <p>
               Give short demonstrations, announcements and highlights their own section. Choose up
               to three approved short-form videos; older selections stay in your public library.
@@ -440,14 +425,13 @@ export default function BrandChannelGuide() {
 
         <section className="setupSection setupPublish" id="publish">
           <div className="setupSectionHeading">
-            <p className="setupEyebrow">04 / THE FINAL REVIEW</p>
-            <h2>Check it. Approve it. Go live.</h2>
+            <h2>Review and publish</h2>
             <p>
               A TNGO owner reviews your saved profile, required artwork and official-channel
               disclosure before publishing. Films and social links have their own approval steps.
             </p>
             <Link className="setupButton" href="/channel-studio">
-              Continue in Brand Studio <span aria-hidden="true">↗</span>
+              Continue in Brand Studio
             </Link>
           </div>
           <div className="setupReviewCard">
@@ -469,12 +453,12 @@ export default function BrandChannelGuide() {
           </div>
         </section>
         <footer className="setupFooter">
-          <p>One standard, across every brand.</p>
+          <p>Every channel uses the same layout</p>
           <p>
             The layout, typography and navigation are fixed. There is no custom page, theme, CSS or
             layout option.
           </p>
-          <Link href="/brands">Explore the brand channels ↗</Link>
+          <Link href="/brands">See the brand channels</Link>
         </footer>
       </main>
     </>

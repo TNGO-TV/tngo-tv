@@ -29,8 +29,6 @@
   font-family: var(--ax-mono);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .wl-eyebrow::before {
@@ -126,8 +124,6 @@
   color: var(--ax-muted);
   font-family: var(--ax-mono);
   font-size: var(--text-xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .wl-meterCount {
@@ -339,8 +335,6 @@
   font-family: var(--ax-mono);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .wl-step[data-state="current"] .wl-stepState {
@@ -417,8 +411,6 @@
   font-family: var(--ax-mono);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .wl-price {

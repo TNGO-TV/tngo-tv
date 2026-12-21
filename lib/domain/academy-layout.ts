@@ -3,32 +3,27 @@ export const academyChannels = [
   {
     slug: "firearms-101",
     name: "Firearms 101",
-    description:
-      "Safe handling, storage, cleaning, range etiquette, and responsible ownership foundations.",
+    description: "Safe handling, storage, cleaning and range etiquette for new owners.",
   },
   {
     slug: "skills-and-training",
     name: "Skills and Training",
-    description:
-      "Structured live-fire benchmarks, grip mechanics, recoil management, and timed drills.",
+    description: "Grip, recoil control and timed live-fire drills.",
   },
   {
     slug: "gunsmith",
     name: "Gunsmith",
-    description:
-      "Armorer maintenance, barrel fitting, optic mounting, torque specs, and bench craft.",
+    description: "Maintenance, barrel fitting and mounting optics to the right torque.",
   },
   {
     slug: "sport-shooting",
     name: "Sport Shooting",
-    description:
-      "Precision rifle, practical pistol, 3-Gun, clay disciplines, and match stage strategy.",
+    description: "Precision rifle, practical pistol, 3-Gun and clays, and how to plan a stage.",
   },
   {
     slug: "advanced-skills",
     name: "Advanced Skills",
-    description:
-      "Long-range wind calls, positional barricades, movement mechanics, and high-speed transitions.",
+    description: "Long-range wind calls, shooting off barricades, movement and fast transitions.",
   },
 ] as const;
 export type AcademyChannelSlug = (typeof academyChannels)[number]["slug"];

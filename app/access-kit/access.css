@@ -89,8 +89,6 @@
   font-family: var(--ax-mono);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .ax-eyebrow::before {
@@ -391,7 +389,6 @@
   text-align: center;
   font-family: var(--ax-mono);
   font-size: 28px;
-  letter-spacing: 0.5em;
   padding-left: calc(16px + 0.5em);
 }
 
@@ -457,7 +454,6 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   transition:

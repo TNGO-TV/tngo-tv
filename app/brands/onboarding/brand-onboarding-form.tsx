@@ -406,9 +406,7 @@ export function BrandOnboardingForm() {
                       }
                     }}
                   />
-                  <strong>
-                    {banner ? `✓ Banner: ${banner.name}` : "Upload Hero Banner (16:9)"}
-                  </strong>
+                  <strong>{banner ? `Banner: ${banner.name}` : "Upload Hero Banner (16:9)"}</strong>
                   <p
                     style={{
                       margin: "6px 0 0",
@@ -436,7 +434,7 @@ export function BrandOnboardingForm() {
                       }
                     }}
                   />
-                  <strong>{logo ? `✓ Logo: ${logo.name}` : "Upload Horizontal Logo"}</strong>
+                  <strong>{logo ? `Logo: ${logo.name}` : "Upload Horizontal Logo"}</strong>
                   <p
                     style={{
                       margin: "6px 0 0",
@@ -470,7 +468,7 @@ export function BrandOnboardingForm() {
                   }}
                 />
                 <strong>
-                  {mark ? `✓ Mark: ${mark.name}` : "Optional: Square Avatar / Brand Mark"}
+                  {mark ? `Mark: ${mark.name}` : "Optional: Square Avatar / Brand Mark"}
                 </strong>
                 <p
                   style={{
@@ -626,7 +624,7 @@ export function BrandOnboardingForm() {
                 style={{ width: "100%", minHeight: 50, fontSize: 15 }}
                 disabled={busy}
               >
-                {busy ? "Uploading Brand Pack to TNGO Cloud…" : "Send Brand Pack to TNGO →"}
+                {busy ? "Uploading Brand Pack to TNGO Cloud…" : "Send Brand Pack to TNGO"}
               </button>
             </div>
           </div>

@@ -33,14 +33,14 @@ type StepKey =
   "platform" | "caliber" | "optic" | "muzzle" | "trigger" | "bipod" | "stock" | "finish";
 
 const STEPS: readonly { key: StepKey; label: string }[] = [
-  { key: "platform", label: "01 Platform" },
-  { key: "caliber", label: "02 Caliber" },
-  { key: "optic", label: "03 Optic" },
-  { key: "muzzle", label: "04 Muzzle" },
-  { key: "trigger", label: "05 Trigger" },
-  { key: "bipod", label: "06 Bipod" },
-  { key: "stock", label: "07 Stock" },
-  { key: "finish", label: "08 Cerakote" },
+  { key: "platform", label: "Platform" },
+  { key: "caliber", label: "Caliber" },
+  { key: "optic", label: "Optic" },
+  { key: "muzzle", label: "Muzzle" },
+  { key: "trigger", label: "Trigger" },
+  { key: "bipod", label: "Bipod" },
+  { key: "stock", label: "Stock" },
+  { key: "finish", label: "Cerakote" },
 ];
 
 function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
@@ -81,8 +81,8 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
         fontFamily="var(--body)"
         fontWeight="700"
       >
-        OVERALL LENGTH {payload.totalLengthIn}&quot; · BARREL {barrelLengthIn}&quot; · WEIGHT{" "}
-        {(payload.totalWeightOz / 16).toFixed(1)} LBS
+        Length {payload.totalLengthIn}&quot; · Barrel {barrelLengthIn}&quot; · Weight{" "}
+        {(payload.totalWeightOz / 16).toFixed(1)} lb
       </text>
 
       {/* Barrel */}
@@ -588,12 +588,10 @@ export function RifleConfigurator({
         <div className="tv-container">
           <div className="rc-heroRow">
             <div>
-              <p className="rc-eyebrow">SHOP.TNGO.TV // CUSTOM ARMORY STUDIO</p>
-              <h1 className="rc-h1">TNGO Rifle Configurator</h1>
+              <h1 className="rc-h1">Rifle builder</h1>
               <p className="rc-lede">
-                Spec your chassis, barrel, glass, muzzle device, trigger, and Cerakote finish with
-                live weight, length, and TNGO Member pricing — share your build code or jump
-                straight to matching gear.
+                Pick a platform, barrel, optic, trigger and finish, then share the build. This is a
+                planning tool. Weights and prices are estimates, and these rifles are not on sale.
               </p>
             </div>
             <div className="rc-presets" role="group" aria-label="Preset rifle builds">
@@ -631,10 +629,6 @@ export function RifleConfigurator({
                   <p className="rc-stageTitle">
                     {summary.platform.name} · {summary.finish.name} ({summary.finish.code})
                   </p>
-                  <span className="rc-playerPill">
-                    <span className="rc-playerDot" aria-hidden="true" />
-                    Interactive Blueprint · 3D Player Ready
-                  </span>
                 </div>
 
                 <div className="rc-stageCanvas" id="tngo-rifle-player-stage">
@@ -643,22 +637,18 @@ export function RifleConfigurator({
 
                 <div className="rc-telemetryBar">
                   <div className="rc-metric">
-                    <p className="rc-metricLabel">EST. WEIGHT</p>
+                    <p className="rc-metricLabel">Weight (est.)</p>
                     <p className="rc-metricVal">{summary.totalWeightLbs} lbs</p>
                   </div>
                   <div className="rc-metric">
-                    <p className="rc-metricLabel">OVERALL LENGTH</p>
+                    <p className="rc-metricLabel">Length</p>
                     <p className="rc-metricVal">{summary.totalLengthIn}&quot;</p>
                   </div>
                   <div className="rc-metric">
-                    <p className="rc-metricLabel">CALIBER</p>
+                    <p className="rc-metricLabel">Caliber</p>
                     <p className="rc-metricVal rc-metricValAccent">
                       {summary.caliber.caliberLabel}
                     </p>
-                  </div>
-                  <div className="rc-metric">
-                    <p className="rc-metricLabel">EFFECTIVE RANGE</p>
-                    <p className="rc-metricVal">{summary.effectiveRangeYd.toLocaleString()} yds</p>
                   </div>
                 </div>
               </div>
@@ -667,16 +657,14 @@ export function RifleConfigurator({
               <div className="rc-summaryCard">
                 <div className="rc-summaryHead">
                   <div>
-                    <p className="rc-eyebrow">COMPLETE BUILD ESTIMATE</p>
+                    <p className="rc-metricLabel">Estimated price</p>
                     <p className="rc-priceMain">{shopMoney(summary.totalPriceMinor, "usd")}</p>
                     <p className="rc-priceMember">
-                      TNGO Member Price:{" "}
-                      <strong>{shopMoney(summary.memberPriceMinor, "usd")}</strong> (10% off) · Earn{" "}
-                      <strong>+{summary.loyaltyPoints.toLocaleString()} Loyalty Points</strong>
+                      Member price <strong>{shopMoney(summary.memberPriceMinor, "usd")}</strong>
                     </p>
                   </div>
                   <Link href="/shop/ffl-guide" className="rc-btnSecondary">
-                    Preview State FFL Journey →
+                    How buying works
                   </Link>
                 </div>
 
@@ -723,13 +711,13 @@ export function RifleConfigurator({
                     onClick={() => void copyShareLink()}
                     className="rc-btnPrimary"
                   >
-                    Copy Shareable Build Link
+                    Copy link to this build
                   </button>
                   <button type="button" onClick={downloadSpecSheet} className="rc-btnSecondary">
-                    Download Spec Sheet
+                    Download spec sheet
                   </button>
                   <Link href="/shop/collections/firearms" className="rc-btnSecondary">
-                    Browse Firearms
+                    Firearms
                   </Link>
                   <Link href="/shop/collections/tngo-collabs" className="rc-btnSecondary">
                     TNGO Collabs
@@ -764,7 +752,7 @@ export function RifleConfigurator({
               <div className="rc-optionsWrap">
                 {activeStep === "platform" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Choose Your Base Platform</h2>
+                    <h2 className="rc-optionsHeading">Platform</h2>
                     {RIFLE_PLATFORMS.map((plat) => (
                       <button
                         key={plat.id}
@@ -787,7 +775,7 @@ export function RifleConfigurator({
 
                 {activeStep === "caliber" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Select Caliber &amp; Barrel Contour</h2>
+                    <h2 className="rc-optionsHeading">Caliber and barrel</h2>
                     {compatibleCalibers.map((part) => (
                       <button
                         key={part.id}
@@ -812,7 +800,7 @@ export function RifleConfigurator({
 
                 {activeStep === "optic" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Choose Optic &amp; Mount</h2>
+                    <h2 className="rc-optionsHeading">Optic and mount</h2>
                     {RIFLE_OPTICS.map((part) => (
                       <button
                         key={part.id}
@@ -837,7 +825,7 @@ export function RifleConfigurator({
 
                 {activeStep === "muzzle" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Select Muzzle Device</h2>
+                    <h2 className="rc-optionsHeading">Muzzle device</h2>
                     {RIFLE_MUZZLES.map((part) => (
                       <button
                         key={part.id}
@@ -862,7 +850,7 @@ export function RifleConfigurator({
 
                 {activeStep === "trigger" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Select Trigger Group</h2>
+                    <h2 className="rc-optionsHeading">Trigger</h2>
                     {RIFLE_TRIGGERS.map((part) => (
                       <button
                         key={part.id}
@@ -887,7 +875,7 @@ export function RifleConfigurator({
 
                 {activeStep === "bipod" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Bipod &amp; Forend Balance</h2>
+                    <h2 className="rc-optionsHeading">Bipod</h2>
                     {RIFLE_BIPODS.map((part) => (
                       <button
                         key={part.id}
@@ -912,7 +900,7 @@ export function RifleConfigurator({
 
                 {activeStep === "stock" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Select Buttstock &amp; Ergonomics</h2>
+                    <h2 className="rc-optionsHeading">Stock</h2>
                     {RIFLE_STOCKS.map((part) => (
                       <button
                         key={part.id}
@@ -937,7 +925,7 @@ export function RifleConfigurator({
 
                 {activeStep === "finish" ? (
                   <>
-                    <h2 className="rc-optionsHeading">Choose Custom Cerakote Finish</h2>
+                    <h2 className="rc-optionsHeading">Cerakote finish</h2>
                     <div className="rc-finishGrid">
                       {RIFLE_FINISHES.map((fin) => (
                         <button

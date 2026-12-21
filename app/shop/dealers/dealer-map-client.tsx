@@ -98,11 +98,10 @@ export function DealerMapClient({
     <main id="main-content" className="dm-page">
       <header className="dm-hero">
         <div className="tv-container">
-          <p className="dm-eyebrow">SHOP.TNGO.TV // NATIONWIDE FFL DIRECTORY</p>
-          <h1 className="dm-h1">Find Your Local FFL Dealer</h1>
+          <h1 className="dm-h1">Find a licensed dealer</h1>
           <p className="dm-lede">
-            Search licensed transfer dealers by ZIP code, city, state, or shop name. Pick your
-            preferred local FFL for smooth, tracked delivery — we verify their paperwork for you.
+            Firearms bought online are shipped to a licensed dealer (FFL), who completes the
+            transfer with you. Search by ZIP code, city, state or shop name.
           </p>
 
           <form
@@ -115,7 +114,7 @@ export function DealerMapClient({
             <input
               type="search"
               className="dm-input"
-              placeholder="Search ZIP code (e.g. 78701), city, or dealer name…"
+              placeholder="ZIP code, city or dealer name"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search FFL dealers by ZIP code, city, or name"
@@ -130,7 +129,7 @@ export function DealerMapClient({
                 void runSearch({ state: next });
               }}
             >
-              <option value="">All 50 US States</option>
+              <option value="">All states</option>
               {US_STATE_JOURNEYS.map((st) => (
                 <option key={st.code} value={st.code}>
                   {st.name} ({st.code})
@@ -147,10 +146,10 @@ export function DealerMapClient({
                   void runSearch({ onFile: next });
                 }}
               />
-              FFL On File Only
+              License on file
             </label>
             <button type="submit" className="dm-searchBtn" disabled={loading}>
-              {loading ? "Searching…" : "Search Dealers"}
+              {loading ? "Searching…" : "Search"}
             </button>
           </form>
         </div>
@@ -162,9 +161,11 @@ export function DealerMapClient({
             {/* INTERACTIVE US VECTOR + PIN MAP */}
             <div className="dm-mapCard">
               <div className="dm-mapHead">
-                <p className="dm-mapTitle">US FFL COVERAGE MAP · CLICK ANY STATE OR PIN</p>
+                <p className="dm-mapTitle">Choose a state</p>
                 <span className="dm-mapCount">
-                  {dealers.length} shown · {totalActive.toLocaleString()} active FFLs
+                  {totalActive > 0
+                    ? `${dealers.length} shown of ${totalActive.toLocaleString()} dealers`
+                    : null}
                 </span>
               </div>
               <div className="dm-mapCanvas">
@@ -241,14 +242,11 @@ export function DealerMapClient({
                       {selectedStateJourney.pickupDetail}
                     </>
                   ) : (
-                    <>
-                      Click any state on the map or search your ZIP code to inspect local FFLs and
-                      your state&apos;s pickup timeline.
-                    </>
+                    <>Choose a state to see its dealers and how pickup works there.</>
                   )}
                 </p>
                 <Link href="/shop/ffl-guide" className="dm-guideLink">
-                  Full State Journey →
+                  How buying works
                 </Link>
               </div>
             </div>
@@ -259,7 +257,7 @@ export function DealerMapClient({
                 <div className="dm-selectedBanner" role="status">
                   <div>
                     <p className="dm-selectedTitle">
-                      Selected FFL: {chosenDealer.dbaName || chosenDealer.businessName}
+                      Your dealer: {chosenDealer.dbaName || chosenDealer.businessName}
                     </p>
                     <p className="dm-selectedSub">
                       {chosenDealer.city}, {chosenDealer.state} {chosenDealer.zip} · Saved for
@@ -267,7 +265,7 @@ export function DealerMapClient({
                     </p>
                   </div>
                   <Link href="/shop" className="dm-btnDark inline-flex items-center no-underline">
-                    Continue Shopping →
+                    Back to the store
                   </Link>
                 </div>
               ) : null}
@@ -292,10 +290,10 @@ export function DealerMapClient({
                         </div>
                         <div className="dm-badges">
                           {dealer.preferred ? (
-                            <span className="dm-badgeLime">Preferred FFL</span>
+                            <span className="dm-badgeLime">Preferred</span>
                           ) : null}
                           {dealer.fflOnFile ? (
-                            <span className="dm-badgeLime">FFL On File</span>
+                            <span className="dm-badgeLime">License on file</span>
                           ) : (
                             <span className="dm-badgeNeutral">Type {dealer.licenseType}</span>
                           )}
@@ -317,7 +315,7 @@ export function DealerMapClient({
                             selectDealerForCheckout(dealer);
                           }}
                         >
-                          {isChosen ? "✓ Selected for Checkout" : "Select for Checkout"}
+                          {isChosen ? "Selected" : "Use this dealer"}
                         </button>
                         <button
                           type="button"
@@ -327,7 +325,7 @@ export function DealerMapClient({
                             openDirections(dealer);
                           }}
                         >
-                          Directions in Google Maps ↗
+                          Directions
                         </button>
                       </div>
                     </article>
@@ -336,14 +334,12 @@ export function DealerMapClient({
               ) : (
                 <div className="dm-emptyBox">
                   <h2 className="dm-emptyTitle">
-                    {totalActive === 0
-                      ? "Nationwide FFL Directory Ready"
-                      : "No matching dealers for that filter"}
+                    {totalActive === 0 ? "The dealer list is not loaded yet" : "No dealers match"}
                   </h2>
                   <p className="dm-emptyCopy">
                     {totalActive === 0
-                      ? "Our monthly ATF FFL directory is being loaded into the store. You can still browse all collections or preview your state's delivery journey below."
-                      : "Try clearing the state filter or searching by a 5-digit ZIP code or nearby city."}
+                      ? "Dealers will be listed here before the store opens. You can already see how pickup works in your state."
+                      : "Clear the state, or try a ZIP code or nearby city."}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-3">
                     {stateFilter || query || onFileOnly ? (
@@ -357,14 +353,14 @@ export function DealerMapClient({
                           void runSearch({ q: "", state: "", onFile: false });
                         }}
                       >
-                        Reset Filters
+                        Clear filters
                       </button>
                     ) : null}
                     <Link
                       href="/shop/ffl-guide"
                       className="dm-btnOutline inline-flex items-center no-underline"
                     >
-                      How FFL Delivery Works →
+                      How buying works
                     </Link>
                   </div>
                 </div>

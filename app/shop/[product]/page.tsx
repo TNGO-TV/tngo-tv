@@ -137,18 +137,16 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
         <div className="si-pdpTrustBanner">
           <div>
             <p className="si-pdpTrustTitle">
-              {product.requires_ffl
-                ? "Welcoming, Tracked Local FFL Delivery"
-                : "Direct-to-Door Insured Shipping"}
+              {product.requires_ffl ? "Ships to your dealer" : "Ships to your address"}
             </p>
             <p className="si-pdpTrustCopy">
               {product.requires_ffl
-                ? "Pick your preferred local dealer at checkout — we verify their FFL on file and track every step straight to pickup."
-                : "Ships straight to your door with full tracking, automatic TNGO Member savings, and Loyalty Points on every order."}
+                ? "Choose a licensed dealer (FFL) at checkout. They complete the background check and transfer."
+                : "No dealer visit is needed for this item."}
             </p>
           </div>
           <Link href="/shop/ffl-guide" className="si-pdpTrustLink">
-            Preview Your State&apos;s Journey →
+            See the steps for your state
           </Link>
         </div>
         <UpsellRail upsell={cms.upsell} products={products} excludeSlug={product.slug} />

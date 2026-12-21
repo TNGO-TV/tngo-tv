@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "../ui/glyph";
 import { useState, type ReactNode } from "react";
 import type { SocialProfile } from "../../lib/domain/social";
 import { socialApi, useSocialData } from "./social-data";
@@ -53,7 +54,7 @@ export function SocialStart({ step, children }: { step: 0 | 1 | 2; children: Rea
               data-state={index < step ? "done" : index === step ? "current" : "next"}
               aria-current={index === step ? "step" : undefined}
             >
-              <span aria-hidden="true">{index < step ? "✓" : index + 1}</span>
+              <span aria-hidden="true">{index < step ? <Glyph name="check" /> : index + 1}</span>
               {label}
             </li>
           ))}

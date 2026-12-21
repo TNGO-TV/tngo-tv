@@ -50,7 +50,7 @@ export function CheckoutFrame({ course }: { course: PublishedAcademyCourseDetail
               >
                 <CourseCover src={course.coverUrl} />
                 <div className="grid content-start gap-2">
-                  <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                  <span className="tv-mono text-xs font-semibold text-tv-lime">
                     {course.academyChannelName}
                   </span>
                   <strong className="text-lg text-white">{course.title}</strong>

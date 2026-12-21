@@ -97,9 +97,6 @@ export function EventSubmitForm({
   if (submitted) {
     return (
       <div className="mx-auto max-w-2xl border border-tv-lime/50 bg-tv-panel p-8 sm:p-10">
-        <p className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-lime">
-          EVENT DETAILS RECEIVED
-        </p>
         <h2 className="mt-2 text-3xl font-bold text-white">
           {eventName} is in our calendar queue.
         </h2>
@@ -137,15 +134,10 @@ export function EventSubmitForm({
     >
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
         <div>
-          <p className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-lime">
-            ORGANIZER EVENT SUBMISSION
-          </p>
-          <h2 className="mt-1 text-2xl font-bold text-white">Send Your Event Details to TNGO</h2>
+          <h2 className="mt-1 text-2xl font-bold text-white">Event details</h2>
         </div>
         <div className="inline-flex items-center gap-2 border border-tv-line bg-tv-ink px-3 py-1.5">
-          <span className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-muted">
-            Sponsored by
-          </span>
+          <span className="tv-mono text-xs font-bold text-tv-muted">Sponsored by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={SHOT_BONUS_SPONSOR.logo}
@@ -325,10 +317,10 @@ export function EventSubmitForm({
           href="/calendar"
           className="tv-mono text-xs text-tv-muted hover:text-white"
         >
-          ← Back to Event Calendar
+          Back to Event Calendar
         </Link>
         <button type="submit" disabled={busy} className="tv-btn-lime">
-          {busy ? "SUBMITTING…" : "SEND EVENT DETAILS TO TNGO"}
+          {busy ? "Sending…" : "Send event details"}
         </button>
       </div>
     </form>

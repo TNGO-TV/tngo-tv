@@ -2,8 +2,6 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--account-accent);
   margin: 0 0 12px;
 }
@@ -280,7 +278,6 @@
 .accountDeleteEyebrow {
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 .accountDeleteContent a {
   color: #111315;

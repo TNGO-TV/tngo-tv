@@ -107,16 +107,18 @@ export function autoGenerateProductSeo(input: {
   const pricePart =
     input.priceMinor && input.priceMinor > 0 ? ` ${formatMoneySimple(input.priceMinor)}` : "";
   const discount = input.memberDiscountPct ?? 10;
-  const memberPart =
-    discount > 0 ? ` — TNGO Members save ${discount}% and earn Loyalty Points.` : ".";
+  const memberPart = discount > 0 ? `. TNGO members save ${discount}%.` : ".";
   const shipPart = input.requiresFfl
-    ? " Smooth FFL transfer coordination."
-    : " Fast direct shipping from shop.tngo.tv.";
+    ? " Ships to a licensed dealer of your choice."
+    : " Available from the TNGO Store at shop.tngo.tv.";
 
   const rawDesc = (input.description ?? "").trim();
-  let seoDescription = rawDesc
-    ? `${rawDesc.slice(0, 105).trim()}${rawDesc.length > 105 ? "…" : ""}${memberPart}`
-    : `Shop ${brand ? `${brand} ` : ""}${title}${pricePart}${memberPart}${shipPart}`;
+  const opening = rawDesc
+    ? rawDesc.length > 105
+      ? `${rawDesc.slice(0, 105).trim()}…`
+      : rawDesc.replace(/\.$/, "")
+    : `Shop ${brand ? `${brand} ` : ""}${title}${pricePart}`;
+  let seoDescription = `${opening}${memberPart}${shipPart}`;
   if (seoDescription.length > 160) {
     seoDescription = `${seoDescription.slice(0, 157).trim()}…`;
   }

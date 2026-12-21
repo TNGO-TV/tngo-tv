@@ -1,11 +1,13 @@
 import React from "react";
 import type { Metadata } from "next";
-import { EVENT_CALENDAR_COPY } from "../../../lib/domain/calendar-2027";
 import { EventSubmitForm } from "./submit-form";
+
+const INTRO =
+  "Running a match, hunt, tournament or show? Send us the details. We check them, then add your event to the TNGO calendar.";
 
 export const metadata: Metadata = {
   title: "Submit an Event | TNGO.TV Event Calendar",
-  description: EVENT_CALENDAR_COPY,
+  description: INTRO,
   alternates: { canonical: "/calendar/submit" },
 };
 
@@ -24,13 +26,10 @@ export default async function CalendarSubmitPage({
     <main id="main-content" className="tv-surface tv-surface-light py-10 lg:py-16">
       <div className="tv-container">
         <div className="mx-auto mb-8 max-w-3xl">
-          <p className="tv-mono text-xs font-bold uppercase tracking-wider text-tv-lime">
-            TNGO.TV EVENT CALENDAR
-          </p>
           <h1 className="mt-2 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
-            List Your Event on TNGO
+            List your event
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-tv-muted">{EVENT_CALENDAR_COPY}</p>
+          <p className="mt-3 text-base leading-relaxed text-tv-muted">{INTRO}</p>
         </div>
 
         <EventSubmitForm initialOrg={initialOrg} invitedBy={invitedBy} />

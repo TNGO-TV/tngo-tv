@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import "./course-video.css";
 import { createAcademyResume, type ResumeStatus } from "../../lib/client/academy-resume";
 import { TngoPlayer, type TngoPlayerPhase } from "../player/tngo-player";
+import { Glyph } from "../ui/glyph";
 
 type Props = {
   endpoint?: string;
@@ -378,10 +379,10 @@ export function CourseVideo({
             <span className="acStudyStep" role="group" aria-label="Frame step">
               Frame
               <button type="button" onClick={() => step(-1)} aria-label="Previous frame">
-                ◂
+                <Glyph name="left" />
               </button>
               <button type="button" onClick={() => step(1)} aria-label="Next frame">
-                ▸
+                <Glyph name="right" />
               </button>
             </span>
             {chapters.length > 0 ? (

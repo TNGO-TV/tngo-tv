@@ -10,19 +10,16 @@ export const metadata: Metadata = {
 
 const BRAND_CAPABILITIES = [
   {
-    code: "01",
-    title: "Uncensored Official Channels",
-    body: "Host manufacturer product films, technical walkthroughs, and launch broadcasts without algorithmic black screens or takedowns.",
+    title: "A channel you run",
+    body: "Your product films, walkthroughs and launches on one page, under your name.",
   },
   {
-    code: "02",
-    title: "Embeddable TNGO Player",
-    body: "Drop your TNGO video catalog straight onto product pages with first-party verified human playback analytics.",
+    title: "Your films on your own site",
+    body: "Embed the TNGO player on your product pages and see how often each film is played.",
   },
   {
-    code: "03",
     title: "Brand Studio",
-    body: "Publish your films, artwork and Flares yourself, and reach verified adult shooters across the network.",
+    body: "Upload films, artwork and photo posts yourself. TNGO reviews them before they go live.",
   },
 ] as const;
 
@@ -49,23 +46,18 @@ export default async function BrandDirectoryPage() {
         <div className="tv-container">
           <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <div className="tv-mono flex items-center gap-2 text-sm font-semibold tracking-wider text-tv-lime">
-                <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                <span>OFFICIAL BRAND CHANNELS</span>
-              </div>
               <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
                 Brands
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
-                Explore verified firearms, optics, ammunition, and field gear manufacturers
-                broadcasting directly to adult shooters on TNGO.TV.
+                Films, product launches and manuals from the companies that make the gear.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a href="/brand-channel-guide" className="tv-btn-lime">
-                  Brand Channel Guide
+                  Start a channel
                 </a>
                 <a href="/watch" className="tv-btn-ghost">
-                  Watch Brand Films
+                  Watch brand films
                 </a>
               </div>
             </div>
@@ -98,9 +90,6 @@ export default async function BrandDirectoryPage() {
                       )}
                       <div className="flex items-center justify-between gap-2 p-3.5">
                         <span className="text-sm font-bold text-white">{brand.name}</span>
-                        <span className="tv-mono text-sm font-semibold text-tv-lime">
-                          Channel →
-                        </span>
                       </div>
                     </a>
                   ))}
@@ -122,12 +111,7 @@ export default async function BrandDirectoryPage() {
         <div className="tv-container">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
             <div>
-              <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
-                VERIFIED DIRECTORY
-              </p>
-              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-                Official Brand Channels
-              </h2>
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Channels</h2>
             </div>
             {brands.length > 0 ? (
               <span className="tv-mono border border-tv-line bg-tv-panel px-3 py-1 text-sm font-semibold text-tv-lime">
@@ -179,8 +163,7 @@ export default async function BrandDirectoryPage() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between border-t border-tv-line px-5 py-3">
-                    <span className="tv-mono text-sm text-tv-muted">BRAND CHANNEL</span>
-                    <span className="tv-mono text-sm font-semibold text-tv-lime">Open →</span>
+                    <span className="tv-mono text-sm font-semibold text-tv-lime">Open channel</span>
                   </div>
                 </a>
               ))}
@@ -195,7 +178,7 @@ export default async function BrandDirectoryPage() {
                     aria-hidden="true"
                   />
                   <div className="p-5">
-                    <p className="text-sm text-tv-muted">Verified brand channels appear here.</p>
+                    <p className="text-sm text-tv-muted">Brand channels appear here.</p>
                   </div>
                 </div>
               ))}
@@ -208,18 +191,14 @@ export default async function BrandDirectoryPage() {
       <section className="py-12 lg:py-16">
         <div className="tv-container">
           <div className="border-b border-tv-line pb-5">
-            <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
-              FOR MANUFACTURERS
-            </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Direct Distribution Built for Industry Brands
+              For manufacturers
             </h2>
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
             {BRAND_CAPABILITIES.map((item) => (
-              <article key={item.code} className="border border-tv-line bg-tv-panel p-6">
-                <span className="tv-mono text-sm font-semibold text-tv-lime">{item.code}</span>
+              <article key={item.title} className="border border-tv-line bg-tv-panel p-6">
                 <h3 className="mt-2 text-xl font-bold text-white">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.body}</p>
               </article>
@@ -228,15 +207,12 @@ export default async function BrandDirectoryPage() {
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-tv-line bg-tv-panel p-7">
             <div>
-              <p className="tv-mono text-sm font-semibold tracking-wider text-tv-lime">
-                OFFICIAL CHANNEL ONBOARDING
-              </p>
               <h3 className="mt-1.5 text-xl font-bold text-white">
-                Review Channel Requirements &amp; Embedding Specs
+                What you need to start a channel
               </h3>
             </div>
             <a href="/brand-channel-guide" className="tv-btn-lime">
-              Open Brand Channel Guide
+              Read the channel guide
             </a>
           </div>
         </div>

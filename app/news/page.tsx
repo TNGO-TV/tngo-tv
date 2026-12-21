@@ -97,7 +97,7 @@ export default async function NewsIndexPage() {
   const sideStories = feed.side.slice(0, 4);
 
   return (
-    <main id="main-content" className="tv-surface tv-surface-light">
+    <main id="main-content" className="calendarPage tv-surface tv-surface-light">
       {/* NEWSROOM DESK BAR */}
       <nav aria-label="TNGO Newsroom sections" className="nw-desk-bar">
         <div className="tv-container">
@@ -134,12 +134,8 @@ export default async function NewsIndexPage() {
         <div className="tv-container">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
-                <span>INDEPENDENT EDITORIAL DESK</span>
-              </div>
               <h1 className="mt-2 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">
-                TNGO Newsroom
+                TNGO News
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -173,7 +169,7 @@ export default async function NewsIndexPage() {
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-4 pt-6">
                     <div>
-                      <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                      <span className="tv-mono text-xs font-semibold text-tv-lime">
                         {seriesTitle(lead.series)}
                       </span>
                       <h2 className="mt-2 text-2xl font-bold leading-tight text-white group-hover:underline sm:text-3xl">
@@ -192,9 +188,7 @@ export default async function NewsIndexPage() {
 
             {/* Latest 4 Rail */}
             <div className="flex flex-col gap-5 lg:col-span-5">
-              <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-muted">
-                LATEST DISPATCHES
-              </div>
+              <div className="tv-mono text-xs font-semibold text-tv-muted">Latest</div>
               {sideStories.length > 0 ? (
                 <div className="flex flex-1 flex-col gap-3">
                   {sideStories.map((story) => (
@@ -218,7 +212,7 @@ export default async function NewsIndexPage() {
                         ) : null}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="tv-mono block text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                        <span className="tv-mono block text-xs font-semibold text-tv-lime">
                           {seriesTitle(story.series)}
                         </span>
                         <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:underline">
@@ -290,9 +284,6 @@ export default async function NewsIndexPage() {
         <div className="tv-container">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                COMPETITION SCHEDULE
-              </span>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
                 Sporting Calendar
               </h2>

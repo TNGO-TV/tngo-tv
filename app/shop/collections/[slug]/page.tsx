@@ -123,22 +123,12 @@ export default async function ShopCollectionPage({
               <span>{col.title}</span>
             </nav>
 
-            <p className="si-eyebrow">{col.eyebrow}</p>
             <h1 className="si-h1">{col.title}</h1>
             <p className="si-lede">{col.description}</p>
 
-            <div className="si-highlights">
-              {col.highlights.map((item) => (
-                <span key={item} className="si-highlightChip">
-                  <span className="si-highlightDot" aria-hidden="true" />
-                  {item}
-                </span>
-              ))}
-            </div>
-
             <nav className="si-pillNav" aria-label="Store collections">
               <Link href="/shop" className="si-pill" data-active="false">
-                All Store
+                All products
               </Link>
               {SHOP_COLLECTIONS.map((item) => (
                 <Link
@@ -151,13 +141,13 @@ export default async function ShopCollectionPage({
                 </Link>
               ))}
               <Link href="/shop/configurator" className="si-pill" data-active="false">
-                Rifle Configurator
+                Rifle builder
               </Link>
               <Link href="/shop/dealers" className="si-pill" data-active="false">
-                Dealer Map
+                Find a dealer
               </Link>
               <Link href="/shop/ffl-guide" className="si-pill" data-active="false">
-                How Buying &amp; FFL Works
+                How buying works
               </Link>
             </nav>
           </div>

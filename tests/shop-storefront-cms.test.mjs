@@ -41,7 +41,7 @@ test("shop_storefront_cms migration persists draft and published CMS state and s
 
   assert.equal(draftState.status, "draft");
   assert.equal(draftState.draft.hero.headline, "King of Precision Retail");
-  assert.equal(draftState.draft.hero.primaryCtaHref, "#catalogue");
+  assert.equal(draftState.draft.hero.primaryCtaHref, "#departments");
   assert.equal(draftState.draft.hero.imageUrl, "");
   assert.equal(draftState.draft.upsell.freeShippingThresholdMinor, 25000);
   // Public published state still returns defaults while unpublished

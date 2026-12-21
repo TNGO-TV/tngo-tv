@@ -180,7 +180,7 @@ export function StoreHomepage({
         const err = (await res.json().catch(() => ({}))) as { message?: string };
         throw new Error(err.message || "Could not add item to bag.");
       }
-      setBagNotice(`✓ Added ${product.title} to your bag.`);
+      setBagNotice(`Added ${product.title} to your bag.`);
     } catch (err) {
       setBagNotice((err as Error).message);
     } finally {
@@ -199,7 +199,7 @@ export function StoreHomepage({
               href={safeStoreHref(cms.announcement.ctaHref, "/sign-up")}
               className="sfLux-announceCta"
             >
-              {cms.announcement.ctaLabel} →
+              {cms.announcement.ctaLabel}
             </Link>
           ) : null}
         </div>
@@ -209,10 +209,10 @@ export function StoreHomepage({
       <header className="sfLux-hero">
         <div className="tv-container">
           <div className="sfLux-nav">
-            <span className="text-xs font-extrabold tracking-widest">TNGO STORE</span>
+            <span className="text-base font-bold">TNGO Store</span>
             <nav aria-label="Shop navigation">
               <a href="#catalogue" className="hover:underline">
-                Catalogue
+                Products
               </a>
               <a href="#departments" className="hover:underline">
                 Departments
@@ -221,13 +221,13 @@ export function StoreHomepage({
                 TNGO Collabs
               </Link>
               <Link href="/shop/configurator" className="hover:underline">
-                Rifle Configurator
+                Rifle builder
               </Link>
               <Link href="/shop/dealers" className="hover:underline">
-                Dealer Map
+                Find a dealer
               </Link>
               <Link href="/shop/ffl-guide" className="hover:underline">
-                How Buying Works
+                How buying works
               </Link>
             </nav>
             <div className="sfLux-accountLinks">
@@ -246,7 +246,7 @@ export function StoreHomepage({
                 {cms.hero.badgeText ? (
                   <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
                 ) : null}
-                <p className="sfLux-heroKicker">{cms.hero.kicker}</p>
+                {cms.hero.kicker ? <p className="sfLux-heroKicker">{cms.hero.kicker}</p> : null}
                 <h1 className="sfLux-heroTitle">{cms.hero.headline}</h1>
               </div>
               <div>
@@ -291,7 +291,7 @@ export function StoreHomepage({
         <section id="departments" className="sfLux-section">
           <div className="tv-container">
             <div className="sfLux-sectionHead">
-              <h2 className="sfLux-h2">Shop by Category</h2>
+              <h2 className="sfLux-h2">Departments</h2>
               {query || collection === "tngo-collabs" ? (
                 <Link href="/shop#catalogue" className="sfLux-btnOutline">
                   Reset Filter
@@ -348,7 +348,9 @@ export function StoreHomepage({
           <div className="tv-container">
             <div className="sfLux-sectionHead">
               <div>
-                <p className="sfLux-eyebrow">{cms.featuredShelf.eyebrow}</p>
+                {cms.featuredShelf.eyebrow ? (
+                  <p className="sfLux-eyebrow">{cms.featuredShelf.eyebrow}</p>
+                ) : null}
                 <h2 className="sfLux-h2">{cms.featuredShelf.title}</h2>
                 {cms.featuredShelf.subtitle ? (
                   <p className="mt-1 text-sm text-[#4A4F55]">{cms.featuredShelf.subtitle}</p>
@@ -358,7 +360,7 @@ export function StoreHomepage({
                 <div role="status" className="text-xs font-bold text-[#111315]">
                   {bagNotice}{" "}
                   <Link href="/shop/cart" className="underline">
-                    View Bag →
+                    View Bag
                   </Link>
                 </div>
               ) : null}
@@ -385,25 +387,27 @@ export function StoreHomepage({
           <div className="tv-container">
             <div className="sfLux-heroGrid" data-media={Boolean(cms.collabs.imageUrl)}>
               <div>
-                <p className="text-xs font-bold tracking-widest text-[#C6D92C]">
-                  {cms.collabs.eyebrow}
-                </p>
+                {cms.collabs.eyebrow ? (
+                  <p className="text-xs font-bold text-[#C6D92C]">{cms.collabs.eyebrow}</p>
+                ) : null}
                 <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                   {cms.collabs.headline}
                 </h2>
                 <p className="mt-4 max-w-xl text-base leading-relaxed text-[#FFFFFF]">
                   {cms.collabs.body}
                 </p>
-                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-                  {cms.collabs.tags.map((tag) => (
-                    <span key={tag} className="text-xs font-bold uppercase tracking-wider">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                {cms.collabs.tags.length > 0 ? (
+                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                    {cms.collabs.tags.map((tag) => (
+                      <span key={tag} className="text-xs font-bold">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="mt-7">
-                  <Link href="/shop?collection=tngo-collabs#catalogue" className="sfLux-btnDark">
-                    {cms.collabs.ctaLabel} →
+                  <Link href="/shop/collections/tngo-collabs" className="sfLux-btnDark">
+                    {cms.collabs.ctaLabel}
                   </Link>
                 </div>
               </div>
@@ -428,13 +432,12 @@ export function StoreHomepage({
         <div className="tv-container">
           <div className="sfLux-sectionHead">
             <div>
-              <p className="sfLux-eyebrow">COMPLETE INVENTORY</p>
               <h2 className="sfLux-h2">
                 {collection === "tngo-collabs"
-                  ? "TNGO Collabs Collection"
+                  ? "TNGO Collabs"
                   : query
                     ? `Search: "${query}"`
-                    : "All Gear & Hardware"}
+                    : "All products"}
               </h2>
             </div>
           </div>
@@ -457,14 +460,13 @@ export function StoreHomepage({
         </div>
       </section>
 
-      {/* 7B. INTERACTIVE STATE-AWARE BUYER JOURNEY */}
+      {/* 7B. HOW AN ORDER REACHES YOU, BY STATE */}
       <BuyerJourney defaultState="TX" showGuideLink={true} />
 
       {/* 8. TRUST STANDARDS */}
       <section className="storeStandards" aria-label="TNGO Store standards">
         {cms.standards.map((std) => (
           <div key={std.number} className="storeStandard">
-            <span className="storeStandardNum">{std.number}</span>
             <strong>{std.title}</strong>
             <span>{std.body}</span>
           </div>
@@ -493,13 +495,13 @@ export function StoreHomepage({
             <div className="sfLux-modalBody">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="sfLux-cardBrand">{quickViewProduct.brand || "TNGO STORE"}</span>
+                  <span className="sfLux-cardBrand">{quickViewProduct.brand || "TNGO Store"}</span>
                   <button
                     type="button"
                     onClick={() => setQuickViewProduct(null)}
                     className="text-xs font-bold text-[#111315]"
                   >
-                    CLOSE ✕
+                    Close
                   </button>
                 </div>
                 <h3 className="mt-2 text-2xl font-extrabold text-[#111315]">
@@ -528,8 +530,7 @@ export function StoreHomepage({
                 </p>
                 {quickViewProduct.requires_ffl ? (
                   <p className="mt-3 bg-[#F6F7F8] p-3 text-xs text-[#111315]">
-                    <strong>Welcoming FFL Coordination:</strong> Ships safely to your preferred
-                    local licensed FFL dealer.
+                    This item ships to a licensed dealer of your choice, who completes the transfer.
                   </p>
                 ) : null}
               </div>
@@ -547,7 +548,7 @@ export function StoreHomepage({
                   href={`/shop/${encodeURIComponent(quickViewProduct.slug)}`}
                   className="sfLux-btnOutline w-full"
                 >
-                  View Full Specs &amp; Details →
+                  Full details
                 </Link>
               </div>
             </div>

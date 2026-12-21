@@ -56,8 +56,7 @@ test("app styles and inline UI respect the locked TNGO palette and typography", 
   const failures = [];
   for (const name of await readdir(app, { recursive: true })) {
     const file = name.split(path.sep).join("/");
-    // Remove the shop exclusion when the parallel Store rebuild merges.
-    if (file.startsWith("shop/") || !/\.(css|tsx)$/.test(file)) continue;
+    if (!/\.(css|tsx)$/.test(file)) continue;
     const source = await readFile(path.join(app, name), "utf8");
     const hits = violations(source);
     if (hits.length) failures.push(`app/${file}: ${[...new Set(hits)].join(", ")}`);
@@ -99,4 +98,69 @@ test("palette guard detects variants, inline styles and token-based glows", () =
     ),
     [],
   );
+});
+
+// Internal tools keep their own look, and the homepage is the founder's to change.
+const internal = ["studio/", "brand-studio/", "course-studio/", "shop/cms/"];
+const homepage = ["homepage/", "homepage-view.tsx", "homepage-partner-slot.tsx"];
+const sharedLegacyCss = new Set([
+  "globals.css",
+  "v11.css",
+  "broadcast.css",
+  "brand-typography.css",
+  "site-header.css",
+  "ui/kit.css",
+  "legal/legal.css",
+  "calendar/calendar-showcase.css",
+]);
+
+const withoutComments = (source) =>
+  source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
+// Barlow has none of these characters, so each one is drawn in a different fallback typeface.
+const fallbackGlyph =
+  /[\u2190-\u21ff\u2300-\u23ff\u25a0-\u25ff\u2600-\u27bf\u2b00-\u2bff\u{1f300}-\u{1faff}]/gu;
+
+function typeViolations(source, css) {
+  const clean = withoutComments(source);
+  const hits = [...clean.matchAll(fallbackGlyph)].map(([glyph]) => `symbol ${glyph}`);
+  if (css) {
+    if (/text-transform:\s*uppercase/.test(clean)) hits.push("forced capitals");
+    if (/letter-spacing:\s*(?:0?\.\d*[1-9]\d*|[1-9][\d.]*)(?:em|px|rem)/.test(clean))
+      hits.push("wide letter-spacing");
+    for (const [, blur] of clean.matchAll(/text-shadow:\s*\S+\s+\S+\s+([\d.]+)px/g))
+      if (Number(blur) > 4) hits.push("text glow");
+  } else if (/(?<=["'\s])(?:uppercase|tracking-(?:wide|wider|widest))(?=["'\s])/.test(clean)) {
+    hits.push("spaced capitals");
+  }
+  return hits;
+}
+
+test("public pages set type in Barlow alone, without symbol fallbacks or spaced capitals", async () => {
+  const failures = [];
+  for (const name of await readdir(app, { recursive: true })) {
+    const file = name.split(path.sep).join("/");
+    if (!/\.(css|tsx)$/.test(file)) continue;
+    if ([...internal, ...homepage].some((prefix) => file.startsWith(prefix))) continue;
+    if (sharedLegacyCss.has(file)) continue;
+    const hits = typeViolations(
+      await readFile(path.join(app, name), "utf8"),
+      file.endsWith(".css"),
+    );
+    if (hits.length) failures.push(`app/${file}: ${[...new Set(hits)].join(", ")}`);
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("type guard detects symbol characters, spaced capitals and text glows", () => {
+  for (const sample of ["Open →", "Site ↗", "✓ Saved", "▶", 'className="text-xs uppercase"'])
+    assert.ok(typeViolations(sample, false).length, sample);
+  for (const sample of [
+    'content: "✓";',
+    "text-transform: uppercase;",
+    "letter-spacing: 0.12em;",
+    "text-shadow: 0 4px 32px #000;",
+  ])
+    assert.ok(typeViolations(sample, true).length, sample);
+  assert.deepEqual(typeViolations("letter-spacing: -0.02em; /* a → b */", true), []);
 });

@@ -1,4 +1,5 @@
 import "./short-form.css";
+import { Glyph } from "../ui/glyph";
 
 type ShortFormCard = {
   id: string;
@@ -72,7 +73,7 @@ export function ShortFormRail({
                 </div>
               )}
               <span className="shortFormPlayCue" aria-hidden="true">
-                ▶
+                <Glyph name="play" />
               </span>
             </div>
             <h3>{item.title}</h3>

@@ -19,43 +19,36 @@ export const dynamic = "force-dynamic";
 
 const CREATOR_PILLARS = [
   {
-    code: "01",
-    title: "100% IP Ownership",
-    body: "Your films, stories, flares, and audience stay permanently yours. Publish on TNGO without signing away your catalog.",
+    title: "You keep your work",
+    body: "Publishing on TNGO does not transfer ownership of your films, Stories or Flares.",
   },
   {
-    code: "02",
-    title: "Clear Creator Income",
-    body: "Transparent performance and settlement reporting backed by real verified human views—no opaque black-box deductions.",
+    title: "You can see what you earned",
+    body: "Views and income are listed in your studio, with statements you can check.",
   },
   {
-    code: "03",
-    title: "Zero Strikes or Shadowbans",
-    body: "Built around shooting sports, builders, instructors, and outdoor filmmakers without sudden algorithmic takedowns.",
+    title: "Firearms are the point",
+    body: "TNGO is for match shooters, builders, instructors and hunters. Gun content belongs here.",
   },
 ] as const;
 
 const WORKFLOW_STEPS = [
   {
-    code: "01",
-    title: "Create Your Channel",
-    body: "Sign up with your verified TNGO account, reserve your channel handle, and complete creator onboarding.",
+    title: "Set up your channel",
+    body: "Join TNGO, choose your channel name and finish creator sign-up.",
   },
   {
-    code: "02",
-    title: "Publish Across Three Formats",
-    body: "Release widescreen Films, vertical Video Stories, and static photo Flares from one Creator Studio.",
+    title: "Publish",
+    body: "Post Films in widescreen, Stories in vertical video and Flares as photos, all from one studio.",
   },
   {
-    code: "03",
-    title: "Track Verified Views & Income",
-    body: "Review real human watch-time analytics and clear creator income statements inside your studio dashboard.",
+    title: "Check the numbers",
+    body: "Your studio shows views, watch time and income statements.",
   },
 ] as const;
 
 function CreatorMediaRow({
   id,
-  kicker,
   title,
   kind,
   aspectClass,
@@ -64,7 +57,6 @@ function CreatorMediaRow({
   moreLabel,
 }: {
   id: string;
-  kicker: string;
   title: string;
   kind: "film" | "story" | "flare";
   aspectClass: string;
@@ -79,7 +71,6 @@ function CreatorMediaRow({
       <div className="tv-container">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
           <div>
-            <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">{kicker}</p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {title}
             </h2>
@@ -154,24 +145,19 @@ export default async function CreatorsPage() {
           <div className="tv-container">
             <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
-                <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                  <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                  <span>TNGO CREATORS · INDEPENDENT CHANNELS</span>
-                </div>
                 <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
-                  Own Your Catalog.{" "}
-                  <span className="block text-tv-lime">Earn From Real Verified Views.</span>
+                  Make films for shooters
                 </h1>
                 <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
-                  Publish firearms education, range breakdowns, builds, and field films directly to
-                  verified adult shooters—with 100% IP ownership and clear income reporting.
+                  Publish training, builds, match footage and hunting films on TNGO. You keep
+                  ownership of everything you make.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link prefetch={false} href={CREATOR_SIGN_UP_PATH} className="tv-btn-lime">
                     Become a creator
                   </Link>
                   <Link prefetch={false} href="/watch" className="tv-btn-ghost">
-                    Watch Creator Films
+                    Watch films
                   </Link>
                 </div>
               </div>
@@ -192,17 +178,13 @@ export default async function CreatorsPage() {
         <section className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
           <div className="tv-container">
             <div className="border-b border-tv-line pb-5">
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                CREATOR STANDARD
-              </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Built Around Independent Filmmakers &amp; Educators
+                What you get
               </h2>
             </div>
             <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {CREATOR_PILLARS.map((pillar) => (
-                <article key={pillar.code} className="border border-tv-line bg-tv-panel p-6">
-                  <span className="tv-mono text-xs font-semibold text-tv-lime">{pillar.code}</span>
+                <article key={pillar.title} className="border border-tv-line bg-tv-panel p-6">
                   <h3 className="mt-2 text-xl font-bold text-white">{pillar.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">{pillar.body}</p>
                 </article>
@@ -214,52 +196,48 @@ export default async function CreatorsPage() {
         {/* 3. PUBLISHED CREATOR FORMAT ROWS */}
         <CreatorMediaRow
           id="creator-films"
-          kicker="WIDESCREEN BROADCAST"
+
           title="Films"
           kind="film"
           aspectClass="aspect-video"
           items={rows.films}
           moreHref="/watch"
-          moreLabel="Open Watch →"
+          moreLabel="All films"
         />
 
         <CreatorMediaRow
           id="creator-stories"
-          kicker="VERTICAL VIDEO"
+
           title="Stories"
           kind="story"
           aspectClass="aspect-[9/16]"
           items={rows.stories}
           moreHref="/social/stories"
-          moreLabel="Stories on Social →"
+          moreLabel="All Stories"
         />
 
         <CreatorMediaRow
           id="creator-flares"
-          kicker="STATIC PHOTO POSTS"
+
           title="Flares"
           kind="flare"
           aspectClass="aspect-[4/5]"
           items={rows.flares}
           moreHref="/social"
-          moreLabel="Flares on Social →"
+          moreLabel="All Flares"
         />
 
         {/* 4. THREE-STEP CATALOG WORKFLOW */}
         <section className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
           <div className="tv-container">
             <div className="border-b border-tv-line pb-5">
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                HOW CREATOR CHANNELS WORK
-              </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                From Channel Setup to Clear Income
+                How it works
               </h2>
             </div>
             <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {WORKFLOW_STEPS.map((step) => (
-                <div key={step.code} className="border border-tv-line bg-tv-panel p-6">
-                  <span className="tv-mono text-xs font-semibold text-tv-lime">{step.code}</span>
+                <div key={step.title} className="border border-tv-line bg-tv-panel p-6">
                   <h3 className="mt-2 text-lg font-bold text-white">{step.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">{step.body}</p>
                 </div>
@@ -273,15 +251,11 @@ export default async function CreatorsPage() {
           <div className="tv-container">
             <div className="grid grid-cols-1 gap-6 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
               <div className="lg:col-span-8">
-                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  START YOUR CHANNEL
-                </p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Bring Your Films, Stories &amp; Flares to TNGO.TV
+                  Start your channel
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                  Complete verified creator onboarding to open your channel studio and begin
-                  publishing directly to real adult members.
+                  Sign up as a creator and we will open your studio.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">

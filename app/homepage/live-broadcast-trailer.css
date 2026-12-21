@@ -246,3 +246,9 @@
     width: 100%;
   }
 }
+
+/* Shooting sports page: plain labels. The homepage does not use this class. */
+.lbt-sectionPlain :is(.lbt-soundBtn, .lbt-barMeta) {
+  letter-spacing: normal;
+  text-transform: none;
+}

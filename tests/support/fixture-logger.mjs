@@ -71,9 +71,17 @@ function withD1Changes(source) {
     : source;
 }
 
+// The same applies to the shared SVG marks from app/ui/glyph.tsx. The stub keeps the name visible.
+function withGlyph(source) {
+  const factory = /\b([\w.]+)\(Glyph\b/.exec(source)?.[1];
+  return factory && !/(?:const|function|import)[^;(]*\bGlyph\b/.test(source)
+    ? `const Glyph = ({ name }) => ${factory}("svg", { "data-glyph": name, "aria-hidden": "true" });\n${source}`
+    : source;
+}
+
 export function transpileFixture(source, options) {
   const output = ts.transpileModule(source, options);
-  output.outputText = withFixtureLogger(output.outputText);
+  output.outputText = withFixtureLogger(withGlyph(output.outputText));
   return output;
 }
 

@@ -23,8 +23,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 .sportsHeroTitle {
   margin: 0;
@@ -122,8 +120,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .sportsItemCard h3 {
   margin: 0;

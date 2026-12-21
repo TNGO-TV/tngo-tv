@@ -124,24 +124,18 @@ function SignedInAccount({ returnTo }: { returnTo: string }) {
       <div className="accountDestinations">
         <a href="/academy/library">
           <span className="accountEyebrow">Academy</span>
-          <strong>
-            My learning <span aria-hidden="true">↗</span>
-          </strong>
+          <strong>My learning</strong>
           <span>Continue your courses, lessons and private notes.</span>
         </a>
         <a href="/account/community">
           <span className="accountEyebrow">Community</span>
-          <strong>
-            Your profile <span aria-hidden="true">↗</span>
-          </strong>
+          <strong>Your profile</strong>
           <span>Manage your display name and interests.</span>
         </a>
         {canPairTv ? (
           <a href="/activate">
             <span className="accountEyebrow">Account &amp; devices</span>
-            <strong>
-              Pair a TV <span aria-hidden="true">↗</span>
-            </strong>
+            <strong>Pair a TV</strong>
             <span>Enter the code shown on your TV to link it.</span>
           </a>
         ) : (
@@ -183,7 +177,7 @@ function SignedInAccount({ returnTo }: { returnTo: string }) {
           <div className="accountChoices">
             {currentAccess.workspaces.map((workspace) => (
               <a key={workspace.href} className="accountSecondary" href={workspace.href}>
-                {workspace.label} <span aria-hidden="true">→</span>
+                {workspace.label}
               </a>
             ))}
           </div>
@@ -283,7 +277,6 @@ function SignedAccountNavigation() {
     );
   return (
     <a className="accountVisibleName ph-mask" href="/account" aria-label="Your TNGO account">
-      <span aria-hidden="true">● </span>
       {user.firstName || "My account"}
     </a>
   );
@@ -564,7 +557,7 @@ function TriggerSwitchAccount({ className, returnTo }: { className: string; retu
           }
         }}
       >
-        Switch account <b>→</b>
+        Switch account
       </a>
       {error && <p role="alert">{error}</p>}
     </>
@@ -586,7 +579,7 @@ export function SwitchAccountLink({
       className={className}
       href={`/signout-with-chatgpt?return_to=${encodeURIComponent(safeAccountReturnTo(returnTo))}`}
     >
-      Switch account <b>→</b>
+      Switch account
     </a>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { PublicWatchFilm } from "../../lib/server/public-watch-film";
 import { FilmPlayer } from "./film-player";
+import { Glyph } from "../ui/glyph";
 
 export function StoryViewer({ film }: { film: PublicWatchFilm }) {
   const [queue, setQueue] = useState<{ id: string; watchPagePath: string }[]>([]);
@@ -125,7 +126,7 @@ export function StoryViewer({ film }: { film: PublicWatchFilm }) {
           aria-label="Previous Story"
           data-tv-focus=""
         >
-          ↑
+          <Glyph name="up" />
         </button>
       ) : null}
       {next ? (
@@ -135,7 +136,7 @@ export function StoryViewer({ film }: { film: PublicWatchFilm }) {
           aria-label="Next Story"
           data-tv-focus=""
         >
-          ↓
+          <Glyph name="down" />
         </button>
       ) : null}
     </section>

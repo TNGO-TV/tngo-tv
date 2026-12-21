@@ -76,7 +76,7 @@ function AccountHub({ view }: { view: View }) {
             <p>{item.detail}</p>
             <div className="execActions">
               <Link href={item.href} aria-label={item.label}>
-                Open {item.label} →
+                Open {item.label}
               </Link>
             </div>
           </section>

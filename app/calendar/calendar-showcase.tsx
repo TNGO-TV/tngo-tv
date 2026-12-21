@@ -11,6 +11,7 @@ import {
   SHOT_BONUS_SPONSOR,
   type MasterCalendarEvent,
 } from "../../lib/domain/calendar-2027";
+import { Glyph } from "../ui/glyph";
 import "./calendar-showcase.css";
 
 type FilterTab = "beta" | "2027-01" | "2027-02" | "all-2027";
@@ -80,7 +81,7 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
               className="calShow-orgSiteLink"
               onClick={() => openExternal(group.organizerUrl)}
             >
-              Official Site ↗
+              Official Site <Glyph name="out" />
             </button>
           </div>
         </div>
@@ -120,7 +121,7 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
                   className="calShow-blockBtn"
                   onClick={() => openExternal(event.organizerUrl)}
                 >
-                  Event Info ↗
+                  Event Info <Glyph name="out" />
                 </button>
                 <button
                   type="button"
@@ -165,10 +166,10 @@ function EventHighlights() {
       <div className="calShow-featuredHead">
         <h3>Event Highlights</h3>
         <button type="button" aria-label="Previous event" onClick={() => move(-1)}>
-          ←
+          <Glyph name="left" />
         </button>
         <button type="button" aria-label="Next event" onClick={() => move(1)}>
-          →
+          <Glyph name="right" />
         </button>
       </div>
       <div className="calShow-highlightRail" ref={rail}>
@@ -314,7 +315,9 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
             <div className="calShow-headerMain">
               <div className="calShow-headerTop">
                 <div className="calShow-sponsor">
-                  <span className="calShow-sponsorLabel">SPONSORED BY</span>
+                  <span className="calShow-sponsorLabel">
+                    {mode === "page" ? "Sponsored by" : "SPONSORED BY"}
+                  </span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={SHOT_BONUS_SPONSOR.logo}
@@ -330,7 +333,11 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
               ) : (
                 <h2 className="calShow-titleHome">2027 Event Calendar</h2>
               )}
-              <p className="calShow-copy">{EVENT_CALENDAR_COPY}</p>
+              <p className="calShow-copy">
+                {mode === "page"
+                  ? "Shooting matches, hunts, fishing tournaments and trade shows for 2027. If yours is missing, send it to us."
+                  : EVENT_CALENDAR_COPY}
+              </p>
             </div>
 
             <div className="calShow-headerCtas">
@@ -506,7 +513,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
               {inviteOpen ? "Close Organizer Invite" : "Invite a Club or Match Director"}
             </button>
             <Link prefetch={false} href="/calendar" className="tv-btn-lime">
-              Full 2027 Calendar ({MASTER_CALENDAR_2027_EVENTS.length}) →
+              Full 2027 Calendar ({MASTER_CALENDAR_2027_EVENTS.length}) <Glyph name="right" />
             </Link>
           </div>
         </div>
@@ -517,17 +524,14 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
         <div id="invite" className="calShow-inviteBox">
           <div className="calShow-inviteHead">
             <div className="calShow-inviteIntro">
-              <p className="calShow-inviteEyebrow">INVITE A CLUB, RANGE OR MATCH DIRECTOR</p>
-              <h3 className="calShow-inviteTitle">
-                Send a match director or show organizer a free listing invite.
-              </h3>
+              <h3 className="calShow-inviteTitle">Know a match we should list?</h3>
               <p className="calShow-inviteDesc">
-                TNGO.TV sends one clean email with a direct 2-minute submission link so their 2027
-                matches, expos, or range days appear on the calendar.
+                Send the organizer an invite. They get one email with a link to add their match,
+                show or range day. Listing is free.
               </p>
             </div>
             <button type="button" onClick={() => void copyFormLink()} className="calShow-copyBtn">
-              {copiedLink ? "✓ Form Link Copied" : "Copy Form Link"}
+              {copiedLink ? "Form link copied" : "Copy Form Link"}
             </button>
           </div>
 
@@ -591,7 +595,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
 
             <div className="calShow-fieldAction">
               <button type="submit" disabled={busy} className="calShow-submitBtn">
-                {busy ? "Sending Invite…" : "Send Listing Invite →"}
+                {busy ? "Sending Invite…" : "Send Listing Invite"}
               </button>
             </div>
           </form>
@@ -610,7 +614,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
                   onClick={() => openExternal(fallbackMailto)}
                   className="calShow-feedbackLink"
                 >
-                  Open in Email App ↗
+                  Open in Email App
                 </button>
               ) : null}
             </div>

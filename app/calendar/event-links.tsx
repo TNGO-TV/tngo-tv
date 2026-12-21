@@ -16,7 +16,7 @@ export function EventLinks({ event }: { event: CalendarEvent }) {
     <div className="flex flex-wrap gap-3">
       {event.link && (
         <PublicAnchor className="tv-btn-ghost" href={event.link} section="event_calendar">
-          Official Match Information ↗
+          Official Match Information
         </PublicAnchor>
       )}
       {event.organizerUrl && (
@@ -27,7 +27,7 @@ export function EventLinks({ event }: { event: CalendarEvent }) {
           section="event_calendar"
           entityName={event.organizerName || undefined}
         >
-          {event.organizerName || "Organizer website"} ↗
+          {event.organizerName || "Organizer website"}
         </PublicAnchor>
       )}
       {event.registrationUrl && (
@@ -38,7 +38,7 @@ export function EventLinks({ event }: { event: CalendarEvent }) {
           linkType="event_registration"
           {...eventIdentity}
         >
-          Register ↗
+          Register
         </PublicAnchor>
       )}
       {directions && (
@@ -49,7 +49,7 @@ export function EventLinks({ event }: { event: CalendarEvent }) {
           linkType="google_maps"
           {...eventIdentity}
         >
-          Directions ↗
+          Directions
         </PublicAnchor>
       )}
     </div>

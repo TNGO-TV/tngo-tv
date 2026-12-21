@@ -979,3 +979,26 @@
 .tv-surface-light .calShow-feedbackLink {
   color: #111315;
 }
+
+/* The Calendar page uses plain labels. The homepage keeps its own version of this block. */
+.calendarPage
+  :is(
+    .calShow-sponsorLabel,
+    .calShow-marqueeEyebrow,
+    .calShow-schedCount,
+    .calShow-highlight span,
+    .calShow-orgCount,
+    .calShow-orgSiteLink,
+    .calShow-datePrimary,
+    .calShow-dateYear,
+    .calShow-fixtureStatus,
+    .calShow-blockBtn,
+    .calShow-inviteEyebrow
+  ) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+.calendarPage .calShow-marqueeWrap .calShow-marqueeEyebrow {
+  letter-spacing: normal;
+  text-transform: none;
+}

@@ -62,7 +62,6 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 80% 70% at 75% 25%, transparent 0%, rgb(11 12 14 / 0.55) 100%),
     linear-gradient(
       90deg,
       rgb(11 12 14 / 0.96) 0%,
@@ -87,8 +86,6 @@
   font-family: var(--font-tv-mono);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 .wxHeroEyebrow span:nth-child(n + 2) {
   color: #ffffff;
@@ -101,7 +98,6 @@
   letter-spacing: -0.03em;
   line-height: 0.96;
   overflow-wrap: anywhere;
-  text-shadow: 0 4px 32px rgb(0 0 0 / 0.55);
 }
 .wxHeroLede {
   display: -webkit-box;
@@ -153,9 +149,8 @@
 }
 .wxHeroChannel {
   border: 1px solid rgb(255 255 255 / 0.24);
-  background: rgb(20 22 25 / 0.65);
+  background: #111315;
   color: #ffffff;
-  backdrop-filter: blur(12px);
 }
 .wxHeroChannel:hover {
   border-color: rgb(255 255 255 / 0.65);
@@ -165,14 +160,12 @@
   color: var(--color-tv-muted);
   font-family: var(--font-tv-mono);
   font-size: 14px;
-  letter-spacing: 0.06em;
 }
 .wxBack {
   align-self: flex-start;
   color: var(--color-tv-lime);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   text-decoration: none;
 }
 .wxBack:hover {
@@ -207,9 +200,7 @@
   font-family: var(--font-tv-mono);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.12em;
   text-decoration: none;
-  text-transform: uppercase;
   transition: opacity 160ms ease;
 }
 .wxMore:hover {
@@ -295,13 +286,11 @@
   bottom: 10px;
   padding: 3px 8px;
   border-radius: 4px;
-  background: rgb(11 12 14 / 0.84);
-  backdrop-filter: blur(6px);
+  background: #0e1012;
   color: #ffffff;
   font-family: var(--font-tv-mono);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
 }
 .wxTile:is(:hover, :focus-visible) .wxMedia {
   outline: 2px solid var(--color-tv-lime);

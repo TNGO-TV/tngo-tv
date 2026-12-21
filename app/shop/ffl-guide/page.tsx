@@ -8,29 +8,29 @@ import { BuyerJourney } from "../buyer-journey";
 import "../shop-internal.css";
 
 export const metadata: Metadata = {
-  title: "How Buying & FFL Delivery Works | TNGO Store",
+  title: "How buying works | TNGO Store",
   description:
-    "See your exact US state-by-state delivery journey on shop.tngo.tv. Welcoming local FFL coordination for firearms and direct-to-door shipping for optics, gear, and TNGO Collabs.",
+    "How firearms, optics and gear bought from the TNGO Store reach you, state by state.",
   alternates: { canonical: `${SHOP_ORIGIN}/shop/ffl-guide` },
   robots: { index: true, follow: true },
 };
 
 const BUYER_FAQS = [
   {
-    q: "How do I choose my local FFL dealer?",
-    a: "During checkout for any firearm, simply search by ZIP code or shop name to pick your preferred local licensed dealer. We handle verifying their FFL paperwork on file so you never have to chase faxes or emails.",
+    q: "How do I choose a dealer?",
+    a: "At checkout, search by ZIP code or shop name and pick a licensed dealer (FFL). The firearm ships to them.",
   },
   {
-    q: "Do optics, gear, apparel, or TNGO Collab kits need an FFL?",
-    a: "Not at all. Optics, accessories, apparel, and non-regulated range kits ship straight to your front door. If your cart has both a firearm and accessories, we keep it simple and dispatch your gear directly to you.",
+    q: "Do optics, gear and apparel need a dealer?",
+    a: "No. They ship to your address. If you buy a firearm and gear together, only the firearm goes to the dealer.",
   },
   {
-    q: "What should I bring when picking up at my local FFL?",
-    a: "Just bring your valid government-issued photo ID showing your current address, your TNGO order confirmation, and any state permit if your state uses one. Your dealer walks you through the standard 5-minute counter check.",
+    q: "What do I bring to pickup?",
+    a: "A government photo ID with your current address, your order confirmation, and a permit if your state requires one. The dealer runs the background check.",
   },
   {
-    q: "How do TNGO Member savings and Loyalty Points work?",
-    a: "Your TNGO.TV sign-in carries seamlessly over to shop.tngo.tv. Signed-in members see automatic member pricing and earn Loyalty Points on every order to put toward future drops, optics, and TNGO Collabs.",
+    q: "Do I need a TNGO account?",
+    a: "You sign in to check out. The account you use on TNGO TV works in the store, and member prices apply once you are signed in.",
   },
 ] as const;
 
@@ -56,20 +56,18 @@ export default function ShopFflGuidePage() {
                 TNGO Store
               </Link>
               <span aria-hidden="true">/</span>
-              <span>How Buying &amp; FFL Delivery Works</span>
+              <span>How buying works</span>
             </nav>
 
-            <p className="si-eyebrow">WELCOMING · TRANSPARENT · TRACKED END TO END</p>
-            <h1 className="si-h1">Buying Online Should Feel Effortless.</h1>
+            <h1 className="si-h1">How buying works</h1>
             <p className="si-lede">
-              Whether it is your first rifle or your twentieth custom build, we designed checkout
-              and delivery to be warm, clear, and trackable from the second you order to the moment
-              you hit the range.
+              Gear ships to you. Firearms ship to a licensed dealer near you, who completes the
+              background check and hands them over. The store is not taking orders yet.
             </p>
 
             <nav className="si-pillNav" aria-label="Browse store collections">
               <Link href="/shop" className="si-pill" data-active="false">
-                Back to Store
+                Store
               </Link>
               {SHOP_COLLECTIONS.map((col) => (
                 <Link
@@ -82,10 +80,10 @@ export default function ShopFflGuidePage() {
                 </Link>
               ))}
               <Link href="/shop/configurator" className="si-pill" data-active="false">
-                Rifle Configurator
+                Rifle builder
               </Link>
               <Link href="/shop/dealers" className="si-pill" data-active="false">
-                Dealer Map
+                Find a dealer
               </Link>
             </nav>
           </div>
@@ -95,9 +93,8 @@ export default function ShopFflGuidePage() {
 
         <section className="si-section" aria-labelledby="ffl-faq-heading">
           <div className="tv-container">
-            <p className="si-eyebrow">QUICK ANSWERS</p>
             <h2 id="ffl-faq-heading" className="si-h1">
-              Everything You Need to Know
+              Questions
             </h2>
             <div className="si-faqGrid">
               {BUYER_FAQS.map((item) => (

@@ -115,8 +115,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .sfLux-heroKicker {
@@ -124,8 +122,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: #333333;
 }
 
@@ -165,8 +161,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -192,8 +186,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -258,8 +250,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: #4a4f55;
 }
 
@@ -345,7 +335,13 @@
 }
 
 .sfLux-deptTile[data-selected="true"] .sfLux-deptTitle::before {
-  content: "✓";
+  content: "";
+  display: inline-block;
+  width: 0.35em;
+  height: 0.65em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
   margin-right: 6px;
   color: #c6d92c;
 }
@@ -427,8 +423,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .sfLux-badgeFfl {
@@ -439,7 +433,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .sfLux-cardBody {
@@ -455,8 +448,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #4a4f55;
 }
 
@@ -489,8 +480,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 

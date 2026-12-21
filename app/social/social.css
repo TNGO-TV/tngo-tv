@@ -109,8 +109,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--sc-muted);
 }
 
@@ -158,8 +156,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--sc-accent-ink);
 }
 
@@ -204,7 +200,6 @@
   color: var(--sc-ink);
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -391,7 +386,6 @@
   color: var(--sc-ink);
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.02em;
 }
 
 .sx-avatar[data-verified="true"] {
@@ -1042,7 +1036,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
 }
 
 .sx .sx-slide {
@@ -1176,8 +1169,6 @@
   color: var(--sc-muted);
   font-family: var(--body);
   font-size: 14px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .sx-flare > .sx-alert {
@@ -1264,8 +1255,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--sc-muted);
 }
 
@@ -2309,8 +2298,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--sc-muted);
 }
 
@@ -2681,7 +2668,6 @@
   color: var(--sc-accent-ink);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 .sx-threadBack:hover {
   text-decoration: underline;
@@ -2710,7 +2696,6 @@
 .sp-feedHead p {
   color: var(--sc-muted);
   font-size: 14px;
-  letter-spacing: 0.08em;
   margin-bottom: 6px;
 }
 .sp-feedHead h1 {

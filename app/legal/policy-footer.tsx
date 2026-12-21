@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Glyph } from "../ui/glyph";
 import "./legal.css";
 
 export function PolicyFooter() {
@@ -30,7 +31,9 @@ export function PolicyFooter() {
               TNGO TV is an independent media platform for firearms, hunting and adventure. Watch
               live competitions, explore brand channels and learn from instructors at TNGO Academy.
             </p>
-            <Link href="/advertise">Advertise with us →</Link>
+            <Link href="/advertise">
+              Advertise with us <Glyph name="right" />
+            </Link>
           </section>
           <div className="legalFooterActions">
             <Link href="/sign-up">Sign Up</Link>
@@ -42,9 +45,11 @@ export function PolicyFooter() {
               For streaming help, account questions and customer service, contact the TNGO TV team.
             </p>
             <Link href="/contact" aria-label="Contact">
-              Contact us →
+              Contact us <Glyph name="right" />
             </Link>{" "}
-            <Link href="/contact#support">Get support →</Link>
+            <Link href="/contact#support">
+              Get support <Glyph name="right" />
+            </Link>
           </section>
         </div>
         <div className="legalFooterTop">

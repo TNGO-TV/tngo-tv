@@ -8,9 +8,8 @@ import { DealerMapClient } from "./dealer-map-client";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "FFL Dealer Map — Find a Local Licensed Dealer | TNGO Store",
-  description:
-    "Search licensed US FFL dealers by ZIP code, city, state, or name on shop.tngo.tv for smooth, tracked local firearm delivery.",
+  title: "Find a licensed dealer | TNGO Store",
+  description: "Search licensed US firearms dealers (FFLs) by ZIP code, city, state or name.",
   alternates: { canonical: `${SHOP_ORIGIN}/shop/dealers` },
   robots: { index: true, follow: true },
 };
