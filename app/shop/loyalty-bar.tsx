@@ -31,32 +31,31 @@ export function LoyaltyBar() {
   }, []);
 
   return (
-    <div className="storeLoyaltyRibbon" aria-label="TNGO Member Perks and Loyalty Points">
+    <div className="storeLoyaltyRibbon" aria-label="TNGO member prices and points">
       <div className="tv-container">
         <div className="storeLoyaltyInner">
           <p className="storeLoyaltyText">
-            <span className="storeLoyaltyPill">TNGO LOYALTY</span>
+            <span className="storeLoyaltyPill">Members</span>
             {state.signedIn ? (
               <span>
-                <strong>{state.balance.toLocaleString()} Loyalty Points</strong> available ·{" "}
-                <strong>{state.memberDiscountPercent}% Member Discount</strong> +{" "}
-                {state.pointsPerDollar} pts per $1 on every order.
+                <strong>{state.balance.toLocaleString()} points</strong> available ·{" "}
+                <strong>{state.memberDiscountPercent}% member discount</strong> ·{" "}
+                {state.pointsPerDollar} points per $1
               </span>
             ) : (
               <span>
-                <strong>Open to everyone.</strong> TNGO Members save{" "}
-                <strong>{state.memberDiscountPercent}%</strong> and earn{" "}
-                <strong>{state.pointsPerDollar} Loyalty Points per $1</strong> on every purchase.
+                Anyone can buy. TNGO members pay {state.memberDiscountPercent}% less and earn{" "}
+                {state.pointsPerDollar} points per $1.
               </span>
             )}
           </p>
           {state.signedIn ? (
             <Link href="/shop/orders" className="storeLoyaltyLink">
-              Orders &amp; Points →
+              Orders and points
             </Link>
           ) : (
             <Link href="/sign-up" className="storeLoyaltyLink">
-              Join TNGO &amp; Save →
+              Join TNGO
             </Link>
           )}
         </div>

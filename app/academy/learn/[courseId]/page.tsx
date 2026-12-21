@@ -36,7 +36,7 @@ export default async function LearnerCoursePage({ params, searchParams }: Learne
             <div className="tv-neutral-box aspect-video" aria-hidden="true" />
           )}
           <div className="grid content-start gap-4">
-            <p className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+            <p className="tv-mono text-xs font-semibold text-tv-lime">
               {course.academyChannelName}
             </p>
             <h1 className="m-0 text-3xl font-extrabold leading-tight">{course.title}</h1>

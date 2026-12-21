@@ -31,7 +31,7 @@ const baseMetadata: Metadata = {
   metadataBase: new URL("https://tngo.tv"),
   title: "TNGO TV — Independent Firearms Media",
   description:
-    "Independent reporting, Academy education, equal creator economics, shooting sports, events and verified official brand channels—built for shooters.",
+    "Films, brand channels, news, Academy courses and the 2027 match calendar for shooters and hunters.",
   robots: publicRobots(),
 };
 

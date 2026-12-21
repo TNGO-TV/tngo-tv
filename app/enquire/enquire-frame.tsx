@@ -13,19 +13,16 @@ const FORM_ID = "tngo-enquiry";
 
 const PROCESS_STEPS = [
   {
-    code: "01",
-    title: "Share Your Details",
-    body: "Tell us what you want to make: your idea, audience, experience, and a public viewing link if you have one.",
+    title: "Send us the outline",
+    body: "Say what you have in mind and add a link if there is something to see.",
   },
   {
-    code: "02",
-    title: "Keep Your Reference",
-    body: "Keep your reference. It does not confirm delivery, a booking, or a publishing agreement.",
+    title: "Keep your reference number",
+    body: "It shows we have your message. It is not a booking or an agreement.",
   },
   {
-    code: "03",
-    title: "Agree the Details Together",
-    body: "Rights, commercial terms, and publication are reviewed separately with the responsible TNGO desk.",
+    title: "We agree the details",
+    body: "Rights, price and publishing are agreed with you separately, before anything goes ahead.",
   },
 ] as const;
 
@@ -180,16 +177,10 @@ function EnquiryForm({
       <main id="main-content" className="py-10 lg:py-16">
         <div className="tv-container">
           <div className="pb-6">
-            <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-              <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
-              <span>TNGO DESK ROUTING · CONTACT</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-bold text-white sm:text-5xl">
-              Contact the TNGO Team
-            </h1>
+            <h1 className="mt-2 text-3xl font-bold text-white sm:text-5xl">Contact TNGO</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-tv-muted sm:text-base">
-              Select the right TNGO desk for advertising, official brand channels, creator films, or
-              Academy teaching. Every enquiry receives a reference number.
+              Advertising, brand channels, creator films or teaching. You will get a reference
+              number when you send this.
             </p>
           </div>
 
@@ -305,7 +296,7 @@ function EnquiryForm({
                     name="message"
                     required
                     disabled={busy}
-                    placeholder="Tell us about your campaign, official channel, film, or course."
+                    placeholder="What would you like to do with TNGO?"
                     className="enq-textarea"
                   />
                   {fieldErrors["enq-message"] && (
@@ -347,9 +338,7 @@ function EnquiryForm({
                 </label>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-5">
-                  <span className="tv-mono text-xs text-tv-muted">
-                    DESK: {route.label.toUpperCase()}
-                  </span>
+                  <span className="tv-mono text-xs text-tv-muted">Goes to: {route.label}</span>
                   <button
                     type="submit"
                     form={FORM_ID}
@@ -365,9 +354,6 @@ function EnquiryForm({
             {/* Right: Operational Desks & 3-Step Process */}
             <aside className="flex flex-col gap-6 lg:col-span-5">
               <div>
-                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  OPERATIONAL DESKS
-                </p>
                 <div className="mt-4 flex flex-col gap-2">
                   {TNGO_ENQUIRY_ROUTES.map((option) => {
                     const active = option.intent === route.intent;
@@ -385,7 +371,7 @@ function EnquiryForm({
                       >
                         <span>{option.label}</span>
                         <span className="tv-mono text-xs text-tv-lime">
-                          {active ? "SELECTED" : "SELECT"}
+                          {active ? "Selected" : "Select"}
                         </span>
                       </button>
                     );
@@ -394,15 +380,9 @@ function EnquiryForm({
               </div>
 
               <div>
-                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  WHAT HAPPENS NEXT
-                </p>
                 <div className="mt-4 flex flex-col gap-4">
                   {PROCESS_STEPS.map((step) => (
-                    <div key={step.code}>
-                      <span className="tv-mono text-xs font-semibold text-tv-lime">
-                        {step.code}
-                      </span>
+                    <div key={step.title}>
                       <h2 className="mt-1 text-base font-bold text-white">{step.title}</h2>
                       <p className="mt-1 text-xs leading-relaxed text-tv-muted">{step.body}</p>
                     </div>

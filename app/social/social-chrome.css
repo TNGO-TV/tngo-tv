@@ -68,8 +68,6 @@
   font-family: var(--sc-mono);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .sc-nav {
@@ -133,7 +131,6 @@
   font: inherit;
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -315,8 +312,6 @@
   font-family: var(--sc-mono);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .sc-eyebrow::before {
@@ -606,7 +601,13 @@
 }
 
 .sc .sc-chip[aria-pressed="true"]::before {
-  content: "✓";
+  content: "";
+  display: inline-block;
+  width: 0.35em;
+  height: 0.65em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
   font-weight: 800;
 }
 

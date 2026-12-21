@@ -563,7 +563,7 @@ test("Brand directory includes every signed brand destination and its real logo"
     brandChannelFixture("proof-research"),
   ]);
   assert.doesNotMatch(html, /href="\/brands\/proof-research"/);
-  assert.match(html, /OFFICIAL BRAND CHANNELS/);
+  assert.match(html, /For manufacturers/);
   for (const brand of launchManufacturerChannels)
     assert.ok(html.includes('href="' + brand.channelPath + '"'));
   // Each signed brand owns one carousel slide hero and one list row in the approved frame.
@@ -823,7 +823,7 @@ test("Shooting Sports is a kit page with valid local destinations and live calen
   });
   const html = renderToStaticMarkup(await Page());
   await checkLocalDestinations(html);
-  assert.match(html, /Beyond the score/);
+  assert.match(html, /<h1[^>]*>Shooting sports</);
   assert.match(html, /Match coverage/);
   assert.match(html, /National Precision Match/);
   assert.match(html, /Finals recap from the line/);
@@ -1076,10 +1076,10 @@ test("Phones are told to swipe: next card peeks, rows say Swipe for more, Storie
   assert.match(phone, /\.channelSwipeMore \{\s*display: inline-flex;/);
   assert.match(css, /\.channelSwipeMore \{\s*display: none;/);
   assert.equal(media.match(/<SwipeForMore \/>/g).length, 2);
-  assert.match(media, /Swipe for more <span>→<\/span>/);
+  assert.match(media, /Swipe for more/);
   assert.match(media, /className="channelStoryProgress"/);
   assert.match(media, /Swipe up for the next Story/);
   assert.match(media, /matchMedia\?\.\("\(pointer: coarse\)"\)\.matches/);
-  assert.match(media, />Next Story ↓<\/button>/);
-  assert.match(media, />↑ Previous Story<\/button>/);
+  assert.match(media, />Next Story<\/button>/);
+  assert.match(media, />Previous Story<\/button>/);
 });

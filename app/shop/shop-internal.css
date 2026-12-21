@@ -19,8 +19,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #4a4f55;
   margin-bottom: 16px;
 }
@@ -39,8 +37,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #111315;
 }
 
@@ -107,8 +103,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-decoration: none;
   transition:
     background-color 0.15s ease,
@@ -203,8 +197,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   flex-shrink: 0;
 }

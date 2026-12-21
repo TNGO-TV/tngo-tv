@@ -12,55 +12,41 @@ export const metadata: Metadata = {
 
 const ADVERTISING_PILLARS = [
   {
-    code: "01",
-    label: "AUDIENCE",
-    title: "Verified Adult Shooters",
+    title: "Who sees it",
     detail:
-      "Every paid TNGO member is verified as a real adult person—eliminating anonymous bot impressions and click farms.",
+      "Adults who came to TNGO for shooting sports, hunting and firearms. Members are verified before they join.",
   },
   {
-    code: "02",
-    label: "MEASUREMENT",
-    title: "Transparent Campaign Data",
-    detail:
-      "First-party delivery metrics tied directly to real human playback and placement engagement across the network.",
+    title: "What we report",
+    detail: "How often your placement ran and how often your films were played on TNGO.",
   },
   {
-    code: "03",
-    label: "POLICY",
-    title: "Built for the Industry",
-    detail:
-      "Run firearms, optics, ammunition, and outdoor gear campaigns without surprise ad-account bans or shadow throttling.",
+    title: "What you can advertise",
+    detail: "Firearms, optics, ammunition and outdoor gear. This site was built for them.",
   },
   {
-    code: "04",
-    label: "INTEGRITY",
-    title: "Editorial Firewall",
-    detail:
-      "Every sponsored placement is clearly disclosed and kept strictly separate from independent TNGO Newsroom coverage.",
+    title: "Where the line is",
+    detail: "Sponsored work is labeled. Sponsors do not approve or change news coverage.",
   },
 ] as const;
 
 const PLACEMENT_FORMATS = [
   {
-    code: "01",
-    title: "Broadcast & Live Event Sponsorships",
-    body: "Align your brand with TNGO Originals, precision rifle and practical pistol broadcasts, and match-day coverage.",
-    cta: "Enquire about Broadcast Sponsorships",
+    title: "Match broadcasts and events",
+    body: "Sponsor a TNGO broadcast or our coverage of a match.",
+    cta: "Ask about broadcasts",
     href: "/enquire?intent=advertising",
   },
   {
-    code: "02",
-    title: "Homepage & Newsroom Placements",
-    body: "Feature official product launches in the Homepage Product Spotlight or sponsor curated Newsroom sections such as Brand Spotlight.",
-    cta: "Enquire about Placements",
+    title: "Homepage and news",
+    body: "Put a product launch on the homepage, or sponsor a section of TNGO News.",
+    cta: "Ask about placements",
     href: "/enquire?intent=advertising",
   },
   {
-    code: "03",
-    title: "Official Brand Channels",
-    body: "Pair your campaigns with an official manufacturer channel, and embeddable TNGO Player hosting.",
-    cta: "Explore Brand Channels",
+    title: "Your own channel",
+    body: "Run an official brand channel on TNGO, and play your TNGO films on your own site.",
+    cta: "See brand channels",
     href: "/brands",
   },
 ] as const;
@@ -75,24 +61,19 @@ export default function AdvertisePage() {
           <div className="tv-container">
             <div className="border border-tv-line bg-tv-panel p-6 sm:p-10 lg:p-14">
               <div className="max-w-3xl">
-                <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-                  <span className="h-2 w-2 rounded-full bg-tv-lime" aria-hidden="true" />
-                  <span>TNGO ADVERTISING · VERIFIED HUMAN REACH</span>
-                </div>
                 <h1 className="mt-3 text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
-                  Reach Shooters With <span className="block text-tv-lime">Independent Media.</span>
+                  Advertise on TNGO TV
                 </h1>
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-tv-muted sm:text-lg">
-                  Put your hardware, optics, ammunition, and field gear in front of real verified
-                  adult shooters across video broadcasts, news, and Academy—with transparent
-                  reporting and zero platform censorship.
+                  TNGO is a video and news site for shooting sports, hunting and firearms. Sponsor a
+                  match broadcast, a news section or an Academy course, or run your own channel.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-                    Start an Advertising Enquiry
+                    Contact us about advertising
                   </Link>
                   <Link prefetch={false} href="/brands" className="tv-btn-ghost">
-                    Explore Official Brands
+                    See the brands on TNGO
                   </Link>
                 </div>
               </div>
@@ -104,21 +85,14 @@ export default function AdvertisePage() {
         <section className="border-b border-tv-line bg-[#0E1013] py-12 lg:py-16">
           <div className="tv-container">
             <div className="border-b border-tv-line pb-5">
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                THE TNGO STANDARD
-              </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Accountable Reach Without Mainstream Restrictions
+                How advertising works here
               </h2>
             </div>
 
             <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {ADVERTISING_PILLARS.map((item) => (
-                <article key={item.code} className="border border-tv-line bg-tv-panel p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="tv-mono text-xs font-semibold text-tv-lime">{item.code}</span>
-                    <span className="tv-mono text-xs text-tv-muted">{item.label}</span>
-                  </div>
+                <article key={item.title} className="border border-tv-line bg-tv-panel p-6">
                   <h3 className="mt-3 text-lg font-bold text-white">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-tv-muted">{item.detail}</p>
                 </article>
@@ -131,22 +105,18 @@ export default function AdvertisePage() {
         <section className="border-b border-tv-line py-12 lg:py-16">
           <div className="tv-container">
             <div className="border-b border-tv-line pb-5">
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                CAMPAIGN FORMATS
-              </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Sponsorships, Spotlights &amp; Official Brand Partnerships
+                What you can sponsor
               </h2>
             </div>
 
             <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {PLACEMENT_FORMATS.map((fmt) => (
                 <article
-                  key={fmt.code}
+                  key={fmt.title}
                   className="flex flex-col justify-between border border-tv-line bg-tv-panel"
                 >
                   <div className="p-6">
-                    <span className="tv-mono text-xs font-semibold text-tv-lime">{fmt.code}</span>
                     <h3 className="mt-2 text-xl font-bold text-white">{fmt.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-tv-muted">{fmt.body}</p>
                   </div>
@@ -156,7 +126,7 @@ export default function AdvertisePage() {
                       href={fmt.href}
                       className="tv-mono text-xs font-semibold text-tv-lime hover:text-white"
                     >
-                      {fmt.cta} →
+                      {fmt.cta}
                     </Link>
                   </div>
                 </article>
@@ -170,24 +140,20 @@ export default function AdvertisePage() {
           <div className="tv-container">
             <div className="grid grid-cols-1 gap-8 border border-tv-line bg-tv-panel p-7 lg:grid-cols-12 lg:items-center lg:p-10">
               <div className="lg:col-span-7">
-                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  EDITORIAL SEPARATION FIREWALL
-                </p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Clear Disclosure Protects Both Readers and Partners
+                  Sponsors do not buy coverage
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-tv-muted">
-                  Partner sponsorships, featured brand spots, and advertising placements are always
-                  explicitly labeled and never purchase editorial coverage or influence TNGO
-                  Newsroom reporting.
+                  Every sponsorship and paid placement is labeled. Paying for one does not get you a
+                  news story or a say in one.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
                 <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-                  Contact Advertising Desk
+                  Contact us
                 </Link>
                 <Link prefetch={false} href="/brand-channel-guide" className="tv-btn-ghost">
-                  Brand Channel Guide
+                  Brand channel guide
                 </Link>
               </div>
             </div>

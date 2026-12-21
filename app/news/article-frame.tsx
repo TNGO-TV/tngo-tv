@@ -195,9 +195,9 @@ export async function ArticleFrame({
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Link prefetch={false} href="/news" className="tv-btn-ghost">
-                    ← Newsroom
+                    Newsroom
                   </Link>
-                  <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                  <span className="tv-mono text-xs font-semibold text-tv-lime">
                     {seriesTitle(article.series)}
                   </span>
                 </div>
@@ -272,9 +272,7 @@ export async function ArticleFrame({
                     <figcaption className="nw-lead-caption">
                       <span>{article.imageAlt || article.headline}</span>
                       {article.imageCredit ? (
-                        <span className="tv-mono text-xs uppercase tracking-wider text-tv-lime">
-                          {article.imageCredit}
-                        </span>
+                        <span className="tv-mono text-xs text-tv-lime">{article.imageCredit}</span>
                       ) : null}
                     </figcaption>
                   ) : null}
@@ -289,9 +287,6 @@ export async function ArticleFrame({
               {/* Brand Spotlight Review Film & Channel Link */}
               {review ? (
                 <section className="mt-10">
-                  <div className="tv-mono mb-3 text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                    REVIEW FILM
-                  </div>
                   <h2 className="mb-4 text-xl font-bold text-white">{review.title}</h2>
                   <FilmPlayer
                     title={review.title}
@@ -362,7 +357,7 @@ export async function ArticleFrame({
                             ) : null}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="tv-mono block text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                            <span className="tv-mono block text-xs font-semibold text-tv-lime">
                               {seriesTitle(item.series)}
                             </span>
                             <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:underline">
@@ -386,13 +381,13 @@ export async function ArticleFrame({
                   <h2 className="nw-rail-title">TNGO Network</h2>
                   <div className="flex flex-col gap-2">
                     <Link prefetch={false} href="/calendar" className="tv-btn-ghost">
-                      2027 Event Calendar →
+                      2027 Event Calendar
                     </Link>
                     <Link prefetch={false} href="/shop" className="tv-btn-lime">
-                      Visit TNGO Store →
+                      Visit TNGO Store
                     </Link>
                     <Link prefetch={false} href="/academy" className="tv-btn-ghost">
-                      TNGO Academy Courses →
+                      TNGO Academy Courses
                     </Link>
                   </div>
                 </section>
@@ -408,15 +403,12 @@ export async function ArticleFrame({
           <div className="tv-container">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                  KEEP READING
-                </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
                   More from TNGO News
                 </h2>
               </div>
               <Link prefetch={false} href="/news" className="tv-btn-ghost">
-                All Newsroom Articles →
+                All Newsroom Articles
               </Link>
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -442,7 +434,7 @@ export async function ArticleFrame({
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-3 pt-4">
                     <div>
-                      <span className="tv-mono block text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                      <span className="tv-mono block text-xs font-semibold text-tv-lime">
                         {seriesTitle(item.series)}
                       </span>
                       <h3 className="mt-1.5 text-base font-bold leading-snug text-white group-hover:underline">

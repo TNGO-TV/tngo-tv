@@ -26,7 +26,6 @@
   margin: 0;
   font-size: 30px;
   line-height: 1.15;
-  letter-spacing: 0.005em;
   font-weight: 700;
   color: #333333;
 }
@@ -36,8 +35,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #111315;
 }
 

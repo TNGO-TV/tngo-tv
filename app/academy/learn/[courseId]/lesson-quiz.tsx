@@ -8,6 +8,7 @@ import {
   type QuizQuestion,
   type QuizResult,
 } from "../../../../lib/domain/academy-assessment";
+import { Glyph } from "../../../ui/glyph";
 
 type Props = {
   assessment: QuizDefinition | null;
@@ -241,7 +242,7 @@ function QuestionInput({
                 disabled={index === 0 || disabled}
                 onClick={() => move(index, -1)}
               >
-                ↑
+                <Glyph name="up" />
               </button>
               <button
                 type="button"
@@ -249,7 +250,7 @@ function QuestionInput({
                 disabled={index === order.length - 1 || disabled}
                 onClick={() => move(index, 1)}
               >
-                ↓
+                <Glyph name="down" />
               </button>
             </li>
           ))}

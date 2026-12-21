@@ -49,8 +49,7 @@ export function AcademyHomeView({
                 TNGO Academy
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-tv-muted">
-                Practical courses across firearms, hunting, survival skills, fishing, and outdoor
-                disciplines.
+                Courses in firearms, hunting, survival, fishing and the outdoors.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">
@@ -106,10 +105,7 @@ export function AcademyHomeView({
         <div className="tv-container">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
             <div>
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                FIVE TRAINING CHANNELS
-              </p>
-              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Choose Your Track</h2>
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Channels</h2>
             </div>
             <form
               action="/search"
@@ -124,7 +120,7 @@ export function AcademyHomeView({
                 id="academy-search-input"
                 type="search"
                 name="q"
-                placeholder="Search courses and drills"
+                placeholder="Search courses"
                 className="tv-input"
               />
               <button type="submit" className="tv-btn-ghost !min-h-[40px] !px-4">
@@ -134,7 +130,7 @@ export function AcademyHomeView({
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {academyChannels.map((channel, index) => {
+            {academyChannels.map((channel) => {
               const count = courses.filter((c) => c.academyChannelSlug === channel.slug).length;
               const channelBanner = bannerBySlot.get(`${channel.slug}_feature`);
               return (
@@ -160,9 +156,6 @@ export function AcademyHomeView({
                     )}
                     <div className="pt-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="tv-mono text-xs font-semibold text-tv-lime">
-                          0{index + 1}
-                        </span>
                         {count > 0 ? (
                           <span className="tv-mono text-xs text-tv-muted">
                             {count} {count === 1 ? "course" : "courses"}
@@ -178,9 +171,7 @@ export function AcademyHomeView({
                     </div>
                   </div>
                   <div className="pt-3">
-                    <span className="tv-mono text-xs font-semibold text-tv-lime">
-                      Explore channel →
-                    </span>
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">Open channel</span>
                   </div>
                 </Link>
               );
@@ -194,10 +185,7 @@ export function AcademyHomeView({
         <div className="tv-container">
           <div className="flex flex-col gap-4 pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                COURSE CATALOGUE
-              </p>
-              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Published Courses</h2>
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Courses</h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -284,9 +272,6 @@ export function AcademyHomeView({
           <div className="tv-container">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
               <div>
-                <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                  RANGE STANDARDS
-                </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   Skills and Training
                 </h2>
@@ -296,7 +281,7 @@ export function AcademyHomeView({
                 href="/academy/skills-and-training"
                 className="tv-btn-ghost !min-h-[40px] !text-xs"
               >
-                View Skills and Training →
+                View Skills and Training
               </Link>
             </div>
 
@@ -349,20 +334,17 @@ export function AcademyHomeView({
         <div className="tv-container">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
-              <p className="tv-mono text-xs font-semibold tracking-wider text-tv-lime">
-                TEACH ON TNGO
-              </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Publish Courses on TNGO Academy
+                Teach on TNGO
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-tv-muted">
-                Build chaptered video courses, field guides, and lessons across firearms, hunting,
-                survival, fishing, and outdoor skills.
+                If you teach firearms, hunting, survival or fishing, you can publish your course
+                here.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
               <Link prefetch={false} href="/academy/teach" className="tv-btn-lime">
-                Apply to Teach
+                Apply to teach
               </Link>
               <Link prefetch={false} href="/enquire?topic=instructors" className="tv-btn-ghost">
                 Contact Us

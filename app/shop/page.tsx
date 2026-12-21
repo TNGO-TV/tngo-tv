@@ -10,9 +10,9 @@ import { StoreHomepage } from "./store-homepage";
 import "./storefront.css";
 
 export const metadata: Metadata = {
-  title: "TNGO Store — Precision Gear & TNGO Collabs | shop.tngo.tv",
+  title: "TNGO Store: rifles, optics and range gear",
   description:
-    "Precision gear, TNGO Collabs, custom Cerakote releases, and range equipment — open to everyone, with Member Discounts and Loyalty Points on every purchase.",
+    "Firearms, optics, range gear and apparel from TNGO TV, plus short runs made with the brands on TNGO.",
   alternates: { canonical: `${SHOP_ORIGIN}/` },
   robots: {
     index: true,
@@ -28,15 +28,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "TNGO Store",
     url: `${SHOP_ORIGIN}/`,
-    title: "TNGO Store — Precision Gear & TNGO Collabs",
-    description:
-      "Built for shooters. Open to everyone, with TNGO Member Discounts and Loyalty Points on every order.",
+    title: "TNGO Store: rifles, optics and range gear",
+    description: "Firearms, optics, range gear and apparel from TNGO TV.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TNGO Store — Precision Gear & TNGO Collabs",
-    description:
-      "Precision gear, TNGO Collabs, and range equipment with Member Discounts and Loyalty Points.",
+    title: "TNGO Store: rifles, optics and range gear",
+    description: "Firearms, optics, range gear and apparel from TNGO TV.",
   },
 };
 

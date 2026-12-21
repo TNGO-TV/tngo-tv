@@ -8,6 +8,7 @@ import { selectPublicGalleryImages } from "../../lib/domain/public-image-gallery
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { captureProductEvent } from "../../lib/client/product-analytics";
 import { TngoPlayer, type TngoPlayerPhase } from "../player/tngo-player";
+import { Glyph } from "../ui/glyph";
 
 /**
  * Empty rows show neutral tiles, not hide-empty. Brand channel rows keep structure walkable when the library is empty
@@ -264,8 +265,8 @@ export function OfficialMediaLibrary({
                 <>
                   {artwork ? <img src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
                   {playbackReady
-                    ? <span className="officialPlayCue" aria-hidden="true"><i>▶</i><em>TNGO Play</em></span>
-                    : <span className="officialPendingCue" aria-hidden="true"><i>◷</i><em>Processing</em></span>}
+                    ? <span className="officialPlayCue" aria-hidden="true"><i><Glyph name="play" /></i><em>TNGO Play</em></span>
+                    : <span className="officialPendingCue" aria-hidden="true"><em>Processing</em></span>}
                 </>
               );
               return (
@@ -288,7 +289,7 @@ export function OfficialMediaLibrary({
                     <h3>{displayTitle}</h3>
                     {brandVideoCategory(item.videoCategory) !== "general" && <span className="officialVideoCategory">{BRAND_VIDEO_CATEGORIES.find(category => category.value === item.videoCategory)?.label}</span>}
                     {item.description && <p>{item.description}</p>}
-                    {item.watchPagePath && <a href={item.watchPagePath} aria-label={`Open the film page for ${displayTitle}`}>Film page →</a>}
+                    {item.watchPagePath && <a href={item.watchPagePath} aria-label={`Open the film page for ${displayTitle}`}>Film page</a>}
                     {group && group.variants.length > 1 && <details className="officialFilmVersions">
                       <summary>{group.variants.length} versions</summary>
                       <ul>{group.variants.map(variant => <li key={variant.id}>
@@ -306,7 +307,7 @@ export function OfficialMediaLibrary({
         </div>
       ))}
 
-      {view === "channel" && library && (videos.length > 0 || library.counts.images > 0) && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>Full media library <span aria-hidden="true">→</span></a></div>}
+      {view === "channel" && library && (videos.length > 0 || library.counts.images > 0) && <div className="officialLibraryArchiveLink"><a href={`/brands/${encodeURIComponent(slug)}/library`}>Full media library</a></div>}
       {images.length > 0 && (
         <section className="officialStillSection">
           <div className="officialStillIntro">
@@ -359,8 +360,8 @@ export function OfficialMediaLibrary({
             <div className="officialPlayerNext">
               {nextFilm ? <>
                 <div><span>Up next</span><strong>{cleanTitle(nextFilm.title)}</strong></div>
-                <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next <span aria-hidden="true">→</span></button>
-              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films <span aria-hidden="true">→</span></button></>}
+                <button type="button" onClick={() => openVideo(nextFilm, nextFilm.cardArtworkPath)}>Watch next</button>
+              </> : <><div><span>{viewingQueue.length > 1 ? "END OF THIS COLLECTION" : "MORE FROM TNGO"}</span><strong>Find your next film.</strong></div><button type="button" onClick={closePlayer}>Back to films</button></>}
             </div>
             <footer className="officialPlayerMeta">
               <div>
@@ -408,7 +409,7 @@ function FormatRow({
             <article className="brandRowTile" key={item.id}>
               <button className="brandRowMedia" type="button" onClick={(event) => openVideo(item, artwork ?? null, event.currentTarget)} aria-label={`Play ${cleanTitle(item.title)} in the TNGO player`}>
                 <RowArtwork item={item} ratio={kind === "films" ? 16 / 9 : 9 / 16} alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} />
-                <span className="brandRowPlay" aria-hidden="true"><i>▶</i></span>
+                <span className="brandRowPlay" aria-hidden="true"><i><Glyph name="play" /></i></span>
               </button>
               <h3 className="brandRowTitle">{displayTitle}</h3>
             </article>

@@ -68,14 +68,14 @@ function formatRawUrlLabel(raw: string): string {
       .filter(Boolean)
       .filter((p) => p !== "blog" && p !== "articles" && p !== "event");
     const tail = parts.at(-1);
-    if (!tail) return `${host} ↗`;
+    if (!tail) return `${host}`;
     const clean = decodeURIComponent(tail)
       .replace(/-\d{6,}$/, "")
       .replace(/[-_]+/g, " ")
       .trim();
-    if (!clean || clean.length < 3) return `${host} ↗`;
+    if (!clean || clean.length < 3) return `${host}`;
     const titled = clean.length > 52 ? `${clean.slice(0, 49).trim()}…` : clean;
-    return `${host} — ${titled} ↗`;
+    return `${host} — ${titled}`;
   } catch {
     return raw;
   }

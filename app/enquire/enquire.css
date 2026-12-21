@@ -7,7 +7,6 @@
   font-size: var(--text-xs);
   font-weight: 700;
   color: #333333;
-  letter-spacing: 0.02em;
 }
 .enq-input,
 .enq-select,

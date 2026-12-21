@@ -7,6 +7,7 @@ import { SHOP_ORIGIN } from "../../lib/domain/shop-seo";
 import { ChannelFlares, ChannelRow } from "./channel-media";
 import { ChannelLinkIcons } from "./visitor-channel-links";
 import "./channel-page.css";
+import { Glyph } from "../ui/glyph";
 
 export type ChannelFeaturedProduct = {
   id: string;
@@ -151,7 +152,7 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                   href={storeSearchHref}
                   className="channelSubnavCta"
                 >
-                  Visit {data.name} Store ↗
+                  Visit {data.name} Store
                 </OutboundLink>
               ) : null}
             </div>
@@ -182,7 +183,7 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                 />
               )}
               <span className="channelSpotlightPlay" aria-hidden="true">
-                ▶
+                <Glyph name="play" />
               </span>
               {spotlightFilm.durationMs ? (
                 <span className="channelSpotlightDuration">
@@ -230,8 +231,8 @@ export function ChannelView({ data }: { data: ChannelViewData }) {
                 className="channelShopAllBtn"
               >
                 {data.totalStoreProducts && data.totalStoreProducts > featuredProducts.length
-                  ? `Shop All ${data.totalStoreProducts} Items on shop.tngo.tv →`
-                  : `Shop Full ${data.name} Range on shop.tngo.tv →`}
+                  ? `Shop All ${data.totalStoreProducts} Items on shop.tngo.tv`
+                  : `Shop Full ${data.name} Range on shop.tngo.tv`}
               </OutboundLink>
             </header>
             <div className="channelShopGrid">

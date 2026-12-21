@@ -170,7 +170,7 @@ export function CheckoutClient() {
         <div className="tv-container">
           <div className="chk-successCard" role="status">
             <span className="chk-sandboxPill">SANDBOX ORDER CONFIRMED</span>
-            <h1 className="chk-h1 mt-4">Order Placed &amp; Tracked.</h1>
+            <h1 className="chk-h1 mt-4">Order placed</h1>
             <p className="mt-2 text-sm text-[#4A4F55]">
               Order <strong>{receipt.orderId}</strong> · Gateway Reference{" "}
               <strong>{receipt.reference || "TNGO-SBX"}</strong>
@@ -185,11 +185,11 @@ export function CheckoutClient() {
                 href={receipt.receiptUrl}
                 className="chk-payBtn !mt-0 !w-auto inline-flex items-center px-6 no-underline"
               >
-                View Order Receipt →
+                View Order Receipt
               </Link>
               <Link
                 href="/shop"
-                className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4A4F55] px-5 text-xs font-bold uppercase tracking-wider text-[#111315] no-underline"
+                className="inline-flex min-h-[48px] items-center rounded-lg border border-[#4A4F55] px-5 text-xs font-bold text-[#111315] no-underline"
               >
                 Back to Store
               </Link>
@@ -205,8 +205,8 @@ export function CheckoutClient() {
       <div className="tv-container">
         <header className="chk-header">
           <div>
-            <p className="chk-eyebrow">SHOP.TNGO.TV // SECURE CHECKOUT</p>
-            <h1 className="chk-h1">Checkout &amp; Pay</h1>
+            <p className="chk-eyebrow">TNGO Store</p>
+            <h1 className="chk-h1">Checkout</h1>
           </div>
           <span className="chk-sandboxPill">TNGO Group Pay · Sandbox Mode</span>
         </header>
@@ -219,11 +219,11 @@ export function CheckoutClient() {
                 href="/sign-in?redirect_url=/shop/checkout"
                 className="chk-payBtn !mt-0 !w-auto inline-flex items-center px-6 no-underline"
               >
-                Sign In to Checkout →
+                Sign In to Checkout
               </Link>
               <Link
                 href="/shop"
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#4A4F55] px-5 text-xs font-bold uppercase text-[#111315] no-underline"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#4A4F55] px-5 text-xs font-bold text-[#111315] no-underline"
               >
                 Browse Store
               </Link>
@@ -235,17 +235,16 @@ export function CheckoutClient() {
           </div>
         ) : items.length === 0 ? (
           <div className="chk-card">
-            <p className="text-base font-extrabold text-[#111315]">Your bag is currently empty.</p>
+            <p className="text-base font-extrabold text-[#111315]">Your bag is empty.</p>
             <p className="mt-1 text-sm text-[#4A4F55]">
-              Add any item from the store to test the full Add-to-Cart → Checkout → Sandbox Pay
-              flow.
+              Add something from the store to check out.
             </p>
             <div className="mt-4">
               <Link
                 href="/shop"
                 className="chk-payBtn !mt-0 !w-auto inline-flex items-center px-6 no-underline"
               >
-                Explore Store →
+                Back to the store
               </Link>
             </div>
           </div>
@@ -373,7 +372,7 @@ export function CheckoutClient() {
               <section className="chk-card" aria-label="Local FFL delivery selection">
                 <div className="chk-stepHead">
                   <span className="chk-stepNum">02</span>
-                  <h2 className="chk-stepTitle">Local FFL Dealer (For Firearms)</h2>
+                  <h2 className="chk-stepTitle">Licensed dealer (firearms only)</h2>
                 </div>
 
                 <div className="chk-fflBox">
@@ -390,18 +389,17 @@ export function CheckoutClient() {
                     </div>
                   ) : (
                     <div>
-                      <p className="chk-fflTitle">No FFL dealer selected yet</p>
+                      <p className="chk-fflTitle">No dealer selected</p>
                       <p className="chk-fflSub">
-                        Not required for optics, gear, apparel, or TNGO Collab kits. Required if
-                        your order includes a firearm.
+                        You only need a dealer if your order includes a firearm.
                       </p>
                     </div>
                   )}
                   <Link
                     href="/shop/dealers"
-                    className="inline-flex min-h-[38px] items-center rounded-lg bg-[#111315] px-4 text-xs font-bold uppercase tracking-wider text-[#C6D92C] no-underline"
+                    className="inline-flex min-h-[38px] items-center rounded-lg bg-[#111315] px-4 text-xs font-bold text-[#C6D92C] no-underline"
                   >
-                    {selectedFfl ? "Change FFL Dealer" : "Choose Local FFL →"}
+                    {selectedFfl ? "Change dealer" : "Choose a dealer"}
                   </Link>
                 </div>
               </section>
@@ -419,9 +417,7 @@ export function CheckoutClient() {
                     <span className="text-[#C6D92C]">NO REAL CHARGE</span>
                   </div>
                   <p className="m-0 text-xs leading-relaxed text-white">
-                    Strictly isolated from Stripe. Test both approved and declined outcomes right
-                    now — once the TNGO Group 2A gateway endpoint &amp; key go live, this exact
-                    checkout switches over seamlessly.
+                    This is a test payment. Your card is not charged and nothing ships.
                   </p>
                   <div className="chk-scenarioRow" role="group" aria-label="Sandbox test outcome">
                     <button
@@ -473,7 +469,7 @@ export function CheckoutClient() {
                   </span>
                 </div>
                 <div className="chk-totalRow">
-                  <span>Insured Shipping</span>
+                  <span>Shipping</span>
                   <span>Included</span>
                 </div>
                 <div className="chk-totalRowGrand">

@@ -39,7 +39,7 @@ export default async function PolicyPage({ params, searchParams }: Props) {
         <div className="tv-container">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4">
             <Link href="/legal" className="tv-btn-ghost">
-              ← All Policies
+              All Policies
             </Link>
             <nav aria-label="All policies" className="flex flex-wrap gap-2">
               {policies.map((item) => (
@@ -61,9 +61,7 @@ export default async function PolicyPage({ params, searchParams }: Props) {
 
           <article>
             <header className="mb-8 pb-6">
-              <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                {version}
-              </div>
+              <div className="tv-mono text-xs font-semibold text-tv-lime">{version}</div>
               <h1 className="mt-2 text-3xl font-bold leading-tight text-white sm:text-4xl">
                 {heading}
               </h1>

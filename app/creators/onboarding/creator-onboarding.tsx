@@ -142,11 +142,10 @@ export function CreatorOnboarding({ initialStep }: { initialStep: CreatorStep })
       <div className="creatorOnboardingLayout">
         <aside>
           <ol className="creatorStepList">
-            <li>✓ 1 Account</li>
+            <li>1 Account</li>
             {CREATOR_BETA_STEPS.map((item, position) => (
               <li key={item} aria-current={item === step ? "step" : undefined}>
                 <button type="button" disabled={busy || position > index} onClick={() => go(item)}>
-                  {position < index ? "✓ " : ""}
                   {position + 2} {labels[item]}
                 </button>
               </li>

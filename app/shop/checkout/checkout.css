@@ -23,8 +23,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #111315;
 }
 
@@ -48,8 +46,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .chk-grid {
@@ -217,8 +213,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   padding: 8px 12px;
   cursor: pointer;
 }
@@ -305,8 +299,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 

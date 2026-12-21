@@ -40,9 +40,9 @@ export function CalendarEventView({
         <div className="tv-container max-w-4xl">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-4">
             <Link href="/calendar" className="tv-btn-ghost">
-              ← Back to Sporting Calendar
+              Back to Sporting Calendar
             </Link>
-            <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+            <span className="tv-mono text-xs font-semibold text-tv-lime">
               {event.discipline || "COMPETITION"}
             </span>
           </div>
@@ -62,7 +62,7 @@ export function CalendarEventView({
             ) : null}
 
             <div className="p-6 sm:p-10">
-              <div className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+              <div className="tv-mono text-xs font-semibold text-tv-lime">
                 {formatEventDate(event.date)}
               </div>
               <h1 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-5xl">
@@ -71,23 +71,19 @@ export function CalendarEventView({
 
               <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-tv-line pt-6 sm:grid-cols-3">
                 <div>
-                  <dt className="tv-mono text-xs uppercase tracking-wider text-tv-muted">DATE</dt>
+                  <dt className="tv-mono text-xs text-tv-muted">DATE</dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
                     {formatShortDate(event.date)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
-                    DISCIPLINE
-                  </dt>
+                  <dt className="tv-mono text-xs text-tv-muted">DISCIPLINE</dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
                     {event.discipline || "Shooting Sports"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
-                    LOCATION
-                  </dt>
+                  <dt className="tv-mono text-xs text-tv-muted">LOCATION</dt>
                   <dd className="mt-1 text-sm font-semibold text-white">
                     {[event.venueName, event.location].filter(Boolean).join(" · ") || "TBA"}
                   </dd>
@@ -116,7 +112,7 @@ export function CalendarEventView({
                   className="group flex flex-col justify-between gap-4 border border-tv-line bg-tv-panel p-5 transition-colors hover:border-tv-lime"
                 >
                   <div>
-                    <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                    <span className="tv-mono text-xs font-semibold text-tv-lime">
                       {formatShortDate(item.date)}
                     </span>
                     <h3 className="mt-2 text-base font-bold leading-snug text-white group-hover:text-tv-lime">

@@ -53,10 +53,6 @@ export function SearchApp() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <section className="tv-container py-10 lg:py-14">
         <header className="pb-8">
-          <div className="tv-mono flex items-center gap-2 text-xs font-semibold tracking-wider text-tv-lime">
-            <span className="h-1 w-6 bg-tv-lime" aria-hidden="true" />
-            <span>TNGO CATALOGUE SEARCH</span>
-          </div>
           <h1 className="mt-3 text-4xl font-bold leading-[1.08] text-white sm:text-5xl">Search</h1>
 
           <div className="mt-6 max-w-2xl">
@@ -160,9 +156,7 @@ export function SearchApp() {
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-2 pt-4">
-                  <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
-                    {item.kind}
-                  </span>
+                  <span className="tv-mono text-xs font-semibold text-tv-lime">{item.kind}</span>
                   <h2 className="text-base font-bold leading-snug text-white group-hover:underline">
                     {item.title}
                   </h2>

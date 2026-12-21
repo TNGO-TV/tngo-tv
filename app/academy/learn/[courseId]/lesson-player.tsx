@@ -10,6 +10,7 @@ export { LessonQuiz } from "./lesson-quiz";
 import type { d1LearnerCourse } from "../../../../lib/server/academy-d1";
 import { learnerState, type LearnerResult, type SaveState } from "./learner-state";
 import "./learner.css";
+import { Glyph } from "../../../ui/glyph";
 
 type Course = NonNullable<Awaited<ReturnType<typeof d1LearnerCourse>>>;
 export type LessonContent = {
@@ -328,7 +329,7 @@ export function LessonPlayer({
           <>
             <p className="lnText">{lesson.description || lesson.title}</p>
             {course.course.instructorName ? (
-              <p className="tv-mono text-sm uppercase tracking-wider text-tv-muted">
+              <p className="tv-mono text-sm text-tv-muted">
                 Instructor · <span>{course.course.instructorName}</span>
               </p>
             ) : null}
@@ -500,7 +501,9 @@ export function LessonPlayer({
       <header className="border-b border-tv-line bg-tv-panel">
         <div className="tv-container lnBar">
           <Link href={courseHref} className="lnBack" aria-label={`Back to ${course.course.title}`}>
-            <span aria-hidden="true">←</span>
+            <span aria-hidden="true">
+              <Glyph name="left" />
+            </span>
             <span className="lnCourseTitle">{course.course.title}</span>
           </Link>
           <div className="lnProgress">
@@ -583,9 +586,7 @@ export function LessonPlayer({
 
           {result ? (
             <section className="lnResult" aria-labelledby="lesson-result">
-              <p className="tv-mono text-sm font-semibold uppercase tracking-wider lnAccent">
-                Quiz result
-              </p>
+              <p className="tv-mono text-sm font-semibold lnAccent">Quiz result</p>
               <h2 id="lesson-result">{result.passed ? "Passed" : "Not passed"}</h2>
               <dl>
                 <div>
@@ -658,7 +659,7 @@ export function LessonPlayer({
           ) : null}
 
           <div className="lnHead">
-            <p className="tv-mono text-sm font-semibold uppercase tracking-wider lnAccent">
+            <p className="tv-mono text-sm font-semibold lnAccent">
               Lesson {index + 1} of {lessons.length} · {lengthOf(lesson)}
             </p>
             <h1>{lesson.title}</h1>
@@ -828,7 +829,7 @@ export function LessonPlayer({
                             data-done={itemDone ? "true" : undefined}
                             aria-hidden="true"
                           >
-                            {itemDone ? "✓" : ""}
+                            {itemDone ? <Glyph name="check" /> : ""}
                           </span>
                           <span className="lnLessonTitle">{item.title}</span>
                           <span className="tv-mono text-sm text-tv-muted">{lengthOf(item)}</span>

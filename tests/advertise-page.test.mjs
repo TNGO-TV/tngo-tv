@@ -46,7 +46,7 @@ test("Advertise page renders matte charcoal sponsorship overview linking to /enq
   const html = renderToStaticMarkup(React.createElement(mod.default));
   assert.match(html, /href="\/enquire\?intent=advertising"/);
   assert.match(html, /href="\/brands"/);
-  assert.match(html, /Editorial Separation Firewall/i);
+  assert.match(html, /Sponsors do not buy coverage/);
   assert.doesNotMatch(
     html,
     /Honest Brand Receipts|brands\.tngo\.tv|academy\.tngo\.tv|MEDIA SPEC|test mode/i,

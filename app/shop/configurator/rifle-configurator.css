@@ -30,8 +30,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #111315;
 }
 
@@ -143,8 +141,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #ffffff;
 }
 
@@ -157,8 +153,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #c6d92c;
 }
 
@@ -207,8 +201,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: #f6f7f8;
 }
 
@@ -271,8 +263,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
@@ -290,8 +280,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
@@ -329,8 +317,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   padding: 8px 11px;
   cursor: pointer;
 }
@@ -437,7 +423,6 @@
   font-family: var(--body);
   font-size: var(--text-xs);
   font-weight: 700;
-  text-transform: uppercase;
   color: #4a4f55;
 }
 

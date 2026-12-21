@@ -162,9 +162,11 @@ export function SignUpView({
           </span>
         </label>
         <p id="signUpConsentHelp" className="ax-note">
-          Terms of Use &amp; Communications Consent is required. Product updates and news remain
-          subject to applicable separate consent and opt-out choices. This does not override
-          marketing preferences. Read the <Link href="/legal/privacy">Privacy Policy</Link>.
+          <span>
+            Terms of Use &amp; Communications Consent is required. Product updates and news remain
+            subject to applicable separate consent and opt-out choices. This does not override
+            marketing preferences. Read the <Link href="/legal/privacy">Privacy Policy</Link>.
+          </span>
         </p>
         {error && (
           <p className="ax-alert" role="alert">
@@ -184,8 +186,10 @@ export function SignUpView({
           {busy ? "Opening secure sign-up…" : "Continue to Trigger"}
         </button>
         <p className="ax-note">
-          Your password and verification are handled by Trigger. Contact details are never stored in
-          this browser. <Link href="/legal/privacy">Privacy Policy</Link>
+          <span>
+            Your password and verification are handled by Trigger. Contact details are never stored
+            in this browser. <Link href="/legal/privacy">Privacy Policy</Link>
+          </span>
         </p>
         <Link
           className="ax-textButton"

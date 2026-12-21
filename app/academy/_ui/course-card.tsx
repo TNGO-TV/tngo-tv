@@ -53,7 +53,7 @@ export function CourseCard({
       <CourseCover src={course.coverUrl} alt={course.title} />
       <div className="pt-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+          <span className="tv-mono text-xs font-semibold text-tv-lime">
             {course.academyChannelName}
           </span>
           {price && completion === undefined ? (
@@ -105,7 +105,7 @@ export function CourseCard({
       {body}
       <div className="flex items-center justify-between gap-2 pt-3">
         <span className="tv-mono text-xs text-tv-muted">{facts || "Structured course"}</span>
-        <span className="tv-mono text-xs font-semibold text-tv-lime">Open →</span>
+        <span className="tv-mono text-xs font-semibold text-tv-lime">Open</span>
       </div>
     </Link>
   );

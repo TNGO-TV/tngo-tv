@@ -315,7 +315,7 @@ function ShopView({
               <div>
                 <p className="storeEyebrow">
                   <span className="storeEyebrowDot" aria-hidden="true" />
-                  <span>{inAccount ? "MEMBER ACCOUNT" : "SHOP.TNGO.TV · BUILT FOR SHOOTERS"}</span>
+                  <span>{inAccount ? "Member account" : "TNGO Store"}</span>
                 </p>
                 <h1 className="mt-2 text-3xl font-extrabold leading-[1.08] text-[#333333] sm:text-5xl">
                   {title}
@@ -475,23 +475,21 @@ function ShopView({
                     <>
                       <div>
                         <p className="storeProductMeta">
-                          {data.product.stock > 0
-                            ? "IN STOCK · READY TO SHIP"
-                            : "CURRENTLY OUT OF STOCK"}
+                          {data.product.stock > 0 ? "In stock" : "Out of stock"}
                         </p>
                         <h2 className="storeProductTitle">{data.product.title}</h2>
                       </div>
 
                       <div className="storeDualPriceBox">
                         <div className="storeDualPriceCell">
-                          <span className="storeDualPriceLabel">Public Price</span>
+                          <span className="storeDualPriceLabel">Price</span>
                           <span className="storeDualPriceValue">
                             {shopMoney(data.product.price_minor, data.product.currency)}
                           </span>
                           <span className="storeDualPriceSub">Open to everyone</span>
                         </div>
                         <div className="storeDualPriceCell isMember">
-                          <span className="storeDualPriceLabel">TNGO Member · Save 10%</span>
+                          <span className="storeDualPriceLabel">Member price</span>
                           <span className="storeDualPriceValue">
                             {shopMoney(
                               Math.max(1, Math.round((data.product.price_minor * 90) / 100)),
@@ -499,7 +497,7 @@ function ShopView({
                             )}
                           </span>
                           <span className="storeDualPriceSub">
-                            +{Math.floor((data.product.price_minor / 100) * 10)} Loyalty Points
+                            +{Math.floor((data.product.price_minor / 100) * 10)} points
                           </span>
                         </div>
                       </div>
@@ -520,11 +518,11 @@ function ShopView({
                             href={`/sign-in?return_to=${encodeURIComponent(`/shop/${data.product.slug}`)}`}
                             className="storeBtnPrimary"
                           >
-                            Member Sign In · Save 10%
+                            Sign in to buy
                           </Link>
                         )}
                         <Link href="/shop" className="storeBtnGhost">
-                          Continue Shopping
+                          Back to the store
                         </Link>
                       </div>
 
@@ -537,21 +535,12 @@ function ShopView({
                       />
 
                       <div className="storeConcierge">
-                        <p className="storeConciergeTitle">
-                          Member Discounts, Loyalty Points &amp; Fulfillment
-                        </p>
+                        <p className="storeConciergeTitle">How it works</p>
                         <ul className="storeConciergeSteps">
+                          <li>TNGO members pay 10% less and earn 10 points per dollar.</li>
                           <li>
-                            <strong>1. Earn Loyalty Points:</strong> TNGO Members save 10% and earn
-                            10 Loyalty Points per dollar on every order.
-                          </li>
-                          <li>
-                            <strong>2. Smooth fulfillment:</strong> Gear ships straight to your
-                            door; regulated items coordinate seamlessly through your chosen FFL.
-                          </li>
-                          <li>
-                            <strong>3. Built for shooters:</strong> 2A-friendly payment processing,
-                            never tangled with media billing.
+                            Gear ships to your address. Firearms ship to the licensed dealer you
+                            choose.
                           </li>
                         </ul>
                       </div>
@@ -616,7 +605,7 @@ function ShopView({
                   ) : (
                     <div className="storeEmpty">
                       <h2>Your cart is empty</h2>
-                      <p>Explore the TNGO Store to add gear, TNGO Collabs, and range equipment.</p>
+                      <p>Anything you add in the store shows up here.</p>
                       <div className="storeEmptyActions">
                         <Link href="/shop" className="storeBtnPrimary">
                           Browse Store
@@ -635,14 +624,13 @@ function ShopView({
                     </span>
                   </div>
                   <p className="text-xs font-bold text-[#4A4F55]">
-                    Est. Loyalty Points Earned:{" "}
+                    Points on this order:{" "}
                     <strong className="text-[#111315]">
                       +{Math.floor((total / 100) * 10)} pts
                     </strong>
                   </p>
                   <p className="text-xs leading-relaxed text-[#4A4F55]">
-                    Fast, respectful checkout via TNGO Group Pay. Shipping and any applicable FFL
-                    transfer details are confirmed clearly before payment.
+                    You will see shipping and any dealer transfer details before you pay.
                   </p>
                   {lines.length > 0 && signedIn && !cartUnavailable ? (
                     <Link
@@ -650,7 +638,7 @@ function ShopView({
                       className="storeBtnPrimary w-full justify-center no-underline"
                       data-tv-focus=""
                     >
-                      Proceed to Checkout →
+                      Proceed to Checkout
                     </Link>
                   ) : (
                     <button
@@ -738,19 +726,19 @@ function ShopView({
                 {data.order ? (
                   <dl className="grid grid-cols-1 gap-4 bg-white p-6 sm:grid-cols-3">
                     <div>
-                      <dt className="text-xs uppercase tracking-wider text-[#4A4F55]">STATUS</dt>
+                      <dt className="text-xs text-[#4A4F55]">STATUS</dt>
                       <dd className="mt-1 text-base font-bold text-[#111315]">
                         {data.order.status.replaceAll("_", " ")}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs uppercase tracking-wider text-[#4A4F55]">TOTAL</dt>
+                      <dt className="text-xs text-[#4A4F55]">TOTAL</dt>
                       <dd className="mt-1 text-base font-bold text-[#111315]">
                         {shopMoney(data.order.amount_minor, data.order.currency)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs uppercase tracking-wider text-[#4A4F55]">REFUNDED</dt>
+                      <dt className="text-xs text-[#4A4F55]">REFUNDED</dt>
                       <dd className="mt-1 text-base font-bold text-[#111315]">
                         {shopMoney(data.order.refunded_minor, data.order.currency)}
                       </dd>

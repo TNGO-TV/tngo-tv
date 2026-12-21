@@ -48,7 +48,7 @@ export default function AccountDeletePage() {
         <section aria-labelledby="accountDeleteApp">
           <h2 id="accountDeleteApp">Using the app</h2>
           <p>
-            If your installed version offers deletion, open Account → Delete account, type
+            If your installed version offers deletion, open Account, then Delete account, type
             <strong> DELETE</strong>, and confirm. Check the result and retry local cleanup if the
             app reports it is incomplete.
           </p>
@@ -98,10 +98,10 @@ export default function AccountDeletePage() {
               <dt>Local E2EE keys and message history</dt>
               <dd>
                 Website account deletion does not automatically clear browser keys and encrypted
-                history. Before deleting, use Messages → Security &amp; Devices → Reset local
-                encrypted data on each browser you use. App versions with deletion cleanup attempt
-                to clear that account&apos;s local encrypted data after confirmed deletion. Other
-                devices and recipients may retain their copies.
+                history. Before deleting, use Messages, then Security &amp; Devices, then Reset
+                local encrypted data on each browser you use. App versions with deletion cleanup
+                attempt to clear that account&apos;s local encrypted data after confirmed deletion.
+                Other devices and recipients may retain their copies.
               </dd>
             </div>
           </dl>

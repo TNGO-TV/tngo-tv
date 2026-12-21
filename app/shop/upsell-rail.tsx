@@ -77,10 +77,10 @@ export function UpsellRail({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#111315]">
             <span>
               {unlocked
-                ? "✓ Free Express Gear Shipping unlocked on your order."
+                ? "Your gear ships free."
                 : cartSubtotalMinor > 0
-                  ? `Add ${shopMoney(remaining, "USD")} more to unlock Free Express Gear Shipping.`
-                  : `Free Express Gear Shipping on orders ${shopMoney(threshold, "USD")}+ · TNGO Members save 10%.`}
+                  ? `Add ${shopMoney(remaining, "USD")} more and your gear ships free.`
+                  : `Gear orders over ${shopMoney(threshold, "USD")} ship free.`}
             </span>
             <span className="text-xs text-[#4A4F55]">{progressPct}%</span>
           </div>
@@ -96,7 +96,6 @@ export function UpsellRail({
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="sfLux-eyebrow">COMPLETE YOUR RIG</p>
           <h3 className="mt-1 text-xl font-extrabold tracking-tight text-[#111315]">
             {upsell.headline}
           </h3>

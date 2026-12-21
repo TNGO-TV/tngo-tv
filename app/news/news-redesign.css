@@ -10,8 +10,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #e0e2e0;
   text-decoration: none;
 }
@@ -54,8 +52,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: #333333;
   text-decoration: none;
   white-space: nowrap;
@@ -142,8 +138,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #111315;
 }
 
@@ -216,7 +210,6 @@
   margin: 36px 0 14px;
   font-size: 24px;
   line-height: 1.24;
-  letter-spacing: 0.005em;
   font-weight: 700;
   color: #333333;
   scroll-margin-top: 92px;
@@ -341,8 +334,6 @@
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: #111315;
 }
 

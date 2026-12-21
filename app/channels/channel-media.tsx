@@ -6,6 +6,7 @@ import { BRAND_IMAGE_WIDTHS } from "../../lib/domain/brand-presentation";
 import type { PublicFlare } from "../../lib/server/brand-flares";
 import { VideoBadge } from "./video-badge";
 import "./channel-page.css";
+import { Glyph } from "../ui/glyph";
 const FilmPlayer = lazy(() =>
   import("../watch/film-player").then((module) => ({ default: module.FilmPlayer })),
 );
@@ -117,7 +118,9 @@ function MediaDialog({
         )}
         {hint && current < items.length - 1 && (
           <p className="channelSwipeHint" aria-hidden="true">
-            <span className="channelSwipeHintArrow">↑</span>
+            <span className="channelSwipeHintArrow">
+              <Glyph name="up" />
+            </span>
             Swipe up for the next Story
           </p>
         )}
@@ -136,11 +139,9 @@ function MediaDialog({
       <h2>{item.title}</h2>
       {portrait && (
         <nav aria-label="Stories">
-          {current > 0 && (
-            <button onClick={() => setCurrent((i) => i - 1)}>↑ Previous Story</button>
-          )}
+          {current > 0 && <button onClick={() => setCurrent((i) => i - 1)}>Previous Story</button>}
           {current < items.length - 1 && (
-            <button onClick={() => setCurrent((i) => i + 1)}>Next Story ↓</button>
+            <button onClick={() => setCurrent((i) => i + 1)}>Next Story</button>
           )}
         </nav>
       )}
@@ -177,7 +178,7 @@ export function ChannelPlay({
 function SwipeForMore() {
   return (
     <span className="channelSwipeMore" aria-hidden="true">
-      Swipe for more <span>→</span>
+      Swipe for more
     </span>
   );
 }

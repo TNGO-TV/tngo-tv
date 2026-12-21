@@ -5,12 +5,12 @@ import type { Metadata } from "next";
 import { logError } from "../../lib/server/log";
 import { listCalendarEvents } from "../../lib/server/calendar";
 import { eventHasImage } from "../../lib/domain/calendar";
-import { EVENT_CALENDAR_COPY } from "../../lib/domain/calendar-2027";
 import { CalendarShowcase } from "./calendar-showcase";
 
 export const metadata: Metadata = {
   title: "Event Calendar | TNGO TV",
-  description: EVENT_CALENDAR_COPY,
+  description:
+    "Shooting matches, hunts, fishing tournaments and trade shows for 2027, with dates, places and organizer links.",
   alternates: { canonical: "/calendar" },
 };
 
@@ -40,7 +40,7 @@ export default async function CalendarPage() {
   });
 
   return (
-    <main id="main-content" className="tv-surface tv-surface-light">
+    <main id="main-content" className="calendarPage tv-surface tv-surface-light">
       <CalendarSchema events={d1Events} />
       <section className="border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
@@ -49,11 +49,9 @@ export default async function CalendarPage() {
           {d1Events.length > 0 ? (
             <div className="mt-14 border-t border-tv-line pt-10">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold tracking-tight text-white">
-                  Studio-Published Fixtures
-                </h2>
-                <span className="tv-mono text-xs uppercase tracking-wider text-tv-muted">
-                  {d1Events.length} {d1Events.length === 1 ? "EVENT" : "EVENTS"}
+                <h2 className="text-2xl font-bold tracking-tight text-white">More events</h2>
+                <span className="tv-mono text-xs text-tv-muted">
+                  {d1Events.length} {d1Events.length === 1 ? "event" : "events"}
                 </span>
               </div>
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -79,7 +77,7 @@ export default async function CalendarPage() {
                       </div>
                       <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                         <div>
-                          <span className="tv-mono text-xs font-semibold uppercase tracking-wider text-tv-lime">
+                          <span className="tv-mono text-xs font-semibold text-tv-lime">
                             {formatEventDate(event.date)}
                           </span>
                           <h3 className="mt-2 text-lg font-bold leading-snug text-white group-hover:text-tv-lime">

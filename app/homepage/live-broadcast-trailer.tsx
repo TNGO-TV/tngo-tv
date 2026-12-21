@@ -40,6 +40,26 @@ export const BROADCAST_TELEMETRY_PILLARS: ReadonlyArray<{
   },
 ];
 
+/** Plain wording for the Shooting sports page. The homepage keeps the version above. */
+const SPORTS_PAGE_TEXT: Record<TelemetryIconKind, { title: string; body: string }> = {
+  biometrics: {
+    title: "Heart rate",
+    body: "The shooter's heart rate and breathing, on screen through the shot.",
+  },
+  "split-cam": {
+    title: "Shooter and target",
+    body: "Both on screen at once, side by side.",
+  },
+  "shot-tracer": {
+    title: "Shot tracer",
+    body: "The bullet's path to the target, wind drift included.",
+  },
+  "tv-sync": {
+    title: "TV and phone",
+    body: "Stage times and standings on whichever screen you have.",
+  },
+};
+
 function TelemetryIcon({ kind }: { kind: TelemetryIconKind }) {
   if (kind === "biometrics") {
     return (
@@ -155,17 +175,21 @@ export function LiveBroadcastTrailer({
   return (
     <section
       id="live-broadcasts-trailer"
-      className="lbt-section"
+      className={mode === "home" ? "lbt-section" : "lbt-section lbt-sectionPlain"}
       aria-labelledby="live-broadcasts-heading"
     >
       <div className="tv-container">
         <div className="lbt-header">
-          <p className="lbt-eyebrow">
-            <span className="lbt-eyebrowDot" aria-hidden="true" />
-            <span>LIVE BROADCASTS · TNGO.TV</span>
-          </p>
+          {mode === "home" ? (
+            <p className="lbt-eyebrow">
+              <span className="lbt-eyebrowDot" aria-hidden="true" />
+              <span>LIVE BROADCASTS · TNGO.TV</span>
+            </p>
+          ) : null}
           <h2 id="live-broadcasts-heading" className="lbt-title">
-            Live Sport Shooting. Broadcast Like Never Before.
+            {mode === "home"
+              ? "Live Sport Shooting. Broadcast Like Never Before."
+              : "How we broadcast a match"}
           </h2>
         </div>
 
@@ -209,7 +233,7 @@ export function LiveBroadcastTrailer({
               <div className="lbt-controlBar">
                 <span className="lbt-barMeta">
                   <span className="lbt-barDot" aria-hidden="true" />
-                  <span>BROADCAST TELEMETRY FEED · 16:9 HD</span>
+                  <span>{mode === "home" ? "BROADCAST TELEMETRY FEED · 16:9 HD" : "Trailer"}</span>
                 </span>
                 <button
                   type="button"
@@ -251,11 +275,15 @@ export function LiveBroadcastTrailer({
             {BROADCAST_TELEMETRY_PILLARS.map((pillar) => (
               <article key={pillar.code} className="lbt-pillarCard">
                 <div className="lbt-pillarTop">
-                  <p className="lbt-pillarCode">{pillar.code}</p>
+                  {mode === "home" ? <p className="lbt-pillarCode">{pillar.code}</p> : null}
                   <TelemetryIcon kind={pillar.icon} />
                 </div>
-                <h3 className="lbt-pillarName">{pillar.title}</h3>
-                <p className="lbt-pillarBody">{pillar.body}</p>
+                <h3 className="lbt-pillarName">
+                  {mode === "home" ? pillar.title : SPORTS_PAGE_TEXT[pillar.icon].title}
+                </h3>
+                <p className="lbt-pillarBody">
+                  {mode === "home" ? pillar.body : SPORTS_PAGE_TEXT[pillar.icon].body}
+                </p>
               </article>
             ))}
           </div>

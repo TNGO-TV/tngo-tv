@@ -49,7 +49,7 @@ export const RIFLE_PLATFORMS: readonly {
   {
     id: "prs-bolt",
     name: "PRS Precision Bolt-Action",
-    tagline: "700-pattern match chassis built for long-range competition & ELR",
+    tagline: "700-pattern action in a match chassis",
     basePriceMinor: 249500,
     baseWeightOz: 112,
     baseLengthIn: 21,
@@ -58,7 +58,7 @@ export const RIFLE_PLATFORMS: readonly {
   {
     id: "gas-dmr",
     name: "Modular Gas-Gun DMR",
-    tagline: "Free-float precision semi-auto platform for 3-Gun & tactical stages",
+    tagline: "Free-floated semi-auto",
     basePriceMinor: 189500,
     baseWeightOz: 92,
     baseLengthIn: 19,
@@ -67,7 +67,7 @@ export const RIFLE_PLATFORMS: readonly {
   {
     id: "carbon-hunter",
     name: "Backcountry Carbon Hunter",
-    tagline: "Ultralight carbon-fiber mountain rifle engineered for high-country accuracy",
+    tagline: "Carbon-stocked hunting rifle",
     basePriceMinor: 265000,
     baseWeightOz: 82,
     baseLengthIn: 20,
@@ -79,7 +79,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "6mm-creedmoor-26",
     name: '6mm Creedmoor · 26" Heavy Match',
-    subtitle: "Ultra-flat recoil impulse · 1:7.5 twist",
+    subtitle: "1:7.5 twist",
     priceMinor: 0,
     weightOz: 64,
     barrelIn: 26,
@@ -90,7 +90,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "65-creedmoor-24",
     name: '6.5 Creedmoor · 24" Fluted Match',
-    subtitle: "All-around PRS & field standard · 1:8 twist",
+    subtitle: "1:8 twist",
     priceMinor: 12000,
     weightOz: 56,
     barrelIn: 24,
@@ -101,7 +101,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "300-prc-26",
     name: '300 PRC · 26" Carbon Wrapped',
-    subtitle: "Extended long-range magnum energy · 1:8 twist",
+    subtitle: "1:8 twist",
     priceMinor: 45000,
     weightOz: 54,
     barrelIn: 26,
@@ -112,7 +112,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "7mm-prc-22",
     name: '7mm PRC · 22" Carbon Mountain',
-    subtitle: "High-BC backcountry powerhouse · 1:8 twist",
+    subtitle: "1:8 twist",
     priceMinor: 32000,
     weightOz: 44,
     barrelIn: 22,
@@ -123,7 +123,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "556-nato-16",
     name: '5.56 NATO · 16" SPR Match',
-    subtitle: "Fast stage transitions · 1:7 twist",
+    subtitle: "1:7 twist",
     priceMinor: 0,
     weightOz: 34,
     barrelIn: 16,
@@ -134,7 +134,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "6mm-arc-18",
     name: '6mm ARC · 18" Precision Gas',
-    subtitle: "1,000-yard capability in an AR-15 frame · 1:7.5 twist",
+    subtitle: "AR-15 size · 1:7.5 twist",
     priceMinor: 24000,
     weightOz: 40,
     barrelIn: 18,
@@ -145,7 +145,7 @@ export const RIFLE_CALIBERS: readonly ConfigPart[] = [
   {
     id: "308-win-20",
     name: '.308 Win · 20" Heavy Fluted',
-    subtitle: "Proven heavy-frame DMR chambering · 1:10 twist",
+    subtitle: "1:10 twist",
     priceMinor: 29000,
     weightOz: 48,
     barrelIn: 20,
@@ -159,7 +159,7 @@ export const RIFLE_OPTICS: readonly ConfigPart[] = [
   {
     id: "optic-none",
     name: "No Optic (Rail Ready)",
-    subtitle: "Bring your own glass · 20 MOA rail included",
+    subtitle: "20 MOA rail included",
     priceMinor: 0,
     weightOz: 0,
     opticStyle: "none",
@@ -167,7 +167,7 @@ export const RIFLE_OPTICS: readonly ConfigPart[] = [
   {
     id: "optic-lpvo-1-8",
     name: "1–8×24 FFP LPVO + Cantilever Mount",
-    subtitle: "Daylight-bright reticle for rapid 3-Gun & carbine stages",
+    subtitle: "Low-power variable, first focal plane",
     priceMinor: 145000,
     weightOz: 25,
     opticStyle: "lpvo",
@@ -175,7 +175,7 @@ export const RIFLE_OPTICS: readonly ConfigPart[] = [
   {
     id: "optic-match-5-25",
     name: "5–25×56 FFP Match Scope + 20 MOA Mount",
-    subtitle: "Zero-stop locking turrets · MIL Christmas-tree reticle",
+    subtitle: "Zero-stop locking turrets, MIL tree reticle",
     priceMinor: 219500,
     weightOz: 38,
     opticStyle: "match-scope",
@@ -183,7 +183,7 @@ export const RIFLE_OPTICS: readonly ConfigPart[] = [
   {
     id: "optic-elr-7-35",
     name: "7–35×56 ELR Flagship FFP + 30 MOA Mount",
-    subtitle: "ED glass with 34mm tube built for mile-plus engagements",
+    subtitle: "34mm tube",
     priceMinor: 315000,
     weightOz: 43,
     opticStyle: "elr-scope",
@@ -191,7 +191,7 @@ export const RIFLE_OPTICS: readonly ConfigPart[] = [
   {
     id: "optic-red-dot",
     name: "Enclosed Micro Red Dot + Lower 1/3 Mount",
-    subtitle: "50,000-hour battery · crisp 2 MOA dot",
+    subtitle: "2 MOA dot",
     priceMinor: 54000,
     weightOz: 7,
     opticStyle: "red-dot",
@@ -202,7 +202,7 @@ export const RIFLE_MUZZLES: readonly ConfigPart[] = [
   {
     id: "muzzle-thread",
     name: "Flush Thread Protector (5/8×24)",
-    subtitle: "Clean crowned barrel ready for your suppressor",
+    subtitle: "Threaded barrel, no device fitted",
     priceMinor: 0,
     weightOz: 1,
     lengthDeltaIn: 0,
@@ -211,7 +211,7 @@ export const RIFLE_MUZZLES: readonly ConfigPart[] = [
   {
     id: "muzzle-brake",
     name: "4-Port Self-Timing Competition Brake",
-    subtitle: "Cuts felt recoil by up to 55% for spotting your own impacts",
+    subtitle: "Four-port muzzle brake",
     priceMinor: 19500,
     weightOz: 4,
     lengthDeltaIn: 2.2,
@@ -220,7 +220,7 @@ export const RIFLE_MUZZLES: readonly ConfigPart[] = [
   {
     id: "muzzle-qd",
     name: "Suppressor-Ready QD Flash Hider",
-    subtitle: "Taper-lock mounting interface with zero-ping tines",
+    subtitle: "Taper-lock suppressor mount",
     priceMinor: 13500,
     weightOz: 3,
     lengthDeltaIn: 1.8,
@@ -229,7 +229,7 @@ export const RIFLE_MUZZLES: readonly ConfigPart[] = [
   {
     id: "muzzle-ti-mount",
     name: "Titanium Direct-Thread Suppressor Mount",
-    subtitle: "Ultralight Grade 5 titanium interface for backcountry builds",
+    subtitle: "Grade 5 titanium",
     priceMinor: 16500,
     weightOz: 2,
     lengthDeltaIn: 1.5,
@@ -241,21 +241,21 @@ export const RIFLE_TRIGGERS: readonly ConfigPart[] = [
   {
     id: "trigger-factory",
     name: "Factory Match Trigger (2.5 lb)",
-    subtitle: "Clean, crisp break out of the box",
+    subtitle: "Standard trigger",
     priceMinor: 0,
     weightOz: 0,
   },
   {
     id: "trigger-flat-15",
     name: "Single-Stage Flat Competition (1.5 lb)",
-    subtitle: "Zero creep · DLC-coated sear for PRS & 3-Gun speed",
+    subtitle: "Flat shoe, DLC-coated sear",
     priceMinor: 28500,
     weightOz: 0,
   },
   {
     id: "trigger-two-stage",
     name: "Two-Stage Precision Match (1.0 + 1.0 lb)",
-    subtitle: "Predictable first-stage take-up with glass-rod break",
+    subtitle: "Two equal stages",
     priceMinor: 31500,
     weightOz: 0,
   },
@@ -265,7 +265,7 @@ export const RIFLE_BIPODS: readonly ConfigPart[] = [
   {
     id: "bipod-none",
     name: "No Bipod (ARCA / M-LOK Ready)",
-    subtitle: "Full-length integrated forend rail ready for any attachment",
+    subtitle: "Full-length forend rail",
     priceMinor: 0,
     weightOz: 0,
     bipodStyle: "none",
@@ -273,7 +273,7 @@ export const RIFLE_BIPODS: readonly ConfigPart[] = [
   {
     id: "bipod-carbon",
     name: "Carbon Match Bipod + ARCA Clamp",
-    subtitle: "Rapid cant & pan lock with quick-deploy carbon legs",
+    subtitle: "Carbon legs, cant and pan lock",
     priceMinor: 42500,
     weightOz: 13,
     bipodStyle: "carbon",
@@ -281,7 +281,7 @@ export const RIFLE_BIPODS: readonly ConfigPart[] = [
   {
     id: "bipod-tactical",
     name: "Heavy-Duty Steel Competition Bipod",
-    subtitle: "Rock-solid wide stance for prone & barricade stages",
+    subtitle: "Steel legs, wide stance",
     priceMinor: 36500,
     weightOz: 19,
     bipodStyle: "tactical",
@@ -289,7 +289,7 @@ export const RIFLE_BIPODS: readonly ConfigPart[] = [
   {
     id: "bipod-weights",
     name: "ARCA Forend Balance Weight Kit + Bipod",
-    subtitle: "Tuned center-of-gravity right over the barricade bag",
+    subtitle: "Adds forend weight",
     priceMinor: 52000,
     weightOz: 34,
     bipodStyle: "arca-weights",
@@ -300,7 +300,7 @@ export const RIFLE_STOCKS: readonly ConfigPart[] = [
   {
     id: "stock-precision",
     name: "Adjustable Precision Buttstock",
-    subtitle: "Tool-less cheek riser & length-of-pull micro dial",
+    subtitle: "Adjustable cheek riser and length of pull",
     priceMinor: 0,
     weightOz: 0,
     lengthDeltaIn: 0,
@@ -309,7 +309,7 @@ export const RIFLE_STOCKS: readonly ConfigPart[] = [
   {
     id: "stock-folding",
     name: "Side-Folding Competition Chassis Stock",
-    subtitle: "Zero-play hinge for compact transport + bag rider",
+    subtitle: "Folding hinge and bag rider",
     priceMinor: 29500,
     weightOz: 6,
     lengthDeltaIn: 0.5,
@@ -318,7 +318,7 @@ export const RIFLE_STOCKS: readonly ConfigPart[] = [
   {
     id: "stock-carbon",
     name: "Ultralight Carbon Fixed Stock",
-    subtitle: "Shaves 9 oz off the rear without sacrificing recoil control",
+    subtitle: "Fixed carbon stock",
     priceMinor: 24500,
     weightOz: -9,
     lengthDeltaIn: -0.5,

@@ -1,135 +1,42 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { US_STATE_JOURNEYS, getStateJourney } from "../../lib/domain/shop-state-journey";
 import "./buyer-journey.css";
+import { Glyph } from "../ui/glyph";
 
 type JourneyMode = "firearm" | "gear";
 
-type JourneyStop = {
-  id: string;
-  x: number;
-  y: number;
-  mapLabel: string;
-  stageTitle: string;
-  shortLabel: string;
-  update: string;
-};
+type JourneyStop = { id: string; title: string; text: string };
 
-const LEGS: readonly string[] = [
-  "M 110 175 Q 210 105 320 135",
-  "M 320 135 Q 430 165 540 120",
-  "M 540 120 Q 650 80 760 155",
-  "M 760 155 Q 845 190 930 145",
-];
+/** Stop centres, matching the five equal columns of the step row beneath the line. */
+const STOP_X = [104, 312, 520, 728, 936] as const;
 
-function buildStops(
-  mode: JourneyMode,
-  stateCode: string,
-  stateName: string,
-  pickupNote: string,
-): JourneyStop[] {
+function buildStops(mode: JourneyMode, stateName: string, pickupNote: string): JourneyStop[] {
   if (mode === "gear") {
     return [
-      {
-        id: "placed",
-        x: 110,
-        y: 175,
-        mapLabel: "ORDER PLACED",
-        stageTitle: "Order Confirmed",
-        shortLabel: "Order Placed",
-        update:
-          "Instant confirmation sent — TNGO Member savings applied and Loyalty Points credited to your account.",
-      },
-      {
-        id: "packed",
-        x: 320,
-        y: 135,
-        mapLabel: "QUALITY CHECK",
-        stageTitle: "Inspected & Packed",
-        shortLabel: "Inspected",
-        update:
-          "Your optics, range kit, or TNGO Collab drop is inspected, serialized where applicable, and sealed for transit.",
-      },
-      {
-        id: "transit",
-        x: 540,
-        y: 120,
-        mapLabel: "INSURED TRANSIT",
-        stageTitle: "On the Way to You",
-        shortLabel: "In Transit",
-        update: `Direct insured shipping heading straight to your ${stateName} address with live carrier updates.`,
-      },
-      {
-        id: "local",
-        x: 760,
-        y: 155,
-        mapLabel: `${stateCode} HUB`,
-        stageTitle: `Out for Delivery in ${stateName}`,
-        shortLabel: `${stateCode} Delivery`,
-        update: `Arrived at your local ${stateName} courier hub — out for direct-to-door drop-off today.`,
-      },
-      {
-        id: "ready",
-        x: 930,
-        y: 145,
-        mapLabel: "AT YOUR DOOR",
-        stageTitle: "Delivered & Range Ready",
-        shortLabel: "Range Ready",
-        update:
-          "Delivered straight to your door — no dealer visit needed for optics, accessories, apparel, or gear.",
-      },
+      { id: "placed", title: "Order", text: "You check out and get an order confirmation." },
+      { id: "packed", title: "Packed", text: "Your order is packed for shipping." },
+      { id: "transit", title: "Shipped", text: "It ships to the address on your order." },
+      { id: "local", title: "In your state", text: `It reaches ${stateName} for delivery.` },
+      { id: "ready", title: "Delivered", text: "No dealer visit is needed for gear." },
     ];
   }
-
   return [
-    {
-      id: "placed",
-      x: 110,
-      y: 175,
-      mapLabel: "ORDER PLACED",
-      stageTitle: "Order Confirmed",
-      shortLabel: "Order Placed",
-      update:
-        "Instant order confirmation sent and TNGO Loyalty Points credited — welcome to the smooth way to buy.",
-    },
+    { id: "placed", title: "Order", text: "You check out and get an order confirmation." },
     {
       id: "ffl",
-      x: 320,
-      y: 135,
-      mapLabel: "FFL MATCHED",
-      stageTitle: `Local ${stateCode} FFL Verified`,
-      shortLabel: "FFL Matched",
-      update: `You pick your favorite local ${stateName} dealer at checkout — we verify their FFL on file for you automatically.`,
+      title: "Dealer",
+      text: `You choose a licensed dealer (FFL) in ${stateName} to receive the firearm.`,
     },
     {
       id: "shipped",
-      x: 540,
-      y: 120,
-      mapLabel: "INSURED SHIP",
-      stageTitle: "Dispatched to Your FFL",
-      shortLabel: "Insured Ship",
-      update: `Shipped fully insured from our partner warehouse straight to your chosen ${stateName} FFL with live tracking.`,
+      title: "Shipped",
+      text: "The firearm ships to that dealer, not to your home.",
     },
-    {
-      id: "pickup",
-      x: 760,
-      y: 155,
-      mapLabel: `YOUR ${stateCode} FFL`,
-      stageTitle: `Ready at Your ${stateName} FFL`,
-      shortLabel: `${stateCode} FFL Pickup`,
-      update: pickupNote,
-    },
-    {
-      id: "range",
-      x: 930,
-      y: 145,
-      mapLabel: "RANGE READY",
-      stageTitle: "Collect & Hit the Range",
-      shortLabel: "Range Ready",
-      update: `Paperwork complete in minutes — welcome to your new build, backed by TNGO support and Loyalty rewards.`,
-    },
+    { id: "pickup", title: "Pickup", text: pickupNote },
+    { id: "range", title: "Yours", text: "Once the transfer is approved, you take it home." },
   ];
 }
 
@@ -143,54 +50,28 @@ export function BuyerJourney({
   const [stateCode, setStateCode] = useState(defaultState);
   const [mode, setMode] = useState<JourneyMode>("firearm");
   const [activeStage, setActiveStage] = useState(0);
-  const [playing, setPlaying] = useState(true);
 
   const stateInfo = getStateJourney(stateCode);
-  const stops = buildStops(mode, stateInfo.code, stateInfo.name, stateInfo.pickupDetail);
+  const stops = buildStops(mode, stateInfo.name, stateInfo.pickupDetail);
   const current = stops[activeStage] ?? stops[0];
-
-  useEffect(() => {
-    if (!playing) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setActiveStage((prev) => (prev + 1) % stops.length);
-    }, 3400);
-    return () => window.clearInterval(timer);
-  }, [playing, stops.length]);
-
-  function selectStage(index: number) {
-    setActiveStage(index);
-    setPlaying(false);
-  }
 
   return (
     <section id="buyer-journey" className="bj-section" aria-labelledby="buyer-journey-heading">
       <div className="tv-container">
         <div className="bj-headRow">
           <div>
-            <p className="bj-eyebrow">THE TNGO BUYER JOURNEY · BUILT TO WELCOME YOU</p>
             <h2 id="buyer-journey-heading" className="bj-title">
-              Every Order Tracked — From Checkout to the Range.
+              How an order reaches you
             </h2>
           </div>
           <p className="bj-lede">
-            Select your state to preview your exact delivery journey. No confusing legal walls —
-            just clear milestones, live tracking, and friendly local FFL coordination.
+            Firearms go to a licensed dealer near you. Everything else ships to your address. Choose
+            your state to see how pickup works there.
           </p>
         </div>
 
         <div className="bj-card">
           <div className="bj-toolbar">
-            <div className="bj-orderMeta">
-              <p className="bj-orderCode">ORDER TNGO-2027-{stateInfo.code}01</p>
-              <span className="bj-orderTag">Interactive {stateInfo.name} preview</span>
-            </div>
-
             <div className="bj-controls">
               <div className="bj-modeGroup" role="group" aria-label="Order delivery type">
                 <button
@@ -202,7 +83,7 @@ export function BuyerJourney({
                     setActiveStage(0);
                   }}
                 >
-                  Firearms (Local FFL)
+                  Firearms
                 </button>
                 <button
                   type="button"
@@ -213,7 +94,7 @@ export function BuyerJourney({
                     setActiveStage(0);
                   }}
                 >
-                  Optics &amp; Gear (Direct)
+                  Optics and gear
                 </button>
               </div>
 
@@ -226,7 +107,6 @@ export function BuyerJourney({
                   onChange={(e) => {
                     setStateCode(e.target.value);
                     setActiveStage(3);
-                    setPlaying(false);
                   }}
                 >
                   {US_STATE_JOURNEYS.map((st) => (
@@ -236,113 +116,42 @@ export function BuyerJourney({
                   ))}
                 </select>
               </label>
-
-              <button
-                type="button"
-                className="bj-liveBadge"
-                onClick={() => setPlaying((p) => !p)}
-                aria-pressed={playing}
-              >
-                <span
-                  className="bj-liveDot"
-                  data-playing={playing ? "true" : "false"}
-                  aria-hidden="true"
-                />
-                {playing ? "LIVE PREVIEW" : "PAUSED · PLAY"}
-              </button>
             </div>
           </div>
 
           <div className="bj-mapWrap">
             <svg
-              viewBox="0 0 1040 270"
+              viewBox="0 0 1040 40"
               className="bj-mapSvg"
               role="img"
-              aria-label={`Order journey map for ${stateInfo.name}: stage ${activeStage + 1} of 5, ${current.stageTitle}`}
+              aria-label={`Step ${activeStage + 1} of 5: ${current.title}`}
             >
-              {/* Base dashed route legs */}
-              {LEGS.map((d, idx) => (
-                <path
-                  key={`base-${idx}`}
-                  d={d}
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth="2"
-                  strokeDasharray="5 7"
+              <line x1="104" y1="20" x2="936" y2="20" stroke="#4A4F55" strokeWidth="2" />
+              <line
+                x1="104"
+                y1="20"
+                x2={STOP_X[activeStage]}
+                y2="20"
+                stroke="#C6D92C"
+                strokeWidth="3"
+              />
+              {stops.map((stop, idx) => (
+                <circle
+                  key={stop.id}
+                  className="bj-nodeGroup"
+                  onClick={() => setActiveStage(idx)}
+                  cx={STOP_X[idx]}
+                  cy="20"
+                  r={idx === activeStage ? 11 : 8}
+                  fill={idx <= activeStage ? "#C6D92C" : "#111315"}
+                  stroke={idx <= activeStage ? "#C6D92C" : "#FFFFFF"}
+                  strokeWidth="2.5"
                 />
               ))}
-
-              {/* Active solid TNGO lime route trails */}
-              {LEGS.map((d, idx) =>
-                idx < activeStage ? (
-                  <path
-                    key={`trail-${idx}`}
-                    d={d}
-                    fill="none"
-                    stroke="#C6D92C"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                ) : null,
-              )}
-
-              {/* Route milestone stops */}
-              {stops.map((stop, idx) => {
-                const isDone = idx < activeStage;
-                const isNow = idx === activeStage;
-                const labelY = idx % 2 === 0 ? stop.y + 32 : stop.y - 22;
-                return (
-                  <g key={stop.id} className="bj-nodeGroup" onClick={() => selectStage(idx)}>
-                    <circle
-                      cx={stop.x}
-                      cy={stop.y}
-                      r={isNow ? 10 : 8}
-                      fill={isNow || isDone ? "#C6D92C" : "#111315"}
-                      stroke={isNow || isDone ? "#C6D92C" : "#FFFFFF"}
-                      strokeWidth="2.5"
-                    />
-                    {isNow ? <circle cx={stop.x} cy={stop.y} r="4" fill="#111315" /> : null}
-                    <text
-                      x={stop.x}
-                      y={labelY}
-                      textAnchor="middle"
-                      className={`bj-nodeLabel ${isNow || isDone ? "bj-nodeLabelActive" : ""}`}
-                    >
-                      {stop.mapLabel}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Bottom region captions */}
-              <text x="110" y="250" textAnchor="middle" className="bj-regionLabel">
-                CHECKOUT
-              </text>
-              <text x="540" y="250" textAnchor="middle" className="bj-regionLabel">
-                INSURED NATIONWIDE DISPATCH
-              </text>
-              <text x="930" y="250" textAnchor="middle" className="bj-regionLabel">
-                {stateInfo.name.toUpperCase()}
-              </text>
             </svg>
           </div>
 
-          <div className="bj-feed" aria-live="polite">
-            <div>
-              <p className="bj-stageCount">
-                STAGE {activeStage + 1} OF {stops.length}
-              </p>
-              <h3 className="bj-stageHeading">{current.stageTitle}</h3>
-            </div>
-            <div className="bj-feedRight">
-              <span className="bj-statusCircle" aria-hidden="true">
-                ✓
-              </span>
-              <p className="bj-feedUpdate">{current.update}</p>
-            </div>
-          </div>
-
-          <div className="bj-steps" role="tablist" aria-label="Order journey stages">
+          <div className="bj-steps" role="tablist" aria-label="Order steps">
             {stops.map((stop, idx) => {
               const state = idx < activeStage ? "done" : idx === activeStage ? "now" : "pending";
               return (
@@ -352,21 +161,24 @@ export function BuyerJourney({
                   role="tab"
                   aria-selected={idx === activeStage}
                   data-state={state}
-                  onClick={() => selectStage(idx)}
+                  onClick={() => setActiveStage(idx)}
                   className="bj-stepBtn"
                 >
-                  {stop.shortLabel}
+                  {stop.title}
                 </button>
               );
             })}
           </div>
 
+          <div className="bj-feed" aria-live="polite">
+            <h3 className="bj-stageHeading">{current.title}</h3>
+            <p className="bj-feedUpdate">{current.text}</p>
+          </div>
+
           {mode === "firearm" ? (
             <div className="bj-stateInsight">
               <div>
-                <span className="bj-statePill">
-                  {stateInfo.name} · {stateInfo.pickupBadge}
-                </span>
+                <span className="bj-statePill">{stateInfo.pickupBadge}</span>
                 <h4 className="bj-stateHeadline">{stateInfo.pickupHeadline}</h4>
                 <p className="bj-stateDetail">{stateInfo.pickupDetail}</p>
               </div>
@@ -374,7 +186,7 @@ export function BuyerJourney({
                 {stateInfo.fflChecklist.map((item) => (
                   <li key={item} className="bj-checklistItem">
                     <span className="bj-checkMark" aria-hidden="true">
-                      ✓
+                      <Glyph name="check" />
                     </span>
                     <span>{item}</span>
                   </li>
@@ -384,46 +196,23 @@ export function BuyerJourney({
           ) : (
             <div className="bj-stateInsight">
               <div>
-                <span className="bj-statePill">{stateInfo.name} · Direct to Your Door</span>
-                <h4 className="bj-stateHeadline">
-                  No FFL visit needed for optics, range gear &amp; TNGO Collabs
-                </h4>
+                <span className="bj-statePill">Ships to you</span>
+                <h4 className="bj-stateHeadline">No dealer visit in {stateInfo.name}</h4>
                 <p className="bj-stateDetail">
-                  Non-firearm items ship directly to your {stateInfo.name} home or range address
-                  with full tracking and TNGO Loyalty Points credited automatically.
+                  Optics, accessories and apparel ship to the address on your order. If you also buy
+                  a firearm, only the firearm goes to the dealer.
                 </p>
               </div>
-              <ul className="bj-checklist">
-                <li className="bj-checklistItem">
-                  <span className="bj-checkMark" aria-hidden="true">
-                    ✓
-                  </span>
-                  <span>Direct insured doorstep delivery to {stateInfo.name}</span>
-                </li>
-                <li className="bj-checklistItem">
-                  <span className="bj-checkMark" aria-hidden="true">
-                    ✓
-                  </span>
-                  <span>Automatic TNGO Member discount &amp; Loyalty Points</span>
-                </li>
-                <li className="bj-checklistItem">
-                  <span className="bj-checkMark" aria-hidden="true">
-                    ✓
-                  </span>
-                  <span>Mixed orders split cleanly so gear ships right away</span>
-                </li>
-              </ul>
             </div>
           )}
 
           <div className="bj-footerRow">
             <span>
-              Click any milestone above to inspect that step, or switch states to compare delivery
-              timelines.
+              State rules change. Your dealer has the final word on what you need to bring.
             </span>
             {showGuideLink ? (
               <Link href="/shop/ffl-guide" className="bj-guideLink">
-                Full Buying &amp; FFL Guide →
+                How buying works
               </Link>
             ) : null}
           </div>

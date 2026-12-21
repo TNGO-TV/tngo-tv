@@ -86,7 +86,7 @@ export default function ActivationForm({ initialCode }: { initialCode: string })
               <label className="tv-field">
                 Television code
                 <input
-                  className="tv-input tv-mono uppercase"
+                  className="tv-input tv-mono"
                   name="userCode"
                   value={code}
                   onChange={(event) => setCode(normalize(event.target.value))}

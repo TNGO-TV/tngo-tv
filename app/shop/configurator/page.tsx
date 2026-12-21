@@ -8,18 +8,17 @@ import { RifleConfigurator } from "./rifle-configurator";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Rifle Configurator — Build Your Custom Rifle | TNGO Store",
+  title: "Rifle builder | TNGO Store",
   description:
-    "Spec your precision bolt-action, modular gas DMR, or backcountry carbon rifle on shop.tngo.tv with live weight, length, Cerakote finishes, and TNGO Member pricing.",
+    "Plan a rifle: pick the platform, barrel, optic, trigger and finish, and see the estimated weight, length and price.",
   alternates: { canonical: `${SHOP_ORIGIN}/shop/configurator` },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     siteName: "TNGO Store",
     url: `${SHOP_ORIGIN}/shop/configurator`,
-    title: "TNGO Rifle Configurator | shop.tngo.tv",
-    description:
-      "Build and share your custom competition, tactical, or backcountry rifle with live telemetry, Cerakote finishes, and TNGO Member pricing.",
+    title: "TNGO rifle builder",
+    description: "Plan a rifle and share the build.",
   },
 };
 
