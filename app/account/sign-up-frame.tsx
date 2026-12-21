@@ -29,6 +29,7 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
     const firstName = String(fields.get("firstName") ?? "").trim(),
       lastName = String(fields.get("lastName") ?? "").trim();
     if (!firstName || !lastName) return flow.reject("Enter your first and last name.");
+    const csrfToken = String(fields.get("csrf_token") ?? "").trim();
     await flow.start(
       {
         firstName,
@@ -40,6 +41,7 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
         commsTermsVersion: SIGNUP_COMMS_TERMS_VERSION,
       },
       returnTo,
+      csrfToken || undefined,
     );
   }
   return (
@@ -105,7 +107,14 @@ export function SignUpView({
         </p>
       }
     >
-      <form className="ax-form" onSubmit={submit}>
+      <form className="ax-form" method="post" onSubmit={submit}>
+        <input
+          type="hidden"
+          name="csrf_token"
+          data-tngo-csrf="1"
+          defaultValue=""
+          suppressHydrationWarning
+        />
         <div className="ax-row">
           <label className="ax-field">
             <span>First name</span>

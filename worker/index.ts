@@ -15,6 +15,7 @@ import {
 } from "./public-page-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
+import { issueCsrfToken } from "../lib/server/csrf";
 import { stampEdgeSignals } from "../lib/server/edge-signals";
 import { NOT_FOUND_PAGE, isDocumentRequest, withPageRecovery } from "./page-recovery";
 declare const __TNGO_BRANDS_BUILD__: string;
@@ -299,6 +300,9 @@ const worker = {
     if (!indexablePublicRequest(url.hostname, url.pathname, env.TNGO_PUBLIC_INDEXING_ENABLED))
       headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
     if (embedOrigin) headers.set("cache-control", "private, no-store");
+    if (contentType === "text/html" && typeof issueCsrfToken === "function") {
+      headers.set("x-tngo-csrf-token", await issueCsrfToken(env));
+    }
     const personalize = applySecurityHeaders(headers, request, embedOrigin);
     const delivery = new Response(response.body, {
       status: response.status,

@@ -331,7 +331,11 @@ test("ZAP has only offline import/passive/report jobs and has no network namespa
     plan.jobs[1].tests.map((t) => t.url),
     passiveUrls,
   );
-  assert.ok(plan.jobs[1].tests.every((t) => t.type === "url" && t.onFail === "error"));
+  assert.ok(
+    plan.jobs[1].tests.every(
+      (t) => t.type === "url" && t.operator === "and" && t.onFail === "error",
+    ),
+  );
   assert.equal(plan.jobs[4].parameters.errorLevel, "Medium");
   assert.equal(plan.env.parameters.failOnWarning, true);
   const wrapper = read("scripts/security/owasp-zap-api-scan.sh");

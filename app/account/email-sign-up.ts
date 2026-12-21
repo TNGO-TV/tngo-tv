@@ -42,7 +42,7 @@ export function useEmailSignUp() {
     busy,
     error,
     reject: setError,
-    start: async (details: EmailSignUpDetails, returnTo = "/account") => {
+    start: async (details: EmailSignUpDetails, returnTo = "/account", csrfToken?: string) => {
       if (inFlight.current) return false;
       const invalid = signUpContactError(details);
       if (invalid) {
@@ -53,12 +53,14 @@ export function useEmailSignUp() {
       setBusy(true);
       setError("");
       try {
+        const headers: Record<string, string> = { "content-type": "application/json" };
+        if (csrfToken) headers["x-tngo-csrf"] = csrfToken;
         const response = await fetch("/api/auth/login", {
           method: "POST",
           credentials: "same-origin",
           cache: "no-store",
           redirect: "error",
-          headers: { "content-type": "application/json" },
+          headers,
           body: JSON.stringify({
             mode: "sign-up",
             returnTo: safeAccountReturnTo(returnTo),

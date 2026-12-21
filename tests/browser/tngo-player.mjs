@@ -108,9 +108,13 @@ try {
         return route.fulfill({
           contentType: "text/html",
           headers: { "content-security-policy": responseHeaders.get("content-security-policy") },
-          body: `<!doctype html><html><head><style>${theme}</style><style>${css}</style>
-            <style>main{max-width:960px;margin:24px auto;padding:0 16px}</style></head>
+          body: `<!doctype html><html><head><link rel="stylesheet" href="/out/test-styles.css"></head>
             <body><main></main><script type="module" src="/out/stdin.js"></script></body></html>`,
+        });
+      if (path === "/out/test-styles.css")
+        return route.fulfill({
+          contentType: "text/css",
+          body: `${theme}\n${css}\nmain{max-width:960px;margin:24px auto;padding:0 16px}\n`,
         });
       if (path.startsWith("/out/"))
         return route.fulfill({ contentType: "text/javascript", body: files.get(path.slice(5)) });

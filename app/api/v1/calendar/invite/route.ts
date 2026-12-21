@@ -6,6 +6,7 @@ import {
 } from "../../../../../lib/server/email/cloudflare";
 import { readJsonBody, JsonBodyError } from "../../../../../lib/server/json-body";
 import { logError, logEvent } from "../../../../../lib/server/log";
+import { verifyCsrfToken, type CsrfEnvironment } from "../../../../../lib/server/csrf";
 import { requireSameOrigin } from "../../../../../lib/server/request";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -23,6 +24,16 @@ export async function POST(request: Request) {
   try {
     const originCheck = requireSameOrigin(request);
     if (originCheck) return originCheck;
+    const csrf = request.headers.get("x-tngo-csrf");
+    if (
+      csrf !== null &&
+      !(await verifyCsrfToken(csrf, (workerEnv ?? {}) as unknown as CsrfEnvironment))
+    ) {
+      return Response.json(
+        { error: "CSRF_INVALID", message: "Reload the page and try again." },
+        { status: 403, headers: { "cache-control": "no-store" } },
+      );
+    }
 
     const body = (await readJsonBody(request, 8192)) as Record<string, unknown>;
     const organizerEmail = clean(body?.organizerEmail, 254).toLowerCase();
