@@ -125,7 +125,7 @@ jobs:
                       stack.pop()
                   stack.append((indent, element[1]))
                   continue
-              attr = re.match(r"\s*A: android:allowBackup(?:\([^)]*\))?=(.*)", line)
+              attr = re.match(r"\s*A: (?:http://schemas\.android\.com/apk/res/)?android:allowBackup(?:\([^)]*\))?=(.*)", line)
               if attr and stack and stack[-1][1] == "application":
                   backup.append(attr[1].strip())
           assert len(backup) == 1 and re.fullmatch(r'(?:\(type 0x12\))?(?:0x0|false|"false")', backup[0]), "Application backup must be explicitly disabled"

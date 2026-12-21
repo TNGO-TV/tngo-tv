@@ -72,20 +72,20 @@ def apk_manifest(text, minimum):
             if element[1] == 'application':
                 seen_app += 1
             continue
-        attr = re.match(r'\s*A: android:([\w]+)(?:\([^)]*\))?=(.*)', line)
+        attr = re.match(r'\s*A: (?:http://schemas\.android\.com/apk/res/)?android:([\w]+)(?:\([^)]*\))?=(.*)', line)
         if not attr or not stack:
             continue
         key, value = attr.groups()
         owner = stack[-1][1]
         if owner == 'uses-sdk' and key == 'targetSdkVersion':
-            number = re.fullmatch(r'\(type 0x10\)(0x[0-9a-fA-F]+)', value.strip())
+            number = re.fullmatch(r'(?:\(type 0x10\))?(0x[0-9a-fA-F]+)', value.strip())
             target = str(int(number[1], 16)) if number else value.strip('"')
         if owner.startswith('uses-permission') and key == 'name':
             name = re.match(r'"([^"]+)"', value)
             require(name is not None, 'Unreadable permission')
             permissions.append(name[1])
         if owner == 'application' and key in ('debuggable', 'usesCleartextTraffic'):
-            app[key] = 'false' if re.fullmatch(r'(?:\(type 0x12\)0x0|false|"false")', value.strip()) else 'unknown'
+            app[key] = 'false' if re.fullmatch(r'(?:\(type 0x12\))?(?:0x0|false|"false")', value.strip()) else 'unknown'
     require(seen_app == 1, 'Expected exactly one application manifest element')
     validate_policy(target, permissions, app, minimum)
 

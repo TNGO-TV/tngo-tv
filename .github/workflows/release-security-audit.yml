@@ -71,7 +71,7 @@ jobs:
           PYTHON
           cd mobile/android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/audit.p12" \
             -Pandroid.injected.signing.store.password=audit-only \
             -Pandroid.injected.signing.key.alias=audit \
