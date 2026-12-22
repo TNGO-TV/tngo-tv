@@ -226,6 +226,15 @@ test("session receipts are bounded, projected and single-session revocations mus
     }),
     [session],
   );
+  const named = (device) =>
+    api.verifiedTriggerSessions({ sessions: [{ ...session, device }] })[0].device;
+  assert.equal(named("Chrome, 159.0.1, , , Blink, 159.0.1, , Windows, 10, "), "Chrome on Windows");
+  assert.equal(
+    named("Mobile Safari, 26.0, , mobile, Apple, iPhone, , WebKit, 605.1, , iOS, 26.0, "),
+    "Safari on iPhone",
+  );
+  assert.equal(named("Safari, 26.0, , , WebKit, 605.1, , Mac OS, 10.15.7, "), "Safari on Mac");
+  assert.equal(named(null), null);
   for (const value of [
     null,
     {},

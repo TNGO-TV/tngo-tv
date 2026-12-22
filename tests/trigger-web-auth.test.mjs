@@ -203,7 +203,12 @@ test("OIDC login uses S256 and one-use state; callback creates only an opaque si
     f.fetchImpl,
   );
   assert.deepEqual(Object.keys(await read.json()).sort(), ["expiresAt", "signedIn", "userId"]);
-  assert.equal((await f.callback(flow)).status, 400);
+  // The same answer again is never used: it only starts a new sign-in.
+  const exchanges = () => f.calls.filter((c) => c.url === issuer + "/token").length;
+  const before = exchanges(),
+    replay = await f.callback(flow);
+  assert.ok(replay.headers.get("location").startsWith(issuer + "/authorize?"));
+  assert.equal(exchanges(), before);
   assert.ok(
     f.calls.some(
       (c) =>
@@ -361,6 +366,32 @@ test("a new member goes to the create-account page, a returning member to sign-i
   const f = await fixture();
   assert.equal((await f.login(contact)).url.searchParams.get("prompt"), "create");
   assert.equal((await f.login()).url.searchParams.get("prompt"), "login");
+});
+test("an emailed link opened in another browser starts that browser's own sign-in, once", async () => {
+  const f = await fixture(),
+    first = await f.login();
+  const answer = "/api/auth/callback?code=x&state=" + first.url.searchParams.get("state");
+  const ask = (path, cookie) => {
+    const request = f.request(path, { cookie });
+    request.headers.set("accept", "text/html");
+    return f.mod.handleTriggerAuth(request, f.env, f.fetchImpl);
+  };
+  const response = await ask(answer);
+  assert.equal(response.status, 303);
+  const next = new URL(response.headers.get("location"));
+  assert.equal(next.origin + next.pathname, issuer + "/authorize");
+  // No prompt: whoever just confirmed their address is not asked for their password again.
+  assert.equal(next.searchParams.has("prompt"), false);
+  assert.notEqual(next.searchParams.get("state"), first.url.searchParams.get("state"));
+  assert.match(response.headers.get("set-cookie"), /HttpOnly; Secure; SameSite=Lax/);
+  assert.ok(
+    !f.calls.some((c) => c.url === issuer + "/token"),
+    "the other browser's code is unused",
+  );
+  // A browser that keeps no cookies is sent to the sign-in page, not round in a circle.
+  const again = await ask("/api/auth/callback?code=x&state=" + next.searchParams.get("state"));
+  assert.equal(again.headers.get("location"), "/sign-in?retry=1");
+  assert.equal((await f.callback(first)).headers.get("location"), "/account");
 });
 test("a member stays signed in after the 15-minute access token, with one renewal however many requests arrive", async () => {
   const f = await fixture();

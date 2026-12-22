@@ -114,11 +114,16 @@ export async function startTriggerSignIn(returnTo: string) {
   window.location.assign(result.url);
 }
 export function SignIn({ forceRedirectUrl }: { forceRedirectUrl: string; [key: string]: unknown }) {
-  const [error, setError] = useState("");
+  // Shown only after the session has loaded in the browser, so the address is there to read.
+  const [error, setError] = useState(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("retry") === "1"
+      ? "We couldn't finish signing you in. Please try again."
+      : "",
+  );
   const [busy, setBusy] = useState(false);
   return (
     <div>
-      <p>Sign in securely with Trigger.</p>
       <button
         className="accountPrimary"
         type="button"
