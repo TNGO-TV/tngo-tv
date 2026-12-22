@@ -7,7 +7,7 @@ apk="$1" key="$2" cert="$3" out="$4"
 mkdir -p "$out"
 host="$(hostname -I | awk '{print $1}')"
 
-node mobile/e2e/local-service.mjs "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
+JOURNEYS_SLOW="$out/slow" node mobile/e2e/local-service.mjs "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
 service=$!
 trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true' EXIT
 timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
@@ -48,12 +48,11 @@ flows="$PWD/mobile/e2e/maestro"
 run smoke "$flows/01-smoke-and-navigation.yaml"
 run events-offline "$flows/03-events-offline-and-theme.yaml"
 run every-screen "$flows/05-every-public-screen.yaml"
-# The same screens on a slow phone connection.
-adb emu network speed edge
-adb emu network delay gprs
+# The same screens when every answer takes 1.5 seconds longer, from an empty app.
+adb shell pm clear tv.tngo.app
+touch "$out/slow"
 run every-screen-slow "$flows/05-every-public-screen.yaml"
-adb emu network speed full
-adb emu network delay none
+rm "$out/slow"
 # Thousands of random taps and swipes inside the app. It stops on the first crash or freeze.
 adb shell am force-stop tv.tngo.app
 timeout 900 adb shell monkey -p tv.tngo.app -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 5000 \

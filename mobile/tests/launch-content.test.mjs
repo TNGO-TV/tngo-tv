@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { allowedPath, createTransport, searchPath } from "../src/transport.ts";
 import { loadBrandPages, parseFilm, parseSquad } from "../src/catalogue.ts";
-import { parseHome } from "../src/public-content.ts";
-import { parseArticle, parseChannels, parseSearch } from "../src/site-data.ts";
+import { calendarMonths, parseHome } from "../src/public-content.ts";
+import { newsDate, parseArticle, parseChannels, parseSearch } from "../src/site-data.ts";
 
 const film = (id, row = "films") => ({
   id,
@@ -211,4 +211,20 @@ test("the app uses Barlow and the approved colors only", async () => {
     for (const [, font] of source.matchAll(/fontFamily: "([^"]+)"/g))
       assert.match(font, /^Barlow(?:Medium|Semi|Bold)?$/, `${name} uses ${font}`);
   }
+});
+
+test("Events reaches next year's matches, and always holds the month on screen", () => {
+  const december = new Date("2026-12-22T12:00:00Z");
+  const months = calendarMonths("2026-12", december);
+  assert.equal(months.length, 12);
+  assert.deepEqual(months.slice(0, 4), ["2026-10", "2026-11", "2026-12", "2027-01"]);
+  assert.equal(months.at(-1), "2027-09");
+  assert.deepEqual(calendarMonths("2027-03", december), months);
+  assert.equal(calendarMonths("2028-02", december)[0], "2028-02");
+  assert.equal(calendarMonths("2028-02", december).at(-1), "2029-01");
+});
+
+test("News dates read like the site's", () => {
+  assert.equal(newsDate("2026-12-20"), "Dec 20, 2026");
+  assert.equal(newsDate(""), "");
 });

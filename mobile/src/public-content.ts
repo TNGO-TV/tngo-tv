@@ -105,4 +105,10 @@ export function publicReadPath(path: string) {
     (!url.searchParams.has("limit") || !!limit);
 }
 export const monthName = (month: string, long = false) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: long ? "long" : "short", timeZone: "UTC" });
+/** Twelve months a person can move through, across the new year, always holding the one shown. */
+export function calendarMonths(selected: string, today = new Date()) {
+  const from = (month: string, add: number) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + add, 1)).toISOString().slice(0, 7);
+  const now = Array.from({ length: 12 }, (_, i) => from(today.toISOString().slice(0, 7), i - 2));
+  return now.includes(selected) ? now : Array.from({ length: 12 }, (_, i) => from(selected, i));
+}
 export const eventDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
