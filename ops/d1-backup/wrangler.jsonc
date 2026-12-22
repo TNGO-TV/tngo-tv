@@ -1,0 +1,26 @@
+{
+  // Deployed by hand: npx wrangler deploy --config ops/d1-backup/wrangler.jsonc
+  // It needs no Cloudflare key: it reads the database through its binding.
+  "name": "tngo-backup",
+  "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // 09:17 UTC: early morning in the United States.
+  "triggers": { "crons": ["17 9 * * *"] },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tngo-tv",
+      "database_id": "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5",
+    },
+  ],
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "tngo-backups" }],
+  "vars": {
+    "DATABASE_NAME": "tngo-tv",
+    // Closes backups. The key that opens them is on Server A: /opt/tngo-backup-key.
+    "PUBLIC_KEY": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA63hvsTGqIZxWA0VgRyESMlJkEieYnbsphZng1rRy9BzO2moXVU+h+i2X01sZ+R9oOcf+XSwmnRwqv1o57JbP7cHrGWZKXLVE0I83DZsQ709LYbmN0EEo3ZzmENI0PrOGv/lOl/VElc6FnIEeVvKdzp8FhjFPUXw+S8x5Fxi/scClSiGf5E3lk/Di2Wzr4E9i/020+zpJQPo3pI30g5O0Z1ghM5D+ZjZ1v24MRHMR77CbLZ/BJCzXq7KLWKNh/z5BnD4oatjvdwBNTqJvuHm29ExeyHBNH2TekoQlTs7bUvMHLbgsgGsr74/sh5GCxeCJUpTVLElwIqhRPhZhG7OE38e21kHPwxfnyNpl/r/kzbXBo3TNjSy1xmMXnOMBTiU7sgV7ZYTgcNYFc1sU2tWMiiFEbMTv60keHvrY660ZNoJVtWNoAHtLv8iQOe6jbxOWieZjSDY2N4MxwoyeMJT2yjLgVnClWGqGYywMPM4aAvbsrTFLwn2DVDxn2rs/cQZzAgMBAAE=",
+  },
+}

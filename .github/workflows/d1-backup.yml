@@ -1,7 +1,6 @@
-name: Encrypted nightly D1 backup
+name: Encrypted D1 backup (by hand)
 on:
-  schedule:
-    - cron: "17 3 * * *"
+  # The nightly copy is made on Cloudflare: ops/d1-backup. This one runs by hand only.
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +20,7 @@ jobs:
         with:
           node-version: "22.23.4"
           cache: npm
-      # Activation is an explicit owner setting. A night without a backup fails here and names the
+      # Activation is an explicit owner setting. A run without a backup fails here and names the
       # settings that are missing, so it can't pass unnoticed. Names only, never values.
       - name: Check the backup is switched on and set up
         env: &backup-settings
