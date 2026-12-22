@@ -180,7 +180,9 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/mobile/v1/catalogue": "visitor",
   "/api/mobile/v1/films/[filmId]": "visitor",
   "/api/mobile/v1/films/[filmId]/playback": "visitor",
+  "/api/mobile/v1/news/[slug]": publicRead,
   "/api/mobile/v1/session": "machine",
+  "/api/mobile/v1/squad": "visitor",
   "/api/search": "visitor",
   "/api/shop/[...path]": (path) =>
     path.split("/")[3] === "studio" ? "studio" : "member_unverified",

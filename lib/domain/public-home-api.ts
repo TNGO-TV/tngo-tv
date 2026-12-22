@@ -7,13 +7,24 @@ import {
   type HomeMediaRecord,
 } from "./home-editorial";
 
-export type PublicHomeMedia = Omit<HomeMediaRecord, "published">;
+export type PublicHomeMedia = Omit<HomeMediaRecord, "published"> & { video?: string };
+/** A still from each trailer, so phones show a picture before the video plays. */
+const VIDEO_POSTERS: Record<string, string> = {
+  "/broadcast-media/tngo-prs-teaser-berger-v5-16x9-1080p.mp4":
+    "/homepage/live-broadcast-trailer-poster.webp",
+};
+const isVideo = (value: string) => /\.(?:mp4|webm|m4v)(?:\?.*)?$/i.test(value);
+/** The media record keeps one address. When that is a video, phones need it apart from the picture. */
+function pictureAndVideo(value: string | null): { image: string | null; video?: string } {
+  if (!value || !localOrHttps(value)) return { image: null };
+  return isVideo(value) ? { image: VIDEO_POSTERS[value] ?? null, video: value } : { image: value };
+}
 export function publicHomeMedia(records: readonly HomeMediaRecord[]): PublicHomeMedia[] {
   return visibleHomeMedia(records).map((record) => ({
     slot: record.slot,
     muxPlaybackId: null,
     ...(record.playbackEndpoint ? { playbackEndpoint: record.playbackEndpoint } : {}),
-    image: record.image && localOrHttps(record.image) ? record.image : null,
+    ...pictureAndVideo(record.image),
     width: record.width,
     height: record.height,
     title: record.title,
