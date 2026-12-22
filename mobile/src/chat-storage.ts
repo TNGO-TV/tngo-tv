@@ -1,12 +1,12 @@
 /** Where the phone keeps this account's chat keys and messages.
  *
- * Every value is sealed with a key that lives in the phone's own key storage
- * (iOS Keychain, Android Keystore) and never leaves this phone, so a backup of
- * the files can't be opened anywhere else. The values sit in a database that
+ * Every value is sealed (AES-256-GCM, by the phone's own crypto code) with a key
+ * that lives in the phone's key storage (iOS Keychain, Android Keystore) and
+ * never leaves this phone, so a backup of the files can't be opened anywhere
+ * else. The values sit in a database that
  * stores each step completely or not at all, also when the phone switches off. */
-import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { ChatError, type ChatStore } from "../../lib/domain/chat-client.ts";
 
 type Row = { value: Uint8Array };
@@ -18,6 +18,11 @@ export type ChatDatabase = {
   withTransactionAsync(task: () => Promise<void>): Promise<void>;
   closeAsync(): Promise<void>;
 };
+/** Seals and opens values. `about` must be the same both times. */
+export type ChatSeal = {
+  seal(value: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
+  open(sealed: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
+};
 export type ChatStorageDriver = {
   readKey(name: string): Promise<string | null>;
   writeKey(name: string, value: string): Promise<void>;
@@ -26,9 +31,9 @@ export type ChatStorageDriver = {
   exists(file: string): Promise<boolean>;
   remove(file: string): Promise<void>;
   random(length: number): Uint8Array;
+  sealing(key: string): Promise<ChatSeal>;
 };
 
-const NONCE = 24;
 let driver: Promise<ChatStorageDriver> | undefined;
 const native = () =>
   (driver ??= (async () => {
@@ -55,6 +60,19 @@ const native = () =>
       },
       remove: (file) => sqlite.deleteDatabaseAsync(file),
       random: (length) => crypto.getRandomBytes(length),
+      async sealing(secret) {
+        const key = await crypto.AESEncryptionKey.import(secret, "hex");
+        return {
+          // Each value gets a new random nonce, stored in front of it.
+          seal: async (value, about) =>
+            (await crypto.aesEncryptAsync(value, key, { additionalData: about })).combined(),
+          open: (sealed, about) =>
+            crypto.aesDecryptAsync(crypto.AESSealedData.fromCombined(sealed), key, {
+              output: "bytes",
+              additionalData: about,
+            }),
+        };
+      },
     };
   })());
 
@@ -80,6 +98,14 @@ const guarded = async <T>(action: () => Promise<T>) => {
   }
 };
 
+/** A plain loop: the keys are large and this is quick on a phone. */
+function same(a: Uint8Array | null | undefined, b: Uint8Array | null) {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  for (let n = 0; n < a.length; n++) if (a[n] !== b[n]) return false;
+  return true;
+}
+
 /** Whether chat was set up on this phone, without setting it up. */
 export async function hasAppChat(accountId: string, supplied?: ChatStorageDriver) {
   return (await (supplied ?? native())).exists(fileOf(accountId));
@@ -92,7 +118,7 @@ export function openAppChat(
   const name = nameOf(accountId);
   return guarded(async () => {
     const phone = await (supplied ?? native());
-    const { db, key } = await inLine(name + ":open", async () => {
+    const { db, box } = await inLine(name + ":open", async () => {
       const known = await phone.exists(fileOf(accountId));
       const saved = await phone.readKey(name);
       // The files came back without their key, as after moving to a new phone.
@@ -105,10 +131,13 @@ export function openAppChat(
         "PRAGMA journal_mode = DELETE; PRAGMA synchronous = EXTRA; PRAGMA secure_delete = ON;" +
           "CREATE TABLE IF NOT EXISTS chat (name TEXT PRIMARY KEY NOT NULL, value BLOB NOT NULL) WITHOUT ROWID;",
       );
-      return { db: opened, key: hexToBytes(secret) };
+      return { db: opened, box: await phone.sealing(secret) };
     });
     // A value sealed for one account and name can't be passed off as another.
     const about = (item: string) => utf8ToBytes(accountId + "\0" + item);
+    // What is stored, opened. Chat looks for news every few seconds, and the
+    // keys are large, so they aren't opened again each time.
+    const opened = new Map<string, Uint8Array | null>();
     let closed = false;
     const check = () => {
       if (closed) throw new ChatError("CHAT_CLOSED");
@@ -117,6 +146,7 @@ export function openAppChat(
       close() {
         if (closed) return;
         closed = true;
+        opened.clear();
         // After whatever is still being stored.
         void inLine(name, () => db.closeAsync()).catch(() => {});
       },
@@ -124,29 +154,27 @@ export function openAppChat(
       read: (item) =>
         guarded(async () => {
           check();
+          const held = opened.get(item);
+          if (held !== undefined) return held;
           const row = await db.getFirstAsync<Row>("SELECT value FROM chat WHERE name = ?", [item]);
-          if (!row) return null;
-          const sealed = new Uint8Array(row.value);
-          try {
-            return xchacha20poly1305(key, sealed.subarray(0, NONCE), about(item)).decrypt(
-              sealed.subarray(NONCE),
-            );
-          } catch {
-            throw new ChatError("CHAT_STORAGE_INVALID");
-          }
+          let value: Uint8Array | null = null;
+          if (row)
+            try {
+              value = await box.open(new Uint8Array(row.value), about(item));
+            } catch {
+              throw new ChatError("CHAT_STORAGE_INVALID");
+            }
+          if (!closed) opened.set(item, value);
+          return value;
         }),
       commit: (changes) =>
         guarded(async () => {
           check();
-          const sealed = [...changes].map(([item, value]): [string, Uint8Array | null] => {
-            if (!value) return [item, null];
-            const nonce = phone.random(NONCE);
-            const data = xchacha20poly1305(key, nonce, about(item)).encrypt(value);
-            const out = new Uint8Array(NONCE + data.length);
-            out.set(nonce);
-            out.set(data, NONCE);
-            return [item, out];
-          });
+          const news = [...changes].filter(([item, value]) => !same(opened.get(item), value));
+          if (!news.length) return;
+          const sealed: [string, Uint8Array | null][] = [];
+          for (const [item, value] of news)
+            sealed.push([item, value && (await box.seal(value, about(item)))]);
           await db.withTransactionAsync(async () => {
             for (const [item, value] of sealed)
               if (value)
@@ -156,6 +184,8 @@ export function openAppChat(
                 ]);
               else await db.runAsync("DELETE FROM chat WHERE name = ?", [item]);
           });
+          // Only what is really stored now. After a failure the old values stand.
+          if (!closed) for (const [item, value] of news) opened.set(item, value);
         }),
     };
   });

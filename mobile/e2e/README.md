@@ -160,3 +160,23 @@ ran `run-synthetic-scale.mjs --smoke` on the disposable loopback server: five VU
 HTTP errors, global p95 3.16 ms. All global and per-scenario thresholds passed,
 including the existing p99 <1500 ms limit. No 2,000-VU run or production-capacity
 measurement was performed.
+
+## Chat journey on an emulator
+
+Flow 06 sends a message from the app and reads the answer. `chat-service.mjs` runs
+the real built website on this machine with two made-up members. The app is one, the
+script is the other, with the same chat code and encryption core. It needs a
+throwaway build:
+
+1. Copy `mobile/e2e/signed-in.tsx` over `mobile/src/trigger-auth.tsx`, so the app is
+   signed in as the made-up member. Restore the file after the build.
+2. Make a certificate for `tngo.tv` and make the build trust only that one in
+   `network_security_config.xml`.
+3. Build with `EXPO_PUBLIC_TRIGGER_NATIVE_READY=true` and
+   `EXPO_PUBLIC_TRIGGER_CLIENT_ID=isolated-web-client`.
+4. Start `node mobile/e2e/chat-service.mjs <key> <cert> 443` and let the emulator
+   resolve `tngo.tv` to this machine only.
+
+Never sign, upload or hand out that build. An emulator without KVM works too: set
+`ANDROID_I_WANT_MY_TCG=yes` and start it with `-accel off`. It is slow, so allow
+extra time.

@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { randomUUID } from "expo-crypto";
 import {
   CHAT_BODY_LIMIT,
@@ -499,7 +500,10 @@ function useKeyboardSpace() {
   }, []);
   return {
     frame,
-    measure: () => frame.current?.measureInWindow((_x, y, _w, height) => setBottom(y + height)),
+    // Measured from the top of the screen, as the keyboard is. On Android
+    // measureInWindow would leave out the status bar.
+    measure: () =>
+      frame.current?.measure((_x, _y, _w, height, _pageX, pageY) => setBottom(pageY + height)),
     space: keyboard === null ? 0 : Math.max(0, bottom - keyboard),
   };
 }
@@ -1457,14 +1461,26 @@ function Sheet({
   close: () => void;
   children: ReactNode;
 }) {
-  const colors = useThemeColors();
+  const colors = useThemeColors(),
+    // Clear of the phone's own buttons or home bar.
+    { bottom } = useSafeAreaInsets(),
+    { frame, measure, space } = useKeyboardSpace();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={close}>
-      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(14,16,18,0.6)" }}>
+      <View
+        ref={frame}
+        onLayout={measure}
+        style={{
+          flex: 1,
+          justifyContent: "flex-end",
+          paddingBottom: space,
+          backgroundColor: "rgba(14,16,18,0.6)",
+        }}
+      >
         <ScrollView
           accessibilityViewIsModal
           style={{ flexGrow: 0, maxHeight: "88%", backgroundColor: colors.panel }}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: 24 + (space ? 0 : bottom), gap: 16 }}
           keyboardShouldPersistTaps="handled"
         >
           <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>

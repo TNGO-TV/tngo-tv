@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -41,7 +42,9 @@ const mocks = {
     export const Alert = { alert: (title, text, buttons) => { phone.asked.push(title); void buttons.at(-1).onPress(); } };
     export const StyleSheet = { create: (s) => s };`,
   "@react-navigation/native": `import React from "react"; export const useFocusEffect = (effect) => React.useEffect(effect, [effect]);`,
-  "expo-crypto": `import { randomBytes, randomUUID as id } from "node:crypto"; export const getRandomBytes = (n) => new Uint8Array(randomBytes(n)); export const randomUUID = id;`,
+  "react-native-safe-area-context": `export const useSafeAreaInsets = () => ({ top: 24, bottom: 48, left: 0, right: 0 });`,
+  "expo-crypto": `import { randomBytes, randomUUID as id } from "node:crypto"; export const getRandomBytes = (n) => new Uint8Array(randomBytes(n)); export const randomUUID = id;
+    export const { AESEncryptionKey, AESSealedData, aesEncryptAsync, aesDecryptAsync } = phone.aes;`,
   "expo-secure-store": `const { keys, options } = phone;
     export const WHEN_UNLOCKED_THIS_DEVICE_ONLY = 1;
     export const getItemAsync = async (k, o) => { options.push(o); return keys.get(k) ?? null; };
@@ -105,6 +108,29 @@ async function openApp(phone) {
       Buffer.from(code + `\n//# sourceURL=app-${Math.random()}.mjs`).toString("base64")
   );
 }
+/** The phone's own AES-GCM, as expo-crypto offers it. */
+const aes = {
+  AESEncryptionKey: { import: async (hex) => Buffer.from(hex, "hex") },
+  AESSealedData: { fromCombined: (bytes) => Buffer.from(bytes) },
+  async aesEncryptAsync(value, key, { additionalData }) {
+    const nonce = randomBytes(12),
+      cipher = createCipheriv("aes-256-gcm", key, nonce).setAAD(additionalData);
+    const sealed = Buffer.concat([
+      nonce,
+      cipher.update(value),
+      cipher.final(),
+      cipher.getAuthTag(),
+    ]);
+    return { combined: async () => new Uint8Array(sealed) };
+  },
+  async aesDecryptAsync(sealed, key, { additionalData }) {
+    const open = createDecipheriv("aes-256-gcm", key, sealed.subarray(0, 12)).setAAD(
+      additionalData,
+    );
+    open.setAuthTag(sealed.subarray(-16));
+    return new Uint8Array(Buffer.concat([open.update(sealed.subarray(12, -16)), open.final()]));
+  },
+};
 function createPhone(t, os = "android") {
   const folder = mkdtempSync(join(tmpdir(), "tngo-phone-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
@@ -115,6 +141,7 @@ function createPhone(t, os = "android") {
     options: [],
     opened: [],
     asked: [],
+    aes,
     core: async (input) => exchange(input),
     failAfter: null,
     has: (name) => existsSync(join(folder, name)),
@@ -362,7 +389,7 @@ test("a step the phone couldn't finish storing leaves everything as it was", asy
   const phone = createPhone(t);
   phone.auth = {};
   const app = await openApp(phone);
-  const store = await app.openAppChat("account-ana");
+  let store = await app.openAppChat("account-ana");
   const bytes = (text) => new TextEncoder().encode(text);
   await store.commit(
     new Map([
@@ -382,9 +409,23 @@ test("a step the phone couldn't finish storing leaves everything as it was", asy
       code: "CHAT_STORAGE_UNAVAILABLE",
     },
   );
+  assert.deepEqual(await store.read("a"), bytes("one"));
+  // Storing what is already there writes nothing, so it can't fail either.
+  phone.failAfter = 0;
+  await store.commit(new Map([["a", bytes("one")]]));
   phone.failAfter = null;
+  const reopen = async () => {
+    store.close();
+    await assert.rejects(store.read("a"), { code: "CHAT_CLOSED" });
+    store = await app.openAppChat("account-ana");
+  };
+  await reopen();
   assert.deepEqual(await store.read("a"), bytes("one"));
   assert.deepEqual(await store.read("b"), bytes("one"));
+  await store.commit(new Map([["a", null]]));
+  assert.equal(await store.read("a"), null);
+  await store.commit(new Map([["a", bytes("one")]]));
+  await reopen();
 
   // A value moved to another name or account doesn't open.
   const db = new DatabaseSync(join(phone.folder, [...phone.keys.keys()][0] + ".db"));
