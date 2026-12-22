@@ -58,7 +58,9 @@ export function nativeTriggerDependencies(): TriggerDependencies {
         clientId: config.clientId,
         redirectUri: TRIGGER_REDIRECT_URI,
         responseType: ResponseType.Code,
-        prompt: Prompt.Login,
+        // "create" opens the registration page itself; "login" would show a new member a sign-in form.
+        // Expo's list has no name for this OpenID Connect value.
+        prompt: signup ? ("create" as Prompt) : Prompt.Login,
         usePKCE: true,
         codeChallengeMethod: CodeChallengeMethod.S256,
         scopes: triggerScopes(config),

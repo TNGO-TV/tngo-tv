@@ -135,8 +135,9 @@ The release owner must add a **new SQLite Durable Object migration** for `Trigge
 and the `TRIGGER_AUTH_STATE` binding. This branch does not modify production Wrangler or secrets.
 There is no in-memory or D1 auth-state fallback. State is encrypted at rest with AES-GCM,
 bound to its object identity; callbacks atomically consume their transaction. Abandoned
-contact consent expires after ten minutes. Tokens remain server-side and expire with the
-one-hour-or-shorter session. Alarm deletion is logical storage deletion, not a claim about
+contact consent expires after ten minutes. Tokens remain server-side. A session lasts 30 days and
+renews its 15-minute access token with the refresh token, one renewal at a time; a refused renewal
+ends it, so an account the issuer has suspended or signed out stops within 15 minutes. Alarm deletion is logical storage deletion, not a claim about
 Cloudflare physical backup retention. Restrict binding/namespace access to the auth service.
 
 Use `TRIGGER_CUSTOMER_ISSUER=https://customer-auth.tervory.com`, a registered web public client
