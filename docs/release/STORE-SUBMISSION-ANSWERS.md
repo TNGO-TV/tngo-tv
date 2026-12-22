@@ -34,7 +34,7 @@ Source: [App Review Guidelines](https://developer.apple.com/app-store/review/gui
 
 **Technical description for the responsible exporter to review:**
 
-> The iOS app uses TLS for network transport and standard end-to-end encryption primitives for private messaging: X25519 key agreement and XChaCha20-Poly1305 authenticated encryption. The JavaScript dependencies are @noble/curves and @noble/ciphers. Account credentials and keys use platform storage protections. The source declares ITSAppUsesNonExemptEncryption as true.
+> The iOS app uses TLS for network transport and published, standard algorithms for end-to-end encrypted private messaging: Messaging Layer Security (RFC 9420) through OpenMLS, with ML-KEM-768 and X25519 key agreement, ML-DSA-44 signatures, ChaCha20-Poly1305 authenticated encryption and SHA-384. This code ships as a native library (TngoChatCore). Messages stored on the phone are sealed with XChaCha20-Poly1305 from the JavaScript package @noble/ciphers. Account credentials and keys use platform storage protections. The source declares ITSAppUsesNonExemptEncryption as true.
 
 Confirm the exact archive's full encryption inventory and enabled features. Standard algorithms and the Apple flag do not determine ECCN, license eligibility, or filing obligations. Have the exporter assess EAR §740.17(b)(1) and, if applicable to the classification and distribution, furnish the required self-classification reporting and retain the receipt. Record the Apple export compliance result separately. Do not state that an exemption applies or that a filing was made without evidence.
 
