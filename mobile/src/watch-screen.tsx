@@ -82,13 +82,13 @@ export function WatchScreen({
               alignItems: "center",
               gap: 4,
               borderBottomWidth: tab === name ? 3 : 0,
-              borderColor: colors.olive,
+              borderColor: colors.mark,
             }}
           >
-            <Icon active={tab === name} color={tab === name ? colors.olive : colors.muted} />
+            <Icon active={tab === name} color={tab === name ? colors.mark : colors.muted} />
             <Copy
               kind="small"
-              style={{ fontSize: 12, color: tab === name ? colors.olive : colors.muted }}
+              style={{ fontSize: 12, color: tab === name ? colors.mark : colors.muted }}
             >
               {name}
             </Copy>

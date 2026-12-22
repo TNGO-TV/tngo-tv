@@ -194,17 +194,10 @@ export default function App() {
     }
   }, []);
   const [loaded, error] = useFonts({
-    BarlowCondensed: require("../assets/fonts/BarlowCondensed-Bold.ttf"),
-    Inter: require("../assets/fonts/Inter.ttf"),
-    InterMedium: require("../assets/fonts/Inter.ttf"),
-    InterSemi: require("../assets/fonts/Inter.ttf"),
-    InterBold: require("../assets/fonts/Inter.ttf"),
-    JetBrainsMono: require("../assets/fonts/JetBrainsMono.ttf"),
-    // Compatibility names for screens owned by the Feed/Events/Messages lanes.
-    PlusJakarta: require("../assets/fonts/Inter.ttf"),
-    PlusJakartaMedium: require("../assets/fonts/Inter.ttf"),
-    PlusJakartaSemi: require("../assets/fonts/Inter.ttf"),
-    PlusJakartaBold: require("../assets/fonts/Inter.ttf"),
+    Barlow: require("../assets/fonts/Barlow-Regular.ttf"),
+    BarlowMedium: require("../assets/fonts/Barlow-Medium.ttf"),
+    BarlowSemi: require("../assets/fonts/Barlow-SemiBold.ttf"),
+    BarlowBold: require("../assets/fonts/Barlow-Bold.ttf"),
   });
   if (!loaded && !error) return null;
   return (
@@ -669,7 +662,7 @@ function Page({
                   borderWidth: 1,
                   borderColor: palette[mode].border,
                   padding: 12,
-                  fontFamily: "Inter",
+                  fontFamily: "Barlow",
                   fontSize: 16,
                 }}
               />

@@ -92,7 +92,7 @@ function Action({
   const mode = props.mode ?? inherited;
   const surface = palette[mode];
   const plain = props.raised || props.secondary;
-  const ink = plain ? surface.text : "#0B0D0C";
+  const ink = plain ? surface.text : "#0E1012";
   return (
     <Pressable
       accessibilityRole="button"
@@ -173,14 +173,14 @@ function ReactionAction({
         paddingVertical: 8,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: active ? "#0B0D0C" : surface.panel,
+        backgroundColor: active ? "#0E1012" : surface.panel,
         opacity: disabled ? 0.5 : 1,
       }}
     >
       <TngoIcon
         name={name}
         active={active}
-        color={active || mode === "dark" ? TNGO_ICON_ACTIVE_LIME : "#4B5700"}
+        color={active ? TNGO_ICON_ACTIVE_LIME : surface.mark}
         size={24}
       />
       <Copy kind="small" style={{ color: active ? TNGO_ICON_ACTIVE_LIME : surface.text }}>
@@ -379,11 +379,7 @@ export function SocialTab({
           width: 24,
           height: 3,
           borderRadius: 2,
-          backgroundColor: selected
-            ? mode === "light"
-              ? "#4B5700"
-              : colors.accent
-            : "transparent",
+          backgroundColor: selected ? colors.accent : "transparent",
         }}
       />
     </Pressable>
@@ -1043,7 +1039,7 @@ export function SocialFeedScreen({
           statusBarTranslucent
           onRequestClose={() => setOpenStory(undefined)}
         >
-          <SafeAreaView style={{ flex: 1, backgroundColor: "#0B0D0C" }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: "#0E1012" }}>
             <FeedAppearance.Provider value="dark">
               <Action label="Close Story" secondary onPress={() => setOpenStory(undefined)} />
               <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
@@ -1094,7 +1090,7 @@ export function SocialFeedScreen({
                   width: 64,
                   borderRadius: 32,
                   borderWidth: 3,
-                  borderColor: modeColor === "dark" ? TNGO_ICON_ACTIVE_LIME : "#4B5700",
+                  borderColor: TNGO_ICON_ACTIVE_LIME,
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: surface.panel,
@@ -2107,7 +2103,7 @@ function StoryPlayback({
   return (
     <View
       style={{
-        backgroundColor: "#0B0D0C",
+        backgroundColor: "#0E1012",
         padding: 16,
         gap: 16,
         width: "100%",
@@ -2132,7 +2128,7 @@ function StoryPlayback({
                 flex: 1,
                 height: 4,
                 borderRadius: 2,
-                backgroundColor: "#525252",
+                backgroundColor: "rgba(255,255,255,0.3)",
                 overflow: "hidden",
               }}
             >

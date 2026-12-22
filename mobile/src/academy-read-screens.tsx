@@ -617,7 +617,7 @@ function PreviewBody({
           {data.lesson.type === "quiz" &&
             (content.data.assessment ? (
               <ThemeModeContext.Provider value="dark">
-                <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                   <LessonQuiz
                     api={api}
                     base={data.base}
@@ -635,7 +635,7 @@ function PreviewBody({
             <View style={{ gap: 16 }}>
               <Copy kind="title">Resources</Copy>
               <ThemeModeContext.Provider value="dark">
-                <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                   <ResourcesPanel api={api} resources={content.data.resources} />
                 </View>
               </ThemeModeContext.Provider>

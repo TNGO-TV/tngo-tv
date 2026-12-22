@@ -411,7 +411,7 @@ function LessonBody({
                 {data.lesson.type === "quiz" &&
                   (content.data.assessment ? (
                     <ThemeModeContext.Provider value="dark">
-                      <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                      <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                         <LessonQuiz
                           key={content.data.assessment.revision}
                           api={api}
@@ -522,7 +522,7 @@ function LessonBody({
           {base && visited.includes("My notes") && (
             <View style={{ display: tab === "My notes" ? "flex" : "none" }}>
               <ThemeModeContext.Provider value="dark">
-                <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                   <NotesPanel
                     api={api}
                     base={base}
@@ -537,7 +537,7 @@ function LessonBody({
           {base && current.manifest && visited.includes("Transcript") && (
             <View style={{ display: tab === "Transcript" ? "flex" : "none" }}>
               <ThemeModeContext.Provider value="dark">
-                <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                   <TranscriptPanel api={api} base={base} seconds={seconds} seek={seek} />
                 </View>
               </ThemeModeContext.Provider>
@@ -546,7 +546,7 @@ function LessonBody({
           {visited.includes("Resources") && content.data && (
             <View style={{ display: tab === "Resources" ? "flex" : "none" }}>
               <ThemeModeContext.Provider value="dark">
-                <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                   <ResourcesPanel api={api} resources={content.data.resources} />
                 </View>
               </ThemeModeContext.Provider>
@@ -555,7 +555,7 @@ function LessonBody({
           {base && visited.includes("Q&A") && (
             <View style={{ display: tab === "Q&A" ? "flex" : "none" }}>
               <ThemeModeContext.Provider value="dark">
-                <View style={{ backgroundColor: "#0B0D0C", padding: 16 }}>
+                <View style={{ backgroundColor: "#0E1012", padding: 16 }}>
                   <ForumPanel api={api} base={base} seconds={seconds} />
                 </View>
               </ThemeModeContext.Provider>

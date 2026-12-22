@@ -506,8 +506,8 @@ function EventDetail({
       <PublicStatus resource={resource} />
       {event && data && (
         <>
-          <View style={{ padding: 20, backgroundColor: "#0B0D0C", borderRadius: 12 }}>
-            <Copy kind="h1" style={{ color: "#F4F5EF" }}>
+          <View style={{ padding: 20, backgroundColor: "#0E1012", borderRadius: 12 }}>
+            <Copy kind="h1" style={{ color: "#FFFFFF" }}>
               {event.name}
             </Copy>
           </View>
