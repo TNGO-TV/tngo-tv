@@ -154,5 +154,6 @@ export async function chatFixture(t, people = ["ana", "ben", "cat"]) {
     (await d.client.history(chat, 50)).items
       .filter((item) => item.kind === "notice")
       .map((item) => item.body);
-  return { ...f, server, logs, namespace, seen, clock, device, enrolled, texts, notices };
+  const load = (file, deps) => loadD1Module(file, { ...f.deps, ...noble, ...deps });
+  return { ...f, load, server, logs, namespace, seen, clock, device, enrolled, texts, notices };
 }

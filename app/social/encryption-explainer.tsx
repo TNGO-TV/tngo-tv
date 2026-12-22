@@ -1,6 +1,7 @@
-import { TngoE2eeLockIcon, TngoDisappearingTimerIcon } from "../../components/icons/tngo-icons";
+import { TngoDisappearingTimerIcon, TngoE2eeLockIcon } from "../../components/icons/tngo-icons";
 
-/** Explains TNGO's live opt-in zero-access E2EE messaging, device keys, and relay guarantees. */
+/** What Social chat protects, what it doesn't, and how. Every line is checked
+ * against crypto/chat-core and lib/server/chat-log.ts: keep them in step. */
 export function EncryptionExplainer() {
   return (
     <section
@@ -10,43 +11,62 @@ export function EncryptionExplainer() {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <TngoE2eeLockIcon color="#111315" />
-        <h1 id="social-security-heading">Zero-Access Encryption Explained</h1>
+        <h1 id="social-security-heading">How your messages stay private</h1>
       </div>
-      <h2>End-to-End Encrypted Messaging</h2>
+      <h2>Only you and the people you write to</h2>
       <p>
-        TNGO encrypted 1-to-1 direct messages and Squad/Team group chats encrypt message payloads on
-        your device using audited <code>@noble/curves</code> (X25519 key agreement) and{" "}
-        <code>@noble/ciphers</code> (XChaCha20-Poly1305 authenticated encryption), with Sender Keys
-        for squad groups that automatically rotate whenever a member is removed. TNGO servers never
-        receive your plaintext or private keys.
+        A message is locked on your device before it leaves, and opens only on the devices of the
+        people in the chat. TNGO passes it on without being able to read it. That goes for direct
+        chats and groups alike, and there is no setting that turns it off.
       </p>
-      <h2>Device-Only Keys &amp; Local History</h2>
+      <h2>Ready for quantum computers</h2>
       <p>
-        Your encryption keys are generated on your device and stored locally in iOS Keychain (
-        <code>ThisDeviceOnly</code>, excluded from iCloud sync/backup) or Android Keystore-backed
-        storage. Your encrypted message history stays on your device — not in TNGO&apos;s cloud
-        database. Deleting your account wipes your local device keys and encrypted history.
+        Someone could save locked messages today and wait for a quantum computer to open them. So
+        every key and every signature in TNGO chat is of a kind made to withstand that. A device
+        that can&apos;t do this isn&apos;t let into a chat, and nothing falls back to something
+        weaker. When a better standard arrives, existing chats can move to it.
+      </p>
+      <h2>Keys that keep changing</h2>
+      <p>
+        Every message has its own key, which is wiped after use, and each chat&apos;s keys are
+        renewed as you go. If a device is ever compromised, earlier messages can&apos;t be opened
+        with the keys on it, and once the keys are renewed neither can later ones. Someone who
+        leaves a group can&apos;t read what comes after, and someone who joins can&apos;t read what
+        came before.
+      </p>
+      <h2>Your history stays with you</h2>
+      <p>
+        Your messages are kept on your own devices, not in a TNGO account. We delete each locked
+        message once every device has received it, or after 14 days. Our host can restore its
+        storage for up to 30 days, so a copy may remain there that long, still locked. A new device
+        starts empty, and clearing your browser&apos;s data removes the messages saved there.
+      </p>
+      <h2>Be sure who you&apos;re talking to</h2>
+      <p>
+        In a chat, open Details and compare the safety code with the other person, face to face or
+        on a call. If someone you compared with starts using a new device, TNGO tells you and holds
+        your messages until you say it&apos;s fine.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <TngoDisappearingTimerIcon color="#111315" />
-        <h2>Zero Server Chat History &amp; 14-Day Offline Relay</h2>
+        <h2>Messages that disappear</h2>
       </div>
       <p>
-        Encrypted envelopes are queued in an isolated per-device Durable Object relay (strictly
-        outside D1 so database backups and Time Travel never store chat ciphertext) for up to 14
-        days so offline devices reliably receive messages when they reconnect. The instant the
-        recipient device decrypts and acknowledges delivery, the encrypted envelope is hard-deleted
-        from the relay; undelivered envelopes are purged automatically by scheduled alarm after 14
-        days. Disappearing timers let you clear local copies on a schedule; note that clearing a
-        relay or timer cannot revoke a copy a recipient manually screenshots or includes in a
-        moderation report.
+        You can have a message removed from every device after 24 hours or 7 days. Nothing can stop
+        someone from taking a screenshot first.
       </p>
-      <h2>Reports, Public Rooms &amp; Metadata</h2>
+      <h2>What TNGO can see</h2>
       <p>
-        Public Event Match Rooms, Flares, and Stories are public content and are not end-to-end
-        encrypted. Account identities, device public keys, group membership lists, and delivery
-        timestamps are required to route encrypted envelopes. If you explicitly report a message,
-        the reported content you submit is sent to TNGO moderation for review.
+        Who is in a chat, the name of a group, which devices take part, and when messages are sent.
+        Small messages all look the same size. If you report a message, that one message and your
+        note are sent to TNGO. Anyone signed in can join an event room, so treat rooms, Flares and
+        Stories as public.
+      </p>
+      <h2>For the curious</h2>
+      <p>
+        TNGO chat uses OpenMLS, an open source version of the internet standard Messaging Layer
+        Security (RFC 9420), with ML-KEM-768 and X25519 for keys, ML-DSA-44 for signatures and
+        ChaCha20-Poly1305 for messages.
       </p>
     </section>
   );

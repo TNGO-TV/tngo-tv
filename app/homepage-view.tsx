@@ -92,8 +92,8 @@ const PHONE_TABS = ["Flares", "Stories", "Chat"] as const;
 const PRIVACY = [
   {
     title: "True Privacy",
-    text: "Private 1-on-1 DMs and Squad chats are end-to-end encrypted on your device before they ever leave your phone or browser, using audited open-source cryptography (X25519 + XChaCha20-Poly1305 + rotating Squad Sender Keys).",
-    more: "TNGO cannot read your private messages, and we don’t store your chat history on our servers — encrypted delivery envelopes are permanently deleted the moment your device receives them.",
+    text: "Private 1-on-1 DMs and Squad chats are locked on your device before they leave it, and open only on the devices of the people you write to. The locks are built to hold against quantum computers too (MLS with ML-KEM-768 and ML-DSA-44).",
+    more: "TNGO cannot read your private messages, and your chat history stays on your own devices. Our servers only pass on sealed messages, and delete each one once every device has it, or after 14 days.",
   },
   {
     title: "User Safety",

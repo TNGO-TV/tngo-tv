@@ -194,3 +194,45 @@ test("history has no limit and old pages can be read back", async (t) => {
     Array.from({ length: 250 }, (_, n) => "message " + n),
   );
 });
+
+test("a report carries one message, only with consent, about someone in the chat", async (t) => {
+  const f = await chatFixture(t);
+  const ana = await f.enrolled("ana"),
+    ben = await f.enrolled("ben");
+  await f.enrolled("cat");
+  const { id: chat } = await ana.client.create("Ben", "dm", ["ben"], null);
+  await ben.client.sync();
+  await ana.client.send(chat, "nasty words");
+  await ben.client.sync();
+  const [message] = (await ben.client.history(chat)).items.filter((item) => item.kind === "text");
+  const social = await f.load("lib/server/social-messages.ts", {
+    socialLimit: async () => {},
+    id: () => "report-1",
+    now: () => "2026-12-22",
+    getSocialFlare: async () => null,
+    chatDetails: f.server.chatDetails,
+  });
+  const report = {
+    targetId: "ana",
+    groupId: chat,
+    messageId: message.id,
+    reason: "Harassment",
+    excerpt: message.body,
+    details: "please look",
+    consent: true,
+  };
+  const refused = (who, change, status) =>
+    assert.rejects(
+      social.reportEncryptedMessage(who, { ...report, ...change }),
+      (error) => error.status === status,
+    );
+  await refused("ben", { consent: false }, 400);
+  await refused("ben", { targetId: "cat" }, 404);
+  await refused("cat", {}, 403);
+  await social.reportEncryptedMessage("ben", report);
+  const row = f.raw.prepare("SELECT * FROM social_reports WHERE id='report-1'").get();
+  assert.equal(row.reporter_id, "ben");
+  assert.equal(row.target_profile_id, "ana");
+  assert.match(row.details, /Reported message: nasty words/);
+  assert.match(row.details, /please look/);
+});
