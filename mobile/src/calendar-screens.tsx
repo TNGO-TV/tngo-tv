@@ -1,9 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { Action, Copy, EmptyMedia, Picture, palette } from "./foundations.tsx";
 import { AppError, errorMessage } from "./contracts.ts";
 import {
   calendarDetailPath,
+  calendarMonths,
   calendarPath,
   eventDate,
   monthName,
@@ -317,10 +325,7 @@ export function CalendarScreen({
       [api, selected],
     ),
   );
-  const months = Array.from(
-    { length: 12 },
-    (_, i) => `${selected.slice(0, 4)}-${String(i + 1).padStart(2, "0")}`,
-  );
+  const months = useMemo(() => calendarMonths(selected), [selected]);
   const cachedMonth = saved.cache.months[selected];
   const data =
     resource.data ??

@@ -7,6 +7,7 @@ import ts from "typescript";
 import { createEventPacketStore, packetAsEvent } from "../src/event-packet-storage.ts";
 import { AppError } from "../src/contracts.ts";
 import {
+  calendarMonths,
   calendarDetailPath,
   calendarPath,
   eventDate,
@@ -237,6 +238,7 @@ async function calendarHarness(store, request) {
       colors: { accent: "#C5DA20" },
       useState: (value) => [value, () => {}],
       useRef: (value) => ({ current: value }),
+      useMemo: (fn) => fn(),
       useCallback: (fn) => fn,
       useSavedEvents: () => ({ cache: store.snapshot(), error: false }),
       usePublicResource: (fn) => {
@@ -246,6 +248,7 @@ async function calendarHarness(store, request) {
       eventPacketStore: store,
       packetAsEvent,
       calendarDetailPath,
+      calendarMonths,
       calendarPath,
       eventDate,
       monthName,

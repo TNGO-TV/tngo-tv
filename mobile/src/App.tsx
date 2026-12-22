@@ -472,6 +472,8 @@ function Page({
       : ["Calendar", "CalendarEvent"].includes(route.name)
         ? "light"
         : preferredMode;
+  // Feed and Bunker follow the member's own light or dark choice, so the space under them does too.
+  const page = ["SocialFeed", "SocialBunker"].includes(route.name) ? preferredMode : mode;
   const active = social
     ? "Feed"
     : ["Calendar", "CalendarEvent"].includes(route.name)
@@ -705,7 +707,7 @@ function Page({
             </View>
           )}
           <ScrollView
-            style={{ flex: 1, backgroundColor: cinema ? colors.cinema : palette[mode].page }}
+            style={{ flex: 1, backgroundColor: cinema ? colors.cinema : palette[page].page }}
             contentContainerStyle={{ paddingBottom: 0 }}
             keyboardShouldPersistTaps="handled"
             scrollEnabled={route.name !== "SocialCreate"}
