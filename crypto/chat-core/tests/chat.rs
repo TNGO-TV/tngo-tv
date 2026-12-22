@@ -14,6 +14,7 @@ struct Phone {
 
 type Outcome = Result<Value, &'static str>;
 
+const ERRORS: [&str; 5] = ["command", "epoch", "invalid", "policy", "removed"];
 const NOW: u64 = 1_800_000_000;
 
 impl Phone {
@@ -64,7 +65,16 @@ impl Phone {
     }
 
     fn process(&mut self, message: &Value) -> Outcome {
-        self.call(json!({"do": "process", "message": message, "gone": []}))
+        self.process_knowing(message, json!([]))
+    }
+
+    fn process_knowing(&mut self, message: &Value, gone: Value) -> Outcome {
+        let out = self.call(json!({"do": "process", "messages": [message], "gone": gone}))?;
+        let result = out["results"][0].clone();
+        match result["error"].as_str() {
+            Some(code) => Err(ERRORS.iter().find(|known| **known == code).unwrap()),
+            None => Ok(result),
+        }
     }
 
     fn join(&mut self, welcome: &Value, chat: &Value) -> Outcome {
@@ -329,9 +339,7 @@ fn a_switched_off_device_can_be_removed_by_anyone() {
     let (mut ana, mut ben, mut cat) = (Phone::new("ana"), Phone::new("ben"), Phone::new("cat"));
     start(&squad(), &mut ana, &mut [&mut ben, &mut cat]);
     let change = ben.change(vec![], vec![cat.name()]).unwrap();
-    let out = ana.call(json!({
-        "do": "process", "message": change["commit"], "gone": [cat.name()]
-    }));
+    let out = ana.process_knowing(&change["commit"], json!([cat.name()]));
     assert_eq!(out.unwrap()["removed"], json!([cat.name()]));
 }
 
@@ -521,4 +529,79 @@ fn failures_leave_the_stored_state_as_it_was() {
         assert!(contains(&result, b"error"));
     }
     ana.say("fine").unwrap();
+}
+
+#[test]
+fn a_batch_goes_past_a_bad_message() {
+    let (mut ana, mut ben) = pair();
+    let (one, two) = (ana.say("one").unwrap(), ana.say("two").unwrap());
+    let renewal = ana.change(vec![], vec![]).unwrap();
+    ana.process(&renewal["commit"]).unwrap();
+    let three = ana.say("three").unwrap();
+    let out = ben
+        .call(json!({"do": "process", "gone": [],
+            "messages": [one, "AAAA", two, renewal["commit"], three]}))
+        .unwrap();
+    let texts: Vec<_> = out["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["text"].clone())
+        .collect();
+    assert_eq!(json!(texts), json!(["one", null, "two", null, "three"]));
+    assert_eq!(out["epoch"], 2);
+}
+
+#[test]
+fn an_owner_who_lost_every_device_can_return() {
+    let (mut ana, mut ben) = (Phone::new("ana"), Phone::new("ben"));
+    start(&squad(), &mut ana, &mut [&mut ben]);
+    let removal = ben.change(vec![], vec![ana.name()]).unwrap();
+    ben.process(&removal["commit"]).unwrap();
+    let mut new_phone = Phone::new("ana");
+    let back = new_phone.enter(&removal["group_info"], &squad()).unwrap();
+    ben.process(&back["commit"]).unwrap();
+    let message = ben.say("you're back").unwrap();
+    assert_eq!(new_phone.hears(&message).unwrap(), "you're back");
+}
+
+#[test]
+fn a_chat_can_move_to_fresh_encryption_started_by_any_member() {
+    let (mut ana, mut ben) = pair();
+    let mut next = dm();
+    next["generation"] = json!(2);
+    ben.chat = vec![];
+    ben.create(&next);
+    let change = ben.change(vec![ana.invitation()], vec![]).unwrap();
+    ben.process(&change["commit"]).unwrap();
+    ana.join(&change["welcome"], &next).unwrap();
+    let message = ana.say("moved").unwrap();
+    assert_eq!(ben.hears(&message).unwrap(), "moved");
+}
+
+#[test]
+fn a_full_room_stays_usable() {
+    // 200 devices is the most a chat may hold. This prints what that costs.
+    let mut ana = Phone::new("ana");
+    ana.create(&room());
+    let mut others: Vec<_> = (0..199).map(|n| Phone::new(&format!("p{n}"))).collect();
+    let invitations = others.iter_mut().map(|phone| phone.invitation()).collect();
+    let change = ana.change(invitations, vec![]).unwrap();
+    ana.process(&change["commit"]).unwrap();
+    let last = others.last_mut().unwrap();
+    last.join(&change["welcome"], &room()).unwrap();
+    let started = std::time::Instant::now();
+    let message = ana.say("full house").unwrap();
+    let spoke = started.elapsed();
+    assert_eq!(last.hears(&message).unwrap(), "full house");
+    println!(
+        "commit {} info {} welcome {} state {} send {spoke:?}",
+        raw(&change["commit"]).len(),
+        raw(&change["group_info"]).len(),
+        raw(&change["welcome"]).len(),
+        ana.chat.len()
+    );
+    assert!(raw(&change["welcome"]).len() < 1_500_000);
+    let one_more = Phone::new("late").invitation();
+    assert_eq!(ana.change(vec![one_more], vec![]).unwrap_err(), "policy");
 }

@@ -40,10 +40,10 @@ pub enum Kind {
 }
 
 pub fn is_id(value: &str) -> bool {
-    (1..=100).contains(&value.len())
+    (1..=200).contains(&value.len())
         && value
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b':'))
 }
 
 impl Chat {
@@ -177,7 +177,8 @@ pub fn check_change(chat: &Chat, before: &[Device], change: &Change) -> Result<(
     if change.joining {
         // A device may let itself in only where its person already is, or into a
         // public room. It may replace its own earlier place and nobody else's.
-        let allowed = (public || known(&change.by.profile))
+        // The owner is named in the chat itself, so they can always return.
+        let allowed = (public || is_owner || known(&change.by.profile))
             && change.added.is_empty()
             && change.removed.iter().all(|device| device == change.by);
         return if allowed {
@@ -186,10 +187,13 @@ pub fn check_change(chat: &Chat, before: &[Device], change: &Change) -> Result<(
             Err(Failure::Policy)
         };
     }
+    // Alone in a chat there is nobody else to protect: this is how a chat that
+    // has moved to fresh encryption gets its members back.
+    let alone = before.len() == 1 && before[0] == *change.by;
     if !change
         .added
         .iter()
-        .all(|device| is_owner || public || known(&device.profile))
+        .all(|device| alone || is_owner || public || known(&device.profile))
     {
         return Err(Failure::Policy);
     }

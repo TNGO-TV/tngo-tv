@@ -55,7 +55,7 @@ enum Command {
     /// Drops our own change after the server refused it.
     Discard {},
     Process {
-        message: String,
+        messages: Vec<String>,
         gone: Vec<policy::Device>,
     },
     JoinWelcome {
@@ -168,7 +168,7 @@ impl Session {
             Command::CreateChat { chat } => self.create_chat(chat),
             Command::Change { add, remove } => self.change(add, remove),
             Command::Discard {} => self.discard(),
-            Command::Process { message, gone } => self.process(&message, &gone),
+            Command::Process { messages, gone } => self.process_all(&messages, &gone),
             Command::JoinWelcome { welcome, chat } => self.join_welcome(&welcome, chat),
             Command::JoinExternal { group_info, chat } => self.join_external(&group_info, chat),
             Command::Encrypt { epoch, id, text } => self.encrypt(epoch, id, &text),
@@ -496,13 +496,39 @@ impl Session {
         self.describe(&group, &chat)
     }
 
-    fn process(&mut self, text: &str, gone: &[policy::Device]) -> Result<Value, Failure> {
+    /// Works through messages in the server's order. One that can't be used gets
+    /// an error of its own and never holds up the next.
+    fn process_all(
+        &mut self,
+        messages: &[String],
+        gone: &[policy::Device],
+    ) -> Result<Value, Failure> {
         let (mut group, chat) = self.load()?;
+        let mut results = Vec::with_capacity(messages.len());
+        for text in messages {
+            results.push(match self.process(&mut group, &chat, text, gone) {
+                Ok(result) => result,
+                Err(Failure::Library) => return Err(Failure::Library),
+                Err(failure) => json!({ "type": "error", "error": failure.code() }),
+            });
+        }
+        let mut result = self.describe(&group, &chat)?;
+        result["results"] = json!(results);
+        Ok(result)
+    }
+
+    fn process(
+        &mut self,
+        group: &mut MlsGroup,
+        chat: &Chat,
+        text: &str,
+        gone: &[policy::Device],
+    ) -> Result<Value, Failure> {
         if !group.is_active() {
             return Err(Failure::Removed);
         }
         let bytes = decode(text)?;
-        let before = self.devices(&group)?;
+        let before = self.devices(group)?;
 
         // Our own change, back from the server: it now counts.
         if self
@@ -519,7 +545,7 @@ impl Session {
                 .map_err(library)?
                 .remove(PENDING_KEY);
             let identity = self.identity()?;
-            return self.changed(&group, &chat, &before, self.me(&identity)?);
+            return self.changed(group, chat, &before, self.me(&identity)?);
         }
 
         let incoming = MlsMessageIn::tls_deserialize_exact(bytes).map_err(invalid)?;
@@ -565,7 +591,7 @@ impl Session {
                 Ok(json!({ "type": "message", "from": by, "id": id, "text": text }))
             }
             ProcessedMessageContent::StagedCommitMessage(commit) => {
-                let by = self.check_commit(&group, &chat, &before, by, &commit, gone)?;
+                let by = self.check_commit(group, chat, &before, by, &commit, gone)?;
                 let removed = commit.self_removed();
                 group
                     .merge_staged_commit(&self.provider, *commit)
@@ -580,7 +606,7 @@ impl Session {
                 if removed {
                     return Ok(json!({ "type": "removed", "by": by }));
                 }
-                self.changed(&group, &chat, &before, by)
+                self.changed(group, chat, &before, by)
             }
             // The server returned something this device sent. Nothing to learn.
             ProcessedMessageContent::OwnPrivateMessage => Ok(json!({ "type": "own" })),
