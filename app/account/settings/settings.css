@@ -119,6 +119,10 @@
   color: var(--text);
   text-decoration: none;
 }
+.settingsDelete button[type="button"] {
+  background: var(--raised);
+  color: var(--text);
+}
 .settingsActions {
   display: flex;
   flex-wrap: wrap;
@@ -140,7 +144,8 @@
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--border);
-
+  border-radius: 8px;
+  margin: auto;
   padding: 24px;
   width: min(480px, calc(100vw - 40px));
 }
