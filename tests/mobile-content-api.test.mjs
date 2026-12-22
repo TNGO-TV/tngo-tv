@@ -150,6 +150,43 @@ test("a failed picture read keeps the channel and its artwork", async () => {
   );
 });
 
+test("a film with no picture yet shows its channel banner, and the catalogue stays small", async () => {
+  const { loadMobileBrand, loadMobileCatalogue } = await catalogue({
+    listFoundingBrands: async () =>
+      Response.json({
+        channels: [
+          { slug: "alpha", name: "Alpha", hero: { image: "/hero.webp" } },
+          { slug: "bravo", name: "Bravo", hero: { image: "https://elsewhere.invalid/a.webp" } },
+        ],
+      }),
+    listOfficialMedia: async () =>
+      Response.json({ channel: {}, items: [{ ...item("bare"), cardArtworkPath: null }] }),
+    listPublicWatchFilms: async () => [],
+  });
+  assert.equal((await loadMobileBrand("alpha")).films[0].artworkPath, "/hero.webp");
+  assert.equal((await loadMobileBrand("bravo")).films[0].artworkPath, null);
+  assert.deepEqual((await loadMobileCatalogue()).brands, [
+    { slug: "alpha", name: "Alpha" },
+    { slug: "bravo", name: "Bravo" },
+  ]);
+});
+
+test("the Store switch is on unless it is set to off", async () => {
+  for (const [value, store] of [
+    [undefined, true],
+    ["on", true],
+    ["off", false],
+    [" OFF ", false],
+  ]) {
+    const { GET } = await load("app/api/mobile/v1/settings/route.ts", {
+      env: { TNGO_APP_STORE: value },
+    });
+    const response = GET();
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { store });
+  }
+});
+
 test("Squad lists published Pro Squad channels with their films and Stories", async () => {
   const { loadMobileSquad, loadMobileFilm, isCreatorFilm } = await catalogue();
   const { members } = await loadMobileSquad();

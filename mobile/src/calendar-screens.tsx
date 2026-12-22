@@ -236,7 +236,7 @@ function CacheStatus({
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         {persisted && <TngoOfflineSavedIcon size={24} color={palette.light.text} active />}
         <Copy mode="light" style={{ flex: 1 }}>
-          {offline ? "Offline copy · may be out of date" : "Latest response"}
+          {offline ? "Offline copy · may be out of date" : "Up to date"}
         </Copy>
       </View>
       {savedAt && (
@@ -371,7 +371,7 @@ export function CalendarScreen({
       {tab === "All" && (
         <>
           <MonthTabs months={months} selected={selected} onMonth={onMonth} />
-          <Action label="Refresh events" mode="light" onPress={resource.retry} />
+          <Action label="Refresh events" mode="light" secondary onPress={resource.retry} />
           <PublicStatus resource={resource} />
           {data && (
             <>
@@ -569,7 +569,7 @@ function EventDetail({
       testID="calendar-event-screen"
     >
       <Action label="Back to Events" mode="light" secondary onPress={back} />
-      <Action label="Refresh event" mode="light" onPress={resource.retry} />
+      <Action label="Refresh event" mode="light" secondary onPress={resource.retry} />
       <PublicStatus resource={resource} />
       {event && data && (
         <>

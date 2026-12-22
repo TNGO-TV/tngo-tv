@@ -22,7 +22,7 @@ import {
   type PublicWatchFilm,
 } from "./public-watch-film";
 
-export type BrandSummary = { slug: string; name: string };
+export type BrandSummary = { slug: string; name: string; banner?: string | null };
 
 export async function loadMobileCatalogue() {
   const [brands, published] = await Promise.all([
@@ -30,7 +30,7 @@ export async function loadMobileCatalogue() {
     listD1PublishedCourses(),
   ]);
   return {
-    brands,
+    brands: brands.map(({ slug, name }) => ({ slug, name })),
     courses: published.map((course) => ({
       id: course.id,
       slug: course.slug,
@@ -68,7 +68,11 @@ export async function loadMobileBrand(slug: string, known?: readonly BrandSummar
     slug: summary.slug,
     name: summary.name,
     disclosure: clip(body.channel?.disclosure, 500),
-    films: rows.films,
+    // A film with no still of its own yet shows its channel banner, which has the same shape.
+    films: rows.films.map((film) => ({
+      ...film,
+      artworkPath: film.artworkPath ?? summary.banner ?? null,
+    })),
     stories: rows.stories,
     flares: [...board.filter((item) => !seen.has(item.id)), ...rows.flares],
   };
@@ -207,7 +211,9 @@ async function loadFoundingBrandSummaries(): Promise<BrandSummary[]> {
     const slug = clip((channel as { slug?: unknown }).slug, 80);
     const name = clip((channel as { name?: unknown }).name, 120);
     if (!/^[a-z0-9-]{1,80}$/.test(slug) || !name) return [];
-    return [{ slug, name }];
+    const banner = (channel as { hero?: { image?: unknown } }).hero?.image;
+    const local = typeof banner === "string" && /^\/(?!\/)[^\s\\]+$/.test(banner);
+    return [{ slug, name, banner: local ? banner : null }];
   });
 }
 

@@ -19,7 +19,7 @@ jobs:
       - name: Repeat the app journeys
         run: |
           if ! command -v maestro >/dev/null || ! command -v emulator >/dev/null || ! command -v adb >/dev/null; then
-            echo "::notice title=App journeys::Maestro or the Android emulator is not on this runner. The journey files are in mobile/.maestro. No phone was started."
+            echo "::notice title=App journeys::Maestro or the Android emulator is not on this runner. The journey files are in mobile/e2e/maestro. No phone was started."
             exit 0
           fi
-          maestro test mobile/.maestro
+          maestro test mobile/e2e/maestro

@@ -335,7 +335,7 @@ test("failed refresh retains original cache time, successful refresh alone marks
     assert.equal(fresh.offline, false);
     assert.equal(fresh.persisted, true);
     assert.notEqual(fresh.savedAt, savedAt);
-    assert.match(words(ui.CacheStatus(fresh)), /Latest response/);
+    assert.match(words(ui.CacheStatus(fresh)), /Up to date/);
     assert.doesNotMatch(words(ui.CacheStatus(fresh)), /Offline copy/);
   }
 });

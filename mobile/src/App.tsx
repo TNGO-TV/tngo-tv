@@ -1274,12 +1274,14 @@ function Brands({
           }}
         >
           {brand.logo && (
-            <Image
-              source={{ uri: brand.logo }}
-              accessibilityLabel={brand.name}
-              resizeMode="contain"
-              style={{ width: 64, height: 32 }}
-            />
+            <View style={{ padding: 12, backgroundColor: colors.cinema }}>
+              <Image
+                source={{ uri: brand.logo }}
+                accessibilityLabel={brand.name}
+                resizeMode="contain"
+                style={{ width: 72, height: 40 }}
+              />
+            </View>
           )}
           <View style={{ flex: 1, gap: 6 }}>
             <Copy kind="label" muted>
@@ -1370,11 +1372,14 @@ function Brand({
           <View style={{ padding: 20, gap: 16 }}>
             <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
               {channel?.logo && (
-                <Image
-                  source={{ uri: channel.logo }}
-                  resizeMode="contain"
-                  style={{ width: 48, height: 48 }}
-                />
+                <View style={{ padding: 8, backgroundColor: colors.cinema }}>
+                  <Image
+                    source={{ uri: channel.logo }}
+                    accessible={false}
+                    resizeMode="contain"
+                    style={{ width: 72, height: 40 }}
+                  />
+                </View>
               )}
               {page && (
                 <Copy kind="h2" style={{ flex: 1 }}>
