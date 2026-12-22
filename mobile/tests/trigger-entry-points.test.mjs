@@ -148,6 +148,7 @@ test("native screen + real Expo AuthRequest + local issuer: consent, PKCE, token
   };
   process.env.EXPO_PUBLIC_TRIGGER_ISSUER = f.config.issuer;
   process.env.EXPO_PUBLIC_TRIGGER_CLIENT_ID = f.config.clientId;
+  process.env.EXPO_PUBLIC_TRIGGER_ORG_ID = f.config.orgId;
   process.env.EXPO_PUBLIC_TRIGGER_NATIVE_READY = "true";
   let auth,
     done = 0,
@@ -200,7 +201,7 @@ test("native screen + real Expo AuthRequest + local issuer: consent, PKCE, token
     assert.equal(requestURL.searchParams.get("prompt"), "create");
     assert.equal(
       requestURL.searchParams.get("scope"),
-      "openid offline_access urn:zitadel:iam:user:resourceowner",
+      `openid offline_access urn:zitadel:iam:user:resourceowner urn:zitadel:iam:org:id:${f.config.orgId}`,
     );
     assert.equal(requestURL.searchParams.get("screen_hint"), "signup");
     assert.equal(requestURL.searchParams.get("commsTermsAccepted"), "true");
@@ -289,6 +290,7 @@ test("native screen + real Expo AuthRequest + local issuer: consent, PKCE, token
     for (const key of [
       "EXPO_PUBLIC_TRIGGER_ISSUER",
       "EXPO_PUBLIC_TRIGGER_CLIENT_ID",
+      "EXPO_PUBLIC_TRIGGER_ORG_ID",
       "EXPO_PUBLIC_TRIGGER_NATIVE_READY",
     ])
       delete process.env[key];
