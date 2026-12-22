@@ -19,8 +19,8 @@ const film = Object.values(map).find((page) => page.route === "/watch/films/[ite
 const worker = await startCheckerWorker(process.cwd(), [film, ...viewers].filter(Boolean));
 const { hostname, port } = new URL((await worker.runtime.ready).origin);
 if (hostname !== "127.0.0.1") throw new Error("Loopback only");
-// The certificate is made for this run and the address above is always this machine.
-const agent = new https.Agent({ keepAlive: true, maxSockets: 2000, rejectUnauthorized: false });
+// Trusts only the certificate made for this run.
+const agent = new https.Agent({ keepAlive: true, maxSockets: 2000, ca: worker.httpsCert });
 
 /** One request, read to the end. Status 0 means the connection failed or timed out. */
 function call(path, { token, method = "GET", body } = {}) {
