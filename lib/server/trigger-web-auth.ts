@@ -411,6 +411,11 @@ export async function completeTriggerAccountErasure(
   await deleteTriggerIdentity(env, accountUserId);
   return { accountUserId, vaultPurged: true, issuerDeleted: true, sessionsRevoked: true };
 }
+// Our own outage keeps its error status, so monitoring sees it.
+const UNAVAILABLE_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sign in | TNGO TV</title><body style="font:18px/1.5 Barlow,sans-serif;margin:15vh auto;max-width:30em;padding:0 24px;color:#111315">
+<h1>We couldn't finish signing you in</h1><p>Something on our side didn't answer. Wait a minute, then
+<a href="/sign-in" style="color:#111315">try again</a>.</p></body></html>`;
 /** Starts one sign-in: keeps its secrets on the server and names it in a short-lived cookie. */
 async function beginFlow(
   env: TriggerWebEnvironment,
@@ -641,10 +646,15 @@ export async function handleTriggerAuth(
       new URL(request.url).pathname === "/api/auth/callback" &&
       request.headers.get("accept")?.includes("text/html")
     )
-      return new Response(null, {
-        status: 303,
-        headers: { ...privateHeaders, location: "/sign-in?retry=1" },
-      });
+      return status < 500
+        ? new Response(null, {
+            status: 303,
+            headers: { ...privateHeaders, location: "/sign-in?retry=1" },
+          })
+        : new Response(UNAVAILABLE_PAGE, {
+            status,
+            headers: { ...privateHeaders, "content-type": "text/html; charset=utf-8" },
+          });
     return Response.json(
       { error: error instanceof TriggerAuthError ? error.message : "AUTH_UNAVAILABLE" },
       { status, headers: privateHeaders },

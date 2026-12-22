@@ -392,6 +392,12 @@ test("an emailed link opened in another browser starts that browser's own sign-i
   const again = await ask("/api/auth/callback?code=x&state=" + next.searchParams.get("state"));
   assert.equal(again.headers.get("location"), "/sign-in?retry=1");
   assert.equal((await f.callback(first)).headers.get("location"), "/account");
+  // An outage stays an error, in words a person can read.
+  f.env.TRIGGER_CUSTOMER_CLIENT_ID = "";
+  const outage = await ask(answer);
+  assert.equal(outage.status, 503);
+  assert.match(outage.headers.get("content-type"), /^text\/html/);
+  assert.match(await outage.text(), /couldn't finish signing you in/);
 });
 test("a member stays signed in after the 15-minute access token, with one renewal however many requests arrive", async () => {
   const f = await fixture();
