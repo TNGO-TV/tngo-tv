@@ -39,20 +39,24 @@ export type MobileFlare = {
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
 
-export function mobileBrandRows(items: readonly PublicMediaItem[]) {
+/** `stills` are pictures from the films themselves, by film ID. Channel artwork is the fallback. */
+export function mobileBrandRows(
+  items: readonly PublicMediaItem[],
+  stills: ReadonlyMap<string, string> = new Map(),
+) {
   const films: MobileFilm[] = [];
   const stories: MobileFilm[] = [];
   const flares: MobileFlare[] = [];
   for (const item of items) {
     if (!SAFE_ID.test(item.id)) continue;
     if (isPlayableVideo(item) && item.orientation === "landscape" && item.shortForm !== true) {
-      films.push(film(item, "films", "landscape"));
+      films.push(film(item, "films", "landscape", stills));
     } else if (
       isPlayableVideo(item) &&
       item.orientation === "portrait" &&
       item.shortForm === true
     ) {
-      stories.push(film(item, "stories", "portrait"));
+      stories.push(film(item, "stories", "portrait", stills));
     } else if (item.mediaKind === "image" && isFourByFive(item)) {
       const imagePath = publicPath(item.localPreviewPath);
       if (imagePath) {
@@ -82,6 +86,7 @@ function film(
   item: PublicMediaItem,
   row: "films" | "stories",
   orientation: "landscape" | "portrait",
+  stills: ReadonlyMap<string, string>,
 ): MobileFilm {
   return {
     id: item.id,
@@ -90,7 +95,7 @@ function film(
     row,
     orientation,
     playbackPath: `/api/mobile/v1/films/${item.id}/playback`,
-    artworkPath: publicPath(item.cardArtworkPath),
+    artworkPath: publicPath(stills.get(item.id)) ?? publicPath(item.cardArtworkPath),
     watchPath: item.watchPagePath === `/watch/films/${item.id}` ? item.watchPagePath : null,
   };
 }
