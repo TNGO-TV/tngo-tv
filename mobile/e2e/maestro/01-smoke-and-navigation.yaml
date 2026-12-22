@@ -21,7 +21,8 @@ tags:
 
 # Store tab — non-regulated browsing & external shop.tngo.tv handoff notice
 - tapOn: "Store"
-- assertVisible: "shop.tngo.tv"
+- assertVisible: ".*shop\\.tngo\\.tv.*"
+- takeScreenshot: store
 
 # Events tab — public calendar & offline match packet save
 - tapOn: "Events"
