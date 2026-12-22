@@ -1,5 +1,6 @@
 import { logError } from "../../../../lib/server/log";
 import { listCalendarEvents } from "../../../../lib/server/calendar";
+import { withSchedule } from "../../../../lib/domain/calendar-schedule";
 import { publicCalendarEvent } from "../../../../lib/domain/public-home-api";
 export const dynamic = "force-dynamic";
 const headers = { "cache-control": "no-store" };
@@ -15,7 +16,8 @@ export async function GET(request: Request) {
   if (upcoming !== null && upcoming !== "true" && upcoming !== "false")
     return Response.json({ error: "INVALID_UPCOMING" }, { status: 400, headers });
   try {
-    const events = await listCalendarEvents({ month, limit, upcoming: upcoming === "true" });
+    const filter = { month, limit, upcoming: upcoming === "true" };
+    const events = withSchedule(await listCalendarEvents(filter), filter);
     return Response.json(
       { events: events.map(publicCalendarEvent).filter((event) => event !== null) },
       { headers },
