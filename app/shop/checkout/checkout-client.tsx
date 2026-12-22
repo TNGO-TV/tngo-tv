@@ -169,7 +169,7 @@ export function CheckoutClient() {
       <main id="main-content" className="chk-page">
         <div className="tv-container">
           <div className="chk-successCard" role="status">
-            <span className="chk-sandboxPill">SANDBOX ORDER CONFIRMED</span>
+            <span className="chk-sandboxPill">Test order confirmed</span>
             <h1 className="chk-h1 mt-4">Order placed</h1>
             <p className="mt-2 text-sm text-[#4A4F55]">
               Order <strong>{receipt.orderId}</strong> · Gateway Reference{" "}
@@ -208,7 +208,6 @@ export function CheckoutClient() {
             <p className="chk-eyebrow">TNGO Store</p>
             <h1 className="chk-h1">Checkout</h1>
           </div>
-          <span className="chk-sandboxPill">TNGO Group Pay · Sandbox Mode</span>
         </header>
 
         {cartError ? (
@@ -235,7 +234,7 @@ export function CheckoutClient() {
           </div>
         ) : items.length === 0 ? (
           <div className="chk-card">
-            <p className="text-base font-extrabold text-[#111315]">Your bag is empty.</p>
+            <p className="text-base font-bold text-[#111315]">Your bag is empty.</p>
             <p className="mt-1 text-sm text-[#4A4F55]">
               Add something from the store to check out.
             </p>
@@ -408,16 +407,15 @@ export function CheckoutClient() {
               <section className="chk-card" aria-label="TNGO Group Pay Sandbox">
                 <div className="chk-stepHead">
                   <span className="chk-stepNum">03</span>
-                  <h2 className="chk-stepTitle">TNGO Group Pay (Sandbox Test)</h2>
+                  <h2 className="chk-stepTitle">TNGO Group Pay</h2>
                 </div>
 
                 <div className="chk-gatewayCard">
                   <div className="chk-cardPreview">
-                    <span>TOKENIZED SANDBOX CARD · •••• •••• •••• 4242</span>
-                    <span className="text-[#C6D92C]">NO REAL CHARGE</span>
+                    <span>Test card ending in 4242</span>
                   </div>
                   <p className="m-0 text-xs leading-relaxed text-white">
-                    This is a test payment. Your card is not charged and nothing ships.
+                    Test payment only. This transaction does not charge a card or ship an order.
                   </p>
                   <div className="chk-scenarioRow" role="group" aria-label="Sandbox test outcome">
                     <button
@@ -486,8 +484,8 @@ export function CheckoutClient() {
 
               <button type="submit" className="chk-payBtn" disabled={submitting}>
                 {submitting
-                  ? "Authorizing Sandbox Payment…"
-                  : `Pay ${shopMoney(payableMinor, "usd")} (Sandbox)`}
+                  ? "Processing test payment…"
+                  : `Test payment of ${shopMoney(payableMinor, "usd")}`}
               </button>
 
               {error ? (

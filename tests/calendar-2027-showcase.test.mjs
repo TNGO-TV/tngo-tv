@@ -48,7 +48,7 @@ test("CalendarShowcase groups events under one organization logo, labels the inv
   assert.match(tsx, /className="calShow-label"/);
   assert.match(css, /\.calShow-sponsorLogo[\s\S]*height:\s*44px/);
   assert.match(css, /\.calShow-input[\s\S]*font-size:\s*16px/);
-  assert.match(tsx, /Organisations, Associations &amp; Tour Operators/);
+  assert.match(tsx, /Organisations, Associations, Match Directors and Officials/);
   assert.match(css, /@keyframes calShowMarquee/);
   assert.match(css, /mask-image:\s*linear-gradient/);
   assert.match(css, /animation-play-state:\s*paused/);

@@ -219,10 +219,10 @@ export const SHOP_COLLECTIONS: readonly ShopCollectionDef[] = [
     slug: "tngo-collabs",
     title: "TNGO Collabs",
     description:
-      "Short runs we plan to make with the manufacturers on TNGO, from custom Cerakote finishes to monthly kit boxes.",
+      "We make limited runs of gear with the brands you see on TNGO, including custom Cerakote finishes and monthly kit boxes.",
     seoTitle: "TNGO Collabs | TNGO Store",
     seoDescription:
-      "Short runs we plan to make with the manufacturers on TNGO, from custom Cerakote finishes to monthly kit boxes.",
+      "We make limited runs of gear with the brands you see on TNGO, including custom Cerakote finishes and monthly kit boxes.",
     filterMode: "collection",
     filterValue: "tngo-collabs",
   },

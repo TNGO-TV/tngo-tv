@@ -317,7 +317,7 @@ function ShopView({
                   <span className="storeEyebrowDot" aria-hidden="true" />
                   <span>{inAccount ? "Member account" : "TNGO Store"}</span>
                 </p>
-                <h1 className="mt-2 text-3xl font-extrabold leading-[1.08] text-[#333333] sm:text-5xl">
+                <h1 className="mt-2 text-3xl font-bold leading-[1.08] text-[#333333] sm:text-5xl">
                   {title}
                 </h1>
               </div>
@@ -423,9 +423,11 @@ function ShopView({
                   </div>
                 ) : (
                   <div className="bg-white p-8">
-                    <h2 className="text-lg font-bold text-[#111315]">No merchandise yet</h2>
+                    <h2 className="text-lg font-bold text-[#111315]">Browse TNGO gear</h2>
                     <p className="mt-2 text-sm text-[#4A4F55]">
-                      TNGO gear will be listed here once it goes on sale.
+                      <Link href="/shop#departments" className="underline">
+                        Explore all departments
+                      </Link>
                     </p>
                   </div>
                 )}
@@ -619,9 +621,7 @@ function ShopView({
                   <p className="storeConciergeTitle">Order Summary</p>
                   <div className="flex items-baseline justify-between gap-4 border-b border-[#E5E7EB] pb-4">
                     <span className="text-sm text-[#4A4F55]">Estimated Total</span>
-                    <span className="text-2xl font-extrabold text-[#111315]">
-                      {shopMoney(total)}
-                    </span>
+                    <span className="text-2xl font-bold text-[#111315]">{shopMoney(total)}</span>
                   </div>
                   <p className="text-xs font-bold text-[#4A4F55]">
                     Points on this order:{" "}

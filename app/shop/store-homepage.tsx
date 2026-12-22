@@ -81,7 +81,7 @@ function LuxuryProductCard({
 
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-base font-extrabold text-[#111315]">
+            <span className="text-base font-bold text-[#111315]">
               {shopMoney(product.price_minor, product.currency)}
               {product.compare_at_minor && product.compare_at_minor > product.price_minor ? (
                 <s className="ml-2 text-xs font-normal text-[#4A4F55]">
@@ -390,7 +390,7 @@ export function StoreHomepage({
                 {cms.collabs.eyebrow ? (
                   <p className="text-xs font-bold text-[#C6D92C]">{cms.collabs.eyebrow}</p>
                 ) : null}
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                   {cms.collabs.headline}
                 </h2>
                 <p className="mt-4 max-w-xl text-base leading-relaxed text-[#FFFFFF]">
@@ -504,10 +504,8 @@ export function StoreHomepage({
                     Close
                   </button>
                 </div>
-                <h3 className="mt-2 text-2xl font-extrabold text-[#111315]">
-                  {quickViewProduct.title}
-                </h3>
-                <p className="mt-3 text-xl font-extrabold text-[#111315]">
+                <h3 className="mt-2 text-2xl font-bold text-[#111315]">{quickViewProduct.title}</h3>
+                <p className="mt-3 text-xl font-bold text-[#111315]">
                   {shopMoney(quickViewProduct.price_minor, quickViewProduct.currency)}
                 </p>
                 <p className="mt-1 text-xs text-[#4A4F55]">

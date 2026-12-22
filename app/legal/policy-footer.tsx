@@ -53,7 +53,7 @@ export function PolicyFooter() {
           </section>
         </div>
         <div className="legalFooterTop">
-          <span>© 2026 The Tactical Nation, Inc. (TNGO TV) · All rights reserved · 18+</span>
+          <span>© 2026 TNGO TV, LLC · All rights reserved · 18+</span>
           <nav aria-label="Website policies">
             <Link href="/legal/privacy">Privacy Policy</Link>
             <Link href="/legal/terms">Terms of Use</Link>

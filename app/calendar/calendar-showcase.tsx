@@ -11,6 +11,7 @@ import {
   SHOT_BONUS_SPONSOR,
   type MasterCalendarEvent,
 } from "../../lib/domain/calendar-2027";
+import { useCardCarousel } from "../ui/use-card-carousel";
 import { Glyph } from "../ui/glyph";
 import "./calendar-showcase.css";
 
@@ -53,7 +54,8 @@ function groupEventsByOrganization(events: readonly MasterCalendarEvent[]): Orga
   return Array.from(map.values());
 }
 
-function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
+function OrganizerScheduleGroup({ group, limit }: { group: OrganizerGroup; limit?: number }) {
+  const events = limit ? group.events.slice(0, limit) : group.events;
   return (
     <section className="calShow-orgGroup" aria-label={`${group.organization} upcoming events`}>
       {/* SINGLE Organization Logo Identity Column — NEVER repeated per event row */}
@@ -74,7 +76,9 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
           <div className="calShow-orgMeta">
             <h4 className="calShow-orgName">{group.organization}</h4>
             <p className="calShow-orgCount">
-              {group.events.length} Upcoming {group.events.length === 1 ? "Event" : "Events"}
+              {events.length < group.events.length
+                ? `First ${events.length} of ${group.events.length} events`
+                : `${events.length} Upcoming ${events.length === 1 ? "Event" : "Events"}`}
             </p>
             <button
               type="button"
@@ -89,7 +93,7 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
 
       {/* BKFC-Grade Broadcast Fixture Schedule */}
       <div className="calShow-fixtureList">
-        {group.events.map((event) => {
+        {events.map((event) => {
           const isSoldOut = /sold out/i.test(event.status);
           const dateParts = splitBroadcastDate(event.dateDisplay);
           return (
@@ -153,31 +157,35 @@ function OrganizerScheduleGroup({ group }: { group: OrganizerGroup }) {
 }
 
 function EventHighlights() {
-  const rail = React.useRef<HTMLDivElement>(null);
-  function move(direction: number) {
-    const el = rail.current;
-    if (!el) return;
-    const step =
-      el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left;
-    el.scrollBy({ left: step * direction });
-  }
+  const cards = useCardCarousel(EVENT_HIGHLIGHTS.length);
   return (
     <section className="calShow-featured" aria-label="Featured events">
       <div className="calShow-featuredHead">
         <h3>Event Highlights</h3>
-        <button type="button" aria-label="Previous event" onClick={() => move(-1)}>
+        <button
+          type="button"
+          aria-label="Previous event"
+          disabled={cards.first === 0}
+          onClick={() => cards.move(-1)}
+        >
           <Glyph name="left" />
         </button>
-        <button type="button" aria-label="Next event" onClick={() => move(1)}>
+        <button
+          type="button"
+          aria-label="Next event"
+          disabled={cards.first === cards.last}
+          onClick={() => cards.move(1)}
+        >
           <Glyph name="right" />
         </button>
       </div>
-      <div className="calShow-highlightRail" ref={rail}>
-        {EVENT_HIGHLIGHTS.map((item) => (
+      <div className="tv-cardRow calShow-highlightRail" {...cards.rail}>
+        {EVENT_HIGHLIGHTS.map((item, index) => (
           <button
             key={item.image}
             type="button"
             className="calShow-highlight"
+            inert={cards.outside(index)}
             onClick={() => openExternal(item.url)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -356,10 +364,10 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
           {/* PARTICIPATING ASSOCIATIONS & SANCTIONING SERIES — SEAMLESS INFINITE MARQUEE */}
           <div
             className="calShow-marqueeWrap"
-            aria-label="Organisations, Associations and Tour Operators"
+            aria-label="Organisations, Associations, Match Directors and Officials"
           >
             <p className="calShow-marqueeEyebrow">
-              Organisations, Associations &amp; Tour Operators
+              Organisations, Associations, Match Directors and Officials
             </p>
             <div className="calShow-marqueeViewport">
               <div className="calShow-marqueeTrack">
@@ -377,7 +385,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
                       "nsca-championship": 44,
                       "tactical-games": 44,
                     };
-                    const h = opticalHeights[org.id] ?? 40;
+                    const h = (opticalHeights[org.id] ?? 40) * 1.25;
                     const isDup = dupIndex === 1;
                     return (
                       <button
@@ -414,7 +422,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
       <div className="calShow-schedHead">
         <div>
           <h3 className="calShow-schedTitle">
-            {mode === "home" ? "2027 Jan – Feb Full Event Schedule" : "2027 Event Schedule"}
+            {mode === "home" ? "January and February 2027 Events" : "2027 Event Schedule"}
           </h3>
         </div>
 
@@ -495,7 +503,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
           if (mode !== "home" && inactive) return null;
           return (
             <div key={group.organization} aria-hidden={inactive} inert={inactive}>
-              <OrganizerScheduleGroup group={group} />
+              <OrganizerScheduleGroup group={group} limit={mode === "home" ? 4 : undefined} />
             </div>
           );
         })}

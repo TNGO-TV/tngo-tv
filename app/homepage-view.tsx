@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { useCardCarousel } from "./ui/use-card-carousel";
+import { Glyph } from "./ui/glyph";
 import Link from "./visitor-navigation";
 import { visibleHomeMedia, type HomeMediaRecord } from "../lib/domain/home-editorial";
 import { emptyHomeNewsFeed, type HomeNewsFeed, type HomeNewsStory } from "../lib/domain/home-news";
@@ -489,15 +491,6 @@ export function HomepageView(props: {
   const [reactions, setReactions] = React.useState(() =>
     PHONE_TABS.map(() => ({ hit: false, miss: false, flip: false, bunker: false })),
   );
-  const brandRail = React.useRef<HTMLDivElement>(null);
-  function scrollBrands(direction: 1 | -1) {
-    const rail = brandRail.current;
-    if (!rail || rail.children.length < 2) return;
-    const [first, second] = rail.children;
-    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    rail.scrollBy({ left: direction * step });
-  }
-
   function toggleAction(kind: TngoActionKind) {
     setReactions((previous) =>
       previous.map((state, index) => {
@@ -580,6 +573,7 @@ export function HomepageView(props: {
   const publishedBrands = (props.brands ?? [])
     .filter((brand) => brand.slug !== "proof-research")
     .sort((a, b) => brandPriority(a) - brandPriority(b));
+  const brands = useCardCarousel(publishedBrands.length);
   const feed = props.news ?? emptyHomeNewsFeed();
   const events = (props.events ?? []).filter((event) => /^2027-0[12]-/.test(event.date));
 
@@ -893,25 +887,31 @@ export function HomepageView(props: {
                 >
                   All Brand Channels
                 </Link>
-                {publishedBrands.length > 4 && (
+                {brands.last > 0 && (
                   <div className="homeBrandControls">
                     <button
                       type="button"
                       aria-label="Previous brand"
-                      onClick={() => scrollBrands(-1)}
+                      disabled={brands.first === 0}
+                      onClick={() => brands.move(-1)}
                     >
-                      ←
+                      <Glyph name="left" />
                     </button>
-                    <button type="button" aria-label="Next brand" onClick={() => scrollBrands(1)}>
-                      →
+                    <button
+                      type="button"
+                      aria-label="Next brand"
+                      disabled={brands.first === brands.last}
+                      onClick={() => brands.move(1)}
+                    >
+                      <Glyph name="right" />
                     </button>
                   </div>
                 )}
               </div>
             </div>
 
-            <div ref={brandRail} className="homeStreamGrid" aria-label="Brand Channels">
-              {publishedBrands.map((brand) => {
+            <div {...brands.rail} className="tv-cardRow homeStreamGrid" aria-label="Brand Channels">
+              {publishedBrands.map((brand, index) => {
                 const imgSrc =
                   brand.slug === "pof-usa" &&
                   channelBrandsRecord?.image &&
@@ -925,6 +925,7 @@ export function HomepageView(props: {
                     prefetch={false}
                     href={brand.channelPath}
                     className="homeStreamCard"
+                    inert={brands.outside(index)}
                   >
                     <div>
                       <div className="homeStreamFrame">
@@ -962,7 +963,6 @@ export function HomepageView(props: {
           <div className="tv-container">
             <div className="homeBandHead">
               <div>
-                <p className="homeBandEyebrow">{newsSection?.label?.trim() || "TNGO NEWSROOM"}</p>
                 <h2 className="homeBandTitle">
                   {customSectionTitle(newsSection, "News") || "LATEST NEWS"}
                 </h2>
@@ -1106,7 +1106,7 @@ export function HomepageView(props: {
         </section>
 
         {/* 5A. 2027 SPORTING CALENDAR */}
-        <section id="sporting-calendar" className="homeBand tv-surface-light">
+        <section id="sporting-calendar" className="homeBand tv-surface-light tv-bleedContainer">
           <div className="tv-container">
             <CalendarShowcase mode="home" />
 

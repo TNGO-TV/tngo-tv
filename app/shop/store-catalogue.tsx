@@ -44,6 +44,7 @@ export function StoreCatalogue({
   after?: string;
   next?: string | null;
 }) {
+  const showPartners = collection === "tngo-collabs" && !query && !after;
   const pageHref = (cursor = "", selectedCollection = collection) => {
     const params = new URLSearchParams({ q: query, collection: selectedCollection, sort });
     if (cursor) params.set("after", cursor);
@@ -52,11 +53,8 @@ export function StoreCatalogue({
   if (products.length === 0 && !query && collection !== "tngo-collabs" && !after) {
     return (
       <div className="storeEmpty">
-        <h2>Nothing is on sale yet</h2>
-        <p>
-          Products will be listed here when the store opens. In the meantime, watch the brands that
-          make them.
-        </p>
+        <h2>Meet the makers</h2>
+        <p>Watch the people behind the gear explain how they design it and put it to the test.</p>
         <div className="storeEmptyActions">
           <Link href="/watch" className="storeBtnPrimary">
             Watch films
@@ -160,7 +158,11 @@ export function StoreCatalogue({
                         {product.compare_at_minor &&
                         product.compare_at_minor > product.price_minor ? (
                           <s
-                            style={{ marginLeft: 8, color: "var(--st-muted)", fontSize: "0.82em" }}
+                            style={{
+                              marginLeft: 8,
+                              color: "var(--st-muted)",
+                              fontSize: "var(--text-xs)",
+                            }}
                           >
                             {shopMoney(product.compare_at_minor, product.currency)}
                           </s>
@@ -187,9 +189,18 @@ export function StoreCatalogue({
         </div>
       ) : (
         <div className="storeEmpty">
-          <h2>Nothing here yet</h2>
-          <p>No products match this selection. The store has not opened for orders yet.</p>
+          <h2>{showPartners ? "Meet our partners" : "No matching products"}</h2>
+          <p>
+            {showPartners
+              ? "Explore the brand channels to see how our partners design, build and test their gear."
+              : "Try a different search or browse all products."}
+          </p>
           <div className="storeEmptyActions">
+            {showPartners && (
+              <Link href="/brands" className="storeBtnPrimary">
+                Explore brand channels
+              </Link>
+            )}
             <Link href="/shop" className="storeBtnGhost">
               Show all products
             </Link>

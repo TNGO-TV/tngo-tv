@@ -43,7 +43,7 @@
 .si-h1 {
   margin: 8px 0 0;
   font-size: clamp(1.875rem, 4vw, 3rem);
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.06;
   letter-spacing: -0.025em;
   color: #111315;
@@ -144,7 +144,7 @@
 .si-faqTitle {
   margin: 0;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #111315;
 }
 
@@ -175,7 +175,7 @@
 .si-pdpTrustTitle {
   margin: 0;
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #111315;
 }
 

@@ -74,7 +74,7 @@ export type ShopStorefrontCms = {
 export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
   announcement: {
     enabled: true,
-    text: "The TNGO Store is not taking orders yet.",
+    text: "One TNGO account for the store, films and live broadcasts.",
     ctaLabel: "Join TNGO",
     ctaHref: "/sign-up",
     tone: "obsidian",
@@ -83,7 +83,7 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
     kicker: "",
     headline: "Rifles, optics and range gear.",
     subheadline:
-      "The TNGO Store will sell firearms, optics, range gear and apparel, along with short runs made with the brands on TNGO. Firearms ship to a licensed dealer near you.",
+      "Explore firearms, optics, range gear and apparel from the brands you watch on TNGO. Firearms ship to the licensed dealer you select.",
     primaryCtaLabel: "See departments",
     primaryCtaHref: "#departments",
     secondaryCtaLabel: "How buying works",
@@ -146,10 +146,10 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
     enabled: true,
     eyebrow: "",
     headline: "TNGO Collabs",
-    body: "Short runs we plan to make with the manufacturers on TNGO, from custom Cerakote finishes to monthly kit boxes. Nothing is on sale yet. If you build something shooters should see, talk to us about making one together.",
+    body: "We work with manufacturers featured on TNGO to produce limited runs of gear, from custom Cerakote finishes to monthly kit boxes.",
     tags: [],
     imageUrl: "",
-    ctaLabel: "About TNGO Collabs",
+    ctaLabel: "Explore TNGO Collabs",
     ctaHref: "#catalogue",
   },
   featuredShelf: {

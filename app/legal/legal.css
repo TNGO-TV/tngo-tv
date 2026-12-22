@@ -13,6 +13,12 @@
 }
 .legalFooter {
   width: 100%;
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  --control-size: 1rem;
+  -webkit-font-smoothing: antialiased;
 }
 .legalFooterInner {
   max-width: 1360px;
@@ -46,14 +52,17 @@
   font-size: 16px;
 }
 .legalFooterDetails h2 {
+  font-family: var(--display);
   font-size: 22px;
+  font-weight: 700;
   margin-bottom: 12px;
 }
 .legalFooterDetails p {
-  color: #cfd5da;
+  color: #ffffff;
   margin-bottom: 12px;
 }
 .legalFooterDetails section a {
+  gap: 4px;
   font-weight: 600;
   margin-right: 12px;
 }
@@ -99,6 +108,9 @@
   font: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+.legalFooterActions a[href]:hover {
+  color: #111315;
 }
 .legalFooter a:hover,
 .siteFooterHelp a:hover {

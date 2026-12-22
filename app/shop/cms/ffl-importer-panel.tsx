@@ -100,7 +100,7 @@ export function FflImporterPanel() {
           <p className="text-xs font-bold tracking-widest text-[#111315]">
             OWNED US FFL DIRECTORY · ZERO MONTHLY SAAS FEE
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#333333]">
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#333333]">
             Monthly ATF FFL Database Importer
           </h2>
           <p className="mt-1 text-sm text-[#4A4F55]">
@@ -122,7 +122,7 @@ export function FflImporterPanel() {
           <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">
             Active Dealers
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#333333]">
+          <p className="mt-1 text-2xl font-bold text-[#333333]">
             {stats ? stats.totalActive.toLocaleString() : "—"}
           </p>
         </div>
@@ -130,13 +130,11 @@ export function FflImporterPanel() {
           <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">
             States Covered
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#111315]">
-            {stats ? stats.stateCount : "—"}
-          </p>
+          <p className="mt-1 text-2xl font-bold text-[#111315]">{stats ? stats.stateCount : "—"}</p>
         </div>
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-4">
           <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">FFL On File</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#333333]">
+          <p className="mt-1 text-2xl font-bold text-[#333333]">
             {stats ? stats.onFileCount.toLocaleString() : "—"}
           </p>
         </div>
@@ -144,7 +142,7 @@ export function FflImporterPanel() {
           <p className="text-xs font-bold uppercase tracking-wider text-[#4A4F55]">
             Preferred FFLs
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#333333]">
+          <p className="mt-1 text-2xl font-bold text-[#333333]">
             {stats ? stats.preferredCount.toLocaleString() : "—"}
           </p>
         </div>
