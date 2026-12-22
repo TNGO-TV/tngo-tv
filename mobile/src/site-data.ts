@@ -53,9 +53,7 @@ export function text(value: unknown): string {
 }
 export function realTitle(value: unknown): boolean {
   const title = text(value);
-  return (
-    Boolean(title) && !/\b(test|demo|example|sample|fixture)\b/i.test(title)
-  );
+  return Boolean(title) && !/\b(test|demo|example|sample|fixture)\b/i.test(title);
 }
 export function localPath(value: unknown): string | null {
   if (
@@ -66,9 +64,7 @@ export function localPath(value: unknown): string | null {
   )
     return null;
   const url = new URL(value, SITE);
-  return url.origin === SITE && !value.includes("..")
-    ? url.pathname + url.search
-    : null;
+  return url.origin === SITE && !value.includes("..") ? url.pathname + url.search : null;
 }
 export function siteImage(value: unknown): string | null {
   const path = localPath(value);
@@ -80,11 +76,7 @@ export function siteImage(value: unknown): string | null {
     if (url.origin === SITE || url.origin === "https://tngo.tv")
       return SITE + url.pathname + url.search;
     // Only the server can issue signed Mux thumbnails. Never construct a token on the phone.
-    if (
-      url.hostname === "image.mux.com" &&
-      Boolean(url.searchParams.get("token"))
-    )
-      return url.href;
+    if (url.hostname === "image.mux.com" && Boolean(url.searchParams.get("token"))) return url.href;
   } catch {
     /* malformed media is omitted */
   }
@@ -95,8 +87,7 @@ export function parseChannels(value: unknown): Channel[] {
   if (!Array.isArray(items)) throw new AppError("INVALID_RESPONSE");
   return items.flatMap((item) => {
     const c = object(item);
-    if (!/^[a-z0-9-]{1,80}$/.test(text(c.slug)) || !realTitle(c.name))
-      return [];
+    if (!/^[a-z0-9-]{1,80}$/.test(text(c.slug)) || !realTitle(c.name)) return [];
     const logo = c.logo && typeof c.logo === "object" ? object(c.logo) : {};
     const hero = c.hero && typeof c.hero === "object" ? object(c.hero) : {};
     return [
@@ -117,8 +108,7 @@ export function parseNews(value: unknown): NewsItem[] {
   if (!Array.isArray(value)) throw new AppError("INVALID_RESPONSE");
   return value.flatMap((item) => {
     const n = object(item);
-    if (!/^[a-z0-9-]{1,100}$/.test(text(n.slug)) || !realTitle(n.headline))
-      return [];
+    if (!/^[a-z0-9-]{1,100}$/.test(text(n.slug)) || !realTitle(n.headline)) return [];
     const img = n.image && typeof n.image === "object" ? object(n.image) : {};
     return [
       {
@@ -130,7 +120,7 @@ export function parseNews(value: unknown): NewsItem[] {
         section: newsSection(n.section),
         subCategory: realTitle(n.subCategory) ? text(n.subCategory) : "",
         image: siteImage(img.src),
-        date: text(n.editionDate),
+        date: newsDate(text(n.editionDate)),
         path: `/news/${n.slug}`,
       },
     ];
@@ -212,16 +202,15 @@ export function parseSearch(value: unknown): SearchHit[] {
       !/^\/(?!\/)[^\s\\]*$/.test(href)
     )
       return [];
-    return [
-      { id: text(item.id), kind: kind as SearchHit["kind"], title: text(item.title), href },
-    ];
+    return [{ id: text(item.id), kind: kind as SearchHit["kind"], title: text(item.title), href }];
   });
 }
 export function parseCourses(value: unknown): Course[] {
   const catalogue = object(value);
   // Previously shipped mobile catalogues contain only brands. Keep those
   // responses compatible during rollout; malformed course collections fail.
-  const items = catalogue.courses === undefined && Array.isArray(catalogue.brands) ? [] : catalogue.courses;
+  const items =
+    catalogue.courses === undefined && Array.isArray(catalogue.brands) ? [] : catalogue.courses;
   if (!Array.isArray(items)) throw new AppError("INVALID_RESPONSE");
   return items.flatMap((item) => {
     const c = object(item);
@@ -251,6 +240,18 @@ export function parseCourses(value: unknown): Course[] {
   });
 }
 
+/** The same date style as tngo.tv's News page, or the text as it came. */
+export const newsDate = (date: string) => {
+  const parsed = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleDateString("en-US", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+};
 function newsSection(value: unknown): NewsItem["section"] {
   const normalized = text(value).toLowerCase().replaceAll(" ", "-");
   return newsSections.find(([id]) => id === normalized)?.[0] ?? "feature";

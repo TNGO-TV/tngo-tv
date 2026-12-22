@@ -1,9 +1,12 @@
 // The isolated service the emulator journeys run against: the real built website on this machine,
 // with synthetic records. The emulator's own DNS answers "tngo.tv" with this machine and nothing
 // else, so the app under test is the same code people install and cannot reach the live site.
+// While the file named by JOURNEYS_SLOW exists, every answer waits 1.5 seconds.
 // Usage (from the repository root, after npm run build): node mobile/e2e/local-service.mjs <key> <cert> <port>
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import https from "node:https";
+import { setTimeout as wait } from "node:timers/promises";
 import { startCheckerWorker } from "../../tests/helpers/trigger-page-worker.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
@@ -46,11 +49,13 @@ https
         });
         const body = Buffer.from(await answer.arrayBuffer());
         const reply = Object.fromEntries(answer.headers);
+        const slow = process.env.JOURNEYS_SLOW && existsSync(process.env.JOURNEYS_SLOW);
+        if (slow) await wait(1500);
         delete reply["content-encoding"];
         delete reply["transfer-encoding"];
         response.writeHead(answer.status, { ...reply, "content-length": body.length });
         response.end(body);
-        console.log(answer.status, request.method, url.pathname);
+        console.log(answer.status, request.method, url.pathname, slow ? "slow" : "");
       } catch (error) {
         console.log("failed", request.method, url.pathname, error.message);
         response.destroy();
