@@ -127,6 +127,16 @@ class NativeExport(unittest.TestCase):
                 backup.run_backup({**config(), **change}, opener=http)
             self.assertEqual(http.calls, [])
 
+    def test_check_names_what_is_missing_and_never_a_value(self):
+        script = Path(backup.__file__)
+        ready = subprocess.run([sys.executable, '-I', str(script), '--check'], env=config(), capture_output=True, text=True)
+        self.assertEqual(ready.returncode, 0, ready.stderr)
+        env = {**config(), 'TNGO_BACKUP_SCHEDULE_ENABLED': '', 'TNGO_BACKUP_S3_BUCKET': ''}
+        result = subprocess.run([sys.executable, '-I', str(script), '--check'], env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Missing settings: TNGO_BACKUP_SCHEDULE_ENABLED (must be true), TNGO_BACKUP_S3_BUCKET', result.stderr)
+        self.assertNotIn('synthetic', result.stdout + result.stderr)
+
     def test_legacy_and_tampered_provenance_rejected(self):
         sql = self.root/'capture.sql'; sql.write_bytes(self.sql)
         for acquisition in ({'format':'sqlite-typed-cells-v3-pages','complete':True}, {}, {'format':'cloudflare-d1-native-sql-export-v1','complete':True,'sha256':'bad','bytes':len(self.sql)}):

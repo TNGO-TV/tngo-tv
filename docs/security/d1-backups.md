@@ -51,7 +51,8 @@ virtual tables; its raw output cannot be imported directly into D1. No applicati
 write freeze is required, although the native export blocks database requests
 while it runs. Local mock responses do not prove a completed hosted backup.
 
-Both the workflow and script require `TNGO_BACKUP_SCHEDULE_ENABLED=true`. Native
+Both the workflow and script require `TNGO_BACKUP_SCHEDULE_ENABLED=true`. Until it and
+every name above are set, each run fails and lists the missing names. Native
 API errors (including unsupported FTS), non-2xx responses, redirects, missing
 bookmarks, polling deadlines, incomplete downloads and unverified acquisition
 metadata fail closed. There is no table-by-table or legacy paginated fallback.

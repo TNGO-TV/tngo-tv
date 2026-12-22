@@ -35,7 +35,12 @@ export function TriggerProvider({ children }: { children: ReactNode }) {
             typeof value.expiresAt === "number" &&
             value.expiresAt > Date.now();
           setSession({ isLoaded: true, ...(valid ? value : empty) });
-          if (valid) expiryTimer = setTimeout(refresh, Math.max(1, value.expiresAt! - Date.now()));
+          if (valid)
+            expiryTimer = setTimeout(
+              refresh,
+              // A longer timer overflows and fires at once.
+              Math.min(60 * 60_000, Math.max(1, value.expiresAt! - Date.now())),
+            );
         })
         .catch(() => {
           if (!active.signal.aborted) setSession({ isLoaded: true, ...empty });
