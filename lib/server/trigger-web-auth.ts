@@ -31,7 +31,12 @@ const FLOW_COOKIE = "__Host-tngo-auth-flow";
 const encoder = new TextEncoder();
 const origins = new Set(["https://tngo.tv", "https://shop.tngo.tv"]);
 const FLOW_TTL = 10 * 60_000;
-const SESSION_TTL = 60 * 60_000;
+// The issuer's access tokens last 15 minutes. A session outlives them by renewing with the refresh
+// token, so a member stays signed in as they do in the app and a revoked account stops at the next renewal.
+const SESSION_TTL = 30 * 24 * 60 * 60_000;
+const RENEW_BEFORE = 60_000;
+/** While the issuer cannot be reached, an already verified member keeps their session this long. */
+const RENEW_GRACE = 60 * 60_000;
 const privateHeaders = { "cache-control": "private, no-store", "referrer-policy": "no-referrer" };
 export class TriggerAuthError extends Error {
   status: number;
@@ -163,11 +168,90 @@ type Flow = {
 type StoredSession = {
   sub: string;
   exp: number;
+  accessExp?: number;
   accessToken: string;
   refreshToken?: string;
   revoked?: boolean;
 };
-export async function readTriggerWebSession(request: Request, env: TriggerWebEnvironment) {
+/** Null when another request is already renewing this session. */
+async function claimRenewal(env: TriggerWebEnvironment, key: string) {
+  try {
+    const response = await env
+      .TRIGGER_AUTH_STATE!.getByName(await digest(key))
+      .fetch(new Request("https://trigger-state.internal/record", { method: "PATCH" }));
+    return response.status === 204;
+  } catch {
+    throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
+  }
+}
+/** The session with a fresh access token, or null when the issuer has ended it. */
+async function renewSession(
+  env: TriggerWebEnvironment,
+  value: string,
+  record: StoredSession,
+  fetchImpl: typeof fetch,
+): Promise<StoredSession | null> {
+  const key = `session:${value}`;
+  const usable = record.accessExp! + RENEW_GRACE > Date.now() ? record : null;
+  if (!record.refreshToken) return record.accessExp! > Date.now() ? record : null;
+  if (!(await claimRenewal(env, key))) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const latest = await state<StoredSession>(env, key, "GET");
+      if (!latest || latest.revoked) return null;
+      if (latest.accessExp! > record.accessExp!) return latest;
+    }
+    return usable;
+  }
+  let response: Response;
+  try {
+    const doc = await discovery(env, fetchImpl);
+    response = await fetchImpl(doc.token_endpoint, {
+      method: "POST",
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: record.refreshToken,
+        client_id: env.TRIGGER_CUSTOMER_CLIENT_ID!,
+      }),
+    });
+  } catch {
+    return usable;
+  }
+  if (response.status === 400 || response.status === 401) {
+    await state(env, key, "DELETE");
+    return null;
+  }
+  if (!response.ok) return usable;
+  const tokens = (await response.json()) as { access_token?: string; refresh_token?: string };
+  const access =
+    typeof tokens.access_token === "string"
+      ? await verifyTriggerJwt(tokens.access_token, configuration(env), { fetchImpl })
+      : null;
+  // The old refresh token is spent, so an answer that does not verify ends the session.
+  if (!access || access.user.accountUserId !== record.sub) {
+    await state(env, key, "DELETE");
+    return null;
+  }
+  const renewed: StoredSession = {
+    ...record,
+    accessToken: tokens.access_token!,
+    accessExp: access.expiresAt,
+    refreshToken: tokens.refresh_token ?? record.refreshToken,
+  };
+  // A sign-out during the renewal wins.
+  const latest = await state<StoredSession>(env, key, "GET");
+  if (!latest || latest.revoked) return null;
+  await state<StoredSession>(env, key, "PUT", renewed, record.exp);
+  return renewed;
+}
+export async function readTriggerWebSession(
+  request: Request,
+  env: TriggerWebEnvironment,
+  fetchImpl: typeof fetch = fetch,
+) {
   const value = cookie(request, SESSION_COOKIE);
   if (!value) return null;
   configuration(env);
@@ -197,6 +281,12 @@ export async function readTriggerWebSession(request: Request, env: TriggerWebEnv
       return null;
     const record = await state<StoredSession>(env, `session:${value}`, "GET");
     if (!record || record.revoked || record.sub !== payload.sub || record.exp !== payload.exp)
+      return null;
+    if (
+      record.accessExp !== undefined &&
+      record.accessExp <= Date.now() + RENEW_BEFORE &&
+      !(await renewSession(env, value, record, fetchImpl))
+    )
       return null;
     return { sub: payload.sub, expiresAt: payload.exp, cookie: value };
   } catch (error) {
@@ -330,7 +420,9 @@ export async function handleTriggerAuth(
     if (path === "/api/auth/session" && request.method === "GET") {
       // Public status outside the canonical hosts is always anonymous. Do not inspect
       // cookies or contact the issuer/state store for an unsupported host.
-      const session = origins.has(url.origin) ? await readTriggerWebSession(request, env) : null;
+      const session = origins.has(url.origin)
+        ? await readTriggerWebSession(request, env, fetchImpl)
+        : null;
       return Response.json(
         {
           signedIn: Boolean(session),
@@ -394,7 +486,8 @@ export async function handleTriggerAuth(
         nonce: flow.nonce,
         code_challenge: await digest(flow.verifier),
         code_challenge_method: "S256",
-        prompt: "login",
+        // A new member goes straight to creating an account, not to a sign-in page.
+        prompt: contact ? "create" : "login",
       }).toString();
       const headers = new Headers(privateHeaders);
       headers.append("set-cookie", setCookie(FLOW_COOKIE, flowId, FLOW_TTL / 1000));
@@ -466,8 +559,13 @@ export async function handleTriggerAuth(
           { ...flow.contact, accountUserId: identity.user.accountUserId },
           (input, init) => fetchImpl(input, { ...init, redirect: "manual" }),
         );
-      const exp = Math.min(Date.now() + SESSION_TTL, identity.expiresAt, access.expiresAt);
-      if (exp <= Date.now()) throw new TriggerAuthError("AUTH_TOKEN_EXPIRED", 401);
+      const accessExp = access.expiresAt;
+      if (Math.min(identity.expiresAt, accessExp) <= Date.now())
+        throw new TriggerAuthError("AUTH_TOKEN_EXPIRED", 401);
+      // Without a refresh token nothing can be renewed: the session ends with its access token.
+      const exp = tokens.refresh_token
+        ? Date.now() + SESSION_TTL
+        : Math.min(Date.now() + SESSION_TTL, accessExp);
       const value = await signSession(env, identity.user.accountUserId, exp);
       await state<StoredSession>(
         env,
@@ -476,6 +574,7 @@ export async function handleTriggerAuth(
         {
           sub: identity.user.accountUserId,
           exp,
+          accessExp,
           accessToken: tokens.access_token!,
           ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
         },
