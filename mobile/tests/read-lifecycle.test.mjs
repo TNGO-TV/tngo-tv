@@ -5,7 +5,12 @@ import ts from "typescript";
 import { createPublishedRead } from "../src/published-read.ts";
 import { createTransport } from "../src/transport.ts";
 import { parseChannels, parseCourses, academyChannels } from "../src/site-data.ts";
-import { parseBrand, parseBrands, isProofResearchChannel } from "../src/catalogue.ts";
+import {
+  parseBrand,
+  parseBrands,
+  isProofResearchChannel,
+  loadBrandPages,
+} from "../src/catalogue.ts";
 import { loadLearnerCourse } from "../src/learning.ts";
 import { AppError, errorMessage } from "../src/contracts.ts";
 
@@ -119,7 +124,7 @@ async function screen(name) {
   const components = await load(
     name === "LearnerCourseScreen"
       ? "learning-screens.tsx"
-      : name === "WatchScreen"
+      : name === "Featured"
         ? "watch-screen.tsx"
         : "App.tsx",
     {
@@ -165,6 +170,11 @@ async function screen(name) {
       parseBrand,
       parseBrands,
       isProofResearchChannel,
+      loadBrandPages,
+      watchItems: () => [],
+      formats: [["films", "Films"]],
+      MissingChannels: "MissingChannels",
+      siteImage: (value) => value,
       academyChannels,
       loadLearnerCourse,
       AppError,
@@ -176,6 +186,7 @@ async function screen(name) {
     api,
     width: 390,
     query: "",
+    initialFormat: "films",
     slug: "pof-usa",
     id: "course_00000000-0000-4000-8000-000000000001",
     onBrand() {},
@@ -209,7 +220,7 @@ async function screen(name) {
   };
 }
 
-for (const name of ["Brands", "Brand", "WatchScreen", "Academy", "LearnerCourseScreen"]) {
+for (const name of ["Brands", "Brand", "Featured", "Academy", "LearnerCourseScreen"]) {
   test(`${name} clears old records on background, refetches on focus and never masks withdrawal`, async () => {
     const ui = await screen(name);
     const blur = ui.focus();

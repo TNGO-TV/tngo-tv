@@ -26,5 +26,5 @@ export const errorMessage: Record<ErrorCode, string> = {
   OFFLINE: "Reconnect and try again. No changes were sent.",
   UNAVAILABLE: "The service is unavailable. Try again.",
   INVALID_RESPONSE: "The service returned an unexpected response.",
-  CANCELLED: "Request cancelled.",
+  CANCELLED: "This stopped loading. Try again.",
 };

@@ -1,5 +1,6 @@
-import { localPath, realTitle } from "./site-data.ts";
+import { localPath, realTitle, siteImage, text } from "./site-data.ts";
 import { AppError } from "./contracts.ts";
+import type { createTransport } from "./transport.ts";
 
 export type BrandCard = { slug: string; name: string };
 export type FilmCard = {
@@ -32,7 +33,7 @@ export type FilmPage = {
   brandSlug: string;
   brandName: string;
   film: FilmCard;
-  upNext: { id: string; title: string; row: "films" | "stories" }[];
+  upNext: { id: string; title: string; row: "films" | "stories"; artworkPath: string | null }[];
 };
 
 const id = /^[A-Za-z0-9_-]{1,80}$/;
@@ -85,6 +86,64 @@ export function parseBrand(data: unknown): BrandPage {
   };
 }
 
+export type SquadMember = {
+  slug: string;
+  name: string;
+  description: string;
+  disclosure: string;
+  logo: string | null;
+  image: string | null;
+  phoneImage: string | null;
+  films: FilmCard[];
+  stories: FilmCard[];
+};
+
+/** Published Pro Squad channels. A record the phone can't read is left out; the others still show. */
+export function parseSquad(data: unknown): SquadMember[] {
+  return array(record(data).members).flatMap((item) => {
+    try {
+      const member = record(item);
+      if (typeof member.slug !== "string" || !slug.test(member.slug) || !realTitle(member.name))
+        return [];
+      return [
+        {
+          slug: member.slug,
+          name: text(member.name),
+          description: text(member.description),
+          disclosure: text(member.disclosure),
+          logo: siteImage(member.logo),
+          image: siteImage(member.image),
+          phoneImage: siteImage(member.phoneImage),
+          films: array(member.films).map((entry) => film(entry, "films")),
+          stories: array(member.stories).map((entry) => film(entry, "stories")),
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Every channel is read on its own, so one that fails leaves the rest of the feed in place. */
+export async function loadBrandPages(
+  api: Pick<ReturnType<typeof createTransport>, "request">,
+  signal: AbortSignal,
+): Promise<{ pages: BrandPage[]; missing: string[] }> {
+  const options = { signal, auth: "optional" as const };
+  const brands = await api.request("/api/mobile/v1/catalogue", parseBrands, options);
+  const results = await Promise.allSettled(
+    brands.map((brand) => api.request(`/api/mobile/v1/brands/${brand.slug}`, parseBrand, options)),
+  );
+  if (signal.aborted) throw new AppError("CANCELLED");
+  const pages = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+  const failed = results.find((result) => result.status === "rejected");
+  if (!pages.length && failed) throw failed.reason;
+  return {
+    pages,
+    missing: brands.filter((_, i) => results[i].status === "rejected").map((brand) => brand.name),
+  };
+}
+
 export function parseFilm(data: unknown): FilmPage {
   const body = record(data);
   if (isProofResearchChannel(body.brandSlug, body.brandName)) throw new AppError("NOT_FOUND");
@@ -99,7 +158,7 @@ export function parseFilm(data: unknown): FilmPage {
       else if (next.row === "stories") row = "stories";
       else throw new AppError("INVALID_RESPONSE");
       if (typeof next.title !== "string") throw new AppError("INVALID_RESPONSE");
-      return { id: next.id, title: next.title, row };
+      return { id: next.id, title: next.title, row, artworkPath: localPath(next.artworkPath) };
     });
   if (typeof body.brandSlug !== "string" || !slug.test(body.brandSlug))
     throw new AppError("INVALID_RESPONSE");

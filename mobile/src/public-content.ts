@@ -5,15 +5,17 @@ import { object, realTitle, text } from "./site-data.ts";
 export const homeSlots = {
   hero: 16 / 9, "hero-phone": 9 / 16, intro: 16 / 9,
   "channel-brands": 16 / 9, "channel-creators": 16 / 9, "channel-academy": 16 / 9, "channel-news": 16 / 9,
-  films: 16 / 9, stories: 9 / 16, flares: 4 / 5,
+  "live-broadcast-trailer": 16 / 9, films: 16 / 9, stories: 9 / 16, flares: 4 / 5,
   "app-screen": 390 / 844, "app-icon": 1, "app-store": 3, "google-play": 3,
   "opportunity-brands": 4 / 5, "opportunity-instructors": 4 / 5, "opportunity-creators": 4 / 5,
   "academy-firearms-101": 16 / 9, "academy-skills-and-training": 16 / 9, "academy-gunsmith": 16 / 9,
   "academy-sport-shooting": 16 / 9, "academy-advanced-skills": 16 / 9,
 } as const;
 export type HomeSlot = keyof typeof homeSlots;
-export type HomeMedia = { slot: HomeSlot; image: string | null; muxPlaybackId: string | null; width: number; height: number; title: string; alt: string; href: string | null };
-export type CalendarEvent = { id: string; date: string; name: string; discipline: string; location: string; image: string | null; link: string | null };
+export type HomeMedia = { slot: HomeSlot; image: string | null; video: string | null; muxPlaybackId: string | null; width: number; height: number; title: string; alt: string; href: string | null };
+export type CalendarEvent = { id: string; date: string; name: string; discipline: string; location: string; image: string | null; link: string | null;
+  /** The club or series that runs the event, and its own wording for the dates and level. */
+  organizer: string; organizerLogo: string | null; dates: string; level: string };
 export type PublicHome = { media: HomeMedia[]; events: CalendarEvent[] };
 export const eventId = /^[a-z0-9][a-z0-9-]{0,99}$/;
 export const validMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
@@ -36,6 +38,13 @@ export function publicImage(value: unknown) {
   if (url.hostname === "image.mux.com" && !url.searchParams.get("token")) return null;
   return url.href;
 }
+/** A film file on the site itself. Members' films use signed streams instead. */
+export function publicVideo(value: unknown) {
+  const href = publicHref(value);
+  if (!href) return null;
+  const url = new URL(href, SITE);
+  return url.origin === SITE && /\.(?:mp4|m4v)$/i.test(url.pathname) ? url.href : null;
+}
 /** Matches the shared Home/editorial and calendar publication tolerance. */
 export function matchesPublishedShape(width: unknown, height: unknown, ratio: number) {
   return typeof width === "number" && typeof height === "number" && Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0 && Math.abs(width / height - ratio) < 0.002;
@@ -48,7 +57,8 @@ export function parseEvents(value: unknown): CalendarEvent[] {
     if (!eventId.test(id) || !validDate(date) || !realTitle(e.name) || seen.has(id)) return [];
     seen.add(id);
     return [{ id, date, name: text(e.name), discipline: text(e.discipline), location: text(e.location),
-      image: matchesPublishedShape(e.imageWidth, e.imageHeight, 16 / 9) ? publicImage(e.image) : null, link: publicHref(e.link) }];
+      image: matchesPublishedShape(e.imageWidth, e.imageHeight, 16 / 9) ? publicImage(e.image) : null, link: publicHref(e.link),
+      organizer: text(e.organizer), organizerLogo: publicImage(e.organizerLogo), dates: text(e.dates), level: text(e.level) }];
   }).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 export function parseCalendar(value: unknown) { return parseEvents(object(value).events); }
@@ -62,10 +72,10 @@ export function parseHome(value: unknown): PublicHome {
   const media = entries(response.media).flatMap((entry): HomeMedia[] => {
     const m = object(entry), slot = text(m.slot);
     if (!Object.hasOwn(homeSlots, slot) || seen.has(slot) || !matchesPublishedShape(m.width, m.height, homeSlots[slot as HomeSlot]) || (text(m.title) && !realTitle(m.title))) return [];
-    const image = publicImage(m.image), muxPlaybackId = /^[a-zA-Z0-9]{1,200}$/.test(text(m.muxPlaybackId)) ? text(m.muxPlaybackId) : null;
-    if (!image && !muxPlaybackId) return [];
+    const image = publicImage(m.image), video = publicVideo(m.video), muxPlaybackId = /^[a-zA-Z0-9]{1,200}$/.test(text(m.muxPlaybackId)) ? text(m.muxPlaybackId) : null;
+    if (!image && !video && !muxPlaybackId) return [];
     seen.add(slot);
-    return [{ slot: slot as HomeSlot, image, muxPlaybackId, width: m.width as number, height: m.height as number, title: text(m.title), alt: text(m.alt), href: publicHref(m.href) }];
+    return [{ slot: slot as HomeSlot, image, video, muxPlaybackId, width: m.width as number, height: m.height as number, title: text(m.title), alt: text(m.alt), href: publicHref(m.href) }];
   });
   // The legacy `content` document is deliberately not a substitute for published media.
   return { media, events: parseEvents(response.events).slice(0, 5) };

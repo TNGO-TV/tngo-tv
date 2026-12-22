@@ -181,7 +181,7 @@ function ActiveStoryPlayer({
             alignItems: "center",
             justifyContent: "center",
             padding: 8,
-            backgroundColor: "#141715",
+            backgroundColor: "#111315",
             borderRadius: 4,
           }}
           onPress={() => {
@@ -213,7 +213,7 @@ function ActiveStoryPlayer({
             alignItems: "center",
             justifyContent: "center",
             padding: 8,
-            backgroundColor: "#141715",
+            backgroundColor: "#111315",
             borderRadius: 4,
             opacity: availableSubtitleTracks.length ? 1 : 0.5,
           }}

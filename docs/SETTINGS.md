@@ -25,6 +25,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `STRIPE_TEST_PUBLISHABLE_KEY`          | Initialize the checkout client                                                   | Academy checkout               | Required                    | Plain    |
 | `STRIPE_TEST_SECRET_KEY`               | Authorize server-side payment requests                                           | Stripe sandbox payments        | Required                    | Secret   |
 | `STRIPE_TEST_WEBHOOK_SECRET`           | Authenticate payment events                                                      | Stripe sandbox webhooks        | Required                    | Secret   |
+| `TNGO_APP_STORE`                       | Remove the Store from the phone app when exactly off; default on                 | Phone app Store tab            | Optional                    | Plain    |
 | `TNGO_BACKUP_ENABLED`                  | Enable time-limited backup requests                                              | Owner backup                   | Required                    | Plain    |
 | `TNGO_BACKUP_SHA256`                   | Check the backup credential digest                                               | Owner backup                   | Required                    | Secret   |
 | `TNGO_BACKUP_UNTIL`                    | Set the backup authorization expiry                                              | Owner backup                   | Required                    | Plain    |

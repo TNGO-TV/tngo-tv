@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { homeSlots } from "../src/public-content.ts";
 import { academyChannels } from "../src/site-data.ts";
+import { AppError } from "../src/contracts.ts";
 
 const tngoIcons = Object.fromEntries(
   [
@@ -29,6 +30,7 @@ async function load(file, deps) {
     useThemeMode: () => "light",
     themeColors: { light: colors, dark: colors },
     ThemeModeContext: { Provider: "ThemeProvider" },
+    AppError,
     ...tngoIcons,
     ...deps,
   };
@@ -38,7 +40,10 @@ async function load(file, deps) {
     ast.statements
       .filter((n) => !ts.isImportDeclaration(n))
       .map((n) => n.getFullText(ast))
-      .join("\n") + (file === "App.tsx" ? "\nexport {FilmPlayer,Page,Brand,MediaRows,Home};" : "");
+      .join("\n") +
+    (file === "App.tsx" ? "\nexport {FilmPlayer,Page,Brand,MediaRows,Home};" : "") +
+    (file === "home-screen.tsx" ? "\nexport {HomeWatch,HomeBrands};" : "") +
+    (file === "watch-screen.tsx" ? "\nexport {Featured,RangeDay};" : "");
   const key = `empty_${crypto.randomUUID()}`;
   globalThis[key] = deps;
   const code = ts.transpileModule(
@@ -105,9 +110,16 @@ test("empty rails retain their heading and exact media shape without invented re
   assert.equal(Picture({ uri: null, ratio: 4 / 5, width: 350, alt: "" }).type, EmptyMedia);
 });
 
-test("empty Home keeps News, calendar and cinema Watch in order", async () => {
-  const { HomeScreen } = await load("home-screen.tsx", {
+test("Home keeps every section, in order, when nothing is published", async () => {
+  const { HomeScreen, HomeWatch, HomeBrands } = await load("home-screen.tsx", {
     ...hooks,
+    Trailer: "Trailer",
+    Rail: "Rail",
+    Tile: "Tile",
+    SquadList: "SquadList",
+    MissingChannels: "MissingChannels",
+    siteImage: (value) => value,
+    React: { Fragment: "fragment" },
     h,
     View: "View",
     Image: "Image",
@@ -129,25 +141,38 @@ test("empty Home keeps News, calendar and cinema Watch in order", async () => {
   const sections = nodes(tree)
     .map((n) => n.props.testID)
     .filter(Boolean);
-  assert.deepEqual(sections, ["home-screen", "home-calendar", "home-watch"]);
-  assert.equal(tree.children[0], "News");
+  assert.deepEqual(sections, [
+    "home-screen",
+    "home-trailer",
+    "home-calendar",
+    "home-squad",
+    "home-academy",
+  ]);
+  assert.equal(tree.children[1], "News");
+  const parts = tree.children.map((node) => node.type);
+  assert.ok(parts.indexOf(HomeWatch) > 0 && parts.indexOf(HomeBrands) > parts.indexOf(HomeWatch));
   assert.equal(tree.children.at(-1).children[0], "Footer");
   const calendar = nodes(tree).find((n) => n.type === "CalendarPreview");
   assert.deepEqual(calendar.props.events, []);
-  const slots = nodes(tree).filter((n) => n.type === "Picture");
-  assert.equal(slots.length, 1);
-  assert.equal(slots[0].props.uri, null);
-  assert.equal(slots[0].props.ratio, 16 / 9);
-  assert.equal(slots[0].props.width, 350);
-  const opened = [];
-  const liveTree = HomeScreen({
-    api: {},
+  const trailer = nodes(tree).find((n) => n.type === "Trailer");
+  assert.deepEqual(trailer.props, {
+    video: null,
+    poster: null,
+    title: "Live broadcasts",
     width: 350,
-    open: (href) => opened.push(href),
-    news: "News",
-    footer: "Footer",
   });
-  nodes(liveTree)
+  const opened = [];
+  const watch = HomeWatch({ api: {}, width: 350, open: (href) => opened.push(href), onFlare() {} });
+  assert.deepEqual(
+    nodes(watch)
+      .filter((n) => n.type === "Rail")
+      .map((n) => [n.props.title, n.props.items]),
+    [
+      ["Watch", []],
+      ["Flares", []],
+    ],
+  );
+  nodes(watch)
     .find((n) => n.type === "Action")
     .props.onPress();
   assert.deepEqual(opened, ["/watch"]);
@@ -194,6 +219,7 @@ test("unavailable playback keeps the main media box and Films section without in
   };
   const { FilmPlayer } = await load("App.tsx", {
     ...hooks,
+    siteImage: (value) => value,
     h,
     React: { Fragment: "fragment" },
     DarkTheme: { colors: {} },
@@ -278,12 +304,17 @@ test("Join TNGO opens canonical web signup while the installed app retains its o
   const { Page } = await load("App.tsx", deps);
   const props = {
     route: { name: "Home" },
-    navigation: { canGoBack: () => false, navigate: (name) => routes.push(name) },
+    navigation: {
+      canGoBack: () => false,
+      navigate: (name) => routes.push(name),
+      push: (name, params) => routes.push([name, params]),
+    },
     api: {},
     width: 390,
     authReady: false,
     signOut: async () => {},
   };
+  props.storeOn = true;
   let tree = Page({ ...props, signedIn: false });
   nodes(tree)
     .find((node) => typeof node.type === "function" && node.type.name === "Home")
@@ -303,7 +334,8 @@ test("Join TNGO opens canonical web signup while the installed app retains its o
   assert.deepEqual(routes, ["Account"]);
   assert.equal(opened.length, 1);
   open("/news/proof-research-product-spotlight");
-  assert.equal(opened.at(-1), "https://tngo.tv/news/proof-research-product-spotlight");
+  assert.deepEqual(routes.at(-1), ["Article", { slug: "proof-research-product-spotlight" }]);
+  assert.equal(opened.length, 1);
 
   // Cinema Black shell: proprietary TNGO icons, lime only for the active tab.
   const all = nodes(tree);
@@ -314,6 +346,11 @@ test("Join TNGO opens canonical web signup while the installed app retains its o
     tabs.map((tab) => tab.props.accessibilityLabel),
     ["Home", "Feed", "Watch", "Store", "Events"],
   );
+  // The one Store switch takes its tab away and leaves the others in place.
+  const labels = nodes(Page({ ...props, signedIn: true, storeOn: false }))
+    .filter((node) => node.props.accessibilityRole === "tab")
+    .map((tab) => tab.props.accessibilityLabel);
+  assert.deepEqual(labels, ["Home", "Feed", "Watch", "Events"]);
   const icons = tabs.map((tab) => tab.children.flat().find((n) => n?.type?.startsWith?.("Tngo")));
   assert.deepEqual(
     icons.map((icon) => icon.type),
@@ -357,6 +394,7 @@ test("failed Brand reads retain every media row, the phone banner and About pane
     Tile: "Tile",
     Pressable: "Pressable",
     Action: "Action",
+    FilmRail: "FilmRail",
     usePublicResource: () => ({ error: Error("unavailable") }),
     useWindowDimensions: () => ({ width: 390, height: 844 }),
   });
@@ -365,9 +403,13 @@ test("failed Brand reads retain every media row, the phone banner and About pane
     assert.deepEqual(rows.props.page, { films: [], stories: [], flares: [] });
     assert.deepEqual(
       nodes(MediaRows(rows.props))
-        .filter((node) => node.type === "Rail")
-        .map((node) => node.props.ratio),
-      [16 / 9, 9 / 16, 4 / 5],
+        .filter((node) => ["FilmRail", "Rail"].includes(node.type))
+        .map((node) => [node.props.title, node.props.items]),
+      [
+        ["Films", []],
+        ["Stories", []],
+        ["Flares", []],
+      ],
     );
   }
   const brand = Brand({ api: {}, slug: "tngo", width: 390, play() {} });
@@ -388,8 +430,10 @@ test("failed Brand reads retain every media row, the phone banner and About pane
 
 test("failed Featured Watch preserves tabs, neutral widescreen slot and error status without invented films", async () => {
   const resource = { error: Error("unavailable") };
-  const { WatchScreen } = await load("watch-screen.tsx", {
+  const { WatchScreen, Featured } = await load("watch-screen.tsx", {
     ...hooks,
+    Chip: "Chip",
+    siteImage: (value) => value,
     h,
     React: { Fragment: "fragment" },
     View: "View",
@@ -431,12 +475,14 @@ test("failed Featured Watch preserves tabs, neutral widescreen slot and error st
       ["TngoAcademyIcon", false],
     ],
   );
-  assert.equal(nodes(tree).find((n) => n.type === "PublicStatus").props.resource, resource);
-  const slots = nodes(tree).filter((n) => n.type === "EmptyMedia");
+  const feed = nodes(tree).find((n) => n.type === Featured);
+  const shown = Featured(feed.props);
+  assert.equal(nodes(shown).find((n) => n.type === "PublicStatus").props.resource, resource);
+  const slots = nodes(shown).filter((n) => n.type === "EmptyMedia");
   assert.equal(slots.length, 1);
   assert.equal(slots[0].props.width, 350);
-  assert.ok(!nodes(tree).some((n) => n.type === "Picture"));
-  assert.equal(nodes(tree).find((n) => n.type === "Action").props.label, "My Academy");
+  assert.ok(!nodes(shown).some((n) => n.type === "Picture"));
+  assert.equal(nodes(shown).find((n) => n.type === "Action").props.label, "My Academy");
 });
 
 test("Home shows one published News lead and exactly two dispatches before calendar and Watch", async () => {
@@ -495,12 +541,7 @@ test("Home shows one published News lead and exactly two dispatches before calen
   nodes(news)
     .find((n) => n.type === "Action" && n.props.label === "All news")
     .props.onPress();
-  assert.deepEqual(opened, [
-    "https://tngo.tv/news/news-1",
-    "https://tngo.tv/news/news-2",
-    "https://tngo.tv/news/news-3",
-    "/news",
-  ]);
+  assert.deepEqual(opened, ["/news/news-1", "/news/news-2", "/news/news-3", "/news"]);
 });
 
 test("Store hands off non-regulated partner gear, optics and TNGO Merch to shop.tngo.tv without regulated links", async () => {
