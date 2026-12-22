@@ -583,7 +583,7 @@ function PreviewBody({
       <Copy kind="h3">{data.lesson.title}</Copy>
       {data.manifest && (
         <ThemeModeContext.Provider value="dark">
-          <View style={{ backgroundColor: "#000000" }}>
+          <View style={{ backgroundColor: "#0E1012" }}>
             <Player
               manifest={data.manifest}
               portrait={false}

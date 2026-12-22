@@ -157,8 +157,12 @@ export function createTransport(
       const abort = () => controller.abort();
       options.signal?.addEventListener("abort", abort, { once: true });
       if (options.signal?.aborted) controller.abort();
+      let timedOut = false;
       const timer = setTimeout(
-        abort,
+        () => {
+          timedOut = true;
+          abort();
+        },
         path === "/api/social/stories" && options.body instanceof Uint8Array ? 60000 : 15000,
       );
       try {
@@ -239,6 +243,9 @@ export function createTransport(
           throw new AppError("INVALID_RESPONSE");
         }
       } catch (error) {
+        // A slow connection is a failure the person can retry, not a request someone cancelled.
+        if (timedOut && current === generation && !options.signal?.aborted)
+          throw new AppError("UNAVAILABLE");
         if (error instanceof AppError) throw error;
         throw new AppError(controller.signal.aborted ? "CANCELLED" : "UNAVAILABLE");
       } finally {
@@ -248,6 +255,11 @@ export function createTransport(
       }
     },
   };
+}
+
+/** Published titles only: one search phrase, nothing else. */
+export function searchPath(path: string) {
+  return /^\/api\/search\?q=(?:[A-Za-z0-9_.!~*'()-]|%[0-9A-F]{2}){1,900}$/.test(path);
 }
 
 /** Exact shared website routes. Never add browser identity/origin headers to native requests. */
@@ -286,6 +298,7 @@ export function allowedPath(path: string, write = false, method = "POST") {
     );
   if (write) return false;
   if (publicReadPath(path)) return true;
+  if (searchPath(path)) return true;
   return [
     /^\/api\/v1\/channels\/founding-brands$/,
     /^\/api\/v1\/news$/,

@@ -19,6 +19,10 @@ import { TngoEventsIcon, TngoOfflineSavedIcon, TngoStageGuideIcon } from "./icon
 import { eventPacketStore, packetAsEvent } from "./event-packet-storage.ts";
 
 type Api = ReturnType<typeof createTransport>;
+/** The site can't be reached or can't answer, so the saved copy is the best there is. */
+function isOutage(error: unknown) {
+  return !(error instanceof AppError) || ["UNAVAILABLE", "OFFLINE"].includes(error.code);
+}
 export function PublicStatus({
   resource,
 }: {
@@ -260,7 +264,22 @@ export function CalendarScreen({
   openEvent: (id: string) => void;
   footer: React.ReactNode;
 }) {
-  const selected = month && validMonth(month) ? month : new Date().toISOString().slice(0, 7);
+  const chosen = month && validMonth(month) ? month : undefined;
+  // With no month chosen, open on the month of the next event instead of an empty page.
+  const next = usePublicResource(
+    useCallback(
+      async (signal: AbortSignal) =>
+        chosen
+          ? []
+          : api.request(calendarPath({ limit: 1, upcoming: true }), parseCalendar, {
+              signal,
+              auth: "optional",
+            }),
+      [api, chosen],
+    ),
+  );
+  const selected =
+    chosen ?? next.data?.[0]?.date.slice(0, 7) ?? new Date().toISOString().slice(0, 7);
   const [tab, setTab] = useState<"All" | "My Events" | "Series">("All");
   const saved = useSavedEvents();
   const resource = usePublicResource(
@@ -284,8 +303,7 @@ export function CalendarScreen({
             offline: false,
           };
         } catch (error) {
-          if (signal.aborted || (error instanceof AppError && error.code !== "UNAVAILABLE"))
-            throw error;
+          if (signal.aborted || !isOutage(error)) throw error;
           const cached = await eventPacketStore.month(selected);
           if (!cached) throw error;
           return {
@@ -378,8 +396,58 @@ export function CalendarScreen({
           )}
         </>
       )}
-      {tab === "Series" && <Copy mode="light">Series information is not available.</Copy>}
+      {tab === "Series" && <Series api={api} open={openEvent} />}
       {footer}
+    </View>
+  );
+}
+/** Every listed event under the club or series that runs it. */
+export function groupBySeries(events: CalendarEvent[]) {
+  const groups = new Map<string, CalendarEvent[]>();
+  for (const event of events) {
+    if (!event.organizer) continue;
+    groups.set(event.organizer, [...(groups.get(event.organizer) ?? []), event]);
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b));
+}
+function Series({ api, open }: { api: Api; open: (id: string) => void }) {
+  const [shown, setShown] = useState<string>();
+  const resource = usePublicResource(
+    useCallback(
+      (signal: AbortSignal) =>
+        api.request(calendarPath({ limit: 100 }), parseCalendar, { signal, auth: "optional" }),
+      [api],
+    ),
+  );
+  const groups = groupBySeries(resource.data ?? []);
+  return (
+    <View style={{ gap: 8 }} testID="calendar-series">
+      <PublicStatus resource={resource} />
+      {groups.map(([name, events]) => (
+        <View key={name}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${name}, ${events.length} ${events.length === 1 ? "event" : "events"}`}
+            accessibilityState={{ expanded: shown === name }}
+            onPress={() => setShown(shown === name ? undefined : name)}
+            style={{ minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12 }}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <Copy kind="title" mode="light">
+                {name}
+              </Copy>
+              <Copy kind="small" mode="light" muted>
+                {`${events.length} ${events.length === 1 ? "event" : "events"}`}
+              </Copy>
+            </View>
+            <Copy kind="nav" mode="light">
+              {shown === name ? "Close" : "Open"}
+            </Copy>
+          </Pressable>
+          {shown === name && <EventRows events={events} open={open} />}
+        </View>
+      ))}
+      {resource.data && !groups.length && <Copy mode="light">No series are listed yet.</Copy>}
     </View>
   );
 }
@@ -453,8 +521,7 @@ function EventDetail({
         } catch (error) {
           if (!signal.aborted && error instanceof AppError && error.code === "NOT_FOUND")
             await eventPacketStore.forget(id).catch(() => {});
-          if (signal.aborted || (error instanceof AppError && error.code !== "UNAVAILABLE"))
-            throw error;
+          if (signal.aborted || !isOutage(error)) throw error;
           const cached = await eventPacketStore.get(id);
           if (!cached) throw error;
           return {
@@ -519,11 +586,22 @@ function EventDetail({
               Schedule
             </Copy>
           </View>
-          <Copy mode="light">{eventDate(event.date)}</Copy>
+          <Copy mode="light">{event.dates || eventDate(event.date)}</Copy>
+          {!!(event.discipline || event.level) && (
+            <Copy mode="light">{[event.discipline, event.level].filter(Boolean).join(" · ")}</Copy>
+          )}
+          {!!event.organizer && (
+            <>
+              <Copy kind="h3" mode="light">
+                Organizer
+              </Copy>
+              <Copy mode="light">{event.organizer}</Copy>
+            </>
+          )}
           <Copy kind="h3" mode="light">
             Venue
           </Copy>
-          <Copy mode="light">{event.location || "Venue information is not available."}</Copy>
+          <Copy mode="light">{event.location || "The organizer has not listed a venue."}</Copy>
           <Action
             label={isSaved ? "Remove from My Events" : "Save to My Events"}
             mode="light"
@@ -535,16 +613,12 @@ function EventDetail({
             organizer.
           </Copy>
           {saveError && <Copy mode="light">Could not update My Events. Please try again.</Copy>}
-          {["Check-in", "General safety notices", "Weather and organizer updates"].map((label) => (
-            <View key={label} style={{ gap: 8 }}>
-              <Copy kind="h3" mode="light">
-                {label}
-              </Copy>
-              <Copy mode="light">Information is not available. Check with the organizer.</Copy>
-            </View>
-          ))}
+          <Copy kind="h3" mode="light">
+            Before you travel
+          </Copy>
           <Copy mode="light">
-            Push updates are not available in this build. Use Refresh event to check for changes.
+            Check-in times, safety notices and weather changes come from the organizer. Check with
+            them before you leave.
           </Copy>
           {event.link && (
             <Action label="Organizer details" mode="light" onPress={() => openLink(event.link!)} />

@@ -1424,7 +1424,7 @@ function MessageSheet({
   const colors = useThemeColors();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "#00000099" }}>
+      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(14,16,18,0.6)" }}>
         <ScrollView
           accessibilityViewIsModal
           style={{ maxHeight: "90%", backgroundColor: colors.panel }}

@@ -368,7 +368,7 @@ function LessonBody({
           </Pressable>
           {current.manifest && (
             <ThemeModeContext.Provider value="dark">
-              <View testID="lesson-player" style={{ backgroundColor: "#000000" }}>
+              <View testID="lesson-player" style={{ backgroundColor: "#0E1012" }}>
                 <Player
                   key={current.manifest}
                   manifest={current.manifest}

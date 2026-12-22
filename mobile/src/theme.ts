@@ -65,7 +65,7 @@ export function resolveTheme(
 export const styles = StyleSheet.create({
   page: { padding: 20, gap: 16, paddingBottom: 48, backgroundColor: colors.page },
   heading: { color: colors.text, fontFamily: "BarlowSemi", fontSize: 28 },
-  label: { color: colors.accent, fontFamily: "BarlowSemi", fontSize: 12, letterSpacing: 1.4 },
+  label: { color: colors.accent, fontFamily: "BarlowSemi", fontSize: 14 },
   text: { color: colors.muted, fontFamily: "Barlow", fontSize: 16, lineHeight: 24 },
   title: { color: colors.text, fontFamily: "BarlowSemi", fontSize: 18 },
   card: {
@@ -85,7 +85,7 @@ export const styles = StyleSheet.create({
   controls: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   control: { minWidth: 64, alignItems: "center", gap: 4 },
   icon: { color: colors.text, fontSize: 22 },
-  word: { color: colors.text, fontFamily: "Barlow", fontSize: 12 },
+  word: { color: colors.text, fontFamily: "Barlow", fontSize: 14 },
   input: {
     borderWidth: 1,
     borderColor: colors.border,

@@ -42,7 +42,7 @@ import { SocialImage, SocialStoryPlayer } from "./social-media.tsx";
 import { SITE } from "./runtime.ts";
 import { storyProgress, storyDestination, storyPlaybackDuration } from "./story-data.ts";
 import { parseStoryEdit } from "../../lib/domain/story-edit.ts";
-import { parseManifest, parseBrands, parseBrand } from "./catalogue.ts";
+import { loadBrandPages, parseManifest } from "./catalogue.ts";
 import { object, text, siteImage } from "./site-data.ts";
 import {
   socialFlarePagePath,
@@ -155,8 +155,7 @@ function ReactionAction({
   disabled: boolean;
   onPress: () => void;
 }) {
-  const mode = useFeedMode(),
-    surface = useFeedColors();
+  const surface = useFeedColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -201,6 +200,9 @@ type Navigate = {
   bunker: () => void;
   discover: (mode?: "discover" | "following" | "followers") => void;
   website: (path: string) => void;
+  account: () => void;
+  brand: (slug: string) => void;
+  member: (slug: string) => void;
   story: (id: string) => void;
   film: (id: string) => void;
   course: (id: string, slug: string) => void;
@@ -356,7 +358,6 @@ export function SocialTab({
   onPress: () => void;
 }) {
   const colors = useFeedColors();
-  const mode = useFeedMode();
   return (
     <Pressable
       accessibilityRole="tab"
@@ -449,7 +450,6 @@ export function SocialBar({ active, go }: { active: string; go: (name: string) =
           <Copy
             kind="small"
             style={{
-              fontSize: 12,
               color: active === label ? colors.accent : colors.muted,
             }}
           >
@@ -910,15 +910,18 @@ export function SocialFeedScreen({
   navigate,
   signIn,
   bunker = false,
+  appearance,
+  onAppearance,
 }: {
   api: SocialApi;
   width: number;
   navigate: Navigate;
   signIn: () => void;
   bunker?: boolean;
+  appearance: ThemePreference;
+  onAppearance: (value: ThemePreference) => void;
 }) {
   const systemMode = useColorScheme();
-  const [appearance, setAppearance] = useState<ThemePreference>("light");
   const modeColor = resolveTheme(appearance, systemMode),
     surface = palette[modeColor];
   const [options, setOptions] = useState(false),
@@ -953,18 +956,7 @@ export function SocialFeedScreen({
     useCallback(
       async (signal) => {
         if ((filter !== "Videos" && filter !== "All") || bunker) return [];
-        const brands = await api.request("/api/mobile/v1/catalogue", parseBrands, {
-          signal,
-          auth: "optional",
-        });
-        const pages = await Promise.all(
-          brands.slice(0, 24).map((brand) =>
-            api.request(`/api/mobile/v1/brands/${brand.slug}`, parseBrand, {
-              signal,
-              auth: "optional",
-            }),
-          ),
-        );
+        const { pages } = await loadBrandPages(api, signal);
         return pages.flatMap((page) => [...page.films, ...page.stories]);
       },
       [api, filter, bunker],
@@ -1008,7 +1000,7 @@ export function SocialFeedScreen({
                   key={value}
                   label={value[0].toUpperCase() + value.slice(1)}
                   selected={appearance === value}
-                  onPress={() => setAppearance(value)}
+                  onPress={() => onAppearance(value)}
                 />
               ))}
             </View>
@@ -1208,7 +1200,10 @@ export function SocialFeedScreen({
         )}
         {(filter === "All" || filter === "Stories" || filter === "Videos") && (
           <View style={{ gap: 24 }}>
-            <SocialStatus resource={storyResource} signIn={signIn} />
+            {/* One message is enough when Flares and Stories fail for the same reason. */}
+            {!(filter === "All" && resource.error) && (
+              <SocialStatus resource={storyResource} signIn={signIn} />
+            )}
             {(filter === "Videos" || filter === "All") && (
               <>
                 <SocialStatus resource={videos} signIn={signIn} />
@@ -1842,12 +1837,7 @@ export function SocialProfileScreen({
                 ) : (
                   <>
                     <Action label="Edit profile" secondary small onPress={() => setEditing(true)} />
-                    <Action
-                      label="Settings"
-                      secondary
-                      small
-                      onPress={() => navigate.website("/account/settings")}
-                    />
+                    <Action label="Settings" secondary small onPress={navigate.account} />
                     <Action label="Messages" secondary small onPress={() => navigate.messages()} />
                     <Action label="Bunker" secondary small onPress={navigate.bunker} />
                   </>
@@ -1865,9 +1855,11 @@ export function SocialProfileScreen({
                   }
                   secondary
                   onPress={() =>
-                    navigate.website(
-                      `/${p.type === "brand" ? "brands" : p.type === "instructor" ? "instructors" : "creators"}/${p.channelSlug}`,
-                    )
+                    p.type === "brand"
+                      ? navigate.brand(p.channelSlug!)
+                      : p.type === "instructor"
+                        ? navigate.website(`/instructors/${p.channelSlug}`)
+                        : navigate.member(p.channelSlug!)
                   }
                 />
               )}
