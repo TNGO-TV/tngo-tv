@@ -1,0 +1,60 @@
+// The isolated service the emulator journeys run against: the real built website on this machine,
+// with synthetic records. The emulator's own DNS answers "tngo.tv" with this machine and nothing
+// else, so the app under test is the same code people install and cannot reach the live site.
+// Usage (from the repository root, after npm run build): node mobile/e2e/local-service.mjs <key> <cert> <port>
+import { readFile } from "node:fs/promises";
+import https from "node:https";
+import { startCheckerWorker } from "../../tests/helpers/trigger-page-worker.mjs";
+
+const [key, cert, port] = process.argv.slice(2);
+const worker = await startCheckerWorker(
+  process.cwd(),
+  [{ route: "/watch", signedOut: true, fixture: "tests/fixtures/pages/app-load.sql" }],
+  {},
+  {
+    seedDatabase: async (db) => {
+      const event = JSON.parse(
+        await readFile(new URL("./fixtures/event.json", import.meta.url), "utf8"),
+      );
+      db.exec("DELETE FROM events");
+      db.prepare(
+        "INSERT INTO events (id,date,name,discipline,location,image,link,published,version,updated_at,updated_by) VALUES ('community-gathering',date('now'),?,'PRS',?,'','https://tngo.tv/calendar',1,1,datetime('now'),'fixture')",
+      ).run(event.name, event.location);
+      // Dated today, so it is the first story on Home.
+      db.exec(
+        "UPDATE news_articles SET headline='Journey article',edition_date=date('now'),published_at=strftime('%Y-%m-%dT00:00:00.000Z','now') WHERE slug='load-article-1'",
+      );
+    },
+  },
+);
+https
+  .createServer(
+    { key: await readFile(key), cert: await readFile(cert) },
+    async (request, response) => {
+      const url = new URL(request.url, "https://tngo.tv");
+      try {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        const headers = { ...request.headers };
+        for (const name of ["host", "connection", "content-length", "transfer-encoding"])
+          delete headers[name];
+        const answer = await worker.runtime.dispatchFetch(url.href, {
+          method: request.method,
+          headers,
+          redirect: "manual",
+          ...(chunks.length ? { body: Buffer.concat(chunks) } : {}),
+        });
+        const body = Buffer.from(await answer.arrayBuffer());
+        const reply = Object.fromEntries(answer.headers);
+        delete reply["content-encoding"];
+        delete reply["transfer-encoding"];
+        response.writeHead(answer.status, { ...reply, "content-length": body.length });
+        response.end(body);
+        console.log(answer.status, request.method, url.pathname);
+      } catch (error) {
+        console.log("failed", request.method, url.pathname, error.message);
+        response.destroy();
+      }
+    },
+  )
+  .listen(Number(port), "0.0.0.0", () => console.log("ready"));

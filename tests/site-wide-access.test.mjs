@@ -61,6 +61,7 @@ for (const enforced of [false, true]) {
         return routeAccess(...args);
       },
       isPublicPageRequest: () => false,
+      publicDataRequest: () => false,
       anonymousPageRequest: () => true,
       triggersNewsSync: () => false,
       isIndexableNewsPath: () => false,

@@ -169,6 +169,7 @@ export async function triggerWorker(t, subjects = ["fixture_member"], extra = {}
     crossBrowserOptions = { proxy: { server: "http://127.0.0.1:" + proxy.address().port } };
   }
   return {
+    httpsCert,
     runtime,
     issuer,
     origin,
