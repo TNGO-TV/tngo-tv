@@ -36,7 +36,7 @@ export interface TngoIconProps {
   size?: number;
   /** Toggle between idle outline and locked/solid active state. Defaults to false. */
   active?: boolean;
-  /** Stroke/fill color. Defaults to "#F4F5EF". */
+  /** Stroke/fill color. Defaults to "#FFFFFF". */
   color?: string;
   /** Native accessibility label (also accepts web-compatible `aria-label`). */
   accessibilityLabel?: string;
@@ -57,7 +57,7 @@ export function TngoIcon({
   name,
   size = TNGO_ICON_GRID,
   active = false,
-  color = "#F4F5EF",
+  color = "#FFFFFF",
   accessibilityLabel,
   "aria-label": ariaLabel,
   testID,

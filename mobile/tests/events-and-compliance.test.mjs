@@ -57,6 +57,10 @@ const event = {
   discipline: "",
   image: null,
   link: null,
+  organizer: "",
+  organizerLogo: null,
+  dates: "",
+  level: "",
 };
 function memory(initial = null) {
   let value = initial;
@@ -213,7 +217,7 @@ async function calendarHarness(store, request) {
     resource = {};
   const components = await loadFunctions(
     "calendar-screens.tsx",
-    ["CacheStatus", "CalendarScreen", "EventDetail"],
+    ["CacheStatus", "CalendarScreen", "EventDetail", "isOutage"],
     {
       h,
       Fragment: "Fragment",
@@ -224,6 +228,7 @@ async function calendarHarness(store, request) {
       Picture: "Picture",
       MonthTabs: "MonthTabs",
       EventRows: "EventRows",
+      Series: "Series",
       PublicStatus: "PublicStatus",
       TngoEventsIcon: "EventsIcon",
       TngoOfflineSavedIcon: "OfflineIcon",
@@ -252,7 +257,7 @@ async function calendarHarness(store, request) {
   );
   return {
     ...components,
-    render(detail = false) {
+    render(detail = false, month = "2026-12") {
       return detail
         ? components.EventDetail({
             api: { request },
@@ -264,7 +269,7 @@ async function calendarHarness(store, request) {
           })
         : components.CalendarScreen({
             api: { request },
-            month: "2026-12",
+            month: month ?? undefined,
             onMonth() {},
             openEvent() {},
             footer: null,
@@ -330,9 +335,36 @@ test("failed refresh retains original cache time, successful refresh alone marks
     assert.equal(fresh.offline, false);
     assert.equal(fresh.persisted, true);
     assert.notEqual(fresh.savedAt, savedAt);
-    assert.match(words(ui.CacheStatus(fresh)), /Latest response/);
+    assert.match(words(ui.CacheStatus(fresh)), /Up to date/);
     assert.doesNotMatch(words(ui.CacheStatus(fresh)), /Offline copy/);
   }
+});
+
+test("Events opens on the month of the next event, and a chosen month wins", async () => {
+  const ui = await calendarHarness(createEventPacketStore(memory()), async () => [event]);
+  // The harness answers every read alike: the next event, and that month's page.
+  const next = [{ ...event, date: "2027-01-08" }];
+  ui.show({ data: Object.assign(next, { events: next }) });
+  const month = (tree) => nodes(tree).find((node) => node.type === "MonthTabs").props.selected;
+  assert.equal(month(ui.render(false, null)), "2027-01");
+  assert.equal(month(ui.render()), "2026-12");
+});
+
+test("Series groups every listed event under its organizer", async () => {
+  const { groupBySeries } = await loadFunctions("calendar-screens.tsx", ["groupBySeries"]);
+  const groups = groupBySeries([
+    { ...event, id: "one", organizer: "Precision Rifle Series" },
+    { ...event, id: "two", organizer: "IDPA" },
+    { ...event, id: "three", organizer: "Precision Rifle Series" },
+    { ...event, id: "none", organizer: "" },
+  ]);
+  assert.deepEqual(
+    groups.map(([name, events]) => [name, events.map(({ id }) => id)]),
+    [
+      ["IDPA", ["two"]],
+      ["Precision Rifle Series", ["one", "three"]],
+    ],
+  );
 });
 
 test("revocation, malformed responses and cancellation cannot be disguised as an offline success", async () => {
