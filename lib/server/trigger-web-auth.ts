@@ -156,6 +156,8 @@ async function discovery(env: TriggerWebEnvironment, fetchImpl: typeof fetch) {
   }
   return doc;
 }
+// Marks a sign-in started by the callback itself, so it can never start another.
+const RESUMED = "resumed.";
 type Flow = {
   state: string;
   nonce: string;
@@ -409,6 +411,49 @@ export async function completeTriggerAccountErasure(
   await deleteTriggerIdentity(env, accountUserId);
   return { accountUserId, vaultPurged: true, issuerDeleted: true, sessionsRevoked: true };
 }
+// Our own outage keeps its error status, so monitoring sees it.
+const UNAVAILABLE_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sign in | TNGO TV</title><body style="font:18px/1.5 Barlow,sans-serif;margin:15vh auto;max-width:30em;padding:0 24px;color:#111315">
+<h1>We couldn't finish signing you in</h1><p>Something on our side didn't answer. Wait a minute, then
+<a href="/sign-in" style="color:#111315">try again</a>.</p></body></html>`;
+/** Starts one sign-in: keeps its secrets on the server and names it in a short-lived cookie. */
+async function beginFlow(
+  env: TriggerWebEnvironment,
+  origin: string,
+  returnTo: string | undefined,
+  fetchImpl: typeof fetch,
+  {
+    prompt,
+    contact,
+    resumed = false,
+  }: Pick<Flow, "contact"> & { prompt?: string; resumed?: boolean },
+) {
+  const doc = await discovery(env, fetchImpl),
+    flowId = random();
+  const flow: Flow = {
+    state: (resumed ? RESUMED : "") + random(),
+    nonce: random(),
+    verifier: random(),
+    origin,
+    returnTo: safeAccountReturnTo(returnTo),
+    expiresAt: Date.now() + FLOW_TTL,
+    ...(contact ? { contact } : {}),
+  };
+  await state(env, `flow:${flowId}`, "PUT", flow, flow.expiresAt);
+  const target = new URL(doc.authorization_endpoint);
+  target.search = new URLSearchParams({
+    response_type: "code",
+    client_id: env.TRIGGER_CUSTOMER_CLIENT_ID!,
+    redirect_uri: `${origin}/api/auth/callback`,
+    scope: triggerSignInScope(configuration(env).orgId),
+    state: flow.state,
+    nonce: flow.nonce,
+    code_challenge: await digest(flow.verifier),
+    code_challenge_method: "S256",
+    ...(prompt ? { prompt } : {}),
+  }).toString();
+  return { url: target.href, cookie: setCookie(FLOW_COOKIE, flowId, FLOW_TTL / 1000) };
+}
 export async function handleTriggerAuth(
   request: Request,
   env: TriggerWebEnvironment,
@@ -464,39 +509,29 @@ export async function handleTriggerAuth(
         if (!env.TNGO_VAULT_URL || !env.TNGO_VAULT_INGEST_TOKEN)
           throw new TriggerAuthError("VAULT_NOT_CONFIGURED");
       } else if (input.mode !== "sign-in") throw new TriggerAuthError("AUTH_MODE_INVALID", 400);
-      const doc = await discovery(env, fetchImpl),
-        flowId = random();
-      const flow: Flow = {
-        state: random(),
-        nonce: random(),
-        verifier: random(),
-        origin: url.origin,
-        returnTo: safeAccountReturnTo(input.returnTo),
-        expiresAt: Date.now() + FLOW_TTL,
-        ...(contact ? { contact } : {}),
-      };
-      await state(env, `flow:${flowId}`, "PUT", flow, flow.expiresAt);
-      const target = new URL(doc.authorization_endpoint);
-      target.search = new URLSearchParams({
-        response_type: "code",
-        client_id: env.TRIGGER_CUSTOMER_CLIENT_ID!,
-        redirect_uri: `${url.origin}/api/auth/callback`,
-        scope: triggerSignInScope(configuration(env).orgId),
-        state: flow.state,
-        nonce: flow.nonce,
-        code_challenge: await digest(flow.verifier),
-        code_challenge_method: "S256",
-        // A new member goes straight to creating an account, not to a sign-in page.
+      // A new member goes straight to creating an account, not to a sign-in page.
+      const started = await beginFlow(env, url.origin, input.returnTo, fetchImpl, {
         prompt: contact ? "create" : "login",
-      }).toString();
+        contact,
+      });
       const headers = new Headers(privateHeaders);
-      headers.append("set-cookie", setCookie(FLOW_COOKIE, flowId, FLOW_TTL / 1000));
-      return Response.json({ url: target.href }, { headers });
+      headers.append("set-cookie", started.cookie);
+      return Response.json({ url: started.url }, { headers });
     }
     if (path === "/api/auth/callback" && request.method === "GET") {
       const flowId = cookie(request, FLOW_COOKIE);
-      if (!/^[A-Za-z0-9_-]{43}$/.test(flowId)) throw new TriggerAuthError("AUTH_FLOW_MISSING", 400);
-      const pending = await state<Flow>(env, `flow:${flowId}`, "GET");
+      const known = /^[A-Za-z0-9_-]{43}$/.test(flowId);
+      const pending = known ? await state<Flow>(env, `flow:${flowId}`, "GET") : null;
+      // The emailed link was opened in another browser, or long after. This answer belongs to a
+      // sign-in this browser never started, so it is not used: start this browser's own, once.
+      // Whoever has just confirmed their address here is let straight in.
+      if (!pending && !(url.searchParams.get("state") ?? "").startsWith(RESUMED)) {
+        const started = await beginFlow(env, url.origin, undefined, fetchImpl, { resumed: true });
+        const headers = new Headers({ ...privateHeaders, location: started.url });
+        headers.append("set-cookie", started.cookie);
+        return new Response(null, { status: 303, headers });
+      }
+      if (!known) throw new TriggerAuthError("AUTH_FLOW_MISSING", 400);
       if (
         !pending ||
         pending.expiresAt <= Date.now() ||
@@ -606,6 +641,20 @@ export async function handleTriggerAuth(
       logError("public.trigger.auth", new Error("Authentication dependency unavailable"), {
         status,
       });
+    // A person coming back from sign-in sees the sign-in page and a plain sentence, never this data.
+    if (
+      new URL(request.url).pathname === "/api/auth/callback" &&
+      request.headers.get("accept")?.includes("text/html")
+    )
+      return status < 500
+        ? new Response(null, {
+            status: 303,
+            headers: { ...privateHeaders, location: "/sign-in?retry=1" },
+          })
+        : new Response(UNAVAILABLE_PAGE, {
+            status,
+            headers: { ...privateHeaders, "content-type": "text/html; charset=utf-8" },
+          });
     return Response.json(
       { error: error instanceof TriggerAuthError ? error.message : "AUTH_UNAVAILABLE" },
       { status, headers: privateHeaders },
