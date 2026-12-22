@@ -63,7 +63,7 @@
       }
     },
     {
-      "path": "/api/social/e2ee",
+      "path": "/api/social/chat",
       "status": 401,
       "body": {
         "error": "SIGN_IN_REQUIRED"

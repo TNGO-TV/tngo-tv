@@ -10,7 +10,8 @@ test("Appearance shows whole logos with a separate status and a square optional 
   t.after(() => worker.close());
   const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
-  const context = await browser.newContext();
+  // Going to #appearance glides down the page. Without the glide, a picture can't catch it halfway.
+  const context = await browser.newContext({ reducedMotion: "reduce" });
   t.after(() => context.close());
   await worker.configure(context, owner);
   const page = await context.newPage();
@@ -76,13 +77,21 @@ test("Appearance shows whole logos with a separate status and a square optional 
         const image = group.getByRole("img", { name: fixture.slot });
         await expect(image).toHaveCSS("object-fit", "contain");
         await image.evaluate((el) => el.decode());
-        await image.scrollIntoViewIfNeeded();
-        const box = await image.boundingBox();
+        // Sections above can still be loading and push the image away, so picture and position
+        // must belong together: whole image on screen, in the same place before and after.
+        let box, shot;
+        await expect(async () => {
+          await image.scrollIntoViewIfNeeded();
+          box = await image.boundingBox();
+          shot = PNG.sync.read(await page.screenshot({ scale: "css" }));
+          expect(await image.boundingBox()).toEqual(box);
+          expect(box.y).toBeGreaterThanOrEqual(0);
+          expect(box.y + box.height).toBeLessThanOrEqual(shot.height);
+        }).toPass({ timeout: 15000 });
         const status = await group.getByText("Supplied", { exact: true }).boundingBox();
         expect(status.y).toBeGreaterThanOrEqual(box.y + box.height);
         expect(Math.abs(box.height - (box.width * fixture.height) / fixture.width)).toBeLessThan(1);
         // Sample every fully covered device pixel along the four edges, including each corner.
-        const shot = PNG.sync.read(await page.screenshot({ scale: "css" }));
         const left = Math.ceil(box.x);
         const top = Math.ceil(box.y);
         const right = Math.floor(box.x + box.width) - 1;

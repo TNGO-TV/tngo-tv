@@ -44,9 +44,9 @@ jobs:
         url: https://tngo.tv/api/auth/session
         operator: and
         onFail: error
-      - name: Imported /api/social/e2ee
+      - name: Imported /api/social/chat
         type: url
-        url: https://tngo.tv/api/social/e2ee
+        url: https://tngo.tv/api/social/chat
         operator: and
         onFail: error
       - name: Imported /social/security

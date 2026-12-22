@@ -30,7 +30,7 @@ test("Social BrandFlareCard opens an in-Social modal and SideRail surfaces Live 
 
   const socialPages = read("app/social/social-pages.tsx");
   assert.ok(socialPages.includes("LiveChatPanel"));
-  assert.ok(socialPages.includes('useSocialData("messages")'));
+  assert.ok(socialPages.includes("useChatSession(false"));
   assert.ok(socialPages.includes("Live Chat"));
 
   const socialApp = read("app/social/social-app.tsx");

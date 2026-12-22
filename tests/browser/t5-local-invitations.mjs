@@ -75,7 +75,13 @@ try {
       mailDirectory: inbox,
       localStripe: stripe,
       localMux: mux,
-      bindings: { TNGO_VAULT_URL: "https://vault.t5.test", TNGO_VAULT_INGEST_TOKEN: vaultToken },
+      bindings: {
+        TNGO_VAULT_URL: "https://vault.t5.test",
+        TNGO_VAULT_INGEST_TOKEN: vaultToken,
+        TNGO_E2EE_ENABLED: "true",
+      },
+      exports: { ChatLog: { type: "durable-object", storage: "sqlite" } },
+      env: { CHAT_LOG: { type: "durable-object", worker: "", exportName: "ChatLog" } },
       outbound: async (request) => {
         const url = new URL(request.url);
         assert.equal(url.origin, "https://vault.t5.test");
@@ -405,7 +411,6 @@ try {
     ["social_flares", "profile_id", "status='published'"],
     ["social_stories", "profile_id", "status='published'"],
     ["social_follows", "follower_id", "1"],
-    ["social_messages", "sender_id", "status='sent'"],
     ["social_reports", "reporter_id", "resolved_at IS NOT NULL AND status='accepted'"],
   ])
     assert.ok(
@@ -415,6 +420,11 @@ try {
       )) >= 1,
       "Missing persisted journey evidence in " + table,
     );
+  assert.equal(
+    await number("SELECT count(*) n FROM social_messages WHERE sender_id=?", member.profile.id),
+    0,
+    "Readable messages must never reach the server",
+  );
   const before = await worker.localDatabase
     .prepare("SELECT status FROM social_profiles WHERE account_user_id=?")
     .bind(account)

@@ -221,7 +221,7 @@ function anonymousResponse(url) {
     headers.set("content-type", "application/json");
     body = JSON.stringify({ signedIn: false, userId: null, expiresAt: null });
   }
-  if (url.endsWith("/api/social/e2ee")) {
+  if (url.endsWith("/api/social/chat")) {
     headers.set("content-type", "application/json");
     status = 401;
     body = JSON.stringify({ error: "AUTHENTICATION_REQUIRED" });
@@ -311,7 +311,7 @@ test("passive response gates reject headers, unsafe cookies and signed-in or pri
   );
   assert.throws(() =>
     checkAnonymousResponse(
-      "https://tngo.tv/api/social/e2ee",
+      "https://tngo.tv/api/social/chat",
       401,
       headers,
       JSON.stringify({ error: "AUTHENTICATION_REQUIRED", privateKey: "sentinel" }),
@@ -401,7 +401,7 @@ test("public mode is explicit, fixed-scope and rejects challenge pages without b
     "/sign-up",
     "/account/delete",
     "/api/auth/session",
-    "/api/social/e2ee",
+    "/api/social/chat",
     "/social/security",
     "/watch",
     "/social",
@@ -436,7 +436,7 @@ test("auth pages and APIs require no-store; PII fails before HAR and cookie valu
     "/sign-up",
     "/account/delete",
     "/api/auth/session",
-    "/api/social/e2ee",
+    "/api/social/chat",
   ]) {
     const url = "https://tngo.tv" + path,
       response = anonymousResponse(url);

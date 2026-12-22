@@ -19,18 +19,30 @@ export const ANALYTICS_FUNNELS = [
 ] as const;
 
 /** Session replay masks these account labels, including text already on the page. */
-export const ACCOUNT_TEXT_MASK = ".invitationPage, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
+export const ACCOUNT_TEXT_MASK =
+  ".invitationPage, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, .sx-messageWorkspace, .sx-messageDialog, .sx-chatWidget, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
+/** Decrypted chats are on screen here. Session replay must never run on these pages. */
+export function privateConversationPage(path: string) {
+  return /^\/social\/messages(?:\/|$)/.test(path);
+}
+
 const PROJECT_KEY = /^phc_[A-Za-z0-9]{8,200}$/;
-const BLOCKED_KEY = /email|e-mail|name|phone|address|token|secret|password|authorization|cookie|clerk|user.?id|first.?name|last.?name|ip\b|distinct/i;
+const BLOCKED_KEY =
+  /email|e-mail|name|phone|address|token|secret|password|authorization|cookie|clerk|user.?id|first.?name|last.?name|ip\b|distinct/i;
 
 export type AnalyticsEnvironment = "test" | "live";
 
 export type AnalyticsConfig =
   | { enabled: false }
-  | { enabled: true; host: typeof POSTHOG_US_HOST; projectKey: string; environment: AnalyticsEnvironment };
+  | {
+      enabled: true;
+      host: typeof POSTHOG_US_HOST;
+      projectKey: string;
+      environment: AnalyticsEnvironment;
+    };
 
 export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string }): AnalyticsConfig {
   const key = env.POSTHOG_PROJECT_KEY?.trim() ?? "";
@@ -43,17 +55,24 @@ export function publicAnalyticsConfig(env: { POSTHOG_PROJECT_KEY?: string }): An
   };
 }
 
-const PERSONAL_KEY = /^(?:\$)?(?:email|e-mail|name|full_name|first_name|last_name|phone|telephone|address|token|secret|password|authorization|cookie)$/i;
+const PERSONAL_KEY =
+  /^(?:\$)?(?:email|e-mail|name|full_name|first_name|last_name|phone|telephone|address|token|secret|password|authorization|cookie)$/i;
 
 /** Removes personal fields from a capture payload without deleting PostHog's own bookkeeping. */
 export function redactCaptureProperties(properties: Record<string, unknown>) {
   for (const key of Object.keys(properties)) {
     const value = properties[key];
-    if (typeof value === "string" && !PERSONAL_KEY.test(key) && !value.includes("@") && /\/invite(?:[?#]|$)/.test(value)) {
+    if (
+      typeof value === "string" &&
+      !PERSONAL_KEY.test(key) &&
+      !value.includes("@") &&
+      /\/invite(?:[?#]|$)/.test(value)
+    ) {
       properties[key] = value.split(/[?#]/, 1)[0];
       continue;
     }
-    if (PERSONAL_KEY.test(key) || (typeof value === "string" && value.includes("@"))) delete properties[key];
+    if (PERSONAL_KEY.test(key) || (typeof value === "string" && value.includes("@")))
+      delete properties[key];
   }
 }
 
@@ -79,7 +98,8 @@ const BRAND_SLUG = /^[a-z0-9-]{1,80}$/;
  */
 export function flaresRollout(read: (key: string) => unknown, brandSlug?: string): boolean | null {
   const globalFlag = read("flares");
-  const brandFlag = brandSlug && BRAND_SLUG.test(brandSlug) ? read(`flares-${brandSlug}`) : undefined;
+  const brandFlag =
+    brandSlug && BRAND_SLUG.test(brandSlug) ? read(`flares-${brandSlug}`) : undefined;
   if (globalFlag === true || brandFlag === true) return true;
   if (globalFlag === false && brandFlag !== true) return false;
   return null;
@@ -90,7 +110,9 @@ export function isAnalyticsEvent(value: string): value is AnalyticsEvent {
 }
 
 /** Keep short labels such as brand and film ids. Drop anything that could identify a person. */
-export function sanitizeAnalyticsProperties(input: unknown): Record<string, string | number | boolean> {
+export function sanitizeAnalyticsProperties(
+  input: unknown,
+): Record<string, string | number | boolean> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const safe: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(input)) {

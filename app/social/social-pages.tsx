@@ -26,10 +26,14 @@ import {
 } from "./social-ui";
 import { DiscoveryRail, usePublicSocial } from "./social-public";
 import { StoriesRow } from "./story-screens";
+import { chatTitle } from "../../lib/domain/chat-client";
+import { useChatSession } from "../../lib/client/chat-session";
+import { useAuth } from "../account/trigger-session";
 import { TngoE2eeLockIcon } from "../../components/icons/tngo-icons";
 
 /** One page: the main column and, on wide screens, a side rail. */
 export function SocialPage({
+  me,
   children,
   rail = true,
 }: {
@@ -42,26 +46,19 @@ export function SocialPage({
       <div className="sx-column">{children}</div>
       {rail && (
         <DiscoveryRail>
-          <LiveChatPanel />
+          <LiveChatPanel me={me.id} />
         </DiscoveryRail>
       )}
     </div>
   );
 }
 
-function LiveChatPanel() {
-  const { data } = useSocialData("messages");
-  const conversations = (
-    (data?.conversations ?? []) as Array<{
-      id: string;
-      profile_id: string;
-      name: string;
-      type: string;
-      preview: string;
-      unread: number;
-    }>
-  ).slice(0, 4);
-  const unreadTotal = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
+function LiveChatPanel({ me }: { me: string }) {
+  const { userId } = useAuth();
+  const session = useChatSession(false, userId ?? undefined);
+  const chats = session.chats.filter((chat) => chat.preview && chat.state !== "closed");
+  const conversations = chats.slice(0, 4);
+  const unreadTotal = chats.reduce((sum, chat) => sum + chat.unread, 0);
   return (
     <section className="sx-panel sx-chatWidget" aria-label="Live Chat">
       <div className="sx-chatWidgetHead">
@@ -73,17 +70,17 @@ function LiveChatPanel() {
           Open inbox
         </SocialLink>
       </div>
-      {!data ? (
+      {session.phase === "starting" ? (
         <Loading />
       ) : conversations.length ? (
         <ul className="sx-chatWidgetList">
           {conversations.map((conv) => (
             <li key={conv.id}>
-              <SocialLink className="sx-chatWidgetRow" href={"/social/messages/" + conv.profile_id}>
-                <Avatar name={conv.name} size="sm" />
+              <SocialLink className="sx-chatWidgetRow" href={"/social/messages/" + conv.id}>
+                <Avatar name={chatTitle(conv, me)} size="sm" />
                 <span className="sx-chatWidgetMeta">
-                  <strong>{conv.name}</strong>
-                  <small>{conv.preview || "Open conversation"}</small>
+                  <strong>{chatTitle(conv, me)}</strong>
+                  <small>{conv.preview}</small>
                 </span>
                 {conv.unread > 0 && <span className="sx-chatWidgetBadge">{conv.unread}</span>}
               </SocialLink>
@@ -91,9 +88,7 @@ function LiveChatPanel() {
           ))}
         </ul>
       ) : (
-        <p className="sx-quiet">
-          No chats yet. Message any member, creator or instructor directly.
-        </p>
+        <p className="sx-quiet">Private chats with people you follow and who follow you back.</p>
       )}
       <SocialLink className="sx-btn primary sm sx-chatWidgetCta" href="/social/messages">
         <Icon size={16}>{ICONS.messages}</Icon>

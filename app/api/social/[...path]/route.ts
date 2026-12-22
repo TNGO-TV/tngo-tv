@@ -42,13 +42,12 @@ import { opaqueId, sanitiseFlareWebp } from "../../../../lib/domain/social";
 import {
   messageInbox,
   messageHistory,
-  sendSocialMessage,
   updateMessageRead,
   reportSocialMessage,
   reportEncryptedMessage,
-  handleE2eeCommand,
-  type E2eeRelayNamespace,
 } from "../../../../lib/server/social-messages";
+import { CHAT_REQUEST_LIMIT, handleChatCommand } from "../../../../lib/server/chat";
+import type { ChatLogNamespace } from "../../../../lib/server/chat-log";
 type Context = {
   params: Promise<{
     path: string[];
@@ -148,15 +147,15 @@ async function route(request: Request, context: Context): Promise<Response> {
       }
       if (area === "me" && request.method === "POST")
         return { profile: await saveSocialProfile(request, await socialJson(request)) };
-      if (area === "e2ee" && path.length === 1) {
-        // The Worker has already verified this request's Clerk session, issuer,
+      if (area === "chat" && path.length === 1) {
+        // The Worker has already verified this request's session, issuer,
         // authorized party and account. Only this exact, cookie-free bearer
         // endpoint permits native writes without a browser Origin. Header shape
         // is not authentication: absent/invalid verified context still fails.
         // Browser and mixed-credential requests retain socialUser's origin guard.
         const nativeBearer =
           request.method === "POST" &&
-          url.pathname === "/api/social/e2ee" &&
+          url.pathname === "/api/social/chat" &&
           !url.search &&
           /^Bearer\s+\S+$/i.test(request.headers.get("authorization")?.trim() ?? "") &&
           !["cookie", "origin", "referer", "sec-fetch-site", "sec-fetch-dest"].some((header) =>
@@ -179,23 +178,16 @@ async function route(request: Request, context: Context): Promise<Response> {
         if (viewer.status !== "active") throw new SocialError("ACCOUNT_UNAVAILABLE", 403);
         const bindings = env as unknown as {
           TNGO_E2EE_ENABLED?: string;
-          E2EE_RELAY?: E2eeRelayNamespace;
+          CHAT_LOG?: ChatLogNamespace;
         };
-        const enabled = bindings.TNGO_E2EE_ENABLED === "true" && !!bindings.E2EE_RELAY;
+        const enabled = bindings.TNGO_E2EE_ENABLED === "true" && !!bindings.CHAT_LOG;
         if (request.method === "GET")
-          return {
-            enabled,
-            accountId: user.accountUserId,
-            transport: "ephemeral-durable",
-            ttlSeconds: 14 * 24 * 60 * 60,
-            offlineDelivery: true,
-          };
-        if (!enabled || request.method !== "POST") throw new SocialError("E2EE_UNAVAILABLE", 503);
-        return handleE2eeCommand(
-          user.accountUserId,
+          return { enabled, accountId: user.accountUserId, profileId: viewer.id };
+        if (!enabled || request.method !== "POST") throw new SocialError("CHAT_UNAVAILABLE", 503);
+        return handleChatCommand(
           viewer.id,
-          await socialJson(request, 32768),
-          bindings.E2EE_RELAY!,
+          await socialJson(request, CHAT_REQUEST_LIMIT),
+          bindings.CHAT_LOG!,
         );
       }
       const viewer = await currentSocialProfile(request);
@@ -210,7 +202,9 @@ async function route(request: Request, context: Context): Promise<Response> {
         if (request.method === "POST" && target && path.length <= 3) {
           const input = await socialJson(request, 16384),
             peer = opaqueId(target);
-          if (!operation) return sendSocialMessage(viewer.id, peer, input);
+          // Chats are end-to-end encrypted only. The older readable messages stay as a
+          // read-only archive, so the server never stores new readable message text.
+          if (!operation) throw new SocialError("ENCRYPTED_CHAT_REQUIRED", 410);
           if (operation === "read" || operation === "mute")
             return updateMessageRead(viewer.id, peer, input, operation === "mute");
         }

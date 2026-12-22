@@ -1,0 +1,37 @@
+[package]
+name = "tngo-chat-core"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.94"
+publish = false
+description = "End-to-end encryption for TNGO Social chat: MLS (RFC 9420) with quantum-safe keys and signatures"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+openmls = { version = "=0.10.0", features = ["libcrux-provider", "draft-ietf-mls-pq-ciphersuites"] }
+openmls_basic_credential = { version = "=0.7.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_libcrux_crypto = { version = "=0.5.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_traits = "=0.7.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+openmls = { version = "=0.10.0", features = ["js"] }
+wasm-bindgen = "=0.2.130"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.21", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+# A panic must never leave half-written key state behind, so it unwinds to the
+# call boundary (native) and is returned as an error. WebAssembly traps instead
+# and the host reloads the module.
+panic = "unwind"
+strip = true

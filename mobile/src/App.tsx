@@ -29,7 +29,7 @@ import {
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { TriggerAuthProvider, useTriggerAuth } from "./trigger-auth.tsx";
-import { PostHogSurveyProvider, type PostHog } from "posthog-react-native";
+import { PostHogMaskView, PostHogSurveyProvider, type PostHog } from "posthog-react-native";
 import { createTransport } from "./transport.ts";
 import { AppError, errorMessage } from "./contracts.ts";
 import {
@@ -753,16 +753,18 @@ function Page({
             )}
             {route.name === "SocialMessages" &&
               (authReady ? (
-                <MessagesScreen
-                  key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"}
-                  api={api}
-                  width={width - 40}
-                  peerId={(route.params as Routes["SocialMessages"])?.peerId}
-                  sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId}
-                  open={socialNavigation.messages}
-                  profile={socialNavigation.profile}
-                  flare={socialNavigation.flare}
-                />
+                <PostHogMaskView>
+                  <MessagesScreen
+                    key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"}
+                    api={api}
+                    width={width - 40}
+                    peerId={(route.params as Routes["SocialMessages"])?.peerId}
+                    sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId}
+                    open={socialNavigation.messages}
+                    profile={socialNavigation.profile}
+                    flare={socialNavigation.flare}
+                  />
+                </PostHogMaskView>
               ) : (
                 <UnavailableSignIn />
               ))}

@@ -8,7 +8,7 @@ export const expected = [
   ["/calendar", 200, { events: [{ name: "Community gathering", venue: "Main hall" }] }],
   ["/watch", 200, { page: "Watch" }],
   ["/social/security", 200, { page: "Security and data handling" }],
-  ["/api/social/e2ee", 401, { error: "SIGN_IN_REQUIRED" }],
+  ["/api/social/chat", 401, { error: "SIGN_IN_REQUIRED" }],
   ["/brands", 200, { page: "Brands" }],
 ];
 
