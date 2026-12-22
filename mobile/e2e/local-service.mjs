@@ -20,6 +20,10 @@ const worker = await startCheckerWorker(
       db.prepare(
         "INSERT INTO events (id,date,name,discipline,location,image,link,published,version,updated_at,updated_by) VALUES ('community-gathering',date('now'),?,'PRS',?,'','https://tngo.tv/calendar',1,1,datetime('now'),'fixture')",
       ).run(event.name, event.location);
+      // Dated today, so it is the first story on Home.
+      db.exec(
+        "UPDATE news_articles SET headline='Journey article',edition_date=date('now'),published_at=strftime('%Y-%m-%dT00:00:00.000Z','now') WHERE slug='load-article-1'",
+      );
     },
   },
 );

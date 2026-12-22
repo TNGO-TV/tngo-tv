@@ -106,4 +106,5 @@ jobs:
           name: app-journeys
           path: ${{ runner.temp }}/journeys
           if-no-files-found: warn
+          include-hidden-files: true
           retention-days: 14

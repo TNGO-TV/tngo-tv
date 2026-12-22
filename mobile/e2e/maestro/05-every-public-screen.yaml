@@ -17,10 +17,12 @@ onFlowComplete:
 - assertVisible: "Live broadcasts"
 - scrollUntilVisible:
     element:
-      text: "Synthetic article 1"
+      text: "Journey article"
 - takeScreenshot: home
-- tapOn: "Synthetic article 1"
-- assertVisible: "Synthetic."
+- tapOn: "Journey article"
+- scrollUntilVisible:
+    element:
+      text: "Synthetic\\."
 - takeScreenshot: article
 - tapOn: "Watch"
 - assertVisible: "Featured"
@@ -53,5 +55,5 @@ onFlowComplete:
 - launchApp
 - scrollUntilVisible:
     element:
-      text: "Synthetic article 1"
+      text: "Journey article"
 - takeScreenshot: home-connection-back
