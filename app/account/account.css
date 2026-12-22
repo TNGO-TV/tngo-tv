@@ -224,6 +224,17 @@
 }
 
 /* Sign in and sign up. */
+/* The sign-in page has no account shell around it, so its button takes the access card's colours. */
+.signInFrameCard .accountPrimary {
+  width: 100%;
+  min-height: 52px;
+  border-color: var(--ax-lime);
+  border-radius: 0;
+  background: var(--ax-lime);
+  color: var(--ax-lime-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
 .signInFrameCard .cl-rootBox {
   width: 100%;
   max-width: 100%;

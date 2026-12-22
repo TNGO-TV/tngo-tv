@@ -183,6 +183,14 @@ export function verifiedTriggerDeletion(value: unknown, accountUserId: string) {
     },
   };
 }
+const SYSTEMS = /^(iPhone|iPad|Android|Windows|mac ?OS|iOS|Chrome OS|Chromium OS|Ubuntu|Linux)$/i;
+/** Sign-in describes a browser as "Chrome, 159.0, , , Blink, 159.0, , Windows, 10, ". Say "Chrome on Windows". */
+function deviceName(value: string | null): string | null {
+  const parts = value?.split(",").map((part) => part.trim()) ?? [];
+  const system = parts.slice(1).find((part) => SYSTEMS.test(part));
+  if (!parts[0] || !system) return value;
+  return `${parts[0].replace(/^Mobile (?=\w)/, "")} on ${system.replace(/^mac ?os$/i, "Mac")}`;
+}
 export function verifiedTriggerSessions(value: unknown): Session[] {
   if (!object(value) || !Array.isArray(value.sessions) || value.sessions.length > 100) invalid();
   const ids = new Set<string>();
@@ -213,7 +221,7 @@ export function verifiedTriggerSessions(value: unknown): Session[] {
       createdAt: row.createdAt,
       lastActiveAt: row.lastActiveAt,
       expiresAt: row.expiresAt,
-      device: row.device,
+      device: deviceName(row.device),
       current: row.current,
     } as Session;
   });
