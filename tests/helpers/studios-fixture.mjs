@@ -13,6 +13,7 @@ export async function load(relative, dependencies = {}) {
   if (relative === "worker/index.ts")
     dependencies = {
       ...(await load("lib/domain/public-indexing.ts", await load("lib/domain/public-browsing.ts"))),
+      ...(await load("lib/domain/app-links.ts")),
       ...dependencies,
     };
   const source = await readFile(new URL("../../" + relative, import.meta.url), "utf8");

@@ -2,6 +2,7 @@ import { logError } from "../../../../lib/server/log";
 import { publicHomepage } from "../../../../lib/server/homepage";
 import { publishedHomeMedia } from "../../../../lib/server/home-editorial";
 import { listCalendarEvents } from "../../../../lib/server/calendar";
+import { withSchedule } from "../../../../lib/domain/calendar-schedule";
 import { publicCalendarEvent, publicHomeMedia } from "../../../../lib/domain/public-home-api";
 export const dynamic = "force-dynamic";
 export async function GET(request?: Request) {
@@ -15,7 +16,9 @@ export async function GET(request?: Request) {
       {
         content,
         media: publicHomeMedia(media),
-        events: events.map(publicCalendarEvent).filter((event) => event !== null),
+        events: withSchedule(events, { upcoming: true, limit: 5 })
+          .map(publicCalendarEvent)
+          .filter((event) => event !== null),
       },
       { headers: { "cache-control": "no-store" } },
     );
