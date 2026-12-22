@@ -85,6 +85,8 @@
 
 /* Broadcast Sanctioning Partners Band — seamless infinite marquee on deep broadcast obsidian */
 .calShow-marqueeWrap {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
   margin-top: 8px;
   padding: 22px 0 26px;
   background: #111315;
@@ -93,7 +95,7 @@
 }
 
 .calShow-marqueeWrap .calShow-marqueeEyebrow {
-  margin: 0 0 18px;
+  margin: 0 20px 18px;
   text-align: center;
   font-family: var(--body);
   font-size: 14px;
@@ -160,9 +162,9 @@
 
 .calShow-marqueeLogo {
   width: auto;
-  height: 40px;
-  max-height: 44px;
-  max-width: 220px;
+  height: 50px;
+  max-height: 55px;
+  max-width: 275px;
   object-fit: contain;
   display: block;
 }
@@ -230,6 +232,8 @@
   line-height: 1.2;
 }
 .calShow-featuredHead button {
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 6px;
@@ -237,30 +241,12 @@
   color: #fff;
   --control-size: 22px;
 }
+.calShow-featuredHead button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .calShow-highlightRail {
-  display: grid;
-  grid-auto-flow: column;
-  gap: 20px;
-  grid-auto-columns: calc((100% - 60px) / 4);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
   padding-bottom: 14px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .calShow-highlightRail {
-    scroll-behavior: smooth;
-  }
-}
-@media (max-width: 1023px) {
-  .calShow-highlightRail {
-    grid-auto-columns: calc((100% - 20px) / 2);
-  }
-}
-@media (max-width: 599px) {
-  .calShow-highlightRail {
-    grid-auto-columns: 86%;
-  }
 }
 .calShow-highlight {
   --control-size: 16px;
@@ -268,7 +254,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  scroll-snap-align: start;
   text-align: left;
   line-height: 1.3;
   font-size: 16px;

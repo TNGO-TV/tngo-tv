@@ -590,8 +590,7 @@ export function RifleConfigurator({
             <div>
               <h1 className="rc-h1">Rifle builder</h1>
               <p className="rc-lede">
-                Pick a platform, barrel, optic, trigger and finish, then share the build. This is a
-                planning tool. Weights and prices are estimates, and these rifles are not on sale.
+                Compare configurations and share your build. Weights and prices are estimates.
               </p>
             </div>
             <div className="rc-presets" role="group" aria-label="Preset rifle builds">

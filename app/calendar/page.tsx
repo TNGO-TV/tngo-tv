@@ -42,7 +42,7 @@ export default async function CalendarPage() {
   return (
     <main id="main-content" className="calendarPage tv-surface tv-surface-light">
       <CalendarSchema events={d1Events} />
-      <section className="border-b border-tv-line py-10 lg:py-14">
+      <section className="tv-bleedContainer border-b border-tv-line py-10 lg:py-14">
         <div className="tv-container">
           <CalendarShowcase mode="page" />
 

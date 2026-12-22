@@ -62,7 +62,7 @@ export default function ShopFflGuidePage() {
             <h1 className="si-h1">How buying works</h1>
             <p className="si-lede">
               Gear ships to you. Firearms ship to a licensed dealer near you, who completes the
-              background check and hands them over. The store is not taking orders yet.
+              background check and handles the transfer.
             </p>
 
             <nav className="si-pillNav" aria-label="Browse store collections">

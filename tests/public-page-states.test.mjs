@@ -170,8 +170,12 @@ const placecard = await load("app/home-sections/placecard.tsx", {
   ...(await load("lib/domain/media-placeholders.ts")),
 });
 const academyLayout = await load("lib/domain/academy-layout.ts");
+const carousel = await load("app/ui/use-card-carousel.ts");
+const glyph = await load("app/ui/glyph.tsx");
 const loadHomeView = (viewport) =>
   load("app/homepage-view.tsx", {
+    ...carousel,
+    ...glyph,
     ...hooks,
     useViewport: () => viewport,
     Link: NextLink,
@@ -334,6 +338,7 @@ test("Homepage empty database renders every redesigned broadcast section cleanly
   assert.doesNotMatch(html, /homeFlaresEditorial|homeFlaresRail|Stories \(Still preview\)/);
   assert.doesNotMatch(html, /For a Like|For a dud|Save for later/);
   assert.match(html, /Open TNGO Social/);
+  assert.doesNotMatch(html, /TNGO NEWSROOM/);
   assert.match(html, /Sign up from 1 February 2027/);
   assert.ok(html.includes('href="/watch"'));
   assert.match(html, /Approved Brand Channels will appear here when published/);

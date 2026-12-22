@@ -334,11 +334,11 @@ export function DealerMapClient({
               ) : (
                 <div className="dm-emptyBox">
                   <h2 className="dm-emptyTitle">
-                    {totalActive === 0 ? "The dealer list is not loaded yet" : "No dealers match"}
+                    {totalActive === 0 ? "Find a dealer in your state" : "No dealers match"}
                   </h2>
                   <p className="dm-emptyCopy">
                     {totalActive === 0
-                      ? "Dealers will be listed here before the store opens. You can already see how pickup works in your state."
+                      ? "Select your state to review pickup requirements. Contact your local dealer to confirm transfer fees and hours."
                       : "Clear the state, or try a ZIP code or nearby city."}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-3">

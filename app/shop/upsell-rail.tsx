@@ -96,7 +96,7 @@ export function UpsellRail({
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 className="mt-1 text-xl font-extrabold tracking-tight text-[#111315]">
+          <h3 className="mt-1 text-xl font-bold tracking-tight text-[#111315]">
             {upsell.headline}
           </h3>
           {upsell.subheadline ? (
@@ -131,7 +131,7 @@ export function UpsellRail({
                 {product.title}
               </Link>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <span className="text-sm font-extrabold text-[#111315]">
+                <span className="text-sm font-bold text-[#111315]">
                   {shopMoney(product.price_minor, product.currency)}
                 </span>
                 <button

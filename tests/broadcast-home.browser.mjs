@@ -188,9 +188,13 @@ try {
         4,
       );
     await page.getByRole("button", { name: "Next event", exact: true }).click();
-    await page.waitForFunction(
-      () => document.querySelector(".calShow-highlightRail").scrollLeft > 0,
-    );
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".calShow-highlightRail");
+      return (
+        el.firstElementChild.inert &&
+        Math.abs(el.children[1].getBoundingClientRect().left - el.getBoundingClientRect().left) < 1
+      );
+    });
     const artworkAxe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
@@ -240,8 +244,8 @@ try {
           return (
             img.complete &&
             img.naturalWidth > 0 &&
-            r.height >= 30 &&
-            r.height <= 45 &&
+            r.height >= 40 &&
+            r.height <= 55 &&
             getComputedStyle(img).objectFit === "contain"
           );
         }),
@@ -269,7 +273,7 @@ try {
     await page.waitForURL(worker.origin + "/contact");
     await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
     assert.equal(await page.evaluate(async () => (await fetch("/contact")).status), 200);
-    for (const name of ["Support", "Advertise", "Pro Squad", "Inquiries"])
+    for (const name of ["Support", "Advertise", "Pro Squad", "Brands and instructors"])
       assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
     await page.screenshot({ path: `${out}/contact-${width}.png`, fullPage: true });
     await checkPage(page, "/contact", width, errors);

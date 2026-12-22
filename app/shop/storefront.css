@@ -5,6 +5,9 @@
 .storeTheme,
 .storePage {
   color-scheme: light;
+  font-family: var(--body);
+  font-synthesis: none;
+  letter-spacing: normal;
   --st-canvas: #ffffff;
   --st-white: #ffffff;
   --st-stone: #f6f7f8;

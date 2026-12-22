@@ -33,3 +33,23 @@ test("store sources exclude retired colors, glow effects, monospace and CMS inst
     }
   }
 });
+
+test("store copy uses present tense and the installed Barlow weights, without glow effects", async () => {
+  const sources = (await readdir(shop, { recursive: true }))
+    .filter((name) => /\.(css|tsx)$/.test(name))
+    .map((name) => path.join(shop, name));
+  sources.push("lib/domain/shop-cms.ts", "lib/domain/shop-state-journey.ts");
+  for (const file of sources) {
+    const code = (await readFile(file, "utf8")).replace(/\s+/g, " ");
+    assert.doesNotMatch(
+      code,
+      /not taking orders|not (?:yet )?(?:open|live|operating)|we plan to make|store will sell|nothing is on sale|store opens|not on sale|has not opened|goes on sale/i,
+      file,
+    );
+    assert.doesNotMatch(
+      code,
+      /font(?:-weight)?: [89]00|font-(?:black|extrabold)|text-shadow: (?!none)|drop-shadow\(|shadow-(?:sm|md|lg|xl|2xl)\b/,
+      file,
+    );
+  }
+});

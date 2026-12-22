@@ -1,5 +1,6 @@
 .shopShell {
   color-scheme: light;
+  font-synthesis: none;
   accent-color: #111315;
   --page: #ffffff;
   --deep: #f6f7f8;
@@ -34,7 +35,7 @@
   width: 100%;
 }
 .shopContent h1 {
-  font: 800 48px/1.05 var(--body);
+  font: 700 48px/1.05 var(--body);
   letter-spacing: -1.5px;
   margin: 0;
   overflow-wrap: anywhere;

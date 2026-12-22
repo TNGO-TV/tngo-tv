@@ -405,3 +405,39 @@ textarea.tv-input {
 .tv-surface-light .tv-panel {
   border: 0;
 }
+
+/* A fixed window on the cards. Buttons, touch and keyboard move the cards themselves. */
+.tv-cardRow {
+  --card-gap: 20px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: var(--card-gap);
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.tv-cardRow > * {
+  min-width: 0;
+  translate: calc(-1 * var(--first-card, 0) * (100% + var(--card-gap))) 0;
+}
+.tv-cardRow > :focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 600px) {
+  .tv-cardRow {
+    grid-auto-columns: calc((100% - var(--card-gap)) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .tv-cardRow {
+    grid-auto-columns: calc((100% - 3 * var(--card-gap)) / 4);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tv-cardRow > * {
+    transition: translate 260ms ease;
+  }
+}
+.tv-bleedContainer {
+  container-type: inline-size;
+}
