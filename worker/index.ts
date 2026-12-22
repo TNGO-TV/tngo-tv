@@ -1,4 +1,5 @@
 import { logError } from "../lib/server/log";
+import { appLinkResponse } from "../lib/domain/app-links";
 import {
   embedClient,
   embedFollowUp,
@@ -102,6 +103,8 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     request = stripIdentityHeaders(request);
     const url = new URL(request.url);
+    const appLinks = appLinkResponse(request);
+    if (appLinks) return appLinks;
     if (url.hostname === "shop.tngo.tv") {
       if (url.pathname === "/" || url.pathname === "") {
         url.pathname = "/shop";

@@ -71,31 +71,53 @@ jobs:
           </manifest>
           XML
 
-      - name: Generate preview release signing keystore
+      # One key for every build, so a new build installs over the last one and tngo.tv links can name it
+      # (lib/domain/app-links.ts). Without the two secrets the build still runs, signed with a throwaway key.
+      - name: Prepare the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TNGO_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.TNGO_ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          keytool -genkeypair -v \
-            -storetype PKCS12 \
-            -keystore "$RUNNER_TEMP/tngo-preview.keystore" \
-            -alias tngo \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass tngopreview \
-            -keypass tngopreview \
-            -dname "CN=TNGO TV,O=The Tactical Nation Inc,C=US"
+          umask 077
+          store="$RUNNER_TEMP/tngo-signing.keystore"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$store"
+            password="$KEYSTORE_PASSWORD"
+          else
+            echo "::warning::TNGO_ANDROID_KEYSTORE_BASE64 and TNGO_ANDROID_KEYSTORE_PASSWORD are not set. This build uses a throwaway key, so it cannot update an installed app."
+            password="$(openssl rand -hex 20)"
+            echo "::add-mask::$password"
+            keytool -genkeypair -storetype PKCS12 -keystore "$store" -alias tngo \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$password" -keypass "$password" \
+              -dname "CN=TNGO TV,O=The Tactical Nation Inc,C=US"
+          fi
+          printf '%s' "$password" > "$RUNNER_TEMP/tngo-signing.password"
+          fingerprint="$(keytool -list -v -keystore "$store" -alias tngo -storepass "$password" | sed -n 's/^.*SHA256: //p')"
+          test -n "$fingerprint"
+          echo "Signing certificate SHA-256: $fingerprint"
+          if [ -n "$KEYSTORE_BASE64" ] && ! grep -qF "$fingerprint" lib/domain/app-links.ts; then
+            echo "::error::lib/domain/app-links.ts does not list this certificate, so invitation links would not open the app."
+            exit 1
+          fi
 
-      - name: Assemble preview-signed APK and app bundle
+      - name: Assemble signed APK and app bundle
         working-directory: mobile/android
         run: |
           chmod +x gradlew
+          password="$(cat "$RUNNER_TEMP/tngo-signing.password")"
           signing=(
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tngo-preview.keystore"
-            -Pandroid.injected.signing.store.password=tngopreview
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tngo-signing.keystore"
+            -Pandroid.injected.signing.store.password="$password"
             -Pandroid.injected.signing.key.alias=tngo
-            -Pandroid.injected.signing.key.password=tngopreview
+            -Pandroid.injected.signing.key.password="$password"
           )
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 "${signing[@]}" --no-daemon
           ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 "${signing[@]}" --no-daemon
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tngo-signing.keystore" "$RUNNER_TEMP/tngo-signing.password"
 
       - name: Verify both Android archives
         run: |

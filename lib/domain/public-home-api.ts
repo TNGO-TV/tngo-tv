@@ -1,4 +1,5 @@
-import { eventHasImage, validDate, type CalendarEvent } from "./calendar";
+import { eventHasImage, validDate } from "./calendar";
+import type { ScheduledCalendarEvent } from "./calendar-schedule";
 import {
   localOrHttps,
   publicTitle,
@@ -30,8 +31,15 @@ export type PublicCalendarEvent = {
   imageWidth: number | null;
   imageHeight: number | null;
   link: string;
+  /** The organizer or series that runs the event. */
+  organizer: string;
+  organizerLogo: string | null;
+  /** The organizer's own wording for the dates, such as "Jan 8–10, 2027". */
+  dates: string;
+  /** The organizer's own status or level, such as "Tier 2 Regional". */
+  level: string;
 };
-export function publicCalendarEvent(event: CalendarEvent): PublicCalendarEvent | null {
+export function publicCalendarEvent(event: ScheduledCalendarEvent): PublicCalendarEvent | null {
   if (event.published !== 1 || !publicTitle(event.name) || !validDate(event.date)) return null;
   const image = eventHasImage(event);
   return {
@@ -44,5 +52,10 @@ export function publicCalendarEvent(event: CalendarEvent): PublicCalendarEvent |
     imageWidth: image ? event.imageWidth : null,
     imageHeight: image ? event.imageHeight : null,
     link: event.link && localOrHttps(event.link) ? event.link : "",
+    organizer: event.organizerName ?? "",
+    organizerLogo:
+      event.organizerLogo && localOrHttps(event.organizerLogo) ? event.organizerLogo : null,
+    dates: event.dates ?? "",
+    level: event.level ?? "",
   };
 }
