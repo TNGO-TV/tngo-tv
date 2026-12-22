@@ -1,0 +1,4 @@
+# Two lines of a public dependency list. Gitleaks reads the crate name
+# "libcrux-secrets" as a key and the crate name on the next line as its value.
+crypto/chat-core/Cargo.lock:generic-api-key:1188
+crypto/chat-core/Cargo.lock:generic-api-key:1202
