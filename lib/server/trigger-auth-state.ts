@@ -1,6 +1,8 @@
 import type { TriggerWebEnvironment } from "./trigger-web-auth";
 const encoder = new TextEncoder();
-const SESSION_TTL = 60 * 60_000;
+const SESSION_TTL = 30 * 24 * 60 * 60_000;
+/** How long one request may hold the right to renew a session before another may try. */
+const LEASE_TTL = 20_000;
 function b64(bytes: Uint8Array) {
   return btoa(String.fromCharCode(...bytes))
     .replace(/=/g, "")
@@ -52,8 +54,20 @@ export class TriggerAuthState {
         ),
       );
       await this.ctx.storage.put("record", { expiresAt, nonce: b64(nonce), data: b64(data) });
+      await this.ctx.storage.delete("lease");
       await this.ctx.storage.setAlarm(expiresAt);
       return new Response(null, { status: 204 });
+    }
+    // One renewal at a time: the issuer retires a refresh token when it is used, so two requests that
+    // renew together would sign the member out.
+    if (request.method === "PATCH") {
+      const taken = await this.ctx.storage.transaction(async (txn) => {
+        if (!(await txn.get("record"))) return null;
+        if (((await txn.get<number>("lease")) ?? 0) > Date.now()) return false;
+        await txn.put("lease", Date.now() + LEASE_TTL);
+        return true;
+      });
+      return new Response(null, { status: taken === null ? 404 : taken ? 204 : 409 });
     }
     if (!["GET", "POST"].includes(request.method)) return new Response(null, { status: 405 });
     const record = await this.ctx.storage.transaction(async (txn) => {

@@ -6,6 +6,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tarfile
 import time
 import urllib.request
@@ -255,14 +256,22 @@ def verify_hosted_restore(sql, restored, acquisition):
     return verify_restore(sql, restored)
 
 
+NAMES = ('TNGO_BACKUP_CLOUDFLARE_API_TOKEN', 'TNGO_BACKUP_ACCOUNT_ID', 'TNGO_BACKUP_DATABASE_ID',
+         'TNGO_BACKUP_DATABASE_NAME', 'TNGO_BACKUP_GPG_PUBLIC_KEY', 'TNGO_BACKUP_GPG_RECIPIENT',
+         'TNGO_BACKUP_S3_ENDPOINT', 'TNGO_BACKUP_S3_BUCKET', 'TNGO_BACKUP_S3_ACCESS_KEY_ID',
+         'TNGO_BACKUP_S3_SECRET_ACCESS_KEY')
+
+
+def not_ready(env):
+    """The names, never the values, of the settings that stop a backup."""
+    off = [] if env.get('TNGO_BACKUP_SCHEDULE_ENABLED') == 'true' else ['TNGO_BACKUP_SCHEDULE_ENABLED (must be true)']
+    return off + [name for name in NAMES if not env.get(name)]
+
+
 def settings(env):
     if env.get('TNGO_BACKUP_SCHEDULE_ENABLED') != 'true':
         raise RuntimeError('Hosted backups are disabled')
-    names = ('TNGO_BACKUP_CLOUDFLARE_API_TOKEN', 'TNGO_BACKUP_ACCOUNT_ID', 'TNGO_BACKUP_DATABASE_ID',
-             'TNGO_BACKUP_DATABASE_NAME', 'TNGO_BACKUP_GPG_PUBLIC_KEY', 'TNGO_BACKUP_GPG_RECIPIENT',
-             'TNGO_BACKUP_S3_ENDPOINT', 'TNGO_BACKUP_S3_BUCKET', 'TNGO_BACKUP_S3_ACCESS_KEY_ID',
-             'TNGO_BACKUP_S3_SECRET_ACCESS_KEY')
-    if any(not env.get(name) for name in names):
+    if any(not env.get(name) for name in NAMES):
         raise RuntimeError('Required backup settings are missing')
     if not re.fullmatch(r'[a-fA-F0-9]{32}', env['TNGO_BACKUP_ACCOUNT_ID']) or not re.fullmatch(r'[a-fA-F0-9-]{36}', env['TNGO_BACKUP_DATABASE_ID']):
         raise RuntimeError('Invalid backup source identity')
@@ -273,7 +282,7 @@ def settings(env):
         raise RuntimeError('Invalid backup bucket')
     if not re.fullmatch(r'[A-Fa-f0-9]{40,64}',env['TNGO_BACKUP_GPG_RECIPIENT']):
         raise RuntimeError('Use the exact backup encryption-key fingerprint')
-    return {name:env[name] for name in names}
+    return {name:env[name] for name in NAMES}
 
 
 def run_backup(env=os.environ, runner=checked, *, opener=None, clock=time.monotonic, sleep=time.sleep):
@@ -319,6 +328,12 @@ def run_backup(env=os.environ, runner=checked, *, opener=None, clock=time.monoto
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--check']:
+        missing = not_ready(os.environ)
+        if missing:
+            raise SystemExit('::error title=No backup was made::Missing settings: ' + ', '.join(missing))
+        print('Every backup setting is present.')
+        raise SystemExit(0)
     try:
         print(json.dumps(run_backup()))
     except Exception:
