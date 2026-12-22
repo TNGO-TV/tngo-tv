@@ -1,4 +1,24 @@
-# Encrypted native D1 backups — default-off
+# D1 backups
+
+## The nightly copy (live since 22 Dec 2026)
+
+Cloudflare Worker `tngo-backup`, code in `ops/d1-backup`, runs at 09:17 UTC. The owner chose Cloudflare on
+22 Dec 2026.
+
+- It copies every table of `tngo-tv` in one transaction, through its own database binding. No Cloudflare key exists for it.
+- The copy is encrypted before it is stored in the private bucket `tngo-backups`. The Worker holds only the
+  public half of the key. The private half is on Server A, `/opt/tngo-backup-key`, and nowhere else.
+- Nobody can delete a copy for 30 days (bucket lock). Copies are deleted after 35 days.
+- `status/latest.json` in the bucket says when the last copy was made, or the code of what failed.
+- It holds the database only: not the films and pictures in the `tngo-tv` bucket.
+
+To restore: fetch a copy, open it on Server A with `ops/d1-backup/open.py`, check it with `verify_restore`
+from `scripts/security/d1-backup.py`, then load the SQL into a new D1 database. Never load it over the live one.
+D1's own Time Travel is the quicker way back for a recent mistake.
+
+Everything below describes the older GitHub workflow. Its settings were never made; it runs by hand only.
+
+# The GitHub workflow — default-off
 
 Keep `TNGO_BACKUP_SCHEDULE_ENABLED` absent/false until configuration and an
 independent hosted recovery drill are approved. The current schema contains
@@ -9,8 +29,8 @@ No production export or provider settings were used to validate this candidate.
 
 The dedicated `d1-backup.yml` workflow performs only a D1 export and an encrypted
 backup upload. It does not enable the legacy release workflow, apply migrations,
-change Worker settings, or deploy. Its schedule runs at 03:17 UTC; manual dispatch
-uses the same steps and is restricted to the repository default branch.
+change Worker settings, or deploy. It has no schedule; manual dispatch
+is restricted to the repository default branch.
 
 It remains inactive until the owner sets `TNGO_BACKUP_SCHEDULE_ENABLED=true` and
 configures the `backups` GitHub environment. No hosted settings are changed by the
