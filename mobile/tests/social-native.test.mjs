@@ -617,7 +617,8 @@ test("Story rings reject duplicated identities without widening existing message
       }),
     { code: "INVALID_RESPONSE" },
   );
-  assert.equal(socialPathAllowed("/api/social/messages/profile_1", true, "POST"), true);
-  assert.equal(socialPathAllowed("/api/social/messages/profile_1", false, "GET"), true);
-  assert.equal(socialPathAllowed("/api/social/messages/profile_1/admin", true, "POST"), false);
+  // Only who may be messaged. Chats go through their own encrypted route.
+  assert.equal(socialPathAllowed("/api/social/messages", false, "GET"), true);
+  assert.equal(socialPathAllowed("/api/social/messages/profile_1", true, "POST"), false);
+  assert.equal(socialPathAllowed("/api/social/messages/profile_1", false, "GET"), false);
 });
