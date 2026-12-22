@@ -21,8 +21,15 @@ curl --silent --show-error --fail --cacert "$cert" --resolve "tngo.tv:443:$host"
 
 emulator -avd journeys -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
   -dns-server "$host" > "$out/emulator.log" 2>&1 &
-adb wait-for-device
-timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+phone=$!
+booted=
+for _ in $(seq 150); do
+  kill -0 "$phone" 2>/dev/null || break
+  [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+  sleep 2
+done
+[ -n "$booted" ] || { echo "::error::The emulator did not start"; tail -n 40 "$out/emulator.log"; exit 1; }
+echo "Emulator started"
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
@@ -33,7 +40,8 @@ failed=0
 run() {
   local name="$1"
   shift
-  (cd "$out" && maestro test -e ISOLATED_FIXTURE=true --format junit --output "$name.xml" \
+  echo "Journey: $name"
+  (cd "$out" && timeout 720 maestro test -e ISOLATED_FIXTURE=true --format junit --output "$name.xml" \
     --debug-output "$out/$name" "$@") || { echo "::error::Journey failed: $name"; failed=1; }
 }
 flows="$PWD/mobile/e2e/maestro"
@@ -48,7 +56,7 @@ adb emu network speed full
 adb emu network delay none
 # Thousands of random taps and swipes inside the app. It stops on the first crash or freeze.
 adb shell am force-stop tv.tngo.app
-adb shell monkey -p tv.tngo.app -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 5000 \
+timeout 900 adb shell monkey -p tv.tngo.app -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 5000 \
   > "$out/random-taps.log" 2>&1 || { echo "::error::The app crashed or froze under random taps"; failed=1; }
 tail -n 5 "$out/random-taps.log"
 adb logcat -d > "$out/device.log"

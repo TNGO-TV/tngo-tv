@@ -21,6 +21,8 @@ jobs:
     env:
       EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
       EXPO_PUBLIC_TRIGGER_NATIVE_READY: "false"
+      # avdmanager and the emulator otherwise look in different folders on this runner.
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
       - uses: actions/checkout@v4
 
@@ -44,8 +46,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends dnsmasq-base
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
+          mkdir -p "$ANDROID_AVD_HOME"
           yes | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd --name journeys --package "$image" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx journeys
+          "$ANDROID_HOME/emulator/emulator" -accel-check
           curl --fail --silent --show-error --location --retry 3 --proto '=https' \
             https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip --output "$RUNNER_TEMP/maestro.zip"
           sha256sum "$RUNNER_TEMP/maestro.zip"
