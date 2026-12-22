@@ -10,7 +10,7 @@ import {
 import {
   vaultExecutiveContact,
   purgeExecutiveContact,
-  validateVaultContactInput,
+  normalizeE164Phone,
   type ExecutiveVaultEnvironment,
   type VaultContactInput,
 } from "./executive-contact-vault";
@@ -445,7 +445,7 @@ async function beginFlow(
     response_type: "code",
     client_id: env.TRIGGER_CUSTOMER_CLIENT_ID!,
     redirect_uri: `${origin}/api/auth/callback`,
-    scope: triggerSignInScope(configuration(env).orgId),
+    scope: triggerSignInScope(configuration(env).orgId, Boolean(contact)),
     state: flow.state,
     nonce: flow.nonce,
     code_challenge: await digest(flow.verifier),
@@ -485,25 +485,23 @@ export async function handleTriggerAuth(
       const input = await readBoundedJson<{
         returnTo?: string;
         mode?: string;
-        emailAddress?: string;
         phoneNumber?: string;
-        firstName?: string;
-        lastName?: string;
         commsTermsAccepted?: boolean;
         commsTermsVersion?: string;
       }>(request, 4096);
       let contact: Flow["contact"];
       if (input.mode === "sign-up") {
+        // The name and email address are typed once, on the sign-in page, and arrive confirmed.
+        const phoneNumber = normalizeE164Phone(input.phoneNumber);
+        if (input.commsTermsAccepted !== true)
+          throw new TriggerAuthError("VAULT_CONSENT_REQUIRED", 400);
+        if (!phoneNumber) throw new TriggerAuthError("VAULT_INVALID_PHONE", 400);
         contact = {
-          accountUserId: "trigger:pending",
-          email: input.emailAddress,
-          phoneNumber: input.phoneNumber,
-          displayName: [input.firstName, input.lastName].filter(Boolean).join(" "),
-          commsTermsAccepted: input.commsTermsAccepted,
+          phoneNumber,
+          commsTermsAccepted: true,
           commsTermsVersion: input.commsTermsVersion,
           source: "web",
         };
-        validateVaultContactInput(contact);
         if (input.commsTermsVersion !== "2026-12-20")
           throw new TriggerAuthError("CONSENT_VERSION_INVALID", 400);
         if (!env.TNGO_VAULT_URL || !env.TNGO_VAULT_INGEST_TOKEN)
@@ -588,12 +586,19 @@ export async function handleTriggerAuth(
         tokens.token_type?.toLowerCase() !== "bearer"
       )
         throw new TriggerAuthError("AUTH_TOKEN_INVALID", 401);
-      if (flow.contact)
+      if (flow.contact) {
+        if (!identity.confirmedEmail) throw new TriggerAuthError("AUTH_EMAIL_MISSING");
         await vaultExecutiveContact(
           env,
-          { ...flow.contact, accountUserId: identity.user.accountUserId },
+          {
+            ...flow.contact,
+            accountUserId: identity.user.accountUserId,
+            email: identity.confirmedEmail,
+            displayName: identity.user.fullName,
+          },
           (input, init) => fetchImpl(input, { ...init, redirect: "manual" }),
         );
+      }
       const accessExp = access.expiresAt;
       if (Math.min(identity.expiresAt, accessExp) <= Date.now())
         throw new TriggerAuthError("AUTH_TOKEN_EXPIRED", 401);

@@ -48,35 +48,19 @@ async function harness(submitContact) {
   return { render, submit, assigned };
 }
 const account = {
-  email: "member@example.test",
-  password: "fixture",
-  confirm: "fixture",
   phoneNumber: "+12025550123",
   terms: "on",
 };
 
-test("sign up asks for a first and a last name and sends both", async () => {
+test("sign up sends only the phone number and consent; the sign-in page asks for the name", async () => {
   const created = [];
   const flow = await harness(async (details) => {
     created.push(details);
     return Response.json({ url: "https://issuer.fixture.invalid/authorize" });
   });
-  for (const names of [
-    {},
-    { firstName: "Ada" },
-    { lastName: "Fixture" },
-    { firstName: " ", lastName: "Fixture" },
-  ]) {
-    await flow.submit({ ...names, ...account });
-    assert.equal(flow.render().error, "Enter your first and last name.");
-  }
-  assert.equal(created.length, 0, "nothing reaches the account provider without both names");
-  await flow.submit({ firstName: " Ada ", lastName: "Fixture", ...account });
+  await flow.submit(account);
   assert.deepEqual(created, [
     {
-      firstName: "Ada",
-      lastName: "Fixture",
-      emailAddress: "member@example.test",
       phoneNumber: "+12025550123",
       commsTermsAccepted: true,
       commsTermsVersion: "2026-12-20",
@@ -87,7 +71,7 @@ test("sign up asks for a first and a last name and sends both", async () => {
   assert.deepEqual(flow.assigned, ["https://issuer.fixture.invalid/authorize"]);
 });
 
-test("incomplete issuer setup never claims verification or completion and retry retains required names", async () => {
+test("incomplete issuer setup never claims verification or completion and retry sends the same details", async () => {
   let available = false;
   const attempts = [];
   const flow = await harness(async (details) => {
@@ -96,13 +80,12 @@ test("incomplete issuer setup never claims verification or completion and retry 
       ? Response.json({ url: "https://issuer.fixture.invalid/authorize" })
       : Response.json({ error: "ACCOUNT_DETAILS_INCOMPLETE" }, { status: 400 });
   });
-  const input = { firstName: "Ada", lastName: "Fixture", ...account };
-  await flow.submit(input);
+  await flow.submit(account);
   assert.match(flow.render().error, /Account setup could not start/);
   assert.doesNotMatch(flow.render().error, /incorrect code|verified|complete account/i);
   assert.deepEqual(flow.assigned, []);
   available = true;
-  await flow.submit(input);
+  await flow.submit(account);
   assert.equal(flow.render().error, "");
   assert.deepEqual(attempts[1], attempts[0]);
   assert.deepEqual(flow.assigned, ["https://issuer.fixture.invalid/authorize"]);

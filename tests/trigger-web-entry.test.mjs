@@ -87,11 +87,9 @@ test(
       page.on("pageerror", (error) => errors.push(error.message));
       const response = await page.goto("https://tngo.tv/sign-up?return_to=%2Finvite%2Faccept");
       assert.equal(response.status(), 200);
-      await page.getByLabel("First name", { exact: true }).fill("Entry");
-      await page.getByLabel("Last name", { exact: true }).fill("Fixture");
-      await page.getByLabel("Email address", { exact: true }).fill("entry@fixture.invalid");
+      assert.equal(await page.locator('input[name="email"], input[name$="Name"]').count(), 0);
       await page.getByRole("textbox", { name: /^Contact Phone Number/ }).fill("+12025550123");
-      const submit = page.getByRole("button", { name: "Continue to Trigger" });
+      const submit = page.getByRole("button", { name: "Continue", exact: true });
       assert.equal(await submit.isDisabled(), true);
       await page.locator('input[name="terms"]').check();
       await submit.waitFor({ state: "visible" });
@@ -104,12 +102,12 @@ test(
       await submit.click();
       await page.waitForURL((url) => url.origin === issuer);
       assert.equal(navigations.length, 1);
-      assert.doesNotMatch(navigations[0], /entry%40|entry@|12025550123|Fixture/);
+      assert.doesNotMatch(navigations[0], /12025550123/);
       const state = new URL(navigations[0]);
       assert.equal(state.searchParams.get("code_challenge_method"), "S256");
       assert.equal(state.searchParams.get("redirect_uri"), "https://tngo.tv/api/auth/callback");
       const storage = await context.storageState();
-      assert.doesNotMatch(JSON.stringify(storage), /entry@fixture|12025550123/);
+      assert.doesNotMatch(JSON.stringify(storage), /12025550123/);
       assert.deepEqual(errors, []);
       await context.close();
     }

@@ -141,9 +141,6 @@ test("a signed-out invite survives sign-up and email verification and returns to
   await render().submit({
     preventDefault() {},
     currentTarget: {
-      firstName: "Ada",
-      lastName: "Fixture",
-      email: "invitee@example.test",
       phoneNumber: "+12025550123",
       terms: "on",
     },
@@ -152,9 +149,6 @@ test("a signed-out invite survives sign-up and email verification and returns to
     {
       mode: "sign-up",
       returnTo: "/invite/accept",
-      firstName: "Ada",
-      lastName: "Fixture",
-      emailAddress: "invitee@example.test",
       phoneNumber: "+12025550123",
       commsTermsAccepted: true,
       commsTermsVersion: "2026-12-20",
@@ -163,7 +157,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
   assert.equal(assigned.mock.calls.length, 1);
   const authUrl = assigned.mock.calls[0].arguments[0];
   assert.equal(new URL(authUrl).origin, identity.issuer.issuer);
-  assert.doesNotMatch(authUrl, /invitee|example.test|12025550123/);
+  assert.doesNotMatch(authUrl, /tngo\.test|12025550123/);
   const callback = identity.issuer.authorize(authUrl, "user_invitee");
   const complete = await identity.auth.handleTriggerAuth(
     new Request(callback, { headers: { cookie: flowCookie } }),
@@ -174,7 +168,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
   assert.equal(complete.headers.get("location"), "/invite/accept");
   assert.equal(vaults.length, 1);
   assert.equal(vaults[0].accountUserId, "trigger:user_invitee");
-  assert.equal(vaults[0].email, "invitee@example.test");
+  assert.equal(vaults[0].email, "user_invitee@tngo.test");
   assert.equal(vaults[0].phoneNumber, "+12025550123");
   assert.equal(vaults[0].termsAccepted, true);
 });
