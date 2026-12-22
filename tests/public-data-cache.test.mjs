@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "./helpers/studios-fixture.mjs";
 const { cachedPublicData, publicDataRequest } = await load("worker/public-data-cache.ts");
+const { routeAccess } = await import("../lib/domain/access.ts").catch(() =>
+  load("lib/domain/access.ts", { PAYWALL_ENFORCED: true }),
+);
 const ask = (path, headers = {}, method = "GET") =>
   new Request("https://tngo.tv" + path, { headers, method });
 function edge() {
@@ -138,4 +141,52 @@ test("failures and missing records are never kept, and a broken cache does not b
     ).json(),
     { ok: 2 },
   );
+});
+
+test("the paywall lets every visitor read what is shared, and the Worker asks it first", async () => {
+  for (const path of [
+    "/api/v1/homepage",
+    "/api/v1/news",
+    "/api/v1/calendar",
+    "/api/v1/calendar/a-match",
+    "/api/v1/channels/founding-brands",
+    "/api/mobile/v1/catalogue",
+    "/api/mobile/v1/squad",
+    "/api/mobile/v1/settings",
+    "/api/mobile/v1/brands/mdt",
+    "/api/mobile/v1/news/an-article",
+  ])
+    assert.equal(routeAccess(path, "GET"), "visitor", path);
+  const cache = edge();
+  const answer = async (level) => {
+    let gated = 0;
+    const { default: worker } = await load("worker/index.ts", {
+      ...(await load("lib/server/edge-signals.ts")),
+      PAYWALL_ENFORCED: true,
+      routeAccess: () => level,
+      isPublicPageRequest: () => false,
+      anonymousPageRequest: () => true,
+      caches: { default: cache },
+      applySecurityHeaders: () => {},
+      withPageRecovery: (_request, next) => next(),
+      NOT_FOUND_PAGE: "/not-found",
+      isDocumentRequest: () => false,
+      handleCustomerAuthentication: (_request, _env, next) => next(),
+      enforceRouteAccess: () => (gated++, level === "visitor" ? null : json({}, { status: 401 })),
+      ownerBackup: () => null,
+      handler: { fetch: async () => json({ ok: 1 }) },
+    });
+    const waiting = [];
+    const context = { waitUntil: (promise) => waiting.push(promise) };
+    const statuses = [];
+    for (let i = 0; i < 2; i++) {
+      statuses.push((await worker.fetch(ask("/api/v1/homepage"), {}, context)).status);
+      await Promise.all(waiting);
+    }
+    return { gated, statuses };
+  };
+  assert.deepEqual(await answer("visitor"), { gated: 1, statuses: [200, 200] });
+  assert.equal(cache.entries.size, 1);
+  // If the route ever stops being public, the kept copy is not used.
+  assert.deepEqual(await answer("member"), { gated: 2, statuses: [401, 401] });
 });
