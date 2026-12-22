@@ -75,7 +75,13 @@ try {
       mailDirectory: inbox,
       localStripe: stripe,
       localMux: mux,
-      bindings: { TNGO_VAULT_URL: "https://vault.t5.test", TNGO_VAULT_INGEST_TOKEN: vaultToken },
+      bindings: {
+        TNGO_VAULT_URL: "https://vault.t5.test",
+        TNGO_VAULT_INGEST_TOKEN: vaultToken,
+        TNGO_E2EE_ENABLED: "true",
+      },
+      exports: { ChatLog: { type: "durable-object", storage: "sqlite" } },
+      env: { CHAT_LOG: { type: "durable-object", worker: "", exportName: "ChatLog" } },
       outbound: async (request) => {
         const url = new URL(request.url);
         assert.equal(url.origin, "https://vault.t5.test");

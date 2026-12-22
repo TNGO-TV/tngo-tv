@@ -33,7 +33,10 @@ export async function interact(member, peer, owner, me, other, flareId, tag) {
   await follow(member, other.id);
   await follow(peer, me.id);
   await member.goto("/social/messages/" + encodeURIComponent(other.id));
-  await member.getByText("Legacy · Not encrypted", { exact: true }).waitFor();
+  await member.getByLabel("Message", { exact: true }).fill(tag);
+  await btn(member, "Send").click();
+  await peer.goto("/social/messages/" + encodeURIComponent(me.id));
+  await peer.getByRole("log").getByText(tag, { exact: true }).waitFor({ timeout: 30_000 });
   const legacyStatus = await member.evaluate(
     async ({ id, body }) => {
       const res = await fetch("/api/social/messages/" + encodeURIComponent(id), {
