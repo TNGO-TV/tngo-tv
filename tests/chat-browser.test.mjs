@@ -213,6 +213,8 @@ test("groups, event rooms, sharing a Flare, and unread chats on Social", async (
     .waitFor();
   await ben.getByRole("button", { name: /Range squad/ }).click();
   await log(ben).getByText("Squad only", { exact: true }).waitFor({ timeout: 20000 });
+  // You can't report yourself, so your own messages carry no Report control.
+  assert.equal(await log(ana).getByRole("button", { name: "Report" }).count(), 0);
   await button(ben, "Report").click();
   await ben.getByLabel("Share this message with TNGO").check();
   await button(ben, "Send report").click();

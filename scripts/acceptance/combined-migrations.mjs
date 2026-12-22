@@ -508,8 +508,8 @@ export async function rehearseCombinedInvitationMigrations() {
     assert.ok(
       /^\d{4}_/.test(name) &&
         (Number(name.slice(0, 4)) <= 159 ||
-          (Number(name.slice(0, 4)) >= 164 && Number(name.slice(0, 4)) <= 249)),
-      "Night-run migrations must use assigned ranges 0100–0159, 0164–0249",
+          (Number(name.slice(0, 4)) >= 164 && Number(name.slice(0, 4)) <= 299)),
+      "Night-run migrations must use assigned ranges 0100–0159, 0164–0299",
     );
   assert.deepEqual(
     journal.entries.map((entry) => entry.idx),
