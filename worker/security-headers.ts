@@ -14,7 +14,8 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'self'",
   "form-action 'self'",
   // App Router and Clerk inject inline scripts and styles. External scripts stay limited.
-  "script-src 'self' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com",
+  // 'wasm-unsafe-eval' lets the chat encryption run. It doesn't allow eval() of JavaScript.
+  "script-src 'self' 'wasm-unsafe-eval' blob: https://js.stripe.com https://*.js.stripe.com https://m.stripe.network https://challenges.cloudflare.com https://*.protect.clerk.com https://clerk.tngo.tv https://us-assets.i.posthog.com https://static.cloudflareinsights.com",
   "style-src 'self'",
   "style-src-attr 'unsafe-inline'",
   "font-src 'self' data:",

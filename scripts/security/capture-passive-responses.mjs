@@ -12,7 +12,7 @@ export const passivePaths = Object.freeze([
   "/sign-up",
   "/account/delete",
   "/api/auth/session",
-  "/api/social/e2ee",
+  "/api/social/chat",
   "/social/security",
   "/watch",
   "/social",

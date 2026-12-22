@@ -45,6 +45,8 @@ export type ChatSummary = ChatDetails & {
   state: "ready" | "waiting" | "confirm" | "joining" | "closed";
   preview: string;
   at: number;
+  /** Messages from others since this chat was last opened. */
+  unread: number;
   /** Profiles whose safety code was compared and still holds. */
   verified: string[];
   /** Profiles whose devices changed since the code was compared. */
@@ -69,6 +71,7 @@ type ChatRecord = {
   pages: number;
   preview: string;
   at: number;
+  unread: number;
   closed: boolean;
 };
 type Index = {
@@ -134,6 +137,11 @@ export function chatOutput(output: Uint8Array) {
   return { device: parts[0], chat: parts[1], result };
 }
 
+/** What a chat is called on this person's screen. */
+export function chatTitle(chat: ChatDetails, profile: string) {
+  if (chat.kind !== "dm") return chat.name;
+  return chat.members.find((member) => member.id !== profile)?.name ?? chat.name;
+}
 export function chatIdentity(chat: ChatDetails): ChatIdentity {
   return { chat: chat.id, generation: chat.generation, kind: chat.kind, owner: chat.owner };
 }
@@ -247,6 +255,7 @@ export function createChatClient(options: {
       w.writeJson(pageKey(chatId, page), list);
       record.preview = item.body;
       record.at = item.at;
+      if (item.kind === "text" && item.profile !== profile) record.unread++;
     }
   }
   async function patch(w: Work, chatId: string, id: string, change: Partial<ChatItem>) {
@@ -271,6 +280,12 @@ export function createChatClient(options: {
   });
 
   // ---- Who is who ----
+
+  /** Nobody else can read here yet, so messages wait. A public room doesn't
+   * wait: people come and go there. */
+  const alone = (record: ChatRecord) =>
+    record.details.kind !== "public" &&
+    !record.inGroup.some((device) => device.profile !== profile);
 
   const nameOf = (record: ChatRecord, who: string) =>
     who === profile
@@ -630,7 +645,7 @@ export function createChatClient(options: {
     while (record.outbox.length) {
       const next = record.outbox[0];
       if (record.generation !== chat.generation) return false;
-      if (!record.inGroup.some((device) => device.profile !== profile)) return false;
+      if (alone(record)) return false;
       if (blockedBy(w, record).length) return false;
       // Never seal a message for a device that shouldn't be there any more.
       if (minus(record.inGroup, record.details.devices).length) return true;
@@ -680,6 +695,7 @@ export function createChatClient(options: {
       pages: 0,
       preview: "",
       at: now(),
+      unread: 0,
       closed: false,
     });
     if (record.details.kind !== details.kind || record.details.owner !== details.owner)
@@ -805,7 +821,6 @@ export function createChatClient(options: {
   });
 
   function summary(w: Work, record: ChatRecord): ChatSummary {
-    const others = record.inGroup.some((device) => device.profile !== profile);
     const changed = blockedBy(w, record);
     return {
       ...record.details,
@@ -817,11 +832,12 @@ export function createChatClient(options: {
             : "joining"
           : changed.length
             ? "confirm"
-            : others
-              ? "ready"
-              : "waiting",
+            : alone(record)
+              ? "waiting"
+              : "ready",
       preview: record.preview,
       at: record.at,
+      unread: record.unread,
       verified: record.details.members
         .map((member) => member.id)
         .filter((who) => w.index.trust[who]?.verified && !w.index.trust[who].changed),
@@ -838,7 +854,7 @@ export function createChatClient(options: {
     return summary(w, known(w, chat.id));
   }
 
-  return {
+  const client = {
     close() {
       closed = true;
     },
@@ -922,9 +938,17 @@ export function createChatClient(options: {
         await ask(w, "remove", { chat: chatId });
         await syncAll(w);
       }),
-    /** Stores the message first, then sends it. It is never lost by a failure
-     * here: it stays in line and goes out with the next sync. */
-    send: (chatId: string, body: string, timer: ChatTimer = "off") =>
+    /** The chat is on screen, so nothing in it is new any more. */
+    read: (chatId: string) =>
+      work(async (w) => {
+        const record = known(w, chatId);
+        if (!record.unread) return;
+        record.unread = 0;
+        await w.save();
+      }),
+    /** Stores a message in line to be sent. It is never lost by a failure
+     * after this: it goes out with the next sync. */
+    write: (chatId: string, body: string, timer: ChatTimer = "off") =>
       work(async (w) => {
         const record = known(w, chatId),
           text = body.trim();
@@ -940,7 +964,7 @@ export function createChatClient(options: {
           id,
           text: JSON.stringify({ type: "text", body: text, createdAt: at, expiresAt }),
         });
-        const waiting = !record.inGroup.some((device) => device.profile !== profile);
+        const waiting = alone(record);
         await append(w, chatId, [
           {
             id,
@@ -953,7 +977,6 @@ export function createChatClient(options: {
           },
         ]);
         await w.save();
-        await syncAll(w, chatId);
       }),
     rooms: () =>
       work((w) =>
@@ -1005,6 +1028,13 @@ export function createChatClient(options: {
         await w.save();
         await syncAll(w);
       }),
+  };
+  return {
+    ...client,
+    async send(...message: Parameters<typeof client.write>) {
+      await client.write(...message);
+      await work((w) => syncAll(w, message[0]));
+    },
   };
 }
 export type ChatClient = ReturnType<typeof createChatClient>;

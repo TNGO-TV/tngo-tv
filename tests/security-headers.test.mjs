@@ -37,7 +37,9 @@ test("public pages get the security headers and keep stricter policies", () => {
   const csp = headers.get("content-security-policy");
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /font-src 'self'/);
-  assert.doesNotMatch(csp, /unsafe-eval/);
+  // WebAssembly runs the chat encryption. JavaScript eval stays forbidden.
+  assert.doesNotMatch(csp, /'unsafe-eval'/);
+  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' /);
   assert.doesNotMatch(csp, /cloudflarestream|videodelivery/);
   for (const host of requiredHosts) assert.ok(csp.includes(host), host);
   const directives = new Map(

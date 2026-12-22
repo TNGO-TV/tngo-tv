@@ -16,8 +16,7 @@ export const PRODUCTION = Object.freeze({
   r2: { binding: "BUCKET", bucket_name: "tngo-tv" },
   // Cloudflare Email Sending (owner, 8 Dec 2026). Only the site's own sender may use it.
   email: { name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] },
-  // Zero-access volatile E2EE relay (in-memory only, zero D1/SQL/KV persistence).
-  e2eeRelay: { name: "E2EE_RELAY", class_name: "EphemeralMessageRelay" },
+  // The first encrypted chat's relay. Unused, but its migration is part of the Worker's history.
   e2eeMigration: { tag: "v1-e2ee-relay", new_sqlite_classes: ["EphemeralMessageRelay"] },
   // Encrypted Trigger OIDC PKCE state and session token store (private DO binding only).
   triggerAuthState: { name: "TRIGGER_AUTH_STATE", class_name: "TriggerAuthState" },
@@ -25,6 +24,9 @@ export const PRODUCTION = Object.freeze({
     tag: "v2-trigger-auth-state",
     new_sqlite_classes: ["TriggerAuthState"],
   },
+  // Encrypted Social chat: holds each chat's sealed messages until every device has them.
+  chatLog: { name: "CHAT_LOG", class_name: "ChatLog" },
+  chatLogMigration: { tag: "v3-chat-log", new_sqlite_classes: ["ChatLog"] },
   compatibility_date: "2026-09-26",
   // Owner, 25 Nov 2026: run near D1 (WEUR). Set here because each deploy replaces dashboard settings.
   placement: { mode: "smart" },
@@ -56,20 +58,20 @@ export function toProductionConfig(config) {
   const vars = { ...(out.vars ?? {}), TNGO_E2EE_ENABLED: "true" };
   out.vars = vars;
   const doBindings = (out.durable_objects?.bindings ?? []).filter(
-    (b) => b.name !== PRODUCTION.e2eeRelay.name && b.name !== PRODUCTION.triggerAuthState.name,
+    (b) => b.name !== PRODUCTION.chatLog.name && b.name !== PRODUCTION.triggerAuthState.name,
   );
   out.durable_objects = {
     ...(out.durable_objects ?? {}),
-    bindings: [...doBindings, { ...PRODUCTION.e2eeRelay }, { ...PRODUCTION.triggerAuthState }],
+    bindings: [...doBindings, { ...PRODUCTION.triggerAuthState }, { ...PRODUCTION.chatLog }],
   };
-  const migrations = (out.migrations ?? []).filter(
-    (m) =>
-      m.tag !== PRODUCTION.e2eeMigration.tag && m.tag !== PRODUCTION.triggerAuthStateMigration.tag,
-  );
+  const history = [
+    PRODUCTION.e2eeMigration,
+    PRODUCTION.triggerAuthStateMigration,
+    PRODUCTION.chatLogMigration,
+  ];
   out.migrations = [
-    ...migrations,
-    structuredClone(PRODUCTION.e2eeMigration),
-    structuredClone(PRODUCTION.triggerAuthStateMigration),
+    ...(out.migrations ?? []).filter((m) => !history.some((known) => known.tag === m.tag)),
+    ...structuredClone(history),
   ];
   out.send_email = [
     ...(out.send_email ?? []).filter((b) => b.name !== PRODUCTION.email.name),
@@ -95,11 +97,11 @@ export function assertProduction(config) {
       JSON.stringify(PRODUCTION.email.allowed_sender_addresses)
   )
     throw new Error("EMAIL binding must allow only the TNGO sender");
-  const relay = (config.durable_objects?.bindings ?? []).find(
-    (b) => b.name === PRODUCTION.e2eeRelay.name,
+  const chatLog = (config.durable_objects?.bindings ?? []).find(
+    (b) => b.name === PRODUCTION.chatLog.name,
   );
-  if (!relay || relay.class_name !== PRODUCTION.e2eeRelay.class_name)
-    throw new Error("E2EE_RELAY Durable Object binding missing");
+  if (!chatLog || chatLog.class_name !== PRODUCTION.chatLog.class_name)
+    throw new Error("CHAT_LOG Durable Object binding missing");
   const authState = (config.durable_objects?.bindings ?? []).find(
     (b) => b.name === PRODUCTION.triggerAuthState.name,
   );

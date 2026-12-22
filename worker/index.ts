@@ -49,7 +49,7 @@ interface Env
   STRIPE_TEST_WEBHOOK_SECRET?: string;
   STRIPE_TEST_CHECKOUT_ENABLED?: string;
   TNGO_E2EE_ENABLED?: string;
-  E2EE_RELAY?: {
+  CHAT_LOG?: {
     getByName(name: string): { fetch(request: Request): Promise<Response> };
   };
   IMAGES: {
@@ -349,6 +349,7 @@ const worker = {
 };
 
 export { EphemeralMessageRelay } from "../lib/server/social-messages";
+export { ChatLog } from "../lib/server/chat-log";
 
 export default worker;
 
