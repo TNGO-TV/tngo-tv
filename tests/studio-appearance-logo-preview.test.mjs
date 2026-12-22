@@ -10,7 +10,8 @@ test("Appearance shows whole logos with a separate status and a square optional 
   t.after(() => worker.close());
   const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
-  const context = await browser.newContext();
+  // Going to #appearance glides down the page. Without the glide, a picture can't catch it halfway.
+  const context = await browser.newContext({ reducedMotion: "reduce" });
   t.after(() => context.close());
   await worker.configure(context, owner);
   const page = await context.newPage();
