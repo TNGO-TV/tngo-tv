@@ -198,7 +198,7 @@ test("native screen + real Expo AuthRequest + local issuer: consent, PKCE, token
     assert.equal(done, 1);
     assert.equal(requestURL.searchParams.get("code_challenge_method"), "S256");
     assert.equal(requestURL.searchParams.get("response_type"), "code");
-    assert.equal(requestURL.searchParams.get("prompt"), "login");
+    assert.equal(requestURL.searchParams.get("prompt"), "create");
     assert.equal(
       requestURL.searchParams.get("scope"),
       `openid offline_access urn:zitadel:iam:user:resourceowner urn:zitadel:iam:org:id:${f.config.orgId}`,
@@ -279,6 +279,7 @@ test("native screen + real Expo AuthRequest + local issuer: consent, PKCE, token
       await waitUntil(() => done === 2);
     });
     assert.equal(done, 2);
+    assert.equal(requestURL.searchParams.get("prompt"), "login");
     assert.equal(auth.isSignedIn, true);
     await act(async () => auth.signOut());
   } finally {

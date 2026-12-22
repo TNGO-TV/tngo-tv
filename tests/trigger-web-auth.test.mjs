@@ -62,6 +62,8 @@ async function fixture() {
   let nonce = "",
     claims = {},
     revocationFails = false,
+    refresh = null,
+    accessTtl = 3600,
     vaultFails = false;
   async function token(extra = {}) {
     const payload = {
@@ -100,11 +102,13 @@ async function fixture() {
         code_challenge_methods_supported: ["S256"],
       });
     if (String(url) === issuer + "/jwks") return Response.json({ keys: [jwk] });
+    if (String(url) === issuer + "/token" && options.body.get("grant_type") === "refresh_token")
+      return await refresh(options.body);
     if (String(url) === issuer + "/token")
       return Response.json({
         token_type: "Bearer",
         id_token: await token({ nonce, ...claims }),
-        access_token: await token(),
+        access_token: await token({ exp: Math.floor(Date.now() / 1000) + accessTtl }),
         refresh_token: "fixture-refresh-token",
       });
     if (String(url) === issuer + "/revoke")
@@ -154,6 +158,9 @@ async function fixture() {
     login,
     callback,
     fetchImpl,
+    token,
+    setRefresh: (v) => (refresh = v),
+    setAccessTtl: (v) => (accessTtl = v),
     setClaims: (v) => (claims = v),
     setRevocationFailure: (v) => (revocationFails = v),
     setVaultFailure: (v) => (vaultFails = v),
@@ -349,6 +356,64 @@ test("logout revokes access and refresh tokens; failed revocation denies local a
       .map((c) => c.options.body.get("token_type_hint")),
     ["refresh_token", "access_token"],
   );
+});
+test("a new member goes to the create-account page, a returning member to sign-in, with no contact in the address", async () => {
+  const f = await fixture();
+  assert.equal((await f.login(contact)).url.searchParams.get("prompt"), "create");
+  assert.equal((await f.login()).url.searchParams.get("prompt"), "login");
+});
+test("a member stays signed in after the 15-minute access token, with one renewal however many requests arrive", async () => {
+  const f = await fixture();
+  f.setAccessTtl(30);
+  const response = await f.callback(await f.login());
+  assert.match(response.headers.getSetCookie()[0], /Max-Age=(2592000|2591999);?/);
+  const cookie = sessionCookie(response);
+  let used = [];
+  f.setRefresh(async (body) => {
+    used.push(body.get("refresh_token"));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return Response.json({
+      token_type: "Bearer",
+      access_token: await f.token({ exp: Math.floor(Date.now() / 1000) + 900 }),
+      refresh_token: "fixture-refresh-token-2",
+    });
+  });
+  const read = () =>
+    f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env, f.fetchImpl);
+  const all = await Promise.all([read(), read(), read()]);
+  assert.deepEqual(
+    all.map((session) => session?.sub),
+    Array(3).fill("trigger:opaque-member"),
+  );
+  assert.deepEqual(used, ["fixture-refresh-token"]);
+  assert.ok(await read());
+  assert.equal(used.length, 1);
+});
+test("a refused renewal ends the session; an unreachable issuer does not", async () => {
+  const f = await fixture();
+  f.setAccessTtl(30);
+  const cookie = sessionCookie(await f.callback(await f.login()));
+  const read = () =>
+    f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env, f.fetchImpl);
+  f.setRefresh(async () => new Response(null, { status: 503 }));
+  assert.equal((await read())?.sub, "trigger:opaque-member");
+  for (const object of f.objects.values()) object.values.delete("lease");
+  f.setRefresh(async () => Response.json({ error: "invalid_grant" }, { status: 400 }));
+  assert.equal(await read(), null);
+  f.setRefresh(() => assert.fail("An ended session is not renewed"));
+  assert.equal(await read(), null);
+});
+test("a renewal that names another member or organization ends the session", async () => {
+  for (const claims of [{ sub: "someone-else" }, { org_id: "other" }]) {
+    const f = await fixture();
+    f.setAccessTtl(30);
+    const cookie = sessionCookie(await f.callback(await f.login()));
+    f.setRefresh(async () => Response.json({ access_token: await f.token(claims) }));
+    assert.equal(
+      await f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env, f.fetchImpl),
+      null,
+    );
+  }
 });
 test("missing binding and unconfirmed identity deletion never claim deletion", async () => {
   const f = await fixture();
