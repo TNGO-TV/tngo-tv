@@ -14,6 +14,7 @@ import {
   cachedPublicPage,
   isPublicPageRequest,
 } from "./public-page-cache";
+import { cachedPublicData, publicDataRequest } from "./public-data-cache";
 import { cachedWatch } from "./watch-cache";
 import { applySecurityHeaders } from "./security-headers";
 import { issueCsrfToken } from "../lib/server/csrf";
@@ -273,25 +274,27 @@ const worker = {
     const timing = publicPage ? publicPageTiming() : undefined;
     const response = embedOrigin
       ? await embedRequest.run({ client: embedFor! }, render)
-      : !publicPage || privatePage()
-        ? timing
-          ? await timing.measure("render", render)
-          : await render()
-        : cache && url.pathname === "/watch" && url.search
-          ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
-          : await cachedPublicPage(
-              request,
-              cache,
-              cacheBuild,
-              render,
-              waitUntil,
-              Date.now(),
-              env.DB,
-              typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
-                ? PUBLIC_REVISION_TTL_MS
-                : 0,
-              timing?.measure,
-            );
+      : publicDataRequest(request) && (!PAYWALL_ENFORCED || requiredLevel() === "visitor")
+        ? await cachedPublicData(request, cache, cacheBuild, render, waitUntil)
+        : !publicPage || privatePage()
+          ? timing
+            ? await timing.measure("render", render)
+            : await render()
+          : cache && url.pathname === "/watch" && url.search
+            ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
+            : await cachedPublicPage(
+                request,
+                cache,
+                cacheBuild,
+                render,
+                waitUntil,
+                Date.now(),
+                env.DB,
+                typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
+                  ? PUBLIC_REVISION_TTL_MS
+                  : 0,
+                timing?.measure,
+              );
     const headers = new Headers(response.headers);
     const contentType = headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (
