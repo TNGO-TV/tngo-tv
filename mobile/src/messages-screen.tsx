@@ -470,7 +470,7 @@ function MessagesExperience({
       style={{ width: width + 40, padding: 20, gap: 24, backgroundColor: colors.panel }}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <TngoMessagesIcon color={colors.olive} />
+        <TngoMessagesIcon color={colors.mark} />
         <Copy kind="h2" style={{ flex: 1 }}>
           Messages
         </Copy>
@@ -486,7 +486,7 @@ function MessagesExperience({
           onPress={() => setSheet("security")}
           style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
         >
-          <TngoE2eeLockIcon color={colors.olive} />
+          <TngoE2eeLockIcon color={colors.mark} />
         </Pressable>
       </View>
       <View
@@ -510,10 +510,10 @@ function MessagesExperience({
               justifyContent: "center",
               alignItems: "center",
               borderBottomWidth: tab === value ? 3 : 0,
-              borderColor: colors.olive,
+              borderColor: colors.mark,
             }}
           >
-            <Copy kind="nav" style={{ color: tab === value ? colors.olive : colors.muted }}>
+            <Copy kind="nav" style={{ color: tab === value ? colors.mark : colors.muted }}>
               {value}
             </Copy>
           </Pressable>
@@ -549,7 +549,7 @@ function MessagesExperience({
           <View style={{ gap: 12 }}>
             <Copy kind="h2">{group.name}</Copy>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              {group.kind !== "public" && <TngoE2eeLockIcon color={colors.olive} size={20} />}
+              {group.kind !== "public" && <TngoE2eeLockIcon color={colors.mark} size={20} />}
               <Copy kind="small">
                 {group.kind === "public" ? "Public Event Match Room" : "End-to-end encrypted"} ·{" "}
                 {group.members.length} members
@@ -700,16 +700,16 @@ function MessagesExperience({
                   }}
                 >
                   {g.kind === "dm" ? (
-                    <TngoMessagesIcon color={colors.olive} />
+                    <TngoMessagesIcon color={colors.mark} />
                   ) : (
-                    <TngoGroupSquadIcon color={colors.olive} />
+                    <TngoGroupSquadIcon color={colors.mark} />
                   )}
                   <View style={{ flex: 1, gap: 6 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                       <Copy kind="title" style={{ flex: 1 }}>
                         {g.name}
                       </Copy>
-                      <TngoE2eeLockIcon color={colors.olive} size={18} />
+                      <TngoE2eeLockIcon color={colors.mark} size={18} />
                     </View>
                     <Copy kind="small" muted lines={2}>
                       {last?.body || "No messages on this device"}
@@ -1067,7 +1067,7 @@ function MessagesExperience({
                   selectable
                   style={{
                     color: colors.text,
-                    fontFamily: "JetBrainsMono",
+                    fontFamily: "BarlowSemi",
                     fontSize: 14,
                     lineHeight: 22,
                   }}
@@ -1091,7 +1091,7 @@ function MessagesExperience({
                       selectable
                       style={{
                         color: colors.text,
-                        fontFamily: "JetBrainsMono",
+                        fontFamily: "BarlowSemi",
                         fontSize: 14,
                         lineHeight: 22,
                       }}
@@ -1355,7 +1355,7 @@ function MessageButton({
         paddingVertical: 10,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: selected ? colors.olive : colors.border,
+        borderColor: selected ? colors.mark : colors.border,
         backgroundColor: primary ? "#C6D92C" : selected ? colors.tint : colors.raised,
         flexDirection: "row",
         alignItems: "center",
@@ -1403,7 +1403,7 @@ function MessageInput({
         borderRadius: 6,
         color: colors.text,
         backgroundColor: colors.panel,
-        fontFamily: "Inter",
+        fontFamily: "Barlow",
         fontSize: 16,
         lineHeight: 24,
       }}
@@ -1424,7 +1424,7 @@ function MessageSheet({
   const colors = useThemeColors();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "#00000099" }}>
+      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(14,16,18,0.6)" }}>
         <ScrollView
           accessibilityViewIsModal
           style={{ maxHeight: "90%", backgroundColor: colors.panel }}

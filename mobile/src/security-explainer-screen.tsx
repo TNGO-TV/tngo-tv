@@ -26,7 +26,7 @@ export function SecurityExplainerScreen({ mode = "light" }: { mode?: Mode }) {
   return (
     <View testID="messaging-security" style={{ gap: 24, backgroundColor: surface.page }}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <TngoIcon name="e2ee-lock" color={mode === "light" ? "#4B5700" : "#C6D92C"} />
+        <TngoIcon name="e2ee-lock" color={palette[mode].mark} />
         <Copy kind="h2" style={{ color: surface.text, flex: 1 }}>
           Zero-Access Encryption
         </Copy>

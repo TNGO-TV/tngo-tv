@@ -6,7 +6,8 @@ export type Channel = {
   name: string;
   description: string;
   logo: string | null;
-  website: string | null;
+  banner: string | null;
+  bannerAlt: string;
   mobileBanner: string | null;
   mobileBannerAlt: string;
 };
@@ -106,7 +107,8 @@ export function parseChannels(value: unknown): Channel[] {
         logo: siteImage(logo.hero),
         mobileBanner: siteImage(hero.mobileImage),
         mobileBannerAlt: text(hero.alt) || text(c.name),
-        website: null,
+        banner: siteImage(hero.image),
+        bannerAlt: text(hero.alt) || text(c.name),
       },
     ];
   });
@@ -131,6 +133,87 @@ export function parseNews(value: unknown): NewsItem[] {
         date: text(n.editionDate),
         path: `/news/${n.slug}`,
       },
+    ];
+  });
+}
+export type ArticleSpan = { text: string; bold: boolean; italic: boolean; href: string | null };
+export type ArticleBlock =
+  | { type: "h2" | "h3" | "h4" | "p" | "quote"; spans: ArticleSpan[] }
+  | { type: "ul" | "ol"; items: ArticleSpan[][] }
+  | { type: "image"; src: string; alt: string; credit: string }
+  | { type: "film"; id: string }
+  | { type: "hr" };
+export type Article = NewsItem & { body: ArticleBlock[] };
+const articleText = ["h2", "h3", "h4", "p", "quote"] as const;
+function articleSpans(value: unknown): ArticleSpan[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const span = object(entry);
+    // Keep the spaces between marks: trimming here would join words together.
+    if (typeof span.t !== "string" || !span.t) return [];
+    return [
+      {
+        text: span.t,
+        bold: span.b === 1,
+        italic: span.i === 1,
+        href: typeof span.href === "string" ? span.href : null,
+      },
+    ];
+  });
+}
+export function parseArticle(value: unknown, slug: string): Article {
+  const article = object(object(value).article);
+  const [item] = parseNews([article]);
+  if (!item || item.slug !== slug || !Array.isArray(article.body))
+    throw new AppError("INVALID_RESPONSE");
+  const body = article.body.flatMap((entry): ArticleBlock[] => {
+    const block = object(entry);
+    const type = text(block.type);
+    if (type === "hr") return [{ type }];
+    if (type === "image") {
+      const src = siteImage(block.src);
+      return src ? [{ type, src, alt: text(block.alt), credit: text(block.credit) }] : [];
+    }
+    if (type === "film")
+      return /^[A-Za-z0-9_-]{1,80}$/.test(text(block.id)) ? [{ type, id: text(block.id) }] : [];
+    if (type === "ul" || type === "ol") {
+      const items = (Array.isArray(block.items) ? block.items : [])
+        .map(articleSpans)
+        .filter((line) => line.length);
+      return items.length ? [{ type, items }] : [];
+    }
+    const kind = articleText.find((name) => name === type);
+    const spans = kind ? articleSpans(block.spans) : [];
+    return kind && spans.length ? [{ type: kind, spans }] : [];
+  });
+  return { ...item, body };
+}
+export const searchKinds = {
+  brands: "Brand Channel",
+  films: "Film",
+  stories: "Story",
+  flares: "Flare",
+  courses: "Course",
+  news: "News",
+  people: "Profile",
+} as const;
+export type SearchHit = { id: string; kind: keyof typeof searchKinds; title: string; href: string };
+export function parseSearch(value: unknown): SearchHit[] {
+  const items = object(value).items;
+  if (!Array.isArray(items)) throw new AppError("INVALID_RESPONSE");
+  return items.flatMap((entry) => {
+    const item = object(entry);
+    const kind = text(item.kind);
+    const href = text(item.href);
+    if (
+      !Object.hasOwn(searchKinds, kind) ||
+      !realTitle(item.title) ||
+      !text(item.id) ||
+      !/^\/(?!\/)[^\s\\]*$/.test(href)
+    )
+      return [];
+    return [
+      { id: text(item.id), kind: kind as SearchHit["kind"], title: text(item.title), href },
     ];
   });
 }

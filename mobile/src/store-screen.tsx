@@ -48,7 +48,7 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
   return (
     <View testID="store-screen" style={{ padding: 20, gap: 24, backgroundColor: colors.page }}>
       <View style={{ gap: 8 }}>
-        <Copy kind="label" style={{ color: colors.olive }}>
+        <Copy kind="label" style={{ color: colors.mark }}>
           TNGO Store
         </Copy>
         <Copy kind="h1">Store</Copy>
@@ -68,7 +68,7 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
           borderColor: colors.border,
         }}
       >
-        <TngoExternalHandoffIcon color={colors.olive} />
+        <TngoExternalHandoffIcon color={colors.mark} />
         <View style={{ flex: 1, gap: 4 }}>
           <Copy kind="title">Checkout completes on shop.tngo.tv</Copy>
           <Copy kind="small" muted>
@@ -85,7 +85,7 @@ export function StoreScreen({ open }: { open: (url: string) => void }) {
           onPress={() => open(shopHref("/collections/apparel"))}
           style={[row, { borderWidth: 1 }]}
         >
-          <TngoStoreIcon color={colors.olive} />
+          <TngoStoreIcon color={colors.mark} />
           <View style={{ flex: 1, gap: 2 }}>
             <Copy kind="title">TNGO Merch</Copy>
             <Copy kind="small" muted>

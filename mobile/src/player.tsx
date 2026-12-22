@@ -302,7 +302,7 @@ function Word({
       <Copy
         kind="nav"
         style={{
-          fontFamily: "PlusJakartaBold",
+          fontFamily: "BarlowBold",
           color: primary || pressed ? colors.page : colors.text,
         }}
       >

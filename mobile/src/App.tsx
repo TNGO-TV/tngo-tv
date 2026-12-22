@@ -38,7 +38,7 @@ import {
   parseFilm,
   parseManifest,
   type BrandPage,
-  type FilmCard,
+  type FilmPage,
   type FlareCard,
 } from "./catalogue.ts";
 import { SITE, triggerConfiguration, triggerDeletionReady } from "./runtime.ts";
@@ -54,7 +54,11 @@ import {
   type ThemePreference,
 } from "./theme.ts";
 import * as SecureStore from "expo-secure-store";
-import { WatchScreen } from "./watch-screen.tsx";
+import { WatchScreen, type WatchFormat, type WatchTab } from "./watch-screen.tsx";
+import { FilmRail, SquadMemberScreen } from "./squad-screens.tsx";
+import { NewsArticleScreen } from "./news-article-screen.tsx";
+import { SearchScreen } from "./search-screen.tsx";
+import { useStoreOn } from "./store-switch.ts";
 import { StoreScreen } from "./store-screen.tsx";
 import {
   TngoAlertsIcon,
@@ -127,7 +131,11 @@ type Routes = {
   Store: undefined;
   Brands: undefined;
   Brand: { slug: string };
-  Watch: { format?: "films" | "stories" | "flares" } | undefined;
+  BrandFlare: { slug: string; id: string };
+  SquadMember: { slug: string };
+  Search: undefined;
+  Article: { slug: string };
+  Watch: { format?: WatchFormat; tab?: WatchTab } | undefined;
   Player: { id: string; storyIds?: string[] };
   Academy: undefined;
   AcademyChannel: { slug: string };
@@ -194,17 +202,10 @@ export default function App() {
     }
   }, []);
   const [loaded, error] = useFonts({
-    BarlowCondensed: require("../assets/fonts/BarlowCondensed-Bold.ttf"),
-    Inter: require("../assets/fonts/Inter.ttf"),
-    InterMedium: require("../assets/fonts/Inter.ttf"),
-    InterSemi: require("../assets/fonts/Inter.ttf"),
-    InterBold: require("../assets/fonts/Inter.ttf"),
-    JetBrainsMono: require("../assets/fonts/JetBrainsMono.ttf"),
-    // Compatibility names for screens owned by the Feed/Events/Messages lanes.
-    PlusJakarta: require("../assets/fonts/Inter.ttf"),
-    PlusJakartaMedium: require("../assets/fonts/Inter.ttf"),
-    PlusJakartaSemi: require("../assets/fonts/Inter.ttf"),
-    PlusJakartaBold: require("../assets/fonts/Inter.ttf"),
+    Barlow: require("../assets/fonts/Barlow-Regular.ttf"),
+    BarlowMedium: require("../assets/fonts/Barlow-Medium.ttf"),
+    BarlowSemi: require("../assets/fonts/Barlow-SemiBold.ttf"),
+    BarlowBold: require("../assets/fonts/Barlow-Bold.ttf"),
   });
   if (!loaded && !error) return null;
   return (
@@ -303,9 +304,11 @@ function PhoneApp({
   }, [api]);
   const dimensions = useWindowDimensions();
   const width = Platform.OS === "web" ? Math.min(dimensions.width, 390) : dimensions.width;
+  const storeOn = useStoreOn(api);
   const props = {
     api,
     width,
+    storeOn,
     signedIn,
     authReady,
     userId,
@@ -366,6 +369,11 @@ function PhoneApp({
                 <Stack.Screen name="Brand">
                   {(screen) => <Page {...screen} {...props} />}
                 </Stack.Screen>
+                {(["BrandFlare", "SquadMember", "Search", "Article"] as const).map((name) => (
+                  <Stack.Screen key={name} name={name}>
+                    {(screen) => <Page {...screen} {...props} />}
+                  </Stack.Screen>
+                ))}
                 <Stack.Screen name="AcademyChannel">
                   {(screen) => <Page {...screen} {...props} />}
                 </Stack.Screen>
@@ -440,7 +448,9 @@ function Page({
   preferenceReady,
   preferenceError,
   changePreference,
+  storeOn,
 }: Props & {
+  storeOn: boolean;
   preference: ThemePreference;
   preferenceReady: boolean;
   preferenceError: boolean;
@@ -478,6 +488,8 @@ function Page({
             "Preview",
             "Brand",
             "Brands",
+            "BrandFlare",
+            "SquadMember",
           ].includes(route.name)
         ? "Watch"
         : route.name === "Store"
@@ -504,6 +516,9 @@ function Page({
     discover: (mode?: "discover" | "following" | "followers") =>
       navigation.navigate("SocialDiscover", { mode }),
     website: (path: string) => openSite(path),
+    account: () => navigation.navigate("Account"),
+    brand: (slug: string) => navigation.navigate("Brand", { slug }),
+    member: (slug: string) => navigation.navigate("SquadMember", { slug }),
   };
   const safeInsets = useSafeAreaInsets();
   const screenHeight = useWindowDimensions().height - safeInsets.top - safeInsets.bottom;
@@ -519,13 +534,24 @@ function Page({
       return;
     }
     if (path === "/brands/proof-research") return;
-    if (path === "/social" || (path === "/watch" && url.searchParams.get("format") === "flares"))
-      navigation.navigate("SocialFeed");
+    if (path === "/social") navigation.navigate("SocialFeed");
     else if (path === "/") navigation.navigate("Home");
     else if (path === "/brands") navigation.navigate("Brands");
-    else if (/^\/brands\/[a-z0-9-]+$/.test(path))
-      navigation.navigate("Brand", { slug: path.split("/")[2] });
-    else if (path === "/academy/my-learning")
+    else if (/^\/brands\/[a-z0-9-]+$/.test(path)) {
+      const slug = path.split("/")[2],
+        flare = /^#flare-([A-Za-z0-9_-]{1,80})$/.exec(url.hash)?.[1];
+      if (flare) navigation.navigate("BrandFlare", { slug, id: flare });
+      else navigation.navigate("Brand", { slug });
+    } else if (path === "/shooting-sports") navigation.navigate("Watch", { tab: "Range Day" });
+    else if (path === "/creators") navigation.navigate("Watch", { tab: "Squad" });
+    else if (/^\/creators\/(?!onboarding$|sign-up$)[a-z0-9-]+$/.test(path))
+      navigation.navigate("SquadMember", { slug: path.split("/")[2] });
+    else if (/^\/news\/[a-z0-9-]{1,100}$/.test(path))
+      navigation.push("Article", { slug: path.split("/")[2] });
+    else if (/^\/social\/flares\/[A-Za-z0-9_-]{1,80}$/.test(path)) {
+      if (signedIn) navigation.navigate("SocialFlare", { id: path.split("/")[3] });
+      else navigation.navigate("SignIn");
+    } else if (path === "/academy/my-learning")
       navigation.navigate(signedIn ? "MyLearning" : "SignIn");
     else if (path === "/academy") navigation.navigate("Academy");
     else if (academyChannels.some(([id]) => path === `/academy/${id}`))
@@ -555,6 +581,7 @@ function Page({
       else void Linking.openURL(SITE + "/sign-up");
     } else void Linking.openURL(SITE + path + url.search + url.hash);
   };
+  const openFlare = (slug: string, id: string) => navigation.navigate("BrandFlare", { slug, id });
   return (
     <>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.cinema }} edges={["top", "bottom"]}>
@@ -584,12 +611,14 @@ function Page({
                   ? "Messages"
                   : route.name === "SocialNotifications"
                     ? "Alerts"
-                    : active}
+                    : route.name === "Search"
+                      ? "Search"
+                      : active}
             </Copy>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Search"
-              onPress={() => navigation.navigate("SocialDiscover")}
+              onPress={() => navigation.navigate("Search")}
               style={{
                 minWidth: 44,
                 minHeight: 44,
@@ -669,14 +698,14 @@ function Page({
                   borderWidth: 1,
                   borderColor: palette[mode].border,
                   padding: 12,
-                  fontFamily: "Inter",
+                  fontFamily: "Barlow",
                   fontSize: 16,
                 }}
               />
             </View>
           )}
           <ScrollView
-            style={{ flex: 1, backgroundColor: cinema ? "#000000" : palette[mode].page }}
+            style={{ flex: 1, backgroundColor: cinema ? colors.cinema : palette[mode].page }}
             contentContainerStyle={{ paddingBottom: 0 }}
             keyboardShouldPersistTaps="handled"
             scrollEnabled={route.name !== "SocialCreate"}
@@ -689,6 +718,8 @@ function Page({
                 width={width - 40}
                 navigate={socialNavigation}
                 signIn={() => navigation.navigate("SignIn")}
+                appearance={preference}
+                onAppearance={changePreference}
               />
             )}
             {route.name === "SocialFlare" && (
@@ -777,15 +808,81 @@ function Page({
                 slug={(route.params as Routes["Brand"]).slug}
                 width={width}
                 play={(id, storyIds) => navigation.navigate("Player", { id, storyIds })}
+                onFlare={openFlare}
               />
             )}
-            {route.name === "Store" && <StoreScreen open={(url) => void Linking.openURL(url)} />}
-            {route.name === "Home" && <Home api={api} width={width - 40} open={openPublic} />}
+            {route.name === "BrandFlare" && (
+              <BrandFlare
+                key={(route.params as Routes["BrandFlare"]).id}
+                api={api}
+                {...(route.params as Routes["BrandFlare"])}
+                width={width - 40}
+                onBrand={() =>
+                  navigation.navigate("Brand", {
+                    slug: (route.params as Routes["BrandFlare"]).slug,
+                  })
+                }
+              />
+            )}
+            {route.name === "SquadMember" && (
+              <SquadMemberScreen
+                key={(route.params as Routes["SquadMember"]).slug}
+                api={api}
+                slug={(route.params as Routes["SquadMember"]).slug}
+                width={width - 40}
+                play={(id, storyIds) => navigation.navigate("Player", { id, storyIds })}
+                footer={<Footer />}
+              />
+            )}
+            {route.name === "Search" && (
+              <SearchScreen
+                api={api}
+                open={openPublic}
+                people={() => navigation.navigate(signedIn ? "SocialDiscover" : "SignIn")}
+              />
+            )}
+            {route.name === "Article" && (
+              <NewsArticleScreen
+                key={(route.params as Routes["Article"]).slug}
+                api={api}
+                slug={(route.params as Routes["Article"]).slug}
+                width={width - 40}
+                open={openPublic}
+                footer={<Footer />}
+              />
+            )}
+            {route.name === "Store" &&
+              (storeOn ? (
+                <StoreScreen open={(url) => void Linking.openURL(url)} />
+              ) : (
+                <View style={{ padding: 20, gap: 24 }}>
+                  <Copy kind="h1">Store</Copy>
+                  <Copy>The Store is closed right now.</Copy>
+                  <Action label="Go to Home" onPress={() => navigation.navigate("Home")} />
+                </View>
+              ))}
+            {route.name === "Home" && (
+              <Home
+                api={api}
+                width={width - 40}
+                open={openPublic}
+                onFlare={openFlare}
+                onMember={(slug) => navigation.navigate("SquadMember", { slug })}
+              />
+            )}
             {route.name === "Watch" && (
               <WatchScreen
+                key={JSON.stringify(route.params ?? {})}
                 api={api}
                 width={width - 40}
                 query={query}
+                format={(route.params as Routes["Watch"])?.format}
+                tab={(route.params as Routes["Watch"])?.tab}
+                onBrand={(slug) => navigation.navigate("Brand", { slug })}
+                onBrands={() => navigation.navigate("Brands")}
+                onFlare={openFlare}
+                onMember={(slug) => navigation.navigate("SquadMember", { slug })}
+                open={openPublic}
                 play={(id, storyIds) => navigation.navigate("Player", { id, storyIds })}
                 academy={
                   <Academy
@@ -918,6 +1015,7 @@ function Page({
                 query={query}
                 initialSection={(route.params as Routes["News"])?.section}
                 more={(section) => openPublic(`/news#${section}`)}
+                open={openPublic}
               />
             )}
             {route.name === "Calendar" && (
@@ -949,6 +1047,7 @@ function Page({
                 api={api}
                 signedIn={signedIn}
                 signIn={() => navigation.navigate("SignIn")}
+                join={() => openSite(signedIn ? "/account/billing" : "/sign-up")}
                 id={(route.params as Routes["Player"]).id}
                 storyIds={(route.params as Routes["Player"]).storyIds}
                 play={(id) =>
@@ -1050,32 +1149,34 @@ function Page({
               backgroundColor: colors.cinema,
             }}
           >
-            {tabs.map((name) => {
-              const TabIcon = tabIcons[name];
-              const ink = active === name ? colors.accent : colors.navIdle;
-              return (
-                <Pressable
-                  key={name}
-                  onPress={() => navigation.navigate(tabRoutes[name])}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active === name }}
-                  aria-selected={active === name}
-                  accessibilityLabel={name}
-                  style={{
-                    minHeight: 56,
-                    minWidth: 52,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <TabIcon active={active === name} color={ink} />
-                  <Copy kind="small" mode="dark" style={{ fontSize: 12, color: ink }}>
-                    {name}
-                  </Copy>
-                </Pressable>
-              );
-            })}
+            {tabs
+              .filter((name) => name !== "Store" || storeOn)
+              .map((name) => {
+                const TabIcon = tabIcons[name];
+                const ink = active === name ? colors.accent : colors.navIdle;
+                return (
+                  <Pressable
+                    key={name}
+                    onPress={() => navigation.navigate(tabRoutes[name])}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active === name }}
+                    aria-selected={active === name}
+                    accessibilityLabel={name}
+                    style={{
+                      minHeight: 56,
+                      minWidth: 52,
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: 4,
+                    }}
+                  >
+                    <TabIcon active={active === name} color={ink} />
+                    <Copy kind="small" mode="dark" style={{ color: ink }}>
+                      {name}
+                    </Copy>
+                  </Pressable>
+                );
+              })}
           </View>
         </ThemeModeContext.Provider>
       </SafeAreaView>
@@ -1175,12 +1276,14 @@ function Brands({
           }}
         >
           {brand.logo && (
-            <Image
-              source={{ uri: brand.logo }}
-              accessibilityLabel={brand.name}
-              resizeMode="contain"
-              style={{ width: 64, height: 32 }}
-            />
+            <View style={{ padding: 12, backgroundColor: colors.cinema }}>
+              <Image
+                source={{ uri: brand.logo }}
+                accessibilityLabel={brand.name}
+                resizeMode="contain"
+                style={{ width: 72, height: 40 }}
+              />
+            </View>
           )}
           <View style={{ flex: 1, gap: 6 }}>
             <Copy kind="label" muted>
@@ -1202,11 +1305,13 @@ function Brand({
   slug,
   width,
   play,
+  onFlare,
 }: {
   api: Api;
   slug: string;
   width: number;
   play: (id: string, storyIds?: string[]) => void;
+  onFlare: (slug: string, id: string) => void;
 }) {
   const colors = useThemeColors();
   const resource = usePublicResource(
@@ -1240,6 +1345,10 @@ function Brand({
   }, [slug]);
   const page = resource.data?.page,
     channel = resource.data?.channel;
+  // A channel without a phone banner shows its wide one, whole, rather than an empty screen.
+  const tall = !channel || Boolean(channel.mobileBanner);
+  const banner = tall ? channel?.mobileBanner : channel?.banner;
+  const bannerRatio = tall ? 9 / 16 : 16 / 9;
   return (
     <View>
       <View style={{ padding: 20 }}>
@@ -1249,28 +1358,30 @@ function Brand({
         <View
           style={{
             width,
-            height: (width * 16) / 9,
+            minHeight: width / bannerRatio,
             backgroundColor: colors.panel,
             justifyContent: "flex-end",
           }}
         >
-          <View style={{ position: "absolute", top: 0 }}>
+          <View style={tall ? { position: "absolute", top: 0 } : undefined}>
             <Picture
-              uri={channel?.mobileBanner ?? null}
-              alt={channel?.mobileBannerAlt ?? ""}
+              uri={banner ?? null}
+              alt={channel?.bannerAlt ?? ""}
               width={width}
-              ratio={9 / 16}
-              rounded={false}
+              ratio={bannerRatio}
             />
           </View>
           <View style={{ padding: 20, gap: 16 }}>
             <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
               {channel?.logo && (
-                <Image
-                  source={{ uri: channel.logo }}
-                  resizeMode="contain"
-                  style={{ width: 48, height: 48 }}
-                />
+                <View style={{ padding: 8, backgroundColor: colors.cinema }}>
+                  <Image
+                    source={{ uri: channel.logo }}
+                    accessible={false}
+                    resizeMode="contain"
+                    style={{ width: 72, height: 40 }}
+                  />
+                </View>
               )}
               {page && (
                 <Copy kind="h2" style={{ flex: 1 }}>
@@ -1290,6 +1401,7 @@ function Brand({
             }}
             width={width - 40}
             play={play}
+            onFlare={(id) => onFlare(slug, id)}
           />
           <View
             style={{
@@ -1326,36 +1438,17 @@ function MediaRows({
   page,
   width,
   play,
+  onFlare,
 }: {
   page: Pick<BrandPage, "films" | "stories" | "flares">;
   width: number;
   play: (id: string, storyIds?: string[]) => void;
+  onFlare: (id: string) => void;
 }) {
   return (
     <>
-      {(["films", "stories"] as const).map((row) => (
-        <Rail
-          key={row}
-          title={row === "films" ? "Films" : "Stories"}
-          ratio={row === "films" ? 16 / 9 : 9 / 16}
-          items={page[row]}
-          width={width}
-          render={(item) => {
-            const f = item as FilmCard;
-            return (
-              <Tile
-                title={f.title}
-                uri={siteImage(f.artworkPath)}
-                width={width}
-                ratio={row === "films" ? 16 / 9 : 9 / 16}
-                onPress={() =>
-                  play(f.id, row === "stories" ? page.stories.map((story) => story.id) : undefined)
-                }
-              />
-            );
-          }}
-        />
-      ))}
+      <FilmRail title="Films" items={page.films} width={width} play={play} />
+      <FilmRail title="Stories" items={page.stories} width={width} play={play} />
       <Rail
         title="Flares"
         ratio={4 / 5}
@@ -1369,12 +1462,65 @@ function MediaRows({
               uri={siteImage(f.imagePath)}
               ratio={4 / 5}
               width={width}
-              onPress={() => void Share.share({ message: SITE + f.imagePath })}
+              onPress={() => onFlare(f.id)}
             />
           );
         }}
       />
     </>
+  );
+}
+/** One Flare from a Brand Channel, whole. Flip shares its public link. */
+function BrandFlare({
+  api,
+  slug,
+  id,
+  width,
+  onBrand,
+}: {
+  api: Api;
+  slug: string;
+  id: string;
+  width: number;
+  onBrand: () => void;
+}) {
+  const resource = usePublicResource(
+    useCallback(
+      async (signal) => {
+        const page = await api.request(`/api/mobile/v1/brands/${slug}`, parseBrand, {
+          signal,
+          auth: "optional",
+        });
+        const flare = page.flares.find((item) => item.id === id);
+        if (!flare) throw new AppError("NOT_FOUND");
+        return { flare, brand: page.name };
+      },
+      [api, slug, id],
+    ),
+  );
+  const flare = resource.data?.flare;
+  return (
+    <View style={{ padding: 20, gap: 24 }} testID="brand-flare">
+      <Status resource={resource} />
+      <Picture
+        uri={siteImage(flare?.imagePath)}
+        alt={flare?.description || flare?.title || ""}
+        ratio={4 / 5}
+        width={width}
+      />
+      {flare && (
+        <>
+          <Copy kind="title">{flare.title}</Copy>
+          <Action
+            label="Flip"
+            onPress={() => {
+              void Share.share({ message: `${SITE}/brands/${slug}#flare-${id}` }).catch(() => {});
+            }}
+          />
+          <Action label={`${resource.data?.brand} Brand Channel`} secondary onPress={onBrand} />
+        </>
+      )}
+    </View>
   );
 }
 function Academy({
@@ -1506,11 +1652,13 @@ function NewsRows({
   width,
   section,
   more,
+  open,
 }: {
   news: NewsItem[];
   width: number;
   section?: string;
   more: (section: NewsItem["section"]) => void;
+  open: (href: string) => void;
 }) {
   return (
     <>
@@ -1548,13 +1696,13 @@ function NewsRows({
                   uri={first.image}
                   width={width}
                   mode="light"
-                  onPress={() => openSite(first.path)}
+                  onPress={() => open(first.path)}
                 />
                 {items.slice(1, 5).map((item) => (
                   <Pressable
                     key={item.slug}
                     accessibilityRole="link"
-                    onPress={() => openSite(item.path)}
+                    onPress={() => open(item.path)}
                     style={{ flexDirection: "row", gap: 16 }}
                   >
                     <Picture uri={item.image} alt={item.title} ratio={16 / 9} width={128} />
@@ -1591,7 +1739,7 @@ function NewsRows({
                       uri={n.image}
                       width={width}
                       mode="light"
-                      onPress={() => openSite(n.path)}
+                      onPress={() => open(n.path)}
                     />
                   );
                 }}
@@ -1608,12 +1756,14 @@ function News({
   query,
   initialSection,
   more,
+  open,
 }: {
   api: Api;
   width: number;
   query: string;
   initialSection?: NewsItem["section"];
   more: (section: NewsItem["section"]) => void;
+  open: (href: string) => void;
 }) {
   const resource = usePublicResource(
     useCallback(
@@ -1649,13 +1799,26 @@ function News({
           width={width}
           section={section}
           more={more}
+          open={open}
         />
       )}
       <Footer />
     </View>
   );
 }
-function Home({ api, width, open }: { api: Api; width: number; open: (href: string) => void }) {
+function Home({
+  api,
+  width,
+  open,
+  onFlare,
+  onMember,
+}: {
+  api: Api;
+  width: number;
+  open: (href: string) => void;
+  onFlare: (slug: string, id: string) => void;
+  onMember: (slug: string) => void;
+}) {
   const colors = useThemeColors();
   const resource = usePublicResource(
     useCallback(
@@ -1672,6 +1835,8 @@ function Home({ api, width, open }: { api: Api; width: number; open: (href: stri
       api={api}
       width={width}
       open={open}
+      onFlare={onFlare}
+      onMember={onMember}
       footer={<Footer />}
       news={
         <View style={{ padding: 20, gap: 20 }} testID="home-news">
@@ -1685,7 +1850,7 @@ function Home({ api, width, open }: { api: Api; width: number; open: (href: stri
                   key={item.slug}
                   accessibilityRole="link"
                   accessibilityLabel={item.title}
-                  onPress={() => openSite(item.path)}
+                  onPress={() => open(item.path)}
                   style={{
                     gap: 12,
                     borderBottomWidth: 1,
@@ -1737,8 +1902,8 @@ function Footer({ legal = false }: { legal?: boolean }) {
       }}
     >
       {[
-        ["Terms", "/terms"],
-        ["Privacy", "/privacy"],
+        ["Terms", "/legal/terms"],
+        ["Privacy", "/legal/privacy"],
         ["Contact", "/contact"],
       ].map(([label, path]) => (
         <Pressable
@@ -1766,6 +1931,7 @@ function FilmPlayer({
   storyIds,
   signedIn,
   signIn,
+  join,
 }: {
   api: Api;
   width: number;
@@ -1774,6 +1940,7 @@ function FilmPlayer({
   storyIds?: string[];
   signedIn: boolean;
   signIn: () => void;
+  join: () => void;
   play: (id: string, storyIds?: string[]) => void;
 }) {
   const access = useContext(NativeAccess);
@@ -1800,6 +1967,9 @@ function FilmPlayer({
     ),
   );
   const data = resource.data;
+  const locked =
+    resource.error instanceof AppError &&
+    ["FORBIDDEN", "AUTH_REQUIRED"].includes(resource.error.code);
   const [failed, setFailed] = useState(false);
   const gesture = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) =>
@@ -1812,7 +1982,20 @@ function FilmPlayer({
   });
   return (
     <View {...gesture.panHandlers} style={{ padding: 20, gap: 24 }}>
-      <Status resource={resource} />
+      {locked ? (
+        <View style={{ gap: 16 }} testID="film-members-only">
+          <Copy kind="h2">For members</Copy>
+          <Copy>
+            {signedIn
+              ? "This plays with a TNGO membership."
+              : "Sign in with your TNGO membership to watch, or join first."}
+          </Copy>
+          {!signedIn && <Action label="Sign in" onPress={signIn} />}
+          <Action label="Join TNGO" secondary={!signedIn} onPress={join} />
+        </View>
+      ) : (
+        <Status resource={resource} />
+      )}
       {!data && <EmptyMedia width={width} ratio={storyIds?.length ? 9 / 16 : 16 / 9} />}
       {data && (
         <>
@@ -1891,15 +2074,11 @@ function FilmPlayer({
         ratio={data?.page.film.row === "stories" ? 9 / 16 : 16 / 9}
         more={() => more(data?.page.film.row === "stories" ? "stories" : "films")}
         render={(item) => {
-          const film = item as {
-            id: string;
-            title: string;
-            row: "films" | "stories";
-          };
+          const film = item as FilmPage["upNext"][number];
           return (
             <Tile
               title={film.title}
-              uri={null}
+              uri={siteImage(film.artworkPath)}
               width={width}
               ratio={film.row === "stories" ? 9 / 16 : 16 / 9}
               onPress={() => play(film.id)}

@@ -19,30 +19,16 @@ import { TngoIcon, type TngoIconName } from "./icons/tngo-icons.tsx";
 
 export const palette = themeColors;
 export type Mode = keyof typeof palette;
+/** Barlow throughout. Each weight is its own file, so no fontWeight is set: Android would embolden it twice. */
 export const type = StyleSheet.create({
-  h1: {
-    fontFamily: "BarlowCondensed",
-    fontSize: 44,
-    lineHeight: 50.4,
-    letterSpacing: -1.5,
-  },
-  h2: {
-    fontFamily: "BarlowCondensed",
-    fontSize: 34,
-    lineHeight: 36.8,
-    letterSpacing: -0.5,
-  },
-  h3: { fontFamily: "BarlowCondensed", fontSize: 24, lineHeight: 28.8 },
-  title: { fontFamily: "InterBold", fontWeight: "700", fontSize: 18, lineHeight: 22.5 },
-  body: { fontFamily: "Inter", fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: "InterMedium", fontWeight: "500", fontSize: 14, lineHeight: 19.6 },
-  nav: { fontFamily: "InterSemi", fontWeight: "600", fontSize: 15, lineHeight: 18 },
-  label: {
-    fontFamily: "JetBrainsMono",
-    fontSize: 12,
-    lineHeight: 15.6,
-    letterSpacing: 1.2,
-  },
+  h1: { fontFamily: "BarlowBold", fontSize: 36, lineHeight: 42 },
+  h2: { fontFamily: "BarlowBold", fontSize: 28, lineHeight: 34 },
+  h3: { fontFamily: "BarlowBold", fontSize: 22, lineHeight: 28 },
+  title: { fontFamily: "BarlowBold", fontSize: 18, lineHeight: 23 },
+  body: { fontFamily: "Barlow", fontSize: 17, lineHeight: 25 },
+  small: { fontFamily: "BarlowMedium", fontSize: 15, lineHeight: 20 },
+  nav: { fontFamily: "BarlowSemi", fontSize: 16, lineHeight: 20 },
+  label: { fontFamily: "BarlowSemi", fontSize: 14, lineHeight: 18 },
 });
 export function Copy({
   children,
@@ -126,7 +112,7 @@ export function Action({
         kind="nav"
         mode={secondary || raised ? mode : "light"}
         style={{
-          fontFamily: "InterBold",
+          fontFamily: "BarlowBold",
           ...(secondary || raised ? {} : { color: colors.onAccent }),
         }}
       >
@@ -331,7 +317,7 @@ export function Chip({
       <Copy
         kind="nav"
         mode={selected ? "light" : mode}
-        style={{ fontFamily: "InterBold", ...(selected ? { color: colors.onAccent } : {}) }}
+        style={{ fontFamily: "BarlowBold", ...(selected ? { color: colors.onAccent } : {}) }}
       >
         {label}
       </Copy>

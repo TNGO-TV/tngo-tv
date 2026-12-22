@@ -235,4 +235,8 @@ export const packetAsEvent = (p: EventPacket): CalendarEvent => ({
   discipline: "",
   image: null,
   link: null,
+  organizer: "",
+  organizerLogo: null,
+  dates: "",
+  level: "",
 });

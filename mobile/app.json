@@ -10,6 +10,7 @@
     "ios": {
       "bundleIdentifier": "tv.tngo.app",
       "supportsTablet": false,
+      "associatedDomains": ["applinks:tngo.tv"],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": true
       },
@@ -42,7 +43,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0b0c0d"
+        "backgroundColor": "#0E1012"
       },
       "softwareKeyboardLayoutMode": "resize",
       "intentFilters": [
