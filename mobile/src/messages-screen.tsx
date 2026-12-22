@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { PostHogMaskView } from "posthog-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { randomUUID } from "expo-crypto";
 import {
@@ -1467,31 +1468,38 @@ function Sheet({
     { frame, measure, space } = useKeyboardSpace();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={close}>
-      <View
-        ref={frame}
-        onLayout={measure}
-        style={{
-          flex: 1,
-          justifyContent: "flex-end",
-          paddingBottom: space,
-          backgroundColor: "rgba(14,16,18,0.6)",
-        }}
-      >
-        <ScrollView
-          accessibilityViewIsModal
-          style={{ flexGrow: 0, maxHeight: "88%", backgroundColor: colors.panel }}
-          contentContainerStyle={{ padding: 20, paddingBottom: 24 + (space ? 0 : bottom), gap: 16 }}
-          keyboardShouldPersistTaps="handled"
+      {/* A sheet is a window of its own, so the mask around Messages doesn't cover it. */}
+      <PostHogMaskView style={{ flex: 1 }}>
+        <View
+          ref={frame}
+          onLayout={measure}
+          style={{
+            flex: 1,
+            justifyContent: "flex-end",
+            paddingBottom: space,
+            backgroundColor: "rgba(14,16,18,0.6)",
+          }}
         >
-          <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-            <Copy kind="h3" style={{ flex: 1 }}>
-              {title}
-            </Copy>
-            <Button label="Close" spoken={"Close " + title} onPress={close} />
-          </View>
-          {children}
-        </ScrollView>
-      </View>
+          <ScrollView
+            accessibilityViewIsModal
+            style={{ flexGrow: 0, maxHeight: "88%", backgroundColor: colors.panel }}
+            contentContainerStyle={{
+              padding: 20,
+              paddingBottom: 24 + (space ? 0 : bottom),
+              gap: 16,
+            }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+              <Copy kind="h3" style={{ flex: 1 }}>
+                {title}
+              </Copy>
+              <Button label="Close" spoken={"Close " + title} onPress={close} />
+            </View>
+            {children}
+          </ScrollView>
+        </View>
+      </PostHogMaskView>
     </Modal>
   );
 }

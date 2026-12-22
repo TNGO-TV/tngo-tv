@@ -59,6 +59,15 @@ test("the website and the app ask PostHog to mask inputs and stay anonymous", as
   assert.match(app, /dropClickText/);
   assert.match(phone, /PostHogSurveyProvider/);
   assert.match(phone, /<PostHogMaskView[^>]*>\s*<MessagesScreen/);
+  // Sheets open in a window of their own, outside that mask. Each needs its own.
+  const messages = await readFile(
+    new URL("../mobile/src/messages-screen.tsx", import.meta.url),
+    "utf8",
+  );
+  const sheets = messages.match(/<Modal\b[\s\S]*?<\/Modal>/g);
+  assert.ok(sheets.length);
+  for (const sheet of sheets)
+    assert.match(sheet, /^<Modal[^>]*>\s*(?:\{\/\*.*?\*\/\}\s*)?<PostHogMaskView/);
   assert.match(layout, /<SiteAnalytics \/>/);
   const domain = await readFile(
     new URL("../lib/domain/product-analytics.ts", import.meta.url),

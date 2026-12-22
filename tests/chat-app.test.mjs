@@ -42,6 +42,7 @@ const mocks = {
     export const Alert = { alert: (title, text, buttons) => { phone.asked.push(title); void buttons.at(-1).onPress(); } };
     export const StyleSheet = { create: (s) => s };`,
   "@react-navigation/native": `import React from "react"; export const useFocusEffect = (effect) => React.useEffect(effect, [effect]);`,
+  "posthog-react-native": `import React from "react"; export const PostHogMaskView = (p) => React.createElement("View", { hidden: "from analytics" }, p.children);`,
   "react-native-safe-area-context": `export const useSafeAreaInsets = () => ({ top: 24, bottom: 48, left: 0, right: 0 });`,
   "expo-crypto": `import { randomBytes, randomUUID as id } from "node:crypto"; export const getRandomBytes = (n) => new Uint8Array(randomBytes(n)); export const randomUUID = id;
     export const { AESEncryptionKey, AESSealedData, aesEncryptAsync, aesDecryptAsync } = phone.aes;`,
