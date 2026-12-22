@@ -75,6 +75,8 @@ Select media **by slot identity**, not array position. Optional slots may be omi
 
 Records are ordered by `date,id`. Invalid recognized parameters return 400 with `{error:"INVALID_MONTH"}`, `{error:"INVALID_LIMIT"}` or `{error:"INVALID_UPCOMING"}`. Unknown query parameters are ignored; `studio=true` or `published=0` cannot opt into private records. An empty result is `{events:[]}` with 200, never generated filler records.
 
+The list, the detail route and Homepage `events` combine published Studio events with the confirmed schedule in `lib/domain/calendar-2027.ts`, which is the schedule the website's calendar shows. A published Studio event replaces a schedule entry that has the same ID.
+
 ## Calendar detail and shared event schema
 
 `GET /api/v1/calendar/:id` returns `{event: PublicCalendarEvent}`. `id` is the existing lowercase event slug, 1–100 letters/digits/hyphens, beginning with a letter or digit. Missing, malformed and unpublished IDs all return 404 `{error:"EVENT_NOT_FOUND"}`.
@@ -90,6 +92,10 @@ type PublicCalendarEvent = {
   imageWidth: number | null;
   imageHeight: number | null;
   link: string;               // Owner-supplied site path/HTTPS destination, or "".
+  organizer: string;          // Organizer or series, or "".
+  organizerLogo: string | null;
+  dates: string;              // Organizer's wording, such as "Jan 8–10, 2027", or "".
+  level: string;              // Organizer's status or level, or "".
 };
 ```
 

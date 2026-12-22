@@ -7,10 +7,21 @@ import { load } from "./helpers/studios-fixture.mjs";
 const media = await load("lib/domain/home-editorial.ts");
 const calendar = await load("lib/domain/calendar.ts", media);
 const projection = await load("lib/domain/public-home-api.ts", { ...media, ...calendar });
+const { MASTER_CALENDAR_2027_EVENTS, ...schedule } = await loadD1Module(
+  "lib/domain/calendar-schedule.ts",
+).then(async (loaded) => ({
+  ...loaded,
+  ...(await loadD1Module("lib/domain/calendar-2027.ts")),
+}));
+/** Studio-only cases keep the confirmed schedule out, so they prove the Studio rules alone. */
+const noSchedule = {
+  SCHEDULED_CALENDAR_EVENTS: [],
+  withSchedule: (events, filter) => schedule.withSchedule(events, filter, []),
+};
 const image = await load("lib/domain/news-image.ts");
 const news = await load("lib/domain/news.ts", image);
 const request = (path) => new Request("https://tngo.tv" + path);
-async function fixture() {
+async function fixture(calendarSchedule = noSchedule) {
   const raw = new DatabaseSync(":memory:");
   const migrations = new URL("../drizzle/", import.meta.url);
   const files = (await readdir(migrations)).filter((file) => /^\d{4}_.+\.sql$/.test(file)).sort();
@@ -37,6 +48,7 @@ async function fixture() {
     ...calendar,
     ...projection,
     ...news,
+    ...calendarSchedule,
     muxPlaybackConfigured: () => true,
     getD1: () => db,
   };
@@ -76,14 +88,18 @@ async function fixture() {
 }
 const eventKeys = [
   "date",
+  "dates",
   "discipline",
   "id",
   "image",
   "imageHeight",
   "imageWidth",
+  "level",
   "link",
   "location",
   "name",
+  "organizer",
+  "organizerLogo",
 ];
 test("Homepage retains legacy content and adds only published, shaped media and the next five public events", async () => {
   const f = await fixture();
@@ -378,16 +394,19 @@ test("public Home adapters fail closed with generic 503 errors, never database d
   };
   const home = await load("app/api/v1/homepage/route.ts", {
     ...projection,
+    ...noSchedule,
     publicHomepage: fail,
     publishedHomeMedia: async () => [],
     listCalendarEvents: async () => [],
   });
   const list = await load("app/api/v1/calendar/route.ts", {
     ...projection,
+    ...noSchedule,
     listCalendarEvents: fail,
   });
   const detail = await load("app/api/v1/calendar/[id]/route.ts", {
     ...projection,
+    ...noSchedule,
     getCalendarEvent: fail,
   });
   for (const res of [
@@ -404,6 +423,7 @@ test("public Home adapters fail closed with generic 503 errors, never database d
   for (const dataset of ["publishedHomeMedia", "listCalendarEvents"]) {
     const route = await load("app/api/v1/homepage/route.ts", {
       ...projection,
+      ...noSchedule,
       publicHomepage: async () => ({}),
       publishedHomeMedia: async () => [],
       listCalendarEvents: async () => [],
@@ -456,4 +476,67 @@ test("News list and latest serialize actual classification with Feature/empty su
   } finally {
     f.raw.close();
   }
+});
+
+test("the phone calendar lists the same January and February events as the website, with organizer details", async () => {
+  const f = await fixture(schedule);
+  try {
+    const month = async (value) =>
+      (await (await f.list.GET(request("/api/v1/calendar?month=" + value))).json()).events;
+    for (const [value, count] of [
+      ["2027-01", 16],
+      ["2027-02", 15],
+    ]) {
+      const events = await month(value);
+      const website = MASTER_CALENDAR_2027_EVENTS.filter((event) => event.month === value);
+      assert.equal(events.length, count, value);
+      assert.deepEqual(events.map((event) => event.name).sort(), website.map((e) => e.name).sort());
+      for (const event of events) {
+        const shown = website.find((entry) => entry.id === event.id);
+        assert.deepEqual(Object.keys(event).sort(), eventKeys);
+        assert.equal(event.organizer, shown.organization);
+        assert.equal(event.organizerLogo, shown.logo);
+        assert.equal(event.dates, shown.dateDisplay);
+        assert.equal(event.level, shown.status);
+        assert.equal(event.location, shown.venue);
+        assert.equal(event.link, shown.organizerUrl);
+        assert.equal(event.image, null);
+      }
+    }
+    const [first] = await month("2027-01");
+    const detail = await f.detail.GET(request("/api/v1/calendar/" + first.id), {
+      params: Promise.resolve({ id: first.id }),
+    });
+    assert.deepEqual((await detail.json()).event, first);
+  } finally {
+    f.raw.close();
+  }
+});
+test("a Studio event replaces the schedule entry with its ID and is never listed twice", async () => {
+  const f = await fixture(schedule);
+  try {
+    const id = "2027-01-08-blizzard-blast";
+    f.event(id, "2027-01-09");
+    const { events } = await (await f.list.GET(request("/api/v1/calendar?month=2027-01"))).json();
+    assert.equal(events.length, 16);
+    assert.deepEqual(
+      events.filter((event) => event.id === id).map((event) => [event.date, event.name]),
+      [["2027-01-09", "Approved " + id]],
+    );
+    assert.equal(
+      (await (await f.list.GET(request("/api/v1/calendar?limit=3"))).json()).events.length,
+      3,
+    );
+  } finally {
+    f.raw.close();
+  }
+});
+test("upcoming schedule entries start today and stay in date order", () => {
+  const events = schedule.withSchedule([], { upcoming: true, limit: 5 }, undefined, "2027-01-16");
+  assert.equal(events.length, 5);
+  assert.ok(events.every((event) => event.date >= "2027-01-16"));
+  assert.deepEqual(
+    events.map((event) => event.date),
+    events.map((event) => event.date).toSorted(),
+  );
 });
