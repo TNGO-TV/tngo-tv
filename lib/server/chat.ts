@@ -5,7 +5,6 @@ import { getD1 } from "../../db";
 import { opaqueId, SocialError, textValue } from "../domain/social";
 import {
   CHAT_COMMAND_DOMAIN,
-  CHAT_KEY_PACKAGES,
   CHAT_KINDS,
   CHAT_MAX_DEVICES,
   CHAT_MAX_MEMBERS,
@@ -17,6 +16,7 @@ import {
   type ChatView,
   type OwnDevice,
 } from "../domain/chat";
+import { CHAT_KEY_PACKAGES } from "../domain/chat-client";
 import type { ChatLogCommand, ChatLogNamespace } from "./chat-log";
 import { wroteRow } from "./d1-changes";
 import { socialLimit } from "./social";

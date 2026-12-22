@@ -33,6 +33,7 @@ export type ChatLogEntry = {
   seq: number;
   kind: "change" | "message";
   from: string;
+  id: string | null;
   body: string;
 };
 export type ChatLogView = {
@@ -48,6 +49,8 @@ export type ChatLogView = {
   welcome: string | null;
   /** This device missed entries that have since been deleted. */
   gap: boolean;
+  /** This device had already read further: its storage is an older copy. */
+  behind: boolean;
   /** How far each device has read, for "Delivered". */
   received: Record<string, number>;
   more: boolean;
@@ -171,10 +174,11 @@ export class ChatLog {
       place = { after, welcome: null };
       this.tidy(Date.now());
     }
+    const behind = !!place && after !== null && after < place.after;
     const from = place ? Math.max(place.after, after ?? 0) : 0;
     const entries = place
-      ? this.rows<{ seq: number; kind: ChatLogEntry["kind"]; from: string; body: string }>(
-          'SELECT seq,kind,sender AS "from",body FROM entries WHERE seq>? ORDER BY seq LIMIT ?',
+      ? this.rows<ChatLogEntry>(
+          'SELECT seq,kind,sender AS "from",id,body FROM entries WHERE seq>? ORDER BY seq LIMIT ?',
           from,
           PAGE,
         )
@@ -191,6 +195,7 @@ export class ChatLog {
       entries,
       welcome: place?.welcome ?? null,
       gap: !!place && next !== from + 1,
+      behind,
       received: Object.fromEntries(places.map((row) => [row.device, row.after])),
       more: entries.length === PAGE,
     };

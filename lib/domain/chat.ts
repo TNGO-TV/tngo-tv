@@ -3,9 +3,6 @@
 export const CHAT_COMMAND_DOMAIN = "tngo-chat-command-v2\0";
 export const CHAT_KINDS = ["dm", "squad", "team", "public"] as const;
 export type ChatKind = (typeof CHAT_KINDS)[number];
-/** Invitation keys a device keeps ready on the server, and when to add more. */
-export const CHAT_KEY_PACKAGES = 20;
-export const CHAT_KEY_PACKAGES_LOW = 8;
 export const CHAT_MAX_DEVICES = 200;
 export const CHAT_MAX_MEMBERS = 26;
 /** The suite number written into every key and message: 0x0020, ML-KEM-768 with
@@ -20,7 +17,13 @@ export type ChatIdentity = {
   kind: ChatKind;
   owner: string;
 };
-export type ChatEntry = { seq: number; kind: "change" | "message"; from: string; body: string };
+export type ChatEntry = {
+  seq: number;
+  kind: "change" | "message";
+  from: string;
+  id: string | null;
+  body: string;
+};
 export type ChatLogView = {
   open: boolean;
   epoch: number;
@@ -30,6 +33,7 @@ export type ChatLogView = {
   entries: ChatEntry[];
   welcome: string | null;
   gap: boolean;
+  behind: boolean;
   received: Record<string, number>;
   more: boolean;
 };
@@ -52,7 +56,3 @@ export type OwnDevice = {
   seenAt: number;
 };
 export type SignedChatCommand = { device: string; signed: string; signature: string };
-
-export function chatIdentity(chat: ChatDetails): ChatIdentity {
-  return { chat: chat.id, generation: chat.generation, kind: chat.kind, owner: chat.owner };
-}
