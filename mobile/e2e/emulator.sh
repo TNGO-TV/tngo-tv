@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Runs the journeys on one Android emulator against the isolated service. Called by the
+# "TNGO app journeys" workflow; needs KVM, the Android SDK, Maestro and dnsmasq.
+# Usage: mobile/e2e/emulator.sh <app.apk> <key.pem> <cert.pem> <results folder>
+set -euo pipefail
+apk="$1" key="$2" cert="$3" out="$4"
+mkdir -p "$out"
+host="$(hostname -I | awk '{print $1}')"
+
+node mobile/e2e/local-service.mjs "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
+service=$!
+trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true' EXIT
+timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
+sudo iptables -t nat -A PREROUTING -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
+sudo iptables -t nat -A OUTPUT -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
+# tngo.tv is this machine; every other name does not exist.
+sudo dnsmasq --no-resolv --no-hosts --bind-interfaces --listen-address="$host" \
+  --address="/tngo.tv/$host" --address="/#/"
+curl --silent --show-error --fail --cacert "$cert" --resolve "tngo.tv:443:$host" \
+  https://tngo.tv/api/mobile/v1/settings
+
+emulator -avd journeys -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+  -dns-server "$host" > "$out/emulator.log" 2>&1 &
+adb wait-for-device
+timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb install "$apk"
+adb logcat -c
+
+failed=0
+run() {
+  local name="$1"
+  shift
+  (cd "$out" && maestro test -e ISOLATED_FIXTURE=true --format junit --output "$name.xml" \
+    --debug-output "$out/$name" "$@") || { echo "::error::Journey failed: $name"; failed=1; }
+}
+flows="$PWD/mobile/e2e/maestro"
+run smoke "$flows/01-smoke-and-navigation.yaml"
+run events-offline "$flows/03-events-offline-and-theme.yaml"
+run every-screen "$flows/05-every-public-screen.yaml"
+# The same screens on a slow phone connection.
+adb emu network speed edge
+adb emu network delay gprs
+run every-screen-slow "$flows/05-every-public-screen.yaml"
+adb emu network speed full
+adb emu network delay none
+# Thousands of random taps and swipes inside the app. It stops on the first crash or freeze.
+adb shell am force-stop tv.tngo.app
+adb shell monkey -p tv.tngo.app -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 5000 \
+  > "$out/random-taps.log" 2>&1 || { echo "::error::The app crashed or froze under random taps"; failed=1; }
+tail -n 5 "$out/random-taps.log"
+adb logcat -d > "$out/device.log"
+if grep -A25 "FATAL EXCEPTION" "$out/device.log" | grep -q "tv.tngo.app"; then
+  echo "::error::The app crashed"
+  grep -A25 "FATAL EXCEPTION" "$out/device.log" | head -60
+  failed=1
+fi
+exit "$failed"

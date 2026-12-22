@@ -1,0 +1,57 @@
+appId: tv.tngo.app
+name: Every public screen, then no connection and back
+# Signed out, on the isolated service (mobile/e2e/local-service.mjs).
+tags:
+  - android-only
+  - isolated-fixtures
+onFlowComplete:
+  - runFlow:
+      when:
+        true: ${output.launchRestoreNetwork === true}
+      commands:
+        - setAirplaneMode: disabled
+---
+- evalScript: ${output.launchRestoreNetwork = false}
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
+- assertVisible: "Live broadcasts"
+- scrollUntilVisible:
+    element:
+      text: "Synthetic article 1"
+- takeScreenshot: home
+- tapOn: "Synthetic article 1"
+- assertVisible: "Synthetic."
+- takeScreenshot: article
+- tapOn: "Watch"
+- assertVisible: "Featured"
+- takeScreenshot: watch
+- tapOn: "Squad"
+- takeScreenshot: squad
+- tapOn: "Range Day"
+- takeScreenshot: range-day
+- tapOn: "Academy"
+- takeScreenshot: academy
+- tapOn: "Feed"
+- assertVisible: "For you"
+- takeScreenshot: feed
+- tapOn: "Events"
+- scrollUntilVisible:
+    element:
+      text: "Community gathering,.*"
+- takeScreenshot: events
+- evalScript: ${output.launchRestoreNetwork = true}
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element:
+      text: "Retry"
+- takeScreenshot: home-no-connection
+- setAirplaneMode: disabled
+- evalScript: ${output.launchRestoreNetwork = false}
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element:
+      text: "Synthetic article 1"
+- takeScreenshot: home-connection-back
