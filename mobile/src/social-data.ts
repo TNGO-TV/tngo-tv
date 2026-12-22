@@ -322,23 +322,8 @@ export function socialPathAllowed(path: string, write: boolean, method: string) 
   if (target !== undefined && !opaque.test(target)) return false;
   const keys = [...url.searchParams.keys()];
   if (new Set(keys).size !== keys.length) return false;
-  if (area === "messages") {
-    if (write)
-      return (
-        method === "POST" &&
-        !!target &&
-        keys.length === 0 &&
-        (!action || ["read", "mute"].includes(action))
-      );
-    return (
-      !action &&
-      keys.every((key) => key === "before") &&
-      (!url.searchParams.has("before") ||
-        (!!target &&
-          /^[1-9][0-9]*$/.test(url.searchParams.get("before")!) &&
-          Number.isSafeInteger(Number(url.searchParams.get("before")))))
-    );
-  }
+  // Only who may be messaged. The messages themselves go through chat-session.ts.
+  if (area === "messages") return !write && !target && keys.length === 0;
   if (write) {
     if (method !== "POST" || keys.length) return false;
     if (!target)

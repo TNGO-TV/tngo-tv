@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["TngoChatCoreModule"] },
+  "android": { "modules": ["tv.tngo.chatcore.TngoChatCoreModule"] }
+}

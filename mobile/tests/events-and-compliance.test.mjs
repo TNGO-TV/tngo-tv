@@ -630,7 +630,7 @@ async function accountRouteHarness() {
     TngoAlertsIcon: "AlertsIcon",
     AccountComplianceSection: "AccountComplianceSection",
     parseDeletionResult: (v) => v,
-    clearAccountE2eeData: async (id) => {
+    clearAccountChat: async (id) => {
       clearedE2ee.push(id);
     },
     ThemeModeContext: { Provider: "ThemeProvider" },

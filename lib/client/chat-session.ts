@@ -1,61 +1,15 @@
 "use client";
 /** The one chat connection of this browser tab, shared by every Social page. */
 import { useEffect, useSyncExternalStore } from "react";
-import type { OwnDevice } from "../domain/chat";
-import {
-  ChatError,
-  createChatClient,
-  type ChatClient,
-  type ChatCore,
-  type ChatSummary,
-} from "../domain/chat-client";
+import { ChatError, type ChatCore } from "../domain/chat-client";
+import { createChatSession, EMPTY_CHAT_SESSION } from "../domain/chat-session";
 import initCore, { exchange } from "./chat-core/core";
 import { CHAT_CORE } from "./chat-core/release";
 import { eraseBrowserChat, hasBrowserChat, openBrowserChat } from "./chat-store";
 
-export type ChatSession = {
-  /** off: not started here. unavailable: chat is switched off on the server.
-   * revoked: this browser was switched off from another device. */
-  phase: "off" | "starting" | "ready" | "failed" | "revoked" | "unavailable";
-  /** Why it failed, a ChatError code. */
-  error: string;
-  /** The last sync didn't reach the server. Messages wait here meanwhile. */
-  offline: boolean;
-  chats: ChatSummary[];
-  devices: OwnDevice[];
-  /** This browser, among them. */
-  device: string;
-  /** Goes up whenever something may have changed, so screens read again. */
-  version: number;
-};
-const EMPTY: ChatSession = {
-  phase: "off",
-  error: "",
-  offline: false,
-  chats: [],
-  devices: [],
-  device: "",
-  version: 0,
-};
 const REQUEST_TIMEOUT_MS = 30_000;
 const EVERY_MS = 4000;
 const EVERY_QUIET_MS = 20_000;
-
-let state = EMPTY,
-  client: ChatClient | null = null,
-  close = () => {},
-  accountId = "",
-  starting: Promise<void> | null = null,
-  syncing: Promise<void> | null = null,
-  again = false,
-  watchers = 0,
-  timer: ReturnType<typeof setTimeout> | undefined;
-const listeners = new Set<() => void>();
-const show = (change: Partial<ChatSession>) => {
-  state = { ...state, ...change, version: state.version + 1 };
-  for (const listener of listeners) listener();
-};
-const codeOf = (error: unknown) => (error instanceof ChatError ? error.code : "CHAT_UNAVAILABLE");
 
 async function request(input?: Record<string, unknown>) {
   const response = await fetch("/api/social/chat", {
@@ -117,118 +71,38 @@ function browserLabel() {
   return system ? browser + " on " + system : browser;
 }
 
-/** Sets this browser up on first use, or picks up where it was. */
-export function startChat() {
-  if (client || state.phase === "revoked") return Promise.resolve();
-  starting ??= (async () => {
-    show({ phase: "starting", error: "" });
-    try {
-      const capability = await request();
-      if (capability.enabled !== true) return show({ phase: "unavailable" });
-      accountId = String(capability.accountId);
-      const store = await openBrowserChat(accountId);
-      close = store.close;
-      const next = createChatClient({
-        profile: String(capability.profileId),
-        label: browserLabel(),
-        core: await loadCore(),
-        store,
-        request,
-        randomId: () => crypto.randomUUID(),
-      });
-      const device = await next.enroll();
-      client = next;
-      show({ phase: "ready", device, chats: await next.chats() });
-      await syncChat();
-    } catch (error) {
-      close();
-      show(
-        codeOf(error) === "CHAT_DEVICE_REVOKED"
-          ? { phase: "revoked" }
-          : { phase: "failed", error: codeOf(error) },
-      );
-    } finally {
-      starting = null;
-    }
-  })();
-  return starting;
-}
+const session = createChatSession({
+  request,
+  open: openBrowserChat,
+  erase: eraseBrowserChat,
+  core: loadCore,
+  label: browserLabel,
+  randomId: () => crypto.randomUUID(),
+  visible: () => document.visibilityState === "visible",
+});
+export const startChat = session.start;
+export const syncChat = session.sync;
+export const withChat = session.act;
+export const readChat = session.read;
+export const resetChat = session.reset;
 
-/** Sends what is waiting and takes in what is new. */
-export function syncChat(): Promise<void> {
-  again = !!syncing;
-  syncing ??= (async () => {
-    do {
-      again = false;
-      if (!client) return;
-      try {
-        await client.sync();
-        show({ offline: false, chats: await client.chats(), devices: client.devices() });
-      } catch (error) {
-        if (!client) return;
-        if (codeOf(error) === "CHAT_DEVICE_REQUIRED") {
-          stop();
-          return show({ phase: "revoked" });
-        }
-        const chats = await client.chats().catch(() => state.chats);
-        show({ offline: true, chats });
-      }
-    } while (again);
-  })().finally(() => (syncing = null));
-  return syncing;
-}
-
-/** Does something with the chats and shows the result. */
-export async function withChat<T>(action: (chat: ChatClient) => Promise<T>): Promise<T> {
-  if (!client) throw new ChatError("CHAT_UNAVAILABLE");
-  const active = client;
-  try {
-    return await action(active);
-  } finally {
-    if (client === active)
-      show({ chats: await active.chats().catch(() => state.chats), devices: active.devices() });
-  }
-}
-
-/** A chat's newest messages, for the screen. Seeing them marks them as read. */
-export async function readChat(chatId: string, pages: number) {
-  if (!client) return null;
-  const history = await client.history(chatId, pages);
-  const unread = state.chats.find((chat) => chat.id === chatId)?.unread;
-  if (unread && document.visibilityState === "visible") await withChat((chat) => chat.read(chatId));
-  return history;
-}
-
-function stop() {
-  client?.close();
-  client = null;
-  close();
-}
-
-/** Erases the keys and messages here and starts again as a new device. */
-export async function resetChat() {
-  const account = accountId || String((await request()).accountId);
-  stop();
-  await syncing?.catch(() => {});
-  await eraseBrowserChat(account);
-  state = EMPTY;
-  show({});
-  await startChat();
-}
-
+let watchers = 0,
+  timer: ReturnType<typeof setTimeout> | undefined;
+const listeners = new Set<() => void>();
 function plan() {
   clearTimeout(timer);
   if (!listeners.size) return;
   timer = setTimeout(
     () => {
-      if (document.visibilityState === "visible" && client) void syncChat().finally(plan);
+      if (document.visibilityState === "visible" && session.running())
+        void syncChat().finally(plan);
       else plan();
     },
     watchers ? EVERY_MS : EVERY_QUIET_MS,
   );
 }
 function visible() {
-  if (document.visibilityState === "visible" && client) void syncChat();
+  if (document.visibilityState === "visible" && session.running()) void syncChat();
 }
 function subscribe(listener: () => void) {
   if (!listeners.size) {
@@ -236,8 +110,10 @@ function subscribe(listener: () => void) {
     window.addEventListener("online", visible);
   }
   listeners.add(listener);
+  const unsubscribe = session.subscribe(listener);
   plan();
   return () => {
+    unsubscribe();
     listeners.delete(listener);
     if (listeners.size) return;
     clearTimeout(timer);
@@ -249,19 +125,11 @@ function subscribe(listener: () => void) {
 /** `open`: this is the messages page, so set chat up. Elsewhere chat only runs
  * if this browser already uses it, once the page itself has settled. */
 export function useChatSession(open: boolean, signedInAccount?: string) {
-  const session = useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => EMPTY,
-  );
+  const current = useSyncExternalStore(subscribe, session.snapshot, () => EMPTY_CHAT_SESSION);
   useEffect(() => {
     // Someone else signed in without the page loading again.
-    if (accountId && signedInAccount && accountId !== signedInAccount) {
-      stop();
-      accountId = "";
-      state = EMPTY;
-      show({});
-    }
+    if (session.account() && signedInAccount && session.account() !== signedInAccount)
+      session.leave();
     if (open) {
       watchers++;
       plan();
@@ -271,7 +139,7 @@ export function useChatSession(open: boolean, signedInAccount?: string) {
         watchers--;
       };
     }
-    if (!signedInAccount || client || state.phase !== "off") return;
+    if (!signedInAccount || session.snapshot().phase !== "off") return;
     const wait = setTimeout(() => {
       void hasBrowserChat(signedInAccount).then((known) => {
         if (known) void startChat();
@@ -279,5 +147,5 @@ export function useChatSession(open: boolean, signedInAccount?: string) {
     }, 1500);
     return () => clearTimeout(wait);
   }, [open, signedInAccount]);
-  return session;
+  return current;
 }

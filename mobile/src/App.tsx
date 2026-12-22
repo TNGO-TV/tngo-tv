@@ -70,7 +70,6 @@ import {
   TngoStoreIcon,
   TngoWatchIcon,
 } from "./icons/tngo-icons.tsx";
-import { parseMessageInbox } from "./messages-data.ts";
 import {
   Action,
   EmptyMedia,
@@ -107,7 +106,7 @@ import { initializeLessonFiles } from "./lesson-files.tsx";
 import { HomeScreen } from "./home-screen.tsx";
 import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
 import { AccountComplianceSection, parseDeletionResult } from "./account-compliance.tsx";
-import { clearAccountE2eeData } from "./e2ee-storage.ts";
+import { clearAccountChat, useChat } from "./chat-session.ts";
 import { publicHref } from "./public-content.ts";
 import { usePublicResource } from "./public-resource.ts";
 
@@ -497,10 +496,11 @@ function Page({
           : "Home";
   const socialNavigation = {
     createStory: () => navigation.navigate("SocialStoryCreate"),
+    // Each chat is its own screen, so going back leads to the list.
     messages: (peerId?: string, flareId?: string) =>
-      flareId
+      peerId || flareId
         ? navigation.push("SocialMessages", { peerId, flareId })
-        : navigation.navigate("SocialMessages", { peerId, flareId }),
+        : navigation.navigate("SocialMessages"),
     feed: () => navigation.navigate("SocialFeed"),
     bunker: () => navigation.navigate("SocialBunker"),
     create: () => navigation.navigate("SocialCreate"),
@@ -629,7 +629,6 @@ function Page({
               <TngoSearchIcon color={colors.text} />
             </Pressable>
             <HeaderMessages
-              api={api}
               signedIn={signedIn}
               onPress={() => navigation.navigate(signedIn ? "SocialMessages" : "SignIn")}
             />
@@ -704,8 +703,32 @@ function Page({
               />
             </View>
           )}
+          {route.name === "SocialMessages" && (
+            <View style={{ flex: 1, backgroundColor: palette[mode].page }}>
+              {authReady ? (
+                <PostHogMaskView style={{ flex: 1 }}>
+                  <MessagesScreen
+                    api={api}
+                    target={(route.params as Routes["SocialMessages"])?.peerId}
+                    sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId}
+                    open={socialNavigation.messages}
+                    back={() => navigation.goBack()}
+                    profile={socialNavigation.profile}
+                    flare={socialNavigation.flare}
+                  />
+                </PostHogMaskView>
+              ) : (
+                <UnavailableSignIn />
+              )}
+            </View>
+          )}
           <ScrollView
-            style={{ flex: 1, backgroundColor: cinema ? colors.cinema : palette[mode].page }}
+            // Messages scrolls by itself and keeps its composer in view.
+            style={{
+              display: route.name === "SocialMessages" ? "none" : "flex",
+              flex: 1,
+              backgroundColor: cinema ? colors.cinema : palette[mode].page,
+            }}
             contentContainerStyle={{ paddingBottom: 0 }}
             keyboardShouldPersistTaps="handled"
             scrollEnabled={route.name !== "SocialCreate"}
@@ -751,23 +774,6 @@ function Page({
             {route.name === "SocialNotifications" && (
               <SocialNotificationsScreen api={api} navigate={socialNavigation} />
             )}
-            {route.name === "SocialMessages" &&
-              (authReady ? (
-                <PostHogMaskView>
-                  <MessagesScreen
-                    key={(route.params as Routes["SocialMessages"])?.peerId ?? "inbox"}
-                    api={api}
-                    width={width - 40}
-                    peerId={(route.params as Routes["SocialMessages"])?.peerId}
-                    sharedFlareId={(route.params as Routes["SocialMessages"])?.flareId}
-                    open={socialNavigation.messages}
-                    profile={socialNavigation.profile}
-                    flare={socialNavigation.flare}
-                  />
-                </PostHogMaskView>
-              ) : (
-                <UnavailableSignIn />
-              ))}
             {route.name === "SocialStory" && (
               <SocialStoryScreen
                 key={(route.params as Routes["SocialStory"]).id}
@@ -1124,7 +1130,7 @@ function Page({
                                   idempotencyKey: `account-delete-${accountId}-${Date.now()}`,
                                   auth: "required",
                                 }),
-                              clearLocalData: () => clearAccountE2eeData(accountId),
+                              clearLocalData: () => clearAccountChat(accountId),
                             }
                           : undefined
                       }
@@ -1183,25 +1189,10 @@ function Page({
     </>
   );
 }
-function HeaderMessages({
-  api,
-  signedIn,
-  onPress,
-}: {
-  api: Api;
-  signedIn: boolean;
-  onPress: () => void;
-}) {
-  const inbox = usePublicResource(
-    useCallback(
-      (signal) =>
-        signedIn
-          ? api.request("/api/social/messages", parseMessageInbox, { signal })
-          : Promise.resolve(null),
-      [api, signedIn],
-    ),
-  );
-  const unread = inbox.data?.unread;
+function HeaderMessages({ signedIn, onPress }: { signedIn: boolean; onPress: () => void }) {
+  const { getToken, userId } = useTriggerAuth();
+  const { chats } = useChat(false, signedIn ? userId : null, getToken);
+  const unread = chats.reduce((sum, chat) => sum + (chat.state === "closed" ? 0 : chat.unread), 0);
   return (
     <Pressable
       accessibilityRole="button"
