@@ -95,4 +95,36 @@ test("private-to-public navigation never resumes replay and public vitals omit i
   assert.equal(result.event.properties.$ip, undefined);
   assert.equal(result.event.properties.$web_vitals_INP_target, undefined);
   assert.equal(result.event.$set, undefined);
+
+  // Opening private chats from a recorded page stops replay and never restarts it there.
+  await page.evaluate(() => {
+    history.pushState({}, "", "/account");
+    window.renderAnalytics();
+  });
+  await page.waitForFunction(() => window.configs.length === 3);
+  const before = await page.evaluate(() => ({ stops: window.stops, resumes: window.resumes }));
+  await page.evaluate(() => {
+    history.pushState({}, "", "/social/messages/member_1");
+    window.renderAnalytics();
+  });
+  await page.waitForFunction(() => window.configs.length === 4);
+  const chat = await page.evaluate(() => ({
+    stops: window.stops,
+    resumes: window.resumes,
+    disabled: window.configs[3].disable_session_recording,
+  }));
+  assert.equal(chat.stops, before.stops + 1);
+  assert.equal(chat.resumes, before.resumes);
+  assert.equal(chat.disabled, true);
+});
+
+test("private chat pages and chat panels are excluded from session replay", async () => {
+  const { privateConversationPage, ACCOUNT_TEXT_MASK } =
+    await import("../lib/domain/product-analytics.ts");
+  for (const path of ["/social/messages", "/social/messages/member_1"])
+    assert.equal(privateConversationPage(path), true, path);
+  for (const path of ["/social", "/social/messagesabout", "/account"])
+    assert.equal(privateConversationPage(path), false, path);
+  for (const name of [".sx-messageWorkspace", ".sx-messageDialog", ".sx-chatWidget"])
+    assert.ok(ACCOUNT_TEXT_MASK.split(", ").includes(name), name);
 });

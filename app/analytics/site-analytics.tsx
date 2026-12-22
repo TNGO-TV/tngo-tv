@@ -8,9 +8,15 @@ import {
   ACCOUNT_TEXT_MASK,
   POSTHOG_US_HOST,
   dropClickText,
+  privateConversationPage,
   redactCaptureProperties,
   type AnalyticsConfig,
 } from "../../lib/domain/product-analytics";
+
+/** Session replay is off on public pages, and always off where private chats are shown. */
+function recordingBlocked(path: string) {
+  return publicBrowsingPage(path) || privateConversationPage(path);
+}
 
 /** Starts US PostHog only when the Worker has a project key. People stay anonymous. */
 export function SiteAnalytics() {
@@ -48,7 +54,7 @@ export function SiteAnalytics() {
               ? { web_vitals: true }
               : undefined,
             autocapture: { capture_copied_text: false },
-            disable_session_recording: publicBrowsingPage(window.location.pathname),
+            disable_session_recording: recordingBlocked(window.location.pathname),
             capture_exceptions: {
               capture_unhandled_errors: true,
               capture_unhandled_rejections: true,
@@ -94,13 +100,13 @@ export function SiteAnalytics() {
           posthog.register({ environment: config.environment });
           if (
             resumeRecording.current &&
-            !publicBrowsingPage(window.location.pathname) &&
+            !recordingBlocked(window.location.pathname) &&
             !posthog.has_opted_out_capturing()
           )
             posthog.startSessionRecording();
           resumeRecording.current = false;
           stopRecording = () => {
-            if (publicBrowsingPage(window.location.pathname) && posthog.sessionRecordingStarted()) {
+            if (recordingBlocked(window.location.pathname) && posthog.sessionRecordingStarted()) {
               resumeRecording.current = true;
               posthog.stopSessionRecording();
             }

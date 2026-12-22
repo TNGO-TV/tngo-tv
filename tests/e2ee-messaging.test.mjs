@@ -901,19 +901,19 @@ test(
         headers: { origin: worker.origin },
         data: {
           id: globalThis.crypto.randomUUID(),
-          body: "Synthetic legacy still available",
+          body: "Synthetic readable message",
           flareId: null,
         },
       });
-    assert.equal(legacy.status(), 200);
+    assert.equal(legacy.status(), 410);
     assert.equal(
       (
         await db
           .prepare("SELECT count(*) AS n FROM social_messages WHERE body=?")
-          .bind("Synthetic legacy still available")
+          .bind("Synthetic readable message")
           .first()
       ).n,
-      1,
+      0,
     );
     assert.ok(recipientAcks >= 2, "recipient ACKs both key distribution and committed message");
     const { default: AxeBuilder } = await import("@axe-core/playwright");
