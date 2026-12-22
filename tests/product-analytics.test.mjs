@@ -58,6 +58,7 @@ test("the website and the app ask PostHog to mask inputs and stay anonymous", as
   assert.match(app, /host: POSTHOG_US_HOST/);
   assert.match(app, /dropClickText/);
   assert.match(phone, /PostHogSurveyProvider/);
+  assert.match(phone, /<PostHogMaskView>\s*<MessagesScreen/);
   assert.match(layout, /<SiteAnalytics \/>/);
   const domain = await readFile(
     new URL("../lib/domain/product-analytics.ts", import.meta.url),

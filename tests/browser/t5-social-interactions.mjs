@@ -45,9 +45,7 @@ export async function interact(member, peer, owner, me, other, flareId, tag) {
     },
     { id: other.id, body: tag },
   );
-  assert.equal(legacyStatus, 200, "Legacy message archive record seeded via authenticated API");
-  await peer.goto("/social/messages/" + encodeURIComponent(me.id));
-  await peer.getByText(tag, { exact: true }).last().waitFor();
+  assert.equal(legacyStatus, 410, "The server refuses new readable chat messages");
 
   const detail = "/social/flares/" + encodeURIComponent(flareId);
   await member.goto(detail);

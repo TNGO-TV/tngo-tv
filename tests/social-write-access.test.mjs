@@ -113,6 +113,7 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
     assert.equal(uploads, 0);
     assert.equal(raw.prepare("SELECT total_changes() AS n").get().n, before);
   }
+  const messagesBefore = raw.prepare("SELECT count(*) AS n FROM social_messages").get().n;
   await checkDenied("AUTHENTICATION_REQUIRED", 401);
   user = signedIn;
   await checkDenied("MEMBERSHIP_REQUIRED");
@@ -139,8 +140,11 @@ test("each Social publishing, messaging and follow endpoint enforces the signed-
   );
   for (const [path, body] of actions) {
     const response = await post(enabled, path, body);
-    assert.equal(response.status, 200, path + ": " + (await response.text()));
+    // Readable server-side chat is closed for everyone, including approved members.
+    const expected = path.startsWith("messages/") ? 410 : 200;
+    assert.equal(response.status, expected, path + ": " + (await response.text()));
   }
+  assert.equal(raw.prepare("SELECT count(*) AS n FROM social_messages").get().n, messagesBefore);
   assert.equal(uploads, 1);
   assert.equal(
     raw.prepare("SELECT status FROM social_stories WHERE id='ready_story'").get().status,

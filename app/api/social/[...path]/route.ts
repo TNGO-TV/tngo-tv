@@ -42,7 +42,6 @@ import { opaqueId, sanitiseFlareWebp } from "../../../../lib/domain/social";
 import {
   messageInbox,
   messageHistory,
-  sendSocialMessage,
   updateMessageRead,
   reportSocialMessage,
   reportEncryptedMessage,
@@ -210,7 +209,9 @@ async function route(request: Request, context: Context): Promise<Response> {
         if (request.method === "POST" && target && path.length <= 3) {
           const input = await socialJson(request, 16384),
             peer = opaqueId(target);
-          if (!operation) return sendSocialMessage(viewer.id, peer, input);
+          // Chats are end-to-end encrypted only. The older readable messages stay as a
+          // read-only archive, so the server never stores new readable message text.
+          if (!operation) throw new SocialError("ENCRYPTED_CHAT_REQUIRED", 410);
           if (operation === "read" || operation === "mute")
             return updateMessageRead(viewer.id, peer, input, operation === "mute");
         }
