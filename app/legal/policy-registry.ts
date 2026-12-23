@@ -1,5 +1,6 @@
 import reviewV1 from "./revisions/review-20260914-v1.json";
 import reviewV2 from "./revisions/review-20261027-v2.json";
+import reviewV3 from "./revisions/review-20261223-v3.json";
 import manifest from "./release-manifest.json";
 
 export type PolicySelectors = { version?: string | string[]; sha256?: string | string[] };
@@ -7,7 +8,9 @@ export type PolicySelectors = { version?: string | string[]; sha256?: string | s
 const revisionDocuments: Record<string, typeof reviewV1> = {
   "review-20260914-v1": reviewV1,
   "review-20261027-v2": reviewV2,
+  "review-20261223-v3": reviewV3,
 };
+type DeclaredDocument = { documentKey: string; sha256: string; publishedAt?: string };
 const archives = manifest.releases.flatMap((release) =>
   revisionDocuments[release.version]
     ? [{ release, documents: revisionDocuments[release.version] }]
@@ -29,7 +32,9 @@ export function resolvePolicyRevision(key: string, selectors: PolicySelectors = 
   const version = exact ? selectors.version : manifest.reviewRevision;
   const archive = archives.find((item) => item.release.version === version);
   const document = archive?.documents.find((item) => item.key === key);
-  const declared = archive?.release.documents.find((item) => item.documentKey === key);
+  const declared = (archive?.release.documents as DeclaredDocument[] | undefined)?.find(
+    (item) => item.documentKey === key,
+  );
   if (
     !archive ||
     !document ||
@@ -40,8 +45,9 @@ export function resolvePolicyRevision(key: string, selectors: PolicySelectors = 
   return {
     ...document,
     version: archive.release.version,
-    status: archive.release.status,
-    publishedAt: archive.release.publishedAt,
+    // One document can take effect before the rest of its set, on the owner's approval.
+    status: declared.publishedAt ? "published" : archive.release.status,
+    publishedAt: declared.publishedAt ?? archive.release.publishedAt,
   };
 }
 

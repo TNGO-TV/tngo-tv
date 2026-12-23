@@ -7,15 +7,17 @@ const json = async (path) =>
   JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
 const reviewV1 = await json("app/legal/revisions/review-20260914-v1.json");
 const reviewV2 = await json("app/legal/revisions/review-20261027-v2.json");
+const reviewV3 = await json("app/legal/revisions/review-20261223-v3.json");
 const manifest = await json("app/legal/release-manifest.json");
-const reviewDocuments = reviewV2;
+const reviewDocuments = reviewV3;
 const { resolvePolicyRevision, currentPublishedPolicyRelease } = await load(
   "app/legal/policy-registry.ts",
-  { reviewV1, reviewV2, manifest },
+  { reviewV1, reviewV2, reviewV3, manifest },
 );
 test("preserved review bytes match every declared hash and exact revision", () => {
-  assert.equal(manifest.reviewRevision, "review-20261027-v2");
+  assert.equal(manifest.reviewRevision, "review-20261223-v3");
   for (const [version, documents] of [
+    ["review-20261223-v3", reviewV3],
     ["review-20261027-v2", reviewV2],
     ["review-20260914-v1", reviewV1],
   ]) {
@@ -36,13 +38,33 @@ test("preserved review bytes match every declared hash and exact revision", () =
 });
 test("the current review copy names only tngo.tv mailboxes; the earlier revision keeps its exact bytes", () => {
   for (const document of reviewV2) {
-    assert.equal(resolvePolicyRevision(document.key).version, "review-20261027-v2");
+    assert.equal(resolvePolicyRevision(document.key).version, "review-20261223-v3");
     assert.doesNotMatch(resolvePolicyRevision(document.key).markdown, /tngotv/i);
     assert.equal(
       document.markdown,
       reviewV1.find((d) => d.key === document.key).markdown.replaceAll("tngotv.com", "tngo.tv"),
     );
   }
+});
+test("the published privacy policy names its operator and sign-in provider, and no other supplier", () => {
+  const privacy = resolvePolicyRevision("privacy");
+  assert.equal(privacy.status, "published");
+  assert.match(privacy.markdown, /\*\*TNGO TV, LLC\*\* operates TNGO/);
+  assert.match(privacy.markdown, /\*\*Trigger CRM\*\*, a product of \*\*Tervory AI, Inc\.\*\*/);
+  assert.doesNotMatch(
+    privacy.markdown,
+    /Clerk|Cloudflare|Stripe|Google|\bR2\b|PlanetScale|Tactical Nation/i,
+  );
+  assert.deepEqual(manifest.releases[0].documents.find((d) => d.publishedAt).approval, {
+    by: "TNGO TV owner",
+    kind: "owner",
+    date: "2026-12-23",
+  });
+  for (const document of reviewV3.filter((d) => d.key !== "privacy"))
+    assert.deepEqual(
+      document,
+      reviewV2.find((d) => d.key === document.key),
+    );
 });
 test("partial, duplicate, unknown and mismatched selectors cannot serve a newer or different document", () => {
   const doc = reviewDocuments[0];
@@ -65,7 +87,7 @@ test("partial, duplicate, unknown and mismatched selectors cannot serve a newer 
 test("reading a candidate does not activate account or creator acceptance", () => {
   assert.equal(currentPublishedPolicyRelease(), null);
   assert.equal(manifest.activePublishedRevision, null);
-  for (const doc of reviewDocuments) {
+  for (const doc of reviewDocuments.filter((d) => d.key !== "privacy")) {
     assert.equal(resolvePolicyRevision(doc.key).status, "candidate");
     assert.equal(resolvePolicyRevision(doc.key).publishedAt, null);
   }
