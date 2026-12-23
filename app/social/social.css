@@ -3183,6 +3183,7 @@
 
 .sx-storyView {
   --sc-danger-ink: #fca5a5;
+  --sc-surface-2: #333333;
   --sc-ink: #ffffff;
   --sc-soft: #ffffff;
   --sc-muted: #dfe3dc;
