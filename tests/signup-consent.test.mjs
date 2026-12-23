@@ -462,10 +462,12 @@ test("deletion copy documents limits instead of promising immediate vault, serve
     /Stories/,
     /Local E2EE/,
     /Sessions/,
-    /Payment and order/,
+    /payment and order records/,
     /does not automatically clear browser/,
     /In-app availability depends/,
-    /fixed legal retention/,
+    /This may not be immediate/,
+    /does not mean that everything, including shared records, has been erased yet/,
+    /How long depends on the record/,
   ])
     assert.match(html, text);
   assert.match(html, /href="\/account\/settings"/);

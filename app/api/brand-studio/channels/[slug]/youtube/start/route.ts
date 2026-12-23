@@ -32,7 +32,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (!channelSecretEncryptionConfigured() || !youtubeOauthConfigured()) {
       throw new BrandStudioInputError(
         "YOUTUBE_OAUTH_NOT_CONFIGURED",
-        "YouTube account linking is awaiting the TNGO OAuth configuration.",
+        "YouTube account linking is not open yet.",
         503,
       );
     }

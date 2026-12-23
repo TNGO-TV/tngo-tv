@@ -28,7 +28,7 @@ export function LessonQuiz({ assessment, endpoint, onPassed, preview = false }: 
   const pending = useRef<{ requestKey: string; revision: string; answers: QuizAnswer[] } | null>(
     null,
   );
-  if (!assessment) return <p role="status">Native assessment is unavailable.</p>;
+  if (!assessment) return <p role="status">This quiz is unavailable right now.</p>;
   const question = assessment.questions[index];
   async function submit() {
     if (!assessment || working) return;

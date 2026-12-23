@@ -185,12 +185,13 @@ export function CreatorSubscriptionWorkspace() {
             <strong>{money(data.priceMinor)} USD / month</strong>
           </p>
           <p>
-            Instructor accounts have no monthly fee. Instructor data charges are per booking; rates
-            are not configured.
+            Instructor accounts have no monthly fee. Data charges apply per booking, and their rates
+            have not been set yet.
           </p>
           {!data.checkoutConfigured && (
             <p className="billingNotice">
-              Subscription checkout is not available yet. Existing billing records remain available.
+              You cannot start a Creator subscription online yet. Any subscription you already have
+              is shown below.
             </p>
           )}
           {!data.subscriptions.length && (
@@ -239,7 +240,8 @@ export function CreatorSubscriptionWorkspace() {
               )}
               {sub.cancellation === "pending" && (
                 <p className="billingNotice">
-                  Cancellation was requested and is awaiting provider confirmation.
+                  We have your cancellation request and are waiting for the payment service to
+                  confirm it.
                 </p>
               )}
               <div className="creatorBillingActions">
@@ -298,8 +300,8 @@ export function CreatorSubscriptionWorkspace() {
           ))}
           {data.hasMore && <p>Showing your latest ten subscription records.</p>}
           <p>
-            These are verified billing records. Verified invoice observations appear below when
-            linked. Account balances are not connected.
+            These are your confirmed subscription records. Invoices appear with each subscription
+            once payment is confirmed. Account balances are not shown here.
           </p>
         </>
       )}

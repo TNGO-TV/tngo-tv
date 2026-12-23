@@ -263,7 +263,7 @@ export function OfficialMediaLibrary({
               const playbackReady = isPlaybackReady(item);
               const visual = (
                 <>
-                  {artwork ? <img src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">Official channel artwork pending</span>}
+                  {artwork ? <img src={artwork} srcSet={`${artwork} 1x`} width={1920} height={1080} loading="lazy" alt={`${cleanTitle(item.title)} — ${item.artworkDisclosure ?? "Brand-supplied channel artwork"}`} /> : <span className="officialArtworkPending">{displayTitle}</span>}
                   {playbackReady
                     ? <span className="officialPlayCue" aria-hidden="true"><i><Glyph name="play" /></i><em>TNGO Play</em></span>
                     : <span className="officialPendingCue" aria-hidden="true"><em>Processing</em></span>}
@@ -281,7 +281,7 @@ export function OfficialMediaLibrary({
                       {visual}
                     </button>
                   ) : (
-                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is a video coming soon`}>
+                    <div className="officialMediaVisual officialMediaVisualPending" aria-label={`${cleanTitle(item.title)} is still being prepared and cannot be played yet`}>
                       {visual}
                     </div>
                   )}

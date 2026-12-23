@@ -1113,9 +1113,7 @@ export function HomepageView(props: {
             {events.length > 0 ? (
               <div className="mt-8 border-t border-tv-line pt-6">
                 <div className="flex items-center justify-between gap-4">
-                  <h3 className="text-lg font-bold tracking-tight text-white">
-                    Additional Studio Fixtures
-                  </h3>
+                  <h3 className="text-lg font-bold tracking-tight text-white">More events</h3>
                   <span className="text-sm text-tv-lime">{events.length}</span>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

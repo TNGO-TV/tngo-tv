@@ -69,8 +69,6 @@ export function CheckoutClient() {
   const [stateCode, setStateCode] = useState("TX");
   const [zip, setZip] = useState("");
   const [ageConfirmed, setAgeConfirmed] = useState(true);
-  const [scenario, setScenario] = useState<"approve" | "decline">("approve");
-
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<CheckoutReceipt | null>(null);
@@ -130,7 +128,6 @@ export function CheckoutClient() {
           state: stateCode,
           zip,
           ageConfirmed,
-          sandboxScenario: scenario,
           idempotencyKey,
           fflDealer: selectedFfl
             ? {
@@ -158,7 +155,7 @@ export function CheckoutClient() {
         receiptUrl: data.receiptUrl ?? `/shop/orders/${encodeURIComponent(data.orderId)}`,
       });
     } catch {
-      setError("Network error while contacting TNGO Group Pay Sandbox. Please retry.");
+      setError("We could not reach the store. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -169,14 +166,14 @@ export function CheckoutClient() {
       <main id="main-content" className="chk-page">
         <div className="tv-container">
           <div className="chk-successCard" role="status">
-            <span className="chk-sandboxPill">Test order confirmed</span>
-            <h1 className="chk-h1 mt-4">Order placed</h1>
+            <span className="chk-sandboxPill">No payment taken</span>
+            <h1 className="chk-h1 mt-4">Trial order placed</h1>
             <p className="mt-2 text-sm text-[#4A4F55]">
-              Order <strong>{receipt.orderId}</strong> · Gateway Reference{" "}
+              Order <strong>{receipt.orderId}</strong> · Reference{" "}
               <strong>{receipt.reference || "TNGO-SBX"}</strong>
             </p>
             <div className="chk-pointsRow">
-              Paid {shopMoney(receipt.amountMinor, "usd")} (Saved{" "}
+              Order total {shopMoney(receipt.amountMinor, "usd")} (Saved{" "}
               {shopMoney(receipt.discountMinor, "usd")} TNGO Member Discount) · Credited{" "}
               <strong>+{receipt.loyaltyPointsEarned.toLocaleString()} Loyalty Points</strong>
             </div>
@@ -403,8 +400,8 @@ export function CheckoutClient() {
                 </div>
               </section>
 
-              {/* STEP 3: TNGO GROUP PAY SANDBOX */}
-              <section className="chk-card" aria-label="TNGO Group Pay Sandbox">
+              {/* STEP 3: PAYMENT (not open yet; trial orders only) */}
+              <section className="chk-card" aria-label="Payment">
                 <div className="chk-stepHead">
                   <span className="chk-stepNum">03</span>
                   <h2 className="chk-stepTitle">TNGO Group Pay</h2>
@@ -412,29 +409,11 @@ export function CheckoutClient() {
 
                 <div className="chk-gatewayCard">
                   <div className="chk-cardPreview">
-                    <span>Test card ending in 4242</span>
+                    <span>Online payment is not open yet</span>
                   </div>
                   <p className="m-0 text-xs leading-relaxed text-white">
-                    Test payment only. This transaction does not charge a card or ship an order.
+                    You can place a trial order. No card is charged and nothing is shipped.
                   </p>
-                  <div className="chk-scenarioRow" role="group" aria-label="Sandbox test outcome">
-                    <button
-                      type="button"
-                      className="chk-scenarioBtn"
-                      data-active={scenario === "approve" ? "true" : "false"}
-                      onClick={() => setScenario("approve")}
-                    >
-                      Simulate Approved Payment
-                    </button>
-                    <button
-                      type="button"
-                      className="chk-scenarioBtn"
-                      data-active={scenario === "decline" ? "true" : "false"}
-                      onClick={() => setScenario("decline")}
-                    >
-                      Simulate Declined Card
-                    </button>
-                  </div>
                 </div>
               </section>
             </div>
@@ -484,8 +463,8 @@ export function CheckoutClient() {
 
               <button type="submit" className="chk-payBtn" disabled={submitting}>
                 {submitting
-                  ? "Processing test payment…"
-                  : `Test payment of ${shopMoney(payableMinor, "usd")}`}
+                  ? "Placing trial order…"
+                  : `Place trial order · ${shopMoney(payableMinor, "usd")}`}
               </button>
 
               {error ? (

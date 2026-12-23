@@ -166,8 +166,8 @@ test("billing renders actual refund and subscription values without claiming pos
   assert.match(html, /Partially refunded/);
   assert.match(html, /Refunded: \$25\.00/);
   assert.match(html, /Instructor accounts have no monthly fee/);
-  assert.match(html, /rates are not configured/);
-  assert.match(html, /Verified invoice observations appear below when linked/);
+  assert.match(html, /rates have not been set yet/);
+  assert.match(html, /Invoices appear with each subscription once payment is confirmed/);
   assert.doesNotMatch(html, /No recurring subscription is active/);
   h.cleanup();
 });
@@ -196,7 +196,7 @@ test("uncertain cancellation displays pending evidence and retry only confirms a
   ).props.onClick();
   await tick();
   let html = renderToStaticMarkup(h.render());
-  assert.match(html, /awaiting provider confirmation/);
+  assert.match(html, /waiting for the payment service to confirm it/);
   assert.doesNotMatch(html, /Cancellation is confirmed/);
   assert.match(html, /Retry cancellation/);
   find(
@@ -241,7 +241,7 @@ test("unconfigured checkout and a refunded plan do not render a false active sta
   });
   const html = renderToStaticMarkup(h.render());
   assert.match(html, /Payment refunded/);
-  assert.match(html, /Subscription checkout is not available yet/);
+  assert.match(html, /You cannot start a Creator subscription online yet/);
   assert.doesNotMatch(html, /\btest\b/i);
   assert.doesNotMatch(html, /Start test subscription/);
   assert.match(html, /Cancel at period end/);

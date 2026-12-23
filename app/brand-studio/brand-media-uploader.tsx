@@ -567,8 +567,8 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
             <div className="bsUploaderNotice">
               <b>Rights review remains separate.</b>
               <span>
-                Your files are prepared privately in Mux. A channel administrator or TNGO owner must
-                record the legal declarations before distribution planning.
+                Your files are prepared privately. A channel administrator or TNGO owner must record
+                the legal declarations before distribution planning.
               </span>
             </div>
           )}
@@ -643,7 +643,7 @@ export default function ChannelMediaUploader({ channel, disclosure, isOwner, onC
               <span>
                 {result.ok
                   ? (result.result.metadataNotice ??
-                    "Cloudflare accepted the film. Private encoding continues; Studio may be closed.")
+                    "Your film has been received. Private encoding continues; Studio may be closed.")
                   : result.error}
               </span>
             </p>
