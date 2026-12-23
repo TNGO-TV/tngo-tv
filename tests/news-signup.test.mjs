@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { publicWorker } from "./helpers/public-worker.mjs";
 import { launchBrowser } from "./support/browser.mjs";
 
-test("the news box in the footer sends the address once, to TNGO's sign-up page, and says what comes next", async (t) => {
+test("the newsletter strip sends the address once, to TNGO's sign-up page, and says what comes next", async (t) => {
   const worker = await publicWorker(t);
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
@@ -24,6 +24,12 @@ test("the news box in the footer sends the address once, to TNGO's sign-up page,
   const box = page.locator(".newsSignup");
   const send = box.getByRole("button", { name: "Sign me up" });
 
+  assert.equal(await box.getByRole("heading").innerText(), "JOIN OUR NEWSLETTER");
+  // TNGO's sign-up record in Trigger CRM quotes this heading and line as what each person agreed to: change both together.
+  assert.equal(
+    await box.locator(".newsSignupLead").innerText(),
+    "For special promotions, latest releases and news from around the entire industry.",
+  );
   await send.click();
   assert.equal(sent.length, 0, "an empty box sends nothing");
   await box.getByLabel("Your email address").fill("fan@example.test");

@@ -1,6 +1,6 @@
 /* The newsletter strip above the footer. Its artwork is one picture for each layout, edge to edge:
    strip-computer.webp 2880 x 640, words on the left half and the subject on the right;
-   strip-phone.webp 1170 x 1560, the subject in the top 40% and the words below. */
+   strip-phone.webp 1170 x 1560, the subject in the top half and the words below. */
 .newsSignup {
   position: relative;
   isolation: isolate;
@@ -22,6 +22,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 62% 50%;
 }
 /* Keeps the words readable on any artwork. */
 .newsSignup::before {
@@ -54,9 +55,10 @@
 .newsSignup p {
   margin: 0;
 }
-.newsSignupLead {
-  text-wrap: balance;
-  font-size: 18px;
+.newsSignup .newsSignupLead {
+  max-width: none;
+  font-size: clamp(14px, 1.28vw, 18px);
+  white-space: nowrap;
 }
 .newsSignupRow {
   display: flex;
@@ -97,12 +99,6 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.newsSignup .newsSignupWords {
-  margin-top: 10px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #e6eaed;
-}
 .newsSignup .newsSignupProblem {
   margin-top: 10px;
   font-weight: 700;
@@ -114,17 +110,17 @@
 }
 @media (max-width: 640px) {
   .newsSignup {
-    align-items: flex-start;
+    align-items: flex-end;
     min-height: min(133.34vw, 640px);
   }
   .newsSignup::before {
-    background: linear-gradient(rgb(14 16 18 / 0%) 26%, rgb(14 16 18 / 88%) 42%);
+    background: linear-gradient(rgb(14 16 18 / 0%) 42%, rgb(14 16 18 / 88%) 62%);
   }
   .newsSignupArt img {
     object-position: top;
   }
   .newsSignupInner {
-    padding: min(56vw, 270px) 20px 24px;
+    padding: 56vw 20px 32px;
   }
   .newsSignupInner > * {
     max-width: none;
@@ -132,8 +128,10 @@
   .newsSignup h2 {
     font-size: clamp(27px, 8.2vw, 44px);
   }
-  .newsSignupLead {
+  .newsSignup .newsSignupLead {
     font-size: 16px;
+    white-space: normal;
+    text-wrap: balance;
   }
   .newsSignupRow {
     margin-top: 16px;

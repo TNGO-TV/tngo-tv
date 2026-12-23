@@ -74,7 +74,6 @@ export function NewsSignup() {
                 maxLength={254}
                 placeholder="Your email address"
                 aria-label="Your email address"
-                aria-describedby="newsSignupWords"
               />
               <button type="submit" disabled={state === "busy"}>
                 {state === "busy" ? "Sending…" : "Sign me up"}
@@ -85,10 +84,6 @@ export function NewsSignup() {
                 {problem}
               </p>
             )}
-            <p id="newsSignupWords" className="newsSignupWords">
-              Email me news and offers from TNGO TV. I can unsubscribe at any time. TNGO staff never
-              see your address.
-            </p>
           </form>
         )}
       </div>
