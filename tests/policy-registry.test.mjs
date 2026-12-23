@@ -9,15 +9,17 @@ const reviewV1 = await json("app/legal/revisions/review-20260914-v1.json");
 const reviewV2 = await json("app/legal/revisions/review-20261027-v2.json");
 const reviewV3 = await json("app/legal/revisions/review-20261223-v3.json");
 const reviewV4 = await json("app/legal/revisions/review-20261223-v4.json");
+const reviewV5 = await json("app/legal/revisions/review-20261223-v5.json");
 const manifest = await json("app/legal/release-manifest.json");
-const reviewDocuments = reviewV4;
+const reviewDocuments = reviewV5;
 const { resolvePolicyRevision, currentPublishedPolicyRelease } = await load(
   "app/legal/policy-registry.ts",
-  { reviewV1, reviewV2, reviewV3, reviewV4, manifest },
+  { reviewV1, reviewV2, reviewV3, reviewV4, reviewV5, manifest },
 );
 test("preserved review bytes match every declared hash and exact revision", () => {
-  assert.equal(manifest.reviewRevision, "review-20261223-v4");
+  assert.equal(manifest.reviewRevision, "review-20261223-v5");
   for (const [version, documents] of [
+    ["review-20261223-v5", reviewV5],
     ["review-20261223-v4", reviewV4],
     ["review-20261223-v3", reviewV3],
     ["review-20261027-v2", reviewV2],
@@ -40,7 +42,7 @@ test("preserved review bytes match every declared hash and exact revision", () =
 });
 test("the current review copy names only tngo.tv mailboxes; the earlier revision keeps its exact bytes", () => {
   for (const document of reviewV2) {
-    assert.equal(resolvePolicyRevision(document.key).version, "review-20261223-v4");
+    assert.equal(resolvePolicyRevision(document.key).version, "review-20261223-v5");
     assert.doesNotMatch(resolvePolicyRevision(document.key).markdown, /tngotv/i);
     assert.equal(
       document.markdown,
@@ -79,6 +81,34 @@ test("every current policy names TNGO TV, LLC, and only the company name changed
     );
   }
 });
+test("the privacy policy says who can see contact details, and the other four only gained their date", () => {
+  const privacy = resolvePolicyRevision("privacy").markdown;
+  assert.ok(
+    privacy.includes(
+      "We use your email address and phone number to sign you in, protect your account and communicate with you. TNGO staff and support staff cannot see them. If you write to us, the person answering sees the contact details you include.",
+    ),
+  );
+  for (const document of reviewV5.filter((d) => d.key !== "privacy"))
+    assert.equal(
+      document.markdown,
+      reviewV4
+        .find((d) => d.key === document.key)
+        .markdown.replace(
+          "Version 1.0 | Effective date: 14 September 2026",
+          "Version 1.1 | Effective date: 23 December 2026",
+        ),
+    );
+});
+test("every policy is in effect on the owner's approval", () => {
+  for (const document of manifest.releases[0].documents)
+    assert.deepEqual(document.approval, {
+      by: "TNGO TV owner",
+      kind: "owner",
+      date: "2026-12-23",
+    });
+  for (const document of reviewV5)
+    assert.equal(resolvePolicyRevision(document.key).status, "published");
+});
 test("partial, duplicate, unknown and mismatched selectors cannot serve a newer or different document", () => {
   const doc = reviewDocuments[0];
   const valid = { version: manifest.reviewRevision, sha256: doc.sha256 };
@@ -97,11 +127,15 @@ test("partial, duplicate, unknown and mismatched selectors cannot serve a newer 
   assert.equal(resolvePolicyRevision("missing", valid), null);
   assert.equal(resolvePolicyRevision(reviewDocuments[1].key, valid), null);
 });
-test("reading a candidate does not activate account or creator acceptance", () => {
+test("reading or publishing policies does not activate account or creator acceptance", () => {
   assert.equal(currentPublishedPolicyRelease(), null);
   assert.equal(manifest.activePublishedRevision, null);
-  for (const doc of reviewDocuments.filter((d) => d.key !== "privacy")) {
-    assert.equal(resolvePolicyRevision(doc.key).status, "candidate");
-    assert.equal(resolvePolicyRevision(doc.key).publishedAt, null);
+  for (const doc of reviewV2) {
+    const earlier = resolvePolicyRevision(doc.key, {
+      version: "review-20261027-v2",
+      sha256: doc.sha256,
+    });
+    assert.equal(earlier.status, "candidate");
+    assert.equal(earlier.publishedAt, null);
   }
 });
