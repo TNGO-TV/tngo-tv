@@ -49,7 +49,7 @@ function formatEventDate(iso: string) {
   }).format(parsed);
 }
 
-function NewsStoryCard({ story }: { story: HomeNewsStory }) {
+function NewsStoryCard({ story, sizes }: { story: HomeNewsStory; sizes: string }) {
   return (
     <Link prefetch={false} href={story.href} className="group flex flex-col">
       <div className="aspect-video w-full overflow-hidden bg-tv-ink">
@@ -58,7 +58,7 @@ function NewsStoryCard({ story }: { story: HomeNewsStory }) {
           <img
             src={story.image}
             srcSet={story.srcSet}
-            sizes="(max-width: 768px) 100vw, 25vw"
+            sizes={sizes}
             alt={story.alt}
             loading="lazy"
             className="h-full w-full object-contain object-center"
@@ -95,6 +95,24 @@ export default async function NewsIndexPage() {
 
   const lead = feed.lead;
   const sideStories = feed.side.slice(0, 4);
+  // The feature's photo is at the top, so its series lists the stories after it.
+  const listed = NEWS_SERIES.flatMap((series) => {
+    const all = feed.categories[series.id as keyof typeof feed.categories] ?? [];
+    return all.length > 0
+      ? [{ series, items: all.filter((story) => story.slug !== lead?.slug).slice(0, 3) }]
+      : [];
+  });
+  // Two neighbouring series with one story each share a row, so neither leaves a gap.
+  const rows: Array<(typeof listed)[number] & { half: boolean }> = [];
+  for (let index = 0; index < listed.length; index += 1) {
+    const [row, next] = [listed[index], listed[index + 1]];
+    const pair = row.items.length <= 1 && next !== undefined && next.items.length <= 1;
+    rows.push({ ...row, half: pair });
+    if (pair) {
+      rows.push({ ...next, half: true });
+      index += 1;
+    }
+  }
 
   return (
     <main id="main-content" className="calendarPage tv-surface tv-surface-light">
@@ -186,48 +204,27 @@ export default async function NewsIndexPage() {
               )}
             </div>
 
-            {/* Latest 4 Rail */}
-            <div className="flex flex-col gap-5 lg:col-span-5">
-              <div className="tv-mono text-xs font-semibold text-tv-muted">Latest</div>
+            {/* The latest four in words: each story's photo appears once, in its own series below. */}
+            <div className="lg:col-span-5">
+              <h2 className="text-lg font-bold text-white">Latest</h2>
               {sideStories.length > 0 ? (
-                <div className="flex flex-1 flex-col gap-3">
+                <ul className="nw-latest">
                   {sideStories.map((story) => (
-                    <Link
-                      prefetch={false}
-                      key={story.slug}
-                      href={story.href}
-                      className="group flex items-center gap-4"
-                    >
-                      <div className="aspect-video w-28 shrink-0 overflow-hidden bg-tv-ink">
-                        {story.image ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={story.image}
-                            srcSet={story.srcSet}
-                            sizes="112px"
-                            alt={story.alt}
-                            loading="lazy"
-                            className="h-full w-full object-contain object-center"
-                          />
-                        ) : null}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="tv-mono block text-xs font-semibold text-tv-lime">
+                    <li key={story.slug}>
+                      <Link prefetch={false} href={story.href} className="group block">
+                        <span className="block text-sm font-semibold text-tv-muted">
                           {seriesTitle(story.series)}
                         </span>
-                        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-white group-hover:underline">
+                        <h3 className="mt-1 text-lg font-bold leading-snug text-white group-hover:underline">
                           {story.headline}
                         </h3>
-                        <time
-                          className="tv-mono mt-1 block text-xs text-tv-muted"
-                          dateTime={story.date}
-                        >
+                        <time className="mt-1 block text-sm text-tv-muted" dateTime={story.date}>
                           {displayEditionDate(story.date)}
                         </time>
-                      </div>
-                    </Link>
+                      </Link>
+                    </li>
                   ))}
-                </div>
+                </ul>
               ) : (
                 <p className="text-sm text-tv-muted">More articles appear as they are published.</p>
               )}
@@ -236,48 +233,57 @@ export default async function NewsIndexPage() {
         </div>
       </section>
 
-      {/* 2. EDITORIAL SERIES ROWS (a series with no published articles is not drawn) */}
-      {NEWS_SERIES.map((series) => {
-        const items = (feed.categories[series.id as keyof typeof feed.categories] ?? []).slice(
-          0,
-          4,
-        );
-        if (items.length === 0) return null;
-        return (
-          <section key={series.id} id={series.id} className="py-10">
-            <div className="tv-container">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>
-                {series.sponsor ? (
-                  <PublicAnchor
-                    href={series.sponsor.url}
-                    entityName={series.sponsor.name}
-                    section="news"
-
-                    className="nw-sponsor-lockup"
-                  >
-                    <span>Sponsored by</span>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={series.sponsor.logo}
-                      width={series.sponsor.logoWidth}
-                      height={series.sponsor.logoHeight}
-                      alt={series.sponsor.name}
-                      loading="lazy"
-                    />
-                  </PublicAnchor>
-                ) : null}
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 2. EDITORIAL SERIES (a series with no published articles is not drawn) */}
+      <div className="tv-container nw-series">
+        {rows.map(({ series, items, half }) => (
+          <section key={series.id} id={series.id} data-half={half ? "true" : undefined}>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <h2 className="text-2xl font-bold tracking-tight text-white">{series.heading}</h2>
+              {series.sponsor ? (
+                <PublicAnchor
+                  href={series.sponsor.url}
+                  entityName={series.sponsor.name}
+                  section="news"
+                  className="nw-sponsor-lockup"
+                >
+                  <span>Sponsored by</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={series.sponsor.logo}
+                    width={series.sponsor.logoWidth}
+                    height={series.sponsor.logoHeight}
+                    alt={series.sponsor.name}
+                    loading="lazy"
+                  />
+                </PublicAnchor>
+              ) : null}
+            </div>
+            {items.length > 0 ? (
+              <div className="nw-series-grid" data-count={items.length}>
                 {items.map((story) => (
-                  <NewsStoryCard key={story.slug} story={story} />
+                  <NewsStoryCard
+                    key={story.slug}
+                    story={story}
+                    sizes={
+                      items.length === 3
+                        ? "(max-width: 640px) 100vw, 33vw"
+                        : "(max-width: 640px) 100vw, 50vw"
+                    }
+                  />
                 ))}
               </div>
-            </div>
+            ) : lead ? (
+              <Link
+                prefetch={false}
+                href={lead.href}
+                className="text-lg font-bold text-white hover:underline"
+              >
+                {lead.headline}
+              </Link>
+            ) : null}
           </section>
-        );
-      })}
+        ))}
+      </div>
 
       {/* Full schedule and additional Studio fixtures */}
       <section id="calendar" className="py-12">

@@ -22,7 +22,7 @@ export function AccountScreen({ mode, returnTo, member }: Props) {
   if (mode === "sign-up")
     return (
       <AccessShell
-        eyebrow={invited ? "You're invited" : "Join TNGO"}
+        eyebrow={invited ? "You're invited" : undefined}
         title={
           invited ? (
             <>

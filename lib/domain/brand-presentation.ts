@@ -22,6 +22,21 @@ export function optimizedBrandLogo(source: string) {
   }
   return { src: source, srcSet: undefined };
 }
+/** A channel's mark for a small tile, on the background it was drawn for. Uploaded compact marks and
+ * dark-surface logos are light artwork; only the light-surface logo is dark. */
+export function channelMark(logo: {
+  compact?: string;
+  hero?: string;
+  card?: string;
+  surface: "light" | "dark";
+}): { logo: string; surface: "light" | "dark" } {
+  const uploaded = [logo.compact, logo.hero].find((source) =>
+    /-artwork\/[^/?]+\/(?:compact_mark|logo_on_dark)(?:\?|$)/.test(source ?? ""),
+  );
+  if (uploaded) return { logo: optimizedBrandLogo(uploaded).src, surface: "dark" };
+  const source = logo.compact || logo.card || logo.hero || "";
+  return { logo: optimizedBrandLogo(source).src, surface: logo.surface };
+}
 export function exactMediaShape(width: number, height: number, shape: "film" | "story" | "flare") {
   // Same rule as lib/domain/upload-standard.ts: TNGO's exact shape, at TNGO's size or larger.
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height)) return false;

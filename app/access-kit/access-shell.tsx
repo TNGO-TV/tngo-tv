@@ -124,7 +124,7 @@ export function AccessShell({
   lead,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
   children: ReactNode;
@@ -133,7 +133,7 @@ export function AccessShell({
     <div className="ax">
       <main className="ax-main">
         <section className="ax-stage" aria-label="About TNGO">
-          <p className="ax-eyebrow">{eyebrow}</p>
+          {eyebrow ? <p className="ax-eyebrow">{eyebrow}</p> : null}
           <h1 className="ax-title">{title}</h1>
           {lead && <p className="ax-lead">{lead}</p>}
           <div className="ax-stagePillars">

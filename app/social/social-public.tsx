@@ -168,7 +168,6 @@ export function PublicFeed({ path }: { path: string[] }) {
       <div className="sx-column">
         <header className="sp-feedHead">
           <div>
-            <p>TNGO SOCIAL</p>
             <h1>
               {path[0] === "discover"
                 ? "Explore"
@@ -179,7 +178,6 @@ export function PublicFeed({ path }: { path: string[] }) {
                     : "Home Feed"}
             </h1>
           </div>
-          <span>Beyond the broadcast</span>
         </header>
         {privatePage && (
           <div className="sp-access">

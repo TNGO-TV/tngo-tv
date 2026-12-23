@@ -58,33 +58,11 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
 
   return (
     <svg
-      viewBox="0 0 1000 360"
+      viewBox="70 84 880 226"
       className="rc-svg"
       role="img"
       aria-label={`Interactive blueprint of ${platformId} rifle with ${barrelLengthIn}-inch barrel`}
     >
-      {/* Dimension callout line */}
-      <line
-        x1="92"
-        y1="316"
-        x2={barrelTipX + (muzzleStyle === "thread" ? 12 : 42)}
-        y2="316"
-        stroke="#FFFFFF"
-        strokeDasharray="4 4"
-      />
-      <text
-        x="500"
-        y="336"
-        textAnchor="middle"
-        fill="#C6D92C"
-        fontSize="11"
-        fontFamily="var(--body)"
-        fontWeight="700"
-      >
-        Length {payload.totalLengthIn}&quot; · Barrel {barrelLengthIn}&quot; · Weight{" "}
-        {(payload.totalWeightOz / 16).toFixed(1)} lb
-      </text>
-
       {/* Barrel */}
       <rect
         x="540"
@@ -93,7 +71,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
         height={isCarbon ? 15 : 13}
         rx="2"
         fill={isCarbon ? "#333333" : "#4A4F55"}
-        stroke="#4A4F55"
+        stroke="#626870"
         strokeWidth="1.2"
       />
       {isCarbon ? (
@@ -102,7 +80,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
           y1="175"
           x2={barrelTipX - 8}
           y2="175"
-          stroke="#4A4F55"
+          stroke="#626870"
           strokeWidth="3"
           strokeDasharray="6 6"
         />
@@ -187,7 +165,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             height="38"
             rx="4"
             fill={cerakoteHex}
-            stroke="#4A4F55"
+            stroke="#626870"
             strokeWidth="1.5"
           />
           {[482, 520, 558, 596, 634].map((mx) => (
@@ -209,7 +187,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
           <path
             d="M 445 178 L 688 178 L 680 202 L 445 204 Z"
             fill={cerakoteHex}
-            stroke="#4A4F55"
+            stroke="#626870"
             strokeWidth="1.5"
           />
           <line x1="462" y1="196" x2="670" y2="196" stroke={accentHex} strokeWidth="2.4" />
@@ -224,7 +202,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
         height="48"
         rx="5"
         fill={cerakoteHex}
-        stroke="#4A4F55"
+        stroke="#626870"
         strokeWidth="1.6"
       />
       {/* Top Picatinny Rail */}
@@ -233,7 +211,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
         y="148"
         width="124"
         height="7"
-        fill="#111315"
+        fill="#333333"
         stroke={accentHex}
         strokeWidth="1"
       />
@@ -259,7 +237,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
           width="46"
           height="14"
           rx="2"
-          fill="#111315"
+          fill="#333333"
           stroke={accentHex}
           strokeWidth="1"
         />
@@ -272,22 +250,22 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             ? "M 412 203 L 452 203 L 462 272 L 424 276 Z"
             : "M 404 203 L 446 203 L 448 258 L 408 258 Z"
         }
-        fill="#111315"
-        stroke="#4A4F55"
+        fill="#333333"
+        stroke="#626870"
         strokeWidth="1.4"
       />
 
       {/* Pistol Grip & Trigger Guard */}
       <path
         d="M 332 203 L 360 203 L 348 268 L 316 264 Z"
-        fill="#111315"
+        fill="#333333"
         stroke={accentHex}
         strokeWidth="1.2"
       />
       <path
         d="M 358 203 L 402 203 L 396 226 L 354 226 Z"
         fill="none"
-        stroke="#4A4F55"
+        stroke="#626870"
         strokeWidth="2"
       />
       <line
@@ -307,7 +285,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
           <path
             d="M 312 166 L 108 164 L 96 238 L 128 242 L 146 204 L 312 194 Z"
             fill={cerakoteHex}
-            stroke="#4A4F55"
+            stroke="#626870"
             strokeWidth="1.5"
           />
           <rect
@@ -316,28 +294,28 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             width="96"
             height="14"
             rx="4"
-            fill="#111315"
+            fill="#333333"
             stroke={accentHex}
             strokeWidth="1.2"
           />
-          <rect x="92" y="162" width="14" height="78" rx="3" fill="#111315" />
+          <rect x="92" y="162" width="14" height="78" rx="3" fill="#333333" />
         </g>
       ) : stockStyle === "carbon-fixed" ? (
         <g>
           <path
             d="M 326 168 L 106 164 L 98 232 L 154 222 L 246 200 L 326 196 Z"
             fill={cerakoteHex}
-            stroke="#4A4F55"
+            stroke="#626870"
             strokeWidth="1.5"
           />
-          <rect x="94" y="164" width="12" height="68" rx="3" fill="#111315" />
+          <rect x="94" y="164" width="12" height="68" rx="3" fill="#333333" />
         </g>
       ) : (
         <g>
           <path
             d="M 326 164 L 104 162 L 96 238 L 136 238 L 160 202 L 326 196 Z"
             fill={cerakoteHex}
-            stroke="#4A4F55"
+            stroke="#626870"
             strokeWidth="1.5"
           />
           <rect
@@ -350,7 +328,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             stroke={accentHex}
             strokeWidth="1.1"
           />
-          <rect x="92" y="160" width="12" height="80" rx="3" fill="#111315" />
+          <rect x="92" y="160" width="12" height="80" rx="3" fill="#333333" />
         </g>
       )}
 
@@ -396,7 +374,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             y="132"
             width="16"
             height="18"
-            fill="#111315"
+            fill="#333333"
             stroke={accentHex}
             strokeWidth="1"
           />
@@ -405,7 +383,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             y="132"
             width="16"
             height="18"
-            fill="#111315"
+            fill="#333333"
             stroke={accentHex}
             strokeWidth="1"
           />
@@ -416,8 +394,8 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             width="180"
             height="20"
             rx="3"
-            fill="#111315"
-            stroke="#4A4F55"
+            fill="#333333"
+            stroke="#626870"
             strokeWidth="1.4"
           />
           {/* Eyepiece */}
@@ -427,8 +405,8 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             width="52"
             height="32"
             rx="5"
-            fill="#111315"
-            stroke="#4A4F55"
+            fill="#333333"
+            stroke="#626870"
             strokeWidth="1.4"
           />
           {/* Objective bell */}
@@ -438,8 +416,8 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
                 ? "M 494 114 L 584 100 L 584 148 L 494 134 Z"
                 : "M 494 114 L 558 103 L 558 145 L 494 134 Z"
             }
-            fill="#111315"
-            stroke="#4A4F55"
+            fill="#333333"
+            stroke="#626870"
             strokeWidth="1.4"
           />
           {/* Elevation turret */}
@@ -462,7 +440,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             width="54"
             height="18"
             rx="2"
-            fill="#111315"
+            fill="#333333"
             stroke={accentHex}
             strokeWidth="1"
           />
@@ -472,8 +450,8 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             width="194"
             height="22"
             rx="4"
-            fill="#111315"
-            stroke="#4A4F55"
+            fill="#333333"
+            stroke="#626870"
             strokeWidth="1.4"
           />
           <rect x="394" y="104" width="16" height="10" rx="2" fill={accentHex} />
@@ -485,7 +463,7 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             y="134"
             width="24"
             height="15"
-            fill="#111315"
+            fill="#333333"
             stroke={accentHex}
             strokeWidth="1"
           />
@@ -495,8 +473,8 @@ function RifleBlueprintSvg({ payload }: { payload: RiflePlayerBridgePayload }) {
             width="42"
             height="22"
             rx="4"
-            fill="#111315"
-            stroke="#4A4F55"
+            fill="#333333"
+            stroke="#626870"
             strokeWidth="1.4"
           />
           <circle cx="399" cy="125" r="3" fill="#C6D92C" />
@@ -656,7 +634,7 @@ export function RifleConfigurator({
               <div className="rc-summaryCard">
                 <div className="rc-summaryHead">
                   <div>
-                    <p className="rc-metricLabel">Estimated price</p>
+                    <p className="rc-priceLabel">Estimated price</p>
                     <p className="rc-priceMain">{shopMoney(summary.totalPriceMinor, "usd")}</p>
                     <p className="rc-priceMember">
                       Member price <strong>{shopMoney(summary.memberPriceMinor, "usd")}</strong>

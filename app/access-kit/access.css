@@ -173,9 +173,8 @@
   width: 44px;
   height: 44px;
   padding: 10px;
+  padding-left: 0;
   color: var(--ax-lime);
-  background: var(--ax-surface);
-  border: 1px solid var(--ax-border);
 }
 
 .ax-pillars strong {
@@ -208,16 +207,15 @@
   margin: 0 auto;
   padding: 28px 22px;
   background: var(--ax-surface);
-  border: 1px solid var(--ax-border);
 }
 
 .ax-card::before {
   content: "";
   position: absolute;
-  left: -1px;
-  right: -1px;
-  top: -1px;
-  height: 2px;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
   background: var(--ax-lime);
 }
 
@@ -560,13 +558,12 @@
 }
 
 .ax-note {
-  border: 1px solid var(--ax-border);
-  background: var(--ax-surface-2);
-  color: var(--ax-soft);
+  display: block;
+  padding: 0;
+  color: var(--ax-muted);
 }
 
-.ax-alert::before,
-.ax-note::before {
+.ax-alert::before {
   content: "";
   width: 8px;
   height: 8px;
@@ -574,8 +571,10 @@
   background: var(--ax-danger);
 }
 
-.ax-note::before {
-  background: var(--ax-lime);
+.ax-note a {
+  color: var(--ax-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Working state: a progress rule and the checklist of what is happening. */

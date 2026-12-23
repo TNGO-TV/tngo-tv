@@ -8,6 +8,7 @@ import {
   parseAtfFflText,
   projectUsPoint,
 } from "../lib/domain/ffl-directory.ts";
+import { US_MAP_HEIGHT, US_MAP_WIDTH, US_STATE_SHAPES } from "../lib/domain/us-state-shapes.ts";
 import { buildShopSitemapXml } from "../lib/domain/shop-seo.ts";
 import { publicBrowsingPage } from "../lib/domain/public-browsing.ts";
 
@@ -31,6 +32,44 @@ test("parseAtfFflText parses official ATF tab/CSV format and filters out Type 03
   assert.match(dirUrl, /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
   const pt = projectUsPoint(null, null, "TX", parsed.dealers[0].licenseNumber);
   assert.ok(pt.x > 0 && pt.y > 0);
+});
+
+test("a dealer's pin lands inside the drawn shape of its own state", () => {
+  const rings = (path) =>
+    path
+      .split("Z")
+      .filter(Boolean)
+      .map((ring) =>
+        ring
+          .slice(1)
+          .split("L")
+          .map((point) => point.split(" ").map(Number)),
+      );
+  const inside = ([x, y], ring) =>
+    ring.reduce((hit, [ax, ay], index) => {
+      const [bx, by] = ring[(index + 1) % ring.length];
+      return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit;
+    }, false);
+  assert.equal(US_STATE_SHAPES.length, 51);
+  const cities = [
+    ["TX", 30.2672, -97.7431],
+    ["WA", 47.6588, -117.426],
+    ["ME", 44.8016, -68.7712],
+    ["FL", 28.5384, -81.3789],
+    ["AZ", 33.4484, -112.074],
+    ["RI", 41.7798, -71.4373],
+    ["AK", 64.8378, -147.7164],
+    ["HI", 19.7074, -155.4],
+  ];
+  for (const [code, lat, lng] of cities) {
+    const { x, y } = projectUsPoint(lat, lng, code);
+    assert.ok(x > 0 && x < US_MAP_WIDTH && y > 0 && y < US_MAP_HEIGHT, code);
+    const state = US_STATE_SHAPES.find((shape) => shape.code === code);
+    assert.ok(
+      rings(state.path).some((ring) => inside([x, y], ring)),
+      `${code} at ${x},${y}`,
+    );
+  }
 });
 
 test("0236_shop_ffl_dealers migration applies cleanly and supports indexed state/zip lookups", () => {

@@ -62,7 +62,7 @@
   gap: 8px;
   min-height: 38px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid #4a4f55;
   background: #ffffff;
   color: #111315;
@@ -107,14 +107,19 @@
   }
 }
 
+/* On a phone: the rifle, then its parts, then the price and summary. */
 .rc-stageCol {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: contents;
+}
+.rc-summaryCard {
+  order: 1;
 }
 
 @media (min-width: 1024px) {
   .rc-stageCol {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
     position: sticky;
     top: 88px;
   }
@@ -166,34 +171,21 @@
 .rc-stageCanvas {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
   background: #111315;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  padding: 28px 20px 36px;
 }
 
 .rc-svg {
   width: 100%;
-  height: 100%;
+  height: auto;
   display: block;
 }
 
 .rc-telemetryBar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid #4a4f55;
-}
-
-@media (min-width: 640px) {
-  .rc-telemetryBar {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.rc-metric {
-  padding: 14px 16px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 8px 40px;
+  padding: 0 20px 20px;
 }
 
 .rc-metricLabel {
@@ -226,13 +218,20 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 6px;
+}
+
+.rc-priceLabel {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #4a4f55;
 }
 
 .rc-priceMain {
+  --reading-size: 36px;
   margin: 0;
-  font-size: 1.75rem;
+  line-height: 1.15;
   font-weight: 700;
   color: #111315;
 }
@@ -304,9 +303,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 14px;
-  background: #f6f7f8;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 0 0 18px;
 }
 
 .rc-stepTab {
@@ -328,7 +325,7 @@
 }
 
 .rc-optionsWrap {
-  padding: 18px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -344,7 +341,7 @@
 .rc-optionBtn {
   width: 100%;
   text-align: left;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1.5px solid #e5e7eb;
   background: #ffffff;
   padding: 14px 16px;
@@ -401,7 +398,7 @@
   list-style: none;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: 0 32px;
 }
 
 @media (min-width: 640px) {
@@ -415,8 +412,8 @@
   justify-content: space-between;
   gap: 8px;
   font-size: var(--text-xs);
-  padding: 8px 10px;
-  background: #ffffff;
+  padding: 11px 0;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .rc-manifestKey {
