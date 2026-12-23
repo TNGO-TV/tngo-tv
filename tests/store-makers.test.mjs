@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { channelMark } from "../lib/domain/brand-presentation.ts";
 
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
 
@@ -20,4 +21,13 @@ test("a store with no products introduces the brands instead of an empty All pro
   assert.match(page, /logError\("payments\.shop\.makers"/);
   assert.match(home, /showMakers\s*\?\s*"Meet the makers"\s*:\s*"All products"/);
   assert.match(makers, /data-surface=\{maker\.surface\}/);
+  // Wide tiles carry the full logo; a small mark alone does not name the brand.
+  assert.match(page, /channelMark\(\{ \.\.\.channel\.logo, compact: undefined \}\)/);
+  const mark = channelMark({
+    compact: undefined,
+    hero: "/api/v1/brand-artwork/keltec/logo_on_dark",
+    surface: "light",
+  });
+  assert.match(mark.logo, /logo_on_dark/);
+  assert.equal(mark.surface, "dark");
 });
