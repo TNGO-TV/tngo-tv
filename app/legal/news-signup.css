@@ -1,0 +1,84 @@
+.newsSignup {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px);
+  align-items: center;
+  gap: 24px 8%;
+  margin-bottom: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #333;
+}
+.newsSignup h2 {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.newsSignup p {
+  margin: 0;
+}
+.newsSignupRow {
+  display: flex;
+  gap: 8px;
+}
+.newsSignupRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #ffffff;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+}
+.newsSignupRow input::placeholder {
+  color: #626870;
+  opacity: 1;
+}
+.newsSignupRow button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 6px;
+  background: #c6d92c;
+  color: #111315;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.newsSignupRow button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.newsSignupRow :is(input, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.newsSignup .newsSignupWords {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.newsSignup .newsSignupProblem {
+  margin-top: 10px;
+  font-weight: 700;
+}
+.newsSignupAsked {
+  font-size: 18px;
+}
+@media (max-width: 767px) {
+  .newsSignup {
+    grid-template-columns: 1fr;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+  }
+  .newsSignup h2 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 420px) {
+  .newsSignupRow {
+    flex-direction: column;
+  }
+}

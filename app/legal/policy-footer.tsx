@@ -2,7 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Glyph } from "../ui/glyph";
+import { NewsSignup } from "./news-signup";
 import "./legal.css";
+
+// These pages ask for their own details. A second email field under them would be mistaken for part of the form.
+const OWN_FORM = /^\/(sign-up|sign-in|activate|invite|welcome|account|shop|store|studio)(\/|$)/;
 
 export function PolicyFooter() {
   const pathname = usePathname();
@@ -10,6 +14,7 @@ export function PolicyFooter() {
   return (
     <footer className="legalFooter">
       <div className="legalFooterInner">
+        {!OWN_FORM.test(pathname ?? "") && <NewsSignup />}
         <div className="legalFooterTop">
           <Link href="/" aria-label="TNGO home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
