@@ -1,14 +1,17 @@
-// The isolated service for the chat journey: the real built website on this machine with two made-up
-// members. The phone is one of them. This script is the other: it runs the same chat code and
+// The isolated service for the member journeys (chat and film): the real built website on this machine
+// with two made-up members. The phone is one of them. This script is the other: it runs the same chat code and
 // encryption core, and answers every message it can open.
 // Usage (from the repository root, after npm run build): node mobile/e2e/chat-service.mjs <key> <cert> <port>
 import { readFile } from "node:fs/promises";
 import https from "node:https";
 import { chatWorker } from "../../tests/helpers/chat-worker.mjs";
+import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
 import { chatClient, exchange, memoryStore } from "../../tests/support/chat-fixture.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
-const worker = await chatWorker();
+const worker = await chatWorker(undefined, { pages: [filmPage], seedDatabase: seedFilm });
+await storeTrailer(worker);
+controls();
 const token = (name) => worker.issuer.token("user_fixture" + name);
 
 const friend = chatClient.createChatClient({
@@ -54,6 +57,7 @@ https
     { key: await readFile(key), cert: await readFile(cert) },
     async (request, response) => {
       const url = new URL(request.url, "https://tngo.tv");
+      if (await stream(request, response)) return;
       if (url.pathname === "/journey-token") return response.end(token("social"));
       try {
         const chunks = [];

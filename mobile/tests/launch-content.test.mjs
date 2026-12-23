@@ -249,3 +249,14 @@ test("people never read internal wording about builds, sessions or local cleanup
     );
   }
 });
+
+test("a free film that needs the site's human check is not reported as an outage", async () => {
+  const api = site(async () => Response.json({ error: "FREE_CHECK_REQUIRED" }, { status: 428 }));
+  await assert.rejects(
+    api.request("/api/mobile/v1/films/film_a/playback", (value) => value, { auth: "optional" }),
+    { code: "CHECK_REQUIRED" },
+  );
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /error\.code === "CHECK_REQUIRED"\) return null;/);
+  assert.match(app, /label="Watch free"[\s\S]{0,80}openInApp\(data\.page\.film\.watchPath/);
+});

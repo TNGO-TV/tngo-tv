@@ -9,21 +9,23 @@ export const PEOPLE = ["social", "peer"].map((name) => ({
   identity: { id: "fixture_" + name, email: name + "@tngo.test" },
 }));
 
-export async function chatWorker(bindings = { TNGO_E2EE_ENABLED: "true" }) {
+export async function chatWorker(bindings = { TNGO_E2EE_ENABLED: "true" }, extra = {}) {
   return startCheckerWorker(
     process.cwd(),
-    PEOPLE,
+    [...PEOPLE, ...(extra.pages ?? [])],
     {},
     {
       bindings,
       exports: { ChatLog: { type: "durable-object", storage: "sqlite" } },
       env: { CHAT_LOG: { type: "durable-object", worker: "", exportName: "ChatLog" } },
-      seedDatabase: (db) =>
+      seedDatabase: async (db) => {
         db.exec(
           `UPDATE social_profiles SET account_user_id='trigger:user_fixturepeer' WHERE id='fixture_peer';
            INSERT INTO events(id,name,date,location,discipline,published,updated_at,updated_by)
            VALUES('event-chat','Winter Match','2027-01-01','Fixture','rifle',1,'2026-12-01','fixture')`,
-        ),
+        );
+        await extra.seedDatabase?.(db);
+      },
     },
   );
 }

@@ -15,9 +15,9 @@ trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true'
 timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
 sudo iptables -t nat -A PREROUTING -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
 sudo iptables -t nat -A OUTPUT -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
-# tngo.tv is this machine; every other name does not exist.
+# tngo.tv and the video host are this machine; every other name does not exist.
 sudo dnsmasq --no-resolv --no-hosts --bind-interfaces --listen-address="$host" \
-  --address="/tngo.tv/$host" --address="/#/"
+  --address="/tngo.tv/$host" --address="/stream.mux.com/$host" --address="/#/"
 curl --silent --show-error --fail --cacert "$cert" --resolve "tngo.tv:443:$host" \
   https://tngo.tv/api/mobile/v1/settings
 
@@ -49,10 +49,12 @@ run() {
 flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
   run chat "$flows/06-chat.yaml"
+  run film "$flows/07-film-member.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run events-offline "$flows/03-events-offline-and-theme.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
+  run film-visitor "$flows/08-film-visitor.yaml"
   # The same screens when every answer takes 1.5 seconds longer, from an empty app.
   adb shell pm clear tv.tngo.app
   touch "$out/slow"

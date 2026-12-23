@@ -2,6 +2,8 @@ export type ErrorCode =
   | "PROFILE_REQUIRED"
   | "AUTH_REQUIRED"
   | "FORBIDDEN"
+  /** A free viewer has to pass the site's human check, which only a browser can run. */
+  | "CHECK_REQUIRED"
   | "NOT_FOUND"
   | "CONFLICT"
   | "RATE_LIMITED"
@@ -20,6 +22,7 @@ export const errorMessage: Record<ErrorCode, string> = {
   AUTH_REQUIRED: "Sign in to continue.",
   PROFILE_REQUIRED: "Create your profile.",
   FORBIDDEN: "This account does not have access.",
+  CHECK_REQUIRED: "Open this on tngo.tv to watch it.",
   NOT_FOUND: "This item is unavailable.",
   CONFLICT: "Your progress changed. Reload before saving again.",
   RATE_LIMITED: "Please wait before trying again.",
