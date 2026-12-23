@@ -1,82 +1,36 @@
-/* TNGO Live Broadcasts Trailer Showcase — component-owned .lbt-* classes (pure matte broadcast) */
+/* The live broadcast trailer beside what the broadcast shows. Homepage and Shooting sports. */
 
 .lbt-section {
-  border-top: 1px solid #2e3430;
-  background: #0b0d0c;
-  padding: 24px 0 36px;
-}
-
-@media (min-width: 1024px) {
-  .lbt-section {
-    padding: 28px 0 40px;
-  }
-}
-
-.lbt-header {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.lbt-eyebrow {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #c6d92c;
-}
-
-.lbt-eyebrowDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #c6d92c;
-  flex-shrink: 0;
+  background: #0e1012;
+  padding: 44px 0;
 }
 
 .lbt-title {
   margin: 0;
-  font-size: clamp(1.35rem, 2.5vw, 2.05rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   color: #ffffff;
 }
 
 .lbt-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  margin-top: 18px;
-}
-
-@media (min-width: 1024px) {
-  .lbt-grid {
-    grid-template-columns: minmax(0, 1fr) 336px;
-    gap: 16px;
-    align-items: stretch;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 24px;
 }
 
 .lbt-stageWrap {
-  display: flex;
-  flex-direction: column;
   width: 100%;
-  border: 1px solid #2e3430;
-  background: #0b0d0c;
-  overflow: hidden;
 }
 
 .lbt-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #0b0d0c;
+  background: #111315;
   overflow: hidden;
 }
 
@@ -85,170 +39,123 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #0b0d0c;
 }
 
 .lbt-stageEmpty {
   width: 100%;
   height: 100%;
-  background: #111412;
+  background: #111315;
 }
 
 .lbt-controlBar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 10px 16px;
-  border-top: 1px solid #2e3430;
-  background: #111412;
-  margin-top: auto;
+  gap: 16px;
+  margin-top: 8px;
 }
 
 .lbt-barMeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9ca3af;
-}
-
-.lbt-barDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #c6d92c;
-  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .lbt-soundBtn {
-  position: static;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid #2e3430;
-  border-radius: 0;
-  background: #0b0d0c;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #ffffff;
   font-family: var(--body);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease,
-    background-color 0.15s ease;
 }
 
-.lbt-soundBtn:hover,
-.lbt-soundBtn:focus-visible {
-  border-color: #c6d92c;
-  color: #c6d92c;
-  background: #111412;
-}
-
-.lbt-soundBtn[aria-pressed="true"] {
-  border-color: #c6d92c;
-  background: #c6d92c;
-  color: #0b0d0c;
-}
-
-.lbt-pillarsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-
-@media (min-width: 640px) and (max-width: 1023px) {
-  .lbt-pillarsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.lbt-pillarCard {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 14px 16px;
-  border: 1px solid #2e3430;
-  background: #111412;
-  transition: border-color 0.15s ease;
-}
-
-.lbt-pillarCard:hover {
-  border-color: #c6d92c;
-}
-
-.lbt-pillarTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.lbt-pillarCode {
-  margin: 0;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #9ca3af;
-}
-
-.lbt-pillarIcon {
+.lbt-soundBtn svg {
   width: 18px;
   height: 18px;
   color: #c6d92c;
-  flex-shrink: 0;
+}
+
+.lbt-soundBtn:hover {
+  text-decoration: underline;
+  text-decoration-color: #c6d92c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.lbt-soundBtn:focus-visible {
+  outline: 2px solid #c6d92c;
+  outline-offset: 4px;
+}
+
+.lbt-pillars {
+  display: grid;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lbt-pillar {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.lbt-pillarIcon {
+  width: 32px;
+  height: 32px;
+  color: #c6d92c;
 }
 
 .lbt-pillarName {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
   color: #ffffff;
 }
 
 .lbt-pillarBody {
-  margin: 0;
-  font-size: 1rem;
+  margin: 6px 0 0;
+  max-width: 44ch;
   line-height: 1.5;
-  color: #9ca3af;
+  color: #d1d5db;
 }
 
 .lbt-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
-@media (max-width: 639px) {
-  .lbt-controlBar {
-    padding: 10px 12px;
-  }
-
-  .lbt-soundBtn {
-    width: 100%;
+@media (min-width: 640px) and (max-width: 1023px) {
+  .lbt-pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Shooting sports page: plain labels. The homepage does not use this class. */
-.lbt-sectionPlain :is(.lbt-soundBtn, .lbt-barMeta) {
-  letter-spacing: normal;
-  text-transform: none;
+@media (min-width: 1024px) {
+  .lbt-section {
+    padding: 56px 0;
+  }
+
+  .lbt-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    gap: 48px;
+  }
+
+  /* The four points run the height of the picture; the sound row sits below both. */
+  .lbt-pillars {
+    align-content: space-between;
+    margin-bottom: 52px;
+  }
 }

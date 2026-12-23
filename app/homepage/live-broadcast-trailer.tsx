@@ -9,31 +9,26 @@ import "./live-broadcast-trailer.css";
 type TelemetryIconKind = "biometrics" | "split-cam" | "shot-tracer" | "tv-sync";
 
 export const BROADCAST_TELEMETRY_PILLARS: ReadonlyArray<{
-  code: string;
   icon: TelemetryIconKind;
   title: string;
   body: string;
 }> = [
   {
-    code: "01",
     icon: "biometrics",
     title: "Shooter Biometrics",
     body: "Live heart rate (BPM) and breathing cadence right through the trigger break.",
   },
   {
-    code: "02",
     icon: "split-cam",
     title: "Split-Screen Target Cam",
     body: "Shooter stance and downrange impact side by side in real time.",
   },
   {
-    code: "03",
     icon: "shot-tracer",
     title: "Ballistic Shot Tracer",
     body: "Live flight-path tracking showing trajectory, wind drift, and impact — like PGA ball tracking for shooting sports.",
   },
   {
-    code: "04",
     icon: "tv-sync",
     title: "TV + Mobile Sync",
     body: "Live stage splits, standings, and viewer reactions across every screen.",
@@ -175,17 +170,11 @@ export function LiveBroadcastTrailer({
   return (
     <section
       id="live-broadcasts-trailer"
-      className={mode === "home" ? "lbt-section" : "lbt-section lbt-sectionPlain"}
+      className="lbt-section"
       aria-labelledby="live-broadcasts-heading"
     >
       <div className="tv-container">
         <div className="lbt-header">
-          {mode === "home" ? (
-            <p className="lbt-eyebrow">
-              <span className="lbt-eyebrowDot" aria-hidden="true" />
-              <span>LIVE BROADCASTS · TNGO.TV</span>
-            </p>
-          ) : null}
           <h2 id="live-broadcasts-heading" className="lbt-title">
             {mode === "home"
               ? "Live Sport Shooting. Broadcast Like Never Before."
@@ -231,10 +220,7 @@ export function LiveBroadcastTrailer({
 
             {resolvedVideoSrc && !record?.playbackEndpoint ? (
               <div className="lbt-controlBar">
-                <span className="lbt-barMeta">
-                  <span className="lbt-barDot" aria-hidden="true" />
-                  <span>{mode === "home" ? "BROADCAST TELEMETRY FEED · 16:9 HD" : "Trailer"}</span>
-                </span>
+                <span className="lbt-barMeta">Trailer</span>
                 <button
                   type="button"
                   onClick={toggleSound}
@@ -265,28 +251,27 @@ export function LiveBroadcastTrailer({
                       </>
                     )}
                   </svg>
-                  <span>{muted ? "Sound Off · Tap to Unmute" : "Sound On · Mute"}</span>
+                  <span>{muted ? "Turn sound on" : "Turn sound off"}</span>
                 </button>
               </div>
             ) : null}
           </div>
 
-          <div className="lbt-pillarsGrid">
+          <ul className="lbt-pillars">
             {BROADCAST_TELEMETRY_PILLARS.map((pillar) => (
-              <article key={pillar.code} className="lbt-pillarCard">
-                <div className="lbt-pillarTop">
-                  {mode === "home" ? <p className="lbt-pillarCode">{pillar.code}</p> : null}
-                  <TelemetryIcon kind={pillar.icon} />
+              <li key={pillar.icon} className="lbt-pillar">
+                <TelemetryIcon kind={pillar.icon} />
+                <div>
+                  <h3 className="lbt-pillarName">
+                    {mode === "home" ? pillar.title : SPORTS_PAGE_TEXT[pillar.icon].title}
+                  </h3>
+                  <p className="lbt-pillarBody">
+                    {mode === "home" ? pillar.body : SPORTS_PAGE_TEXT[pillar.icon].body}
+                  </p>
                 </div>
-                <h3 className="lbt-pillarName">
-                  {mode === "home" ? pillar.title : SPORTS_PAGE_TEXT[pillar.icon].title}
-                </h3>
-                <p className="lbt-pillarBody">
-                  {mode === "home" ? pillar.body : SPORTS_PAGE_TEXT[pillar.icon].body}
-                </p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         <div className="lbt-actions">
