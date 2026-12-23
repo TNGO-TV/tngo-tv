@@ -220,9 +220,6 @@ export function StoreHomepage({
               <Link href="/shop/collections/tngo-collabs" className="hover:underline">
                 TNGO Collabs
               </Link>
-              <Link href="/shop/configurator" className="hover:underline">
-                Rifle builder
-              </Link>
               <Link href="/shop/dealers" className="hover:underline">
                 Find a dealer
               </Link>

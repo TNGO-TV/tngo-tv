@@ -451,7 +451,8 @@
     },
     "/shop/configurator": {
       "route": "/shop/configurator",
-      "source": "app/shop/configurator/page.tsx"
+      "source": "app/shop/configurator/page.tsx",
+      "expectStatus": 404
     },
     "/shop/dealers": {
       "route": "/shop/dealers",
