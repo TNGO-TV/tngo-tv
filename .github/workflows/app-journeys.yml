@@ -25,8 +25,12 @@ jobs:
         journey: [public, chat]
     env:
       EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
-      EXPO_PUBLIC_TRIGGER_NATIVE_READY: ${{ matrix.journey == 'chat' }}
-      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ matrix.journey == 'chat' && 'isolated-web-client' || '' }}
+      # The public build has the released build's own sign-in settings, so the same code starts.
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ISSUER: https://customer-auth.tervory.com
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ matrix.journey == 'chat' && 'isolated-web-client' || '404840740061972995' }}
+      EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ matrix.journey == 'public' && '466967818264006861032333092885' || '' }}
       # avdmanager and the emulator otherwise look in different folders on this runner.
       ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
