@@ -15,6 +15,7 @@ import { chromium } from "playwright";
 import { launchBrowser } from "./support/browser.mjs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { photoPage } from "./support/photo-page.mjs";
 
 // Actual page/component source; isolated service and shared-shell substitutions.
 async function load(file, deps = {}) {
@@ -543,6 +544,7 @@ const launchManufacturerChannels = ["archon-firearms", "example-channel"].map(br
 const launchManufacturerById = (id) => launchManufacturerChannels.find((c) => c.id === id);
 async function directory(channels, failed = false) {
   const { default: Page } = await load("app/brands/page.tsx", {
+    ...photoPage,
     ...brandPresentation,
     getBrandMedia: async () => ({ tiles: [], stills: [] }),
     getVerifiedFoundingBrandChannels: async () => {
@@ -555,10 +557,11 @@ async function directory(channels, failed = false) {
 test("Brand directory outage propagates to recovery instead of claiming no brands exist", async () => {
   await assert.rejects(directory([], true), /Isolated outage/);
 });
-test("Brand directory empty catalogue keeps the approved frame placeholders and no invented copy", async () => {
+test("Brand directory with no brands keeps its heading, neutral image slots and way in, with no invented copy", async () => {
   const html = await directory([]);
   assert.match(html, /<h1[^>]*>(?:<span[^>]*>)?Brands</);
-  // Owner rule: nothing is hidden when empty; the frame's LOGO and IMAGE slots stay as placecards.
+  assert.match(html, /href="\/enquire\?intent=brand"/);
+  // Owner rule: nothing is hidden when empty; the image slots stay as neutral boxes.
   assert.match(html, /data-placecard="true"/);
   assert.doesNotMatch(html, /type="search"|No published|No matches|Retry directory/);
 });
@@ -571,10 +574,11 @@ test("Brand directory includes every signed brand destination and its real logo"
   assert.match(html, /For manufacturers/);
   for (const brand of launchManufacturerChannels)
     assert.ok(html.includes('href="' + brand.channelPath + '"'));
-  // Each signed brand owns one carousel slide hero and one list row in the approved frame.
+  // Each signed brand is listed once.
   for (const brand of launchManufacturerChannels)
-    assert.ok(
-      (html.match(new RegExp('href="' + brand.channelPath + '"', "g")) || []).length >= 2,
+    assert.equal(
+      (html.match(new RegExp('href="' + brand.channelPath + '"', "g")) || []).length,
+      1,
       brand.channelPath,
     );
   assert.doesNotMatch(html, /No matches|Retry directory|No published brand channels/);
@@ -704,6 +708,7 @@ test("Brand switcher marks only the current destination and retains directory re
 
 async function creators(rows, failed = false) {
   const { default: Page } = await load("app/creators/page.tsx", {
+    ...photoPage,
     Link,
     CreatorBottomNav: () => null,
     SiteHeader: () => null,
@@ -745,10 +750,10 @@ async function checkLocalDestinations(html) {
     }
   }
 }
-test("Creators home uses a labelled placeholder hero, not brand media, and Watch keeps its featured clip", async () => {
+test("Creators home opens with its own photo, not a blank box or brand media, and Watch keeps its featured clip", async () => {
   const html = await creators(emptyCreatorRows);
-  // Creator home frame 191:159: the Hero is the frame's labelled media placeholder.
-  assert.match(html, /data-placecard="true"/);
+  assert.match(html, /src="\/pages\/creators-960\.webp"/);
+  assert.doesNotMatch(html, /data-placecard|tv-neutral-box/);
   assert.doesNotMatch(html, /tngo-icon/);
   assert.doesNotMatch(html, /hardy|carbon-hunter|creatorFilmArtwork/i);
   const destination = await watch([]);
@@ -794,11 +799,14 @@ test("Creators home renders published rows and falls back to placeholder tiles p
 });
 test("Shooting Sports is a kit page with valid local destinations and live calendar/news feeds", async () => {
   const Link = (props) => React.createElement("a", props);
-  const { PageHead } = await load("app/ui/page-head.tsx", { Link });
+  const { withSchedule } = await load("lib/domain/calendar-schedule.ts", {
+    MASTER_CALENDAR_2027_EVENTS: [],
+  });
   const { default: Page } = await load("app/shooting-sports/page.tsx", {
+    ...photoPage,
+    withSchedule,
     Link,
     AgeGateBoundary: () => null,
-    PageHead,
     publishedHomeMedia: async () => [],
     visibleHomeMedia: homeEditorial.visibleHomeMedia,
     LiveBroadcastTrailer: () =>

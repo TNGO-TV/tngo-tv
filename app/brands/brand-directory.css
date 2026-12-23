@@ -1,0 +1,26 @@
+/* The brand's own logo is drawn for dark backgrounds, so its bar is always dark. */
+.brandCardBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 20px;
+  background: #111315;
+  color: #ffffff;
+}
+.brandCardBar h3 {
+  margin: 0;
+}
+.brandCardBar img {
+  width: auto;
+  max-width: 130px;
+  max-height: 36px;
+  object-fit: contain;
+}
+.brandCard .photoCard:hover .brandCardBar h3 {
+  text-decoration: underline;
+  text-decoration-color: #c6d92c;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}

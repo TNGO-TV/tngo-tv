@@ -1,9 +1,32 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LinkRows } from "../ui/photo-page";
 import { SEARCH_TABS, type SearchTab, type SearchResult } from "../../lib/domain/search";
 
 const PROMPT = "Films, brands, news, events…";
+
+const BROWSE = [
+  {
+    title: "Films",
+    body: "Watch the latest from brands and creators.",
+    href: "/watch",
+    cta: "Open Watch",
+  },
+  { title: "Brands", body: "Every official channel on TNGO.", href: "/brands", cta: "See brands" },
+  {
+    title: "News",
+    body: "Launches, matches and industry stories.",
+    href: "/news",
+    cta: "Read news",
+  },
+  {
+    title: "Calendar",
+    body: "Matches and events for 2027.",
+    href: "/calendar",
+    cta: "Find an event",
+  },
+] as const;
 
 function initialQueryParam(): string {
   if (typeof window === "undefined") return "";
@@ -156,7 +179,7 @@ export function SearchApp() {
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-2 pt-4">
-                  <span className="tv-mono text-xs font-semibold text-tv-lime">{item.kind}</span>
+                  <span className="text-sm font-semibold text-tv-muted">{item.kind}</span>
                   <h2 className="text-base font-bold leading-snug text-white group-hover:underline">
                     {item.title}
                   </h2>
@@ -165,12 +188,14 @@ export function SearchApp() {
             ))}
           </div>
 
-          {engaged && !loading && !error && items.length === 0 ? (
-            <div className="mt-4 p-8 text-center text-sm text-tv-muted">
-              {query.trim()
-                ? `No matching results for “${query.trim()}”.`
-                : "Type a keyword to search films, courses, brands, and news."}
-            </div>
+          {!loading && !error && items.length === 0 ? (
+            <>
+              {query.trim() && engaged ? (
+                <p className="sr-none">{`No matching results for “${query.trim()}”.`}</p>
+              ) : null}
+              <h2 className="sr-browse">Or start here</h2>
+              <LinkRows rows={BROWSE} />
+            </>
           ) : null}
         </div>
       </section>

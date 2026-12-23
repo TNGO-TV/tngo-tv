@@ -5,6 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { photoPage } from "./support/photo-page.mjs";
 
 async function load(file, dependencies = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -59,6 +60,7 @@ test("enquiry page validates initial intent and public CTAs preserve invited Stu
     );
   }
   const { default: Creators } = await load("app/creators/page.tsx", {
+    ...photoPage,
     Link,
     CreatorBottomNav: () => null,
     SiteHeader: () => null,
@@ -72,6 +74,7 @@ test("enquiry page validates initial intent and public CTAs preserve invited Stu
   assert.equal((creators.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);
   assert.doesNotMatch(creators, /mailto:creators@|href="\/enquire/);
   const { default: Brands } = await load("app/brands/page.tsx", {
+    ...photoPage,
     Link,
     DiscoveryFilter: () => null,
     getVerifiedFoundingBrandChannels: async () => [],
@@ -79,8 +82,10 @@ test("enquiry page validates initial intent and public CTAs preserve invited Stu
     optimizedBrandLogo: () => ({ src: "" }),
   });
   const brands = renderToStaticMarkup(await Brands());
-  // Approved opening contains signed brands only; onboarding remains on its existing dedicated route.
-  assert.doesNotMatch(brands, /href="\/enquire|No published/);
+  // A manufacturer without an account starts with an enquiry; the member guide stays linked.
+  assert.match(brands, /href="\/enquire\?intent=brand"/);
+  assert.match(brands, /href="\/brand-channel-guide"/);
+  assert.doesNotMatch(brands, /No published/);
   const guide = await readFile(
     new URL("../app/brand-channel-guide/page.tsx", import.meta.url),
     "utf8",
@@ -91,6 +96,7 @@ test("enquiry page validates initial intent and public CTAs preserve invited Stu
 test("the Enquire frame is the live form: five fields, the team consent and Send enquiry", async () => {
   const footer = { bindFooter: () => {} };
   const { EnquireFrame } = await load("app/enquire/enquire-frame.tsx", {
+    ...photoPage,
     ...domain,
     ...footer,
     ...(await load("lib/domain/form-validation.ts")),

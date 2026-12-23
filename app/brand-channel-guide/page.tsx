@@ -42,13 +42,13 @@ export default function BrandChannelGuide() {
           </div>
           <figure className="setupChannelPreview" aria-labelledby="setup-preview-caption">
             <div className="setupPreviewTop">
-              <span>ILLUSTRATIVE LAYOUT</span>
+              <span>Your channel page</span>
             </div>
             <div className="setupPreviewBanner">
-              <span className="setupPreviewLabel">Brand banner · responsive crop</span>
+              <span className="setupPreviewLabel">Brand banner</span>
             </div>
             <div className="setupPreviewIdentity">
-              <span className="setupPreviewLogo">LOGO</span>
+              <span className="setupPreviewLogo">Logo</span>
               <div>
                 <div className="setupPreviewName">
                   <b>Your brand name</b>
@@ -212,12 +212,12 @@ export default function BrandChannelGuide() {
                         height: `${(spec.safeHeight / spec.height) * 100}%`,
                       }}
                     >
-                      {spec.slot === "logo_on_light" ? "YOUR LOGO" : "SAFE AREA"}
+                      {spec.slot === "logo_on_light" ? "Your logo" : "Safe area"}
                     </span>
                   </div>
                 </div>
                 <div className="setupAssetBody">
-                  <p className="setupAssetTag">REQUIRED</p>
+                  <p className="setupAssetTag">Required</p>
                   <h3>{artworkNames[spec.slot]}</h3>
                   <p className="setupDimensions">
                     {spec.width} × {spec.height}
