@@ -79,9 +79,6 @@ export default function ShopFflGuidePage() {
                   {col.title}
                 </Link>
               ))}
-              <Link href="/shop/configurator" className="si-pill" data-active="false">
-                Rifle builder
-              </Link>
               <Link href="/shop/dealers" className="si-pill" data-active="false">
                 Find a dealer
               </Link>

@@ -46,15 +46,25 @@ test("build codes round-trip cleanly and auto-normalize incompatible calibers on
   assert.ok(gasCaliberIds.includes(normalized.config.caliberId));
 });
 
-test("/shop/configurator is public, indexed in sitemap, rewritten on shop.tngo.tv, and uses safeJsonLd", () => {
-  assert.equal(publicBrowsingPage("/shop/configurator"), true);
-  assert.match(buildShopSitemapXml([]), /\/shop\/configurator<\/loc>/);
-
+test("the rifle builder is withdrawn: its address answers 404 and nothing links to it", () => {
   const root = process.cwd();
+  // Reachable without signing in, so a visitor gets the 404 page and not a sign-in screen.
+  assert.equal(publicBrowsingPage("/shop/configurator"), true);
+  assert.doesNotMatch(buildShopSitemapXml([]), /configurator/);
+
+  const pageSrc = fs.readFileSync(path.join(root, "app/shop/configurator/page.tsx"), "utf8");
+  assert.match(pageSrc, /notFound\(\)/);
+  assert.doesNotMatch(pageSrc, /<RifleConfigurator/);
+
+  // shop.tngo.tv/configurator goes to the same page, so it answers 404 too.
   const workerSrc = fs.readFileSync(path.join(root, "worker/index.ts"), "utf8");
   assert.match(workerSrc, /url\.pathname === "\/configurator"/);
 
-  const pageSrc = fs.readFileSync(path.join(root, "app/shop/configurator/page.tsx"), "utf8");
-  assert.match(pageSrc, /safeJsonLd\(/);
-  assert.doesNotMatch(pageSrc, /JSON\.stringify\(/);
+  for (const folder of ["app", "lib", "mobile/src"]) {
+    for (const file of fs.readdirSync(path.join(root, folder), { recursive: true })) {
+      if (!/\.tsx?$/.test(file) || file.startsWith("shop/configurator/")) continue;
+      const source = fs.readFileSync(path.join(root, folder, file), "utf8");
+      assert.doesNotMatch(source, /href=[^>]*\/configurator|Rifle builder/, `${folder}/${file}`);
+    }
+  }
 });

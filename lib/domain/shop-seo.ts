@@ -527,7 +527,6 @@ export function buildShopSitemapXml(
   ];
   const entries = [
     `  <url>\n    <loc>${SHOP_ORIGIN}/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>`,
-    `  <url>\n    <loc>${SHOP_ORIGIN}/shop/configurator</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`,
     `  <url>\n    <loc>${SHOP_ORIGIN}/shop/dealers</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`,
     `  <url>\n    <loc>${SHOP_ORIGIN}/shop/ffl-guide</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
     ...collectionSlugs.map(
