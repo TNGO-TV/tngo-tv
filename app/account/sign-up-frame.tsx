@@ -117,7 +117,11 @@ export function SignUpView({
             autoComplete="tel"
             required
             maxLength={40}
-            value={phone}
+            // Left to the browser, so a number typed before the page's scripts run is kept and read.
+            ref={(input) => {
+              if (input?.value && input.value !== phone) changePhone?.(input.value);
+            }}
+            defaultValue={phone}
             onChange={(e) => changePhone?.(e.target.value)}
             aria-describedby="signUpPhoneHelp"
             aria-invalid={Boolean(phone) && !normalizeSignUpPhone(phone)}
@@ -132,7 +136,10 @@ export function SignUpView({
             type="checkbox"
             required
             aria-describedby="signUpConsentHelp"
-            checked={consent}
+            ref={(input) => {
+              if (input?.checked && !consent) changeConsent?.(true);
+            }}
+            defaultChecked={consent}
             onChange={(e) => changeConsent?.(e.target.checked)}
           />
           <span>

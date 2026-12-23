@@ -505,8 +505,6 @@ test(
     const page = await context.newPage();
     const open = async () => {
       assert.equal((await page.goto("/sign-up?return_to=%2Finvite%2Faccept")).status(), 200);
-      // The form answers only once the page's own scripts are running.
-      await page.waitForLoadState("networkidle");
     };
     await open();
     const button = page.getByRole("button", { name: "Continue", exact: true });

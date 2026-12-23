@@ -55,6 +55,7 @@ test(
       await context.addCookies([{ name: "tngo_age", value: "1", url: "https://tngo.tv" }]);
       const navigations = [],
         errors = [];
+      let scripts = Promise.resolve();
       await context.route("**/*", async (route) => {
         const req = route.request(),
           url = new URL(req.url());
@@ -68,6 +69,7 @@ test(
         }
         if (url.origin !== "https://tngo.tv")
           throw Error("Unexpected browser request: " + url.origin);
+        if (url.pathname.endsWith(".js")) await scripts;
         const response = await runtime.dispatchFetch(req.url(), {
           method: req.method(),
           headers: await req.allHeaders(),
@@ -108,6 +110,21 @@ test(
       assert.equal(state.searchParams.get("redirect_uri"), "https://tngo.tv/api/auth/callback");
       const storage = await context.storageState();
       assert.doesNotMatch(JSON.stringify(storage), /12025550123/);
+      // On a slow connection people type before the page's scripts run. Nothing typed is lost.
+      let release;
+      scripts = new Promise((resolve) => (release = resolve));
+      const slow = await context.newPage();
+      slow.on("pageerror", (error) => errors.push(error.message));
+      await slow.goto("https://tngo.tv/sign-up", { waitUntil: "commit" });
+      const early = slow.getByRole("textbox", { name: /^Contact Phone Number/ });
+      await early.fill("+12025550123");
+      await slow.locator('input[name="terms"]').check();
+      const next = slow.getByRole("button", { name: "Continue", exact: true });
+      assert.equal(await next.isDisabled(), true);
+      release();
+      await next.and(slow.locator(":enabled")).waitFor();
+      assert.equal(await early.inputValue(), "+12025550123");
+      assert.equal(await slow.locator('input[name="terms"]').isChecked(), true);
       assert.deepEqual(errors, []);
       await context.close();
     }
