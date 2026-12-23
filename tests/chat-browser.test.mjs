@@ -139,6 +139,25 @@ test("two people chat, compare codes and nothing readable reaches the server", a
     await ana.screenshot({ path: `${shots}/chat-${width}.png` });
     await accessible(ana, ".sx-messageWorkspace", "chat at " + width);
   }
+  // Initials are hidden from the accessibility check, so their contrast is read here.
+  const faint = await ana.evaluate(() => {
+    const light = (color) => {
+      const [r, g, b] = color.match(/\d+/g).map((part) => {
+        const value = part / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return [...document.querySelectorAll(".sx-avatar, .sc-avatar, .sc-sideIdentity span")]
+      .filter((mark) => mark.textContent.trim() && mark.checkVisibility())
+      .map((mark) => {
+        const { color, backgroundColor } = getComputedStyle(mark);
+        const [low, high] = [light(color), light(backgroundColor)].sort((x, y) => x - y);
+        return { letters: mark.textContent, contrast: (high + 0.05) / (low + 0.05) };
+      })
+      .filter(({ contrast }) => contrast < 4.5);
+  });
+  assert.deepEqual(faint, []);
   await ana.setViewportSize({ width: 390, height: 844 });
   await button(ana, "Back to conversations").click();
   await fits(ana, "list at 390");
