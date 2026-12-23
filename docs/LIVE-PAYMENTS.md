@@ -43,7 +43,7 @@ Before using the schema, implement and independently review the adapter describe
 The current candidate remains unpublished. After counsel approves the **exact document hashes** and the owner approves publication, the release owner can prepare the manifest on a feature branch:
 
 ```sh
-node scripts/prepare-legal-publication.mjs --revision=review-20261223-v4 --published-at=YYYY-MM-DDTHH:mm:ss.sssZ --approval-reference=COUNSEL-APPROVAL-REFERENCE --out=/tmp/tngo-approved-legal-manifest.json
+node scripts/prepare-legal-publication.mjs --revision=review-20261223-v5 --published-at=YYYY-MM-DDTHH:mm:ss.sssZ --approval-reference=COUNSEL-APPROVAL-REFERENCE --out=/tmp/tngo-approved-legal-manifest.json
 ```
 
 Replace the timestamp and approval reference with the actual approved values. The command validates every immutable Markdown SHA-256 and refuses to overwrite the active manifest or an existing output. Review its diff, then the exact source-publication operation is:
@@ -55,6 +55,6 @@ node scripts/cloud-verify.mjs
 npm run build && node scripts/acceptance/rendered-pages-check.mjs
 ```
 
-A single document can take effect before the rest of its set. On 23 December 2026 the owner approved the Privacy & Cookies Policy (version 1.1); the manifest records that as `publishedAt` and an `approval` of kind `owner` on that document. It is not a counsel approval, it leaves `activePublishedRevision` null, and it switches on no acceptance requirement.
+A single document can take effect before the rest of its set. On 23 December 2026 the owner approved all five policies; the manifest records that as `publishedAt` and an `approval` of kind `owner` on each document. It is not a counsel approval, it leaves `activePublishedRevision` null, and it switches on no acceptance requirement.
 
 Submit that feature branch for owner review and the normal release process. Do not edit archived document bytes or treat a supplied reference as verification of counsel's authority. This task has not run the publication command, changed `activePublishedRevision`, enabled acceptance requirements, or activated payments.

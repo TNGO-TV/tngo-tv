@@ -8,8 +8,8 @@
  * 2. TNGO's Worker holds ONLY a write-only ingest credential (`TNGO_VAULT_INGEST_TOKEN`)
  *    that can append/upsert vaulted contacts on sign-up and purge them on account
  *    deletion. This module intentionally exports ZERO read, list, search, or export
- *    functions — read/export exists strictly offsite for the 3 authorized executives
- *    (Founder, Marketing Director, Account Director).
+ *    functions — read/export exists strictly offsite for the two authorized directors
+ *    (the CEO and the Financial Director).
  * 3. Mandatory Terms of Use & communications consent (`commsTermsAccepted === true`)
  *    is hard-enforced fail-closed before any contact record is accepted.
  * 4. Raw email addresses, phone numbers, and tokens are NEVER logged or echoed.
