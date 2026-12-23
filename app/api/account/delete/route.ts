@@ -102,7 +102,7 @@ export async function POST(request: Request) {
     if (!settings.TRIGGER_ACCOUNT_ADMIN)
       return apiError(
         "TRIGGER_DELETION_NOT_CONFIGURED",
-        "Identity deletion is unavailable. No deletion has been claimed.",
+        "Account deletion is unavailable right now. Nothing has been deleted.",
         503,
       );
     // Migration 0246 makes immediate device/member revocation account-scoped.

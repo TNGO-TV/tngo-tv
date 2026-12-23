@@ -85,9 +85,9 @@ export function pageTemplateWorkspaces(access: { brand: Principal | null; academ
       : [{ label: template.kind === "instructor" ? "Discuss teaching" : template.kind === "creator" ? "Discuss a creator channel" : "Discuss your business", href: `/enquire?intent=${template.kind === "instructor" ? "teaching" : template.kind === "creator" ? "creator" : "brand"}`, mode: "enquiry" }];
     return { template, channels, actions, note: template.kind === "personal"
       ? "Your profile is private. Your email, learning history and account details are not shown on public pages."
-      : template.kind === "business" ? "Prepare your business details, products and service links in Channel Studio. Public pages require identity, artwork and owner review; commerce is separate."
+      : template.kind === "business" ? "Prepare your business details, products and service links in Channel Studio. We check your identity and artwork before your public page goes live. Selling is set up separately."
       : template.kind === "instructor" ? "Manage courses in Course Studio. New workshop bookings and merchandise are not open yet."
-      : template.kind === "creator" ? "Prepare your profile and submit your work in Channel Studio. Public profiles require identity and owner review; submitted films stay private until separately released."
-      : "Channel identity and media use the existing approval process. Selecting a template does not publish content or change your plan." };
+      : template.kind === "creator" ? "Prepare your profile and submit your work in Channel Studio. We check your identity before your public profile goes live; submitted films stay private until separately released."
+      : "We review your channel and its films before they go live. Choosing a page type does not publish anything or change your plan." };
   });
 }

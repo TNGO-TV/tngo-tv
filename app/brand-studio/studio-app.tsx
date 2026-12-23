@@ -1161,12 +1161,12 @@ export default function StudioApp() {
                             {!isVideo
                               ? "Channel artwork. No video processing applies."
                               : providerFailed
-                                ? "Mux could not prepare this film. Upload the original again."
+                                ? "This film could not be prepared. Upload the original again."
                                 : ready
                                   ? "Ready for distribution."
                                   : privatePlaybackReady
                                     ? "Private playback is ready. Rights checks remain."
-                                    : "Mux is preparing private playback. This refreshes automatically."}
+                                    : "Private playback is being prepared. This refreshes automatically."}
                           </p>
                           {isVideo && (
                             <MediaProcessingReceipt
@@ -1179,7 +1179,7 @@ export default function StudioApp() {
                                   await requestJson(
                                     `/api/brand-studio/channels/${encodeURIComponent(selectedSlug)}/mux-uploads`,
                                   );
-                                  return "Mux processing status checked. Review the current media readiness below.";
+                                  return "Processing status checked. Review the current media readiness below.";
                                 })
                               }
                             />
@@ -1472,7 +1472,7 @@ export default function StudioApp() {
                   <small>
                     {youtubeConnectionReady
                       ? "You choose the Google account and channel. TNGO never sees your password; an owner reviews the returned channel before use."
-                      : "TNGO Operations must activate both the approved OAuth application and secure credential vault before connection can begin."}
+                      : "Connecting a YouTube account is not open yet."}
                   </small>
                 </article>
 
@@ -1570,7 +1570,7 @@ export default function StudioApp() {
                   </fieldset>
                   <small>
                     {credentialVaultConfigured
-                      ? "Secrets are encrypted when saved, never returned by the API and never shown again."
+                      ? "Secrets are encrypted when saved and never shown again."
                       : "TNGO Operations must activate the secure credential vault before a live destination can be saved."}
                   </small>
                 </form>
@@ -2000,14 +2000,14 @@ export default function StudioApp() {
                 <i aria-hidden="true">→</i>
                 <article>
                   <b>02</b>
-                  <span>Mux Live</span>
-                  <small>One secure RTMPS contribution feed enters TNGO&apos;s Mux hub.</small>
+                  <span>Live feed</span>
+                  <small>One secure RTMPS feed comes in to TNGO.</small>
                 </article>
                 <i aria-hidden="true">→</i>
                 <article>
                   <b>03</b>
                   <span>Selected destinations</span>
-                  <small>Mux fans out only to the destinations chosen for that live event.</small>
+                  <small>TNGO sends it only to the destinations chosen for that live event.</small>
                 </article>
               </div>
               <div className="bsLiveNote">

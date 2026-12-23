@@ -65,7 +65,7 @@ export default function AccountDeletePage() {
             <div>
               <dt>Profile and access</dt>
               <dd>
-                When the server accepts the request, it marks your social profile deleted, clears
+                As soon as your request is accepted, TNGO marks your social profile deleted, clears
                 its name, bio, preferences and interests, makes it private, and revokes device
                 authorisations and account memberships. Remaining profile records need further
                 cleanup.
@@ -74,24 +74,24 @@ export default function AccountDeletePage() {
             <div>
               <dt>Contact email and phone</dt>
               <dd>
-                Where contact vaulting is configured, deletion requests removal from that service.
-                Immediate erasure from the vault and every account record is not guaranteed. Contact
-                support to confirm the status of a pending request.
+                Deleting your account asks our separate, encrypted contact store to remove your
+                email address and phone number. This may not be immediate. Contact support to check
+                a request that is still pending.
               </dd>
             </div>
             <div>
               <dt>Flares, Stories and other server data</dt>
               <dd>
-                Removal involves account cleanup and media services. It can remain pending while
-                those services finish; submitting the request is not confirmation that all content,
-                media or shared records have been erased.
+                Removing your content and media can take longer than closing your account. Sending
+                the request does not mean that everything, including shared records, has been erased
+                yet.
               </dd>
             </div>
             <div>
               <dt>Sessions</dt>
               <dd>
-                Account-service deletion and sign-out are separate from data cleanup. A pending
-                request is not confirmation that every session has ended.
+                Signing you out is separate from removing your data. While a request is pending, you
+                may still be signed in on some devices.
               </dd>
             </div>
             <div>
@@ -110,10 +110,9 @@ export default function AccountDeletePage() {
         <section aria-labelledby="accountDeleteRetention">
           <h2 id="accountDeleteRetention">Retained records and timing</h2>
           <p>
-            Payment and order records, rights and dispute records, security records and backups may
-            require separate handling. This page does not promise a fixed legal retention period or
-            immediate removal from every system. Ask for the retention basis and expected timing for
-            your request, including any records that cannot yet be deleted.
+            We may keep payment and order records, rights and dispute records, security records and
+            backups for longer. How long depends on the record. Contact support to ask what applies
+            to your request, including any records that cannot be deleted yet.
           </p>
           <p>
             See the{" "}

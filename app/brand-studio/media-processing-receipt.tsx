@@ -42,7 +42,7 @@ export default function MediaProcessingReceipt({
       )}
       {canEdit && Boolean(media.muxUpload) && (
         <button type="button" onClick={reconcile} disabled={busy}>
-          {busy ? "Checking…" : "Check Mux status"}
+          {busy ? "Checking…" : "Check processing status"}
         </button>
       )}
       {isOwner && <Link href="/studio/processing">Open processing recovery →</Link>}

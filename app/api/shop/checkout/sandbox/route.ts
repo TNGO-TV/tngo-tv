@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error: "SANDBOX_DISABLED",
-          message: "Sandbox checkout is disabled while a live payment gateway is active.",
+          message: "Trial orders are closed. Reload the page to check out.",
         },
         { status: 403, headers: { "cache-control": "private, no-store" } },
       );

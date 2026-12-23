@@ -498,7 +498,7 @@ function TriggerSecurity({ deletionReady }: { deletionReady: boolean }) {
           <small>
             {deletionReady
               ? "Removes your account and everything you posted."
-              : "Account deletion is not available yet."}
+              : "Account deletion is unavailable right now."}
           </small>
         </div>
         <button

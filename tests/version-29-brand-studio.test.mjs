@@ -1124,10 +1124,7 @@ test("secret envelopes, VOD-only YouTube OAuth, owner review, and manual live in
   assert.doesNotMatch(manualAudit, /streamKey|serverUrl|ciphertext/);
   assert.doesNotMatch(channelApi, /ciphertext|kdf_salt|\biv\b|token_secret|stream_key/i);
   assert.doesNotMatch(apiSources, /\bconsole\.(?:log|info|warn|error|debug)\s*\(/);
-  assert.match(
-    studioUi,
-    /Secrets are encrypted when saved, never returned by the API and never shown again\./,
-  );
+  assert.match(studioUi, /Secrets are encrypted when saved and never shown again\./);
 });
 
 test("exact plan approval remains owner-screened, brand-admin-confirmed, and visibly not sent", async () => {

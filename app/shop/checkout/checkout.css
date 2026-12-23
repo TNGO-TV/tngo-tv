@@ -199,30 +199,6 @@
   font-size: var(--text-xs);
 }
 
-.chk-scenarioRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chk-scenarioBtn {
-  border-radius: 8px;
-  border: 1px solid #4a4f55;
-  background: transparent;
-  color: #f6f7f8;
-  font-family: var(--body);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-.chk-scenarioBtn[data-active="true"] {
-  background: #c6d92c;
-  border-color: #c6d92c;
-  color: #111315;
-}
-
 .chk-summaryCard {
   background: #ffffff;
   padding: 22px;
