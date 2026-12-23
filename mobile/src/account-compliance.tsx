@@ -134,13 +134,13 @@ export function AccountComplianceSection({
         );
       else if (flow.phase() === "done")
         setNotice(
-          "Account deletion confirmed. Local data was cleared and you were signed out. Retained server data follows the Privacy policy.",
+          "Your account is deleted. You are signed out and your data is gone from this device. The Privacy policy lists what TNGO must keep.",
         );
     } catch {
       setNotice(
         flow.phase() === "cleanup"
-          ? "Account deletion was confirmed, but some local cleanup or sign-out failed. Retry cleanup on this device."
-          : "Account deletion could not be confirmed. No local data was cleared. Try again or use your account on the website.",
+          ? "Your account is deleted, but this device may still be signed in or hold some of its data. Try again to remove it."
+          : "Account deletion could not be confirmed. Nothing was removed from this device. Try again or use your account on the website.",
       );
     } finally {
       setPhase(flow.phase());
@@ -168,8 +168,8 @@ export function AccountComplianceSection({
       {!flow ? (
         <>
           <Copy mode={appearance}>
-            Account deletion is not available in this build. Open your account on the website to
-            request deletion.
+            You can’t delete your account in the app right now. Open your account on the website to
+            delete it.
           </Copy>
           <Action
             label="Open account on website"
@@ -272,7 +272,7 @@ export function AccountComplianceSection({
           )}
           {phase === "cleanup" && (
             <Action
-              label="Retry local cleanup and sign out"
+              label="Remove data and sign out"
               mode={appearance}
               onPress={() => void perform(true)}
             />

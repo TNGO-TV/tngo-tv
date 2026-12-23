@@ -216,7 +216,7 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
   const start = async (signup: boolean, consent?: { commsTermsAccepted: boolean }) => {
     if (signup && consent?.commsTermsAccepted !== true)
       throw new Error("Consent is required to create an account.");
-    if (!config) throw new Error("Sign-in is unavailable in this build.");
+    if (!config) throw new Error("Sign-in is unavailable right now. Update the app and try again.");
     const version = generation;
     const signedIn = !!session;
     await initialize();

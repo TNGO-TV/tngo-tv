@@ -8,7 +8,7 @@ export function UnavailableSignIn() {
   return (
     <View style={{ padding: 20, gap: 24 }} testID="sign-in-screen">
       <Copy kind="h2">Sign in</Copy>
-      <Copy>Sign-in is unavailable in this build.</Copy>
+      <Copy>Sign-in is unavailable right now. Update the app and try again.</Copy>
       <Action
         label="Open account on website"
         onPress={() => void Linking.openURL(`${SITE}/account`)}
