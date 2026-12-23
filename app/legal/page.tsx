@@ -11,7 +11,7 @@ const POLICY_SUMMARIES: Record<string, string> = {
   terms:
     "Core contract governing account eligibility, memberships, TNGO Academy, TNGO Store, disclaimers, liability limits, and Delaware governing law.",
   privacy:
-    "How The Tactical Nation, Inc. collects, uses, shares, and protects personal data, cookies, GPC signals, and U.S. state privacy rights (CCPA/CPRA).",
+    "How TNGO TV, LLC collects, uses, shares, and protects personal data, cookies, GPC signals, and U.S. state privacy rights (CCPA/CPRA).",
   community:
     "Standards for lawful firearms and outdoor media, labeling, strict red lines (no illegal conversions, no P2P firearm sales), and enforcement.",
   copyright:
