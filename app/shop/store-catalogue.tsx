@@ -50,22 +50,6 @@ export function StoreCatalogue({
     if (cursor) params.set("after", cursor);
     return `/shop?${params.toString()}`;
   };
-  if (products.length === 0 && !query && collection !== "tngo-collabs" && !after) {
-    return (
-      <div className="storeEmpty">
-        <h2>Meet the makers</h2>
-        <p>Watch the people behind the gear explain how they design it and put it to the test.</p>
-        <div className="storeEmptyActions">
-          <Link href="/watch" className="storeBtnPrimary">
-            Watch films
-          </Link>
-          <Link href="/brands" className="storeBtnGhost">
-            See the brands
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div>

@@ -54,10 +54,18 @@ export function AccessIcon({ children }: { children: ReactNode }) {
   );
 }
 
-export function AccessPillars({ compact = false }: { compact?: boolean }) {
+export type AccessPillar = { key: string; title: string; text: string; icon: ReactNode };
+
+export function AccessPillars({
+  compact = false,
+  pillars = PILLARS,
+}: {
+  compact?: boolean;
+  pillars?: ReadonlyArray<AccessPillar>;
+}) {
   return (
     <ul className={compact ? "ax-pillars ax-pillarsCompact" : "ax-pillars"}>
-      {PILLARS.map((pillar) => (
+      {pillars.map((pillar) => (
         <li key={pillar.key}>
           <AccessIcon>{pillar.icon}</AccessIcon>
           <div>
@@ -122,11 +130,14 @@ export function AccessShell({
   eyebrow,
   title,
   lead,
+  pillars,
   children,
 }: {
   eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
+  /** What this screen leads to, when that is not TNGO membership. */
+  pillars?: ReadonlyArray<AccessPillar>;
   children: ReactNode;
 }) {
   return (
@@ -137,11 +148,13 @@ export function AccessShell({
           <h1 className="ax-title">{title}</h1>
           {lead && <p className="ax-lead">{lead}</p>}
           <div className="ax-stagePillars">
-            <AccessPillars />
-            <p className="ax-terms">
-              Membership is $4.99 a month or $49.99 a year. Every member is verified, and joining is
-              by invitation only until after SHOT Show.
-            </p>
+            <AccessPillars pillars={pillars} />
+            {pillars ? null : (
+              <p className="ax-terms">
+                Membership is $4.99 a month or $49.99 a year. Every member is verified, and joining
+                is by invitation only until after SHOT Show.
+              </p>
+            )}
           </div>
         </section>
         <section className="ax-panel">{children}</section>

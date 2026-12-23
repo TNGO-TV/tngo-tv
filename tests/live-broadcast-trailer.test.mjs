@@ -82,3 +82,11 @@ test("live-broadcast-trailer is wired into Studio slots API, Homepage, and /shoo
 
   assert.match(homeCss, /\.homeFlaresMedia\s*\{[^}]*object-fit:\s*contain/);
 });
+
+test("the broadcast section is plain type: no boxes, capitals, numbering or feed labels", () => {
+  const root = process.cwd();
+  const tsx = fs.readFileSync(path.join(root, "app/homepage/live-broadcast-trailer.tsx"), "utf8");
+  const css = fs.readFileSync(path.join(root, "app/homepage/live-broadcast-trailer.css"), "utf8");
+  assert.doesNotMatch(tsx, /TELEMETRY FEED|LIVE BROADCASTS ·|code: "0\d"/);
+  assert.doesNotMatch(css, /text-transform:\s*uppercase|border:\s*1px/);
+});
