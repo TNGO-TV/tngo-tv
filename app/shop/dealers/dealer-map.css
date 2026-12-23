@@ -171,7 +171,7 @@
   pointer-events: none;
 }
 .dm-state:hover path {
-  fill: #626870;
+  fill: #333333;
 }
 .dm-state[data-selected="true"] path {
   fill: #c6d92c;
