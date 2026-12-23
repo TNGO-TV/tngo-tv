@@ -31,7 +31,7 @@ const SUPPLEMENTAL_NOTICES = [
     id: "billing-refunds",
     code: "B",
     title: "Billing, Subscriptions & Refunds Policy",
-    body: "Paid memberships renew automatically at the end of each billing cycle unless canceled in Account Settings prior to renewal. TNGO Academy digital courses are delivered immediately upon purchase and are non-refundable once accessed except as required by law. Unused, unopened non-regulated merchandise sold directly by The Tactical Nation, Inc. may be returned within 30 days of delivery; regulated items (ammunition, serialized firearms/receivers, and opened optics) are final sale unless defective on arrival.",
+    body: "Paid memberships renew automatically at the end of each billing cycle unless canceled in Account Settings prior to renewal. TNGO Academy digital courses are delivered immediately upon purchase and are non-refundable once accessed except as required by law. Unused, unopened non-regulated merchandise sold directly by TNGO TV, LLC may be returned within 30 days of delivery; regulated items (ammunition, serialized firearms/receivers, and opened optics) are final sale unless defective on arrival.",
   },
   {
     id: "regulated-commerce",
@@ -43,13 +43,13 @@ const SUPPLEMENTAL_NOTICES = [
     id: "acceptable-use",
     code: "D",
     title: "Acceptable Use, Security & Anti-Scraping Policy",
-    body: "Automated scraping, harvesting of Member data, unauthorized API access, credential stuffing, or using TNGO TV video, audio, or Academy content to train AI or machine-learning models without express written consent from The Tactical Nation, Inc. is strictly prohibited. Report security vulnerabilities responsibly to security@tngo.tv.",
+    body: "Automated scraping, harvesting of Member data, unauthorized API access, credential stuffing, or using TNGO TV video, audio, or Academy content to train AI or machine-learning models without express written consent from TNGO TV, LLC is strictly prohibited. Report security vulnerabilities responsibly to security@tngo.tv.",
   },
   {
     id: "law-enforcement",
     code: "E",
     title: "Law Enforcement & Legal Process Policy",
-    body: "The Tactical Nation, Inc. requires valid, binding legal process (such as a subpoena, court order, or search warrant issued under applicable U.S. law) before disclosing non-public Member account records, except in genuine emergencies involving imminent threat of death or serious physical injury. Formal legal process must be served on our Delaware Registered Agent or sent to legal@tngo.tv.",
+    body: "TNGO TV, LLC requires valid, binding legal process (such as a subpoena, court order, or search warrant issued under applicable U.S. law) before disclosing non-public Member account records, except in genuine emergencies involving imminent threat of death or serious physical injury. Formal legal process must be served on our Delaware Registered Agent or sent to legal@tngo.tv.",
   },
   {
     id: "accessibility",

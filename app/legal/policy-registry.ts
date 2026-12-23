@@ -1,6 +1,7 @@
 import reviewV1 from "./revisions/review-20260914-v1.json";
 import reviewV2 from "./revisions/review-20261027-v2.json";
 import reviewV3 from "./revisions/review-20261223-v3.json";
+import reviewV4 from "./revisions/review-20261223-v4.json";
 import manifest from "./release-manifest.json";
 
 export type PolicySelectors = { version?: string | string[]; sha256?: string | string[] };
@@ -9,6 +10,7 @@ const revisionDocuments: Record<string, typeof reviewV1> = {
   "review-20260914-v1": reviewV1,
   "review-20261027-v2": reviewV2,
   "review-20261223-v3": reviewV3,
+  "review-20261223-v4": reviewV4,
 };
 type DeclaredDocument = { documentKey: string; sha256: string; publishedAt?: string };
 const archives = manifest.releases.flatMap((release) =>

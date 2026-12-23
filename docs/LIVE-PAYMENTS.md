@@ -43,7 +43,7 @@ Before using the schema, implement and independently review the adapter describe
 The current candidate remains unpublished. After counsel approves the **exact document hashes** and the owner approves publication, the release owner can prepare the manifest on a feature branch:
 
 ```sh
-node scripts/prepare-legal-publication.mjs --revision=review-20261223-v3 --published-at=YYYY-MM-DDTHH:mm:ss.sssZ --approval-reference=COUNSEL-APPROVAL-REFERENCE --out=/tmp/tngo-approved-legal-manifest.json
+node scripts/prepare-legal-publication.mjs --revision=review-20261223-v4 --published-at=YYYY-MM-DDTHH:mm:ss.sssZ --approval-reference=COUNSEL-APPROVAL-REFERENCE --out=/tmp/tngo-approved-legal-manifest.json
 ```
 
 Replace the timestamp and approval reference with the actual approved values. The command validates every immutable Markdown SHA-256 and refuses to overwrite the active manifest or an existing output. Review its diff, then the exact source-publication operation is:
