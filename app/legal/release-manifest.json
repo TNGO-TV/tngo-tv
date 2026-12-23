@@ -1,7 +1,40 @@
 {
-  "reviewRevision": "review-20261223-v3",
+  "reviewRevision": "review-20261223-v4",
   "activePublishedRevision": null,
   "releases": [
+    {
+      "version": "review-20261223-v4",
+      "status": "candidate",
+      "publishedAt": null,
+      "documents": [
+        {
+          "documentKey": "terms",
+          "sha256": "9859ef80f1db2de5c1029193172cda325c90e7db063b7322d1352d6f8f70642b"
+        },
+        {
+          "documentKey": "privacy",
+          "sha256": "95f166ece04c5613dae29d6bc576922c3d907c17fdd372a79ca1c43b3a7c5e73",
+          "publishedAt": "2026-12-23T10:42:03.000Z",
+          "approval": {
+            "by": "TNGO TV owner",
+            "kind": "owner",
+            "date": "2026-12-23"
+          }
+        },
+        {
+          "documentKey": "community",
+          "sha256": "38475130ae8e6d840919f4062560f885c3132685023c2b9c42a248ed0da38d6b"
+        },
+        {
+          "documentKey": "copyright",
+          "sha256": "472bfd784cbf229f76a9acb49d378ad6161ce34267376e6a5d111eb2f9af3b68"
+        },
+        {
+          "documentKey": "creators",
+          "sha256": "44fcf42ffd4356e88257a61e22f745dcf79da93b387f0819ea97a8d897ce6f80"
+        }
+      ]
+    },
     {
       "version": "review-20261223-v3",
       "status": "candidate",

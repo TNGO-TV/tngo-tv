@@ -8,15 +8,17 @@ const json = async (path) =>
 const reviewV1 = await json("app/legal/revisions/review-20260914-v1.json");
 const reviewV2 = await json("app/legal/revisions/review-20261027-v2.json");
 const reviewV3 = await json("app/legal/revisions/review-20261223-v3.json");
+const reviewV4 = await json("app/legal/revisions/review-20261223-v4.json");
 const manifest = await json("app/legal/release-manifest.json");
-const reviewDocuments = reviewV3;
+const reviewDocuments = reviewV4;
 const { resolvePolicyRevision, currentPublishedPolicyRelease } = await load(
   "app/legal/policy-registry.ts",
-  { reviewV1, reviewV2, reviewV3, manifest },
+  { reviewV1, reviewV2, reviewV3, reviewV4, manifest },
 );
 test("preserved review bytes match every declared hash and exact revision", () => {
-  assert.equal(manifest.reviewRevision, "review-20261223-v3");
+  assert.equal(manifest.reviewRevision, "review-20261223-v4");
   for (const [version, documents] of [
+    ["review-20261223-v4", reviewV4],
     ["review-20261223-v3", reviewV3],
     ["review-20261027-v2", reviewV2],
     ["review-20260914-v1", reviewV1],
@@ -38,7 +40,7 @@ test("preserved review bytes match every declared hash and exact revision", () =
 });
 test("the current review copy names only tngo.tv mailboxes; the earlier revision keeps its exact bytes", () => {
   for (const document of reviewV2) {
-    assert.equal(resolvePolicyRevision(document.key).version, "review-20261223-v3");
+    assert.equal(resolvePolicyRevision(document.key).version, "review-20261223-v4");
     assert.doesNotMatch(resolvePolicyRevision(document.key).markdown, /tngotv/i);
     assert.equal(
       document.markdown,
@@ -65,6 +67,17 @@ test("the published privacy policy names its operator and sign-in provider, and 
       document,
       reviewV2.find((d) => d.key === document.key),
     );
+});
+test("every current policy names TNGO TV, LLC, and only the company name changed", () => {
+  for (const document of reviewV4) {
+    assert.doesNotMatch(document.markdown, /Tactical Nation/i);
+    assert.equal(
+      document.markdown,
+      reviewV3
+        .find((d) => d.key === document.key)
+        .markdown.replaceAll("The Tactical Nation, Inc.", "TNGO TV, LLC"),
+    );
+  }
 });
 test("partial, duplicate, unknown and mismatched selectors cannot serve a newer or different document", () => {
   const doc = reviewDocuments[0];
