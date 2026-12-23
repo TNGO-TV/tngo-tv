@@ -10,7 +10,12 @@ tags:
 - extendedWaitUntil:
     visible: "New chat"
     timeout: 60000
+- takeScreenshot: chats-empty
 - tapOn: "New chat"
+- extendedWaitUntil:
+    visible: "Alpine Arms.*"
+    timeout: 30000
+- takeScreenshot: new-chat
 - tapOn: "Alpine Arms.*"
 - tapOn: "Message"
 - inputText: "Hello from the phone"
@@ -18,6 +23,7 @@ tags:
 - extendedWaitUntil:
     visible: "Friend read: Hello from the phone"
     timeout: 90000
+- takeScreenshot: conversation
 
 # Chats open again from the phone's own storage
 - stopApp
@@ -26,3 +32,4 @@ tags:
 - extendedWaitUntil:
     visible: "Alpine Arms.*"
     timeout: 60000
+- takeScreenshot: chats-after-restart
