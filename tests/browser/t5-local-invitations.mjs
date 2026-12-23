@@ -103,6 +103,10 @@ try {
       },
     },
   );
+  // Each member types and confirms their own address with the isolated issuer.
+  for (const identity of identities)
+    worker.issuer.users.get(checkerAccountId(identity).slice("trigger:".length)).email =
+      identity.email;
   browser = await launchMediaBrowser(chromium, worker.browserOptions);
   const owner = await browser.newContext({
     baseURL: "https://tngo.tv",

@@ -36,7 +36,11 @@ export function isolatedTriggerIssuer(subjects = ["fixture_member"]) {
         nbf: now - 1,
         exp: now + 3600,
         ...(claims.nonce && scope.split(" ").includes("email")
-          ? { email: `${sub}@tngo.test`, email_verified: true, name: "Ada Fixture" }
+          ? {
+              email: account?.email ?? `${sub}@tngo.test`,
+              email_verified: true,
+              name: "Ada Fixture",
+            }
           : {}),
         ...Object.fromEntries(
           ["banned", "locked", "email_verified"]
