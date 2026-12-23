@@ -47,7 +47,6 @@
   font-size: clamp(30px, 3.2vw, 48px);
   font-weight: 700;
   line-height: 1.08;
-  letter-spacing: 0.005em;
 }
 .newsSignup h2 span {
   color: #c6d92c;
