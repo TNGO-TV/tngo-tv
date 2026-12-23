@@ -1,0 +1,28 @@
+appId: tv.tngo.app
+name: TNGO chat, a message and its answer
+tags:
+  - e2ee
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp:
+    clearState: true
+- tapOn: "Messages.*"
+- extendedWaitUntil:
+    visible: "New chat"
+    timeout: 60000
+- tapOn: "New chat"
+- tapOn: "Alpine Arms.*"
+- tapOn: "Message"
+- inputText: "Hello from the phone"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Friend read: Hello from the phone"
+    timeout: 90000
+
+# Chats open again from the phone's own storage
+- stopApp
+- launchApp
+- tapOn: "Messages.*"
+- extendedWaitUntil:
+    visible: "Alpine Arms.*"
+    timeout: 60000

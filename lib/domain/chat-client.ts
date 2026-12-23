@@ -878,6 +878,8 @@ export function createChatClient(options: {
         );
         return device.device;
       }),
+    /** Picks up as this device, already known to the server, without asking it. */
+    resume: () => work(async (w) => w.index.device),
     sync: () => work((w) => syncAll(w)),
     chats: () =>
       work(async (w) =>

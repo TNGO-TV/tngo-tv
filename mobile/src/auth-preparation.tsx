@@ -3,7 +3,7 @@ import * as Crypto from "expo-crypto";
 import * as WebBrowser from "expo-web-browser";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { clearAccountE2eeData } from "./e2ee-storage.ts";
+import { clearAccountChat } from "./chat-session.ts";
 import { eventPacketStore } from "./event-packet-storage.ts";
 import { TRIGGER_REDIRECT_URI, triggerScopes } from "./trigger-config.ts";
 import type { TriggerDependencies } from "./trigger-session.ts";
@@ -38,10 +38,7 @@ export function nativeTriggerDependencies(): TriggerDependencies {
         throw new Error("Token cleanup incomplete.");
     },
     clearAccount: async (id) => {
-      const results = await Promise.allSettled([
-        clearAccountE2eeData(id),
-        eventPacketStore.clear(),
-      ]);
+      const results = await Promise.allSettled([clearAccountChat(id), eventPacketStore.clear()]);
       if (results.some((result) => result.status === "rejected"))
         throw new Error("Account cleanup incomplete.");
     },

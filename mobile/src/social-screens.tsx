@@ -1033,7 +1033,7 @@ export function SocialFeedScreen({
             <SafeAreaView style={{ flex: 1, backgroundColor: surface.page }}>
               <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
                 <Action label="Back to Feed" secondary onPress={() => setSecurity(false)} />
-                <SecurityExplainerScreen mode={modeColor} />
+                <SecurityExplainerScreen />
               </ScrollView>
             </SafeAreaView>
           </Modal>

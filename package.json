@@ -17,8 +17,6 @@
   },
   "dependencies": {
     "@lumieducation/h5p-server": "10.0.4",
-    "@noble/ciphers": "2.5.0",
-    "@noble/curves": "2.5.1",
     "@noble/hashes": "2.5.1",
     "@noble/post-quantum": "0.8.1",
     "@stripe/stripe-js": "10.1.0",
@@ -55,6 +53,7 @@
     "postcss": "8.5.23",
     "prettier": "3.10.1",
     "react-server-dom-webpack": "19.3.1",
+    "react-test-renderer": "19.3.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.59.3",

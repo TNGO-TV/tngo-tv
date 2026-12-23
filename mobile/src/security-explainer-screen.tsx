@@ -1,45 +1,52 @@
 import React from "react";
 import { View } from "react-native";
-import { Copy, palette, type Mode } from "./foundations.tsx";
-import { TngoIcon } from "./icons/tngo-icons.tsx";
+import { Copy } from "./foundations.tsx";
 
-export function SecurityExplainerScreen({ mode = "light" }: { mode?: Mode }) {
-  const surface = palette[mode];
-  const paragraphs = [
-    [
-      "End-to-End Encrypted Messaging",
-      "TNGO encrypted 1-to-1 DMs and Squad/Team group chats encrypt payloads on your device with @noble/curves (X25519) and @noble/ciphers (XChaCha20-Poly1305), using Sender Keys that rotate automatically when a member leaves or is removed. TNGO servers never see your plaintext or private keys.",
-    ],
-    [
-      "Device-Only Keys & Local History",
-      "Encryption keys are generated on your device and protected by iOS Keychain (ThisDeviceOnly, excluded from cloud sync) or Android Keystore-backed storage. Encrypted chat history lives on your device, not in TNGO's database, and is wiped when you delete your account.",
-    ],
-    [
-      "Zero Server Chat History & Offline Delivery",
-      "Encrypted envelopes queue in an isolated per-device Durable Object relay (never written to D1 or Time Travel) for up to 14 days so offline phones receive messages when they reconnect. The instant the recipient acknowledges delivery, the ciphertext is hard-deleted from the relay; undelivered envelopes auto-purge via scheduled alarm after 14 days.",
-    ],
-    [
-      "Disappearing Timers, Public Rooms & Reports",
-      "Disappearing-message timers remove local copies on schedule, though no app can prevent a recipient from saving a screenshot. Public Event Match Rooms, Flares, and Stories are public. Account IDs, public keys, group memberships, and delivery timestamps route messages, and any message you explicitly report is shared with moderation.",
-    ],
-  ];
+/** The same promises as the website's security page
+ * (app/social/encryption-explainer.tsx). Change them together. */
+const PARTS = [
+  [
+    "Only you and the people you write to",
+    "A message is locked on your device before it leaves, and opens only on the devices of the people in the chat. TNGO passes it on without being able to read it. That goes for direct chats and groups alike, and there is no setting that turns it off.",
+  ],
+  [
+    "Ready for quantum computers",
+    "Someone could save locked messages today and wait for a quantum computer to open them. So every key and every signature in TNGO chat is of a kind made to withstand that. A device that can't do this isn't let into a chat, and nothing falls back to something weaker. When a better standard arrives, existing chats can move to it.",
+  ],
+  [
+    "Keys that keep changing",
+    "Every message has its own key, which is wiped after use, and each chat's keys are renewed as you go. If a device is ever compromised, earlier messages can't be opened with the keys on it, and once the keys are renewed neither can later ones. Someone who leaves a group can't read what comes after, and someone who joins can't read what came before.",
+  ],
+  [
+    "Your history stays with you",
+    "Your messages are kept on your own devices, not in a TNGO account. On this phone they are sealed with a key from the phone's own secure storage. We delete each locked message once every device has received it, or after 14 days. Our host can restore its storage for up to 30 days, so a copy may remain there that long, still locked. A new device starts empty, and deleting the app or signing out removes the messages saved here.",
+  ],
+  [
+    "Be sure who you're talking to",
+    "In a chat, open Details and compare the safety code with the other person, face to face or on a call. If someone you compared with starts using a new device, TNGO tells you and holds your messages until you say it's fine.",
+  ],
+  [
+    "Messages that disappear",
+    "You can have a message removed from every device after 24 hours or 7 days. Nothing can stop someone from taking a screenshot first.",
+  ],
+  [
+    "What TNGO can see",
+    "Who is in a chat, the name of a group, which devices take part, and when messages are sent. Small messages all look the same size. If you report a message, that one message and your note are sent to TNGO. Anyone signed in can join an event room, so treat rooms, Flares and Stories as public.",
+  ],
+  [
+    "For the curious",
+    "TNGO chat uses OpenMLS, an open source version of the internet standard Messaging Layer Security (RFC 9420), with ML-KEM-768 and X25519 for keys, ML-DSA-44 for signatures and ChaCha20-Poly1305 for messages.",
+  ],
+];
+
+export function SecurityExplainerScreen() {
   return (
-    <View testID="messaging-security" style={{ gap: 24, backgroundColor: surface.page }}>
-      <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <TngoIcon name="e2ee-lock" color={palette[mode].mark} />
-        <Copy kind="h2" style={{ color: surface.text, flex: 1 }}>
-          Zero-Access Encryption
-        </Copy>
-      </View>
-      {paragraphs.map(([heading, body], index) => (
-        <View key={heading} style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-            {index === 3 && <TngoIcon name="disappearing-timer" color={surface.text} />}
-            <Copy kind="title" style={{ color: surface.text, flex: 1 }}>
-              {heading}
-            </Copy>
-          </View>
-          <Copy style={{ color: surface.text }}>{body}</Copy>
+    <View testID="messaging-security" style={{ gap: 20 }}>
+      <Copy kind="h3">How your messages stay private</Copy>
+      {PARTS.map(([heading, body]) => (
+        <View key={heading} style={{ gap: 6 }}>
+          <Copy kind="title">{heading}</Copy>
+          <Copy>{body}</Copy>
         </View>
       ))}
     </View>

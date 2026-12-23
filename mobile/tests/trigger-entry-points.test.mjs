@@ -28,7 +28,7 @@ async function entries() {
     "expo-secure-store": `export const AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY=3; export const getItemAsync=(...args)=>globalThis.__native.read(...args); export const setItemAsync=(...args)=>globalThis.__native.write(...args); export const deleteItemAsync=(...args)=>globalThis.__native.wipe(...args);`,
     "react-native-quick-crypto": `export const install=()=>{};`,
     foundations: `import React from '${reactURL}'; export const Copy=p=>React.createElement('Copy',p); export const Action=p=>React.createElement('Action',p); export const palette={light:{page:'#fff'},dark:{page:'#000'}};`,
-    "e2ee-storage": `export const clearAccountE2eeData=id=>globalThis.__native.clearAccount(id);`,
+    "chat-session": `export const clearAccountChat=id=>globalThis.__native.clearAccount(id);`,
     "event-packet-storage": `export const eventPacketStore={clear:()=>globalThis.__native.clearEvents()};`,
   };
   const output = await build({
@@ -62,7 +62,7 @@ async function entries() {
           b.onResolve({ filter: /.*/ }, (args) => {
             const name =
               args.path.match(
-                /(?:^|\/)(foundations|e2ee-storage|event-packet-storage)\.tsx?$/,
+                /(?:^|\/)(foundations|chat-session|event-packet-storage)\.tsx?$/,
               )?.[1] ?? args.path;
             if (mocks[name]) return { path: name, namespace: "fixture" };
           });

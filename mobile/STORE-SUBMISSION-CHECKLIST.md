@@ -20,8 +20,8 @@ This checklist is preparation, not a legal classification or a store declaration
       cookie-free bearer requests; browser requests retain same-origin and
       `x-tngo-account-scope` checks. Signed-out builds show the unavailable notice.
       Source support is not native-device or live-deletion evidence.
-- [ ] The messaging/E2EE owner provides `clearLocalData`, wiping account-scoped keys and caches, and
-      verifies account-switch isolation. Pass the real Trigger sign-out callback. Confirm
+- [ ] Messaging provides `clearLocalData` (`clearAccountChat`), wiping account-scoped keys and caches;
+      verify account-switch isolation on a device. Pass the real Trigger sign-out callback. Confirm
       a deleted result before cleanup; pending, malformed and failed responses must
       never display deletion success. Test cancellation, rapid repeats, failed cleanup,
       sign-out failure and retry using disposable accounts on an authorized test service.

@@ -49,6 +49,7 @@ const commands = new Set([
   "takeScreenshot",
   "setAirplaneMode",
   "inputText",
+  "extendedWaitUntil",
   "hideKeyboard",
 ]);
 test("all Maestro files parse as metadata plus supported command arrays", () => {
