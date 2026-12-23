@@ -59,21 +59,14 @@ test("sign up form: required contact consent precedes hosted Trigger credentials
   const html = renderToStaticMarkup(
     React.createElement(SignUpFrame, { returnTo: "/academy", enabled: true }),
   );
-  for (const [name, type] of [
-    ["firstName", null],
-    ["lastName", null],
-    ["email", "email"],
-    ["phoneNumber", "tel"],
-  ]) {
+  for (const [name, type] of [["phoneNumber", "tel"]]) {
     const input = html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0];
     assert.ok(input, name);
     assert.match(input, /required=""/, name);
     if (type) assert.match(input, new RegExp(`type="${type}"`), name);
   }
-  assert.ok(
-    html.indexOf('name="lastName"') < html.indexOf('name="email"'),
-    "names come before email",
-  );
+  // The sign-in page asks for the name and email address, so this form never does.
+  assert.doesNotMatch(html, /name="(?:firstName|lastName|email)"/);
   const consent = html.match(/<input[^>]*name="terms"[^>]*>/)?.[0];
   assert.match(consent, /type="checkbox"/);
   assert.match(consent, /required=""/);
@@ -81,7 +74,7 @@ test("sign up form: required contact consent precedes hosted Trigger credentials
   assert.match(html, /<button class="ax-btn" type="submit" disabled=""/);
   assert.match(html, /href="\/legal\/terms"[^>]*>TNGO Terms of Use</);
   assert.match(html, /href="\/legal\/privacy"[^>]*>Privacy Policy</);
-  assert.match(html, /<button class="ax-btn" type="submit"[^>]*>Continue to Trigger/);
+  assert.match(html, /<button class="ax-btn" type="submit"[^>]*>Continue</);
   assert.match(html, /href="\/sign-in\?return_to=%2Facademy"/);
   assert.doesNotMatch(html, /id="clerk-captcha"|name="password"|name="confirm"/);
   assert.doesNotMatch(html, /Verification code/);
@@ -94,7 +87,7 @@ test("sign-up delegates password and code collection to Trigger without hydratin
   );
   assert.match(html, /password and verification are handled by Trigger/);
   assert.doesNotMatch(html, /name="password"|name="code"|value="member@example/);
-  assert.match(html, /Continue to Trigger/);
+  assert.match(html, />Continue</);
   assert.match(html, /href="\/sign-in\?return_to=%2Finvite%2Faccept"/);
 });
 

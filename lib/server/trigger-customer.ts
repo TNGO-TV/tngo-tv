@@ -50,9 +50,11 @@ const SUB_PATTERN = /^[A-Za-z0-9._:-]{1,180}$/;
  * when it is requested, and verifyTriggerJwt refuses a token without the configured one. Naming
  * the organization also keeps new accounts out of the issuer's default organization.
  */
-export function triggerSignInScope(orgId: string | null) {
+export function triggerSignInScope(orgId: string | null, details = false) {
   return [
     "openid",
+    // Only a sign-up reads the name and email address, to store them with the member's consent.
+    ...(details ? ["profile", "email"] : []),
     "offline_access",
     "urn:zitadel:iam:user:resourceowner",
     ...(orgId ? [`urn:zitadel:iam:org:id:${orgId}`] : []),
@@ -211,6 +213,8 @@ export type VerifiedTriggerSession = {
   orgId: string | null;
   expiresAt: number;
   isOwner: boolean;
+  /** Confirmed address, present only when the sign-in asked for it. Never an identity. */
+  confirmedEmail: string | null;
 };
 
 export async function verifyTriggerJwt(
@@ -351,6 +355,8 @@ export async function verifyTriggerJwt(
     orgId: tokenOrg,
     expiresAt: exp * 1000,
     isOwner: config.ownerSubjects.has(sub),
+    confirmedEmail:
+      payload.email_verified === true && typeof payload.email === "string" ? payload.email : null,
     user: {
       accountUserId: `trigger:${sub}`,
       // Zero operational email dependence: contact emails live strictly in the Offsite Executive Contact Vault.
