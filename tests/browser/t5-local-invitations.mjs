@@ -221,6 +221,13 @@ try {
       );
       await bindingForm.getByRole("button", { name: "Bind verified recipient" }).click();
       assert.equal((await bindingResponse).status(), 200);
+      // As on a slow connection: a plan pressed before the page's scripts have
+      // started must wait for them, not be lost.
+      await context.route(/\.js(\?|$)/, async (route) => {
+        if (new URL(page.url()).pathname === "/welcome")
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        await route.fallback();
+      });
       stage = "invitation acceptance";
       console.log("T5 stage: " + stage);
       await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -253,6 +260,7 @@ try {
       );
       await page.getByRole("button", { name: "Choose monthly" }).click();
       await page.getByRole("button", { name: "Confirm test subscription" }).click();
+      await context.unroute(/\.js(\?|$)/);
       await stripe.pay(page, (await worker.runtime.ready).origin);
       stage = "request assisted review";
       console.log("T5 stage: " + stage);

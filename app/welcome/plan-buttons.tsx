@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   INVITATION_REQUIRED_MESSAGE,
   MEMBERSHIP_PLANS,
@@ -24,10 +24,18 @@ const PLAN_COPY: Record<
   },
 };
 
+const unchanging = () => () => {};
+
 /** The two membership plans. Choosing one opens Stripe checkout, which returns here. */
 export function PlanChoice({ returnTo = "/welcome" }: { returnTo?: string } = {}) {
   const [busy, setBusy] = useState<MembershipInterval | null>(null),
     [message, setMessage] = useState("");
+  // Until the page's scripts have started, a press would be lost without a word.
+  const ready = useSyncExternalStore(
+    unchanging,
+    () => true,
+    () => false,
+  );
   async function choose(plan: MembershipInterval) {
     if (busy) return;
     setBusy(plan);
@@ -83,7 +91,7 @@ export function PlanChoice({ returnTo = "/welcome" }: { returnTo?: string } = {}
               <button
                 type="button"
                 className={plan === "year" ? "wl-btn" : "wl-btn wl-btnGhost"}
-                disabled={busy !== null}
+                disabled={!ready || busy !== null}
                 onClick={() => void choose(plan)}
               >
                 {busy === plan ? "Opening checkout…" : `Choose ${copy.name.toLowerCase()}`}
