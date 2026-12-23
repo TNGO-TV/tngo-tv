@@ -400,7 +400,7 @@ export function CheckoutClient() {
                 </div>
               </section>
 
-              {/* STEP 3: PAYMENT (not open yet; trial orders only) */}
+              {/* STEP 3: PAYMENT (trial orders only) */}
               <section className="chk-card" aria-label="Payment">
                 <div className="chk-stepHead">
                   <span className="chk-stepNum">03</span>
@@ -409,10 +409,10 @@ export function CheckoutClient() {
 
                 <div className="chk-gatewayCard">
                   <div className="chk-cardPreview">
-                    <span>Online payment is not open yet</span>
+                    <span>Trial order, no card needed</span>
                   </div>
                   <p className="m-0 text-xs leading-relaxed text-white">
-                    You can place a trial order. No card is charged and nothing is shipped.
+                    This is a trial order. No payment is taken and nothing is shipped.
                   </p>
                 </div>
               </section>
