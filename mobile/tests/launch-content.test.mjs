@@ -236,3 +236,16 @@ test("the header on every screen never needs the sign-in provider", async () => 
   assert.ok(!header.slice(0, header.indexOf("\nfunction ")).includes("useTriggerAuth"));
   assert.equal(app.match(/useTriggerAuth\(\)/g).length, 1);
 });
+
+test("people never read internal wording about builds, sessions or local cleanup", async () => {
+  const folder = new URL("../src/", import.meta.url);
+  for (const file of await readdir(folder)) {
+    if (!/\.tsx?$/.test(file)) continue;
+    const source = await readFile(new URL(file, folder), "utf8");
+    assert.doesNotMatch(
+      source,
+      /in this build[."]|for this session\.|Local data was cleared|Retry local cleanup/,
+      file,
+    );
+  }
+});

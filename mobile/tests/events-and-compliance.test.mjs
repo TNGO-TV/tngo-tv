@@ -831,7 +831,7 @@ test("signed-out Account compliance offers website fallback without creating a d
     },
   );
   const tree = AccountComplianceSection(section.props);
-  assert.match(words(tree), /Account deletion is not available in this build/);
+  assert.match(words(tree), /You can’t delete your account in the app right now/);
   assert.match(words(tree), /Open your account on the website/);
   assert.match(words(tree), /18 and over/);
   const fallback = nodes(tree).find((node) => node.props.label === "Open account on website");

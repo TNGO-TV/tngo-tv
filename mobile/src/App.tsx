@@ -1102,7 +1102,7 @@ function Page({
                   </View>
                   {preferenceError && (
                     <Copy kind="small">
-                      Appearance applies for this session. Saving is unavailable.
+                      This look applies until you close the app. It could not be saved.
                     </Copy>
                   )}
                 </View>
