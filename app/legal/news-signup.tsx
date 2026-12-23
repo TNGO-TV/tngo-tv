@@ -39,43 +39,59 @@ export function NewsSignup() {
   };
   return (
     <section className="newsSignup ph-mask" aria-labelledby="newsSignupTitle">
-      <div>
-        <h2 id="newsSignupTitle">TNGO news by email</h2>
-        <p>New films, live matches and events, straight to your inbox.</p>
-      </div>
-      {state === "asked" ? (
-        <p className="newsSignupAsked" role="status">
-          <strong>Check your inbox.</strong> We sent you one email. Press the button in it and
-          you’re in.
+      <picture className="newsSignupArt">
+        <source media="(max-width: 640px)" srcSet="/branding/newsletter/strip-phone.webp" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/branding/newsletter/strip-computer.webp"
+          alt=""
+          width={2880}
+          height={640}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <div className="newsSignupInner">
+        <h2 id="newsSignupTitle">
+          JOIN OUR <span>NEWSLETTER</span>
+        </h2>
+        <p className="newsSignupLead">
+          For special promotions, latest releases and news from around the entire industry.
         </p>
-      ) : (
-        <form onSubmit={(event) => void submit(event)}>
-          <div className="newsSignupRow">
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={254}
-              placeholder="Your email address"
-              aria-label="Your email address"
-              aria-describedby="newsSignupWords"
-            />
-            <button type="submit" disabled={state === "busy"}>
-              {state === "busy" ? "Sending…" : "Sign me up"}
-            </button>
-          </div>
-          {problem && (
-            <p className="newsSignupProblem" role="alert">
-              {problem}
-            </p>
-          )}
-          <p id="newsSignupWords" className="newsSignupWords">
-            Email me news and offers from TNGO TV. I can unsubscribe at any time. TNGO staff never
-            see your address.
+        {state === "asked" ? (
+          <p className="newsSignupAsked" role="status">
+            <strong>Check your inbox.</strong> We sent you one email. Press the button in it and
+            you’re in.
           </p>
-        </form>
-      )}
+        ) : (
+          <form onSubmit={(event) => void submit(event)}>
+            <div className="newsSignupRow">
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                placeholder="Your email address"
+                aria-label="Your email address"
+                aria-describedby="newsSignupWords"
+              />
+              <button type="submit" disabled={state === "busy"}>
+                {state === "busy" ? "Sending…" : "Sign me up"}
+              </button>
+            </div>
+            {problem && (
+              <p className="newsSignupProblem" role="alert">
+                {problem}
+              </p>
+            )}
+            <p id="newsSignupWords" className="newsSignupWords">
+              Email me news and offers from TNGO TV. I can unsubscribe at any time. TNGO staff never
+              see your address.
+            </p>
+          </form>
+        )}
+      </div>
     </section>
   );
 }
