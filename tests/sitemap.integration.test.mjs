@@ -7,6 +7,7 @@ import test from "node:test";
 import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { photoPage } from "./support/photo-page.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -204,6 +205,7 @@ test("brand sitemap eligibility excludes inactive, unverified and incorrectly di
 test("Creators home hides empty format rows and keeps its two sign-up actions, including a catalogue outage", async () => {
   for (const state of ["empty", "failed"]) {
     const page = await load("app/creators/page.tsx", {
+      ...photoPage,
       React,
       Link: ({ children, ...props }) => React.createElement("a", props, children),
       CreatorBottomNav: () => null,
@@ -220,8 +222,8 @@ test("Creators home hides empty format rows and keeps its two sign-up actions, i
     // Figma 191:159: "Get started" under the title and again at the foot of the page.
     assert.equal((html.match(/href="\/creators\/sign-up"/g) ?? []).length, 2);
     // Audit fix (9 Dec): a format row with nothing published is not drawn at all; no rows of
-    // empty placeholder boxes. The hero banner keeps its neutral box.
-    assert.match(html, /data-placeholder-kind="banner"/);
+    // empty placeholder boxes. The page opens with its own photo.
+    assert.match(html, /src="\/pages\/creators-960\.webp"/);
     for (const kind of ["film", "story", "flare"])
       assert.doesNotMatch(html, new RegExp(`data-placeholder-kind="${kind}"`));
     assert.doesNotMatch(html, /tngo-icon/);
