@@ -236,3 +236,45 @@ test("a report carries one message, only with consent, about someone in the chat
   assert.match(row.details, /Reported message: nasty words/);
   assert.match(row.details, /please look/);
 });
+
+test("deleting an account clears its chats, devices and stored log at once", async (t) => {
+  const f = await chatFixture(t);
+  const { ana, ben, chat } = await pair(f);
+  const cat = await f.enrolled("cat");
+  const own = await ana.client.create("Ana's team", "squad", ["ben"], null);
+  const other = await cat.client.create("Cat's team", "squad", ["ana", "ben"], null);
+  for (const d of [ana, ben, cat]) await d.client.sync();
+  await ana.client.send(chat, "kept by ben");
+  await ben.client.sync();
+  // One chat has moved to fresh encryption, so it has an older log as well.
+  f.raw.prepare("UPDATE chats SET generation=2 WHERE id=?").run(own.id);
+  await ana.client.sync();
+  await ana.client.send(own.id, "never delivered");
+  assert.ok(f.logs.has(own.id + ".1") && f.logs.has(own.id + ".2"));
+
+  await f.server.eraseChats("ana", f.namespace);
+  await f.server.eraseChats("ana", f.namespace);
+  assert.deepEqual(
+    f.raw
+      .prepare("SELECT id FROM chats")
+      .all()
+      .map(({ id }) => id),
+    [other.id],
+  );
+  const count = (table) =>
+    f.raw.prepare(`SELECT count(*) n FROM ${table} WHERE profile_id='ana'`).get().n;
+  assert.equal(count("chat_devices"), 0);
+  assert.equal(count("chat_members"), 0);
+  for (const [name, { storage }] of f.logs)
+    if (!name.startsWith(other.id))
+      for (const table of ["chat", "places", "entries", "accepted"])
+        assert.equal(storage.db.prepare(`SELECT count(*) n FROM ${table}`).get().n, 0, name);
+
+  // Ben keeps what he received, and the group that wasn't Ana's goes on.
+  await ben.client.sync();
+  assert.deepEqual(await f.texts(ben, chat), ["kept by ben"]);
+  await cat.client.sync();
+  await cat.client.send(other.id, "just us now");
+  await ben.client.sync();
+  assert.ok((await f.texts(ben, other.id)).includes("just us now"));
+});

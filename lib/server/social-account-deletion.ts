@@ -1,4 +1,7 @@
+import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
+import { eraseChats } from "./chat";
+import type { ChatLogNamespace } from "./chat-log";
 import { getMediaBucket } from "./storage";
 import { SocialError } from "../domain/social";
 import { muxSocial } from "./social-stories";
@@ -12,6 +15,16 @@ export async function verifySocialAccountEvent(
   _headers: Headers,
 ): Promise<void> {
   throw new SocialError("ACCOUNT_DELETION_NOT_CONFIGURED", 503);
+}
+/** Ends Social chat for a deleted account at once, the way leaving every chat
+ * and switching off every device would. Safe to repeat. */
+export async function eraseSocialChats(accountUserId: string) {
+  const profile = await getD1()
+    .prepare("SELECT id FROM social_profiles WHERE account_user_id=?")
+    .bind(accountUserId)
+    .first<{ id: string }>();
+  if (profile)
+    await eraseChats(profile.id, (env as unknown as { CHAT_LOG?: ChatLogNamespace }).CHAT_LOG);
 }
 /** Idempotent, authenticated account deletion. Hide first; retain cleanup pointers until every private asset is erased. */
 export async function eraseSocialAccount(accountUserId: string) {
@@ -51,5 +64,6 @@ export async function eraseSocialAccount(accountUserId: string) {
     await getMediaBucket().delete(rows.results.map((r) => r.object_key));
     cursor = rows.results.at(-1)!.object_key;
   }
+  await eraseSocialChats(accountUserId);
   await db.prepare("DELETE FROM social_profiles WHERE id=?").bind(profile.id).run();
 }
