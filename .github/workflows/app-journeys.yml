@@ -1,11 +1,17 @@
-# Runs the phone journeys on an Android emulator. Nothing here deploys, and nothing here can reach
+# Runs the phone journeys on an Android emulator and a simulated iPhone. Nothing here deploys, and nothing here can reach
 # tngo.tv: the app talks to a copy of the website built and started on the runner
 # (mobile/e2e/local-service.mjs), with synthetic records.
-# iOS is not included. Do not use the owner's Apple account.
+# The iPhone build is for the simulator only. It needs no Apple account and must never use one.
 name: TNGO app journeys
 
 on:
   workflow_dispatch:
+    inputs:
+      phone:
+        description: Which phone to run
+        type: choice
+        default: both
+        options: [both, android, iphone]
 
 permissions:
   contents: read
@@ -16,6 +22,7 @@ concurrency:
 
 jobs:
   android:
+    if: inputs.phone != 'iphone'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -119,6 +126,89 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-journeys-${{ matrix.journey }}
+          path: ${{ runner.temp }}/journeys
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 14
+
+  iphone:
+    if: inputs.phone != 'android'
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        journey: [public, chat]
+    env:
+      EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ISSUER: https://customer-auth.tervory.com
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ matrix.journey == 'chat' && 'isolated-web-client' || '404840740061972995' }}
+      EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ matrix.journey == 'public' && '466967818264006861032333092885' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Maestro and dependencies
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip --output "$RUNNER_TEMP/maestro.zip"
+          shasum -a 256 "$RUNNER_TEMP/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          npm run install:ci
+          npm --prefix mobile ci
+
+      - name: Build the website copy
+        run: npm run build
+
+      - name: Build the app for the simulator
+        run: |
+          set -o pipefail
+          # The chat build is signed in as a made-up member of the private site. It is never uploaded.
+          if [ "${{ matrix.journey }}" = chat ]; then
+            cp mobile/e2e/signed-in.tsx mobile/src/trigger-auth.tsx
+          fi
+          cd mobile
+          npm run prebuild -- --platform ios --clean
+          cd ios
+          pod install
+          mkdir -p "$RUNNER_TEMP/journeys"
+          # Signed to run locally only: no certificate, no team, no account.
+          xcodebuild -workspace TNGO.xcworkspace -scheme TNGO -configuration Release \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$RUNNER_TEMP/build" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            > "$RUNNER_TEMP/journeys/xcodebuild.log" 2>&1 \
+            || { grep -nE "error:|fatal error|Undefined symbol|BUILD FAILED" "$RUNNER_TEMP/journeys/xcodebuild.log" | head -60; tail -40 "$RUNNER_TEMP/journeys/xcodebuild.log"; exit 1; }
+
+      - name: Run the journeys
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=TNGO journeys" \
+            -addext "subjectAltName=DNS:tngo.tv,DNS:stream.mux.com" -addext "extendedKeyUsage=serverAuth" \
+            -keyout "$RUNNER_TEMP/journeys-key.pem" -out "$RUNNER_TEMP/journeys-cert.pem"
+          mobile/e2e/simulator.sh "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/TNGO.app" \
+            "$RUNNER_TEMP/journeys-key.pem" "$RUNNER_TEMP/journeys-cert.pem" "$RUNNER_TEMP/journeys" \
+            "${{ matrix.journey }}"
+
+      - name: Keep the pictures and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-journeys-${{ matrix.journey }}
           path: ${{ runner.temp }}/journeys
           if-no-files-found: warn
           include-hidden-files: true

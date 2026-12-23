@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import https from "node:https";
 import { setTimeout as wait } from "node:timers/promises";
-import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
+import { connected, controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
 import { startCheckerWorker } from "../../tests/helpers/trigger-page-worker.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
@@ -41,6 +41,7 @@ https
     { key: await readFile(key), cert: await readFile(cert) },
     async (request, response) => {
       const url = new URL(request.url, "https://tngo.tv");
+      if (!connected()) return void response.destroy();
       if (await stream(request, response)) return;
       try {
         const chunks = [];
