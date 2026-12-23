@@ -228,3 +228,11 @@ test("News dates read like the site's", () => {
   assert.equal(newsDate("2026-12-20"), "Dec 20, 2026");
   assert.equal(newsDate(""), "");
 });
+
+test("the header on every screen never needs the sign-in provider", async () => {
+  // A build without sign-in settings has no provider, and useTriggerAuth throws there.
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const header = app.slice(app.indexOf("function HeaderMessages("));
+  assert.ok(!header.slice(0, header.indexOf("\nfunction ")).includes("useTriggerAuth"));
+  assert.equal(app.match(/useTriggerAuth\(\)/g).length, 1);
+});

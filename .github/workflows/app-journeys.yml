@@ -18,9 +18,19 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # public: signed out, every public screen. chat: a made-up member in Social chat.
+        journey: [public, chat]
     env:
       EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
-      EXPO_PUBLIC_TRIGGER_NATIVE_READY: "false"
+      # The public build has the released build's own sign-in settings, so the same code starts.
+      EXPO_PUBLIC_TRIGGER_NATIVE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ACCOUNT_DELETE_READY: "true"
+      EXPO_PUBLIC_TRIGGER_ISSUER: https://customer-auth.tervory.com
+      EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ matrix.journey == 'chat' && 'isolated-web-client' || '404840740061972995' }}
+      EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ matrix.journey == 'public' && '466967818264006861032333092885' || '' }}
       # avdmanager and the emulator otherwise look in different folders on this runner.
       ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
@@ -72,6 +82,10 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=TNGO journeys" \
             -addext "subjectAltName=DNS:tngo.tv" \
             -keyout "$RUNNER_TEMP/journeys-key.pem" -out "$RUNNER_TEMP/journeys-cert.pem"
+          # The chat build is signed in as a made-up member of the private site. It is never uploaded.
+          if [ "${{ matrix.journey }}" = chat ]; then
+            cp mobile/e2e/signed-in.tsx mobile/src/trigger-auth.tsx
+          fi
           cd mobile
           npm run prebuild -- --platform android --clean
           # Only this throwaway build trusts the runner's certificate. It is never uploaded.
@@ -97,13 +111,14 @@ jobs:
       - name: Run the journeys
         run: |
           mobile/e2e/emulator.sh mobile/android/app/build/outputs/apk/release/app-release.apk \
-            "$RUNNER_TEMP/journeys-key.pem" "$RUNNER_TEMP/journeys-cert.pem" "$RUNNER_TEMP/journeys"
+            "$RUNNER_TEMP/journeys-key.pem" "$RUNNER_TEMP/journeys-cert.pem" "$RUNNER_TEMP/journeys" \
+            "${{ matrix.journey }}"
 
       - name: Keep the pictures and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: app-journeys
+          name: app-journeys-${{ matrix.journey }}
           path: ${{ runner.temp }}/journeys
           if-no-files-found: warn
           include-hidden-files: true

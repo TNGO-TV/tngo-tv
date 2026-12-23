@@ -306,6 +306,7 @@ function PhoneApp({
   const storeOn = useStoreOn(api);
   const props = {
     api,
+    token,
     width,
     storeOn,
     signedIn,
@@ -438,6 +439,7 @@ function Page({
   route,
   navigation,
   api,
+  token,
   width,
   signedIn,
   authReady,
@@ -455,6 +457,7 @@ function Page({
   preferenceError: boolean;
   changePreference: (value: ThemePreference) => void;
   api: Api;
+  token: () => Promise<string | null>;
   width: number;
   signedIn: boolean;
   authReady: boolean;
@@ -631,7 +634,8 @@ function Page({
               <TngoSearchIcon color={colors.text} />
             </Pressable>
             <HeaderMessages
-              signedIn={signedIn}
+              userId={signedIn ? userId : undefined}
+              token={token}
               onPress={() => navigation.navigate(signedIn ? "SocialMessages" : "SignIn")}
             />
             <Pressable
@@ -1191,9 +1195,17 @@ function Page({
     </>
   );
 }
-function HeaderMessages({ signedIn, onPress }: { signedIn: boolean; onPress: () => void }) {
-  const { getToken, userId } = useTriggerAuth();
-  const { chats } = useChat(false, signedIn ? userId : null, getToken);
+/** On every screen, so it takes the member from the app and works in a build without sign-in too. */
+function HeaderMessages({
+  userId,
+  token,
+  onPress,
+}: {
+  userId?: string;
+  token: () => Promise<string | null>;
+  onPress: () => void;
+}) {
+  const { chats } = useChat(false, userId, token);
   const unread = chats.reduce((sum, chat) => sum + (chat.state === "closed" ? 0 : chat.unread), 0);
   return (
     <Pressable

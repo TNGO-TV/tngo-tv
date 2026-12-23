@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Runs the journeys on one Android emulator against the isolated service. Called by the
 # "TNGO app journeys" workflow; needs KVM, the Android SDK, Maestro and dnsmasq.
-# Usage: mobile/e2e/emulator.sh <app.apk> <key.pem> <cert.pem> <results folder>
+# Usage: mobile/e2e/emulator.sh <app.apk> <key.pem> <cert.pem> <results folder> [public|chat]
 set -euo pipefail
-apk="$1" key="$2" cert="$3" out="$4"
+apk="$1" key="$2" cert="$3" out="$4" journey="${5:-public}"
 mkdir -p "$out"
 host="$(hostname -I | awk '{print $1}')"
 
-JOURNEYS_SLOW="$out/slow" node mobile/e2e/local-service.mjs "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
+service_script=local-service.mjs
+if [ "$journey" = chat ]; then service_script=chat-service.mjs; fi
+JOURNEYS_SLOW="$out/slow" node "mobile/e2e/$service_script" "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
 service=$!
 trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true' EXIT
 timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
@@ -45,14 +47,18 @@ run() {
     --debug-output "$out/$name" "$@") || { echo "::error::Journey failed: $name"; failed=1; }
 }
 flows="$PWD/mobile/e2e/maestro"
-run smoke "$flows/01-smoke-and-navigation.yaml"
-run events-offline "$flows/03-events-offline-and-theme.yaml"
-run every-screen "$flows/05-every-public-screen.yaml"
-# The same screens when every answer takes 1.5 seconds longer, from an empty app.
-adb shell pm clear tv.tngo.app
-touch "$out/slow"
-run every-screen-slow "$flows/05-every-public-screen.yaml"
-rm "$out/slow"
+if [ "$journey" = chat ]; then
+  run chat "$flows/06-chat.yaml"
+else
+  run smoke "$flows/01-smoke-and-navigation.yaml"
+  run events-offline "$flows/03-events-offline-and-theme.yaml"
+  run every-screen "$flows/05-every-public-screen.yaml"
+  # The same screens when every answer takes 1.5 seconds longer, from an empty app.
+  adb shell pm clear tv.tngo.app
+  touch "$out/slow"
+  run every-screen-slow "$flows/05-every-public-screen.yaml"
+  rm "$out/slow"
+fi
 # Thousands of random taps and swipes inside the app. It stops on the first crash or freeze.
 adb shell am force-stop tv.tngo.app
 timeout 900 adb shell monkey -p tv.tngo.app -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 5000 \
