@@ -126,6 +126,9 @@ test(
       assert.equal(await early.inputValue(), "+12025550123");
       assert.equal(await slow.locator('input[name="terms"]').isChecked(), true);
       assert.deepEqual(errors, []);
+      // Let the page finish what it is still loading before its server goes away.
+      await slow.waitForLoadState("networkidle");
+      await context.unrouteAll({ behavior: "wait" });
       await context.close();
     }
   },
