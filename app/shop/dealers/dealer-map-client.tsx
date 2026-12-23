@@ -3,11 +3,11 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  US_STATE_COORDS,
   googleMapsDirectionsUrl,
   projectUsPoint,
   type FflDealerRecord,
 } from "../../../lib/domain/ffl-directory";
+import { US_MAP_HEIGHT, US_MAP_WIDTH, US_STATE_SHAPES } from "../../../lib/domain/us-state-shapes";
 import { US_STATE_JOURNEYS, getStateJourney } from "../../../lib/domain/shop-state-journey";
 import "./dealer-map.css";
 
@@ -30,15 +30,6 @@ export function DealerMapClient({
     initialDealers[0]?.licenseNumber ?? "",
   );
   const [chosenDealer, setChosenDealer] = useState<FflDealerRecord | null>(null);
-
-  const statePoints = useMemo(
-    () =>
-      Object.entries(US_STATE_COORDS).map(([code, coords]) => ({
-        code,
-        ...projectUsPoint(coords.lat, coords.lng, code),
-      })),
-    [],
-  );
 
   const dealerPins = useMemo(
     () =>
@@ -170,44 +161,43 @@ export function DealerMapClient({
               </div>
               <div className="dm-mapCanvas">
                 <svg
-                  viewBox="0 0 960 520"
+                  viewBox={`0 0 ${US_MAP_WIDTH} ${US_MAP_HEIGHT}`}
                   className="dm-svg"
                   role="img"
                   aria-label="Interactive US FFL dealer locator map"
                 >
-                  {/* Interactive 50-state anchor nodes */}
-                  {statePoints.map((st) => {
+                  {US_STATE_SHAPES.map((st) => {
                     const selected = stateFilter === st.code;
                     return (
                       <g
                         key={st.code}
-                        className="dm-stateDot"
+                        className="dm-state"
+                        data-selected={selected ? "true" : undefined}
                         onClick={() => {
                           const next = selected ? "" : st.code;
                           setStateFilter(next);
                           void runSearch({ state: next });
                         }}
                       >
-                        <circle
-                          cx={st.x}
-                          cy={st.y}
-                          r="14"
-                          fill={selected ? "#C6D92C" : "#111315"}
-                        />
-                        <text
-                          x={st.x}
-                          y={st.y + 3.5}
-                          textAnchor="middle"
-                          fill={selected ? "#111315" : "#FFFFFF"}
-                          fontSize="13"
-                          fontFamily="var(--body)"
-                          fontWeight="700"
-                        >
-                          {st.code}
-                        </text>
+                        <path d={st.path} />
                       </g>
                     );
                   })}
+
+                  {US_STATE_SHAPES.map((st) =>
+                    st.label ? (
+                      <text
+                        key={st.code}
+                        className="dm-stateLabel"
+                        data-selected={stateFilter === st.code ? "true" : undefined}
+                        x={st.label[0]}
+                        y={st.label[1] + 5}
+                        textAnchor="middle"
+                      >
+                        {st.code}
+                      </text>
+                    ) : null,
+                  )}
 
                   {/* Plotted FFL dealer pins */}
                   {dealerPins.map(({ dealer, x, y }) => {

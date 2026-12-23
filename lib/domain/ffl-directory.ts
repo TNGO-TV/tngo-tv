@@ -74,7 +74,47 @@ export const US_STATE_COORDS: Readonly<Record<string, { lat: number; lng: number
   WY: { lat: 42.7559, lng: -107.3025 },
 };
 
-/** Project continental US lat/lng (plus inset AK/HI) onto a 960x540 SVG map canvas. */
+const RAD = Math.PI / 180;
+const MAP_SCALE = 1300;
+const MAP_CENTER = { x: 487.5, y: 305 };
+
+/** An equal-area conic projection between two parallels, centered on a point, in map pixels. */
+function albers(
+  south: number,
+  north: number,
+  meridian: number,
+  center: readonly [number, number],
+  scale: number,
+  origin: { x: number; y: number },
+) {
+  const n = (Math.sin(south * RAD) + Math.sin(north * RAD)) / 2;
+  const c = 1 + Math.sin(south * RAD) * (2 * n - Math.sin(south * RAD));
+  const raw = (lng: number, lat: number) => {
+    const r = Math.sqrt(c - 2 * n * Math.sin(lat * RAD)) / n;
+    return { x: r * Math.sin(n * lng * RAD), y: Math.sqrt(c) / n - r * Math.cos(n * lng * RAD) };
+  };
+  const middle = raw(center[0], center[1]);
+  return (lat: number, lng: number) => {
+    // Alaska crosses the date line, so its longitude is measured from its own meridian.
+    const point = raw(((lng - meridian + 540) % 360) - 180, lat);
+    return {
+      x: origin.x + scale * (point.x - middle.x),
+      y: origin.y - scale * (point.y - middle.y),
+    };
+  };
+}
+
+const MAINLAND = albers(29.5, 45.5, -96, [-0.6, 38.7], MAP_SCALE, MAP_CENTER);
+const ALASKA = albers(55, 65, -154, [-2, 58.5], MAP_SCALE * 0.35, {
+  x: MAP_CENTER.x - 0.307 * MAP_SCALE,
+  y: MAP_CENTER.y + 0.201 * MAP_SCALE,
+});
+const HAWAII = albers(8, 18, -157, [-3, 19.9], MAP_SCALE, {
+  x: MAP_CENTER.x - 0.205 * MAP_SCALE,
+  y: MAP_CENTER.y + 0.212 * MAP_SCALE,
+});
+
+/** Place a dealer on the 975 by 610 map drawn from US_STATE_SHAPES, with AK and HI inset. */
 export function projectUsPoint(
   lat: number | null,
   lng: number | null,
@@ -82,40 +122,25 @@ export function projectUsPoint(
   jitterSeed = "",
 ): { x: number; y: number } {
   const st = state.trim().toUpperCase();
-  const base =
-    lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)
-      ? { lat, lng }
-      : (US_STATE_COORDS[st] ?? { lat: 39.5, lng: -98.35 });
-
-  let x: number;
-  let y: number;
-  if (st === "AK") {
-    x = 128;
-    y = 468;
-  } else if (st === "HI") {
-    x = 248;
-    y = 486;
-  } else {
-    // Equirectangular projection tuned for contiguous 48 states: lng [-125, -66], lat [24, 50]
-    const clampedLng = Math.max(-125, Math.min(-66, base.lng));
-    const clampedLat = Math.max(24, Math.min(50, base.lat));
-    x = 56 + ((clampedLng - -125) / (-66 - -125)) * 848;
-    y = 48 + ((50 - clampedLat) / (50 - 24)) * 420;
-  }
+  const exact = lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng);
+  const base = exact ? { lat, lng } : (US_STATE_COORDS[st] ?? { lat: 39.5, lng: -98.35 });
+  const project = st === "AK" ? ALASKA : st === "HI" ? HAWAII : MAINLAND;
+  let { x, y } = project(base.lat, base.lng);
 
   // Deterministic micro-spread when multiple dealers share only a state centroid
-  if ((lat === null || lng === null) && jitterSeed) {
+  if (!exact && jitterSeed) {
     let hash = 0;
     for (let i = 0; i < jitterSeed.length; i++) {
       hash = (hash * 31 + jitterSeed.charCodeAt(i)) | 0;
     }
-    const dx = ((hash & 0xff) / 255 - 0.5) * 28;
-    const dy = (((hash >> 8) & 0xff) / 255 - 0.5) * 20;
-    x = Math.max(36, Math.min(924, x + dx));
-    y = Math.max(32, Math.min(508, y + dy));
+    x += ((hash & 0xff) / 255 - 0.5) * 28;
+    y += (((hash >> 8) & 0xff) / 255 - 0.5) * 20;
   }
 
-  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  return {
+    x: Math.round(Math.max(8, Math.min(967, x)) * 10) / 10,
+    y: Math.round(Math.max(8, Math.min(602, y)) * 10) / 10,
+  };
 }
 
 export function googleMapsDirectionsUrl(

@@ -109,3 +109,18 @@ test("Flare derivatives keep the whole source and recheck takedowns before readi
   assert.equal((await get()).status,404);const replacement=await get("?v=approved%3A8&w=240");assert.equal(replacement.status,200);assert.notEqual(replacement.headers.get("etag"),response.headers.get("etag"));
   const before=reads;asset=null;assert.equal((await get("?w=240")).status,404);assert.equal(reads,before);
  });
+
+test("a channel's mark sits on the background it was drawn for", async () => {
+  const { channelMark } = await import("../lib/domain/brand-presentation.ts");
+  const art = (slot) => `/api/v1/brand-artwork/keltec/${slot}?v=1`;
+  const compact = channelMark({ compact: art("compact_mark"), hero: art("logo_on_dark"), card: art("logo_on_light"), surface: "light" });
+  assert.match(compact.logo, /compact_mark/);
+  assert.equal(compact.surface, "dark");
+  const wordmark = channelMark({ compact: art("logo_on_light"), hero: art("logo_on_dark"), card: art("logo_on_light"), surface: "light" });
+  assert.match(wordmark.logo, /logo_on_dark/);
+  assert.equal(wordmark.surface, "dark");
+  const lightOnly = channelMark({ compact: art("logo_on_light"), hero: art("logo_on_light"), card: art("logo_on_light"), surface: "light" });
+  assert.match(lightOnly.logo, /logo_on_light/);
+  assert.equal(lightOnly.surface, "light");
+  assert.deepEqual(channelMark({ compact: "/branding/a.webp", surface: "dark" }), { logo: "/branding/a.webp", surface: "dark" });
+});
