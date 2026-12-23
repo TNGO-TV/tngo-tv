@@ -471,14 +471,24 @@ async function addMember(profile: string, payload: Payload) {
   return { chat: next };
 }
 
+/** Deletes a chat and its stored log, earlier generations included. The log
+ * goes first: once the row is gone, nothing points at it any more. */
+async function endChat(
+  { id, generation }: Pick<ChatRow, "id" | "generation">,
+  logs: ChatLogNamespace,
+) {
+  for (let each = 1; each <= generation; each++)
+    await ask(logs, { id, generation: each }, { action: "erase" });
+  await getD1().prepare("DELETE FROM chats WHERE id=?").bind(id).run();
+}
+
 async function removeMember(profile: string, payload: Payload, logs: ChatLogNamespace) {
   const chat = await chatDetails(profile, payload.chat),
     member = payload.profile === undefined ? profile : opaqueId(payload.profile);
   if (member === profile) {
     // Leaving. An owner's group ends with them, a direct chat for both.
     if (chat.kind !== "public" && (chat.owner === profile || chat.kind === "dm")) {
-      await getD1().prepare("DELETE FROM chats WHERE id=?").bind(chat.id).run();
-      await ask(logs, chat, { action: "erase" });
+      await endChat(chat, logs);
       return { ok: true };
     }
   } else ownedGroup(profile, chat);
@@ -487,6 +497,27 @@ async function removeMember(profile: string, payload: Payload, logs: ChatLogName
     .bind(chat.id, member)
     .run();
   return member === profile ? { ok: true } : { chat: await chatDetails(profile, chat.id) };
+}
+
+/** Everything the server keeps for one person's chats. As when they leave, the
+ * groups they own end with them, and so do their direct chats. */
+export async function eraseChats(profile: string, logs?: ChatLogNamespace) {
+  const db = getD1();
+  const chats = await db
+    .prepare(
+      `SELECT id,generation FROM chats c WHERE owner_profile_id=? OR (kind='dm'
+ AND EXISTS(SELECT 1 FROM chat_members WHERE chat_id=c.id AND profile_id=?))`,
+    )
+    .bind(profile, profile)
+    .all<{ id: string; generation: number }>();
+  for (const chat of chats.results ?? []) {
+    if (!logs) throw new SocialError("CHAT_UNAVAILABLE", 503);
+    await endChat(chat, logs);
+  }
+  await db.batch([
+    db.prepare("DELETE FROM chat_members WHERE profile_id=?").bind(profile),
+    db.prepare("DELETE FROM chat_devices WHERE profile_id=?").bind(profile),
+  ]);
 }
 
 /** Moves a chat to fresh encryption. Messages stay on people's devices. Used to

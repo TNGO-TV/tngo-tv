@@ -7,7 +7,7 @@ import {
   remainingAccountData,
 } from "./account-data";
 import { sha256Hex } from "./crypto";
-import { eraseSocialAccount } from "./social-account-deletion";
+import { eraseSocialAccount, eraseSocialChats } from "./social-account-deletion";
 /** Durable app disablement precedes external erasure; retries retain the original deadline. */
 export async function requestAccountDeletion(
   db: D1Database,
@@ -41,6 +41,12 @@ export async function requestAccountDeletion(
       )
       .bind(user.accountUserId),
   ]);
+  try {
+    await eraseSocialChats(user.accountUserId);
+  } catch (error) {
+    // The account is off already, and the purge does this again before it finishes.
+    logError("account.deletion.chats", error);
+  }
   const stored = await db
     .prepare("SELECT purge_after FROM account_deletions WHERE account_user_id=?")
     .bind(user.accountUserId)

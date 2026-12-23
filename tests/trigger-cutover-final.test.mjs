@@ -137,6 +137,7 @@ test("vault failure and missing issuer ACK cannot enable purge; retry retains de
   const deletion = await loadD1Module("lib/server/account-deletion.ts", {
     logError: () => {},
     eraseSocialAccount: async () => {},
+    eraseSocialChats: async () => {},
   });
   const auth = await loadD1Module("lib/server/trigger-web-auth.ts", { logError: () => {} });
   const accountUserId = "trigger:delete-one",

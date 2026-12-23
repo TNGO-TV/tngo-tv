@@ -71,6 +71,7 @@ async function fixture() {
     deletion = await load("lib/server/account-deletion.ts", {
       ...crypto,
       ...accountData,
+      eraseSocialChats: async () => {},
       eraseSocialAccount: async (userId) => {
         raw.prepare("DELETE FROM social_profiles WHERE account_user_id=?").run(userId);
       },
@@ -348,8 +349,10 @@ test("account erasure completes against every real base migration and preserves 
     });
     const crypto = await load("lib/server/crypto.ts"),
       accountData = await load("lib/server/account-data.ts"),
+      chat = await load("lib/server/chat.ts", { getD1: () => f.db }),
       social = await load("lib/server/social-account-deletion.ts", {
         env: {},
+        ...chat,
         getD1: () => f.db,
         getMediaBucket: () => bucket,
         muxSocial: async () => {
