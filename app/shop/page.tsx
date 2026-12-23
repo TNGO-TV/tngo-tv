@@ -74,7 +74,8 @@ export default async function ShopPage({
               slug: channel.slug,
               name: channel.name,
               href: channel.channelPath,
-              ...channelMark(channel.logo),
+              // The tiles are wide, so they carry the full logo rather than the small-tile mark.
+              ...channelMark({ ...channel.logo, compact: undefined }),
             }))
             .filter((maker) => maker.logo),
         )
