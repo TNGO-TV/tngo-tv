@@ -60,7 +60,10 @@ test("Academy catalogues use published inventory and the five approved channels"
   assert.match(home + channel, /listPublishedAcademyCourses/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
   // Every channel stays reachable from every channel page, with or without courses.
-  assert.match(channel, /academyChannels\.map/);
+  assert.match(
+    channel,
+    /rows=\{academyChannels\s+\.filter\(\(item\) => item\.slug !== channel\.slug\)\s+\.map/,
+  );
   assert.match(channel, /<CourseGrid/);
 });
 

@@ -106,7 +106,7 @@ export function BrandOnboardingForm() {
     event.preventDefault();
     setError("");
     if (!brandName.trim()) {
-      setError("Enter your Brand Name.");
+      setError("Enter your brand name.");
       return;
     }
     if (!contactEmail.trim()) {
@@ -194,16 +194,14 @@ export function BrandOnboardingForm() {
       <div className="bo-page">
         <div className="bo-wrap" style={{ maxWidth: 720 }}>
           <div className="bo-success">
-            <p className="bo-eyebrow">BRAND PACK RECEIVED</p>
             <h1 className="bo-title" style={{ fontSize: 32 }}>
-              {brandName} is queued for launch.
+              We have your brand, {brandName}.
             </h1>
             <p className="bo-lede">
-              Your banner, logo, story, links, and featured products are safely uploaded to TNGO
-              Studio. Our team can publish your official brand page in minutes.
+              TNGO will build your page from what you sent and confirm your launch by email.
             </p>
-            <p style={{ marginTop: 14, fontSize: "var(--text-xs)", color: "#c6d92c" }}>
-              Reference ID: <strong>{submitted.id}</strong> · Planned URL:{" "}
+            <p style={{ marginTop: 14, fontSize: "var(--text-xs)" }}>
+              Your reference: <strong>{submitted.id}</strong> . Your page address:{" "}
               <strong>tngo.tv/brands/{submitted.slug}</strong>
             </p>
           </div>
@@ -216,12 +214,9 @@ export function BrandOnboardingForm() {
     <div className="bo-page">
       <div className="bo-wrap">
         <header className="bo-hero">
-          <p className="bo-eyebrow">TNGO.TV · 5-MINUTE BRAND LAUNCH PACK</p>
-          <h1 className="bo-title">Launch your official TNGO Brand Page.</h1>
+          <h1 className="bo-title">Send us your brand</h1>
           <p className="bo-lede">
-            Click, paste, drop your artwork, and pick your top 4 flagship products for{" "}
-            <strong>shop.tngo.tv</strong>. Takes 5 minutes — our team publishes your entire page
-            straight from the cloud.
+            Your details, artwork and up to four products. TNGO builds your brand page from them.
           </p>
         </header>
 
@@ -235,14 +230,12 @@ export function BrandOnboardingForm() {
 
             {/* 1. Identity & Links */}
             <section className="bo-card">
-              <h2 className="bo-card-title">1. Brand Identity &amp; Contact</h2>
-              <p className="bo-card-sub">
-                Shown on your official TNGO channel header and About section.
-              </p>
+              <h2 className="bo-card-title">Your brand</h2>
+              <p className="bo-card-sub">This appears at the top of your channel and in About.</p>
 
               <div className="bo-grid-2">
                 <label className="bo-field">
-                  <span className="bo-label">Brand Name *</span>
+                  <span className="bo-label">Brand name (required)</span>
                   <input
                     className="bo-input"
                     required
@@ -252,7 +245,7 @@ export function BrandOnboardingForm() {
                   />
                 </label>
                 <label className="bo-field">
-                  <span className="bo-label">One-Line Tagline</span>
+                  <span className="bo-label">One-line description</span>
                   <input
                     className="bo-input"
                     placeholder="e.g. Precision carbon-wrapped rifles & suppressors"
@@ -263,10 +256,10 @@ export function BrandOnboardingForm() {
               </div>
 
               <label className="bo-field">
-                <span className="bo-label">Brand Story / About</span>
+                <span className="bo-label">About your brand</span>
                 <textarea
                   className="bo-textarea"
-                  placeholder="Paste your brand bio — heritage, engineering focus, what shooters know you for…"
+                  placeholder="Who you are, what you make and what shooters know you for"
                   value={about}
                   onChange={(e) => setAbout(e.target.value)}
                 />
@@ -274,7 +267,7 @@ export function BrandOnboardingForm() {
 
               <div className="bo-grid-2">
                 <label className="bo-field">
-                  <span className="bo-label">Official Website URL</span>
+                  <span className="bo-label">Website</span>
                   <input
                     className="bo-input"
                     placeholder="https://yourbrand.com"
@@ -283,7 +276,7 @@ export function BrandOnboardingForm() {
                   />
                 </label>
                 <label className="bo-field">
-                  <span className="bo-label">Online Store / Catalogue URL</span>
+                  <span className="bo-label">Online store or catalogue</span>
                   <input
                     className="bo-input"
                     placeholder="https://yourbrand.com/shop"
@@ -295,7 +288,7 @@ export function BrandOnboardingForm() {
 
               <div className="bo-grid-2">
                 <label className="bo-field">
-                  <span className="bo-label">Contact Name</span>
+                  <span className="bo-label">Contact name</span>
                   <input
                     className="bo-input"
                     placeholder="Marketing / Brand Lead"
@@ -304,7 +297,7 @@ export function BrandOnboardingForm() {
                   />
                 </label>
                 <label className="bo-field">
-                  <span className="bo-label">Contact Email *</span>
+                  <span className="bo-label">Contact email (required)</span>
                   <input
                     className="bo-input"
                     type="email"
@@ -318,7 +311,7 @@ export function BrandOnboardingForm() {
 
               <div className="bo-grid-2">
                 <label className="bo-field">
-                  <span className="bo-label">Phone (Optional)</span>
+                  <span className="bo-label">Phone (optional)</span>
                   <input
                     className="bo-input"
                     placeholder="+1 (555) 000-0000"
@@ -327,7 +320,7 @@ export function BrandOnboardingForm() {
                   />
                 </label>
                 <label className="bo-field">
-                  <span className="bo-label">Flagship Brand Film Link (YouTube/Vimeo/Drive)</span>
+                  <span className="bo-label">Link to your main film</span>
                   <input
                     className="bo-input"
                     placeholder="https://..."
@@ -339,7 +332,7 @@ export function BrandOnboardingForm() {
 
               <div className="bo-grid-2">
                 <label className="bo-field">
-                  <span className="bo-label">Instagram URL</span>
+                  <span className="bo-label">Instagram</span>
                   <input
                     className="bo-input"
                     placeholder="https://instagram.com/..."
@@ -348,7 +341,7 @@ export function BrandOnboardingForm() {
                   />
                 </label>
                 <label className="bo-field">
-                  <span className="bo-label">YouTube URL</span>
+                  <span className="bo-label">YouTube</span>
                   <input
                     className="bo-input"
                     placeholder="https://youtube.com/@..."
@@ -360,7 +353,7 @@ export function BrandOnboardingForm() {
 
               <div className="bo-grid-2">
                 <label className="bo-field">
-                  <span className="bo-label">X (Twitter) URL</span>
+                  <span className="bo-label">X</span>
                   <input
                     className="bo-input"
                     placeholder="https://x.com/..."
@@ -369,7 +362,7 @@ export function BrandOnboardingForm() {
                   />
                 </label>
                 <label className="bo-field">
-                  <span className="bo-label">Facebook URL</span>
+                  <span className="bo-label">Facebook</span>
                   <input
                     className="bo-input"
                     placeholder="https://facebook.com/..."
@@ -382,15 +375,24 @@ export function BrandOnboardingForm() {
 
             {/* 2. Artwork Dropzones */}
             <section className="bo-card">
-              <h2 className="bo-card-title">2. Brand Artwork (Auto-Framed &amp; Optimized)</h2>
+              <h2 className="bo-card-title">Artwork</h2>
               <p className="bo-card-sub">
-                Drop any raw PNG, JPG, WebP, or SVG — no resizing or compressing needed. We
-                automatically frame your hero banner, keep your logo crisp and transparent, and
-                optimize every file in your browser.
+                Send the best files you have. We fit them to the page, and nothing is stretched.
               </p>
 
               <div className="bo-grid-2">
-                <div className="bo-dropzone" onClick={() => bannerRef.current?.click()}>
+                <div
+                  className="bo-dropzone"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      bannerRef.current?.click();
+                    }
+                  }}
+                  onClick={() => bannerRef.current?.click()}
+                >
                   <input
                     ref={bannerRef}
                     type="file"
@@ -406,19 +408,22 @@ export function BrandOnboardingForm() {
                       }
                     }}
                   />
-                  <strong>{banner ? `Banner: ${banner.name}` : "Upload Hero Banner (16:9)"}</strong>
-                  <p
-                    style={{
-                      margin: "6px 0 0",
-                      fontSize: "var(--text-xs)",
-                      color: "rgba(244,245,240,0.6)",
-                    }}
-                  >
-                    Any JPG, PNG or WebP — auto-framed to 1920×1080
-                  </p>
+                  <strong>{banner ? `Banner: ${banner.name}` : "Choose a banner"}</strong>
+                  <p>JPG, PNG or WebP. Shown at 1920 × 1080.</p>
                 </div>
 
-                <div className="bo-dropzone" onClick={() => logoRef.current?.click()}>
+                <div
+                  className="bo-dropzone"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      logoRef.current?.click();
+                    }
+                  }}
+                  onClick={() => logoRef.current?.click()}
+                >
                   <input
                     ref={logoRef}
                     type="file"
@@ -434,22 +439,21 @@ export function BrandOnboardingForm() {
                       }
                     }}
                   />
-                  <strong>{logo ? `Logo: ${logo.name}` : "Upload Horizontal Logo"}</strong>
-                  <p
-                    style={{
-                      margin: "6px 0 0",
-                      fontSize: "var(--text-xs)",
-                      color: "rgba(244,245,240,0.6)",
-                    }}
-                  >
-                    Any PNG, WebP or SVG — auto-fitted with transparency
-                  </p>
+                  <strong>{logo ? `Logo: ${logo.name}` : "Choose a logo"}</strong>
+                  <p>PNG, WebP or SVG with a clear background.</p>
                 </div>
               </div>
 
               <div
                 className="bo-dropzone"
-                style={{ marginTop: 12 }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    markRef.current?.click();
+                  }
+                }}
                 onClick={() => markRef.current?.click()}
               >
                 <input
@@ -467,18 +471,8 @@ export function BrandOnboardingForm() {
                     }
                   }}
                 />
-                <strong>
-                  {mark ? `Mark: ${mark.name}` : "Optional: Square Avatar / Brand Mark"}
-                </strong>
-                <p
-                  style={{
-                    margin: "6px 0 0",
-                    fontSize: "var(--text-xs)",
-                    color: "rgba(244,245,240,0.6)",
-                  }}
-                >
-                  Any PNG, JPG, WebP or SVG — auto-fitted to 1:1
-                </p>
+                <strong>{mark ? `Mark: ${mark.name}` : "Choose a square mark (optional)"}</strong>
+                <p>PNG, JPG, WebP or SVG. Used where the full logo is too wide.</p>
               </div>
             </section>
 
@@ -493,10 +487,9 @@ export function BrandOnboardingForm() {
                 }}
               >
                 <div>
-                  <h2 className="bo-card-title">3. Top 4 Featured Products (Max 4)</h2>
+                  <h2 className="bo-card-title">Products</h2>
                   <p className="bo-card-sub" style={{ marginBottom: 0 }}>
-                    Featured right on your TNGO Brand Page to drive clicks straight into{" "}
-                    <strong>shop.tngo.tv</strong>.
+                    Up to four, shown on your brand page.
                   </p>
                 </div>
                 {products.length < 4 && (
@@ -505,7 +498,7 @@ export function BrandOnboardingForm() {
                     className="bo-btn bo-btn-sm"
                     onClick={() => setProducts([...products, { ...BLANK_PRODUCT }])}
                   >
-                    + Add Product ({products.length}/4)
+                    Add a product
                   </button>
                 )}
               </div>
@@ -513,7 +506,7 @@ export function BrandOnboardingForm() {
               {products.map((prod, idx) => (
                 <div className="bo-product-box" key={idx}>
                   <div className="bo-product-head">
-                    <span>FEATURED PRODUCT #{idx + 1}</span>
+                    <span>Product {idx + 1}</span>
                     {products.length > 1 && (
                       <button
                         type="button"
@@ -526,7 +519,7 @@ export function BrandOnboardingForm() {
                   </div>
                   <div className="bo-grid-2">
                     <label className="bo-field">
-                      <span className="bo-label">Product Name</span>
+                      <span className="bo-label">Product name</span>
                       <input
                         className="bo-input"
                         placeholder="e.g. Gen 6 Carbon Suppressor"
@@ -539,7 +532,7 @@ export function BrandOnboardingForm() {
                       />
                     </label>
                     <label className="bo-field">
-                      <span className="bo-label">Retail Price (USD)</span>
+                      <span className="bo-label">Retail price (USD)</span>
                       <input
                         className="bo-input"
                         inputMode="decimal"
@@ -555,7 +548,7 @@ export function BrandOnboardingForm() {
                   </div>
                   <div className="bo-grid-2">
                     <label className="bo-field">
-                      <span className="bo-label">SKU / Part #</span>
+                      <span className="bo-label">SKU or part number</span>
                       <input
                         className="bo-input"
                         placeholder="SKU-001"
@@ -568,7 +561,7 @@ export function BrandOnboardingForm() {
                       />
                     </label>
                     <label className="bo-field">
-                      <span className="bo-label">Product URL (for reference)</span>
+                      <span className="bo-label">Product page</span>
                       <input
                         className="bo-input"
                         placeholder="https://yourbrand.com/product"
@@ -582,10 +575,10 @@ export function BrandOnboardingForm() {
                     </label>
                   </div>
                   <label className="bo-field">
-                    <span className="bo-label">Short Description</span>
+                    <span className="bo-label">Short description</span>
                     <input
                       className="bo-input"
-                      placeholder="Key specs & why shooters love it"
+                      placeholder="Key specifications"
                       value={prod.description}
                       onChange={(e) => {
                         const next = [...products];
@@ -611,7 +604,7 @@ export function BrandOnboardingForm() {
                         setProducts(next);
                       }}
                     />
-                    <span>Requires FFL Transfer</span>
+                    <span>Requires an FFL transfer</span>
                   </label>
                 </div>
               ))}
@@ -624,45 +617,39 @@ export function BrandOnboardingForm() {
                 style={{ width: "100%", minHeight: 50, fontSize: 15 }}
                 disabled={busy}
               >
-                {busy ? "Uploading Brand Pack to TNGO Cloud…" : "Send Brand Pack to TNGO"}
+                {busy ? "Sending…" : "Send to TNGO"}
               </button>
             </div>
           </div>
 
           {/* Live Brand Page Preview */}
           <aside className="bo-preview-rail">
-            <div className="bo-card">
-              <p className="bo-eyebrow">LIVE BRAND PAGE PREVIEW</p>
+            <div className="bo-preview">
+              <h2 className="bo-card-title">How your page starts</h2>
               <div className="bo-preview-banner">
                 {banner ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={banner.previewUrl} alt="Banner preview" />
                 ) : (
-                  <span style={{ fontSize: "var(--text-xs)", color: "rgba(244,245,240,0.45)" }}>
-                    16:9 Unified Brand Banner
-                  </span>
+                  <span>Your banner</span>
                 )}
               </div>
-              {logo ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img className="bo-preview-logo" src={logo.previewUrl} alt="Logo preview" />
-              ) : null}
-              <h3 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 800 }}>
-                {brandName || "Your Brand Name"}
-              </h3>
-              <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "rgba(244,245,240,0.68)" }}>
-                {tagline || "Your one-line brand positioning appears right under your logo."}
-              </p>
+              <div className="bo-preview-body">
+                {logo ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img className="bo-preview-logo" src={logo.previewUrl} alt="Logo preview" />
+                ) : null}
+                <h3>{brandName || "Your brand"}</h3>
+                <p>{tagline || "Your one-line description"}</p>
 
-              <div className="bo-preview-shop">
-                {products.slice(0, 4).map((p, i) => (
-                  <div className="bo-preview-item" key={i}>
-                    <div style={{ fontWeight: 800 }}>{p.title || `Featured Gear #${i + 1}`}</div>
-                    <div style={{ marginTop: 4, fontWeight: 700, color: "#111315" }}>
-                      {p.price ? `$${p.price.replace(/^\$/, "")}` : "$0.00"}
+                {products
+                  .filter((p) => p.title)
+                  .map((p, i) => (
+                    <div className="bo-preview-item" key={i}>
+                      <strong>{p.title}</strong>
+                      {p.price ? <span>{`$${p.price.replace(/^\$/, "")}`}</span> : null}
                     </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
           </aside>

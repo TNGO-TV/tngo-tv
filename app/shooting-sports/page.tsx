@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { visibleHomeMedia } from "../../lib/domain/home-editorial";
+import { withSchedule } from "../../lib/domain/calendar-schedule";
 import { listCalendarEvents } from "../../lib/server/calendar";
 import { publishedHomeMedia } from "../../lib/server/home-editorial";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { AgeGateBoundary } from "../age-gate";
+import { LinkRows, PhotoHero } from "../ui/photo-page";
 import { LiveBroadcastTrailer } from "../homepage/live-broadcast-trailer";
 import "./shooting-sports.css";
 
@@ -15,9 +17,24 @@ export const metadata: Metadata = {
 };
 
 const AREAS = [
-  ["Match coverage", "Films and Stories from matches.", "/watch", "Watch films"],
-  ["Competitors", "Who is shooting, and what they shoot with.", "/creators", "Meet creators"],
-  ["Calendar", "Matches and events for 2027.", "/calendar", "Open calendar"],
+  {
+    title: "Match coverage",
+    body: "Films and Stories from matches.",
+    href: "/watch",
+    cta: "Watch films",
+  },
+  {
+    title: "Competitors",
+    body: "Who is shooting, and what they shoot with.",
+    href: "/creators",
+    cta: "Meet creators",
+  },
+  {
+    title: "Calendar",
+    body: "Matches and events for 2027.",
+    href: "/calendar",
+    cta: "Open calendar",
+  },
 ] as const;
 
 function displayDate(value: string) {
@@ -32,106 +49,111 @@ function displayDate(value: string) {
 }
 
 export default async function ShootingSportsPage() {
-  const [events, newsFeed, homeMedia] = await Promise.all([
+  const [published, newsFeed, homeMedia] = await Promise.all([
     listCalendarEvents({ upcoming: true, limit: 6 }).catch(() => []),
     homepageNewsFeed(true).catch(() => null),
     publishedHomeMedia().catch(() => []),
   ]);
+  const events = withSchedule(published, { upcoming: true, limit: 6 });
+  const next = events[0];
   const sportStories = (newsFeed?.categories.sport ?? []).slice(0, 6);
   const trailerRecord = visibleHomeMedia(homeMedia).find(
     (item) => item.slot === "live-broadcast-trailer",
   );
 
   return (
-    <main id="main-content" className="tv-surface sportsPage">
+    <main id="main-content" className="tv-surface">
       <AgeGateBoundary />
-      <header className="sportsHero">
-        <div className="tv-container">
-          <div className="sportsHeroInner">
-            <h1 className="sportsHeroTitle">Shooting sports</h1>
-            <p className="sportsHeroLede">
-              Match films, the people who shoot them, and the dates for the 2027 season.
-            </p>
-          </div>
-        </div>
-      </header>
+      <PhotoHero
+        title="Shooting sports"
+        lede="Match films, the people who shoot them, and the dates for the 2027 season."
+        aside={
+          next ? (
+            <>
+              <p className="sportsNext">Next on the calendar</p>
+              <h2>
+                <Link href={`/calendar/${next.id}`}>{next.name}</Link>
+              </h2>
+              <p>{next.dates ?? displayDate(next.date)}</p>
+              <p>{[next.discipline, next.location].filter(Boolean).join(", ")}</p>
+            </>
+          ) : null
+        }
+      >
+        <Link href="/calendar" className="tv-btn-lime">
+          See the 2027 calendar
+        </Link>
+        <Link href="/watch" className="tv-btn-ghost photoHeroSecond">
+          Watch films
+        </Link>
+      </PhotoHero>
 
       <LiveBroadcastTrailer record={trailerRecord} mode="shooting-sports" />
 
-      <section className="sportsSection" aria-label="Coverage areas">
+      <section className="photoSection" aria-label="Coverage areas">
         <div className="tv-container">
-          <div className="sportsPillarGrid">
-            {AREAS.map(([title, text, href, action]) => (
-              <section key={title} className="sportsPillarCard">
-                <div>
-                  <h2>{title}</h2>
-                  <p>{text}</p>
-                </div>
-                <Link href={href} className="tv-link">
-                  {action}
-                </Link>
-              </section>
-            ))}
-          </div>
+          <h2>Where to start</h2>
+          <LinkRows rows={AREAS} />
         </div>
       </section>
 
-      <section className="sportsSection" aria-label="Upcoming matches">
+      <section className="photoSection photoSection--raised" aria-label="Upcoming matches">
         <div className="tv-container">
-          <div className="sportsSectionHead">
+          <div className="photoSectionHead">
             <h2>Upcoming matches</h2>
-            <Link href="/calendar" className="tv-link">
+            <Link href="/calendar" className="photoLink">
               Full calendar
             </Link>
           </div>
-          {events.length > 0 ? (
-            <div className="sportsCardGrid">
-              {events.map((event) => (
-                <article key={event.id} className="sportsItemCard">
-                  <span className="sportsItemMeta">
-                    {displayDate(event.date)}
-                    {event.discipline ? ` · ${event.discipline}` : ""}
+          <ul className="sportsMatches">
+            {events.map((event) => (
+              <li key={event.id}>
+                <Link href={`/calendar/${event.id}`}>
+                  <span className="sportsMatchDate">{event.dates ?? displayDate(event.date)}</span>
+                  <span className="sportsMatchName">{event.name}</span>
+                  <span className="sportsMatchPlace">
+                    {[event.discipline, event.location].filter(Boolean).join(", ")}
                   </span>
-                  <h3>
-                    <Link href={`/calendar/${event.id}`}>{event.name}</Link>
-                  </h3>
-                  {event.location && <p className="sportsItemLocation">{event.location}</p>}
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="sportsEmptyBox">
-              The 2027 match dates are on the{" "}
-              <Link href="/calendar" className="tv-link">
-                event calendar
-              </Link>
-              .
-            </p>
-          )}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="sportsSection" aria-label="TNGO Sport News">
+      <section className="photoSection" aria-label="TNGO Sport News">
         <div className="tv-container">
-          <div className="sportsSectionHead">
+          <div className="photoSectionHead">
             <h2>Sport news</h2>
-            <Link href="/news" className="tv-link">
+            <Link href="/news" className="photoLink">
               All news
             </Link>
           </div>
           {sportStories.length > 0 ? (
-            <div className="sportsCardGrid">
+            <ul className="photoCards" data-columns="3">
               {sportStories.map((story) => (
-                <article key={story.slug} className="sportsItemCard">
-                  <span className="sportsItemMeta">{displayDate(story.date)}</span>
-                  <h3>
-                    <Link href={story.href}>{story.headline}</Link>
-                  </h3>
-                </article>
+                <li key={story.slug}>
+                  <Link href={story.href} className="photoCard">
+                    {story.image ? (
+                      <span className="photoCardMedia">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={story.image}
+                          srcSet={story.srcSet}
+                          sizes="(min-width: 1000px) 420px, (min-width: 640px) 50vw, 100vw"
+                          alt={story.alt ?? ""}
+                          loading="lazy"
+                        />
+                      </span>
+                    ) : null}
+                    <span className="photoCardMeta">{displayDate(story.date)}</span>
+                    <h3>{story.headline}</h3>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <p className="sportsEmptyBox">No sport news yet.</p>
+            <p className="sportsNoNews">No sport news yet.</p>
           )}
         </div>
       </section>
