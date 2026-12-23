@@ -3,14 +3,11 @@ import { useRef, useState } from "react";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 export const SIGNUP_COMMS_TERMS_VERSION = "2026-12-20";
 export type SignUpContact = {
-  emailAddress: string;
   phoneNumber: string;
   commsTermsAccepted: true;
   commsTermsVersion: typeof SIGNUP_COMMS_TERMS_VERSION;
 };
 export type EmailSignUpDetails = SignUpContact & {
-  firstName: string;
-  lastName: string;
   legalAccepted: true;
 };
 
@@ -64,10 +61,7 @@ export function useEmailSignUp() {
           body: JSON.stringify({
             mode: "sign-up",
             returnTo: safeAccountReturnTo(returnTo),
-            emailAddress: details.emailAddress,
             phoneNumber: normalizeSignUpPhone(details.phoneNumber),
-            firstName: details.firstName,
-            lastName: details.lastName,
             commsTermsAccepted: details.commsTermsAccepted,
             commsTermsVersion: details.commsTermsVersion,
           }),

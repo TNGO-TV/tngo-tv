@@ -169,13 +169,12 @@ async function fixture() {
 const contact = {
   mode: "sign-up",
   returnTo: "/account",
-  emailAddress: "member@fixture.invalid",
   phoneNumber: "+12025550123",
-  firstName: "Fixture",
-  lastName: "Member",
   commsTermsAccepted: true,
   commsTermsVersion: "2026-12-20",
 };
+/** What the issuer returns once the member has typed and confirmed their details there. */
+const details = { email: "member@fixture.invalid", email_verified: true, name: "Fixture Member" };
 function sessionCookie(response) {
   return response.headers
     .getSetCookie()
@@ -265,15 +264,21 @@ test("sign-up requires explicit consent and valid international phone before iss
 test("pending consent and provider tokens are encrypted server-side; vault handoff is verified-subject scoped", async () => {
   const f = await fixture(),
     flow = await f.login(contact);
+  f.setClaims(details);
+  assert.match(flow.url.searchParams.get("scope"), /(^| )profile email( |$)/);
   const dump = JSON.stringify([...f.objects.values()].map((o) => [...o.values.values()]));
   assert.doesNotMatch(dump, /member@fixture|12025550123|Fixture Member/);
-  assert.doesNotMatch(flow.body.url, /member|phone|email/i);
+  assert.doesNotMatch(flow.body.url, /member|phone|fixture\.invalid|12025550123/i);
   const response = await f.callback(flow);
   assert.equal(response.status, 303);
   const call = f.calls.find((c) => c.url.includes("/v1/tngo-vault/contacts"));
-  assert.equal(JSON.parse(call.options.body).accountUserId, "trigger:opaque-member");
+  const vaulted = JSON.parse(call.options.body);
+  assert.equal(vaulted.accountUserId, "trigger:opaque-member");
+  assert.equal(vaulted.email, details.email);
+  assert.equal(vaulted.displayName, details.name);
+  assert.equal(vaulted.phoneNumber, contact.phoneNumber);
   const dump2 = JSON.stringify([...f.objects.values()].map((o) => [...o.values.values()]));
-  assert.doesNotMatch(dump2, /fixture-refresh-token|opaque-member/);
+  assert.doesNotMatch(dump2, /fixture-refresh-token|opaque-member|member@fixture|Fixture Member/);
   assert.equal(
     (
       await f.mod.readTriggerWebSession(
@@ -287,9 +292,32 @@ test("pending consent and provider tokens are encrypted server-side; vault hando
 test("failed vault acknowledgement never mints a session", async () => {
   const f = await fixture();
   f.setVaultFailure(true);
+  f.setClaims(details);
   const response = await f.callback(await f.login(contact));
   assert.equal(response.status, 503);
   assert.equal(response.headers.has("set-cookie"), false);
+});
+test("a sign-up without a confirmed email address stores no contact and mints no session", async () => {
+  for (const claims of [
+    {},
+    { ...details, email_verified: undefined },
+    { ...details, email_verified: false },
+    { email_verified: true },
+  ]) {
+    const f = await fixture();
+    f.setClaims(claims);
+    const response = await f.callback(await f.login(contact));
+    assert.ok(response.status >= 400, JSON.stringify(claims));
+    assert.equal(response.headers.has("set-cookie"), false);
+    assert.equal(
+      f.calls.some((c) => c.url.startsWith(f.env.TNGO_VAULT_URL)),
+      false,
+    );
+  }
+});
+test("an ordinary sign-in asks the issuer for no name or email address", async () => {
+  const f = await fixture();
+  assert.doesNotMatch((await f.login()).url.searchParams.get("scope"), /email|profile/);
 });
 test("state mismatch cannot consume another login transaction", async () => {
   const f = await fixture(),

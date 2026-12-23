@@ -26,15 +26,9 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
       return flow.reject("Check the Terms of Use & Communications Consent box to continue.");
     if (!phoneNumber)
       return flow.reject("Enter a valid contact phone number with + and your country code.");
-    const firstName = String(fields.get("firstName") ?? "").trim(),
-      lastName = String(fields.get("lastName") ?? "").trim();
-    if (!firstName || !lastName) return flow.reject("Enter your first and last name.");
     const csrfToken = String(fields.get("csrf_token") ?? "").trim();
     await flow.start(
       {
-        firstName,
-        lastName,
-        emailAddress: String(fields.get("email") ?? "").trim(),
         phoneNumber,
         legalAccepted: true,
         commsTermsAccepted: true,
@@ -102,8 +96,8 @@ export function SignUpView({
       heading="Create your TNGO account"
       intro={
         <p>
-          Review your contact consent, then continue to Trigger to create and verify your sign-in
-          securely.
+          Add your phone number and agree to the terms. Next, you&apos;ll enter your name and email
+          address and choose how to sign in.
         </p>
       }
     >
@@ -115,20 +109,6 @@ export function SignUpView({
           defaultValue=""
           suppressHydrationWarning
         />
-        <div className="ax-row">
-          <label className="ax-field">
-            <span>First name</span>
-            <input name="firstName" autoComplete="given-name" required maxLength={80} />
-          </label>
-          <label className="ax-field">
-            <span>Last name</span>
-            <input name="lastName" autoComplete="family-name" required maxLength={80} />
-          </label>
-        </div>
-        <label className="ax-field">
-          <span>Email address</span>
-          <input name="email" type="email" autoComplete="email" required maxLength={254} />
-        </label>
         <label className="ax-field">
           <span>Contact Phone Number</span>
           <input
@@ -137,7 +117,11 @@ export function SignUpView({
             autoComplete="tel"
             required
             maxLength={40}
-            value={phone}
+            // Left to the browser, so a number typed before the page's scripts run is kept and read.
+            ref={(input) => {
+              if (input?.value && input.value !== phone) changePhone?.(input.value);
+            }}
+            defaultValue={phone}
             onChange={(e) => changePhone?.(e.target.value)}
             aria-describedby="signUpPhoneHelp"
             aria-invalid={Boolean(phone) && !normalizeSignUpPhone(phone)}
@@ -152,7 +136,10 @@ export function SignUpView({
             type="checkbox"
             required
             aria-describedby="signUpConsentHelp"
-            checked={consent}
+            ref={(input) => {
+              if (input?.checked && !consent) changeConsent?.(true);
+            }}
+            defaultChecked={consent}
             onChange={(e) => changeConsent?.(e.target.checked)}
           />
           <span>
@@ -183,7 +170,7 @@ export function SignUpView({
           type="submit"
           disabled={!enabled || !isLoaded || busy || !consent || !normalizeSignUpPhone(phone)}
         >
-          {busy ? "Opening secure sign-up…" : "Continue to Trigger"}
+          {busy ? "Opening secure sign-up…" : "Continue"}
         </button>
         <p className="ax-note">
           <span>

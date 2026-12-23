@@ -55,6 +55,7 @@ test(
       await context.addCookies([{ name: "tngo_age", value: "1", url: "https://tngo.tv" }]);
       const navigations = [],
         errors = [];
+      let scripts = Promise.resolve();
       await context.route("**/*", async (route) => {
         const req = route.request(),
           url = new URL(req.url());
@@ -68,6 +69,7 @@ test(
         }
         if (url.origin !== "https://tngo.tv")
           throw Error("Unexpected browser request: " + url.origin);
+        if (url.pathname.endsWith(".js")) await scripts;
         const response = await runtime.dispatchFetch(req.url(), {
           method: req.method(),
           headers: await req.allHeaders(),
@@ -87,11 +89,9 @@ test(
       page.on("pageerror", (error) => errors.push(error.message));
       const response = await page.goto("https://tngo.tv/sign-up?return_to=%2Finvite%2Faccept");
       assert.equal(response.status(), 200);
-      await page.getByLabel("First name", { exact: true }).fill("Entry");
-      await page.getByLabel("Last name", { exact: true }).fill("Fixture");
-      await page.getByLabel("Email address", { exact: true }).fill("entry@fixture.invalid");
+      assert.equal(await page.locator('input[name="email"], input[name$="Name"]').count(), 0);
       await page.getByRole("textbox", { name: /^Contact Phone Number/ }).fill("+12025550123");
-      const submit = page.getByRole("button", { name: "Continue to Trigger" });
+      const submit = page.getByRole("button", { name: "Continue", exact: true });
       assert.equal(await submit.isDisabled(), true);
       await page.locator('input[name="terms"]').check();
       await submit.waitFor({ state: "visible" });
@@ -104,13 +104,31 @@ test(
       await submit.click();
       await page.waitForURL((url) => url.origin === issuer);
       assert.equal(navigations.length, 1);
-      assert.doesNotMatch(navigations[0], /entry%40|entry@|12025550123|Fixture/);
+      assert.doesNotMatch(navigations[0], /12025550123/);
       const state = new URL(navigations[0]);
       assert.equal(state.searchParams.get("code_challenge_method"), "S256");
       assert.equal(state.searchParams.get("redirect_uri"), "https://tngo.tv/api/auth/callback");
       const storage = await context.storageState();
-      assert.doesNotMatch(JSON.stringify(storage), /entry@fixture|12025550123/);
+      assert.doesNotMatch(JSON.stringify(storage), /12025550123/);
+      // On a slow connection people type before the page's scripts run. Nothing typed is lost.
+      let release;
+      scripts = new Promise((resolve) => (release = resolve));
+      const slow = await context.newPage();
+      slow.on("pageerror", (error) => errors.push(error.message));
+      await slow.goto("https://tngo.tv/sign-up", { waitUntil: "commit" });
+      const early = slow.getByRole("textbox", { name: /^Contact Phone Number/ });
+      await early.fill("+12025550123");
+      await slow.locator('input[name="terms"]').check();
+      const next = slow.getByRole("button", { name: "Continue", exact: true });
+      assert.equal(await next.isDisabled(), true);
+      release();
+      await next.and(slow.locator(":enabled")).waitFor();
+      assert.equal(await early.inputValue(), "+12025550123");
+      assert.equal(await slow.locator('input[name="terms"]').isChecked(), true);
       assert.deepEqual(errors, []);
+      // Let the page finish what it is still loading before its server goes away.
+      await slow.waitForLoadState("networkidle");
+      await context.unrouteAll({ behavior: "wait" });
       await context.close();
     }
   },

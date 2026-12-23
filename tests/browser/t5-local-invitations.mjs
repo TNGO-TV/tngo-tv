@@ -103,6 +103,10 @@ try {
       },
     },
   );
+  // Each member types and confirms their own address with the isolated issuer.
+  for (const identity of identities)
+    worker.issuer.users.get(checkerAccountId(identity).slice("trigger:".length)).email =
+      identity.email;
   browser = await launchMediaBrowser(chromium, worker.browserOptions);
   const owner = await browser.newContext({
     baseURL: "https://tngo.tv",
@@ -190,14 +194,11 @@ try {
       await page.waitForURL(
         (u) => u.pathname === "/sign-up" && u.searchParams.get("return_to") === "/invite/accept",
       );
-      await page.getByLabel("First name").fill("Beta");
-      await page.getByLabel("Last name").fill("Member");
-      await page.getByLabel("Email address", { exact: true }).fill(account.identity.email);
       await page.getByRole("textbox", { name: /Contact Phone Number/ }).fill(phoneNumber);
       const consent = page.getByRole("checkbox", { name: /I agree to the TNGO Terms/ });
       assert.equal(await consent.isChecked(), false);
       assert.equal(
-        await page.getByRole("button", { name: "Continue to Trigger" }).isDisabled(),
+        await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(),
         true,
       );
       await consent.check();
@@ -222,7 +223,7 @@ try {
       assert.equal((await bindingResponse).status(), 200);
       stage = "invitation acceptance";
       console.log("T5 stage: " + stage);
-      await page.getByRole("button", { name: "Continue to Trigger" }).click();
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
       await page.waitForURL("https://tngo.tv/welcome").catch(async (error) => {
         console.log("T5 signup stopped at " + new URL(page.url()).pathname);
         console.log(

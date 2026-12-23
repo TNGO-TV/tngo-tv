@@ -16,22 +16,16 @@ import {
 } from "../scripts/acceptance/rendered-pages-rules.mjs";
 
 const contact = {
-  emailAddress: "member@example.test",
   phoneNumber: "+12025550123",
   commsTermsAccepted: true,
   commsTermsVersion: "2026-12-20",
 };
 const details = {
   ...contact,
-  firstName: "Ada",
-  lastName: "Fixture",
   password: "fixture-password",
   legalAccepted: true,
 };
 const fields = {
-  firstName: "Ada",
-  lastName: "Fixture",
-  email: contact.emailAddress,
   phoneNumber: contact.phoneNumber,
   password: details.password,
   confirm: details.password,
@@ -190,10 +184,7 @@ test("sign-up hands the consent contract to a server transaction without passwor
   assert.deepEqual(JSON.parse(call.body), {
     mode: "sign-up",
     returnTo: "/invite/accept",
-    emailAddress: contact.emailAddress,
     phoneNumber: contact.phoneNumber,
-    firstName: "Ada",
-    lastName: "Fixture",
     commsTermsAccepted: true,
     commsTermsVersion: contact.commsTermsVersion,
   });
@@ -516,15 +507,12 @@ test(
       assert.equal((await page.goto("/sign-up?return_to=%2Finvite%2Faccept")).status(), 200);
     };
     await open();
-    const button = page.getByRole("button", { name: "Continue to Trigger", exact: true });
+    const button = page.getByRole("button", { name: "Continue", exact: true });
     const phone = page.getByRole("textbox", { name: /Contact Phone Number/ });
     const checkbox = page.getByRole("checkbox", { name: /I agree to the TNGO Terms/ });
     assert.equal(await checkbox.isChecked(), false);
     assert.equal(await button.isDisabled(), true);
     const fill = async () => {
-      await page.getByLabel("First name", { exact: true }).fill("Ada");
-      await page.getByLabel("Last name", { exact: true }).fill("Fixture");
-      await page.getByLabel("Email address", { exact: true }).fill("signup@tngo.test");
       await phone.fill(contact.phoneNumber);
     };
     await fill();
@@ -587,8 +575,13 @@ test(
     assert.equal((await (await worker.api(context, "/api/auth/session")).json()).signedIn, false);
     assert.equal(vaults.length, 1);
     assert.equal(vaults[0].accountUserId, "trigger:fixture_signup");
-    for (const url of authorizations) assert.doesNotMatch(url, /signup@|signup%40|12025550123/);
-    assert.doesNotMatch(JSON.stringify(await context.storageState()), /signup@tngo|12025550123/);
+    assert.equal(vaults[0].email, "fixture_signup@tngo.test");
+    assert.equal(vaults[0].displayName, "Ada Fixture");
+    for (const url of authorizations) assert.doesNotMatch(url, /tngo\.test|12025550123/);
+    assert.doesNotMatch(
+      JSON.stringify(await context.storageState()),
+      /fixture_signup@|12025550123/,
+    );
     // A consumed failed transaction cannot mint a session; retry uses fresh consent and PKCE.
     vaultAvailable = true;
     await open();
@@ -613,6 +606,9 @@ test(
       (await (await worker.api(context, "/api/auth/session")).json()).userId,
       "trigger:fixture_signup",
     );
-    assert.doesNotMatch(JSON.stringify(await context.storageState()), /signup@tngo|12025550123/);
+    assert.doesNotMatch(
+      JSON.stringify(await context.storageState()),
+      /fixture_signup@|12025550123/,
+    );
   },
 );
