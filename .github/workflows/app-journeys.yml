@@ -17,12 +17,17 @@ on:
         type: choice
         default: both
         options: [both, public, chat]
+      mac:
+        description: Which Mac to use. GitHub drops a job when no Mac is free for 15 minutes
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-15]
 
 permissions:
   contents: read
 
 concurrency:
-  group: app-journeys-${{ inputs.phone }}-${{ inputs.journey }}-${{ github.ref }}
+  group: app-journeys-${{ inputs.phone }}-${{ inputs.mac }}-${{ inputs.journey }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -165,7 +170,7 @@ jobs:
   iphone:
     if: inputs.phone != 'android'
     needs: website
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -211,6 +216,10 @@ jobs:
           name: journeys-website
           path: dist/
 
+      - name: Use the newest Xcode 26 on the older Mac
+        if: inputs.mac == 'macos-15'
+        run: sudo xcode-select --switch /Applications/Xcode_26.3.app
+
       - name: Build the app for the simulator
         run: |
           set -o pipefail
@@ -243,7 +252,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: iphone-journeys-${{ matrix.journey }}
+          name: iphone-journeys-${{ matrix.journey }}-${{ inputs.mac }}
           path: ${{ runner.temp }}/journeys
           if-no-files-found: warn
           include-hidden-files: true
