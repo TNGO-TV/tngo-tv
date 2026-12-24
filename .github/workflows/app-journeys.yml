@@ -131,8 +131,35 @@ jobs:
           include-hidden-files: true
           retention-days: 14
 
+  # The website's install and build scripts run on Linux only, so the Mac gets the finished copy.
+  website:
+    if: inputs.phone != 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+
+      - name: Build the website copy
+        run: |
+          npm run install:ci
+          npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: journeys-website
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
   iphone:
     if: inputs.phone != 'android'
+    needs: website
     runs-on: macos-26
     timeout-minutes: 90
     strategy:
@@ -170,11 +197,14 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
-          npm run install:ci
-          npm --prefix mobile ci
+          npm ci --no-audit --no-fund
+          npm --prefix mobile ci --no-audit --no-fund
 
-      - name: Build the website copy
-        run: npm run build
+      - name: Download the website copy
+        uses: actions/download-artifact@v4
+        with:
+          name: journeys-website
+          path: dist/
 
       - name: Build the app for the simulator
         run: |
