@@ -2,14 +2,18 @@ appId: tv.tngo.app
 name: Every public screen, then no connection and back
 # Signed out, on the isolated service (mobile/e2e/local-service.mjs).
 tags:
-  - android-only
   - isolated-fixtures
 onFlowComplete:
   - runFlow:
       when:
         true: ${output.launchRestoreNetwork === true}
       commands:
-        - setAirplaneMode: disabled
+        - runFlow:
+            when:
+              platform: Android
+            commands:
+              - setAirplaneMode: disabled
+        - evalScript: ${http.get('http://127.0.0.1:8099/site/on')}
 ---
 - evalScript: ${output.launchRestoreNetwork = false}
 - assertTrue: ${ISOLATED_FIXTURE == 'true'}
@@ -45,18 +49,43 @@ onFlowComplete:
       text: "Community gathering,.*"
 - takeScreenshot: events
 - evalScript: ${output.launchRestoreNetwork = true}
-- setAirplaneMode: enabled
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+# A simulated iPhone has no airplane mode, so the service stops answering instead.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - evalScript: ${http.get('http://127.0.0.1:8099/site/off')}
 - stopApp
 - launchApp
+# An older Mac can take a minute to open the app.
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
 - scrollUntilVisible:
     element:
       text: "Retry"
+    timeout: 60000
 - takeScreenshot: home-no-connection
-- setAirplaneMode: disabled
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: disabled
+- evalScript: ${http.get('http://127.0.0.1:8099/site/on')}
 - evalScript: ${output.launchRestoreNetwork = false}
 - stopApp
 - launchApp
+# An older Mac can take a minute to open the app.
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
 - scrollUntilVisible:
     element:
       text: "Journey article"
+    timeout: 60000
 - takeScreenshot: home-connection-back

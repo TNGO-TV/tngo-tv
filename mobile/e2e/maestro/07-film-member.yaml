@@ -25,6 +25,7 @@ onFlowComplete:
 - tapOn: "Watch"
 - scrollUntilVisible:
     element: "Checker film.*"
+    timeout: 60000
 - tapOn: "Checker film.*"
 - extendedWaitUntil:
     visible: "Play"
@@ -69,6 +70,7 @@ onFlowComplete:
 - tapOn: "Watch"
 - scrollUntilVisible:
     element: "Checker film.*"
+    timeout: 60000
 - tapOn: "Checker film.*"
 # Right under the picture, without scrolling.
 - extendedWaitUntil:

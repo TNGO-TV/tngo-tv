@@ -9,7 +9,16 @@ import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
 import { chatClient, exchange, memoryStore } from "../../tests/support/chat-fixture.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
-const worker = await chatWorker(undefined, { pages: [filmPage], seedDatabase: seedFilm });
+// Any value offers the choice on an iPhone. Nothing here can reach Apple.
+const alerts = {
+  TNGO_ALERTS_IOS_KEY: "journeys",
+  TNGO_ALERTS_IOS_KEY_ID: "journeys",
+  TNGO_ALERTS_IOS_TEAM_ID: "journeys",
+};
+const worker = await chatWorker(
+  { TNGO_E2EE_ENABLED: "true", ...alerts },
+  { pages: [filmPage], seedDatabase: seedFilm },
+);
 await storeTrailer(worker);
 controls();
 const token = (name) => worker.issuer.token("user_fixture" + name);
