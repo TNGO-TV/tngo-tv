@@ -552,7 +552,12 @@ function ShowChat({
               fontSize: 16,
             }}
           />
-          <Action label="Send" disabled={busy || !text.trim()} onPress={() => void send()} />
+          <Action
+            label="Send"
+            testID="show-chat-send"
+            disabled={busy || !text.trim()}
+            onPress={() => void send()}
+          />
         </View>
       ) : (
         <Action label="Sign in to ask the host" onPress={signIn} />

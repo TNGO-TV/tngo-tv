@@ -31,7 +31,13 @@ tags:
     centerElement: true
 - tapOn: "Ask the host"
 - inputText: "Is it in stock"
-- tapOn: "Send"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- tapOn:
+    id: "show-chat-send"
 - extendedWaitUntil:
     visible: "Is it in stock"
     timeout: 30000

@@ -15,9 +15,10 @@ trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true'
 timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
 sudo iptables -t nat -A PREROUTING -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
 sudo iptables -t nat -A OUTPUT -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
-# tngo.tv and the video host are this machine; every other name does not exist.
+# tngo.tv and the video host are this machine; every other name resolves to non-routable 0.0.0.0
+# (NOERROR instead of NXDOMAIN so Android netd never blacklists this DNS server on boot).
 sudo dnsmasq --no-resolv --no-hosts --bind-interfaces --listen-address="$host" \
-  --address="/tngo.tv/$host" --address="/stream.mux.com/$host" --address="/#/"
+  --address="/tngo.tv/$host" --address="/stream.mux.com/$host" --address="/#/0.0.0.0"
 curl --silent --show-error --fail --cacert "$cert" --resolve "tngo.tv:443:$host" \
   https://tngo.tv/api/mobile/v1/settings
 
@@ -40,7 +41,29 @@ for attempt in 1 2; do
     sleep 3
     continue
   fi
-  [ -n "$booted" ] && break
+  if [ -n "$booted" ]; then
+    dns_ok=
+    for _ in $(seq 6); do
+      if adb shell "ping -c 1 -W 1 tngo.tv 2>&1" | grep -Fq "($host)"; then
+        dns_ok=1
+        break
+      fi
+      adb shell svc wifi disable >/dev/null 2>&1 || true
+      sleep 2
+      adb shell svc wifi enable >/dev/null 2>&1 || true
+      sleep 4
+    done
+    if [ -z "$dns_ok" ]; then
+      echo "::warning::Emulator could not resolve tngo.tv to $host (attempt $attempt); restarting emulator"
+      adb shell dumpsys dnsresolver > "$out/dnsresolver-attempt-$attempt.log" 2>&1 || true
+      adb emu kill >/dev/null 2>&1 || true
+      wait "$phone" 2>/dev/null || true
+      booted=
+      sleep 3
+      continue
+    fi
+    break
+  fi
 done
 [ -n "$booted" ] || { echo "::error::The emulator did not start"; tail -n 40 "$out/emulator.log"; exit 1; }
 echo "Emulator started"
