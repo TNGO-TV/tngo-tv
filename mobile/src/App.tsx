@@ -28,6 +28,7 @@ import {
 } from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
+import { openBrowserAsync } from "expo-web-browser";
 import { TriggerAuthProvider, useTriggerAuth } from "./trigger-auth.tsx";
 import { PostHogMaskView, PostHogSurveyProvider, type PostHog } from "posthog-react-native";
 import { createTransport } from "./transport.ts";
@@ -188,6 +189,11 @@ const theme = {
     text: colors.text,
     primary: colors.accent,
   },
+};
+/** A page of the site over the app, so closing it returns to the same screen. */
+const openInApp = (path: string) => {
+  if (/^\/(?!\/)/.test(path))
+    void openBrowserAsync(SITE + path).catch(() => Linking.openURL(SITE + path));
 };
 const openSite = (path: string) => {
   if (/^\/(?!\/)/.test(path)) void Linking.openURL(SITE + path);
@@ -1962,10 +1968,13 @@ function FilmPlayer({
           signal,
           auth: "optional",
         });
-        const manifest = await api.request(page.film.playbackPath, parseManifest, {
-          signal,
-          auth: "optional",
-        });
+        // A signed-out viewer passes a human check on the website before a free film plays.
+        const manifest = await api
+          .request(page.film.playbackPath, parseManifest, { signal, auth: "optional" })
+          .catch((error: unknown) => {
+            if (error instanceof AppError && error.code === "CHECK_REQUIRED") return null;
+            throw error;
+          });
         return { page, manifest };
       },
       [api, id],
@@ -2002,12 +2011,50 @@ function FilmPlayer({
         <Status resource={resource} />
       )}
       {!data && <EmptyMedia width={width} ratio={storyIds?.length ? 9 / 16 : 16 / 9} />}
-      {data && (
+      {data && !data.manifest && (
+        <View style={{ gap: 16 }} testID="film-watch-free">
+          <Picture
+            uri={siteImage(data.page.film.artworkPath)}
+            alt={data.page.film.title}
+            ratio={16 / 9}
+            width={width}
+          />
+          <Copy kind="title">{data.page.film.title}</Copy>
+          {!!data.page.film.description && <Copy kind="small">{data.page.film.description}</Copy>}
+          <Copy>
+            {signedIn
+              ? "Watch it free on tngo.tv, or join TNGO to watch it here."
+              : "Watch it free on tngo.tv, or sign in with your membership to watch it here."}
+          </Copy>
+          <Action
+            label="Watch free"
+            onPress={() => openInApp(data.page.film.watchPath ?? "/watch")}
+          />
+          {signedIn ? (
+            <Action label="Join TNGO" secondary onPress={join} />
+          ) : (
+            <Action label="Sign in" secondary onPress={signIn} />
+          )}
+        </View>
+      )}
+      {data?.manifest && (
         <>
           <Player
             key={id}
             info={
               <View style={{ gap: 8 }}>
+                {failed && (
+                  <View style={{ gap: 16 }}>
+                    <Copy>The film did not play. Check your connection and try again.</Copy>
+                    <Action
+                      label="Retry playback"
+                      onPress={() => {
+                        setFailed(false);
+                        resource.retry();
+                      }}
+                    />
+                  </View>
+                )}
                 <Copy kind="title">{data.page.film.title}</Copy>
                 {!!data.page.film.description && (
                   <Copy kind="small" mode="dark" muted>
@@ -2060,15 +2107,6 @@ function FilmPlayer({
                 onPress={() => void actions.load()}
               />
             </View>
-          )}
-          {failed && (
-            <Action
-              label="Retry playback"
-              onPress={() => {
-                setFailed(false);
-                resource.retry();
-              }}
-            />
           )}
         </>
       )}

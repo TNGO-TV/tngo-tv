@@ -1,0 +1,24 @@
+appId: tv.tngo.app
+name: A signed-out viewer is shown the way to watch a free film
+# Signed out, on the isolated service (mobile/e2e/local-service.mjs). Free films need a human check
+# that only a browser can run, so the app opens the film's page on the website.
+tags:
+  - isolated-fixtures
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
+- tapOn: "Watch"
+- scrollUntilVisible:
+    element: "Checker film.*"
+- tapOn: "Checker film.*"
+- extendedWaitUntil:
+    visible: "Watch free"
+    timeout: 30000
+- assertVisible: "Sign in"
+- assertNotVisible: "The service is unavailable.*"
+- takeScreenshot: film-watch-free
+- tapOn: "Watch free"
+- extendedWaitUntil:
+    notVisible: "Watch free"
+    timeout: 20000
+- takeScreenshot: film-on-the-website

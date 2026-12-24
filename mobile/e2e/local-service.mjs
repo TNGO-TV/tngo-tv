@@ -7,15 +7,19 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import https from "node:https";
 import { setTimeout as wait } from "node:timers/promises";
+import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
 import { startCheckerWorker } from "../../tests/helpers/trigger-page-worker.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
 const worker = await startCheckerWorker(
   process.cwd(),
-  [{ route: "/watch", signedOut: true, fixture: "tests/fixtures/pages/app-load.sql" }],
+  [{ route: "/watch", signedOut: true, fixture: "tests/fixtures/pages/app-load.sql" }, filmPage],
   {},
   {
+    // As on the live site, a free viewer has to pass a human check. Nothing here can pass it.
+    bindings: { TURNSTILE_SECRET_KEY: "journeys-never-verified" },
     seedDatabase: async (db) => {
+      seedFilm(db);
       const event = JSON.parse(
         await readFile(new URL("./fixtures/event.json", import.meta.url), "utf8"),
       );
@@ -30,11 +34,14 @@ const worker = await startCheckerWorker(
     },
   },
 );
+await storeTrailer(worker);
+controls();
 https
   .createServer(
     { key: await readFile(key), cert: await readFile(cert) },
     async (request, response) => {
       const url = new URL(request.url, "https://tngo.tv");
+      if (await stream(request, response)) return;
       try {
         const chunks = [];
         for await (const chunk of request) chunks.push(chunk);
@@ -45,6 +52,7 @@ https
           method: request.method,
           headers,
           redirect: "manual",
+          cf: { country: "US", asn: 7922 },
           ...(chunks.length ? { body: Buffer.concat(chunks) } : {}),
         });
         const body = Buffer.from(await answer.arrayBuffer());
