@@ -15,6 +15,7 @@ export function OrderDelivery() {
               photo={{
                 name: "dealer-order",
                 alt: "A scoped rifle in a painted stock rests on a pack in the hills",
+                wide: true,
               }}
               sizes="(min-width: 760px) 50vw, 100vw"
             />
@@ -32,6 +33,7 @@ export function OrderDelivery() {
               photo={{
                 name: "gear-order",
                 alt: "A man in a cap, sunglasses and a field jacket",
+                wide: true,
               }}
               sizes="(min-width: 760px) 50vw, 100vw"
             />

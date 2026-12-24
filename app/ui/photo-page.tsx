@@ -4,7 +4,13 @@ import { CardRow } from "./card-row";
 import "./photo-page.css";
 
 /** A photo under public/pages, saved at 960 and 1920 pixels wide. */
-export type PagePhoto = { name: string; alt: string; position?: string };
+export type PagePhoto = {
+  name: string;
+  alt: string;
+  position?: string;
+  /** The file is 16:9 and stands on its own, outside a hero or card frame. The rest are 3:2. */
+  wide?: boolean;
+};
 
 export function Photo({
   photo,
@@ -21,6 +27,9 @@ export function Photo({
       src={`/pages/${photo.name}-960.webp`}
       srcSet={`/pages/${photo.name}-960.webp 960w, /pages/${photo.name}-1920.webp 1920w`}
       sizes={sizes}
+      // The photo's own shape holds its place, so the page doesn't move while it loads.
+      width={1920}
+      height={photo.wide ? 1080 : 1280}
       alt={photo.alt}
       loading={eager ? undefined : "lazy"}
       fetchPriority={eager ? "high" : undefined}

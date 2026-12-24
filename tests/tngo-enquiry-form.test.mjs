@@ -126,7 +126,7 @@ test("the Enquire frame is the live form: five fields, the team consent and Send
     1,
   );
   assert.doesNotMatch(html, /<header|>Sign in</, "the site header is the only header");
-  assert.match(html, /Keep your reference/);
+  assert.match(html, /Get a reference number/);
   assert.doesNotMatch(html, /Process copy|3 numbered steps/);
   assert.match(html, /name="website"/);
 });
