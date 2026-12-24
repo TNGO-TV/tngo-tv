@@ -14,9 +14,16 @@ tags:
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: alert-received
-- tapOn:
-    text: "You have a new follower\\."
-    retryTapIfNoChange: true
+- tapOn: "You have a new follower\\."
+# When the phone has other notifications too, the first tap only spreads the pile.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "You have a new follower\\."
+    commands:
+      - takeScreenshot: alert-still-there
+      - tapOn: "You have a new follower\\."
 - extendedWaitUntil:
     visible: "Turn (on|off) alerts"
     timeout: 120000
