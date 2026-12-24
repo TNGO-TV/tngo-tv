@@ -120,6 +120,7 @@ export async function* streamAccountJson(
         "social_story_views",
         "social_story_reactions",
       ].map((table) => [table, table, "*", "profile_id=?"]),
+      ["alertPhones", "alert_phones", "platform,created_at,updated_at", "profile_id=?"],
       ["warnings", "social_warnings", "id,message,created_at,acknowledged_at", "profile_id=?"],
       [
         "images",
