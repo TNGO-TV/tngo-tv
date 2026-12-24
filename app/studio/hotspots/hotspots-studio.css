@@ -74,7 +74,7 @@
   padding: 2px 8px;
   background: #e6eaed;
   color: #111315;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -222,7 +222,7 @@
   background: #ffffff;
   color: #111315;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -302,7 +302,7 @@
   border-radius: 999px;
   background: #111315;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -322,7 +322,7 @@
 }
 
 .hotspotDeskPinItemText span {
-  font-size: 12px;
+  font-size: 14px;
   color: #4a4f55;
 }
 
