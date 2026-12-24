@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 const WORKFLOW_STEPS = [
   {
     title: "Set up your channel",
-    body: "Join TNGO, pick a channel name and finish creator sign-up.",
+    body: "Join TNGO and pick a channel name.",
   },
   {
     title: "Publish",

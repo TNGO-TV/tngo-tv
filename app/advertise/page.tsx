@@ -83,9 +83,9 @@ export default function AdvertisePage() {
                 />
               }
             >
-              <p>Firearms, optics, ammunition and outdoor brands are welcome.</p>
-              <p>We report how often your ad ran and how often your films played.</p>
-              <p>Paid content is marked as sponsored. Our news team picks its own stories.</p>
+              <p>Firearms, optics and ammo brands are welcome.</p>
+              <p>We report how often your ad and films played.</p>
+              <p>Paid content is marked as sponsored.</p>
               <div className="photoActions">
                 <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
                   Talk to advertising
