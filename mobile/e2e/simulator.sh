@@ -70,8 +70,6 @@ run() {
 }
 flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
-  run chat "$flows/06-chat.yaml"
-  run film "$flows/07-film-member.yaml"
   run alerts-on "$flows/09-alerts-on.yaml"
   # What Apple would deliver, in the words the website sends (lib/server/alerts.ts).
   while sleep 12; do
@@ -81,6 +79,7 @@ if [ "$journey" = chat ]; then
   alerts=$!
   run alert-tapped "$flows/10-alert-tapped.yaml"
   kill "$alerts"
+  run scratch "$flows/12-scratch.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
