@@ -134,6 +134,7 @@ test("Home keeps every section, in order, when nothing is published", async () =
     academyChannels,
     homeSlots,
     usePublicResource: () => ({ data: { media: [], events: [] } }),
+    LiveShoppingEntry: "LiveShoppingEntry",
     CalendarPreview: "CalendarPreview",
     PublicStatus: "PublicStatus",
   });

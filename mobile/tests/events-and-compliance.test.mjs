@@ -654,6 +654,8 @@ async function accountRouteHarness() {
       Events: "Calendar",
     },
     SITE: "https://tngo.tv",
+    Footer: "Footer",
+    openInApp: () => {},
     publicHref: (value) => value,
     academyChannels: [],
     newsSections: [],

@@ -36,6 +36,8 @@ export type ShowProduct = {
   currency: string;
   stock: number;
   requiresFfl: boolean;
+  /** The phone app may show the price and a buying link. */
+  inApp: boolean;
   href: string;
 };
 
@@ -69,6 +71,22 @@ export type ShowProgramme = {
   schedule: ShowSummary[];
   past: PastShow[];
 };
+
+/** Apple refuses apps that help people buy guns or ammunition; Google also names some accessories,
+ * such as large magazines and conversion parts. The words come from the store's own listing. */
+export function soldInApp(listing: {
+  requiresFfl: boolean;
+  adultSignature: boolean;
+  words: (string | null)[];
+}) {
+  return (
+    !listing.requiresFfl &&
+    !listing.adultSignature &&
+    !/\b(?:ammo|ammunition|cartridges?|primers?|firearms?|pistols?|handguns?|receivers?|magazines?|mags?|drums?|suppressors?|silencers?|bump stocks?|binary triggers?|forced reset|auto sears?|switch(?:es)?|80%)(?!\w)/i.test(
+      listing.words.filter(Boolean).join(" "),
+    )
+  );
+}
 
 export const SHOW_MESSAGE_MAX = 280;
 

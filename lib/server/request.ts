@@ -138,6 +138,7 @@ const APP_WRITES = [
   /^POST \/api\/social\/flares\/[\w:-]+\/reaction$/,
   /^POST \/api\/social\/comments\/[\w:-]+\/(?:delete|reaction)$/,
   /^POST \/api\/social\/stories\/[\w:-]+\/(?:play|status|publish)$/,
+  /^POST \/api\/v1\/live-shopping\/shows\/[\w-]+\/messages(?:\/[\w-]+\/report)?$/,
   /^PUT \/api\/v1\/watch\/[\w:-]+\/actions$/,
   /^POST \/api\/academy\/learner\/courses\/[^/]+\/progress$/,
   /^POST \/api\/academy\/learner\/courses\/[^/]+\/lessons\/[^/]+\/(?:content|notes|forum)$/,

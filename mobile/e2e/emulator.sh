@@ -50,11 +50,13 @@ flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
   run chat "$flows/06-chat.yaml"
   run film "$flows/07-film-member.yaml"
+  run live-shopping "$flows/12-live-shopping-member.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run events-offline "$flows/03-events-offline-and-theme.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
   run film-visitor "$flows/08-film-visitor.yaml"
+  run live-shopping-visitor "$flows/13-live-shopping-visitor.yaml"
   # The same screens when every answer takes 1.5 seconds longer, from an empty app.
   adb shell pm clear tv.tngo.app
   touch "$out/slow"

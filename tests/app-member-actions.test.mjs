@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chatWorker } from "./helpers/chat-worker.mjs";
 import { filmPage, FILM_ID, seedFilm } from "../mobile/e2e/film.mjs";
+import { SHOW_ID, seedShows } from "../mobile/e2e/show.mjs";
+import { nextChannel, parseSentMessage, parseShow, showPath } from "../mobile/src/live-shopping.ts";
 import { allowedPath, createTransport } from "../mobile/src/transport.ts";
 import { parseFilmActions } from "../mobile/src/film-actions.ts";
 
@@ -23,6 +25,8 @@ const writes = [
   "/api/social/comments/fixture_comment_1/delete",
   ...["play", "status", "publish"].map((action) => `/api/social/stories/fixture/${action}`),
   `/api/v1/watch/${FILM_ID}/actions`,
+  `/api/v1/live-shopping/shows/${SHOW_ID}/messages`,
+  `/api/v1/live-shopping/shows/${SHOW_ID}/messages/hello/report`,
   `${course}/progress`,
   ...["content", "notes", "forum"].map((tool) => `${course}/lessons/lesson_${uuid}/${tool}`),
   `${preview}/content`,
@@ -31,7 +35,13 @@ const writes = [
 const method = (path) => (path.startsWith("/api/v1/watch/") ? "PUT" : "POST");
 
 test("the site accepts what members do in the app, and nothing a browser could be tricked into", async (t) => {
-  const worker = await chatWorker(undefined, { pages: [filmPage], seedDatabase: seedFilm });
+  const worker = await chatWorker(undefined, {
+    pages: [filmPage],
+    seedDatabase: (db) => {
+      seedFilm(db);
+      seedShows(db, { onAir: true });
+    },
+  });
   t.after(() => worker.close());
   const token = worker.issuer.token("user_fixturesocial");
   const send = (path, headers, body = {}, verb = method(path)) =>
@@ -80,6 +90,30 @@ test("the site accepts what members do in the app, and nothing a browser could b
     const film = `/api/v1/watch/${FILM_ID}/actions`;
     const saved = await act(film, { kind: "hit", active: true }, parseFilmActions);
     assert.equal(saved.reaction, "hit");
+
+    const { signal } = new AbortController();
+    const channel = await nextChannel(api, undefined, signal);
+    assert.equal(channel.live.id, SHOW_ID);
+    assert.deepEqual(
+      channel.live.products.map((item) => [item.name, item.offer?.priceMinor ?? null]),
+      [
+        ["Journey scope", 129900],
+        ["Journey rifle", null],
+        ["Journey cap", 2500],
+      ],
+      "a gun never has a price in the app",
+    );
+    const asked = await act(
+      showPath(SHOW_ID, "/messages"),
+      { text: "Is it in stock?" },
+      parseSentMessage,
+    );
+    assert.equal(asked.text, "Is it in stock?");
+    const recording = await api.request(showPath("journey-past"), parseShow);
+    assert.deepEqual(
+      recording.past.products.map((item) => Boolean(item.offer)),
+      [true, false],
+    );
   });
 
   await t.test("every address the app writes to is open to the app only", async () => {
