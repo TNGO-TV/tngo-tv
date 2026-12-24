@@ -21,7 +21,7 @@ on:
         description: Which Mac to use. GitHub drops a job when no Mac is free for 15 minutes
         type: choice
         default: macos-26
-        options: [macos-26, macos-15]
+        options: [macos-26, macos-15, macos-26-intel]
 
 permissions:
   contents: read
@@ -220,6 +220,24 @@ jobs:
         if: inputs.mac == 'macos-15'
         run: sudo xcode-select --switch /Applications/Xcode_26.3.app
 
+      # The app holds the chat encryption for Apple chips only, as every iPhone has one. An Intel Mac
+      # needs the same source built for its own simulator. This stays on the runner.
+      - name: Build the chat encryption for an Intel Mac
+        if: endsWith(inputs.mac, '-intel')
+        run: |
+          rustup target add x86_64-apple-ios
+          IPHONEOS_DEPLOYMENT_TARGET=16.4 CARGO_TARGET_DIR="$RUNNER_TEMP/chat-core" cargo rustc --locked --release \
+            --manifest-path crypto/chat-core/Cargo.toml --lib --crate-type staticlib --target x86_64-apple-ios
+          framework=mobile/modules/tngo-chat-core/ios/TngoChatCore.xcframework
+          library="$framework/ios-arm64-simulator/libtngo_chat_core.a"
+          lipo -create "$library" "$RUNNER_TEMP/chat-core/x86_64-apple-ios/release/libtngo_chat_core.a" -output "$RUNNER_TEMP/both.a"
+          mv "$RUNNER_TEMP/both.a" "$library"
+          for entry in 0 1; do
+            if [ "$(plutil -extract AvailableLibraries.$entry.LibraryIdentifier raw "$framework/Info.plist")" = ios-arm64-simulator ]; then
+              plutil -insert AvailableLibraries.$entry.SupportedArchitectures.1 -string x86_64 "$framework/Info.plist"
+            fi
+          done
+
       - name: Build the app for the simulator
         run: |
           set -o pipefail
@@ -235,7 +253,7 @@ jobs:
           # Signed to run locally only: no certificate, no team, no account.
           xcodebuild -workspace TNGO.xcworkspace -scheme TNGO -configuration Release \
             -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath "$RUNNER_TEMP/build" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            -derivedDataPath "$RUNNER_TEMP/build" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO \
             > "$RUNNER_TEMP/journeys/xcodebuild.log" 2>&1 \
             || { grep -nE "error:|fatal error|Undefined symbol|BUILD FAILED" "$RUNNER_TEMP/journeys/xcodebuild.log" | head -60; tail -40 "$RUNNER_TEMP/journeys/xcodebuild.log"; exit 1; }
 
