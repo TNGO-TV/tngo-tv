@@ -359,6 +359,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/news/sitemap.xml": "visitor",
   "/robots.txt": "visitor",
   "/search": "visitor",
+  "/live-shopping": "visitor",
   "/shooting-sports": "visitor",
   "/shop": "visitor",
   "/shop/[product]": "visitor",

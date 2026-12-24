@@ -210,7 +210,9 @@ const channel = {
   officialChannelDisclosure: "Official fixture channel",
   hero: { image: "/hardy/carbon-hunter-hero.webp", position: "center" },
 };
+const watchTime = await load("lib/domain/running-time.ts");
 const watchRows = await load("app/watch/watch-ui.tsx", {
+  ...watchTime,
   Link: ({ children, ...props }) => React.createElement("a", props, children),
 });
 const watchCalls = [];
@@ -235,6 +237,7 @@ const watchKit = {
 async function watch(channels, query, failed = false, { films = [], filmsFailed = false } = {}) {
   const { default: Page } = await load("app/watch/page.tsx", {
     AgeGateBoundary: () => null,
+    ...watchTime,
     ...watchRows,
     ...watchKit,
     watchCatalogue: async (slug) => {
@@ -847,6 +850,7 @@ for (const [file, path, title] of [
   ["app/page.tsx", "/", "TNGO TV — Independent Firearms Media"],
   ["app/watch/page.tsx", "/watch", "Watch | TNGO TV"],
   ["app/creators/page.tsx", "/creators", "Creators | TNGO TV"],
+  ["app/live-shopping/page.tsx", "/live-shopping", "Live Shopping | TNGO TV"],
   ["app/shooting-sports/page.tsx", "/shooting-sports", "Shooting Sports | TNGO TV"],
 ])
   test(`Public metadata serializes the canonical destination and review restrictions: ${path}`, async () => {

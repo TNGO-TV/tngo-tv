@@ -413,6 +413,10 @@
       "source": "app/search/page.tsx",
       "alsoSignedIn": true
     },
+    "/live-shopping": {
+      "route": "/live-shopping",
+      "source": "app/live-shopping/page.tsx"
+    },
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx"

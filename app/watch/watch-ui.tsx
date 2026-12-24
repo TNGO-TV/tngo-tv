@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { runningTime } from "../../lib/domain/running-time";
 import type { PublicWatchFilm } from "../../lib/server/public-watch-film";
 
 /** Watch is films only: every tile is a 16:9 film. Flares and Stories live in Social. */
@@ -19,16 +20,6 @@ function thumbnailSrcSet(image: string) {
   return [400, 640, 800, 1280]
     .map((width) => `${image}${separator}width=${width} ${width}w`)
     .join(", ");
-}
-
-/** Running time as a streaming service shows it: "1 h 4 min", "12 min", "45 s". */
-export function runningTime(durationMs?: number) {
-  if (!durationMs || durationMs < 1000) return "";
-  const seconds = Math.round(durationMs / 1000);
-  if (seconds < 60) return `${seconds} s`;
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
 /** One film: its 16:9 still, title and channel. */

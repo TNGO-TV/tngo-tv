@@ -280,6 +280,7 @@ test("metadata route responses serialize canonical public XML and private robots
     "/",
     "/watch",
     "/brands",
+    "/live-shopping",
     "/shooting-sports",
     "/creators",
     ...launchManufacturerChannels.map((c) => c.channelPath),

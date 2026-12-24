@@ -12,11 +12,13 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 test("D1: /watch renders Studio-featured hero, Sport Shooting latest, Followed/Newest Additions, and Academy Trailers & Free lessons", async () => {
   const Link = ({ children, prefetch: _prefetch, ...props }) =>
     React.createElement("a", props, children);
-  const watchRows = await load("app/watch/watch-ui.tsx", { Link });
+  const time = await load("lib/domain/running-time.ts");
+  const watchRows = await load("app/watch/watch-ui.tsx", { ...time, Link });
   const { default: WatchPage } = await load("app/watch/page.tsx", {
     Link,
     AgeGateBoundary: () => null,
     WatchShell: ({ children }) => React.createElement("div", null, children),
+    ...time,
     ...watchRows,
     watchCatalogue: async () => ({
       channelSlug: null,

@@ -77,6 +77,7 @@ const { FilmView } = await load("app/watch/films/[itemId]/film-view.tsx", {
 const seo = await load("lib/domain/video-structured-data.ts");
 async function page(record = film, { more = [] } = {}) {
   const rows = await load("app/watch/watch-ui.tsx", {
+    ...(await load("lib/domain/running-time.ts")),
     Link: ({ children, ...attributes }) => React.createElement("a", attributes, children),
   });
   return load("app/watch/films/[itemId]/page.tsx", {

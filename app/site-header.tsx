@@ -48,7 +48,7 @@ export const SITE_NAVIGATION: readonly SiteNavGroup[] = [
     id: "shop",
     label: "Shop Now",
     items: [
-      { label: "Live Shopping", href: "/shop" },
+      { label: "Live Shopping", href: "/live-shopping" },
       { label: "Our Store", href: "/shop" },
     ],
   },

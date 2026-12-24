@@ -65,6 +65,7 @@ const uncachedPublicPages = new Set([
   "/enquire",
   "/install",
   "/search",
+  "/live-shopping",
   "/shooting-sports",
   "/sign-in",
   "/sign-up",
