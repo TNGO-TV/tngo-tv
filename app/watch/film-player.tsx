@@ -29,6 +29,8 @@ export type FilmPlayerProps = {
   startOnMount?: boolean;
   details?: ReactNode;
   zinzan?: ZinzanExperience;
+  /** The video element while it plays, for a page that follows the film. */
+  onMedia?: (media: HTMLVideoElement | null) => void;
 };
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
@@ -66,6 +68,7 @@ function Player({
   details,
   zinzan,
   startOnMount = false,
+  onMedia,
 }: FilmPlayerProps) {
   const openJoin = useOpenJoin();
   const membersOnly = Boolean(
@@ -95,6 +98,7 @@ function Player({
           qualityMonitoring
           overlay={overlay}
           startOnMount={startOnMount}
+          onMedia={onMedia}
           interceptPlay={interceptPlay}
           productPins={productPins}
           productPinsEnabled={Boolean(zinzan?.moments.length)}

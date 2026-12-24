@@ -10,6 +10,7 @@ export function publicBrowsingPage(path: string) {
       "/enquire",
       "/install",
       "/instructors",
+      "/live-shopping",
       "/search",
       "/shooting-sports",
       "/social",

@@ -61,6 +61,7 @@ test(
       "/sign-up",
       // Free tier: the Watch feed and the public channel pages are open to visitors.
       "/watch",
+      "/live-shopping",
       "/shooting-sports",
       "/search",
     ];

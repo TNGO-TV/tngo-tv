@@ -1,6 +1,7 @@
 import { safeJsonLd } from "../../lib/domain/safe-json-ld";
 import type { Metadata } from "next";
 import React from "react";
+import { liveShoppingFilms } from "../../lib/server/live-shopping";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { getPublishedShopCms } from "../../lib/server/shop-cms";
@@ -54,13 +55,19 @@ export default async function ShopPage({
   const sort = param("sort");
   const after = param("after");
 
-  const [{ products, next }, cms] = await Promise.all([
+  const [{ products, next }, cms, films] = await Promise.all([
     shopCatalogue(after, undefined, { query, collection, sort }).catch((error) => {
       if (!(error instanceof Error && error.name === "AbortError"))
         logError("payments.shop.catalogue", error);
       return { products: [], next: null };
     }),
     getPublishedShopCms(),
+    query || collection || after
+      ? []
+      : liveShoppingFilms().catch((error) => {
+          logError("live-shopping.films", error);
+          return [];
+        }),
   ]);
   // Until the store lists products, its shelf introduces the brands that have a TNGO channel.
   const showMakers = products.length === 0 && !query && collection !== "tngo-collabs" && !after;
@@ -98,6 +105,7 @@ export default async function ShopPage({
           products={products}
           showMakers={showMakers}
           makers={makers}
+          films={films}
           query={query}
           collection={collection}
           sort={sort}

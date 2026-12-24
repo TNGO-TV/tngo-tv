@@ -10,6 +10,8 @@ import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
 import { OrderJourney } from "./order-journey";
 import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
+import { FilmProducts } from "../live-shopping/product-card";
+import type { ChannelFilm } from "../../lib/domain/live-shopping";
 import { CardRow } from "../ui/card-row";
 import { Photo, PhotoHero, type PagePhoto } from "../ui/photo-page";
 import "./storefront.css";
@@ -157,6 +159,7 @@ export function StoreHomepage({
   next = null,
   showMakers = false,
   makers = [],
+  films = [],
 }: {
   cms: ShopStorefrontCms;
   products: StorefrontProduct[];
@@ -168,6 +171,8 @@ export function StoreHomepage({
   /** The store lists nothing yet: introduce the brands instead of an empty shelf. */
   showMakers?: boolean;
   makers?: StoreMaker[];
+  /** Films whose products Zin.Zan follows. */
+  films?: ChannelFilm[];
 }) {
   const router = useRouter();
   const [quickViewProduct, setQuickViewProduct] = useState<StorefrontProduct | null>(null);
@@ -364,6 +369,8 @@ export function StoreHomepage({
           </div>
         </section>
       ) : null}
+
+      {isDefaultFirstPage ? <FilmProducts films={films} /> : null}
 
       {/* 4. FEATURED DROPS SHELF */}
       {isDefaultFirstPage && cms.featuredShelf.enabled && featuredProducts.length > 0 ? (

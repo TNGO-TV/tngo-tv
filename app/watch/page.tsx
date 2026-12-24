@@ -3,7 +3,8 @@ import Link from "next/link";
 import { AgeGateBoundary } from "../age-gate";
 import { watchCatalogue } from "../../lib/server/watch-catalogue";
 import type { PublicWatchFilm } from "../../lib/server/public-watch-film";
-import { filmTile, Rail, runningTime, Section, type WatchTile } from "./watch-ui";
+import { runningTime } from "../../lib/domain/running-time";
+import { filmTile, Rail, Section, type WatchTile } from "./watch-ui";
 import { WatchShell } from "./watch-shell";
 
 export const metadata: Metadata = { title: "Watch | TNGO TV", alternates: { canonical: "/watch" } };

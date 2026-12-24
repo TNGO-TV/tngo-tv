@@ -141,7 +141,7 @@ test("the header carries the primary menus and exact destinations with zero blur
       [],
       [],
       [
-        ["Live Shopping", "/shop"],
+        ["Live Shopping", "/live-shopping"],
         ["Our Store", "/shop"],
       ],
       [
