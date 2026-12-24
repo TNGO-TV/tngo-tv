@@ -1,0 +1,24 @@
+appId: tv.tngo.app
+name: A tapped chat alert starts the app on the chats
+# After 10-alert-tapped.yaml: signed in, and simulator.sh has closed the app and sent the alert.
+tags:
+  - isolated-fixtures
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- pressKey: Home
+- swipe:
+    start: 20%, 0%
+    end: 20%, 90%
+- extendedWaitUntil:
+    visible: ".*You have a new message.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: chat-alert-received
+- tapOn:
+    text: "You have a new message\\."
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "New chat"
+    timeout: 120000
+- takeScreenshot: chat-alert-opened

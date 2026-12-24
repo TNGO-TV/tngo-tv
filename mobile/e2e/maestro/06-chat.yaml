@@ -6,6 +6,12 @@ tags:
 - assertTrue: ${ISOLATED_FIXTURE == 'true'}
 - launchApp:
     clearState: true
+# While Android still grows the window from its icon, a button is reported where it is not.
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Messages.*"
 - extendedWaitUntil:
     visible: "New chat"
@@ -17,7 +23,8 @@ tags:
     timeout: 30000
 - takeScreenshot: new-chat
 - tapOn: "Alpine Arms.*"
-- tapOn: "Message"
+# An iPhone reads out the label and the hint: "Message Message".
+- tapOn: "Message( Message)?"
 - inputText: "Hello from the phone"
 - tapOn: "Send"
 - extendedWaitUntil:
@@ -28,6 +35,11 @@ tags:
 # Chats open again from the phone's own storage
 - stopApp
 - launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Messages.*"
 - extendedWaitUntil:
     visible: "Alpine Arms.*"

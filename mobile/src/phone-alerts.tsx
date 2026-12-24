@@ -28,9 +28,18 @@ export function alertsOffered(value: unknown, platform: string) {
 }
 async function address() {
   const { getDevicePushTokenAsync } = await library();
-  const { data } = await getDevicePushTokenAsync();
-  if (typeof data !== "string") throw new AppError("UNAVAILABLE");
-  return data;
+  // An iPhone that can't reach Apple never answers.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new AppError("UNAVAILABLE")), 15_000);
+  });
+  try {
+    const { data } = await Promise.race([getDevicePushTokenAsync(), late]);
+    if (typeof data !== "string") throw new AppError("UNAVAILABLE");
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 async function give(api: Api, token: string) {
   await api.request(path, accepted, {

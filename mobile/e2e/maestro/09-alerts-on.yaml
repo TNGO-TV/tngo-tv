@@ -1,0 +1,28 @@
+appId: tv.tngo.app
+name: A member turns on alerts
+# Signed in, on the isolated service (mobile/e2e/chat-service.mjs). iPhone only for now: Android
+# needs TNGO's own Firebase project. simulator.sh then sends the alert that flow 10 taps.
+tags:
+  - isolated-fixtures
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp:
+    permissions:
+      notifications: unset
+- tapOn: "Notifications"
+- extendedWaitUntil:
+    visible: "Turn on alerts"
+    timeout: 30000
+- takeScreenshot: alerts-off
+- tapOn: "Turn on alerts"
+- extendedWaitUntil:
+    visible: "Allow"
+    timeout: 30000
+- takeScreenshot: alerts-question
+- tapOn: "Allow"
+# A simulated iPhone may get no address from Apple. The app has to say so, never wait forever.
+- extendedWaitUntil:
+    visible: "(Turn off alerts|The service is unavailable.*)"
+    timeout: 60000
+- takeScreenshot: alerts-answered
+- stopApp

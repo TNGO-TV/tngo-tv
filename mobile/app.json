@@ -79,6 +79,10 @@
       ],
       "expo-web-browser",
       [
+        "expo-splash-screen",
+        { "image": "./assets/icon.png", "imageWidth": 200, "backgroundColor": "#0B0C0D" }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/alert-icon.png",

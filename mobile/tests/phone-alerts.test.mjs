@@ -21,6 +21,7 @@ async function phone({
   permission = { granted: false, canAskAgain: true },
   answer = true,
   saved,
+  silent = false,
 } = {}) {
   const source = await readFile(new URL("../src/phone-alerts.tsx", import.meta.url), "utf8");
   const tree = ts.createSourceFile(
@@ -68,7 +69,8 @@ async function phone({
         return permission;
       },
       getPermissionsAsync: async () => permission,
-      getDevicePushTokenAsync: async () => ({ data: "phone-address" }),
+      getDevicePushTokenAsync: () =>
+        silent ? new Promise(() => {}) : Promise.resolve({ data: "phone-address" }),
       setNotificationHandler: (handler) => (state.handler = handler),
       addNotificationResponseReceivedListener(listener) {
         state.tapped = listener;
@@ -188,6 +190,18 @@ test("a failed registration says so and leaves alerts off", async () => {
   assert.equal(after.label, "Turn on alerts");
   assert.ok(after.text.includes(errorMessage.OFFLINE));
   assert.equal(f.store.size, 0);
+});
+
+test("a phone that gets no answer from Apple stops waiting and can try again", async (t) => {
+  const f = await phone({ platform: "ios", silent: true });
+  const screen = await f.screen();
+  const real = globalThis.setTimeout;
+  // Only the 15-second wait is hurried.
+  t.mock.method(globalThis, "setTimeout", (run, wait) => real(run, wait === 15_000 ? 1 : wait));
+  const after = await screen.tap();
+  assert.equal(after.label, "Turn on alerts");
+  assert.ok(after.text.includes(errorMessage.UNAVAILABLE));
+  assert.deepEqual(f.calls, []);
 });
 
 test("signing out takes the phone off the list, also when the phone was offline", async () => {

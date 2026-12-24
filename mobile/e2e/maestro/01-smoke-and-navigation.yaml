@@ -6,7 +6,10 @@ tags:
 ---
 - assertTrue: ${ISOLATED_FIXTURE == 'true'}
 - launchApp
-- assertVisible: "Home"
+# An older Mac can take a minute to open the app.
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
 - assertVisible: "Feed"
 - assertVisible: "Watch"
 - assertVisible: "Store"
