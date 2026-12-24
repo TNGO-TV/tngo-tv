@@ -48,7 +48,11 @@ export default function AdvertisePage() {
           lede="Put your brand in front of the people who shoot matches, hunt, and buy the gear to do it."
           media={
             <Photo
-              photo={{ name: "chassis", alt: "A precision rifle in a chassis, set on a tripod" }}
+              photo={{
+                name: "chassis",
+                alt: "A precision rifle in a chassis, set on a tripod",
+                banner: true,
+              }}
               sizes="100vw"
               eager
             />

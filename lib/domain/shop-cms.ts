@@ -81,7 +81,7 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
   },
   hero: {
     kicker: "",
-    headline: "Rifles, optics and range gear.",
+    headline: "Firearms, Optics and All the Gear",
     subheadline:
       "Explore firearms, optics, range gear and apparel from the brands you watch on TNGO. Firearms ship to the licensed dealer you select.",
     primaryCtaLabel: "See departments",

@@ -3,13 +3,14 @@ import Link from "../visitor-navigation";
 import { CardRow } from "./card-row";
 import "./photo-page.css";
 
-/** A photo under public/pages, saved at 960 and 1920 pixels wide. */
+/** A photo under public/pages. Every one is 16:9 and shows its whole subject, saved at the site's set
+ * sizes: 1920 by 1080, plus a 960-wide copy, and 2560 by 1440 for a photo that opens a page. A frame
+ * always has the photo's own shape, so nothing is ever cut off (tests/page-photos.test.mjs). */
 export type PagePhoto = {
   name: string;
   alt: string;
-  position?: string;
-  /** The file is 16:9 and stands on its own, outside a hero or card frame. The rest are 3:2. */
-  wide?: boolean;
+  /** Also saved at 2560 by 1440. */
+  banner?: boolean;
 };
 
 export function Photo({
@@ -25,32 +26,36 @@ export function Photo({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/pages/${photo.name}-960.webp`}
-      srcSet={`/pages/${photo.name}-960.webp 960w, /pages/${photo.name}-1920.webp 1920w`}
+      srcSet={[960, 1920, ...(photo.banner ? [2560] : [])]
+        .map((width) => `/pages/${photo.name}-${width}.webp ${width}w`)
+        .join(", ")}
       sizes={sizes}
       // The photo's own shape holds its place, so the page doesn't move while it loads.
       width={1920}
-      height={photo.wide ? 1080 : 1280}
+      height={1080}
       alt={photo.alt}
       loading={eager ? undefined : "lazy"}
       fetchPriority={eager ? "high" : undefined}
-      style={photo.position ? { objectPosition: photo.position } : undefined}
     />
   );
 }
 
-/** The opening of a page. With a photo, the whole 16:9 photo runs edge to edge behind the copy; on a phone the whole photo comes first and the copy follows it. Each photo belongs
- * to one page, so a form or install page opens in type on a light, compact ground. */
+/** The opening of a page. With a photo, the whole 16:9 photo runs edge to edge behind the copy; on a
+ * phone the whole photo comes first and the copy follows it. Each photo belongs to one page, so a form or install page opens in type on a light, compact ground. */
 export function PhotoHero({
   title,
   lede,
   media,
   before,
+  heading: Heading = "h1",
   children,
 }: {
   title: string;
   lede: string;
   media?: ReactNode;
   before?: ReactNode;
+  /** The same full-width photo further down a page takes an h2. */
+  heading?: "h1" | "h2";
   children?: ReactNode;
 }) {
   return (
@@ -59,7 +64,7 @@ export function PhotoHero({
       <div className="tv-container photoHeroInner">
         <div className="photoHeroCopy">
           {before}
-          <h1>{title}</h1>
+          <Heading>{title}</Heading>
           <p>{lede}</p>
           {children ? <div className="photoHeroActions">{children}</div> : null}
         </div>
@@ -136,8 +141,8 @@ export function LinkCards({ cards, label }: { cards: readonly LinkCard[]; label:
       {cards.map((card) => (
         <li key={card.title}>
           <Link prefetch={false} href={card.href} className="photoCard">
-            <span className="photoCardMedia photoCardMedia--photo">
-              <Photo photo={card.photo} sizes="(min-width: 900px) 33vw, 82vw" />
+            <span className="photoCardMedia">
+              <Photo photo={card.photo} sizes="(min-width: 900px) 33vw, 100vw" />
             </span>
             <h3>{card.title}</h3>
             <p>{card.body}</p>

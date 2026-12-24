@@ -35,7 +35,8 @@ export default async function BrandDirectoryPage() {
           <Photo
             photo={{
               name: "brands-hero",
-              alt: "A man in a helmet and ear protection shouts with joy behind a belt-fed machine gun",
+              alt: "A man in shooting glasses aims a compact carbine in an old mill",
+              banner: true,
             }}
             sizes="100vw"
             eager
@@ -110,7 +111,7 @@ export default async function BrandDirectoryPage() {
             title="Run your own channel"
             media={
               <Photo
-                photo={{ name: "manufacturers", alt: "A man fires a rifle, brass in the air" }}
+                photo={{ name: "manufacturers", alt: "A man in ear and eye protection aims a rifle on an outdoor range" }}
                 sizes="(min-width: 900px) 55vw, 100vw"
               />
             }

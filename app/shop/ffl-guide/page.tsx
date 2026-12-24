@@ -6,7 +6,7 @@ import { SHOP_COLLECTIONS } from "../../../lib/domain/shop-state-journey";
 import { ShopShell } from "../shop-shell";
 import { Facts, Photo } from "../../ui/photo-page";
 import { StatePickup } from "./state-pickup";
-import "../order-delivery.css";
+import "./pickup.css";
 import "../shop-internal.css";
 
 export const metadata: Metadata = {
@@ -122,7 +122,7 @@ export default function ShopFflGuidePage() {
             <Photo
               photo={{
                 name: "pickup-guide",
-                alt: "A hunter in camouflage lies behind a scoped rifle below a misty mountain",
+                alt: "A hunter lies behind a scoped rifle high in the mountains",
               }}
               sizes="(min-width: 900px) 55vw, 100vw"
             />

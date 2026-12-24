@@ -41,7 +41,6 @@
 
 .sfLux-nav {
   justify-content: space-between;
-  margin-bottom: clamp(32px, 4vw, 60px);
   font-weight: 600;
 }
 .sfLux-accountLinks {
@@ -60,93 +59,39 @@
   }
 }
 
+/* On a phone the same link is a button on the photo just below, and the row stays on one line. */
+@media (max-width: 540px) {
+  .sfLux-navGuide {
+    display: none;
+  }
+}
+
 .sfLux-hero {
   color: #111315;
   background: #ffffff;
-  padding: 20px 0 28px;
+  padding-block: 18px;
 }
 
-.sfLux-heroGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+.sfLux-heroTop {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  overflow-wrap: anywhere;
-}
-
-.sfLux-collabs .sfLux-heroGrid[data-media="false"] {
-  max-width: 900px;
-}
-.sfLux-collabs .sfLux-btnDark {
-  background: #c6d92c;
-  color: #111315;
-}
-.sfLux-collabs .sfLux-btnDark:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-}
-
-@media (min-width: 1024px) {
-  .sfLux-heroGrid[data-media="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-    gap: 56px;
-  }
-
-  .sfLux-heroGrid[data-media="false"] .sfLux-campaign {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 5vw;
-  }
-
-  .sfLux-heroGrid[data-media="false"] .sfLux-heroTitle {
-    font-size: var(--public-title-size);
-    text-wrap: balance;
-  }
+  gap: 8px 18px;
+  margin-bottom: 14px;
+  font-size: 16px;
+  color: #ffffff;
 }
 
 .sfLux-heroBadge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #111315;
-  color: #c6d92c;
+  background: #c6d92c;
+  color: #111315;
   padding: 5px 12px;
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
-}
-
-.sfLux-heroKicker {
-  margin: 14px 0 0;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  color: #333333;
-}
-
-.sfLux-heroTitle {
-  margin: 10px 0 0;
-  font-size: var(--public-title-size);
-  line-height: 1.03;
-  letter-spacing: -0.035em;
-  font-weight: 700;
-  color: #111315;
-}
-
-.sfLux-heroSub {
-  margin: 16px 0 0;
-  max-width: 48ch;
-  --reading-size: clamp(18px, 1.2vw, 22px);
-  line-height: 1.6;
-  color: #4a4f55;
-}
-
-.sfLux-heroActions {
-  margin-top: 26px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 
 .sfLux-btnDark {
@@ -198,32 +143,10 @@
   color: #ffffff;
 }
 
-@media (max-width: 540px) {
-  .sfLux-heroActions {
-    gap: 8px;
-  }
-  .sfLux-heroActions a {
-    padding-inline: 10px;
-    letter-spacing: normal;
-  }
-}
-
-/* The whole photo at its own shape. */
-.sfLux-heroStage img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .sfLux-section {
   padding-block: clamp(32px, 4vw, 56px);
   background: #ffffff;
   color: #111315;
-}
-
-.sfLux-collabs {
-  background: #111315;
-  color: #ffffff;
 }
 
 .sfLux-sectionHead {
@@ -600,10 +523,6 @@
   gap: 16px;
 }
 
-.sfLux-collabsBody {
-  --reading-size: clamp(18px, 1.2vw, 22px);
-  line-height: 1.55;
-}
 @media (min-width: 1200px) {
   .sfLux-hero,
   .sfLux-section {

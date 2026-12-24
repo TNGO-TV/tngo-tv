@@ -11,7 +11,7 @@ export function CardRow({
   children,
 }: {
   label: string;
-  /** Cards side by side on a wide screen. A fraction leaves the next card partly in view. */
+  /** Whole cards side by side on a wide screen. A card is never left half in view. */
   columns: number;
   children: ReactNode;
 }) {
@@ -94,7 +94,7 @@ export function CardRow({
   };
 
   return (
-    <div className="cardRow" data-more={columns % 1 > 0 || undefined}>
+    <div className="cardRow">
       {ends.start && ends.end ? null : (
         <div className="cardRowArrows">
           {([-1, 1] as const).map((direction) => (

@@ -20,7 +20,7 @@ const TOPICS = [
     body: "For competitive shooters and creators. Tell us what you shoot and what you film.",
     cta: "Ask about Pro Squad",
     href: "/enquire?intent=creator",
-    photo: { name: "pro-squad", alt: "Two women aim rifles during a drill" },
+    photo: { name: "pro-squad", alt: "A competitor aims a rifle from the ground while a teammate watches through a spotting scope" },
   },
   {
     title: "Brands",
@@ -34,7 +34,7 @@ const TOPICS = [
     body: "Build a course for TNGO Academy and teach it under your own name.",
     cta: "Teach a course",
     href: "/enquire?intent=teaching",
-    photo: { name: "instructors", alt: "Two shooters fire pistols on an indoor range" },
+    photo: { name: "instructors", alt: "A man aims a rifle on an outdoor range while others watch" },
   },
 ] as const;
 
@@ -48,7 +48,8 @@ export default function ContactPage() {
           <Photo
             photo={{
               name: "contact-hero",
-              alt: "A bearded man in snow camouflage laughs in the snow",
+              alt: "Two hunters with packs look out over the hills, one pointing the way",
+              banner: true,
             }}
             sizes="100vw"
             eager

@@ -110,7 +110,11 @@ export default async function CreatorsPage() {
           lede="Post range days, builds, matches and hunts on your own TNGO channel, for people who shoot."
           media={
             <Photo
-              photo={{ name: "creators", alt: "Two shooters behind cover on an outdoor range" }}
+              photo={{
+                name: "creators",
+                alt: "A hunter with a rifle and pack climbs a rocky hillside above a dry valley",
+                banner: true,
+              }}
               sizes="100vw"
               eager
             />

@@ -17,7 +17,7 @@ export function AcademyChannelRow({
   banners?: Record<string, PublicAcademyBanner | undefined>;
 }) {
   return (
-    <CardRow label={label} columns={3.3}>
+    <CardRow label={label} columns={3}>
       {channels.map((channel) => {
         const banner = banners[channel.slug];
         return (
@@ -30,7 +30,7 @@ export function AcademyChannelRow({
                 ) : (
                   <Photo
                     photo={academyChannelPhoto(channel.slug)}
-                    sizes="(min-width: 900px) 30vw, 82vw"
+                    sizes="(min-width: 900px) 30vw, 100vw"
                   />
                 )}
               </span>

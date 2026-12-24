@@ -57,7 +57,8 @@ export function AcademyHomeView({
             <Photo
               photo={{
                 name: "academy-hero",
-                alt: "A shooter aims a rifle on an outdoor range while others watch",
+                alt: "An instructor and a student fire pistols side by side at an indoor range",
+                banner: true,
               }}
               sizes="100vw"
               eager

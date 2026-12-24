@@ -7,22 +7,24 @@ import { shopMoney } from "../../lib/domain/shop-money";
 import type { ShopStorefrontCms } from "../../lib/domain/shop-cms";
 import { findShopCollection } from "../../lib/domain/shop-state-journey";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
-import { OrderDelivery } from "./order-delivery";
+import { OrderJourney } from "./order-journey";
 import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
 import { CardRow } from "../ui/card-row";
-import { Photo, type PagePhoto } from "../ui/photo-page";
+import { Photo, PhotoHero, type PagePhoto } from "../ui/photo-page";
 import "./storefront.css";
 import "./store-luxury.css";
 
 /** The shop front's own photos. An image chosen in the shop editor takes their place. */
 const HERO_PHOTO: PagePhoto = {
   name: "shop-hero",
-  alt: "A hunter with a rifle on their pack looks through binoculars over green hills",
+  alt: "A hunter looks through binoculars toward snow-covered mountains, with a rifle on its bipod beside them",
+  banner: true,
 };
 const COLLABS_PHOTO: PagePhoto = {
-  name: "collabs-finish",
-  alt: "A rifle stock painted in black, copper and pale green",
+  name: "collabs-feature",
+  alt: "A bolt-action rifle with a green camouflage stock and a scope, standing on its bipod",
+  banner: true,
 };
 const DEPARTMENT_PHOTOS: Record<string, PagePhoto | undefined> = {
   rifle: { name: "dept-rifles", alt: "" },
@@ -249,7 +251,7 @@ export function StoreHomepage({
               <Link href="/shop/dealers" className="hover:underline">
                 Find a dealer
               </Link>
-              <Link href="/shop/ffl-guide" className="hover:underline">
+              <Link href="/shop/ffl-guide" className="sfLux-navGuide hover:underline">
                 How buying works
               </Link>
             </nav>
@@ -262,50 +264,42 @@ export function StoreHomepage({
               </Link>
             </div>
           </div>
-
-          <div className="sfLux-heroGrid" data-media="true">
-            <div className="sfLux-campaign">
-              <div>
-                {cms.hero.badgeText ? (
-                  <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
-                ) : null}
-                {cms.hero.kicker ? <p className="sfLux-heroKicker">{cms.hero.kicker}</p> : null}
-                <h1 className="sfLux-heroTitle">{cms.hero.headline}</h1>
-              </div>
-              <div>
-                <p className="sfLux-heroSub">{cms.hero.subheadline}</p>
-                <div className="sfLux-heroActions">
-                  <Link
-                    href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")}
-                    className="sfLux-btnDark"
-                  >
-                    {cms.hero.primaryCtaLabel}
-                  </Link>
-                  {cms.hero.secondaryCtaLabel ? (
-                    <Link
-                      href={safeStoreHref(
-                        cms.hero.secondaryCtaHref,
-                        "/shop/collections/tngo-collabs",
-                      )}
-                      className="sfLux-btnOutline"
-                    >
-                      {cms.hero.secondaryCtaLabel}
-                    </Link>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-            <div className="sfLux-heroStage">
-              {cms.hero.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={cms.hero.imageUrl} alt={cms.hero.imageAlt} />
-              ) : (
-                <Photo photo={HERO_PHOTO} sizes="(min-width: 1024px) 58vw, 100vw" eager />
-              )}
-            </div>
-          </div>
         </div>
       </header>
+      <PhotoHero
+        title={cms.hero.headline}
+        lede={cms.hero.subheadline}
+        media={
+          cms.hero.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cms.hero.imageUrl} alt={cms.hero.imageAlt} fetchPriority="high" />
+          ) : (
+            <Photo photo={HERO_PHOTO} sizes="100vw" eager />
+          )
+        }
+        before={
+          cms.hero.badgeText || cms.hero.kicker ? (
+            <div className="sfLux-heroTop">
+              {cms.hero.badgeText ? (
+                <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
+              ) : null}
+              {cms.hero.kicker ? <strong>{cms.hero.kicker}</strong> : null}
+            </div>
+          ) : null
+        }
+      >
+        <Link href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")} className="tv-btn-lime">
+          {cms.hero.primaryCtaLabel}
+        </Link>
+        {cms.hero.secondaryCtaLabel ? (
+          <Link
+            href={safeStoreHref(cms.hero.secondaryCtaHref, "/shop/collections/tngo-collabs")}
+            className="tv-btn-ghost photoHeroSecond"
+          >
+            {cms.hero.secondaryCtaLabel}
+          </Link>
+        ) : null}
+      </PhotoHero>
 
       {/* 3. SHOP BY DEPARTMENT */}
       {enabledDepartments.length > 0 ? (
@@ -319,7 +313,7 @@ export function StoreHomepage({
                 </Link>
               ) : null}
             </div>
-            <CardRow label="Departments" columns={3.3}>
+            <CardRow label="Departments" columns={3}>
               {enabledDepartments.map((dept) => {
                 const matchedCol = findShopCollection(dept.filterKey);
                 const isSelected =
@@ -352,7 +346,7 @@ export function StoreHomepage({
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={dept.imageUrl} alt="" loading="lazy" />
                           ) : photo ? (
-                            <Photo photo={photo} sizes="(min-width: 900px) 30vw, 82vw" />
+                            <Photo photo={photo} sizes="(min-width: 900px) 30vw, 100vw" />
                           ) : null}
                         </div>
                       ) : null}
@@ -412,44 +406,34 @@ export function StoreHomepage({
 
       {/* 5. TNGO COLLABS EDITORIAL SPOTLIGHT */}
       {cms.collabs.enabled ? (
-        <section id="collabs" className="sfLux-section sfLux-collabs">
-          <div className="tv-container">
-            <div className="sfLux-heroGrid" data-media="true">
-              <div>
-                {cms.collabs.eyebrow ? (
-                  <p className="text-xs font-bold text-[#C6D92C]">{cms.collabs.eyebrow}</p>
-                ) : null}
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                  {cms.collabs.headline}
-                </h2>
-                <p className="mt-4 max-w-xl sfLux-collabsBody text-[#FFFFFF]">{cms.collabs.body}</p>
-                {cms.collabs.tags.length > 0 ? (
-                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-                    {cms.collabs.tags.map((tag) => (
-                      <span key={tag} className="text-xs font-bold">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="mt-7">
-                  <Link href="/shop/collections/tngo-collabs" className="sfLux-btnDark">
-                    {cms.collabs.ctaLabel}
-                  </Link>
+        <div id="collabs">
+          <PhotoHero
+            heading="h2"
+            title={cms.collabs.headline}
+            lede={cms.collabs.body}
+            media={
+              cms.collabs.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cms.collabs.imageUrl} alt={cms.collabs.headline} loading="lazy" />
+              ) : (
+                <Photo photo={COLLABS_PHOTO} sizes="100vw" />
+              )
+            }
+            before={
+              cms.collabs.eyebrow || cms.collabs.tags.length > 0 ? (
+                <div className="sfLux-heroTop">
+                  {[cms.collabs.eyebrow, ...cms.collabs.tags].filter(Boolean).map((tag) => (
+                    <strong key={tag}>{tag}</strong>
+                  ))}
                 </div>
-              </div>
-
-              <div className="sfLux-heroStage">
-                {cms.collabs.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={cms.collabs.imageUrl} alt={cms.collabs.headline} loading="lazy" />
-                ) : (
-                  <Photo photo={COLLABS_PHOTO} sizes="(min-width: 1024px) 58vw, 100vw" />
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
+              ) : null
+            }
+          >
+            <Link href="/shop/collections/tngo-collabs" className="tv-btn-lime">
+              {cms.collabs.ctaLabel}
+            </Link>
+          </PhotoHero>
+        </div>
       ) : null}
 
       {/* 6. FULL SERVER-PAGINATED CATALOGUE */}
@@ -496,7 +480,7 @@ export function StoreHomepage({
         </div>
       </section>
 
-      <OrderDelivery />
+      <OrderJourney />
 
       {/* 8. TRUST STANDARDS */}
       <section className="tv-container storeStandards" aria-label="TNGO Store standards">
