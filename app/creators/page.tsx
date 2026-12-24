@@ -20,16 +20,16 @@ export const dynamic = "force-dynamic";
 
 const WORKFLOW_STEPS = [
   {
-    title: "Set up your channel",
-    body: "Join TNGO and pick a channel name.",
+    title: "Open your channel",
+    body: "Join TNGO, choose your channel name and finish creator sign-up.",
   },
   {
-    title: "Publish",
-    body: "Post Films, Stories and Flares from one studio.",
+    title: "Post your first film",
+    body: "Upload Films in widescreen, Stories in vertical video and Flares as photos, all from one studio.",
   },
   {
-    title: "Check the numbers",
-    body: "See your views, watch time and income.",
+    title: "Follow your views and income",
+    body: "Open Creator Studio any time to see what people watched and what you earned.",
   },
 ] as const;
 
@@ -107,7 +107,7 @@ export default async function CreatorsPage() {
       <main id="main-content" className="tv-surface tv-surface-light">
         <PhotoHero
           title="Make films for shooters"
-          lede="Training, builds, matches and hunts. You own everything you publish."
+          lede="Post range days, builds, matches and hunts on your own TNGO channel, for people who shoot."
           media={
             <Photo
               photo={{ name: "creators", alt: "Two shooters behind cover on an outdoor range" }}
@@ -127,7 +127,7 @@ export default async function CreatorsPage() {
         <section className="photoSection">
           <div className="tv-container">
             <PhotoSplit
-              title="Your channel, your films"
+              title="Your films stay yours"
               media={
                 <Photo
                   photo={{
@@ -138,9 +138,18 @@ export default async function CreatorsPage() {
                 />
               }
             >
-              <p>You own every film, Story and Flare you publish.</p>
-              <p>Your studio shows your views and income.</p>
-              <p>Gun content is welcome here.</p>
+              <p>
+                Publishing on TNGO does not transfer ownership. Every film, Story and Flare on your
+                channel still belongs to you.
+              </p>
+              <p>
+                Creator Studio shows your views, watch time and income, with a statement you can
+                check.
+              </p>
+              <p>
+                Live fire, gun builds and hunting are what our audience comes to watch, so film
+                them.
+              </p>
             </PhotoSplit>
           </div>
         </section>

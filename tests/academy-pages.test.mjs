@@ -109,7 +109,7 @@ test("a channel page links every other channel, filters with a plain form and li
   published = [];
   assert.match(
     await html(page.AcademyChannelPage({ slug: "firearms-101" })),
-    /No Firearms 101 courses yet\./,
+    /No Firearms 101 courses are published yet\./,
   );
   await assert.rejects(page.AcademyChannelPage({ slug: "missing" }), /NOT_FOUND/);
   assert.equal(page.academyChannelMetadata("gunsmith").title, "Gunsmith | TNGO Academy");

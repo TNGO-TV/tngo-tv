@@ -170,12 +170,12 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
     {
       number: "01",
       title: "Watch it in use",
-      body: "See the products on film in our brand channels before you buy.",
+      body: "Our brand channels show the products on the range before you spend a dollar.",
     },
     {
       number: "02",
-      title: "Firearms go through a dealer",
-      body: "You choose a licensed dealer. They run the background check and hand the firearm over.",
+      title: "Member prices",
+      body: "Sign in with your TNGO account and the store shows your member prices.",
     },
     {
       number: "03",

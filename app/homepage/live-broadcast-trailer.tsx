@@ -39,19 +39,19 @@ export const BROADCAST_TELEMETRY_PILLARS: ReadonlyArray<{
 const SPORTS_PAGE_TEXT: Record<TelemetryIconKind, { title: string; body: string }> = {
   biometrics: {
     title: "Heart rate",
-    body: "The shooter's heart rate and breathing, on screen through the shot.",
+    body: "See the shooter's pulse and breathing on screen as they settle in and press the trigger.",
   },
   "split-cam": {
     title: "Shooter and target",
-    body: "Both on screen at once, side by side.",
+    body: "Watch the shooter and the target side by side, so you see the shot and the hit together.",
   },
   "shot-tracer": {
     title: "Shot tracer",
-    body: "The bullet's path to the target, wind drift included.",
+    body: "Follow the bullet's path to the target and see how far the wind pushed it.",
   },
   "tv-sync": {
     title: "TV and phone",
-    body: "Stage times and standings on whichever screen you have.",
+    body: "Stage times and standings stay with you, on the TV or on your phone.",
   },
 };
 

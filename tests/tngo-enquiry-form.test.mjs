@@ -93,7 +93,7 @@ test("enquiry page validates initial intent and public CTAs preserve invited Stu
   assert.match(guide, /brand-channel-guide|BrandChannelGuide|Brand channel/);
 });
 
-test("the Enquire frame is the live form: five fields, the team consent and Send enquiry", async () => {
+test("the Enquire frame is the live form: five fields, the team consent and Send message", async () => {
   const footer = { bindFooter: () => {} };
   const { EnquireFrame } = await load("app/enquire/enquire-frame.tsx", {
     ...photoPage,
@@ -121,7 +121,7 @@ test("the Enquire frame is the live form: five fields, the team consent and Send
     /<input type="checkbox" form="tngo-enquiry" required="" name="consentConfirmed"/,
   );
   assert.equal(
-    (html.match(/<button type="submit" form="tngo-enquiry"[^>]*>Send enquiry<\/button>/g) ?? [])
+    (html.match(/<button type="submit" form="tngo-enquiry"[^>]*>Send message<\/button>/g) ?? [])
       .length,
     1,
   );

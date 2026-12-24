@@ -15,15 +15,15 @@ const FORM_ID = "tngo-enquiry";
 const PROCESS_STEPS = [
   {
     title: "Send your message",
-    body: "Add a link if you have something to show us.",
+    body: "Tell us what you want to do. If you have a film or a website to show us, add the link.",
   },
   {
     title: "Keep your reference number",
-    body: "It confirms we have your message. It is not a booking.",
+    body: "You get it as soon as your message is saved. It shows we have your message. It is not a booking.",
   },
   {
-    title: "We agree the details",
-    body: "Price, rights and dates are settled with you before anything starts.",
+    title: "Settle the terms with us",
+    body: "If we go ahead, we agree the price, rights and dates with you before any work starts.",
   },
 ] as const;
 
@@ -178,7 +178,7 @@ function EnquiryForm({
       <main id="main-content">
         <PhotoHero
           title="Contact TNGO"
-          lede="Tell us what you want to do and we will get back to you."
+          lede="Choose what you are writing about and tell us what you have in mind. We reply by email."
         />
         <div className="tv-container photoSection">
           <div className="enq-layout">
@@ -197,14 +197,14 @@ function EnquiryForm({
               <div className="flex flex-col gap-5">
                 <div className="enq-field">
                   <label htmlFor="enq-intent" className="enq-label">
-                    Enquiry type
+                    What is this about?
                   </label>
                   <select
                     id="enq-intent"
                     className="enq-select"
                     form={FORM_ID}
                     name="intent"
-                    aria-label="Enquiry type"
+                    aria-label="What is this about?"
                     value={intent}
                     disabled={busy}
                     onChange={(event) => {
@@ -277,7 +277,7 @@ function EnquiryForm({
 
                 <div className="enq-field">
                   <label htmlFor="enq-message" className="enq-label">
-                    Your idea
+                    Your message
                   </label>
                   <textarea
                     {...fieldValidation("enq-message", fieldErrors["enq-message"])}
@@ -290,7 +290,7 @@ function EnquiryForm({
                     name="message"
                     required
                     disabled={busy}
-                    placeholder="What would you like to do with TNGO?"
+                    placeholder="What do you want to do with TNGO?"
                     className="enq-textarea"
                   />
                   {fieldErrors["enq-message"] && (
@@ -338,7 +338,7 @@ function EnquiryForm({
                     className="tv-btn-lime"
                     disabled={busy || !available}
                   >
-                    {busy ? "Sending…" : "Send enquiry"}
+                    {busy ? "Sending…" : "Send message"}
                   </button>
                 </div>
               </div>

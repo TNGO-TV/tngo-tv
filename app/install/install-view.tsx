@@ -10,26 +10,26 @@ type InstallEvent = Event & {
 const STEPS = [
   {
     title: "iPhone and iPad",
-    body: "Open this site in Safari. Tap Share, then Add to Home Screen. If shown, turn on Open as Web App, then tap Add.",
+    body: "Open tngo.tv in Safari, tap Share, then Add to Home Screen. If you see Open as Web App, turn it on, then tap Add.",
   },
   {
     title: "Android",
-    body: "Open this site in Chrome. In the browser menu choose Install app or Add to Home screen. The wording depends on your browser.",
+    body: "Open tngo.tv in Chrome, open the menu, and tap Install app or Add to Home screen. The name depends on your browser.",
   },
   {
     title: "Computer",
-    body: "Use the install icon in Chrome or Edge’s address bar when available. Other browsers can use a bookmark.",
+    body: "In Chrome or Edge, click the install icon in the address bar. In any other browser, bookmark tngo.tv.",
   },
 ] as const;
 
 const GOOD_TO_KNOW = [
   {
-    title: "Without a connection",
-    body: "TNGO needs the internet to play films and lessons.",
+    title: "Watching films",
+    body: "Films and Academy lessons stream, so you need an internet connection to play them.",
   },
   {
-    title: "Updates",
-    body: "To update, close every TNGO tab and window, then open TNGO again.",
+    title: "Getting the latest version",
+    body: "Close every TNGO tab and window, then open TNGO again. It updates when it starts.",
   },
 ] as const;
 
@@ -86,7 +86,7 @@ export function InstallView() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="Install TNGO TV"
-        lede="Add TNGO TV to your home screen or desktop and open it like an app."
+        lede="Put TNGO on your phone, tablet or computer and open it from an icon, like any other app."
       >
         <button
           type="button"
@@ -108,7 +108,7 @@ export function InstallView() {
       </section>
       <section className="photoSection photoSection--raised">
         <div className="tv-container">
-          <h2>Good to know</h2>
+          <h2>Once it is installed</h2>
           <Facts items={GOOD_TO_KNOW} />
         </div>
       </section>

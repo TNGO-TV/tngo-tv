@@ -147,7 +147,7 @@ export async function AcademyChannelPage({
             </div>
           ) : (
             <div className="academyNoCourses">
-              <p>{`No ${channel.name} courses yet.`}</p>
+              <p>{`No ${channel.name} courses are published yet. If you teach this, send us your course.`}</p>
               <Link prefetch={false} href="/enquire?intent=teaching" className="tv-btn-lime">
                 Teach this subject
               </Link>
@@ -157,9 +157,9 @@ export async function AcademyChannelPage({
       </section>
       <section className="photoSection photoSection--raised" aria-labelledby="other-channels">
         <div className="tv-container">
-          <h2 id="other-channels">More from the Academy</h2>
+          <h2 id="other-channels">Other subjects</h2>
           <AcademyChannelRow
-            label="More from the Academy"
+            label="Other subjects"
             channels={academyChannels.filter((item) => item.slug !== channel.slug)}
           />
         </div>

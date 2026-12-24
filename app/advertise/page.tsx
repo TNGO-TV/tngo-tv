@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const PLACEMENTS = [
   {
     title: "Live broadcasts",
-    body: "Sponsor a match broadcast.",
+    body: "Sponsor a live match broadcast, in front of viewers who tuned in to watch the shooting.",
     cta: "Sponsor a broadcast",
     href: "/enquire?intent=advertising",
     photo: {
@@ -24,14 +24,14 @@ const PLACEMENTS = [
   },
   {
     title: "Homepage and news",
-    body: "Launch a product or sponsor news.",
+    body: "Launch a rifle, an optic or a new load on the TNGO homepage, or sponsor a section of TNGO News.",
     cta: "Book a placement",
     href: "/enquire?intent=advertising",
     photo: { name: "homepage-sponsor", alt: "A shooter aims a rifle in front of a burnt-out car" },
   },
   {
     title: "Brand channels",
-    body: "Put all of your films in one place.",
+    body: "Keep your films, product launches and manuals together on an official channel under your own name.",
     cta: "See brand channels",
     href: "/brands",
     photo: { name: "brand-channel", alt: "A kneeling shooter in camo aims a scoped rifle" },
@@ -45,7 +45,7 @@ export default function AdvertisePage() {
       <main id="main-content" className="tv-surface tv-surface-light">
         <PhotoHero
           title="Advertise on TNGO TV"
-          lede="Put your brand in front of people who shoot, hunt and buy gear."
+          lede="Put your brand in front of the people who shoot matches, hunt, and buy the gear to do it."
           media={
             <Photo
               photo={{ name: "chassis", alt: "A precision rifle in a chassis, set on a tripod" }}
@@ -55,24 +55,24 @@ export default function AdvertisePage() {
           }
         >
           <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-            Talk to advertising
+            Talk to us about advertising
           </Link>
           <Link prefetch={false} href="/brands" className="tv-btn-ghost photoHeroSecond">
-            See our brands
+            See brand channels
           </Link>
         </PhotoHero>
 
         <section className="photoSection">
           <div className="tv-container">
-            <h2>Sponsorship and advertising</h2>
-            <LinkCards cards={PLACEMENTS} label="Sponsorship and advertising" />
+            <h2>Ways to advertise</h2>
+            <LinkCards cards={PLACEMENTS} label="Ways to advertise" />
           </div>
         </section>
 
         <section className="photoSection photoSection--raised">
           <div className="tv-container">
             <PhotoSplit
-              title="Reach people who buy guns and gear"
+              title="We run firearms and ammunition ads"
               media={
                 <Photo
                   photo={{
@@ -83,12 +83,20 @@ export default function AdvertisePage() {
                 />
               }
             >
-              <p>Firearms, optics and ammo brands are welcome.</p>
-              <p>We report how often your ad and films played.</p>
-              <p>Paid content is marked as sponsored.</p>
+              <p>
+                Most of the big ad platforms turn away guns and ammunition. TNGO was built for
+                shooters, so we take both, along with optics, suppressors and outdoor gear.
+              </p>
+              <p>
+                When your campaign ends, we send you the numbers: how often your ad ran and how
+                often your films were played.
+              </p>
+              <p>
+                Every sponsored film and story is labeled, so viewers always know who paid for it.
+              </p>
               <div className="photoActions">
                 <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-                  Talk to advertising
+                  Talk to us about advertising
                 </Link>
               </div>
             </PhotoSplit>

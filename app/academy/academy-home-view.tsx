@@ -44,7 +44,7 @@ export function AcademyHomeView({
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="TNGO Academy"
-        lede="Courses in firearms, hunting, survival, fishing and the outdoors."
+        lede="Learn to shoot, hunt, fish and look after your firearms, in courses from working instructors."
         media={
           featureBanner ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -76,7 +76,7 @@ export function AcademyHomeView({
 
       <section className="photoSection">
         <div className="tv-container">
-          <h2>Channels</h2>
+          <h2>Subjects</h2>
           <AcademyChannelRow
             label="Academy channels"
             channels={academyChannels}
@@ -235,8 +235,9 @@ export function AcademyHomeView({
           <div>
             <h2>{courses.length > 0 ? "Teach on TNGO" : "Courses"}</h2>
             <p>
-              {courses.length > 0 ? "" : "No Academy courses yet. "}
-              Publish yours here.
+              {courses.length > 0
+                ? "Build your course once and teach it to shooters everywhere, under your own name."
+                : "No courses are published yet. If you teach shooting, hunting or gunsmithing, yours could be the first."}
             </p>
           </div>
           <div className="photoActions">

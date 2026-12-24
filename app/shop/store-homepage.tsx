@@ -7,9 +7,9 @@ import { shopMoney } from "../../lib/domain/shop-money";
 import type { ShopStorefrontCms } from "../../lib/domain/shop-cms";
 import { findShopCollection } from "../../lib/domain/shop-state-journey";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
+import { OrderDelivery } from "./order-delivery";
 import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
-import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
@@ -474,11 +474,10 @@ export function StoreHomepage({
         </div>
       </section>
 
-      {/* 7B. HOW AN ORDER REACHES YOU, BY STATE */}
-      <BuyerJourney defaultState="TX" showGuideLink={true} />
+      <OrderDelivery />
 
       {/* 8. TRUST STANDARDS */}
-      <section className="storeStandards" aria-label="TNGO Store standards">
+      <section className="tv-container storeStandards" aria-label="TNGO Store standards">
         {cms.standards.map((std) => (
           <div key={std.number} className="storeStandard">
             <strong>{std.title}</strong>

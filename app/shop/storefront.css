@@ -187,21 +187,13 @@
 .storeStandards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-bottom: 1px solid var(--st-line);
-  background: var(--st-white);
-  padding-inline: var(--page-gutter);
+  gap: 24px 32px;
+  padding-block: 8px 64px;
 }
 .storeStandard {
   display: grid;
+  align-content: start;
   gap: 6px;
-  padding: 22px 28px 22px 0;
-  border-right: 1px solid var(--st-line);
-}
-.storeStandard + .storeStandard {
-  padding-left: 28px;
-}
-.storeStandard:last-child {
-  border-right: 0;
 }
 .storeStandardNum {
   font-family: var(--body);
@@ -210,13 +202,13 @@
   color: var(--st-muted);
 }
 .storeStandard strong {
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--st-ink);
 }
 .storeStandard span {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--st-slate);
 }
@@ -766,17 +758,6 @@
   }
   .storeStandards {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .storeStandard,
-  .storeStandard + .storeStandard {
-    padding-left: 0;
-  }
-  .storeStandard {
-    border-right: 0;
-    border-bottom: 1px solid var(--st-line);
-  }
-  .storeStandard:last-child {
-    border-bottom: 0;
   }
 }
 @media (max-width: 820px) {

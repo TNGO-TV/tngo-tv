@@ -84,7 +84,7 @@ export function DiscoveryRail({ children }: { children?: ReactNode } = {}) {
       </label>
       <section className="sp-discovery">
         <h2>{query ? "Search results" : "Featured channels"}</h2>
-        <p>Follow the brands you like.</p>
+        <p>Follow brands and creators, and see their Flares as they post them.</p>
         <div className="sp-channelList">
           {visibleChannels.map((channel) => (
             <div className="sp-channel" key={channel.slug}>
@@ -125,7 +125,7 @@ export function DiscoveryRail({ children }: { children?: ReactNode } = {}) {
       </section>
       <section className="sp-discovery">
         <h2>On air & upcoming</h2>
-        <p>Live shows and channel Stories.</p>
+        <p>Watch live shows and the latest Stories from brand channels.</p>
         <SocialLink className="sp-broadcastLink" href="/watch">
           Open Watch <Icon size={20}>{ICONS.video}</Icon>
         </SocialLink>

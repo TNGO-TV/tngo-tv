@@ -30,7 +30,7 @@ export default async function BrandDirectoryPage() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="Brands"
-        lede="Films, launches and manuals, straight from the manufacturers."
+        lede="Watch the films, see the new products and find the manuals from the companies that make them."
       >
         <a href="/enquire?intent=brand" className="tv-btn-lime">
           Start a channel
@@ -106,9 +106,18 @@ export default async function BrandDirectoryPage() {
               />
             }
           >
-            <p>All of your films, walkthroughs and launches on one page, under your name.</p>
-            <p>Play the same films on your own product pages and see how often they are watched.</p>
-            <p>Upload it all yourself in Brand Studio. We check it before it goes live.</p>
+            <p>
+              Everything you make goes on one page under your own name: films, walkthroughs and
+              product launches.
+            </p>
+            <p>
+              Play your TNGO films on your own product pages too, and see how often each one is
+              watched.
+            </p>
+            <p>
+              You upload films, artwork and photo posts in Brand Studio. We review them before they
+              go live.
+            </p>
             <div className="photoActions">
               <a href="/enquire?intent=brand" className="tv-btn-lime">
                 Start a channel

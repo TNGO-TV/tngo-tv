@@ -287,16 +287,13 @@ a.photoCard:hover h3 {
   color: var(--color-tv-muted);
 }
 .factsNumber {
-  display: grid;
-  flex: 0 0 44px;
-  place-items: center;
-  height: 44px;
-  border-radius: 50%;
-  background: #c6d92c;
-  font-size: 20px;
+  flex: none;
+  min-width: 26px;
+  font-size: 44px;
   font-weight: 700;
-  line-height: 1;
-  color: #111315;
+  line-height: 0.75;
+  padding-top: 3px;
+  color: inherit;
 }
 @media (min-width: 900px) {
   .facts {

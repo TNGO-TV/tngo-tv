@@ -4,7 +4,9 @@ import { safeJsonLd } from "../../../lib/domain/safe-json-ld";
 import { SHOP_ORIGIN } from "../../../lib/domain/shop-seo";
 import { SHOP_COLLECTIONS } from "../../../lib/domain/shop-state-journey";
 import { ShopShell } from "../shop-shell";
-import { BuyerJourney } from "../buyer-journey";
+import { Facts, Photo } from "../../ui/photo-page";
+import { StatePickup } from "./state-pickup";
+import "../order-delivery.css";
 import "../shop-internal.css";
 
 export const metadata: Metadata = {
@@ -14,6 +16,21 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SHOP_ORIGIN}/shop/ffl-guide` },
   robots: { index: true, follow: true },
 };
+
+const STEPS = [
+  {
+    title: "Order online",
+    body: "Check out with your TNGO account and pick a licensed dealer near you.",
+  },
+  {
+    title: "We ship to your dealer",
+    body: "The firearm goes to the dealer you picked. It never ships to a home address.",
+  },
+  {
+    title: "Pick it up",
+    body: "Show your photo ID, fill out Form 4473 and complete the background check. Then take it home.",
+  },
+] as const;
 
 const BUYER_FAQS = [
   {
@@ -61,8 +78,8 @@ export default function ShopFflGuidePage() {
 
             <h1 className="si-h1">How buying works</h1>
             <p className="si-lede">
-              Gear ships to you. Firearms ship to a licensed dealer near you, who completes the
-              background check and handles the transfer.
+              Optics, gear and apparel ship to your door. Firearms ship to a licensed dealer near
+              you, who runs the background check and hands yours over.
             </p>
 
             <nav className="si-pillNav" aria-label="Browse store collections">
@@ -86,7 +103,37 @@ export default function ShopFflGuidePage() {
           </div>
         </header>
 
-        <BuyerJourney defaultState="TX" showGuideLink={false} />
+        <section className="si-section" aria-labelledby="buying-steps-heading">
+          <div className="tv-container">
+            <h2 id="buying-steps-heading" className="si-h1">
+              Buying a firearm
+            </h2>
+            <Facts items={STEPS} numbered />
+            <div className="photoActions">
+              <Link href="/shop/dealers" className="tv-btn-lime">
+                Find a dealer
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="si-section" aria-labelledby="state-pickup-heading">
+          <div className="tv-container odPickup">
+            <Photo
+              photo={{
+                name: "pickup-guide",
+                alt: "A hunter in camouflage lies behind a scoped rifle below a misty mountain",
+              }}
+              sizes="(min-width: 900px) 55vw, 100vw"
+            />
+            <div>
+              <h2 id="state-pickup-heading" className="si-h1">
+                Pickup in your state
+              </h2>
+              <StatePickup />
+            </div>
+          </div>
+        </section>
 
         <section className="si-section" aria-labelledby="ffl-faq-heading">
           <div className="tv-container">

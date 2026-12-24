@@ -1,23 +1,10 @@
 import React from "react";
-import {
-  academyChannelPath,
-  type AcademyChannelSlug,
-  type academyChannels,
-} from "../../../lib/domain/academy-layout";
+import { academyChannelPath, type academyChannels } from "../../../lib/domain/academy-layout";
 import type { PublicAcademyBanner } from "../../../lib/server/academy-banners";
 import { CardRow } from "../../ui/card-row";
 import { Photo } from "../../ui/photo-page";
 import Link from "../../visitor-navigation";
 import { academyChannelPhoto } from "./channel-photos";
-
-/** One short line for each card. The channel's own page carries the full description. */
-const CARD_LINES: Record<AcademyChannelSlug, string> = {
-  "firearms-101": "Safe handling, storage and cleaning.",
-  "skills-and-training": "Grip, recoil control and timed drills.",
-  gunsmith: "Maintenance, barrels and optics.",
-  "sport-shooting": "Rifle, pistol, 3-Gun and clays.",
-  "advanced-skills": "Wind calls, barricades and movement.",
-};
 
 /** The Academy's channels in one row that is swiped or dragged. */
 export function AcademyChannelRow({
@@ -48,7 +35,7 @@ export function AcademyChannelRow({
                 )}
               </span>
               <h3>{channel.name}</h3>
-              <p>{CARD_LINES[channel.slug]}</p>
+              <p>{channel.description}</p>
             </Link>
           </li>
         );

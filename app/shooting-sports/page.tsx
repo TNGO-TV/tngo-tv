@@ -45,7 +45,7 @@ export default async function ShootingSportsPage() {
       <AgeGateBoundary />
       <PhotoHero
         title="Shooting sports"
-        lede="Match films, news and the 2027 season calendar."
+        lede="Watch match films, read about the people who shoot them, and plan your 2027 season."
         aside={
           next ? (
             <>
