@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { localOrHttps, type HomeMediaRecord } from "../../lib/domain/home-editorial";
 import {
   showTime,
-  type ChannelFilm,
   type LiveShow,
   type PastShow,
   type ShowProgramme,
@@ -12,9 +12,6 @@ import {
 import { runningTime } from "../../lib/domain/running-time";
 import { TngoPlayer } from "../player/tngo-player";
 import Link from "../visitor-navigation";
-import { FilmViewerProvider } from "../watch/film-viewer";
-import { ChannelTitle, ShoppingChannel } from "./channel";
-import { FilmProducts } from "./product-card";
 import { ShowChat } from "./show-chat";
 import { ShowingNow, ShowProductCard } from "./show-product";
 import { ShowRow } from "./show-row";
@@ -23,19 +20,26 @@ import { ShowRow } from "./show-row";
 const ON_AIR_MS = 4_000;
 const BETWEEN_SHOWS_MS = 30_000;
 
-/** The whole channel. The show takes the picture while it is on air and the films run between
- * shows. A film that someone is watching is never cut off: the page offers the show instead. */
+export function isDirectVideoUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  return localOrHttps(trimmed) && /\.(?:mp4|webm|m4v)(?:\?.*)?$/i.test(trimmed);
+}
+
+/** The Live Shopping channel: on-air show stage with live shopping/chat, or the dedicated
+ * Zin.Zan explainer stage between shows, framed inside .tv-container with zero cropping. */
 export function LiveChannel({
   programme: first,
-  films,
+  explainer,
   signedIn,
+  hotspotsSlot,
 }: {
   programme: ShowProgramme;
-  films: ChannelFilm[];
+  explainer?: HomeMediaRecord;
   signedIn: boolean;
+  hotspotsSlot?: React.ReactNode;
 }) {
   const [programme, setProgramme] = useState(first);
-  const [watchingFilm, setWatchingFilm] = useState(false);
   const { live } = programme;
   const liveId = live?.id;
 
@@ -72,35 +76,16 @@ export function LiveChannel({
     };
   }, [refresh, liveId]);
 
-  const onFilm = useCallback(() => setWatchingFilm(true), []);
-  const onStage = live && !(watchingFilm && films.length > 0) ? live : null;
-  const others = onStage
-    ? onStage.products.filter((product) => product.id !== onStage.currentProductId)
+  const others = live
+    ? live.products.filter((product) => product.id !== live.currentProductId)
     : [];
 
   return (
     <>
-      {onStage ? (
-        <OnAir key={onStage.id} show={onStage} signedIn={signedIn} />
-      ) : films.length > 0 ? (
-        <FilmViewerProvider signedIn={signedIn}>
-          {live ? (
-            <div className="showStarted" role="status">
-              <strong>{live.title} is on now</strong>
-              <button type="button" className="tv-btn-lime" onClick={() => setWatchingFilm(false)}>
-                Watch the show
-              </button>
-            </div>
-          ) : null}
-          <ShoppingChannel films={films} onPlay={onFilm} />
-        </FilmViewerProvider>
+      {live ? (
+        <OnAir key={live.id} show={live} signedIn={signedIn} />
       ) : (
-        <div className="tv-container channelAlone">
-          <ChannelTitle />
-          <Link prefetch={false} href="/watch" className="tv-btn-lime">
-            Watch films
-          </Link>
-        </div>
+        <ExplainerStage explainer={explainer} nextShow={programme.schedule[0]} />
       )}
       {others.length > 0 ? (
         <ShowRow id="show-products" title="Also in this show">
@@ -112,9 +97,152 @@ export function LiveChannel({
         </ShowRow>
       ) : null}
       <Schedule shows={programme.schedule} />
-      <FilmProducts films={films} />
+      {hotspotsSlot ?? null}
       <PastShows shows={programme.past} />
     </>
+  );
+}
+
+/** Official TNGO · powered by Zin.Zan player skin bar directly below the 16:9 frame. */
+function LiveZinzanBar({ isLive = false }: { isLive?: boolean }) {
+  return (
+    <div className="liveZinzanBar" data-skin="zinzan">
+      <div className="liveZinzanBarBrand">
+        <Link prefetch={false} href="/" className="liveZinzanBarTngo" aria-label="TNGO TV">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/branding/tngo-icon-96.webp" alt="TNGO TV" width={51} height={96} />
+        </Link>
+        <span className="liveZinzanBarDivider" aria-hidden="true" />
+        <Link prefetch={false} href="/brands/zin-zan" className="liveZinzanBarPowered">
+          <span className="liveZinzanBarLabel">powered by</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/branding/zinzan-logo.webp" alt="Zin.Zan" width={463} height={96} />
+        </Link>
+      </div>
+      <span className="liveZinzanBarStatus">
+        {isLive ? <span className="liveZinzanBarDot" aria-hidden="true" /> : null}
+        {isLive ? "Live drop" : "Shoppable video"}
+      </span>
+    </div>
+  );
+}
+
+function ExplainerStage({
+  explainer,
+  nextShow,
+}: {
+  explainer?: HomeMediaRecord;
+  nextShow?: ShowSummary;
+}) {
+  const rawImage = explainer?.image?.trim() || "";
+  const explainerVideo = isDirectVideoUrl(rawImage) ? rawImage : undefined;
+  const explainerPoster =
+    rawImage && !explainerVideo && localOrHttps(rawImage) ? rawImage : undefined;
+
+  return (
+    <section className="liveStage" aria-label="Live Shopping">
+      <div className="tv-container">
+        <div className="liveStageGrid">
+          <div className="liveStageColumn">
+            <div className="liveStageFrame">
+              {explainer?.playbackEndpoint ? (
+                <TngoPlayer
+                  mode="film"
+                  title={explainer.title || "TNGO Live Shopping powered by Zin.Zan"}
+                  endpoint={explainer.playbackEndpoint}
+                  poster={explainerPoster}
+                  priorityPoster
+                />
+              ) : explainerVideo ? (
+                <video
+                  key={explainerVideo}
+                  src={explainerVideo}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={
+                    explainer?.alt || explainer?.title || "TNGO Live Shopping explainer film"
+                  }
+                  className="liveStageMedia"
+                />
+              ) : explainerPoster ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={explainerPoster}
+                  alt={
+                    explainer?.alt || explainer?.title || "TNGO Live Shopping powered by Zin.Zan"
+                  }
+                  width={explainer?.width || 1920}
+                  height={explainer?.height || 1080}
+                  className="liveStageMedia"
+                />
+              ) : (
+                <div className="liveStageSlate">
+                  <div className="liveStageSlateAccent" aria-hidden="true" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/branding/zinzan-logo.webp"
+                    alt="Zin.Zan"
+                    width={463}
+                    height={96}
+                    className="liveStageSlateLogo"
+                  />
+                  <h2 className="liveStageSlateHeading">
+                    Live Drops · Shoppable Video · Powered by Zin.Zan
+                  </h2>
+                  <p className="liveStageSlateCaption">
+                    Explainer film coming soon — watch live product drops, inspect every part on
+                    screen, and add straight to your bag.
+                  </p>
+                </div>
+              )}
+            </div>
+            <LiveZinzanBar />
+          </div>
+
+          <div className="liveStageRail">
+            <div className="liveStageAccent" aria-hidden="true" />
+            <header className="channelTitle">
+              <h1>Live Shopping</h1>
+              <p>
+                Live product drops and interactive shoppable video on TNGO, powered by Zin.Zan.
+                Watch makers break down rifles, optics and gear in real time and add straight to
+                your bag.
+              </p>
+            </header>
+
+            {nextShow ? (
+              <div className="liveStageNext">
+                <span className="liveStageNextLabel">Next live show</span>
+                <strong className="liveStageNextTitle">{nextShow.title}</strong>
+                <p className="liveStageNextMeta">
+                  <time dateTime={nextShow.startsAt}>{showTime(nextShow.startsAt)}</time>
+                  {" · "}
+                  {nextShow.brand}, with {nextShow.host}
+                </p>
+              </div>
+            ) : (
+              <p className="liveStageStatus">
+                No live drop is on air right now. Watch the explainer or browse live-ready gear in
+                the store while the next broadcast is scheduled.
+              </p>
+            )}
+
+            <div className="liveStageActions">
+              <Link prefetch={false} href="/shop" className="tv-btn-lime">
+                Shop the Store
+              </Link>
+              <Link prefetch={false} href="/brands/zin-zan" className="tv-btn-ghost">
+                Zin.Zan Channel
+              </Link>
+              <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-ghost">
+                Run a Brand Show
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -124,43 +252,51 @@ function OnAir({ show, signedIn }: { show: LiveShow; signedIn: boolean }) {
   const tabs = current ? (["shop", "chat"] as const) : (["chat"] as const);
   const open = current ? tab : "chat";
   return (
-    <section className="channelStage" aria-label="On air now">
-      <div className="showPicture">
-        <TngoPlayer
-          mode="live"
-          title={show.title}
-          endpoint={`/api/v1/live-shopping/shows/${encodeURIComponent(show.id)}/playback`}
-          poster={show.image}
-          priorityPoster
-        />
-        <span className="showLive">Live</span>
-      </div>
-      <div className="channelRail">
-        <header className="channelTitle">
-          <h1>{show.title}</h1>
-          <p>
-            {show.brand}, with {show.host}
-          </p>
-        </header>
-        {tabs.length > 1 ? (
-          <div className="showTabs" role="group" aria-label="Beside the show">
-            {tabs.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={open === name}
-                onClick={() => setTab(name)}
-              >
-                {name === "shop" ? "Shop" : "Chat"}
-              </button>
-            ))}
+    <section className="liveStage" aria-label="On air now">
+      <div className="tv-container">
+        <div className="liveStageGrid">
+          <div className="liveStageColumn">
+            <div className="liveStageFrame showPicture">
+              <TngoPlayer
+                mode="live"
+                title={show.title}
+                endpoint={`/api/v1/live-shopping/shows/${encodeURIComponent(show.id)}/playback`}
+                poster={show.image}
+                priorityPoster
+              />
+              <span className="showLive">Live</span>
+            </div>
+            <LiveZinzanBar isLive />
           </div>
-        ) : null}
-        {open === "shop" && current ? (
-          <ShowingNow product={current} />
-        ) : (
-          <ShowChat showId={show.id} messages={show.messages} signedIn={signedIn} />
-        )}
+          <div className="liveStageRail">
+            <div className="liveStageAccent" aria-hidden="true" />
+            <header className="channelTitle">
+              <h1>{show.title}</h1>
+              <p>
+                {show.brand}, with {show.host}
+              </p>
+            </header>
+            {tabs.length > 1 ? (
+              <div className="showTabs" role="group" aria-label="Beside the show">
+                {tabs.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={open === name}
+                    onClick={() => setTab(name)}
+                  >
+                    {name === "shop" ? "Shop" : "Chat"}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {open === "shop" && current ? (
+              <ShowingNow product={current} />
+            ) : (
+              <ShowChat showId={show.id} messages={show.messages} signedIn={signedIn} />
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

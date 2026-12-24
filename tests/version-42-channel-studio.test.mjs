@@ -256,6 +256,7 @@ test("Version 42 applies the complete chain, seeds the four verified brands, and
     const expectedSeededWorkspaces = [
       ...foundingBrands.map(([id]) => id),
       "channel_manufacturer_berger_bullets",
+      "channel_manufacturer_zin_zan",
     ].sort();
     assert.equal(
       workspaces.length,

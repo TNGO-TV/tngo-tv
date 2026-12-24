@@ -1,0 +1,405 @@
+.hotspotDesk .hotspotDeskNotice {
+  min-height: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111315;
+}
+
+.hotspotDeskSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.hotspotDeskCount {
+  color: #4a4f55;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hotspotDeskHint {
+  margin: 4px 0 0;
+  color: #4a4f55;
+  font-size: 14px;
+}
+
+.hotspotDeskEmpty {
+  margin: 0;
+  color: #4a4f55;
+  font-size: 15px;
+}
+
+.hotspotDeskSceneList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.hotspotDeskSceneRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #d5d9df;
+  background: #ffffff;
+}
+
+.hotspotDeskSceneRow--active {
+  border-color: #111315;
+  box-shadow: inset 3px 0 0 0 #c6d92c;
+}
+
+.hotspotDeskSceneSummary {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hotspotDeskSceneBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hotspotDeskBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background: #e6eaed;
+  color: #111315;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hotspotDeskBadge--live {
+  background: #111315;
+  color: #c6d92c;
+}
+
+.hotspotDeskSceneTitle {
+  color: #111315;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hotspotDeskSceneSub {
+  margin: 0;
+  color: #4a4f55;
+  font-size: 14px;
+}
+
+.hotspotDeskRowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.hotspotDeskBtnDark,
+.hotspotDeskBtnLime,
+.hotspotDeskBtnGhost {
+  min-height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hotspotDeskBtnDark {
+  border: 0;
+  background: #333333;
+  color: #ffffff;
+}
+
+.hotspotDeskBtnDark:hover {
+  background: #111315;
+}
+
+.hotspotDeskBtnLime {
+  border: 0;
+  background: #c6d92c;
+  color: #111315;
+}
+
+.hotspotDeskBtnLime:hover {
+  background: #111315;
+  color: #c6d92c;
+}
+
+.hotspotDeskBtnGhost {
+  border: 1px solid #333333;
+  background: #ffffff;
+  color: #111315;
+}
+
+.hotspotDeskBtnGhost:hover {
+  background: #111315;
+  color: #ffffff;
+}
+
+.hotspotDeskBtnDark:disabled,
+.hotspotDeskBtnLime:disabled,
+.hotspotDeskBtnGhost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.hotspotDeskAuthor {
+  display: grid;
+  gap: 20px;
+}
+
+.hotspotDeskWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.hotspotDeskCanvasCol {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.hotspotDeskCanvasToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hotspotDeskUploadLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111315;
+}
+
+.hotspotDeskStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #111315;
+  border: 2px solid #111315;
+  cursor: crosshair;
+  overflow: hidden;
+  user-select: none;
+}
+
+.hotspotDeskStage--reposition {
+  border-color: #c6d92c;
+  cursor: copy;
+}
+
+.hotspotDeskStageImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.hotspotDeskCanvasPin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid #111315;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hotspotDeskCanvasPin--selected {
+  background: #c6d92c;
+  color: #111315;
+  transform: translate(-50%, -50%) scale(1.14);
+  z-index: 10;
+}
+
+.hotspotDeskNoPhoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 24px;
+  border: 1px dashed #626870;
+  background: #f6f7f8;
+  color: #4a4f55;
+  text-align: center;
+}
+
+.hotspotDeskPinPanel {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #d5d9df;
+  background: #ffffff;
+}
+
+.hotspotDeskPanelHead h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111315;
+}
+
+.hotspotDeskPinList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.hotspotDeskPinItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d5d9df;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hotspotDeskPinItem--active {
+  border-color: #111315;
+  background: #c6d92c;
+}
+
+.hotspotDeskPinNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #111315;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.hotspotDeskPinItemText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hotspotDeskPinItemText strong {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hotspotDeskPinItemText span {
+  font-size: 14px;
+  color: #4a4f55;
+}
+
+.hotspotDeskInspector {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #d5d9df;
+}
+
+.hotspotDeskInspector h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111315;
+}
+
+.hotspotDeskCoords {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hotspotDeskInspectorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hotspotDeskMetaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hotspotDeskField {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111315;
+}
+
+.hotspotDeskField--wide {
+  grid-column: 1 / -1;
+}
+
+.hotspotDeskField input[type="text"],
+.hotspotDeskField input[type="number"],
+.hotspotDeskField select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #333333;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.hotspotDeskField input[type="range"] {
+  width: 100%;
+  accent-color: #111315;
+}
+
+.hotspotDeskCreateForm {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .hotspotDeskWorkspace {
+    grid-template-columns: 1fr;
+  }
+
+  .hotspotDeskMetaGrid {
+    grid-template-columns: 1fr;
+  }
+}

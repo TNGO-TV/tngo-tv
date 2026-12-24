@@ -13,6 +13,8 @@ import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
 import { FilmProducts } from "../live-shopping/product-card";
 import type { ChannelFilm } from "../../lib/domain/live-shopping";
+import type { PublicHotspotScene } from "../../lib/domain/shop-hotspots";
+import { ShopHotspots } from "../components/shop-hotspots";
 import { CardRow } from "../ui/card-row";
 import { Photo, PhotoHero, type PagePhoto } from "../ui/photo-page";
 import "./storefront.css";
@@ -161,6 +163,7 @@ export function StoreHomepage({
   showMakers = false,
   makers = [],
   films = [],
+  hotspotScenes = [],
 }: {
   cms: ShopStorefrontCms;
   products: StorefrontProduct[];
@@ -174,6 +177,8 @@ export function StoreHomepage({
   makers?: StoreMaker[];
   /** Films whose products Zin.Zan follows. */
   films?: ChannelFilm[];
+  /** Published Shop-the-Build interactive hotspot scenes. */
+  hotspotScenes?: PublicHotspotScene[];
 }) {
   const router = useRouter();
   const [quickViewProduct, setQuickViewProduct] = useState<StorefrontProduct | null>(null);
@@ -478,6 +483,10 @@ export function StoreHomepage({
           ) : null}
         </div>
       </section>
+
+      {isDefaultFirstPage && hotspotScenes.length > 0 ? (
+        <ShopHotspots scenes={hotspotScenes} />
+      ) : null}
 
       <OrderJourney />
 

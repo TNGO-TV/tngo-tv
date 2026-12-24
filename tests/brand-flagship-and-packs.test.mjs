@@ -83,6 +83,14 @@ test("Brand Onboarding Pack creates D1 record, caps featured products at 4, stor
   assert.equal(berger.bannerUrl, "/branding/channels/berger-bullets/hero.webp");
   assert.equal(berger.logoUrl, "/branding/channels/berger-bullets/logo.webp");
   assert.equal(berger.markUrl, "/branding/channels/berger-bullets/logo.webp");
+  const zinzan = list.find((item) => item.id === "pack_zin_zan");
+  assert.ok(zinzan);
+  assert.equal(zinzan.slug, "zin-zan");
+  assert.equal(zinzan.brandName, "Zin.Zan");
+  assert.equal(zinzan.status, "published");
+  assert.equal(zinzan.bannerUrl, "/branding/channels/zin-zan/hero.webp");
+  assert.equal(zinzan.logoUrl, "/branding/zinzan-logo.webp");
+  assert.equal(zinzan.markUrl, "/branding/zinzan-logo.webp");
   const found = list.find((item) => item.id === created.id);
   assert.ok(found);
   // Strictly capped at 4 featured products

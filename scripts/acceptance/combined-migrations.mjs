@@ -582,30 +582,35 @@ export async function rehearseCombinedInvitationMigrations() {
       "gunsmith",
       "skills-and-training",
       "sport-shooting",
+      "zin-zan",
     ]);
+    const seededManufacturerSlugs = new Set(["berger-bullets", "zin-zan"]);
     for (const row of addedChannels) {
       assert.equal(row.organization_id, "org_tngo");
-      assert.equal(row.channel_type, row.slug === "berger-bullets" ? "manufacturer" : "platform");
+      assert.equal(
+        row.channel_type,
+        seededManufacturerSlugs.has(row.slug) ? "manufacturer" : "platform",
+      );
       assert.equal(row.publishing_status, "active");
     }
     after.channels = after.channels.filter((row) => before.channels.includes(row));
     const addedWorkspaces = after.channel_studio_workspaces
       .filter((row) => !before.channel_studio_workspaces.includes(row))
       .map((row) => JSON.parse(row));
-    assert.deepEqual(
-      addedWorkspaces.map((row) => row.channel_id),
-      ["channel_manufacturer_berger_bullets"],
-    );
+    assert.deepEqual(addedWorkspaces.map((row) => row.channel_id).sort(), [
+      "channel_manufacturer_berger_bullets",
+      "channel_manufacturer_zin_zan",
+    ]);
     after.channel_studio_workspaces = after.channel_studio_workspaces.filter((row) =>
       before.channel_studio_workspaces.includes(row),
     );
     const addedDisclosures = after.channel_relationship_disclosures
       .filter((row) => !before.channel_relationship_disclosures.includes(row))
       .map((row) => JSON.parse(row));
-    assert.deepEqual(
-      addedDisclosures.map((row) => row.id),
-      ["authorship_berger-bullets_v1"],
-    );
+    assert.deepEqual(addedDisclosures.map((row) => row.id).sort(), [
+      "authorship_berger-bullets_v1",
+      "authorship_zin-zan_v1",
+    ]);
     after.channel_relationship_disclosures = after.channel_relationship_disclosures.filter((row) =>
       before.channel_relationship_disclosures.includes(row),
     );

@@ -109,6 +109,12 @@ test("Version 34 keeps every founding brand visible with polished, versioned aut
       version: 1,
       status: "active",
     },
+    {
+      slug: "zin-zan",
+      disclosureText: "Official Zin.Zan channel on TNGO.TV.",
+      version: 1,
+      status: "active",
+    },
   ]);
 
   const [config, hardyPage] = await Promise.all([
