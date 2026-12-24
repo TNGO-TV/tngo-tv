@@ -8,22 +8,22 @@ import {
   resolveTngoEnquiryRoute,
   type TngoEnquiryIntent,
 } from "../../lib/domain/tngo-enquiries";
-import { PhotoHero, PointList } from "../ui/photo-page";
+import { Facts, PhotoHero } from "../ui/photo-page";
 
 const FORM_ID = "tngo-enquiry";
 
 const PROCESS_STEPS = [
   {
-    title: "Send us the outline",
-    body: "Say what you have in mind and add a link if there is something to see.",
+    title: "Send your message",
+    body: "Tell us what you want to do. If you have a film or a website to show us, add the link.",
   },
   {
-    title: "Keep your reference number",
-    body: "It shows we have your message. It is not a booking or an agreement.",
+    title: "Get a reference number",
+    body: "It shows on this page once your message is saved. Quote it if you write to us again.",
   },
   {
-    title: "We agree the details",
-    body: "Rights, price and publishing are agreed with you separately, before anything goes ahead.",
+    title: "Hear back from us",
+    body: "We reply by email. Nothing is booked until you and TNGO agree the price, rights and dates.",
   },
 ] as const;
 
@@ -178,7 +178,7 @@ function EnquiryForm({
       <main id="main-content">
         <PhotoHero
           title="Contact TNGO"
-          lede="Advertising, brand channels, creator films or teaching. You will get a reference number when you send this."
+          lede="Choose what you are writing about and tell us what you have in mind. We reply by email."
         />
         <div className="tv-container photoSection">
           <div className="enq-layout">
@@ -197,14 +197,14 @@ function EnquiryForm({
               <div className="flex flex-col gap-5">
                 <div className="enq-field">
                   <label htmlFor="enq-intent" className="enq-label">
-                    Enquiry type
+                    What is this about?
                   </label>
                   <select
                     id="enq-intent"
                     className="enq-select"
                     form={FORM_ID}
                     name="intent"
-                    aria-label="Enquiry type"
+                    aria-label="What is this about?"
                     value={intent}
                     disabled={busy}
                     onChange={(event) => {
@@ -277,7 +277,7 @@ function EnquiryForm({
 
                 <div className="enq-field">
                   <label htmlFor="enq-message" className="enq-label">
-                    Your idea
+                    Your message
                   </label>
                   <textarea
                     {...fieldValidation("enq-message", fieldErrors["enq-message"])}
@@ -290,7 +290,7 @@ function EnquiryForm({
                     name="message"
                     required
                     disabled={busy}
-                    placeholder="What would you like to do with TNGO?"
+                    placeholder="What do you want to do with TNGO?"
                     className="enq-textarea"
                   />
                   {fieldErrors["enq-message"] && (
@@ -338,7 +338,7 @@ function EnquiryForm({
                     className="tv-btn-lime"
                     disabled={busy || !available}
                   >
-                    {busy ? "Sending…" : "Send enquiry"}
+                    {busy ? "Sending…" : "Send message"}
                   </button>
                 </div>
               </div>
@@ -346,7 +346,7 @@ function EnquiryForm({
 
             <aside className="enq-next">
               <h2>What happens next</h2>
-              <PointList points={PROCESS_STEPS} numbered stacked />
+              <Facts items={PROCESS_STEPS} numbered stacked />
             </aside>
           </div>
         </div>

@@ -9,7 +9,7 @@ import {
 } from "../../lib/server/creator-home";
 import { AgeGateBoundary } from "../age-gate";
 import Link from "../visitor-navigation";
-import { Photo, PhotoHero, PointList } from "../ui/photo-page";
+import { Facts, Photo, PhotoHero, PhotoSplit } from "../ui/photo-page";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/creators" },
@@ -18,33 +18,18 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const CREATOR_PILLARS = [
-  {
-    title: "You keep your work",
-    body: "Publishing on TNGO does not transfer ownership of your films, Stories or Flares.",
-  },
-  {
-    title: "You can see what you earned",
-    body: "Views and income are listed in your studio, with statements you can check.",
-  },
-  {
-    title: "Firearms are the point",
-    body: "TNGO is for match shooters, builders, instructors and hunters. Gun content belongs here.",
-  },
-] as const;
-
 const WORKFLOW_STEPS = [
   {
-    title: "Set up your channel",
+    title: "Open your channel",
     body: "Join TNGO, choose your channel name and finish creator sign-up.",
   },
   {
-    title: "Publish",
-    body: "Post Films in widescreen, Stories in vertical video and Flares as photos, all from one studio.",
+    title: "Post your first film",
+    body: "Upload Films in widescreen, Stories in vertical video and Flares as photos, all from one studio.",
   },
   {
-    title: "Check the numbers",
-    body: "Your studio shows views, watch time and income statements.",
+    title: "Follow your views and income",
+    body: "Open Creator Studio any time to see what people watched and what you earned.",
   },
 ] as const;
 
@@ -119,13 +104,17 @@ export default async function CreatorsPage() {
   return (
     <>
       <AgeGateBoundary />
-      <main id="main-content" className="tv-surface">
+      <main id="main-content" className="tv-surface tv-surface-light">
         <PhotoHero
           title="Make films for shooters"
-          lede="Publish training, builds, match footage and hunting films on TNGO. You keep ownership of everything you make."
+          lede="Post range days, builds, matches and hunts on your own TNGO channel, for people who shoot."
           media={
             <Photo
-              photo={{ name: "creators", alt: "Two shooters behind cover on an outdoor range" }}
+              photo={{
+                name: "creators",
+                alt: "A hunter with a rifle and pack climbs a rocky hillside above a dry valley",
+                banner: true,
+              }}
               sizes="100vw"
               eager
             />
@@ -139,12 +128,30 @@ export default async function CreatorsPage() {
           </Link>
         </PhotoHero>
 
-        <section className="photoSection">
-          <div className="tv-container">
-            <h2>What you get</h2>
-            <PointList points={CREATOR_PILLARS} />
-          </div>
-        </section>
+        <PhotoSplit
+          title="Your films stay yours"
+          media={
+            <Photo
+              photo={{
+                name: "creator-channel",
+                alt: "A bearded man in ear protection fires a pistol, brass in the air",
+              }}
+              sizes="(min-width: 1280px) 54vw, 100vw"
+            />
+          }
+        >
+          <p>
+            Publishing on TNGO does not transfer ownership. Every film, Story and Flare on your
+            channel still belongs to you.
+          </p>
+          <p>
+            Creator Studio shows your views, watch time and income, with a statement you can check.
+          </p>
+          <p>
+            Live fire, gun builds and hunting are all welcome here. That is what our audience comes
+            to watch.
+          </p>
+        </PhotoSplit>
 
         {/* Published rows; a row with nothing in it is not drawn. */}
         <CreatorMediaRow
@@ -180,7 +187,7 @@ export default async function CreatorsPage() {
         <section className="photoSection photoSection--raised">
           <div className="tv-container">
             <h2>How it works</h2>
-            <PointList points={WORKFLOW_STEPS} numbered />
+            <Facts items={WORKFLOW_STEPS} numbered />
             <div className="photoActions">
               <Link prefetch={false} href={CREATOR_SIGN_UP_PATH} className="tv-btn-lime">
                 Start your channel

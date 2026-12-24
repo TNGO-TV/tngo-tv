@@ -571,7 +571,7 @@ test("Brand directory includes every signed brand destination and its real logo"
     brandChannelFixture("proof-research"),
   ]);
   assert.doesNotMatch(html, /href="\/brands\/proof-research"/);
-  assert.match(html, /For manufacturers/);
+  assert.match(html, /Run your own channel/);
   for (const brand of launchManufacturerChannels)
     assert.ok(html.includes('href="' + brand.channelPath + '"'));
   // Each signed brand is listed once.
@@ -837,7 +837,7 @@ test("Shooting Sports is a kit page with valid local destinations and live calen
   const html = renderToStaticMarkup(await Page());
   await checkLocalDestinations(html);
   assert.match(html, /<h1[^>]*>Shooting sports</);
-  assert.match(html, /Match coverage/);
+  assert.match(html, /Upcoming matches/);
   assert.match(html, /National Precision Match/);
   assert.match(html, /Finals recap from the line/);
   assert.doesNotMatch(html, /<video|<iframe|data-figma/);

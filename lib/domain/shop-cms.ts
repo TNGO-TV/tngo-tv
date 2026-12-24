@@ -81,7 +81,7 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
   },
   hero: {
     kicker: "",
-    headline: "Rifles, optics and range gear.",
+    headline: "Firearms, Optics and All the Gear",
     subheadline:
       "Explore firearms, optics, range gear and apparel from the brands you watch on TNGO. Firearms ship to the licensed dealer you select.",
     primaryCtaLabel: "See departments",
@@ -169,13 +169,13 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
   standards: [
     {
       number: "01",
-      title: "See it on film first",
-      body: "Brand channels on TNGO carry films from the companies that make the products.",
+      title: "Watch it in use",
+      body: "Our brand channels show the products on the range before you spend a dollar.",
     },
     {
       number: "02",
-      title: "Firearms go through a dealer",
-      body: "You choose a licensed dealer. They run the background check and hand the firearm over.",
+      title: "Member prices",
+      body: "Sign in with your TNGO account and the store shows your member prices.",
     },
     {
       number: "03",

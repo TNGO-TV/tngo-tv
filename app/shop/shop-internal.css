@@ -87,8 +87,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid #e5e7eb;
 }
 
 .si-pill {
@@ -199,4 +197,27 @@
   font-weight: 700;
   text-decoration: none;
   flex-shrink: 0;
+}
+
+/* How buying works uses the shared facts and buttons on the store's own grey. */
+.si-section {
+  --color-tv-muted: #4a4f55;
+}
+@media (min-width: 1200px) {
+  .si-section {
+    --reading-size: 19px;
+    --control-size: 17px;
+  }
+  .si-lede {
+    --reading-size: 22px;
+  }
+  .si-faqTitle {
+    font-size: 22px;
+  }
+  .si-faqBody {
+    --reading-size: 19px;
+  }
+  .si-pill {
+    font-size: 16px;
+  }
 }

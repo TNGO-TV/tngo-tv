@@ -9,7 +9,7 @@
   font-size: 14px;
   line-height: 1.5;
   color: #ffffff;
-  background: #0e1012;
+  background: #333333;
 }
 .legalFooter {
   width: 100%;
@@ -23,7 +23,7 @@
 .legalFooterInner {
   max-width: 1360px;
   margin-inline: auto;
-  padding: 36px 32px 28px;
+  padding: 48px 32px 40px;
 }
 .legalFooterTop {
   display: flex;
@@ -46,9 +46,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 8%;
-  margin-block: 28px;
-  padding-block: 32px;
-  border-block: 1px solid #333;
+  margin-block: 40px;
   font-size: 16px;
 }
 .legalFooterDetails h2 {
@@ -130,5 +128,15 @@
   .siteFooterHelp,
   .legalFooter {
     display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .legalFooter {
+    --reading-size: 18px;
+    font-size: 18px;
+  }
+  .legalFooterTop:first-child nav,
+  .legalFooterDetails {
+    font-size: 18px;
   }
 }

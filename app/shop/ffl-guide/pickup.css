@@ -1,0 +1,46 @@
+/* How buying works: the steps, then pickup rules for the buyer's own state. */
+.odPickup label {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  max-width: 340px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.odPickup select {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #4a4f55;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 16px;
+}
+.odPickup p {
+  text-wrap: pretty;
+  --reading-size: 17px;
+  margin: 16px 0 0;
+  max-width: 60ch;
+  line-height: 1.5;
+  color: #4a4f55;
+}
+.odPickup h3 {
+  margin: 16px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.odPickup ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #4a4f55;
+}
+@media (min-width: 1600px) {
+  .odPickup p {
+    --reading-size: 20px;
+  }
+}

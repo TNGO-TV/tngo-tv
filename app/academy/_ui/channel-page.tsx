@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { academyChannelBySlug, academyChannelPath } from "../../../lib/domain/academy-layout";
+import {
+  academyChannelBySlug,
+  academyChannelPath,
+  academyChannels,
+} from "../../../lib/domain/academy-layout";
 import { filterAcademyCourses, type CourseFilters } from "../../../lib/domain/academy-catalogue";
 import { listPublishedAcademyCourses } from "../../../lib/server/academy-source";
 import Link from "../../visitor-navigation";
@@ -8,6 +12,7 @@ import { humanize } from "../academy-components";
 import { CourseGrid } from "./course-card";
 import { Photo, PhotoHero } from "../../ui/photo-page";
 import { academyChannelPhoto } from "./channel-photos";
+import { AcademyChannelRow } from "./channel-row";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -75,6 +80,7 @@ export async function AcademyChannelPage({
       </select>
     </label>
   );
+  const photo = academyChannelPhoto(channel.slug);
   return (
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
@@ -94,7 +100,8 @@ export async function AcademyChannelPage({
             </ol>
           </nav>
         }
-        media={<Photo photo={academyChannelPhoto(channel.slug)} sizes="100vw" eager />}
+        media={<Photo photo={photo} sizes="100vw" eager />}
+        copyRight={photo.copyRight}
       />
       <section className="photoSection" aria-labelledby="channel-courses">
         <div className="tv-container">
@@ -103,7 +110,7 @@ export async function AcademyChannelPage({
               <h2 id="channel-courses" className="tv-h2">
                 {all.length
                   ? `${courses.length} ${courses.length === 1 ? "course" : "courses"}`
-                  : "Courses"}
+                  : "Teach on TNGO"}
               </h2>
             </div>
             {all.length ? (
@@ -141,13 +148,24 @@ export async function AcademyChannelPage({
               />
             </div>
           ) : (
-            <div className="academyNoCourses grid justify-items-start gap-4">
-              <p>{`No courses are published in ${channel.name} yet.`}</p>
+            <div className="academyNoCourses">
+              <p>
+                Build your course once and teach it to shooters everywhere, under your own name.
+              </p>
               <Link prefetch={false} href="/enquire?intent=teaching" className="tv-btn-lime">
-                Teach this subject
+                Teach a course
               </Link>
             </div>
           )}
+        </div>
+      </section>
+      <section className="photoSection photoSection--raised" aria-labelledby="other-channels">
+        <div className="tv-container">
+          <h2 id="other-channels">Other subjects</h2>
+          <AcademyChannelRow
+            label="Other subjects"
+            channels={academyChannels.filter((item) => item.slug !== channel.slug)}
+          />
         </div>
       </section>
     </main>

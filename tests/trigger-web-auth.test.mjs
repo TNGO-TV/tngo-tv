@@ -496,13 +496,22 @@ test("Durable Object transaction is single-use across instances and expires with
   const f = await fixture(),
     flow = await f.login();
   const pair = await Promise.all([f.callback(flow), f.callback(flow)]);
-  assert.deepEqual(pair.map((r) => r.status).sort(), [303, 400]);
+  // Only one of the two may sign in. The other is refused, or, when it arrives after the first has
+  // used up the flow, is sent to start its own sign-in.
+  const signedIn = pair.filter((r) =>
+    r.headers.get("set-cookie")?.includes("__Host-tngo-session="),
+  );
+  assert.equal(signedIn.length, 1);
+  const other = pair.find((r) => r !== signedIn[0]);
+  if (other.status !== 400) {
+    assert.equal(other.status, 303);
+    assert.ok(other.headers.get("location").startsWith(issuer + "/authorize"));
+  }
   for (const o of f.objects.values())
     for (const [k, v] of o.values) o.values.set(k, { ...v, expiresAt: Date.now() - 1 });
-  const success = pair.find((r) => r.status === 303);
   assert.equal(
     await f.mod.readTriggerWebSession(
-      f.request("/account", { cookie: sessionCookie(success) }),
+      f.request("/account", { cookie: sessionCookie(signedIn[0]) }),
       f.env,
     ),
     null,

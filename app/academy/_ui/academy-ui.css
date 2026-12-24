@@ -9,12 +9,12 @@ html {
    Media standard: films 16:9, Stories 9:16, Flares 4:5; media fills its tile. */
 .taNav {
   background: var(--deep);
-  border-bottom: 1px solid var(--border);
   box-sizing: border-box;
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  padding: 0 var(--page-gutter);
+  /* In line with .tv-container under it. */
+  padding: 0 max(32px, calc(50% - 648px));
   scrollbar-width: none;
 }
 .taNav::-webkit-scrollbar {
@@ -45,6 +45,7 @@ html {
 .taNav .isTeach {
   color: var(--accent);
   margin-left: auto;
+  padding-right: 0;
 }
 @media (max-width: 600px) {
   .taNav .isTeach {

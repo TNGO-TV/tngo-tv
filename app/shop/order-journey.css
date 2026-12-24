@@ -1,0 +1,344 @@
+/* The order's journey: a 16:9 stage of whole photos that slides like a tracking camera, with the
+   order riding on top of it. On a phone the order sits under the picture, so it hides nothing. */
+.ojSection {
+  padding-block: 56px;
+  background: #ffffff;
+  color: #111315;
+}
+.ojHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.ojHead h2 {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.ojRoutes {
+  display: flex;
+  gap: 8px;
+}
+.ojRoutes button {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #f6f7f8;
+  color: #111315;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ojRoutes button[aria-pressed="true"] {
+  background: #111315;
+  color: #ffffff;
+}
+.ojRoutes .ojPlay {
+  min-width: 84px;
+  margin-left: 8px;
+  background: #c6d92c;
+}
+.ojSection button:focus-visible {
+  outline: 3px solid #111315;
+  outline-offset: 3px;
+}
+.ojStage {
+  position: relative;
+  margin-top: 28px;
+  background: #111315;
+}
+.ojView {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.ojTrack {
+  display: flex;
+  height: 100%;
+}
+.ojScene {
+  flex: 0 0 100%;
+}
+.ojScene > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The map keeps its own shape and stands at the right of the stage. */
+.ojMap {
+  position: relative;
+  width: 86%;
+  margin: 1.5% 1% 0 auto;
+}
+.ojMap > img,
+.ojMap > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ojMap > svg {
+  position: absolute;
+  inset: 0;
+  fill: #c6d92c;
+}
+.ojParcel {
+  position: absolute;
+  left: var(--to-x);
+  top: var(--to-y);
+  width: 19%;
+  background: #ffffff;
+  color: #111315;
+  text-align: center;
+  transform: translate(-50%, -100%);
+}
+.ojParcel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid #ffffff;
+}
+.ojParcel span {
+  display: block;
+  padding: 2px 4px 5px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ojOrder {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 132px;
+  padding: 14px;
+  background: #111315;
+  color: #ffffff;
+}
+.ojOrder img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ojOrder span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.ojOrder strong {
+  display: block;
+  margin-block: 2px 4px;
+  color: #c6d92c;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.ojOrder ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.ojOrder li::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 11px;
+  margin: 0 9px 1px 3px;
+  border: solid #c6d92c;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.ojSteps {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ojSteps button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 16px 18px;
+  border: 0;
+  background: #f6f7f8;
+  color: #111315;
+  text-align: left;
+  cursor: pointer;
+}
+.ojSteps strong {
+  display: block;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.ojSteps span {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.ojSteps button[aria-current="step"] {
+  background: #111315;
+  color: #ffffff;
+}
+.ojLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+@media (max-width: 599px) {
+  .ojRoutes {
+    width: 100%;
+  }
+  .ojRoutes button {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .ojRoutes .ojPlay {
+    min-width: 72px;
+    margin-left: 0;
+  }
+  .ojStage {
+    margin-inline: calc(50% - 50vw);
+  }
+  .ojOrder {
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+  .ojParcel {
+    width: 26%;
+  }
+}
+
+@media (min-width: 900px) {
+  .ojSection {
+    padding-block: 84px;
+  }
+  .ojOrder {
+    position: absolute;
+    top: 50%;
+    left: 4%;
+    width: 32%;
+    min-height: 0;
+    padding: 12px;
+    background: #ffffff;
+    color: #111315;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+    transform: translateY(-50%);
+  }
+  .ojStage[data-side="low"] .ojOrder {
+    left: 63%;
+    top: 82%;
+  }
+  .ojStage[data-side="high"] .ojOrder {
+    left: 63%;
+    top: 15%;
+  }
+  .ojOrder > div {
+    padding: 0;
+  }
+  .ojOrder strong {
+    color: #111315;
+    font-size: clamp(22px, 1.7vw, 28px);
+  }
+  .ojOrder span,
+  .ojOrder ul {
+    font-size: 16px;
+  }
+  .ojOrder li::before {
+    border-color: #111315;
+  }
+  .ojMap {
+    width: 60%;
+    margin: 9% 2% 0 auto;
+  }
+  .ojParcel {
+    width: 20%;
+  }
+  .ojParcel span {
+    font-size: 17px;
+  }
+  .ojSteps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ojSteps[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ojSteps button {
+    padding: 22px 24px 26px;
+  }
+  .ojSteps strong {
+    font-size: 24px;
+  }
+  .ojSteps span {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ojTrack {
+    transition: transform 1100ms cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  .ojOrder {
+    transition:
+      left 1100ms cubic-bezier(0.65, 0, 0.2, 1),
+      top 1100ms cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  .ojSteps button {
+    transition: background-color 400ms ease;
+  }
+  .ojOrder strong,
+  .ojOrder li {
+    animation: ojArrive 500ms 700ms both ease-out;
+  }
+  .ojOrder li:nth-child(1) {
+    animation-delay: 1300ms;
+  }
+  .ojOrder li:nth-child(2) {
+    animation-delay: 2100ms;
+  }
+  .ojOrder li:nth-child(3) {
+    animation-delay: 2900ms;
+  }
+  .ojMap[data-on="true"] .ojParcel {
+    animation: ojTravel 2600ms 700ms both cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  .ojMap[data-on="true"] > svg {
+    animation: ojLight 500ms 2900ms both ease-out;
+  }
+}
+@keyframes ojArrive {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes ojTravel {
+  from {
+    left: var(--from-x);
+    top: 44%;
+    scale: 0.8;
+  }
+  45% {
+    scale: 1.15;
+  }
+}
+@keyframes ojLight {
+  from {
+    opacity: 0;
+  }
+}

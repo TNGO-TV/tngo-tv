@@ -6,7 +6,7 @@ import { listCalendarEvents } from "../../lib/server/calendar";
 import { publishedHomeMedia } from "../../lib/server/home-editorial";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { AgeGateBoundary } from "../age-gate";
-import { LinkRows, PhotoHero } from "../ui/photo-page";
+import { Photo, PhotoHero } from "../ui/photo-page";
 import { LiveBroadcastTrailer } from "../homepage/live-broadcast-trailer";
 import "./shooting-sports.css";
 
@@ -15,27 +15,6 @@ export const metadata: Metadata = {
   title: "Shooting Sports | TNGO TV",
   description: "Match coverage, competitors and the 2027 shooting sports calendar on TNGO TV.",
 };
-
-const AREAS = [
-  {
-    title: "Match coverage",
-    body: "Films and Stories from matches.",
-    href: "/watch",
-    cta: "Watch films",
-  },
-  {
-    title: "Competitors",
-    body: "Who is shooting, and what they shoot with.",
-    href: "/creators",
-    cta: "Meet creators",
-  },
-  {
-    title: "Calendar",
-    body: "Matches and events for 2027.",
-    href: "/calendar",
-    cta: "Open calendar",
-  },
-] as const;
 
 function displayDate(value: string) {
   const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value);
@@ -55,29 +34,27 @@ export default async function ShootingSportsPage() {
     publishedHomeMedia().catch(() => []),
   ]);
   const events = withSchedule(published, { upcoming: true, limit: 6 });
-  const next = events[0];
   const sportStories = (newsFeed?.categories.sport ?? []).slice(0, 6);
   const trailerRecord = visibleHomeMedia(homeMedia).find(
     (item) => item.slot === "live-broadcast-trailer",
   );
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <AgeGateBoundary />
       <PhotoHero
         title="Shooting sports"
-        lede="Match films, the people who shoot them, and the dates for the 2027 season."
-        aside={
-          next ? (
-            <>
-              <p className="sportsNext">Next on the calendar</p>
-              <h2>
-                <Link href={`/calendar/${next.id}`}>{next.name}</Link>
-              </h2>
-              <p>{next.dates ?? displayDate(next.date)}</p>
-              <p>{[next.discipline, next.location].filter(Boolean).join(", ")}</p>
-            </>
-          ) : null
+        lede="Watch match films, read about the people who shoot them, and plan your 2027 season."
+        media={
+          <Photo
+            photo={{
+              name: "sports-hero",
+              alt: "A blue competition pistol with a red dot sight fires, flame at the muzzle",
+              banner: true,
+            }}
+            sizes="100vw"
+            eager
+          />
         }
       >
         <Link href="/calendar" className="tv-btn-lime">
@@ -87,15 +64,6 @@ export default async function ShootingSportsPage() {
           Watch films
         </Link>
       </PhotoHero>
-
-      <LiveBroadcastTrailer record={trailerRecord} mode="shooting-sports" />
-
-      <section className="photoSection" aria-label="Coverage areas">
-        <div className="tv-container">
-          <h2>Where to start</h2>
-          <LinkRows rows={AREAS} />
-        </div>
-      </section>
 
       <section className="photoSection photoSection--raised" aria-label="Upcoming matches">
         <div className="tv-container">
@@ -120,6 +88,8 @@ export default async function ShootingSportsPage() {
           </ul>
         </div>
       </section>
+
+      <LiveBroadcastTrailer record={trailerRecord} mode="shooting-sports" />
 
       <section className="photoSection" aria-label="TNGO Sport News">
         <div className="tv-container">
@@ -153,7 +123,7 @@ export default async function ShootingSportsPage() {
               ))}
             </ul>
           ) : (
-            <p className="sportsNoNews">No sport news yet.</p>
+            <p className="sportsNoNews">Match reports and results are in TNGO News.</p>
           )}
         </div>
       </section>

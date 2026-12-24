@@ -65,3 +65,12 @@
   flex-shrink: 0;
   accent-color: #111315;
 }
+@media (min-width: 1200px) {
+  .enq-label,
+  .enq-consent,
+  .enq-input,
+  .enq-select,
+  .enq-textarea {
+    font-size: 18px;
+  }
+}

@@ -1,31 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LinkRows } from "../ui/photo-page";
 import { SEARCH_TABS, type SearchTab, type SearchResult } from "../../lib/domain/search";
 
 const PROMPT = "Films, brands, news, events…";
 
 const BROWSE = [
-  {
-    title: "Films",
-    body: "Watch the latest from brands and creators.",
-    href: "/watch",
-    cta: "Open Watch",
-  },
-  { title: "Brands", body: "Every official channel on TNGO.", href: "/brands", cta: "See brands" },
-  {
-    title: "News",
-    body: "Launches, matches and industry stories.",
-    href: "/news",
-    cta: "Read news",
-  },
-  {
-    title: "Calendar",
-    body: "Matches and events for 2027.",
-    href: "/calendar",
-    cta: "Find an event",
-  },
+  { title: "Films", href: "/watch" },
+  { title: "Brands", href: "/brands" },
+  { title: "News", href: "/news" },
+  { title: "Calendar", href: "/calendar" },
 ] as const;
 
 function initialQueryParam(): string {
@@ -193,8 +177,14 @@ export function SearchApp() {
               {query.trim() && engaged ? (
                 <p className="sr-none">{`No matching results for “${query.trim()}”.`}</p>
               ) : null}
-              <h2 className="sr-browse">Or start here</h2>
-              <LinkRows rows={BROWSE} />
+              <h2 className="sr-browse">Browse TNGO</h2>
+              <nav className="sr-links" aria-label="Browse TNGO">
+                {BROWSE.map((item) => (
+                  <Link key={item.href} href={item.href} className="tv-btn-ghost">
+                    {item.title}
+                  </Link>
+                ))}
+              </nav>
             </>
           ) : null}
         </div>

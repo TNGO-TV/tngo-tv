@@ -76,7 +76,7 @@ test("a course card shows the course's own facts, and with progress continues in
   assert.match(empty, /class="tv-empty">None yet\.</);
 });
 
-test("a channel page filters with a plain form and lists its courses", async () => {
+test("a channel page links every other channel, filters with a plain form and lists its courses", async () => {
   let published = [course("a"), course("b", { accessModel: "free", level: "advanced" })];
   const page = await load("app/academy/_ui/channel-page.tsx", {
     ...photoPage,
@@ -91,8 +91,8 @@ test("a channel page filters with a plain form and lists its courses", async () 
     listPublishedAcademyCourses: async () => published,
   });
   const all = await html(page.AcademyChannelPage({ slug: "firearms-101" }));
-  // The Academy bar at the top of the page links the other channels; the page does not repeat them.
-  assert.doesNotMatch(all, /More from the Academy|Open channel/);
+  for (const channel of layout.academyChannels.filter((item) => item.slug !== "firearms-101"))
+    assert.match(all, new RegExp(`href="/academy/${channel.slug}"`));
   assert.match(all, /<span aria-current="page">Firearms 101<\/span>/);
   assert.match(all, /<h1>Firearms 101<\/h1>/);
   assert.match(all, /2 courses/);
@@ -107,10 +107,9 @@ test("a channel page filters with a plain form and lists its courses", async () 
   assert.match(free, /1 course</);
   assert.match(free, />Clear</);
   published = [];
-  assert.match(
-    await html(page.AcademyChannelPage({ slug: "firearms-101" })),
-    /No courses are published in Firearms 101 yet\./,
-  );
+  const empty = await html(page.AcademyChannelPage({ slug: "firearms-101" }));
+  assert.match(empty, /Teach on TNGO/);
+  assert.doesNotMatch(empty, /published yet|coming soon/i);
   await assert.rejects(page.AcademyChannelPage({ slug: "missing" }), /NOT_FOUND/);
   assert.equal(page.academyChannelMetadata("gunsmith").title, "Gunsmith | TNGO Academy");
 });

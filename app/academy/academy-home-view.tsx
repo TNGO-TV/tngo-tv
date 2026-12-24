@@ -2,11 +2,11 @@
 
 import React from "react";
 import Link from "../visitor-navigation";
-import { academyChannels, academyChannelPath } from "../../lib/domain/academy-layout";
+import { academyChannels } from "../../lib/domain/academy-layout";
 import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";
 import { Photo, PhotoHero } from "../ui/photo-page";
-import { academyChannelPhoto } from "./_ui/channel-photos";
+import { AcademyChannelRow } from "./_ui/channel-row";
 import { CourseCard } from "./_ui/course-card";
 
 /** One plain line when a course list is empty; never rows of placeholder cards. */
@@ -44,7 +44,7 @@ export function AcademyHomeView({
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="TNGO Academy"
-        lede="Courses in firearms, hunting, survival, fishing and the outdoors."
+        lede="Learn to shoot, hunt, fish and look after your firearms."
         media={
           featureBanner ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -53,11 +53,21 @@ export function AcademyHomeView({
               alt={featureBanner.altText || featureBanner.headline}
               fetchPriority="high"
             />
-          ) : undefined
+          ) : (
+            <Photo
+              photo={{
+                name: "academy-hero",
+                alt: "An instructor and a student fire pistols side by side at an indoor range",
+                banner: true,
+              }}
+              sizes="100vw"
+              eager
+            />
+          )
         }
       >
         <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">
-          Start Firearms 101
+          Firearms 101
         </Link>
         <Link prefetch={false} href="/academy/library" className="tv-btn-ghost photoHeroSecond">
           My Learning
@@ -76,54 +86,23 @@ export function AcademyHomeView({
 
       <section className="photoSection">
         <div className="tv-container">
-          <h2>Channels</h2>
-          <ul className="photoCards" data-columns="five">
-            {academyChannels.map((channel) => {
-              const count = courses.filter((c) => c.academyChannelSlug === channel.slug).length;
-              const channelBanner = bannerBySlot.get(`${channel.slug}_feature`);
-              return (
-                <li key={channel.slug}>
-                  <Link
-                    prefetch={false}
-                    href={academyChannelPath(channel.slug)}
-                    className="photoCard"
-                  >
-                    <span className="photoCardMedia">
-                      {channelBanner ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={channelBanner.imageUrl}
-                          alt={channelBanner.altText || channel.name}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <Photo
-                          photo={academyChannelPhoto(channel.slug)}
-                          sizes="(min-width: 1000px) 640px, (min-width: 640px) 50vw, 100vw"
-                        />
-                      )}
-                    </span>
-                    <h3>{channel.name}</h3>
-                    <p>{channel.description}</p>
-                    <span className="photoLink">
-                      {count > 0
-                        ? `${count} ${count === 1 ? "course" : "courses"}`
-                        : "Open channel"}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <h2>Subjects</h2>
+          <AcademyChannelRow
+            label="Academy channels"
+            channels={academyChannels}
+            banners={Object.fromEntries(
+              academyChannels.map(({ slug }) => [slug, bannerBySlot.get(`${slug}_feature`)]),
+            )}
+          />
         </div>
       </section>
 
-      {/* Published courses. The filters appear once there is something to filter. */}
-      <section id="catalogue" className="photoSection photoSection--raised">
-        <div className="tv-container">
-          <div className="photoSectionHead">
-            <h2>Courses</h2>
-            {courses.length > 0 ? (
+      {/* Published courses. With none yet, the invitation to teach stands in their place. */}
+      {courses.length > 0 ? (
+        <section id="catalogue" className="photoSection">
+          <div className="tv-container">
+            <div className="photoSectionHead">
+              <h2>Courses</h2>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="sr-only" htmlFor="ac-level-filter">
                   Filter by level
@@ -154,9 +133,7 @@ export function AcademyHomeView({
                   <option value="paid">Paid</option>
                 </select>
               </div>
-            ) : null}
-          </div>
-          {courses.length > 0 ? (
+            </div>
             <div
               className="mt-5 flex flex-wrap items-center gap-2"
               role="group"
@@ -182,26 +159,20 @@ export function AcademyHomeView({
                 </button>
               ))}
             </div>
-          ) : null}
-          <div className="academyCourseList">
-            {filteredCourses.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filteredCourses.map((course) => (
-                  <CourseCard key={course.id} course={course} />
-                ))}
-              </div>
-            ) : (
-              <EmptyCourseMessage
-                text={
-                  courses.length > 0
-                    ? "No courses match this selection."
-                    : "No Academy courses are published yet."
-                }
-              />
-            )}
+            <div className="academyCourseList">
+              {filteredCourses.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredCourses.map((course) => (
+                    <CourseCard key={course.id} course={course} />
+                  ))}
+                </div>
+              ) : (
+                <EmptyCourseMessage text="No courses match this selection." />
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* 4. SKILLS AND TRAINING ROW (only when it has published courses) */}
       {skillsCourses.length > 0 ? (
@@ -209,7 +180,7 @@ export function AcademyHomeView({
           <div className="tv-container">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
               <div>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                   Skills and Training
                 </h2>
               </div>
@@ -249,7 +220,7 @@ export function AcademyHomeView({
                 <img
                   src={sponsorBanner.imageUrl}
                   alt={sponsorBanner.altText || sponsorBanner.headline}
-                  className="max-h-[260px] w-full object-cover object-center"
+                  className="block h-auto w-full"
                 />
               </Link>
             ) : (
@@ -258,7 +229,7 @@ export function AcademyHomeView({
                 <img
                   src={sponsorBanner.imageUrl}
                   alt={sponsorBanner.altText || sponsorBanner.headline}
-                  className="max-h-[260px] w-full object-cover object-center"
+                  className="block h-auto w-full"
                 />
               </div>
             )}
@@ -266,18 +237,24 @@ export function AcademyHomeView({
         </section>
       ) : null}
 
-      <section className="photoSection">
-        <div className="tv-container">
-          <h2>Teach on TNGO</h2>
-          <p>
-            If you teach firearms, hunting, survival or fishing, you can publish your course here.
-          </p>
+      <section
+        id={courses.length > 0 ? undefined : "catalogue"}
+        className="photoSection photoSection--raised"
+      >
+        <div className="tv-container photoSectionHead photoSectionHead--action">
+          <div>
+            <h2>Teach on TNGO</h2>
+            <p>
+              Do you teach shooting, hunting or gunsmithing? Build your course once and teach it to
+              shooters everywhere, under your own name.
+            </p>
+          </div>
           <div className="photoActions">
             <Link prefetch={false} href="/academy/teach" className="tv-btn-lime">
               Apply to teach
             </Link>
             <Link prefetch={false} href="/enquire?intent=teaching" className="tv-btn-ghost">
-              Contact Us
+              Contact us
             </Link>
           </div>
         </div>
