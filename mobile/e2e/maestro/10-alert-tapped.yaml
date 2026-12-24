@@ -1,29 +1,17 @@
 appId: tv.tngo.app
 name: A tapped alert starts the app on Notifications
+# simulator.sh sends the alert again and again meanwhile, because it shows for a few seconds only.
+# Maestro's tap does nothing in the list of past notifications, so this taps the alert as it arrives.
 tags:
   - isolated-fixtures
 ---
 - assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- stopApp
 - pressKey: Home
-- swipe:
-    start: 20%, 0%
-    end: 20%, 90%
 - extendedWaitUntil:
     visible: ".*You have a new follower.*"
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: alert-received
-- tapOn: "You have a new follower\\."
-# When the phone has other notifications too, the first tap only spreads the pile.
-- waitForAnimationToEnd:
-    timeout: 5000
-- runFlow:
-    when:
-      visible: "You have a new follower\\."
-    commands:
-      - takeScreenshot: alert-still-there
-      - tapOn: "You have a new follower\\."
+    timeout: 60000
+- tapOn: ".*You have a new follower.*"
 - extendedWaitUntil:
     visible: "Turn (on|off) alerts"
     timeout: 120000

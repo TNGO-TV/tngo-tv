@@ -74,9 +74,13 @@ if [ "$journey" = chat ]; then
   run film "$flows/07-film-member.yaml"
   run alerts-on "$flows/09-alerts-on.yaml"
   # What Apple would deliver, in the words the website sends (lib/server/alerts.ts).
-  echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new follower."},"sound":"default"}}' \
-    | xcrun simctl push "$phone" tv.tngo.app -
+  while sleep 12; do
+    echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new follower."},"sound":"default"}}' \
+      | xcrun simctl push "$phone" tv.tngo.app - || true
+  done > /dev/null 2>&1 &
+  alerts=$!
   run alert-tapped "$flows/10-alert-tapped.yaml"
+  kill "$alerts"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
