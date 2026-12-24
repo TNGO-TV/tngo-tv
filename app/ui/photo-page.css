@@ -90,6 +90,13 @@
     max-width: 560px;
     padding-top: 0;
   }
+  .photoHero--right .photoHeroMedia::after {
+    transform: scaleX(-1);
+  }
+  .photoHero--right .photoHeroCopy {
+    width: 33%;
+    margin-left: auto;
+  }
 }
 
 /* A form or install page opens in type: light, compact, straight into the page. */
@@ -405,19 +412,25 @@ a.photoCard:hover h3 {
   }
 }
 
-/* A whole photo beside a heading and a few short lines. */
+/* A whole photo that fills one side of a full-width section, beside a heading and a few lines. */
 .photoSplit {
   display: grid;
-  gap: 28px;
+  background: #ffffff;
+}
+.photoSplit--raised {
+  background: var(--color-tv-raised);
 }
 .photoSplitMedia img {
   display: block;
   width: 100%;
   height: auto;
 }
+.photoSplitCopy {
+  padding: 32px 20px 48px;
+}
 .photoSplitCopy h2 {
   margin: 0;
-  font-size: clamp(28px, 3vw, 46px);
+  font-size: clamp(28px, 2.6vw, 46px);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.015em;
@@ -425,34 +438,53 @@ a.photoCard:hover h3 {
 }
 .photoSplitCopy > p {
   --reading-size: 18px;
-  margin: 18px 0 0;
-  max-width: 46ch;
-  line-height: 1.55;
+  margin: 16px 0 0;
+  max-width: 60ch;
+  line-height: 1.5;
   text-wrap: pretty;
 }
-@media (min-width: 900px) {
+@media (min-width: 768px) {
+  .photoSplitCopy {
+    padding: 44px 32px 64px;
+  }
+}
+/* Side by side once the photo, in its own shape, is as tall as the words. */
+@media (min-width: 1280px) {
   .photoSplit {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: 54% minmax(0, 1fr);
     align-items: center;
-    gap: 72px;
+  }
+  .photoSplit--flip {
+    grid-template-columns: minmax(0, 1fr) 54%;
   }
   .photoSplit--flip .photoSplitMedia {
     order: 2;
   }
-  .photoSplit--flip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  .photoSplitCopy {
+    padding: 0 max(32px, 50vw - 648px) 0 clamp(40px, 4vw, 96px);
+  }
+  .photoSplit--flip .photoSplitCopy {
+    padding: 0 clamp(40px, 4vw, 96px) 0 max(32px, 50vw - 648px);
+  }
+  .photoSplitCopy .photoActions {
+    margin-top: 24px;
+  }
+}
+@media (min-width: 1600px) {
+  .photoSplitCopy > p {
+    --reading-size: 21px;
   }
 }
 
 /* On a wide screen the small text grows with the headings. */
 @media (min-width: 1200px) {
   .photoHero,
-  .photoSection {
+  .photoSection,
+  .photoSplit {
     --reading-size: 19px;
     --control-size: 17px;
   }
-  .photoHeroCopy > p,
-  .photoSplitCopy > p {
+  .photoHeroCopy > p {
     --reading-size: 22px;
   }
   .photoCard h3,
@@ -464,7 +496,8 @@ a.photoCard:hover h3 {
     font-size: 17px;
   }
   .photoHero [class*="tv-btn-"],
-  .photoSection [class*="tv-btn-"] {
+  .photoSection [class*="tv-btn-"],
+  .photoSplit [class*="tv-btn-"] {
     min-height: 52px;
     padding-inline: 26px;
     font-size: 17px;

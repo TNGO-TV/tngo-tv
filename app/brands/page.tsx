@@ -104,41 +104,40 @@ export default async function BrandDirectoryPage() {
         </div>
       </section>
 
-      <section className="photoSection photoSection--raised">
-        <div className="tv-container">
-          <PhotoSplit
-            flip
-            title="Run your own channel"
-            media={
-              <Photo
-                photo={{ name: "manufacturers", alt: "A man in ear and eye protection aims a rifle on an outdoor range" }}
-                sizes="(min-width: 900px) 55vw, 100vw"
-              />
-            }
-          >
-            <p>
-              Everything you make goes on one page under your own name: films, walkthroughs and
-              product launches.
-            </p>
-            <p>
-              Play your TNGO films on your own product pages too, and see how often each one is
-              watched.
-            </p>
-            <p>
-              You upload films, artwork and photo posts in Brand Studio. We review them before they
-              go live.
-            </p>
-            <div className="photoActions">
-              <a href="/enquire?intent=brand" className="tv-btn-lime">
-                Start a channel
-              </a>
-              <a href="/brand-channel-guide" className="tv-btn-ghost">
-                Read the channel guide
-              </a>
-            </div>
-          </PhotoSplit>
+      <PhotoSplit
+        raised
+        flip
+        title="Run your own channel"
+        media={
+          <Photo
+            photo={{
+              name: "manufacturers",
+              alt: "A man in ear and eye protection aims a rifle on an outdoor range",
+            }}
+            sizes="(min-width: 1280px) 54vw, 100vw"
+          />
+        }
+      >
+        <p>
+          Everything you make goes on one page under your own name: films, walkthroughs and product
+          launches.
+        </p>
+        <p>
+          Play your TNGO films on your own product pages too, and see how often each one is watched.
+        </p>
+        <p>
+          You upload films, artwork and photo posts in Brand Studio. We review them before they go
+          live.
+        </p>
+        <div className="photoActions">
+          <a href="/enquire?intent=brand" className="tv-btn-lime">
+            Start a channel
+          </a>
+          <a href="/brand-channel-guide" className="tv-btn-ghost">
+            Read the channel guide
+          </a>
         </div>
-      </section>
+      </PhotoSplit>
     </main>
   );
 }

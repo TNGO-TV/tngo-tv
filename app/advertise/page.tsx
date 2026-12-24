@@ -49,8 +49,8 @@ export default function AdvertisePage() {
           media={
             <Photo
               photo={{
-                name: "chassis",
-                alt: "A precision rifle in a chassis, set on a tripod",
+                name: "advertise-hero",
+                alt: "A bolt-action rifle in a green camouflage stock with a scope, on its bipod",
                 banner: true,
               }}
               sizes="100vw"
@@ -73,39 +73,34 @@ export default function AdvertisePage() {
           </div>
         </section>
 
-        <section className="photoSection photoSection--raised">
-          <div className="tv-container">
-            <PhotoSplit
-              title="We run firearms and ammunition ads"
-              media={
-                <Photo
-                  photo={{
-                    name: "advertise-audience",
-                    alt: "A man fires a pistol against the sky, brass in the air",
-                  }}
-                  sizes="(min-width: 900px) 55vw, 100vw"
-                />
-              }
-            >
-              <p>
-                Most of the big ad platforms turn away guns and ammunition. TNGO was built for
-                shooters, so we take both, along with optics, suppressors and outdoor gear.
-              </p>
-              <p>
-                When your campaign ends, we send you the numbers: how often your ad ran and how
-                often your films were played.
-              </p>
-              <p>
-                Every sponsored film and story is labeled, so viewers always know who paid for it.
-              </p>
-              <div className="photoActions">
-                <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-                  Talk to us about advertising
-                </Link>
-              </div>
-            </PhotoSplit>
+        <PhotoSplit
+          raised
+          title="We run firearms and ammunition ads"
+          media={
+            <Photo
+              photo={{
+                name: "advertise-audience",
+                alt: "A man fires a pistol against the sky, brass in the air",
+              }}
+              sizes="(min-width: 1280px) 54vw, 100vw"
+            />
+          }
+        >
+          <p>
+            Most of the big ad platforms turn away guns and ammunition. TNGO was built for shooters,
+            so we take both, along with optics, suppressors and outdoor gear.
+          </p>
+          <p>
+            When your campaign ends, we send you the numbers: how often your ad ran and how often
+            your films were played.
+          </p>
+          <p>Every sponsored film and story is labeled, so viewers always know who paid for it.</p>
+          <div className="photoActions">
+            <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
+              Talk to us about advertising
+            </Link>
           </div>
-        </section>
+        </PhotoSplit>
       </main>
     </>
   );

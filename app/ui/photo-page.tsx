@@ -11,6 +11,8 @@ export type PagePhoto = {
   alt: string;
   /** Also saved at 2560 by 1440. */
   banner?: boolean;
+  /** The person stands on the left, so the words of an opening go on the right. */
+  copyRight?: boolean;
 };
 
 export function Photo({
@@ -48,6 +50,7 @@ export function PhotoHero({
   media,
   before,
   heading: Heading = "h1",
+  copyRight = false,
   children,
 }: {
   title: string;
@@ -56,10 +59,15 @@ export function PhotoHero({
   before?: ReactNode;
   /** The same full-width photo further down a page takes an h2. */
   heading?: "h1" | "h2";
+  copyRight?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <section className={media ? "photoHero" : "photoHero photoHero--type"}>
+    <section
+      className={["photoHero", !media && "photoHero--type", copyRight && "photoHero--right"]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {media ? <div className="photoHeroMedia">{media}</div> : null}
       <div className="tv-container photoHeroInner">
         <div className="photoHeroCopy">
@@ -103,26 +111,36 @@ export function Facts({
   );
 }
 
-/** A whole photo beside a heading, a few short lines and a button. */
+/** A full-width section: the whole photo fills one side to the edge, top to bottom, and the words take
+ * the other. On a smaller screen the photo runs edge to edge above the words. */
 export function PhotoSplit({
   title,
   media,
   flip = false,
+  raised = false,
+  headingId,
   children,
 }: {
   title: string;
   media: ReactNode;
   flip?: boolean;
+  raised?: boolean;
+  headingId?: string;
   children: ReactNode;
 }) {
   return (
-    <div className={flip ? "photoSplit photoSplit--flip" : "photoSplit"}>
+    <section
+      className={["photoSplit", flip && "photoSplit--flip", raised && "photoSplit--raised"]
+        .filter(Boolean)
+        .join(" ")}
+      aria-labelledby={headingId}
+    >
       <div className="photoSplitMedia">{media}</div>
       <div className="photoSplitCopy">
-        <h2>{title}</h2>
+        <h2 id={headingId}>{title}</h2>
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 

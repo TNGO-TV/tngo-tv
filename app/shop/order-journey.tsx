@@ -73,7 +73,7 @@ const ROUTES: readonly Route[] = [
           kind: "photo",
           photo: {
             name: "journey-dealer",
-            alt: "A smiling, bearded man stands in a gun room with rifles racked on both walls",
+            alt: "The same camouflage rifle seen from behind the stock, ready to collect",
           },
         },
       },
@@ -81,13 +81,13 @@ const ROUTES: readonly Route[] = [
         title: "Take it home",
         body: "The dealer hands it over and it is yours.",
         status: "Picked up",
-        detail: "Enjoy the range",
+        detail: "Ready for the hunt",
         side: "low",
         scene: {
           kind: "photo",
           photo: {
             name: "journey-range",
-            alt: "Two shooters in ear and eye protection with their rifles on an outdoor range",
+            alt: "A bolt-action rifle with a camouflage stock on its bipod, high above the clouds",
           },
         },
       },

@@ -128,35 +128,30 @@ export default async function CreatorsPage() {
           </Link>
         </PhotoHero>
 
-        <section className="photoSection">
-          <div className="tv-container">
-            <PhotoSplit
-              title="Your films stay yours"
-              media={
-                <Photo
-                  photo={{
-                    name: "creator-channel",
-                    alt: "A bearded man in ear protection fires a pistol, brass in the air",
-                  }}
-                  sizes="(min-width: 900px) 55vw, 100vw"
-                />
-              }
-            >
-              <p>
-                Publishing on TNGO does not transfer ownership. Every film, Story and Flare on your
-                channel still belongs to you.
-              </p>
-              <p>
-                Creator Studio shows your views, watch time and income, with a statement you can
-                check.
-              </p>
-              <p>
-                Live fire, gun builds and hunting are all welcome here. That is what our audience
-                comes to watch.
-              </p>
-            </PhotoSplit>
-          </div>
-        </section>
+        <PhotoSplit
+          title="Your films stay yours"
+          media={
+            <Photo
+              photo={{
+                name: "creator-channel",
+                alt: "A bearded man in ear protection fires a pistol, brass in the air",
+              }}
+              sizes="(min-width: 1280px) 54vw, 100vw"
+            />
+          }
+        >
+          <p>
+            Publishing on TNGO does not transfer ownership. Every film, Story and Flare on your
+            channel still belongs to you.
+          </p>
+          <p>
+            Creator Studio shows your views, watch time and income, with a statement you can check.
+          </p>
+          <p>
+            Live fire, gun builds and hunting are all welcome here. That is what our audience comes
+            to watch.
+          </p>
+        </PhotoSplit>
 
         {/* Published rows; a row with nothing in it is not drawn. */}
         <CreatorMediaRow

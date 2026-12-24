@@ -80,6 +80,7 @@ export async function AcademyChannelPage({
       </select>
     </label>
   );
+  const photo = academyChannelPhoto(channel.slug);
   return (
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
@@ -99,7 +100,8 @@ export async function AcademyChannelPage({
             </ol>
           </nav>
         }
-        media={<Photo photo={academyChannelPhoto(channel.slug)} sizes="100vw" eager />}
+        media={<Photo photo={photo} sizes="100vw" eager />}
+        copyRight={photo.copyRight}
       />
       <section className="photoSection" aria-labelledby="channel-courses">
         <div className="tv-container">

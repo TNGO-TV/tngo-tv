@@ -4,7 +4,7 @@ import { safeJsonLd } from "../../../lib/domain/safe-json-ld";
 import { SHOP_ORIGIN } from "../../../lib/domain/shop-seo";
 import { SHOP_COLLECTIONS } from "../../../lib/domain/shop-state-journey";
 import { ShopShell } from "../shop-shell";
-import { Facts, Photo } from "../../ui/photo-page";
+import { Facts, Photo, PhotoSplit } from "../../ui/photo-page";
 import { StatePickup } from "./state-pickup";
 import "./pickup.css";
 import "../shop-internal.css";
@@ -117,23 +117,21 @@ export default function ShopFflGuidePage() {
           </div>
         </section>
 
-        <section className="si-section" aria-labelledby="state-pickup-heading">
-          <div className="tv-container odPickup">
+        <PhotoSplit
+          title="Pickup in your state"
+          headingId="state-pickup-heading"
+          media={
             <Photo
               photo={{
                 name: "pickup-guide",
                 alt: "A hunter lies behind a scoped rifle high in the mountains",
               }}
-              sizes="(min-width: 900px) 55vw, 100vw"
+              sizes="(min-width: 1280px) 54vw, 100vw"
             />
-            <div>
-              <h2 id="state-pickup-heading" className="si-h1">
-                Pickup in your state
-              </h2>
-              <StatePickup />
-            </div>
-          </div>
-        </section>
+          }
+        >
+          <StatePickup />
+        </PhotoSplit>
 
         <section className="si-section" aria-labelledby="ffl-faq-heading">
           <div className="tv-container">

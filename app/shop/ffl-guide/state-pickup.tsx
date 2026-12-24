@@ -8,7 +8,7 @@ export function StatePickup() {
   const [code, setCode] = useState("TX");
   const state = getStateJourney(code);
   return (
-    <>
+    <div className="odPickup">
       <label>
         Your state
         <select value={code} onChange={(event) => setCode(event.target.value)}>
@@ -29,6 +29,6 @@ export function StatePickup() {
         </ul>
       </div>
       <p>State rules change, so call your dealer before you go. They have the final word.</p>
-    </>
+    </div>
   );
 }

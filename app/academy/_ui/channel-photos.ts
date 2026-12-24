@@ -3,16 +3,18 @@ import type { PagePhoto } from "../../ui/photo-page";
 const PHOTOS: Record<string, PagePhoto> = {
   "firearms-101": {
     name: "firearms-101",
-    alt: "A pistol taken apart for cleaning on a wooden bench",
+    alt: "A black pistol stands in front of a rusted steel wall",
   },
   "skills-and-training": {
     name: "skills-and-training",
-    alt: "An instructor and a student talk at an indoor range",
+    alt: "A student in ear protection fires a pistol at colored targets on an outdoor range",
+    copyRight: true,
   },
-  gunsmith: { name: "gunsmith", alt: "A gunsmith works on a rifle held in a bench vise" },
+  gunsmith: { name: "gunsmith", alt: "Hands take a pistol apart on a bench, its parts laid out" },
   "sport-shooting": {
     name: "sport-shooting",
-    alt: "A shooter follows a clay target at a range",
+    alt: "A shooter aims a scoped rifle over a tractor tire",
+    copyRight: true,
   },
   "advanced-skills": {
     name: "advanced-skills",

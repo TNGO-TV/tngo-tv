@@ -49,7 +49,7 @@ export default async function ShootingSportsPage() {
           <Photo
             photo={{
               name: "sports-hero",
-              alt: "Two competitors in ear and eye protection aim their rifles at a match",
+              alt: "A blue competition pistol with a red dot sight fires, flame at the muzzle",
               banner: true,
             }}
             sizes="100vw"
