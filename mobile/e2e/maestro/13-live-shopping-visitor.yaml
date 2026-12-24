@@ -15,6 +15,7 @@ tags:
     element:
       text: "Open Live Shopping"
     timeout: 60000
+    centerElement: true
 - takeScreenshot: live-on-home
 - tapOn: "Open Live Shopping"
 - extendedWaitUntil:
@@ -28,6 +29,7 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Journey range morning"
+    centerElement: true
 - tapOn: "Journey range morning"
 - extendedWaitUntil:
     visible:

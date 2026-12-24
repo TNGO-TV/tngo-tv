@@ -28,18 +28,21 @@ tags:
 - scrollUntilVisible:
     element:
       text: "Ask the host"
+    centerElement: true
 - tapOn: "Ask the host"
 - inputText: "Is it in stock"
 - tapOn: "Send"
-- scrollUntilVisible:
-    element:
-      text: "Is it in stock"
+- extendedWaitUntil:
+    visible: "Is it in stock"
+    timeout: 30000
 - takeScreenshot: live-chat
 - scrollUntilVisible:
     element:
       text: "Journey rifle"
+    centerElement: true
 - takeScreenshot: live-products
 - scrollUntilVisible:
     element:
       text: "Coming up"
+    centerElement: true
 - takeScreenshot: live-coming-up

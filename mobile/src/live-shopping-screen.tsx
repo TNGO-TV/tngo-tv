@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AppState, Image, Pressable, TextInput, View } from "react-native";
+import { AppState, Image, Keyboard, Pressable, TextInput, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { useEvent } from "expo";
 import { randomUUID } from "expo-crypto";
@@ -510,6 +510,7 @@ function ShowChat({
       });
       setSent((now) => [...now.slice(-9), mine]);
       setText("");
+      Keyboard.dismiss();
     } catch (error) {
       explain(error);
     } finally {

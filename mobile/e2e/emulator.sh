@@ -21,14 +21,26 @@ sudo dnsmasq --no-resolv --no-hosts --bind-interfaces --listen-address="$host" \
 curl --silent --show-error --fail --cacert "$cert" --resolve "tngo.tv:443:$host" \
   https://tngo.tv/api/mobile/v1/settings
 
-emulator -avd journeys -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-  -dns-server "$host" > "$out/emulator.log" 2>&1 &
-phone=$!
 booted=
-for _ in $(seq 150); do
-  kill -0 "$phone" 2>/dev/null || break
-  [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
-  sleep 2
+for attempt in 1 2; do
+  emulator -avd journeys -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+    -dns-server "$host" > "$out/emulator.log" 2>&1 &
+  phone=$!
+  booted=
+  for _ in $(seq 150); do
+    kill -0 "$phone" 2>/dev/null || break
+    [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+    sleep 2
+  done
+  if [ -n "$booted" ] && grep -q "Netsim Wifi.*is gone" "$out/emulator.log"; then
+    echo "::warning::Emulator netsim Wi-Fi dropped on boot (attempt $attempt); restarting emulator"
+    adb emu kill >/dev/null 2>&1 || true
+    wait "$phone" 2>/dev/null || true
+    booted=
+    sleep 3
+    continue
+  fi
+  [ -n "$booted" ] && break
 done
 [ -n "$booted" ] || { echo "::error::The emulator did not start"; tail -n 40 "$out/emulator.log"; exit 1; }
 echo "Emulator started"
