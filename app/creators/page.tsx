@@ -126,7 +126,7 @@ export default async function CreatorsPage() {
           media={
             <Photo
               photo={{ name: "creators", alt: "Two shooters behind cover on an outdoor range" }}
-              sizes="(min-width: 900px) 68vw, 100vw"
+              sizes="100vw"
               eager
             />
           }

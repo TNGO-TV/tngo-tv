@@ -15,7 +15,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .photoHeroInner {
   position: relative;
@@ -60,25 +60,32 @@
   border-color: #ffffff;
 }
 @media (min-width: 900px) {
+  /* The artwork's own shape across the full width, so the whole photo shows, edge to edge. */
   .photoHero {
-    display: grid;
-    align-items: center;
-    min-height: clamp(420px, 38vw, 620px);
-    padding-block: 56px;
+    aspect-ratio: 16 / 9;
+    padding: 0;
   }
   .photoHeroMedia {
     position: absolute;
-    inset: 0 0 0 auto;
-    width: 68%;
-    aspect-ratio: auto;
+    inset: 0;
   }
   .photoHeroMedia::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, #111315 0%, rgb(17 19 21 / 78%) 26%, transparent 60%);
+    background: linear-gradient(
+      90deg,
+      rgb(17 19 21 / 88%) 0%,
+      rgb(17 19 21 / 72%) 32%,
+      transparent 64%
+    );
   }
+  /* The copy sits in the first screen, however far the photo runs below it. */
   .photoHeroCopy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: min(56.25vw, calc(100svh - var(--site-header-h)));
     max-width: 560px;
     padding-top: 0;
   }
@@ -109,7 +116,7 @@
 }
 @media (min-width: 900px) {
   .photoHero--type {
-    min-height: 0;
+    aspect-ratio: auto;
     padding-block: 72px;
   }
   .photoHero--type .photoHeroInner {
@@ -119,6 +126,7 @@
     gap: 64px;
   }
   .photoHero--type .photoHeroCopy {
+    min-height: 0;
     max-width: 680px;
   }
   .photoHeroAside {

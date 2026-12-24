@@ -98,13 +98,7 @@ export async function AcademyChannelPage({
             </ol>
           </nav>
         }
-        media={
-          <Photo
-            photo={academyChannelPhoto(channel.slug)}
-            sizes="(min-width: 900px) 68vw, 100vw"
-            eager
-          />
-        }
+        media={<Photo photo={academyChannelPhoto(channel.slug)} sizes="100vw" eager />}
       />
       <section className="photoSection" aria-labelledby="channel-courses">
         <div className="tv-container">
