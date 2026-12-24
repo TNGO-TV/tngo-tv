@@ -148,20 +148,19 @@ export function SearchApp() {
                 data-kind={item.kind}
                 data-tv-focus=""
               >
-                <div className="aspect-video w-full overflow-hidden bg-tv-ink">
-                  {item.image ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={item.image}
-                      srcSet={`${item.image} 1x`}
-                      alt=""
-                      loading="lazy"
-                      width={160}
-                      height={90}
-                      className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                  ) : null}
-                </div>
+                {item.image ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={item.image}
+                    srcSet={item.imageSet}
+                    sizes="320px"
+                    alt=""
+                    loading="lazy"
+                    width={160}
+                    height={90}
+                    className="aspect-video w-full object-contain object-left"
+                  />
+                ) : null}
                 <div className="flex flex-1 flex-col gap-2 pt-4">
                   <span className="text-sm font-semibold text-tv-muted">{item.kind}</span>
                   <h2 className="text-base font-bold leading-snug text-white group-hover:underline">
