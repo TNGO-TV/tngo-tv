@@ -5,6 +5,9 @@ import { publicSearchCourse } from "./search-courses";
 import { getNewsArticle } from "./news";
 import { getSocialFlare, socialProfile } from "./social";
 import { visibleSocialStory } from "./social-stories";
+import { flareImagePath } from "./brand-flares";
+import { logoOnWhite } from "../domain/brand-presentation";
+import { articleImage, hasNewsPhoto } from "../domain/news";
 import { searchExpression, type SearchTab, type SearchResult } from "../domain/search";
 type Candidate = { id: string; kind: SearchTab; target_id: string };
 async function permittedResult(
@@ -33,18 +36,26 @@ async function permittedResult(
       .first<{ slug: string }>();
     const brand = row ? await getVerifiedBrandChannel(row.slug) : null;
     if (!brand) return null;
+    const logo = brand.logo ? logoOnWhite(brand.logo) : null;
     return {
       id,
       kind,
       title: brand.name,
       href: "/brands/" + encodeURIComponent(brand.slug),
-      image: brand.logo?.hero || undefined,
+      image: logo?.src || undefined,
+      imageSet: logo?.srcSet,
     };
   }
   if (prefix === "news") {
     const article = await getNewsArticle(target);
     return article
-      ? { id, kind, title: article.headline, href: "/news/" + encodeURIComponent(article.slug) }
+      ? {
+          id,
+          kind,
+          title: article.headline,
+          href: "/news/" + encodeURIComponent(article.slug),
+          image: hasNewsPhoto(article) ? articleImage(article, 960) : undefined,
+        }
       : null;
   }
   if (prefix === "d1-course") {
@@ -61,10 +72,16 @@ async function permittedResult(
   if (prefix === "brand-flare") {
     const flare = await getD1()
       .prepare(
-        "SELECT f.body,f.image_alt,c.slug,c.channel_type FROM brand_flares f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id WHERE f.id=? AND f.organization_id='org_tngo' AND f.status='live' AND c.verification_status='verified' AND c.publishing_status='active' AND c.channel_type IN ('manufacturer','creator') AND f.image_width>0 AND f.image_width*5=f.image_height*4",
+        "SELECT f.body,f.image_alt,f.image_key,c.slug,c.channel_type FROM brand_flares f JOIN channels c ON c.id=f.channel_id AND c.organization_id=f.organization_id WHERE f.id=? AND f.organization_id='org_tngo' AND f.status='live' AND c.verification_status='verified' AND c.publishing_status='active' AND c.channel_type IN ('manufacturer','creator') AND f.image_width>0 AND f.image_width*5=f.image_height*4",
       )
       .bind(target)
-      .first<{ body: string; image_alt: string; slug: string; channel_type: string }>();
+      .first<{
+        body: string;
+        image_alt: string;
+        image_key: string;
+        slug: string;
+        channel_type: string;
+      }>();
     return flare
       ? {
           id,
@@ -77,6 +94,9 @@ async function permittedResult(
             encodeURIComponent(flare.slug) +
             "#flare-" +
             encodeURIComponent(target),
+          image: flare.image_key.startsWith("static:")
+            ? undefined
+            : flareImagePath(flare.slug, target) + "?w=640",
         }
       : null;
   }
