@@ -52,6 +52,8 @@ const commands = new Set([
   "extendedWaitUntil",
   "hideKeyboard",
   "waitForAnimationToEnd",
+  "pressKey",
+  "swipe",
 ]);
 test("all Maestro files parse as metadata plus supported command arrays", () => {
   const files = readdirSync(join(root, "mobile/e2e/maestro")).filter((name) =>

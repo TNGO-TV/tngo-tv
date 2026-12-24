@@ -1,0 +1,19 @@
+appId: tv.tngo.app
+name: A tapped alert starts the app on Notifications
+tags:
+  - isolated-fixtures
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- pressKey: Home
+- swipe:
+    start: 20%, 0%
+    end: 20%, 90%
+- extendedWaitUntil:
+    visible: ".*You have a new follower.*"
+    timeout: 20000
+- takeScreenshot: alert-received
+- tapOn: ".*You have a new follower.*"
+- extendedWaitUntil:
+    visible: "Turn (on|off) alerts"
+    timeout: 60000
+- takeScreenshot: alert-opened

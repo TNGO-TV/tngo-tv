@@ -10,7 +10,7 @@ mkdir -p "$out"
 
 # A simulated iPhone resolves names through this Mac. Everything the app calls is this machine, or
 # is nowhere.
-for name in tngo.tv stream.mux.com image.mux.com shop.tngo.tv customer-auth.tervory.com; do
+for name in tngo.tv stream.mux.com image.mux.com shop.tngo.tv customer-auth.tervory.com api.push.apple.com; do
   printf '127.0.0.1 %s\n::1 %s\n' "$name" "$name"
 done | sudo tee -a /etc/hosts > /dev/null
 sudo dscacheutil -flushcache
@@ -72,6 +72,11 @@ flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
   run chat "$flows/06-chat.yaml"
   run film "$flows/07-film-member.yaml"
+  run alerts-on "$flows/09-alerts-on.yaml"
+  # What Apple would deliver, in the words the website sends (lib/server/alerts.ts).
+  echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new follower."},"sound":"default"}}' \
+    | xcrun simctl push "$phone" tv.tngo.app -
+  run alert-tapped "$flows/10-alert-tapped.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
