@@ -1,13 +1,19 @@
 import React from "react";
 import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { Photo, PhotoHero, PhotoSplit } from "../ui/photo-page";
+import { Photo, PhotoHero, PhotoSplit, type PagePhoto } from "../ui/photo-page";
 import "./brand-directory.css";
 import { logoOnWhite } from "../../lib/domain/brand-presentation";
 
 export const metadata: Metadata = {
   title: "Brands | TNGO TV",
   alternates: { canonical: "/brands" },
+};
+
+/** Brands whose channel cover is only a logo on black get a photo of their product on this page. */
+const productPhotos: Record<string, PagePhoto> = {
+  "archon-firearms": { name: "archon-pistol", alt: "" },
+  mdt: { name: "mdt-chassis", alt: "" },
 };
 
 export default async function BrandDirectoryPage() {
@@ -22,6 +28,7 @@ export default async function BrandDirectoryPage() {
         href: channel.channelPath,
         logo: logo.src,
         logoSet: logo.srcSet,
+        photo: productPhotos[channel.slug],
         still: channel.hero.image,
       };
     });
@@ -48,7 +55,11 @@ export default async function BrandDirectoryPage() {
               {brands.map((brand) => (
                 <li key={brand.slug} className="brandCard">
                   <a href={brand.href} className="photoCard">
-                    {brand.still ? (
+                    {brand.photo ? (
+                      <span className="photoCardMedia">
+                        <Photo photo={brand.photo} sizes="(min-width: 900px) 420px, 92vw" />
+                      </span>
+                    ) : brand.still ? (
                       <span className="photoCardMedia">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={brand.still} alt="" loading="lazy" />
