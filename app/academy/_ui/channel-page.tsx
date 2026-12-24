@@ -1,16 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  academyChannelBySlug,
-  academyChannelPath,
-  academyChannels,
-} from "../../../lib/domain/academy-layout";
+import { academyChannelBySlug, academyChannelPath } from "../../../lib/domain/academy-layout";
 import { filterAcademyCourses, type CourseFilters } from "../../../lib/domain/academy-catalogue";
 import { listPublishedAcademyCourses } from "../../../lib/server/academy-source";
 import Link from "../../visitor-navigation";
 import { humanize } from "../academy-components";
 import { CourseGrid } from "./course-card";
-import { LinkRows, Photo, PhotoHero } from "../../ui/photo-page";
+import { Photo, PhotoHero } from "../../ui/photo-page";
 import { academyChannelPhoto } from "./channel-photos";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -145,28 +141,13 @@ export async function AcademyChannelPage({
               />
             </div>
           ) : (
-            <div className="academyNoCourses">
+            <div className="academyNoCourses grid justify-items-start gap-4">
               <p>{`No courses are published in ${channel.name} yet.`}</p>
-              <Link prefetch={false} href="/enquire?intent=teaching" className="photoLink">
+              <Link prefetch={false} href="/enquire?intent=teaching" className="tv-btn-lime">
                 Teach this subject
               </Link>
             </div>
           )}
-        </div>
-      </section>
-      <section className="photoSection photoSection--raised" aria-labelledby="other-channels">
-        <div className="tv-container">
-          <h2 id="other-channels">More from the Academy</h2>
-          <LinkRows
-            rows={academyChannels
-              .filter((item) => item.slug !== channel.slug)
-              .map((item) => ({
-                title: item.name,
-                body: item.description,
-                href: academyChannelPath(item.slug),
-                cta: "Open channel",
-              }))}
-          />
         </div>
       </section>
     </main>
