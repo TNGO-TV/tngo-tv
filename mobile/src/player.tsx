@@ -200,6 +200,9 @@ function ActivePlayer({
           onPress={() => {
             if (player.playing) player.pause();
             else {
+              // The native player stays at the end, where playing on does nothing.
+              if (player.duration > 0 && player.currentTime >= player.duration - 0.5)
+                seekPlayer(player, clip.current?.start ?? 0);
               player.play();
             }
           }}

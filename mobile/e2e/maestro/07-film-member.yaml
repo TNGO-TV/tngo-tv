@@ -34,6 +34,14 @@ onFlowComplete:
     visible: "Pause"
     timeout: 30000
 - takeScreenshot: film-start
+- tapOn: "Pause"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 10000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 10000
 - extendedWaitUntil:
     visible:
       text: "Captions"
@@ -43,15 +51,16 @@ onFlowComplete:
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: film-captions
-- tapOn: "Pause"
-- assertVisible: "Play"
-- tapOn: "Play"
-- assertVisible: "Pause"
-# The button returns to Play when the film has run to its end.
+# The button returns to Play when the film has run to its end, and starts it again.
 - extendedWaitUntil:
     notVisible: "Pause"
     timeout: 60000
 - takeScreenshot: film-end
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 10000
+- takeScreenshot: film-again
 
 # The video host fails: the app says so, and the film plays once it is back.
 - evalScript: ${http.get('http://127.0.0.1:8099/video/off')}
