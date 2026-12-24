@@ -129,7 +129,39 @@ export function apiError(code: string, message: string, status = 400) {
   );
 }
 
+/** Everything the phone app writes besides chat and account deletion, which check for themselves.
+ * tests/app-member-actions.test.mjs sends each one the way the app does. */
+const APP_WRITES = [
+  /^POST \/api\/mobile\/v1\/alerts$/,
+  /^POST \/api\/social\/(?:me|flares|images|reports|comments|notifications|stories)$/,
+  /^POST \/api\/social\/profiles\/[\w:-]+\/(?:follow|block)$/,
+  /^POST \/api\/social\/flares\/[\w:-]+\/reaction$/,
+  /^POST \/api\/social\/comments\/[\w:-]+\/(?:delete|reaction)$/,
+  /^POST \/api\/social\/stories\/[\w:-]+\/(?:play|status|publish)$/,
+  /^PUT \/api\/v1\/watch\/[\w:-]+\/actions$/,
+  /^POST \/api\/academy\/learner\/courses\/[^/]+\/progress$/,
+  /^POST \/api\/academy\/learner\/courses\/[^/]+\/lessons\/[^/]+\/(?:content|notes|forum)$/,
+];
+/** Preview lessons are open to people without an account. */
+const APP_PREVIEW_WRITE = /^POST \/api\/academy\/courses\/[^/]+\/preview\/[^/]+\/(?:content|view)$/;
+
+/** The app sends no Origin. Its requests carry nothing a browser adds by itself, so another website
+ * can't cause one: the member is known only from the app's own token, verified before this. */
+function appWrite(request: Request) {
+  if (
+    ["cookie", "origin", "referer", "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest"].some(
+      (header) => request.headers.has(header),
+    )
+  )
+    return false;
+  const write = `${request.method} ${new URL(request.url).pathname}`;
+  if (isJwtBearer(request) && actorUserId())
+    return APP_PREVIEW_WRITE.test(write) || APP_WRITES.some((allowed) => allowed.test(write));
+  return !request.headers.has("authorization") && APP_PREVIEW_WRITE.test(write);
+}
+
 export function requireSameOrigin(request: Request) {
+  if (appWrite(request)) return null;
   const origin = request.headers.get("origin");
   const requestOrigin = new URL(request.url).origin;
   if (origin) {
