@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import https from "node:https";
 import { chatWorker } from "../../tests/helpers/chat-worker.mjs";
 import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
+import { seedShows, storeShowPhotos } from "./show.mjs";
 import { chatClient, exchange, memoryStore } from "../../tests/support/chat-fixture.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
@@ -17,9 +18,16 @@ const alerts = {
 };
 const worker = await chatWorker(
   { TNGO_E2EE_ENABLED: "true", ...alerts },
-  { pages: [filmPage], seedDatabase: seedFilm },
+  {
+    pages: [filmPage],
+    seedDatabase: (db) => {
+      seedFilm(db);
+      seedShows(db, { onAir: true });
+    },
+  },
 );
 await storeTrailer(worker);
+await storeShowPhotos(worker);
 controls();
 const token = (name) => worker.issuer.token("user_fixture" + name);
 

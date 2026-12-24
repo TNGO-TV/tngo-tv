@@ -10,6 +10,7 @@ import { academyChannels, parseChannels, siteImage, type Channel } from "./site-
 import { SquadList } from "./squad-screens.tsx";
 import { MissingChannels } from "./watch-screen.tsx";
 import { Trailer } from "./trailer.tsx";
+import { LiveShoppingEntry } from "./live-shopping-screen.tsx";
 import type { createTransport } from "./transport.ts";
 
 type Api = ReturnType<typeof createTransport>;
@@ -72,6 +73,7 @@ export function HomeScreen({
         />
       </View>
       <HomeWatch api={api} width={width} open={open} onFlare={onFlare} />
+      <LiveShoppingEntry api={api} width={width} open={() => open("/live-shopping")} />
       <HomeBrands api={api} width={width} open={open} />
       <View style={section} testID="home-squad">
         <Copy kind="h2">Squad</Copy>

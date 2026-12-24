@@ -15,20 +15,55 @@ trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true'
 timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
 sudo iptables -t nat -A PREROUTING -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
 sudo iptables -t nat -A OUTPUT -p tcp --dport 443 -d "$host" -j REDIRECT --to-ports 8443
-# tngo.tv and the video host are this machine; every other name does not exist.
+# tngo.tv and the video host are this machine; every other name resolves to non-routable 0.0.0.0
+# (NOERROR instead of NXDOMAIN so Android netd never blacklists this DNS server on boot).
 sudo dnsmasq --no-resolv --no-hosts --bind-interfaces --listen-address="$host" \
-  --address="/tngo.tv/$host" --address="/stream.mux.com/$host" --address="/#/"
+  --address="/tngo.tv/$host" --address="/stream.mux.com/$host" --address="/#/0.0.0.0"
 curl --silent --show-error --fail --cacert "$cert" --resolve "tngo.tv:443:$host" \
   https://tngo.tv/api/mobile/v1/settings
 
-emulator -avd journeys -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-  -dns-server "$host" > "$out/emulator.log" 2>&1 &
-phone=$!
 booted=
-for _ in $(seq 150); do
-  kill -0 "$phone" 2>/dev/null || break
-  [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
-  sleep 2
+for attempt in 1 2; do
+  emulator -avd journeys -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+    -dns-server "$host" > "$out/emulator.log" 2>&1 &
+  phone=$!
+  booted=
+  for _ in $(seq 150); do
+    kill -0 "$phone" 2>/dev/null || break
+    [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+    sleep 2
+  done
+  if [ -n "$booted" ] && grep -q "Netsim Wifi.*is gone" "$out/emulator.log"; then
+    echo "::warning::Emulator netsim Wi-Fi dropped on boot (attempt $attempt); restarting emulator"
+    adb emu kill >/dev/null 2>&1 || true
+    wait "$phone" 2>/dev/null || true
+    booted=
+    sleep 3
+    continue
+  fi
+  if [ -n "$booted" ]; then
+    dns_ok=
+    for _ in $(seq 6); do
+      if adb shell "ping -c 1 -W 1 tngo.tv 2>&1" | grep -Fq "($host)"; then
+        dns_ok=1
+        break
+      fi
+      adb shell svc wifi disable >/dev/null 2>&1 || true
+      sleep 2
+      adb shell svc wifi enable >/dev/null 2>&1 || true
+      sleep 4
+    done
+    if [ -z "$dns_ok" ]; then
+      echo "::warning::Emulator could not resolve tngo.tv to $host (attempt $attempt); restarting emulator"
+      adb shell dumpsys dnsresolver > "$out/dnsresolver-attempt-$attempt.log" 2>&1 || true
+      adb emu kill >/dev/null 2>&1 || true
+      wait "$phone" 2>/dev/null || true
+      booted=
+      sleep 3
+      continue
+    fi
+    break
+  fi
 done
 [ -n "$booted" ] || { echo "::error::The emulator did not start"; tail -n 40 "$out/emulator.log"; exit 1; }
 echo "Emulator started"
@@ -50,11 +85,13 @@ flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
   run chat "$flows/06-chat.yaml"
   run film "$flows/07-film-member.yaml"
+  run live-shopping "$flows/12-live-shopping-member.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run events-offline "$flows/03-events-offline-and-theme.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
   run film-visitor "$flows/08-film-visitor.yaml"
+  run live-shopping-visitor "$flows/13-live-shopping-visitor.yaml"
   # The same screens when every answer takes 1.5 seconds longer, from an empty app.
   adb shell pm clear tv.tngo.app
   touch "$out/slow"

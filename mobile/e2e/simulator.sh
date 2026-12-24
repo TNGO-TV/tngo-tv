@@ -85,6 +85,7 @@ flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
   run chat "$flows/06-chat.yaml"
   run film "$flows/07-film-member.yaml"
+  run live-shopping "$flows/12-live-shopping-member.yaml"
   run alerts-on "$flows/09-alerts-on.yaml"
   run_with_alert "You have a new follower." follow alert-tapped "$flows/10-alert-tapped.yaml"
   run_with_alert "You have a new message." message chat-alert-tapped "$flows/11-chat-alert-tapped.yaml"
@@ -92,6 +93,7 @@ else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
   run film-visitor "$flows/08-film-visitor.yaml"
+  run live-shopping-visitor "$flows/13-live-shopping-visitor.yaml"
 fi
 xcrun simctl spawn "$phone" log show --last 40m --style compact --predicate 'process == "TNGO"' \
   > "$out/device.log" 2>/dev/null || true

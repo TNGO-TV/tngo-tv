@@ -116,6 +116,7 @@ export function WatchScreen({
               play={play}
               onBrand={onBrand}
               onBrands={onBrands}
+              onLive={() => open("/live-shopping")}
               onFlare={onFlare}
               academy={() => setTab("Academy")}
             />
@@ -145,6 +146,7 @@ function Featured({
   play,
   onBrand,
   onBrands,
+  onLive,
   onFlare,
   academy,
 }: {
@@ -155,6 +157,7 @@ function Featured({
   play: (id: string, storyIds?: string[]) => void;
   onBrand: (slug: string) => void;
   onBrands: () => void;
+  onLive: () => void;
   onFlare: (slug: string, id: string) => void;
   academy: () => void;
 }) {
@@ -170,6 +173,7 @@ function Featured({
           <Chip key={id} label={label} selected={format === id} onPress={() => setFormat(id)} />
         ))}
         <Chip label="Brand Channels" onPress={onBrands} />
+        <Chip label="Live Shopping" onPress={onLive} />
       </View>
       <PublicStatus resource={resource} />
       <MissingChannels names={resource.data?.missing ?? []} retry={resource.retry} />

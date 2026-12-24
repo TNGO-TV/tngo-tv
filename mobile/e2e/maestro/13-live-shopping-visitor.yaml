@@ -1,0 +1,44 @@
+appId: tv.tngo.app
+name: A signed-out visitor sees the channel between shows
+# Signed out, on the isolated service (mobile/e2e/local-service.mjs), which has no show on air.
+tags:
+  - isolated-fixtures
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "Open Live Shopping"
+    timeout: 60000
+    centerElement: true
+- takeScreenshot: live-on-home
+- tapOn: "Open Live Shopping"
+- extendedWaitUntil:
+    visible: "Checker film"
+    timeout: 60000
+- takeScreenshot: live-between-shows
+- scrollUntilVisible:
+    element:
+      text: "Coming up"
+- takeScreenshot: live-schedule
+- scrollUntilVisible:
+    element:
+      text: "Journey range morning"
+    centerElement: true
+- tapOn: "Journey range morning"
+- extendedWaitUntil:
+    visible:
+      id: "show-video"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-past-show
+- scrollUntilVisible:
+    element:
+      text: "Journey rifle"
+- takeScreenshot: live-past-products

@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { getD1 } from "../../db";
 import {
   showMessageProblem,
+  soldInApp,
   type LiveShow,
   type PastShow,
   type ShowMessage,
@@ -119,7 +120,8 @@ export async function showProducts(showId: string): Promise<ShowProduct[]> {
   const rows = await getD1()
     .prepare(
       `SELECT p.id,p.slug,p.title,p.brand,p.subtitle,p.price_minor,p.compare_at_minor,p.currency,
-        p.stock,p.requires_ffl,p.image_key,p.image_alt
+        p.stock,p.requires_ffl,p.image_key,p.image_alt,p.category,p.collection,
+        p.requires_adult_signature,p.fulfillment_type
        FROM live_show_products l JOIN shop_products p ON p.id=l.product_id
        WHERE l.show_id=? AND p.status='published' ORDER BY l.position,p.id`,
     )
@@ -137,6 +139,10 @@ export async function showProducts(showId: string): Promise<ShowProduct[]> {
       requires_ffl: number;
       image_key: string | null;
       image_alt: string | null;
+      category: string | null;
+      collection: string | null;
+      requires_adult_signature: number;
+      fulfillment_type: string;
     }>();
   return (rows.results ?? []).map((row) => ({
     id: row.id,
@@ -152,6 +158,11 @@ export async function showProducts(showId: string): Promise<ShowProduct[]> {
     currency: row.currency,
     stock: Math.max(0, row.stock),
     requiresFfl: Boolean(row.requires_ffl),
+    inApp: soldInApp({
+      requiresFfl: Boolean(row.requires_ffl) || row.fulfillment_type === "ffl",
+      adultSignature: Boolean(row.requires_adult_signature),
+      words: [row.title, row.subtitle, row.category, row.collection],
+    }),
     href: `/shop/${encodeURIComponent(row.slug)}`,
   }));
 }

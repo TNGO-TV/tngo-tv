@@ -1,0 +1,58 @@
+appId: tv.tngo.app
+name: A member watches a live show and asks the host
+# Signed in, on the isolated service (mobile/e2e/chat-service.mjs), which has a show on air.
+tags:
+  - isolated-fixtures
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Store"
+- extendedWaitUntil:
+    visible: "Watch the show"
+    timeout: 60000
+- takeScreenshot: live-in-store
+- tapOn: "Watch the show"
+- extendedWaitUntil:
+    visible:
+      id: "show-video"
+    timeout: 60000
+- assertVisible: "Journey show at the bench"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-show
+- scrollUntilVisible:
+    element:
+      text: "Ask the host"
+    centerElement: true
+- tapOn: "Ask the host"
+- inputText: "Is it in stock"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - scrollUntilVisible:
+          element:
+            id: "show-chat-send"
+          centerElement: true
+- tapOn:
+    id: "show-chat-send"
+- extendedWaitUntil:
+    visible: "Is it in stock"
+    timeout: 30000
+- takeScreenshot: live-chat
+- scrollUntilVisible:
+    element:
+      text: "Journey rifle"
+    centerElement: true
+- takeScreenshot: live-products
+- scrollUntilVisible:
+    element:
+      text: "Coming up"
+    centerElement: true
+- takeScreenshot: live-coming-up

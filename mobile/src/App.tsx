@@ -67,6 +67,11 @@ import { SearchScreen } from "./search-screen.tsx";
 import { useStoreOn } from "./store-switch.ts";
 import { StoreScreen } from "./store-screen.tsx";
 import {
+  LiveShoppingEntry,
+  LiveShoppingScreen,
+  LiveShowScreen,
+} from "./live-shopping-screen.tsx";
+import {
   TngoAlertsIcon,
   TngoEventsIcon,
   TngoFeedIcon,
@@ -135,6 +140,8 @@ import { InviteLinks } from "./invite-links.tsx";
 type Routes = {
   Home: undefined;
   Store: undefined;
+  LiveShopping: undefined;
+  LiveShow: { id: string };
   Brands: undefined;
   Brand: { slug: string };
   BrandFlare: { slug: string; id: string };
@@ -400,7 +407,16 @@ function PhoneApp({
                 <Stack.Screen name="Brand">
                   {(screen) => <Page {...screen} {...props} />}
                 </Stack.Screen>
-                {(["BrandFlare", "SquadMember", "Search", "Article"] as const).map((name) => (
+                {(
+                  [
+                    "BrandFlare",
+                    "SquadMember",
+                    "Search",
+                    "Article",
+                    "LiveShopping",
+                    "LiveShow",
+                  ] as const
+                ).map((name) => (
                   <Stack.Screen key={name} name={name}>
                     {(screen) => <Page {...screen} {...props} />}
                   </Stack.Screen>
@@ -525,6 +541,8 @@ function Page({
             "Brands",
             "BrandFlare",
             "SquadMember",
+            "LiveShopping",
+            "LiveShow",
           ].includes(route.name)
         ? "Watch"
         : route.name === "Store"
@@ -579,6 +597,9 @@ function Page({
       if (flare) navigation.navigate("BrandFlare", { slug, id: flare });
       else navigation.navigate("Brand", { slug });
     } else if (path === "/shooting-sports") navigation.navigate("Watch", { tab: "Range Day" });
+    else if (path === "/live-shopping") navigation.navigate("LiveShopping");
+    else if (/^\/live-shopping\/[A-Za-z0-9_-]{1,80}$/.test(path))
+      navigation.navigate("LiveShow", { id: path.split("/")[2] });
     else if (path === "/creators") navigation.navigate("Watch", { tab: "Squad" });
     else if (/^\/creators\/(?!onboarding$|sign-up$)[a-z0-9-]+$/.test(path))
       navigation.navigate("SquadMember", { slug: path.split("/")[2] });
@@ -617,6 +638,18 @@ function Page({
       else void Linking.openURL(SITE + "/sign-up");
     } else void Linking.openURL(SITE + path + url.search + url.hash);
   };
+  const shopping = {
+    api,
+    width: width - 40,
+    signedIn,
+    storeOn,
+    signIn: () => navigation.navigate("SignIn"),
+    setUpProfile: () => navigation.navigate("SocialProfile"),
+    buy: openInApp,
+    play: (id: string) => navigation.navigate("Player", { id }),
+    openShow: (id: string) => navigation.navigate("LiveShow", { id }),
+    footer: <Footer />,
+  };
   const openFlare = (slug: string, id: string) => navigation.navigate("BrandFlare", { slug, id });
   return (
     <>
@@ -649,7 +682,9 @@ function Page({
                     ? "Alerts"
                     : route.name === "Search"
                       ? "Search"
-                      : active}
+                      : route.name === "LiveShopping" || route.name === "LiveShow"
+                        ? "Live Shopping"
+                        : active}
             </Copy>
             <Pressable
               accessibilityRole="button"
@@ -900,7 +935,14 @@ function Page({
             )}
             {route.name === "Store" &&
               (storeOn ? (
-                <StoreScreen open={(url) => void Linking.openURL(url)} />
+                <>
+                  <LiveShoppingEntry
+                    api={api}
+                    width={width - 40}
+                    open={() => navigation.navigate("LiveShopping")}
+                  />
+                  <StoreScreen open={(url) => void Linking.openURL(url)} />
+                </>
               ) : (
                 <View style={{ padding: 20, gap: 24 }}>
                   <Copy kind="h1">Store</Copy>
@@ -908,6 +950,14 @@ function Page({
                   <Action label="Go to Home" onPress={() => navigation.navigate("Home")} />
                 </View>
               ))}
+            {route.name === "LiveShopping" && <LiveShoppingScreen {...shopping} />}
+            {route.name === "LiveShow" && (
+              <LiveShowScreen
+                key={(route.params as Routes["LiveShow"]).id}
+                id={(route.params as Routes["LiveShow"]).id}
+                {...shopping}
+              />
+            )}
             {route.name === "Home" && (
               <Home
                 api={api}

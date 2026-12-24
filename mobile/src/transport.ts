@@ -3,6 +3,7 @@ import { isCourseId, isLessonPair, isResourceId } from "./academy-identifiers.ts
 import { AppError } from "./contracts.ts";
 import type { ErrorCode } from "./contracts.ts";
 import { publicReadPath } from "./public-content.ts";
+import { liveShoppingPath } from "./live-shopping.ts";
 const statusCodes: Partial<Record<number, ErrorCode>> = {
   401: "AUTH_REQUIRED",
   403: "FORBIDDEN",
@@ -216,7 +217,7 @@ export function createTransport(
         if (!response.ok) {
           if (
             response.status === 409 &&
-            path.startsWith("/api/social/") &&
+            /^\/api\/(?:social|v1\/live-shopping)\//.test(path) &&
             response.headers.get("content-type")?.includes("application/json")
           ) {
             const reason = await response.json().catch(() => null);
@@ -268,6 +269,7 @@ export function allowedPath(path: string, write = false, method = "POST") {
   if (path === "/api/feedback") return write && method === "POST";
   if (path === "/api/account/delete") return write && method === "POST";
   if (path.startsWith("/api/social/")) return socialPathAllowed(path, write, method);
+  if (path.startsWith("/api/v1/live-shopping")) return liveShoppingPath(path, write, method);
   if (/^\/api\/mobile\/v1\/[A-Za-z0-9/_-]+$/.test(path)) return true;
   if (/^\/api\/v1\/watch\/[A-Za-z0-9_-]{1,80}\/actions$/.test(path))
     return !write || method === "PUT";
