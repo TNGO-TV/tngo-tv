@@ -78,6 +78,18 @@ test("state, policy, URL, and prerecorded executor gates fail closed", () => {
     }),
     "prepared",
   );
+  // A show that only TNGO carries has no outside destination and no destination policy to accept.
+  const arm = (destinationCount, policyAcknowledged) =>
+    domain.nextBroadcastStatus({
+      status: "prepared",
+      action: "arm",
+      sourceType: "live_encoder",
+      playoutReady: false,
+      destinationCount,
+      policyAcknowledged,
+    });
+  assert.equal(arm(0, false), "armed");
+  assert.throws(() => arm(1, false), /DESTINATION_POLICY_REQUIRED/);
   assert.throws(
     () =>
       domain.nextBroadcastStatus({

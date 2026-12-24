@@ -9,6 +9,8 @@ export type ChannelProduct = {
   href: string;
   priceMinor: number;
   currency: string;
+  /** Goes to a licensed dealer. The phone app shows these without a price or a buying link. */
+  requiresFfl: boolean;
 };
 
 export type ChannelFilm = {
@@ -19,3 +21,82 @@ export type ChannelFilm = {
   durationMs?: number;
   product?: ChannelProduct;
 };
+
+/** A TNGO Store listing sold in a show. The price and the stock are the store's own. */
+export type ShowProduct = {
+  id: string;
+  name: string;
+  brand: string;
+  summary: string;
+  image: string | null;
+  imageAlt: string;
+  priceMinor: number;
+  /** The store's regular price, when the listing sells for less. */
+  regularPriceMinor?: number;
+  currency: string;
+  stock: number;
+  requiresFfl: boolean;
+  href: string;
+};
+
+export type ShowSummary = {
+  id: string;
+  title: string;
+  host: string;
+  brand: string;
+  startsAt: string;
+  image: string;
+};
+
+export type PastShow = ShowSummary & { durationMs?: number; productCount: number };
+
+export type ShowMessage = {
+  id: string;
+  name: string;
+  text: string;
+  host: boolean;
+};
+
+export type LiveShow = ShowSummary & {
+  products: ShowProduct[];
+  /** The product the host is showing now. */
+  currentProductId: string | null;
+  messages: ShowMessage[];
+};
+
+export type ShowProgramme = {
+  live: LiveShow | null;
+  schedule: ShowSummary[];
+  past: PastShow[];
+};
+
+export const SHOW_MESSAGE_MAX = 280;
+
+/** "Thu, Jan 7, 8:00 PM ET": shows are announced in Eastern time, as US channels do. */
+export function showTime(startsAt: string) {
+  const start = new Date(startsAt);
+  if (Number.isNaN(start.getTime())) return "";
+  const day = start.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "America/New_York",
+  });
+  const time = start.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/New_York",
+  });
+  return `${day}, ${time} ET`;
+}
+
+/** Why a chat message can't be sent, or null. Links are refused: they are how spam arrives. */
+export function showMessageProblem(text: string) {
+  if (!text) return "Write a message first.";
+  if (text.length > SHOW_MESSAGE_MAX) return `Keep it under ${SHOW_MESSAGE_MAX} characters.`;
+  if (
+    /https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|shop|store|xyz|ru|link|me)\b/i.test(text)
+  )
+    return "Links can't be sent in the show's chat.";
+  return null;
+}

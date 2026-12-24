@@ -81,7 +81,8 @@ export function isPublicPageRequest(request: Request) {
     revisionedPath(path) ||
     uncachedPublicPages.has(path) ||
     /^\/(?:businesses|instructors|legal)\/[a-zA-Z0-9_-]+$/.test(path) ||
-    /^\/brands\/[a-z0-9-]+\/library$/.test(path)
+    /^\/brands\/[a-z0-9-]+\/library$/.test(path) ||
+    /^\/live-shopping\/[a-z0-9-]+$/.test(path)
   );
 }
 

@@ -20,6 +20,7 @@ export function publicBrowsingPage(path: string) {
   )
     return true;
   if (/^\/(?:businesses|instructors)\/[^/]+$/.test(path)) return path !== "/instructors/book";
+  if (/^\/live-shopping\/[^/]+$/.test(path)) return true;
   if (/^\/shop\/collections\/[^/]+$/.test(path)) return true;
   if (/^\/(?:shop|creators)(?:\/[^/]+)?$/.test(path)) {
     return ![

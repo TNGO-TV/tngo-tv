@@ -154,11 +154,226 @@
   color: #4a4f55;
   text-wrap: pretty;
 }
+@media (min-width: 900px) {
+  .channelSingle .channelProduct {
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .channelSingle .channelProduct > a {
+    display: contents;
+  }
+  .channelSingle .channelProduct > span,
+  .channelSingle .channelProduct > a > span {
+    grid-row: 1 / span 3;
+  }
+  .channelSingle .channelProduct h3 {
+    align-self: end;
+    margin: 0;
+    font-size: 32px;
+  }
+  .channelSingle .channelProduct .channelOffer {
+    margin: 0;
+  }
+}
 .channelStage + .channelSection {
   padding-top: 44px;
 }
 .channelStage ~ .channelSection + .channelSection {
   padding-top: 0;
+}
+
+/* A show on air: the live picture, then Shop or Chat beside it. */
+.showPicture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0e1012;
+}
+.showLive {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  padding: 6px 12px;
+  background: #c6d92c;
+  color: #111315;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.showStarted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #111315;
+  color: #ffffff;
+  font-size: 18px;
+}
+.showTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.showTabs button {
+  min-height: 44px;
+  border: 0;
+  background: #e6eaed;
+  color: #111315;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.showTabs button[aria-pressed="true"] {
+  background: #111315;
+  color: #ffffff;
+}
+/* Store photos come in several shapes. The frame is always 16:9 and shows all of the photo. */
+.showPhoto {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #ffffff;
+}
+.showPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.showNow {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.showNow h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.showNow p {
+  --reading-size: 16px;
+  margin: 6px 0 0;
+  color: #4a4f55;
+}
+.showNow > :is(a, button) {
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
+}
+.showPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.showPrice strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.showPrice s {
+  font-size: 18px;
+  color: #4a4f55;
+}
+.showChat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+.showChat ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.showChat ul::-webkit-scrollbar {
+  display: none;
+}
+.showChat li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.showChat li > span {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.showChat li[data-host] {
+  padding: 10px 12px;
+  background: #c6d92c;
+}
+.showChat li button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4a4f55;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.showChat li button:hover {
+  text-decoration: underline;
+}
+.showChat .showChatEmpty {
+  --reading-size: 17px;
+  flex: 1;
+  margin: 0;
+  color: #4a4f55;
+}
+.showChat .showChatNotice {
+  --reading-size: 16px;
+  margin: 0;
+  color: #111315;
+}
+.showChatNotice a {
+  color: #111315;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.showChat form {
+  display: flex;
+  gap: 8px;
+}
+.showChat input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #333333;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+  font-size: 16px;
+}
+:is(.showTabs, .showChat) :is(button, input, a):focus-visible {
+  outline: 2px solid #111315;
+  outline-offset: 2px;
+}
+.showRecording {
+  background: #0e1012;
+}
+.showRecordingTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-block: 28px 40px;
 }
 
 @media (min-width: 1100px) {
@@ -194,5 +409,21 @@
   .channelList > li {
     width: 100%;
     scroll-snap-align: start;
+  }
+  .showPicture {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .showChat {
+    min-height: 0;
+  }
+  .showChat ul {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+  .showRecording > * {
+    max-width: calc((100vh - 120px) * 16 / 9);
+    margin-inline: auto;
   }
 }

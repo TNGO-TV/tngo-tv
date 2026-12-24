@@ -340,7 +340,7 @@ async function createEvent(request: Request, actor: string, channelId: string, i
     title.length < 4 ||
     title.length > 160 ||
     !new Set(["live_encoder", "prerecorded_programme"]).has(sourceType ?? "") ||
-    destinationIds.length < 1 ||
+    (sourceType !== "live_encoder" && destinationIds.length < 1) ||
     destinationIds.length > 6 ||
     destinationIds.some((id) => !/^broadcast_destination_[a-f0-9-]{20,80}$/i.test(id))
   )

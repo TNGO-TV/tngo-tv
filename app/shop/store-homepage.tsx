@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { shopMoney } from "../../lib/domain/shop-money";
 import type { ShopStorefrontCms } from "../../lib/domain/shop-cms";
 import { findShopCollection } from "../../lib/domain/shop-state-journey";
+import { addToBag } from "./add-to-bag";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
 import { OrderJourney } from "./order-journey";
 import { StoreMakers, type StoreMaker } from "./store-makers";
@@ -200,18 +201,9 @@ export function StoreHomepage({
     setAddingId(product.id);
     setBagNotice("");
     try {
-      const res = await fetch("/api/shop/cart/items", {
-        method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ productId: product.id, quantity: 1 }),
-      });
-      if (res.status === 401) {
+      if ((await addToBag(product.id)) === "sign_in") {
         router.push(`/shop/${encodeURIComponent(product.slug)}`);
         return;
-      }
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(err.message || "Could not add item to bag.");
       }
       setBagNotice(`Added ${product.title} to your bag.`);
     } catch (err) {
