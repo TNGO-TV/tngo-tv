@@ -273,7 +273,7 @@ try {
     await page.waitForURL(worker.origin + "/contact");
     await page.getByRole("heading", { name: "Contact TNGO TV" }).waitFor();
     assert.equal(await page.evaluate(async () => (await fetch("/contact")).status), 200);
-    for (const name of ["Support", "Advertise", "Pro Squad", "Brands and instructors"])
+    for (const name of ["Support", "Advertise", "Pro Squad", "Brands", "Instructors"])
       assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 1);
     await page.screenshot({ path: `${out}/contact-${width}.png`, fullPage: true });
     await checkPage(page, "/contact", width, errors);
