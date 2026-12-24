@@ -4,6 +4,7 @@ import {
   saveNewsletterPreference,
   NewsletterPreferenceError,
 } from "../../../../lib/server/newsletter-preferences";
+import { forwardNewsletterToTriggerCrm } from "../../../../lib/server/trigger-crm-intake";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { JsonBodyError, readJsonBody } from "../../../../lib/server/json-body";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
@@ -61,6 +62,16 @@ export async function POST(request: Request) {
       request.headers.get("idempotency-key"),
       user,
     );
+    if (result.status === "subscribed" && !result.replayed) {
+      await forwardNewsletterToTriggerCrm(
+        {
+          email: user.email,
+          name: user.fullName || user.displayName || "",
+          ref: "tngo-tv",
+        },
+        { request },
+      );
+    }
     return Response.json(result, {
       status: result.replayed ? 200 : 201,
       headers: { "cache-control": "private, no-store", "referrer-policy": "no-referrer" },

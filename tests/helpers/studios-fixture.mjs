@@ -13,6 +13,11 @@ export async function load(relative, dependencies = {}) {
   if (relative === "lib/server/social.ts") dependencies = { sendAlert() {}, ...dependencies };
   if (relative === "lib/server/social-community.ts")
     dependencies = { alertPlatforms: () => ({ android: false, ios: false }), ...dependencies };
+  if (relative === "app/api/v1/newsletter-preferences/route.ts")
+    dependencies = {
+      forwardNewsletterToTriggerCrm: async () => ({ forwarded: false, reason: "unconfigured" }),
+      ...dependencies,
+    };
   if (relative === "worker/index.ts")
     dependencies = {
       ...(await load("lib/domain/public-indexing.ts", await load("lib/domain/public-browsing.ts"))),
