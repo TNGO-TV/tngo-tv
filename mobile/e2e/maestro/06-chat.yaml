@@ -17,7 +17,8 @@ tags:
     timeout: 30000
 - takeScreenshot: new-chat
 - tapOn: "Alpine Arms.*"
-- tapOn: "Message"
+# An iPhone reads out the label and the hint: "Message Message".
+- tapOn: "Message( Message)?"
 - inputText: "Hello from the phone"
 - tapOn: "Send"
 - extendedWaitUntil:
