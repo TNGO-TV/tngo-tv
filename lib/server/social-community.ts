@@ -1,4 +1,5 @@
 import { readPageCursor, cursorPage } from "../domain/page-cursor";
+import { alertPlatforms } from "./alerts";
 import { logError } from "./log";
 import { socialDeletionConfigured } from "./social-account-deletion";
 import { getD1 } from "../../db";
@@ -180,6 +181,9 @@ export async function saveSocialSettings(viewer: string, input: Record<string, u
     if (typeof value !== "boolean") throw new SocialError("INVALID_SETTINGS");
     notifications[kind] = value;
   }
+  // Pages opened before chat had alerts don't send this one.
+  if (typeof (n as Record<string, unknown>).message === "boolean")
+    notifications.message = (n as { message: boolean }).message;
   await getD1()
     .prepare("UPDATE social_profiles SET privacy=?,settings_json=?,updated_at=? WHERE id=?")
     .bind(input.privacy, JSON.stringify({ comments: input.comments, notifications }), now(), viewer)
@@ -518,6 +522,7 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
             .all();
         return {
           deletionReady: socialDeletionConfigured(),
+          phoneAlerts: Object.values(alertPlatforms()).some(Boolean),
           privacy: viewer.privacy,
           settings: JSON.parse(settings?.settings_json ?? "{}"),
           blocks: blocks.results ?? [],

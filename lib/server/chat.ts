@@ -17,6 +17,7 @@ import {
   type OwnDevice,
 } from "../domain/chat";
 import { CHAT_KEY_PACKAGES } from "../domain/chat-client";
+import { sendAlert } from "./alerts";
 import type { ChatLogCommand, ChatLogNamespace } from "./chat-log";
 import { wroteRow } from "./d1-changes";
 import { socialLimit } from "./social";
@@ -571,6 +572,14 @@ async function change(profile: string, device: string, payload: Payload, logs: C
   });
 }
 
+function devicesOfOthers(chat: ChatDetails, profile: string) {
+  const others = new Map<string, string[]>();
+  for (const known of chat.devices)
+    if (known.profile !== profile)
+      others.set(known.profile, [...(others.get(known.profile) ?? []), known.device]);
+  return [...others].map(([profile, devices]) => ({ profile, devices }));
+}
+
 async function claim(profile: string, payload: Payload) {
   const chat = await current(profile, payload),
     wanted = deviceIds(payload.devices);
@@ -637,13 +646,18 @@ export async function handleChatCommand(
       case "message": {
         const chat = await current(profile, payload);
         await socialLimit(profile, "chat-message", 600, 600);
-        return await ask(logs, chat, {
+        // An event room can hold hundreds of strangers, so it alerts nobody.
+        const others = chat.kind === "public" ? [] : devicesOfOthers(chat, profile);
+        const { alert = [], ...sent } = await ask<{ seq: number; alert?: string[] }>(logs, chat, {
           action: "message",
           device,
           epoch: whole(payload.epoch),
           id: opaqueId(payload.id),
           body: base64(payload.body, MESSAGE_LIMIT),
+          others,
         });
+        for (const member of alert) sendAlert(member, "message");
+        return sent;
       }
       case "change":
         return await change(profile, device, payload, logs);

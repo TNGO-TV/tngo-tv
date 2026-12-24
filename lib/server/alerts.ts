@@ -14,6 +14,8 @@ type Platform = "ios" | "android";
 type Phone = { id: string; platform: Platform; token: string };
 const APP = "tv.tngo.app";
 const PHONES = 5;
+/** Chat alerts all say the same, so a newer one takes the place of the last. */
+const replaced = (kind: string) => kind === "message";
 const encoder = new TextEncoder();
 
 /** No name and no message text: the words pass through Apple or Google and show on a locked screen. */
@@ -24,6 +26,7 @@ const words: Record<string, string> = {
   flip: "Someone flipped your post.",
   comment: "You have a new comment.",
   reply: "Someone replied to your comment.",
+  message: "You have a new message.",
 };
 
 export function alertPlatforms() {
@@ -80,7 +83,7 @@ async function pass(platform: Platform, key: string, make: () => Promise<[string
 }
 
 /** True when the phone maker says this address no longer exists. */
-async function sendAndroid(token: string, body: string) {
+async function sendAndroid(token: string, kind: string) {
   const account = JSON.parse((env as unknown as AlertSettings).TNGO_ALERTS_ANDROID_ACCOUNT!) as {
     project_id: string;
     client_email: string;
@@ -119,8 +122,13 @@ async function sendAndroid(token: string, body: string) {
       body: JSON.stringify({
         message: {
           token,
-          notification: { title: "TNGO", body },
-          android: { notification: { channel_id: "social" } },
+          notification: { title: "TNGO", body: words[kind] },
+          // The app reads `body` to open the right screen, on both kinds of phone.
+          data: { body: JSON.stringify({ kind }) },
+          android: {
+            ...(replaced(kind) && { collapse_key: kind }),
+            notification: { channel_id: "social", ...(replaced(kind) && { tag: kind }) },
+          },
         },
       }),
       signal: AbortSignal.timeout(10_000),
@@ -130,7 +138,7 @@ async function sendAndroid(token: string, body: string) {
   if (response.status === 404) return true;
   throw new Error(`ALERT_ANDROID_${response.status}`);
 }
-async function sendIos(token: string, body: string) {
+async function sendIos(token: string, kind: string) {
   const set = env as unknown as AlertSettings;
   const keyId = set.TNGO_ALERTS_IOS_KEY_ID!.trim();
   const access = await pass("ios", keyId, async () => [
@@ -149,8 +157,12 @@ async function sendIos(token: string, body: string) {
       "apns-topic": APP,
       "apns-push-type": "alert",
       "apns-expiration": String(Math.floor(Date.now() / 1000) + 86400),
+      ...(replaced(kind) && { "apns-collapse-id": kind }),
     },
-    body: JSON.stringify({ aps: { alert: { title: "TNGO", body }, sound: "default" } }),
+    body: JSON.stringify({
+      aps: { alert: { title: "TNGO", body: words[kind] }, sound: "default" },
+      body: { kind },
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   if (response.ok) return false;
@@ -164,8 +176,11 @@ async function deliver(profile: string, kind: string) {
   const phones =
     (
       await db
-        .prepare("SELECT id,platform,token FROM alert_phones WHERE profile_id=?")
-        .bind(profile)
+        .prepare(
+          `SELECT a.id,a.platform,a.token FROM alert_phones a JOIN social_profiles p ON p.id=a.profile_id
+ WHERE a.profile_id=? AND COALESCE(json_extract(p.settings_json,'$.notifications.'||?),1)<>0`,
+        )
+        .bind(profile, kind)
         .all<Phone>()
     ).results ?? [];
   await Promise.all(
@@ -173,10 +188,7 @@ async function deliver(profile: string, kind: string) {
       .filter((phone) => ready[phone.platform])
       .map(async (phone) => {
         try {
-          const gone = await (phone.platform === "ios" ? sendIos : sendAndroid)(
-            phone.token,
-            words[kind],
-          );
+          const gone = await (phone.platform === "ios" ? sendIos : sendAndroid)(phone.token, kind);
           if (gone) await db.prepare("DELETE FROM alert_phones WHERE id=?").bind(phone.id).run();
         } catch (error) {
           logError("social.alert", error);

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking, Platform, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { randomUUID } from "expo-crypto";
+import type { Notification } from "expo-notifications";
 import { errorMessage, AppError } from "./contracts.ts";
 import { Action, Copy } from "./foundations.tsx";
 import { object } from "./site-data.ts";
@@ -102,8 +103,10 @@ export function useAlertUpkeep(api: Api, ready: boolean, signedIn: boolean) {
     })().catch(() => {});
   }, [api, ready, signedIn]);
 }
-/** Opens the notification list when an alert is tapped, also when the tap started the app. */
-export function useAlertTaps(open: () => void) {
+const chat = (notification: Notification) => notification.request.content.data?.kind === "message";
+/** Opens the chats or the notification list when an alert is tapped, also when the tap started
+ * the app. */
+export function useAlertTaps(open: (messages: boolean) => void) {
   const latest = useRef(open);
   useEffect(() => {
     latest.current = open;
@@ -116,20 +119,22 @@ export function useAlertTaps(open: () => void) {
       .then((notifications) => {
         if (!alive) return;
         notifications.setNotificationHandler({
-          handleNotification: async () => ({
-            shouldShowBanner: true,
-            shouldShowList: true,
+          // An open app already shows new chat messages itself.
+          handleNotification: async (notification) => ({
+            shouldShowBanner: !chat(notification),
+            shouldShowList: !chat(notification),
             shouldPlaySound: false,
             shouldSetBadge: false,
           }),
         });
-        const listener = notifications.addNotificationResponseReceivedListener(() =>
-          latest.current(),
+        const listener = notifications.addNotificationResponseReceivedListener((tap) =>
+          latest.current(chat(tap.notification)),
         );
         stop = () => listener.remove();
-        if (notifications.getLastNotificationResponse()) {
+        const first = notifications.getLastNotificationResponse();
+        if (first) {
           notifications.clearLastNotificationResponse();
-          latest.current();
+          latest.current(chat(first.notification));
         }
       })
       .catch(() => {});
@@ -202,7 +207,7 @@ export function PhoneAlerts({ api }: { api: Api }) {
           ? "Alerts are on for this phone."
           : state === "refused"
             ? "Alerts are blocked in this phone's settings."
-            : "Get an alert on this phone when someone follows you, comments or reacts."}
+            : "Get an alert on this phone when someone messages or follows you, comments or reacts."}
       </Copy>
       {error !== undefined && (
         <Copy kind="small">

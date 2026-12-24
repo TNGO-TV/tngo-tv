@@ -512,3 +512,30 @@ test("Identical Story Hit and Flip retries preserve one reaction and one notific
     f.raw.close();
   }
 });
+
+test("the choice about chat alerts is kept, and a page that doesn't know it can still save", async () => {
+  const f = await setup();
+  try {
+    const { id } = f.profiles[0],
+      known = Object.fromEntries(
+        ["follow", "hit", "miss", "flip", "comment", "reply"].map((k) => [k, true]),
+      ),
+      save = (notifications) =>
+        f.community.saveSocialSettings(id, {
+          privacy: "public",
+          comments: "everyone",
+          notifications,
+        }),
+      saved = () =>
+        JSON.parse(
+          f.raw.prepare("SELECT settings_json FROM social_profiles WHERE id=?").get(id)
+            .settings_json,
+        ).notifications;
+    await save({ ...known, message: false });
+    assert.equal(saved().message, false);
+    await save(known);
+    assert.deepEqual(saved(), known);
+  } finally {
+    f.raw.close();
+  }
+});

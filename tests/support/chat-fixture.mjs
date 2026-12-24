@@ -101,10 +101,12 @@ export async function chatFixture(t, people = ["ana", "ben", "cat"]) {
     )
     .run();
   const noble = { ml_dsa44, sha256, bytesToHex };
+  const alerts = [];
   const server = await loadD1Module("lib/server/chat.ts", {
     ...f.deps,
     ...noble,
     socialLimit: async () => {},
+    sendAlert: (...alert) => alerts.push(alert),
   });
   const { ChatLog } = await loadD1Module("lib/server/chat-log.ts");
   const logs = new Map();
@@ -155,5 +157,18 @@ export async function chatFixture(t, people = ["ana", "ben", "cat"]) {
       .filter((item) => item.kind === "notice")
       .map((item) => item.body);
   const load = (file, deps) => loadD1Module(file, { ...f.deps, ...noble, ...deps });
-  return { ...f, load, server, logs, namespace, seen, clock, device, enrolled, texts, notices };
+  return {
+    ...f,
+    load,
+    server,
+    alerts,
+    logs,
+    namespace,
+    seen,
+    clock,
+    device,
+    enrolled,
+    texts,
+    notices,
+  };
 }

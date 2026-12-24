@@ -317,17 +317,19 @@ function PhoneApp({
   const width = Platform.OS === "web" ? Math.min(dimensions.width, 390) : dimensions.width;
   const storeOn = useStoreOn(api);
   const screens = useNavigationContainerRef<Routes>();
-  const alertTapped = useRef(false);
+  const alertTapped = useRef<"SocialMessages" | "SocialNotifications" | null>(null);
   const openAlerts = () => {
-    alertTapped.current = !(authReady && signedIn && screens.isReady());
-    if (!alertTapped.current) screens.navigate("SocialNotifications");
+    if (!alertTapped.current || !authReady || !signedIn || !screens.isReady()) return;
+    screens.navigate(alertTapped.current);
+    alertTapped.current = null;
   };
   useAlertUpkeep(api, authReady, signedIn);
-  useAlertTaps(openAlerts);
-  // A tap that started the app waits for the sign-in to be read.
-  useEffect(() => {
-    if (alertTapped.current) openAlerts();
+  useAlertTaps((messages) => {
+    alertTapped.current = messages ? "SocialMessages" : "SocialNotifications";
+    openAlerts();
   });
+  // A tap that started the app waits for the sign-in to be read.
+  useEffect(openAlerts);
   const props = {
     api,
     token,

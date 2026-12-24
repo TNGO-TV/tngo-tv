@@ -278,3 +278,48 @@ test("deleting an account clears its chats, devices and stored log at once", asy
   await ben.client.sync();
   assert.ok((await f.texts(ben, other.id)).includes("just us now"));
 });
+
+test("a message alerts everyone else once, until they have picked it up", async (t) => {
+  const f = await chatFixture(t);
+  const { ana, ben, chat } = await pair(f);
+  const tablet = await f.enrolled("ben");
+  await tablet.client.sync();
+  await ana.client.sync();
+  await tablet.client.sync();
+  assert.deepEqual(f.alerts, []);
+  await ana.client.send(chat, "one");
+  await ana.client.send(chat, "two");
+  assert.deepEqual(f.alerts, [["ben", "message"]]);
+  // Read on one device is read; the tablet in a drawer doesn't silence the phone.
+  await ben.client.sync();
+  await ben.client.sync();
+  await ana.client.send(chat, "three");
+  assert.equal(f.alerts.length, 2);
+  // Left unread for a while, the next message is worth a new alert.
+  const [{ storage }] = f.logs.values();
+  storage.db.exec("UPDATE entries SET at=at-6*60*1000");
+  await ana.client.send(chat, "four");
+  assert.equal(f.alerts.length, 3);
+  await ben.client.sync();
+  await ben.client.send(chat, "answer");
+  assert.deepEqual(f.alerts.at(-1), ["ana", "message"]);
+  assert.equal(f.alerts.length, 4);
+});
+
+test("an answer lost on the way doesn't alert twice, and an event room alerts nobody", async (t) => {
+  const f = await chatFixture(t);
+  const { ana, chat } = await pair(f);
+  ana.net.after = (action) => {
+    if (action === "message") throw new Error("offline");
+  };
+  await ana.client.send(chat, "once").catch(() => {});
+  ana.net.after = null;
+  await ana.client.sync();
+  assert.deepEqual(f.alerts, [["ben", "message"]]);
+  const room = await ana.client.create("Expo", "public", [], "expo");
+  const cat = await f.enrolled("cat");
+  await cat.client.create("Expo", "public", [], "expo");
+  await ana.client.sync();
+  await ana.client.send(room.id, "hello room");
+  assert.equal(f.alerts.length, 1);
+});

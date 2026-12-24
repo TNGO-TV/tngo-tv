@@ -532,6 +532,7 @@ function TriggerSecurity({ deletionReady }: { deletionReady: boolean }) {
 type Settings = {
   privacy: string;
   deletionReady: boolean;
+  phoneAlerts?: boolean;
   settings: { comments?: string; notifications?: Record<string, boolean> };
   blocks: Array<{ id: string; name: string }>;
 };
@@ -545,6 +546,7 @@ function SettingsForm({ value, reload }: { value: Settings; reload: () => void }
       hit: true,
       miss: true,
       flip: true,
+      message: true,
       ...value.settings.notifications,
     }),
     [status, setStatus] = useState(""),
@@ -609,6 +611,7 @@ function SettingsForm({ value, reload }: { value: Settings; reload: () => void }
           ["hit", "Hits"],
           ["miss", "Misses"],
           ["flip", "Flips"],
+          ...(value.phoneAlerts ? [["message", "Messages, on your phone"]] : []),
         ].map(([kind, label]) => (
           <label key={kind} className="sx-setRow sx-switchRow">
             <div>

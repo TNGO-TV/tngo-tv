@@ -77,6 +77,10 @@ if [ "$journey" = chat ]; then
   echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new follower."},"sound":"default"}}' \
     | xcrun simctl push "$phone" tv.tngo.app -
   run alert-tapped "$flows/10-alert-tapped.yaml"
+  xcrun simctl terminate "$phone" tv.tngo.app || true
+  echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new message."},"sound":"default"},"body":{"kind":"message"}}' \
+    | xcrun simctl push "$phone" tv.tngo.app -
+  run chat-alert-tapped "$flows/11-chat-alert-tapped.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"

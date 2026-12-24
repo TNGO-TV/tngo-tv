@@ -71,7 +71,7 @@ async function phone({
       getPermissionsAsync: async () => permission,
       getDevicePushTokenAsync: () =>
         silent ? new Promise(() => {}) : Promise.resolve({ data: "phone-address" }),
-      setNotificationHandler() {},
+      setNotificationHandler: (handler) => (state.handler = handler),
       addNotificationResponseReceivedListener(listener) {
         state.tapped = listener;
         return { remove: () => (state.tapped = undefined) };
@@ -232,15 +232,22 @@ test("each start refreshes the address, and a permission taken away ends it", as
   assert.deepEqual(never.asked, []);
 });
 
-test("a tapped alert opens the list, also when the tap started the app", async () => {
+const alert = (data) => ({ request: { content: { data } } });
+test("a tapped alert opens the list or the chats, also when the tap started the app", async () => {
   const f = await phone();
-  let opened = 0;
-  f.state.last = {};
-  const { stop } = await f.run(() => f.useAlertTaps(() => opened++));
-  assert.equal(opened, 1);
+  const opened = [];
+  f.state.last = { notification: alert({ kind: "message" }) };
+  const { stop } = await f.run(() => f.useAlertTaps((messages) => opened.push(messages)));
+  assert.deepEqual(opened, [true]);
   assert.equal(f.state.last, null);
-  f.state.tapped();
-  assert.equal(opened, 2);
+  f.state.tapped({ notification: alert({ kind: "follow" }) });
+  f.state.tapped({ notification: alert(null) });
+  f.state.tapped({ notification: alert({ kind: "message" }) });
+  assert.deepEqual(opened, [true, false, false, true]);
+  const shown = async (data) =>
+    (await f.state.handler.handleNotification(alert(data))).shouldShowBanner;
+  assert.equal(await shown({ kind: "follow" }), true);
+  assert.equal(await shown({ kind: "message" }), false);
   stop();
   assert.equal(f.state.tapped, undefined);
 });
