@@ -9,6 +9,11 @@ tags:
 - launchApp:
     permissions:
       notifications: unset
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Notifications"
 - extendedWaitUntil:
     visible: "Turn on alerts"

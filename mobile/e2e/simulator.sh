@@ -68,19 +68,26 @@ run() {
   failed=1
   xcrun simctl io "$phone" screenshot "$out/$name-failed.png" || true
 }
+# Runs a journey while the phone keeps getting an alert: what Apple would deliver, as the website
+# sends it (lib/server/alerts.ts).
+run_with_alert() {
+  local words="$1" kind="$2"
+  shift 2
+  while sleep 12; do
+    echo '{"aps":{"alert":{"title":"TNGO","body":"'"$words"'"},"sound":"default"},"body":{"kind":"'"$kind"'"}}' \
+      | xcrun simctl push "$phone" tv.tngo.app - || true
+  done > /dev/null 2>&1 &
+  local alerts=$!
+  run "$@"
+  kill "$alerts"
+}
 flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then
   run chat "$flows/06-chat.yaml"
   run film "$flows/07-film-member.yaml"
   run alerts-on "$flows/09-alerts-on.yaml"
-  # What Apple would deliver, in the words the website sends (lib/server/alerts.ts).
-  echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new follower."},"sound":"default"}}' \
-    | xcrun simctl push "$phone" tv.tngo.app -
-  run alert-tapped "$flows/10-alert-tapped.yaml"
-  xcrun simctl terminate "$phone" tv.tngo.app || true
-  echo '{"aps":{"alert":{"title":"TNGO","body":"You have a new message."},"sound":"default"},"body":{"kind":"message"}}' \
-    | xcrun simctl push "$phone" tv.tngo.app -
-  run chat-alert-tapped "$flows/11-chat-alert-tapped.yaml"
+  run_with_alert "You have a new follower." follow alert-tapped "$flows/10-alert-tapped.yaml"
+  run_with_alert "You have a new message." message chat-alert-tapped "$flows/11-chat-alert-tapped.yaml"
 else
   run smoke "$flows/01-smoke-and-navigation.yaml"
   run every-screen "$flows/05-every-public-screen.yaml"
