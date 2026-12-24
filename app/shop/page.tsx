@@ -5,7 +5,7 @@ import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { getPublishedShopCms } from "../../lib/server/shop-cms";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { channelMark } from "../../lib/domain/brand-presentation";
+import { logoOnWhite } from "../../lib/domain/brand-presentation";
 import { buildCatalogueJsonLd, SHOP_ORIGIN } from "../../lib/domain/shop-seo";
 import { AgeGateBoundary } from "../age-gate";
 import { StoreHomepage } from "./store-homepage";
@@ -70,14 +70,16 @@ export default async function ShopPage({
           channels
             // The Brands page leaves it out too.
             .filter((channel) => channel.slug !== "proof-research")
-            .map((channel) => ({
-              slug: channel.slug,
-              name: channel.name,
-              href: channel.channelPath,
-              // The tiles are wide, so they carry the full logo rather than the small-tile mark.
-              ...channelMark({ ...channel.logo, compact: undefined }),
-            }))
-            .filter((maker) => maker.logo),
+            .map((channel) => {
+              const logo = logoOnWhite(channel.logo);
+              return {
+                slug: channel.slug,
+                name: channel.name,
+                href: channel.channelPath,
+                logo: logo.src,
+                logoSet: logo.srcSet,
+              };
+            }),
         )
         .catch((error) => {
           logError("payments.shop.makers", error);

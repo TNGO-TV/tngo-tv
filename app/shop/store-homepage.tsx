@@ -218,7 +218,7 @@ export function StoreHomepage({
             <span className="text-base font-bold">TNGO Store</span>
             <nav aria-label="Shop navigation">
               <a href="#catalogue" className="hover:underline">
-                {showMakers ? "Makers" : "Products"}
+                {showMakers ? "Brands" : "Products"}
               </a>
               <a href="#departments" className="hover:underline">
                 Departments
@@ -441,13 +441,13 @@ export function StoreHomepage({
                   : query
                     ? `Search: "${query}"`
                     : showMakers
-                      ? "Meet the makers"
+                      ? "Brands"
                       : "All products"}
               </h2>
             </div>
             {showMakers ? (
               <Link href="/brands" className="sfLux-btnOutline">
-                See the brands
+                See all brands
               </Link>
             ) : null}
           </div>

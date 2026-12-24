@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import { PhotoHero, PointList } from "../ui/photo-page";
 import "./brand-directory.css";
-import { optimizedBrandLogo } from "../../lib/domain/brand-presentation";
+import { logoOnWhite } from "../../lib/domain/brand-presentation";
 
 export const metadata: Metadata = {
   title: "Brands | TNGO TV",
@@ -30,7 +30,7 @@ export default async function BrandDirectoryPage() {
   const brands = channels
     .filter((channel) => channel.slug !== "proof-research")
     .map((channel) => {
-      const logo = optimizedBrandLogo(channel.logo.hero);
+      const logo = logoOnWhite(channel.logo);
       return {
         slug: channel.slug,
         name: channel.name,
