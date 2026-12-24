@@ -27,7 +27,7 @@ const PRODUCTS = [
   },
 ];
 
-type Listing = Pick<ChannelProduct, "name" | "brand" | "priceMinor" | "currency">;
+type Listing = Pick<ChannelProduct, "name" | "brand" | "priceMinor" | "currency" | "requiresFfl">;
 
 /** Zin.Zan's answer, read field by field: a listing without a real price is left out. */
 export function readCatalogue(body: unknown): Map<string, Listing> {
@@ -54,6 +54,8 @@ export function readCatalogue(body: unknown): Map<string, Listing> {
         brand: product.brand.trim().slice(0, 120),
         priceMinor: product.msrp_cents,
         currency,
+        // Only a clear "no" means it can ship without a dealer.
+        requiresFfl: product.requires_ffl !== false,
       });
     }
   }

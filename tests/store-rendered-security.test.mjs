@@ -122,23 +122,25 @@ test(
           await page.waitForFunction(() => document.querySelectorAll(".storeCard").length === 6);
           assert.equal(await page.locator(".storeCard").count(), 6);
         }
-        await page.goto(worker.origin + "/shop?collection=tngo-collabs", {
-          waitUntil: "networkidle",
-        });
-        const selected = page.locator('.sfLux-deptTile[data-selected="true"]');
-        assert.equal(await selected.count(), 1);
-        assert.equal(
-          await selected.evaluate((el) => getComputedStyle(el).backgroundColor),
-          "rgb(17, 19, 21)",
+        // Waiting for the network to go quiet timed out twice on CI here, right after the paging above.
+        // React may also redraw the department row once after load, so each read takes the row whole.
+        await page.goto(worker.origin + "/shop?collection=tngo-collabs", { waitUntil: "load" });
+        const selected = await page.evaluate(() =>
+          [...document.querySelectorAll('.sfLux-deptTile[data-selected="true"]')].map((tile) => ({
+            background: getComputedStyle(tile).backgroundColor,
+            labels: [...tile.querySelectorAll(".sfLux-deptTitle, .sfLux-deptSub")].map(
+              (label) => getComputedStyle(label).color,
+            ),
+          })),
         );
-        assert.deepEqual(
-          await selected
-            .locator(".sfLux-deptTitle, .sfLux-deptSub")
-            .evaluateAll((labels) => labels.map((el) => getComputedStyle(el).color)),
-          ["rgb(255, 255, 255)", "rgb(255, 255, 255)"],
-        );
+        assert.deepEqual(selected, [
+          {
+            background: "rgb(17, 19, 21)",
+            labels: ["rgb(255, 255, 255)", "rgb(255, 255, 255)"],
+          },
+        ]);
         const detail = await page.goto(worker.origin + "/shop/cotton-cap-000", {
-          waitUntil: "networkidle",
+          waitUntil: "load",
         });
         assert.equal(detail.status(), 200);
         assert.doesNotMatch(

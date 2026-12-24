@@ -12,6 +12,8 @@ const KEY_ID = /^[A-Za-z0-9]{10,80}$/;
 /** Lifetime of a member's signed playback token. */
 export const MUX_PLAYBACK_TOKEN_SECONDS = 2 * 60 * 60;
 const TOKEN_SECONDS = MUX_PLAYBACK_TOKEN_SECONDS;
+/** A live show runs longer than a film, and its picture stops when the token runs out. */
+export const MUX_LIVE_TOKEN_SECONDS = 8 * 60 * 60;
 const encoder = new TextEncoder();
 
 export type MuxSigningKey = { keyId: string; privateKeyPkcs8Base64: string };
@@ -50,7 +52,9 @@ function pkcs8Bytes(input: string) {
   offset += der[offset] & 0x80 ? 1 + (der[offset] & 0x7f) : 1;
   const isPkcs1 = der[0] === 0x30 && der[offset] === 0x02 && der[offset + 3] === 0x02;
   if (!isPkcs1) return der;
-  const algorithm = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const algorithm = [
+    0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00,
+  ];
   const octets = [0x04, ...derLength(der.length), ...der];
   const inner = [0x02, 0x01, 0x00, ...algorithm, ...octets];
   return Uint8Array.from([0x30, ...derLength(inner.length), ...inner]);
@@ -84,6 +88,8 @@ export async function signMuxPlaybackToken(
   imageOptions?: { width: number; fit_mode?: "preserve"; time?: number },
   ttlSeconds = TOKEN_SECONDS,
   maxResolution?: MuxMaxResolution,
+  /** Only a show, live or recorded, may outlast a film's token. */
+  longestSeconds = TOKEN_SECONDS,
 ) {
   if (maxResolution !== undefined && maxResolution !== "720p")
     throw new Error("MUX_MAX_RESOLUTION_INVALID");
@@ -97,7 +103,7 @@ export async function signMuxPlaybackToken(
     ["sign"],
   );
   const header = base64Url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: key.keyId }));
-  const ttl = Math.max(30, Math.min(TOKEN_SECONDS, Math.floor(ttlSeconds)));
+  const ttl = Math.max(30, Math.min(longestSeconds, Math.floor(ttlSeconds)));
   const payload = base64Url(
     JSON.stringify({
       ...(audience === "t" && imageOptions

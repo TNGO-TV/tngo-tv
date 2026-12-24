@@ -417,6 +417,12 @@
       "route": "/live-shopping",
       "source": "app/live-shopping/page.tsx"
     },
+    "/live-shopping/[showId]": {
+      "route": "/live-shopping/[showId]",
+      "source": "app/live-shopping/[showId]/page.tsx",
+      "checkPath": "/live-shopping/no-such-show",
+      "expectStatus": 404
+    },
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx"
@@ -553,6 +559,10 @@
     "/studio/leads": {
       "route": "/studio/leads",
       "source": "app/studio/leads/page.tsx"
+    },
+    "/studio/live-shopping": {
+      "route": "/studio/live-shopping",
+      "source": "app/studio/live-shopping/page.tsx"
     },
     "/studio/media-review": {
       "route": "/studio/media-review",

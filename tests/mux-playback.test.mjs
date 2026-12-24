@@ -138,6 +138,21 @@ test("short Story lifetimes coexist with thumbnail claims and retain the existin
   }
 });
 
+test("a live show can ask for eight hours and no more", async () => {
+  const now = Date.UTC(2026, 9, 24, 12);
+  const token = await mux.signMuxPlaybackToken(
+    playbackId,
+    mux.muxSigningKey(),
+    "v",
+    now,
+    undefined,
+    100_000,
+    undefined,
+    mux.MUX_LIVE_TOKEN_SECONDS,
+  );
+  assert.equal(decode(token.split(".")[1]).exp, now / 1000 + 8 * 60 * 60);
+});
+
 test("the signing key is accepted as Mux hands it out: base64 of a PKCS#1 PEM", async () => {
   const pkcs1Pem = privateKey.export({ type: "pkcs1", format: "pem" });
   for (const value of [

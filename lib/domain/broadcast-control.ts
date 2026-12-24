@@ -35,7 +35,8 @@ export function nextBroadcastStatus(input: {
   if (!next) throw new Error("BROADCAST_TRANSITION_INVALID");
   if (
     (input.action === "arm" || input.action === "start") &&
-    (!input.destinationCount || !input.policyAcknowledged)
+    input.destinationCount > 0 &&
+    !input.policyAcknowledged
   ) {
     throw new Error("BROADCAST_DESTINATION_POLICY_REQUIRED");
   }

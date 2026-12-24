@@ -1,0 +1,138 @@
+.liveDesk .liveDeskNotice {
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.liveDesk ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.liveDeskShows {
+  display: grid;
+  gap: 32px;
+}
+.liveDesk h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.liveDesk h4 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.liveDeskHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.liveDeskHead p {
+  margin-top: 4px;
+}
+.liveDeskActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.liveDesk button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  background: #333333;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.liveDesk button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.liveDesk button[aria-pressed] {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  background: #e6eaed;
+  color: #111315;
+  text-align: left;
+}
+.liveDesk button[aria-pressed="true"] {
+  background: #c6d92c;
+}
+.liveDesk input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #333333;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+}
+.liveDeskFields,
+.liveDeskFeed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.liveDeskFeed {
+  margin-top: 16px;
+}
+.liveDeskFields label,
+.liveDeskFeed label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.liveDesk input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #111315;
+  color-scheme: light;
+}
+.liveDesk fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+}
+.liveDesk legend {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.liveDesk fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.liveDeskRunning {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 32px;
+  margin-top: 24px;
+}
+.liveDeskRunning form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.liveDeskRunning li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.liveDeskRunning li button {
+  flex: none;
+}
+.liveDeskRunning em {
+  font-style: normal;
+  font-weight: 700;
+}

@@ -187,8 +187,12 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/mobile/v1/settings": "visitor",
   "/api/mobile/v1/squad": "visitor",
   "/api/search": "visitor",
-  "/api/shop/[...path]": (path) =>
-    path.split("/")[3] === "studio" ? "studio" : "member_unverified",
+  // The photos of published products are part of the store's public pages.
+  "/api/shop/[...path]": (path, read) => {
+    const part = path.split("/")[3];
+    if (part === "studio") return "studio";
+    return read && (part === "images" || part === "gallery") ? "visitor" : "member_unverified";
+  },
   "/api/shop/checkout/sandbox": "member_unverified",
   "/api/shop/cms": "studio",
   "/api/shop/cms/dealers": "studio",
@@ -235,6 +239,9 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/studio/invitations/import": "studio",
   "/api/studio/invitations/purge": "studio",
   "/api/studio/leads": "studio",
+  "/api/studio/live-shows": "studio",
+  "/api/studio/live-shows/[showId]": "studio",
+  "/api/studio/live-shows/[showId]/image": "studio",
   "/api/studio/media-processing/[jobId]/reconcile": "studio",
   "/api/studio/media-processing/[jobId]/submit": "studio",
   "/api/studio/media-recovery": "studio",
@@ -283,6 +290,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/channels/[slug]/flares": publicRead,
   "/api/v1/channels/[slug]/flares/[flareId]/image": publicRead,
   "/api/v1/channels/[slug]/flares/[flareId]/reactions": "member_unverified",
+  "/api/v1/channels/[slug]/live-shows/[showId]": publicRead,
   "/api/v1/channels/[slug]/official-media": publicRead,
   "/api/v1/channels/[slug]/social-links": publicRead,
   "/api/v1/channels/founding-brands": publicRead,
@@ -297,6 +305,12 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/homepage": publicRead,
   "/api/v1/homepage/assets/[assetId]": publicRead,
   "/api/v1/homepage/slots/[slot]/playback": "member_unverified",
+  "/api/v1/live-shopping": publicRead,
+  "/api/v1/live-shopping/shows/[showId]": publicRead,
+  "/api/v1/live-shopping/shows/[showId]/image": publicRead,
+  "/api/v1/live-shopping/shows/[showId]/messages": "member_unverified",
+  "/api/v1/live-shopping/shows/[showId]/messages/[messageId]/report": "member_unverified",
+  "/api/v1/live-shopping/shows/[showId]/playback": publicRead,
   "/api/v1/news": publicRead,
   "/api/v1/news/latest": publicRead,
   "/api/v1/newsletter-preferences": "member_unverified",
@@ -360,6 +374,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/robots.txt": "visitor",
   "/search": "visitor",
   "/live-shopping": "visitor",
+  "/live-shopping/[showId]": "visitor",
   "/shooting-sports": "visitor",
   "/shop": "visitor",
   "/shop/[product]": "visitor",
@@ -398,6 +413,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/studio/intake": "studio",
   "/studio/invitations": "studio",
   "/studio/leads": "studio",
+  "/studio/live-shopping": "studio",
   "/studio/media-review": "studio",
   "/studio/news": "studio",
   "/studio/prerolls": "studio",

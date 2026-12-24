@@ -20,7 +20,10 @@ test("the channel shows Zin.Zan's list price, not the price kept for a show", ()
     brand: "Archon Firearms",
     priceMinor: 115000,
     currency: "USD",
+    requiresFfl: true,
   });
+  const upper = readCatalogue({ videos: [{ products: [product({ requires_ffl: false })] }] });
+  assert.equal(upper.get("ARCHON-TYPE-B").requiresFfl, false);
 });
 
 test("a listing without a real price or name is left out, and a broken answer is empty", () => {

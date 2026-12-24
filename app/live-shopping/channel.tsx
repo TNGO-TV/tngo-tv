@@ -9,7 +9,14 @@ import { usePublishedShopping } from "../watch/films/[itemId]/published-shopping
 import { ProductOffer } from "./product-card";
 
 /** The channel: the film fills the left, and the list beside it carries the product and its price. */
-export function ShoppingChannel({ films }: { films: ChannelFilm[] }) {
+export function ShoppingChannel({
+  films,
+  onPlay,
+}: {
+  films: ChannelFilm[];
+  /** Called once a film is playing. */
+  onPlay?: () => void;
+}) {
   const [index, setIndex] = useState(0);
   const [started, setStarted] = useState(false);
   const signedIn = useContext(FilmViewer);
@@ -25,16 +32,19 @@ export function ShoppingChannel({ films }: { films: ChannelFilm[] }) {
 
   // The next film follows by itself, so the channel keeps running once a viewer presses Play.
   const onMedia = useCallback(
-    (media: HTMLVideoElement | null) =>
-      media?.addEventListener(
+    (media: HTMLVideoElement | null) => {
+      if (!media) return;
+      onPlay?.();
+      media.addEventListener(
         "ended",
         () => {
           setStarted(true);
           setIndex((now) => (now + 1) % films.length);
         },
         { once: true },
-      ),
-    [films.length],
+      );
+    },
+    [films.length, onPlay],
   );
 
   return (
