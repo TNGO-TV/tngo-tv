@@ -889,11 +889,11 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 6px;
-  background: #f6f7f8;
+  background: #ffffff;
 }
 
 .homeAcademyMedia > div {
-  background: #f6f7f8;
+  background: #ffffff;
 }
 
 .homeAcademyMedia img {

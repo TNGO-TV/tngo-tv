@@ -1,7 +1,7 @@
 /* TNGO Store Flagship Checkout & Sandbox Pay Screen — component-owned .chk-* classes */
 
 .chk-page {
-  background: #f6f7f8;
+  background: #ffffff;
   color: #111315;
   min-height: 75vh;
   padding: 28px 0 64px;
@@ -137,7 +137,7 @@
 
 .chk-stateHint {
   margin-top: 12px;
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 10px 14px;
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -156,7 +156,7 @@
 }
 
 .chk-fflBox {
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 14px 16px;
   display: flex;
   flex-wrap: wrap;
@@ -257,7 +257,7 @@
 
 .chk-pointsRow {
   margin-top: 12px;
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 10px 12px;
   font-size: var(--text-xs);
   font-weight: 700;
@@ -287,8 +287,8 @@
 .chk-error {
   margin-top: 12px;
   border-radius: 8px;
-  border: 1px solid #f6f7f8;
-  background: #f6f7f8;
+  border: 1px solid #ffffff;
+  background: #ffffff;
   color: #111315;
   padding: 10px 12px;
   font-size: var(--text-xs);

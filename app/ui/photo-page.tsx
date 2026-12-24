@@ -117,22 +117,18 @@ export function PhotoSplit({
   title,
   media,
   flip = false,
-  raised = false,
   headingId,
   children,
 }: {
   title: string;
   media: ReactNode;
   flip?: boolean;
-  raised?: boolean;
   headingId?: string;
   children: ReactNode;
 }) {
   return (
     <section
-      className={["photoSplit", flip && "photoSplit--flip", raised && "photoSplit--raised"]
-        .filter(Boolean)
-        .join(" ")}
+      className={["photoSplit", flip && "photoSplit--flip"].filter(Boolean).join(" ")}
       aria-labelledby={headingId}
     >
       <div className="photoSplitMedia">{media}</div>

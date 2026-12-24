@@ -13,7 +13,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--tngo-text, #f6f7f8);
+  color: var(--tngo-text, #ffffff);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   transition:

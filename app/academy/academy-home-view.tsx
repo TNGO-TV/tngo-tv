@@ -237,10 +237,7 @@ export function AcademyHomeView({
         </section>
       ) : null}
 
-      <section
-        id={courses.length > 0 ? undefined : "catalogue"}
-        className="photoSection photoSection--raised"
-      >
+      <section id={courses.length > 0 ? undefined : "catalogue"} className="photoSection">
         <div className="tv-container photoSectionHead photoSectionHead--action">
           <div>
             <h2>Teach on TNGO</h2>

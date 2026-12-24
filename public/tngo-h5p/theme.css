@@ -5,9 +5,9 @@
   font-display: swap;
 }
 :root {
-  --shop-light-page: #f5f6f1;
+  --shop-light-page: #ffffff;
   --shop-light-deep: #ffffff;
-  --shop-light-raised: #eceee7;
+  --shop-light-raised: #ffffff;
   --shop-light-border: #d8dcd2;
   --shop-light-text: #0b0d0c;
   --shop-light-muted: #4b534c;

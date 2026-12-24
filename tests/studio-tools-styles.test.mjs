@@ -165,7 +165,7 @@ test("tools render in the Studio panel with the site colour tokens", async () =>
     panel: "#111315",
     border: "#333333",
     text: "#ffffff",
-    muted: "#f6f7f8",
+    muted: "#ffffff",
     accent: "#c6d92c",
   })) {
     assert.ok(shared.includes(`var(--${token})`), `Studio uses the ${token} token`);

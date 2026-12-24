@@ -1,6 +1,6 @@
 .billingStudioWorkspace {
   min-height: 100%;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #333333;
   font-family: var(--body);
   padding: 36px 40px 72px;
@@ -60,7 +60,7 @@
 
 .billingStudioNav a:hover {
   border-color: #333333;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #111315;
 }
 
@@ -151,8 +151,9 @@
 }
 
 .billingStudioBtnSecondary:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px #333333;
   border-color: #333333;
-  background: #f6f7f8;
+  background: #ffffff;
 }
 
 .billingStudioBtnPrimary:disabled,
@@ -213,7 +214,7 @@
   padding: 28px 20px;
   border: 1px dashed #cfd3cf;
   border-radius: 8px;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #333333;
   font-size: 14px;
   text-align: center;

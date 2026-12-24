@@ -116,11 +116,13 @@
 }
 .settingsSecondary {
   background: var(--raised);
+  box-shadow: inset 0 0 0 1px currentColor;
   color: var(--text);
   text-decoration: none;
 }
 .settingsDelete button[type="button"] {
   background: var(--raised);
+  box-shadow: inset 0 0 0 1px currentColor;
   color: var(--text);
 }
 .settingsActions {

@@ -1,5 +1,5 @@
 /* TNGO Flagship Light Architectural Storefront (shop.tngo.tv / /shop).
-   Swiss-grid precision: Pure Crisp White #ffffff canvas, #f6f7f8 subtle plinths,
+   Swiss-grid precision: Pure Crisp White #ffffff canvas and plinths,
    #e5e7eb 1px hairlines, TNGO Logo Charcoal #333333 ink, exact #c6d92c lime accents. */
 
 .storeTheme,
@@ -10,7 +10,7 @@
   letter-spacing: normal;
   --st-canvas: #ffffff;
   --st-white: #ffffff;
-  --st-stone: #f6f7f8;
+  --st-stone: #ffffff;
   --st-line: #e5e7eb;
   --st-ink: #111315;
   --st-slate: #4a4f55;
@@ -130,6 +130,7 @@
     background-color 150ms ease;
 }
 .storeBtnGhost:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--st-ink);
   border-color: var(--st-ink);
   background: var(--st-stone);
 }
@@ -673,7 +674,7 @@
   margin: 0;
   padding: 12px 14px;
   border: 1px solid #111315;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #111315;
   font-size: 14px;
   font-weight: 600;
@@ -749,6 +750,7 @@
   cursor: pointer;
 }
 .storeQtyBtn:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--st-ink);
   border-color: var(--st-ink);
   background: var(--st-stone);
 }

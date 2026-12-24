@@ -74,7 +74,6 @@ export default function AdvertisePage() {
         </section>
 
         <PhotoSplit
-          raised
           title="We run firearms and ammunition ads"
           media={
             <Photo

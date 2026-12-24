@@ -65,7 +65,7 @@ export default async function ShootingSportsPage() {
         </Link>
       </PhotoHero>
 
-      <section className="photoSection photoSection--raised" aria-label="Upcoming matches">
+      <section className="photoSection" aria-label="Upcoming matches">
         <div className="tv-container">
           <div className="photoSectionHead">
             <h2>Upcoming matches</h2>

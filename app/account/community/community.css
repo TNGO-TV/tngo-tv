@@ -2,7 +2,7 @@
 
 .cm,
 .execDashboard .cm {
-  --ax-bg: #f6f7f8;
+  --ax-bg: #ffffff;
   --ax-surface: #ffffff;
   --ax-field: #ffffff;
   --ax-ink: #333333;
@@ -17,7 +17,7 @@
   display: block;
   min-height: 70vh;
   padding: 40px 0 72px;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #333333;
   font-size: 16px;
   line-height: 1.55;

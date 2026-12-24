@@ -353,7 +353,7 @@ function ShopView({
 
             {error ? (
               <div
-                className="mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#F6F7F8] px-5 py-4 text-sm text-[#111315]"
+                className="mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#FFFFFF] px-5 py-4 text-sm text-[#111315]"
                 role="alert"
               >
                 <span>{error}</span>

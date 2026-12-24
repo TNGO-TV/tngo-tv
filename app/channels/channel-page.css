@@ -778,10 +778,10 @@
   flex-direction: column;
   gap: 18px;
   padding: 24px;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #0b0d0c;
   border-radius: 14px;
-  border: 1px solid #d8dcd2;
+  border: 1px solid #e5e7eb;
 }
 .channelShopHead {
   display: flex;
@@ -841,7 +841,7 @@
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #d8dcd2;
+  border: 1px solid #e5e7eb;
   border-radius: 10px;
   overflow: hidden;
   text-decoration: none;
@@ -858,7 +858,7 @@
   position: relative;
   aspect-ratio: 4 / 5;
   background: #ffffff;
-  border-bottom: 1px solid #f6f7f8;
+  border-bottom: 1px solid #ffffff;
   overflow: hidden;
 }
 .channelShopCardMedia img {
