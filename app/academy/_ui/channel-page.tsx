@@ -10,8 +10,9 @@ import { listPublishedAcademyCourses } from "../../../lib/server/academy-source"
 import Link from "../../visitor-navigation";
 import { humanize } from "../academy-components";
 import { CourseGrid } from "./course-card";
-import { LinkRows, Photo, PhotoHero } from "../../ui/photo-page";
+import { Photo, PhotoHero } from "../../ui/photo-page";
 import { academyChannelPhoto } from "./channel-photos";
+import { AcademyChannelRow } from "./channel-row";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -146,8 +147,8 @@ export async function AcademyChannelPage({
             </div>
           ) : (
             <div className="academyNoCourses">
-              <p>{`No courses are published in ${channel.name} yet.`}</p>
-              <Link prefetch={false} href="/enquire?intent=teaching" className="photoLink">
+              <p>{`No ${channel.name} courses yet.`}</p>
+              <Link prefetch={false} href="/enquire?intent=teaching" className="tv-btn-lime">
                 Teach this subject
               </Link>
             </div>
@@ -157,15 +158,9 @@ export async function AcademyChannelPage({
       <section className="photoSection photoSection--raised" aria-labelledby="other-channels">
         <div className="tv-container">
           <h2 id="other-channels">More from the Academy</h2>
-          <LinkRows
-            rows={academyChannels
-              .filter((item) => item.slug !== channel.slug)
-              .map((item) => ({
-                title: item.name,
-                body: item.description,
-                href: academyChannelPath(item.slug),
-                cta: "Open channel",
-              }))}
+          <AcademyChannelRow
+            label="More from the Academy"
+            channels={academyChannels.filter((item) => item.slug !== channel.slug)}
           />
         </div>
       </section>

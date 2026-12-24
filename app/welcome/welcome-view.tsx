@@ -26,7 +26,7 @@ const INSIDE = [
   {
     href: "/brands",
     title: "Brands",
-    text: "Official channels run by the companies that make the gear.",
+    text: "Official channels from the brands you use.",
     icon: <path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6zM9 12l2.2 2.2L15.5 10" />,
   },
   {

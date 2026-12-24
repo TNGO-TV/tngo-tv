@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { load } from "./support/page-fixture.mjs";
-import { photoPage } from "./support/photo-page.mjs";
 
 const root = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -24,7 +23,7 @@ test("SearchApp renders native matte broadcast charcoal search input and trigger
   let index = 0;
   let effect;
   const { SearchApp } = await load("app/search/search-app.tsx", {
-    ...photoPage,
+    Link: ({ children, ...props }) => React.createElement("a", props, children),
     SEARCH_TABS: ["all", "films"],
     hasCustomerSession: () => true,
     useEffect(callback) {

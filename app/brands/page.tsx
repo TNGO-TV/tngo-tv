@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { PhotoHero, PointList } from "../ui/photo-page";
+import { Photo, PhotoHero, PhotoSplit } from "../ui/photo-page";
 import "./brand-directory.css";
 import { logoOnWhite } from "../../lib/domain/brand-presentation";
 
@@ -9,21 +9,6 @@ export const metadata: Metadata = {
   title: "Brands | TNGO TV",
   alternates: { canonical: "/brands" },
 };
-
-const BRAND_CAPABILITIES = [
-  {
-    title: "A channel you run",
-    body: "Your product films, walkthroughs and launches on one page, under your name.",
-  },
-  {
-    title: "Your films on your own site",
-    body: "Embed the TNGO player on your product pages and see how often each film is played.",
-  },
-  {
-    title: "Brand Studio",
-    body: "Upload films, artwork and photo posts yourself. TNGO reviews them before they go live.",
-  },
-] as const;
 
 export default async function BrandDirectoryPage() {
   const channels = await getVerifiedFoundingBrandChannels();
@@ -45,7 +30,7 @@ export default async function BrandDirectoryPage() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="Brands"
-        lede="Films, product launches and manuals from the companies that make the gear."
+        lede="Films, launches and manuals, straight from the manufacturers."
       >
         <a href="/enquire?intent=brand" className="tv-btn-lime">
           Start a channel
@@ -111,16 +96,28 @@ export default async function BrandDirectoryPage() {
 
       <section className="photoSection photoSection--raised">
         <div className="tv-container">
-          <h2>For manufacturers</h2>
-          <PointList points={BRAND_CAPABILITIES} />
-          <div className="photoActions">
-            <a href="/enquire?intent=brand" className="tv-btn-lime">
-              Start a channel
-            </a>
-            <a href="/brand-channel-guide" className="tv-btn-ghost">
-              Read the channel guide
-            </a>
-          </div>
+          <PhotoSplit
+            flip
+            title="Run your own channel"
+            media={
+              <Photo
+                photo={{ name: "manufacturers", alt: "A man fires a rifle, brass in the air" }}
+                sizes="(min-width: 900px) 55vw, 100vw"
+              />
+            }
+          >
+            <p>All of your films, walkthroughs and launches on one page, under your name.</p>
+            <p>Play the same films on your own product pages and see how often they are watched.</p>
+            <p>Upload it all yourself in Brand Studio. We check it before it goes live.</p>
+            <div className="photoActions">
+              <a href="/enquire?intent=brand" className="tv-btn-lime">
+                Start a channel
+              </a>
+              <a href="/brand-channel-guide" className="tv-btn-ghost">
+                Read the channel guide
+              </a>
+            </div>
+          </PhotoSplit>
         </div>
       </section>
     </main>

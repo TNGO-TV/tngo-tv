@@ -169,8 +169,8 @@ export const DEFAULT_SHOP_CMS: ShopStorefrontCms = {
   standards: [
     {
       number: "01",
-      title: "See it on film first",
-      body: "Brand channels on TNGO carry films from the companies that make the products.",
+      title: "Watch it in use",
+      body: "See the products on film in our brand channels before you buy.",
     },
     {
       number: "02",

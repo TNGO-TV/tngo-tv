@@ -1,5 +1,6 @@
 import React, { type ReactNode } from "react";
 import Link from "../visitor-navigation";
+import { CardRow } from "./card-row";
 import "./photo-page.css";
 
 /** A photo under public/pages, saved at 960 and 1920 pixels wide. */
@@ -61,54 +62,83 @@ export function PhotoHero({
   );
 }
 
-/** Short facts set as type: a lime rule, a heading and a sentence. No boxes. */
-export function PointList({
-  points,
+/** Short facts or steps set as plain type: a heading and a sentence, no rules or boxes. */
+export function Facts({
+  items,
   numbered = false,
   stacked = false,
 }: {
-  points: ReadonlyArray<{ title: string; body: string }>;
+  items: ReadonlyArray<{ title: string; body: string }>;
   numbered?: boolean;
   stacked?: boolean;
 }) {
   const List = numbered ? "ol" : "ul";
   return (
-    <List
-      className={stacked ? "pointList pointList--stacked" : "pointList"}
-      data-count={points.length}
-    >
-      {points.map((point, index) => (
-        <li key={point.title}>
+    <List className={stacked ? "facts facts--stacked" : "facts"} data-count={items.length}>
+      {items.map((item, index) => (
+        <li key={item.title}>
           {numbered ? (
-            <span className="pointListNumber" aria-hidden="true">
+            <span className="factsNumber" aria-hidden="true">
               {index + 1}
             </span>
           ) : null}
-          <h3>{point.title}</h3>
-          <p>{point.body}</p>
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </div>
         </li>
       ))}
     </List>
   );
 }
 
-/** Places to go next, one per row: the name, what is there, and the action. The whole row links. */
-export function LinkRows({
-  rows,
+/** A whole photo beside a heading, a few short lines and a button. */
+export function PhotoSplit({
+  title,
+  media,
+  flip = false,
+  children,
 }: {
-  rows: ReadonlyArray<{ title: string; body: string; href: string; cta: string }>;
+  title: string;
+  media: ReactNode;
+  flip?: boolean;
+  children: ReactNode;
 }) {
   return (
-    <ul className="linkRows">
-      {rows.map((row) => (
-        <li key={row.title}>
-          <Link prefetch={false} href={row.href}>
-            <h3>{row.title}</h3>
-            <p>{row.body}</p>
-            <span className="photoLink">{row.cta}</span>
+    <div className={flip ? "photoSplit photoSplit--flip" : "photoSplit"}>
+      <div className="photoSplitMedia">{media}</div>
+      <div className="photoSplitCopy">
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export type LinkCard = {
+  title: string;
+  body: string;
+  href: string;
+  cta: string;
+  photo: PagePhoto;
+};
+
+/** One row of photo cards, each with its button. On a phone the row is swiped. */
+export function LinkCards({ cards, label }: { cards: readonly LinkCard[]; label: string }) {
+  return (
+    <CardRow label={label} columns={cards.length}>
+      {cards.map((card) => (
+        <li key={card.title}>
+          <Link prefetch={false} href={card.href} className="photoCard">
+            <span className="photoCardMedia photoCardMedia--photo">
+              <Photo photo={card.photo} sizes="(min-width: 900px) 33vw, 82vw" />
+            </span>
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+            <span className="tv-btn-ghost photoCardButton">{card.cta}</span>
           </Link>
         </li>
       ))}
-    </ul>
+    </CardRow>
   );
 }

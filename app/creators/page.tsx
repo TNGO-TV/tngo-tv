@@ -9,7 +9,7 @@ import {
 } from "../../lib/server/creator-home";
 import { AgeGateBoundary } from "../age-gate";
 import Link from "../visitor-navigation";
-import { Photo, PhotoHero, PointList } from "../ui/photo-page";
+import { Facts, Photo, PhotoHero, PhotoSplit } from "../ui/photo-page";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/creators" },
@@ -18,33 +18,18 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const CREATOR_PILLARS = [
-  {
-    title: "You keep your work",
-    body: "Publishing on TNGO does not transfer ownership of your films, Stories or Flares.",
-  },
-  {
-    title: "You can see what you earned",
-    body: "Views and income are listed in your studio, with statements you can check.",
-  },
-  {
-    title: "Firearms are the point",
-    body: "TNGO is for match shooters, builders, instructors and hunters. Gun content belongs here.",
-  },
-] as const;
-
 const WORKFLOW_STEPS = [
   {
     title: "Set up your channel",
-    body: "Join TNGO, choose your channel name and finish creator sign-up.",
+    body: "Join TNGO, pick a channel name and finish creator sign-up.",
   },
   {
     title: "Publish",
-    body: "Post Films in widescreen, Stories in vertical video and Flares as photos, all from one studio.",
+    body: "Post Films, Stories and Flares from one studio.",
   },
   {
     title: "Check the numbers",
-    body: "Your studio shows views, watch time and income statements.",
+    body: "See your views, watch time and income.",
   },
 ] as const;
 
@@ -119,10 +104,10 @@ export default async function CreatorsPage() {
   return (
     <>
       <AgeGateBoundary />
-      <main id="main-content" className="tv-surface">
+      <main id="main-content" className="tv-surface tv-surface-light">
         <PhotoHero
           title="Make films for shooters"
-          lede="Publish training, builds, match footage and hunting films on TNGO. You keep ownership of everything you make."
+          lede="Training, builds, matches and hunts. You own everything you publish."
           media={
             <Photo
               photo={{ name: "creators", alt: "Two shooters behind cover on an outdoor range" }}
@@ -141,8 +126,22 @@ export default async function CreatorsPage() {
 
         <section className="photoSection">
           <div className="tv-container">
-            <h2>What you get</h2>
-            <PointList points={CREATOR_PILLARS} />
+            <PhotoSplit
+              title="Your channel, your films"
+              media={
+                <Photo
+                  photo={{
+                    name: "creator-channel",
+                    alt: "A bearded man in ear protection fires a pistol, brass in the air",
+                  }}
+                  sizes="(min-width: 900px) 55vw, 100vw"
+                />
+              }
+            >
+              <p>You own every film, Story and Flare you publish.</p>
+              <p>Your studio shows your views and income.</p>
+              <p>Gun content is welcome here.</p>
+            </PhotoSplit>
           </div>
         </section>
 
@@ -180,7 +179,7 @@ export default async function CreatorsPage() {
         <section className="photoSection photoSection--raised">
           <div className="tv-container">
             <h2>How it works</h2>
-            <PointList points={WORKFLOW_STEPS} numbered />
+            <Facts items={WORKFLOW_STEPS} numbered />
             <div className="photoActions">
               <Link prefetch={false} href={CREATOR_SIGN_UP_PATH} className="tv-btn-lime">
                 Start your channel

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LinkRows, PhotoHero } from "../ui/photo-page";
+import { LinkCards, PhotoHero } from "../ui/photo-page";
 
 export const metadata: Metadata = {
   title: "Contact TNGO TV",
@@ -10,27 +10,31 @@ export const metadata: Metadata = {
 const TOPICS = [
   {
     title: "Advertise",
-    body: "Sponsor a broadcast, a news section or a homepage spot.",
-    cta: "Contact advertising",
+    body: "Broadcasts, news and the homepage.",
+    cta: "Advertise with us",
     href: "/enquire?intent=advertising",
+    photo: { name: "contact-advertise", alt: "A shooter aims a rifle under a cloudy sky" },
   },
   {
     title: "Pro Squad",
-    body: "For competitors and creators. Tell us what you shoot and what you make.",
-    cta: "Contact Pro Squad",
+    body: "For competitors and creators.",
+    cta: "Join Pro Squad",
     href: "/enquire?intent=creator",
+    photo: { name: "pro-squad", alt: "Two women aim rifles during a drill" },
   },
   {
     title: "Brands",
-    body: "Run an official channel for your films, launches and products.",
-    cta: "Start a brand channel",
+    body: "Run your official channel.",
+    cta: "Start a channel",
     href: "/enquire?intent=brand",
+    photo: { name: "contact-brands", alt: "A man in sunglasses aims a pistol outdoors" },
   },
   {
     title: "Instructors",
-    body: "Teach a course at TNGO Academy.",
+    body: "Teach at TNGO Academy.",
     cta: "Teach a course",
     href: "/enquire?intent=teaching",
+    photo: { name: "instructors", alt: "Two shooters fire pistols on an indoor range" },
   },
 ] as const;
 
@@ -39,13 +43,13 @@ export default function ContactPage() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="Contact TNGO TV"
-        lede="Pick the closest match and we will get it to the right person."
+        lede="Need help, want to advertise or have a film to make? Start here."
         aside={
           <section id="support">
             <h2>Support</h2>
             <p>
-              Trouble with your account, a film or using the site? Send us the page address and what
-              happened.
+              Problem with your account or a film? Send us the page link and tell us what went
+              wrong.
             </p>
             <p>
               <strong>Email: support@tngo.tv</strong>
@@ -56,7 +60,7 @@ export default function ContactPage() {
       <section className="photoSection">
         <div className="tv-container">
           <h2>Work with us</h2>
-          <LinkRows rows={TOPICS} />
+          <LinkCards cards={TOPICS} label="Work with us" />
         </div>
       </section>
     </main>

@@ -61,7 +61,7 @@ export function BuyerJourney({
         <div className="bj-headRow">
           <div>
             <h2 id="buyer-journey-heading" className="bj-title">
-              How an order reaches you
+              How ordering works
             </h2>
           </div>
           <p className="bj-lede">

@@ -8,22 +8,22 @@ import {
   resolveTngoEnquiryRoute,
   type TngoEnquiryIntent,
 } from "../../lib/domain/tngo-enquiries";
-import { PhotoHero, PointList } from "../ui/photo-page";
+import { Facts, PhotoHero } from "../ui/photo-page";
 
 const FORM_ID = "tngo-enquiry";
 
 const PROCESS_STEPS = [
   {
-    title: "Send us the outline",
-    body: "Say what you have in mind and add a link if there is something to see.",
+    title: "Send your message",
+    body: "Add a link if you have something to show us.",
   },
   {
     title: "Keep your reference number",
-    body: "It shows we have your message. It is not a booking or an agreement.",
+    body: "It confirms we have your message. It is not a booking.",
   },
   {
     title: "We agree the details",
-    body: "Rights, price and publishing are agreed with you separately, before anything goes ahead.",
+    body: "Price, rights and dates are settled with you before anything starts.",
   },
 ] as const;
 
@@ -178,7 +178,7 @@ function EnquiryForm({
       <main id="main-content">
         <PhotoHero
           title="Contact TNGO"
-          lede="Advertising, brand channels, creator films or teaching. You will get a reference number when you send this."
+          lede="Tell us what you want to do and we will get back to you."
         />
         <div className="tv-container photoSection">
           <div className="enq-layout">
@@ -346,7 +346,7 @@ function EnquiryForm({
 
             <aside className="enq-next">
               <h2>What happens next</h2>
-              <PointList points={PROCESS_STEPS} numbered stacked />
+              <Facts items={PROCESS_STEPS} numbered stacked />
             </aside>
           </div>
         </div>

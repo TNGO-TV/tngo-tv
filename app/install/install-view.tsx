@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PhotoHero, PointList } from "../ui/photo-page";
+import { Facts, PhotoHero } from "../ui/photo-page";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
@@ -25,11 +25,11 @@ const STEPS = [
 const GOOD_TO_KNOW = [
   {
     title: "Without a connection",
-    body: "TNGO needs the internet to play films and lessons. Offline, you will see a page that helps you reconnect.",
+    body: "TNGO needs the internet to play films and lessons.",
   },
   {
     title: "Updates",
-    body: "When an update is ready, finish what you are watching and save your work. Then close every TNGO tab and window, and open TNGO again.",
+    body: "To update, close every TNGO tab and window, then open TNGO again.",
   },
 ] as const;
 
@@ -83,7 +83,7 @@ export function InstallView() {
     }
   }
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="Install TNGO TV"
         lede="Add TNGO TV to your home screen or desktop and open it like an app."
@@ -102,14 +102,14 @@ export function InstallView() {
       </PhotoHero>
       <section className="photoSection">
         <div className="tv-container">
-          <h2>Steps for your device</h2>
-          <PointList points={STEPS} />
+          <h2>How to install</h2>
+          <Facts items={STEPS} />
         </div>
       </section>
       <section className="photoSection photoSection--raised">
         <div className="tv-container">
           <h2>Good to know</h2>
-          <PointList points={GOOD_TO_KNOW} />
+          <Facts items={GOOD_TO_KNOW} />
         </div>
       </section>
     </main>

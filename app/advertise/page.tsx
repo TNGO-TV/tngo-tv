@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { AgeGateBoundary } from "../age-gate";
 import Link from "../visitor-navigation";
-import { LinkRows, Photo, PhotoHero, PointList } from "../ui/photo-page";
+import { LinkCards, Photo, PhotoHero, PhotoSplit } from "../ui/photo-page";
 
 export const metadata: Metadata = {
   title: "Advertising & sponsorship enquiries | TNGO TV",
@@ -11,43 +11,30 @@ export const metadata: Metadata = {
   alternates: { canonical: "/advertise" },
 };
 
-const ADVERTISING_PILLARS = [
+const PLACEMENTS = [
   {
-    title: "Who sees it",
-    body: "Adults who came to TNGO for shooting sports, hunting and firearms. Members are verified before they join.",
-  },
-  {
-    title: "What we report",
-    body: "How often your placement ran and how often your films were played on TNGO.",
-  },
-  {
-    title: "What you can advertise",
-    body: "Firearms, optics, ammunition and outdoor gear. This site was built for them.",
-  },
-  {
-    title: "Where the line is",
-    body: "Sponsored work is labeled. Sponsors do not approve or change news coverage.",
-  },
-] as const;
-
-const PLACEMENT_FORMATS = [
-  {
-    title: "Match broadcasts and events",
-    body: "Sponsor a TNGO broadcast or our coverage of a match.",
-    cta: "Ask about broadcasts",
+    title: "Live broadcasts",
+    body: "Sponsor a match broadcast.",
+    cta: "Sponsor a broadcast",
     href: "/enquire?intent=advertising",
+    photo: {
+      name: "broadcast-sponsor",
+      alt: "A shooter fires a suppressed rifle, brass in the air",
+    },
   },
   {
     title: "Homepage and news",
-    body: "Put a product launch on the homepage, or sponsor a section of TNGO News.",
-    cta: "Ask about placements",
+    body: "Launch a product or sponsor news.",
+    cta: "Book a placement",
     href: "/enquire?intent=advertising",
+    photo: { name: "homepage-sponsor", alt: "A shooter aims a rifle in front of a burnt-out car" },
   },
   {
-    title: "Your own channel",
-    body: "Run an official brand channel on TNGO, and play your TNGO films on your own site.",
+    title: "Brand channels",
+    body: "Put all of your films in one place.",
     cta: "See brand channels",
     href: "/brands",
+    photo: { name: "brand-channel", alt: "A kneeling shooter in camo aims a scoped rifle" },
   },
 ] as const;
 
@@ -55,10 +42,10 @@ export default function AdvertisePage() {
   return (
     <>
       <AgeGateBoundary />
-      <main id="main-content" className="tv-surface">
+      <main id="main-content" className="tv-surface tv-surface-light">
         <PhotoHero
           title="Advertise on TNGO TV"
-          lede="TNGO is a video and news site for shooting sports, hunting and firearms. Sponsor a match broadcast, a news section or an Academy course, or run your own channel."
+          lede="Put your brand in front of people who shoot, hunt and buy gear."
           media={
             <Photo
               photo={{ name: "chassis", alt: "A precision rifle in a chassis, set on a tripod" }}
@@ -68,41 +55,43 @@ export default function AdvertisePage() {
           }
         >
           <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-            Contact us about advertising
+            Talk to advertising
           </Link>
           <Link prefetch={false} href="/brands" className="tv-btn-ghost photoHeroSecond">
-            See the brands on TNGO
+            See our brands
           </Link>
         </PhotoHero>
 
         <section className="photoSection">
           <div className="tv-container">
-            <h2>What you can sponsor</h2>
-            <LinkRows rows={PLACEMENT_FORMATS} />
+            <h2>Sponsorship and advertising</h2>
+            <LinkCards cards={PLACEMENTS} label="Sponsorship and advertising" />
           </div>
         </section>
 
         <section className="photoSection photoSection--raised">
           <div className="tv-container">
-            <h2>How advertising works here</h2>
-            <PointList points={ADVERTISING_PILLARS} />
-          </div>
-        </section>
-
-        <section className="photoSection">
-          <div className="tv-container">
-            <div className="photoSectionHead">
-              <div>
-                <h2>Sponsors do not buy coverage</h2>
-                <p>
-                  Every sponsorship and paid placement is labeled. Paying for one does not get you a
-                  news story or a say in one.
-                </p>
+            <PhotoSplit
+              title="Reach people who buy guns and gear"
+              media={
+                <Photo
+                  photo={{
+                    name: "advertise-audience",
+                    alt: "A man fires a pistol against the sky, brass in the air",
+                  }}
+                  sizes="(min-width: 900px) 55vw, 100vw"
+                />
+              }
+            >
+              <p>Firearms, optics, ammunition and outdoor brands are welcome.</p>
+              <p>We report how often your ad ran and how often your films played.</p>
+              <p>Paid content is marked as sponsored. Our news team picks its own stories.</p>
+              <div className="photoActions">
+                <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
+                  Talk to advertising
+                </Link>
               </div>
-              <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-lime">
-                Contact us
-              </Link>
-            </div>
+            </PhotoSplit>
           </div>
         </section>
       </main>

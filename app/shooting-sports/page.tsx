@@ -6,7 +6,7 @@ import { listCalendarEvents } from "../../lib/server/calendar";
 import { publishedHomeMedia } from "../../lib/server/home-editorial";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { AgeGateBoundary } from "../age-gate";
-import { LinkRows, PhotoHero } from "../ui/photo-page";
+import { PhotoHero } from "../ui/photo-page";
 import { LiveBroadcastTrailer } from "../homepage/live-broadcast-trailer";
 import "./shooting-sports.css";
 
@@ -15,27 +15,6 @@ export const metadata: Metadata = {
   title: "Shooting Sports | TNGO TV",
   description: "Match coverage, competitors and the 2027 shooting sports calendar on TNGO TV.",
 };
-
-const AREAS = [
-  {
-    title: "Match coverage",
-    body: "Films and Stories from matches.",
-    href: "/watch",
-    cta: "Watch films",
-  },
-  {
-    title: "Competitors",
-    body: "Who is shooting, and what they shoot with.",
-    href: "/creators",
-    cta: "Meet creators",
-  },
-  {
-    title: "Calendar",
-    body: "Matches and events for 2027.",
-    href: "/calendar",
-    cta: "Open calendar",
-  },
-] as const;
 
 function displayDate(value: string) {
   const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value);
@@ -62,11 +41,11 @@ export default async function ShootingSportsPage() {
   );
 
   return (
-    <main id="main-content" className="tv-surface">
+    <main id="main-content" className="tv-surface tv-surface-light">
       <AgeGateBoundary />
       <PhotoHero
         title="Shooting sports"
-        lede="Match films, the people who shoot them, and the dates for the 2027 season."
+        lede="Match films, news and the 2027 season calendar."
         aside={
           next ? (
             <>
@@ -87,15 +66,6 @@ export default async function ShootingSportsPage() {
           Watch films
         </Link>
       </PhotoHero>
-
-      <LiveBroadcastTrailer record={trailerRecord} mode="shooting-sports" />
-
-      <section className="photoSection" aria-label="Coverage areas">
-        <div className="tv-container">
-          <h2>Where to start</h2>
-          <LinkRows rows={AREAS} />
-        </div>
-      </section>
 
       <section className="photoSection photoSection--raised" aria-label="Upcoming matches">
         <div className="tv-container">
@@ -120,6 +90,8 @@ export default async function ShootingSportsPage() {
           </ul>
         </div>
       </section>
+
+      <LiveBroadcastTrailer record={trailerRecord} mode="shooting-sports" />
 
       <section className="photoSection" aria-label="TNGO Sport News">
         <div className="tv-container">
