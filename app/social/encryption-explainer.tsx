@@ -59,8 +59,9 @@ export function EncryptionExplainer() {
       <p>
         Who is in a chat, the name of a group, which devices take part, and when messages are sent.
         Small messages all look the same size. If you report a message, that one message and your
-        note are sent to TNGO. Anyone signed in can join an event room, so treat rooms, Flares and
-        Stories as public.
+        note are sent to TNGO. If you turn on alerts in the app, Apple or Google learns that you
+        have a new message, but not who wrote it or what it says. Anyone signed in can join an event
+        room, so treat rooms, Flares and Stories as public.
       </p>
       <h2>For the curious</h2>
       <p>

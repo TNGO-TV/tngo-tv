@@ -11,6 +11,8 @@ export async function load(relative, dependencies = {}) {
     dependencies = { ...(await load("lib/server/account-redaction.ts", crypto)), ...dependencies };
   }
   if (relative === "lib/server/social.ts") dependencies = { sendAlert() {}, ...dependencies };
+  if (relative === "lib/server/social-community.ts")
+    dependencies = { alertPlatforms: () => ({ android: false, ios: false }), ...dependencies };
   if (relative === "worker/index.ts")
     dependencies = {
       ...(await load("lib/domain/public-indexing.ts", await load("lib/domain/public-browsing.ts"))),

@@ -171,3 +171,39 @@ test("a removed app is forgotten, and a failing service never breaks the action"
     }
   }
 });
+
+test("a chat alert says only that there is a message, opens the chats, and replaces the last", async () => {
+  const f = await setup(all);
+  try {
+    const [a] = f.profiles.map((profile) => profile.id);
+    await f.alerts.addAlertPhone(a, { platform: "ios", token: iphone });
+    await f.alerts.addAlertPhone(a, { platform: "android", token: android });
+    f.alerts.sendAlert(a, "message");
+    await Promise.all(f.waiting);
+    const to = (host) => f.sent.find((call) => call.url.includes(host));
+    const ios = to("api.push.apple.com");
+    assert.equal(ios.headers["apns-collapse-id"], "message");
+    assert.deepEqual(JSON.parse(ios.body), {
+      aps: { alert: { title: "TNGO", body: "You have a new message." }, sound: "default" },
+      body: { kind: "message" },
+    });
+    assert.deepEqual(JSON.parse(to("fcm.googleapis.com").body).message, {
+      token: android,
+      notification: { title: "TNGO", body: "You have a new message." },
+      data: { body: '{"kind":"message"}' },
+      android: {
+        collapse_key: "message",
+        notification: { channel_id: "social", tag: "message" },
+      },
+    });
+    f.sent.length = f.waiting.length = 0;
+    f.raw
+      .prepare("UPDATE social_profiles SET settings_json=? WHERE id=?")
+      .run('{"notifications":{"message":false}}', a);
+    f.alerts.sendAlert(a, "message");
+    await Promise.all(f.waiting);
+    assert.deepEqual(f.sent, []);
+  } finally {
+    f.raw.close();
+  }
+});

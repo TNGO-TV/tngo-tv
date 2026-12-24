@@ -13,6 +13,8 @@ export const CHAT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const PAGE = 100;
 /** Stops one chat from filling its storage; far above normal use in 14 days. */
 const MAX_ENTRIES = 20_000;
+/** A message that follows another this soon needs no second alert, unless the first was read. */
+const ALERT_QUIET_MS = 5 * 60 * 1000;
 
 type SqlValue = string | number | null;
 export type ChatLogState = {
@@ -58,7 +60,15 @@ export type ChatLogView = {
 export type ChatLogCommand =
   | { action: "read"; device: string; after: number | null }
   | { action: "info"; device: string }
-  | { action: "message"; device: string; epoch: number; id: string; body: string }
+  | {
+      action: "message";
+      device: string;
+      epoch: number;
+      id: string;
+      body: string;
+      /** Everyone else who may be alerted, with their devices. */
+      others?: { profile: string; devices: string[] }[];
+    }
   | {
       action: "change";
       device: string;
@@ -201,6 +211,25 @@ export class ChatLog {
     };
   }
 
+  /** Whether a member's devices should show an alert for the message just added. Nobody was
+   * alerted moments ago without having picked that message up since. */
+  private alertable(devices: string[], before: number) {
+    const marks = devices.map(() => "?").join(",");
+    const read = this.rows<{ after: number | null }>(
+      `SELECT max(after) AS after FROM places WHERE device IN (${marks})`,
+      ...devices,
+    )[0].after;
+    if (read === null) return false;
+    return !this.rows(
+      `SELECT 1 AS waiting FROM entries WHERE kind='message' AND seq>? AND seq<? AND at>?
+ AND sender NOT IN (${marks}) LIMIT 1`,
+      read,
+      before,
+      Date.now() - ALERT_QUIET_MS,
+      ...devices,
+    ).length;
+  }
+
   private message(command: Extract<ChatLogCommand, { action: "message" }>) {
     const chat = this.chat();
     if (!chat || !this.place(command.device)) return refuse("CHAT_NOT_MEMBER", 403);
@@ -221,7 +250,10 @@ export class ChatLog {
       seq,
       Date.now(),
     );
-    return { seq };
+    const alert = (command.others ?? []).flatMap(({ profile, devices }) =>
+      this.alertable(devices, seq) ? [profile] : [],
+    );
+    return { seq, alert };
   }
 
   private change(command: Extract<ChatLogCommand, { action: "change" }>) {
