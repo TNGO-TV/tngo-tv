@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -21,7 +22,11 @@ import {
   useWindowDimensions,
   useColorScheme,
 } from "react-native";
-import { NavigationContainer, DarkTheme } from "@react-navigation/native";
+import {
+  NavigationContainer,
+  DarkTheme,
+  useNavigationContainerRef,
+} from "@react-navigation/native";
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -95,6 +100,7 @@ import {
   type NewsItem,
 } from "./site-data.ts";
 import { Player } from "./player.tsx";
+import { PhoneAlerts, forgetPhone, useAlertTaps, useAlertUpkeep } from "./phone-alerts.tsx";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
 import {
@@ -310,6 +316,18 @@ function PhoneApp({
   const dimensions = useWindowDimensions();
   const width = Platform.OS === "web" ? Math.min(dimensions.width, 390) : dimensions.width;
   const storeOn = useStoreOn(api);
+  const screens = useNavigationContainerRef<Routes>();
+  const alertTapped = useRef(false);
+  const openAlerts = () => {
+    alertTapped.current = !(authReady && signedIn && screens.isReady());
+    if (!alertTapped.current) screens.navigate("SocialNotifications");
+  };
+  useAlertUpkeep(api, authReady, signedIn);
+  useAlertTaps(openAlerts);
+  // A tap that started the app waits for the sign-in to be read.
+  useEffect(() => {
+    if (alertTapped.current) openAlerts();
+  });
   const props = {
     api,
     token,
@@ -323,6 +341,7 @@ function PhoneApp({
     preferenceError,
     changePreference,
     signOut: async () => {
+      await forgetPhone(api);
       api.clear();
       await signOut();
     },
@@ -333,6 +352,10 @@ function PhoneApp({
         <View style={{ flex: 1, width }}>
           <InviteLinks>
             <NavigationContainer
+              ref={screens}
+              onReady={() => {
+                if (alertTapped.current) openAlerts();
+              }}
               theme={{
                 ...theme,
                 dark: mode === "dark",
@@ -784,7 +807,11 @@ function Page({
               />
             )}
             {route.name === "SocialNotifications" && (
-              <SocialNotificationsScreen api={api} navigate={socialNavigation} />
+              <SocialNotificationsScreen
+                api={api}
+                navigate={socialNavigation}
+                alerts={<PhoneAlerts api={api} />}
+              />
             )}
             {route.name === "SocialStory" && (
               <SocialStoryScreen

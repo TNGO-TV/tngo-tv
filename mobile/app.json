@@ -39,7 +39,8 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.READ_CONTACTS",
         "android.permission.WRITE_CONTACTS",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
@@ -77,6 +78,15 @@
         }
       ],
       "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/alert-icon.png",
+          "color": "#C6D92C",
+          "defaultChannel": "social",
+          "mode": "production"
+        }
+      ],
       "expo-font",
       [
         "expo-image-picker",
