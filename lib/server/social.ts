@@ -1,5 +1,6 @@
 import { getD1 } from "../../db";
 import { wroteRow } from "./d1-changes";
+import { sendAlert } from "./alerts";
 import { getCustomerContext } from "./customer-context";
 import { actorEmail, actorUserId, requireSameOrigin } from "./request";
 import type { CustomerUser } from "../auth/customer";
@@ -162,6 +163,7 @@ export async function notify(
     )
     .bind(id(), profile, actor, kind, target, targetType, now())
     .run();
+  sendAlert(profile, kind);
 }
 export async function followProfile(viewer: string, target: string, follow: boolean) {
   await socialProfile(viewer, target);

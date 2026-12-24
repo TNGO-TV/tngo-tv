@@ -25,6 +25,10 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `STRIPE_TEST_PUBLISHABLE_KEY`          | Initialize the checkout client                                               | Academy checkout               | Required                    | Plain    |
 | `STRIPE_TEST_SECRET_KEY`               | Authorize server-side payment requests                                       | Stripe sandbox payments        | Required                    | Secret   |
 | `STRIPE_TEST_WEBHOOK_SECRET`           | Authenticate payment events                                                  | Stripe sandbox webhooks        | Required                    | Secret   |
+| `TNGO_ALERTS_ANDROID_ACCOUNT`          | Google service account (JSON) that sends alerts to Android phones            | Phone alerts, Android          | Optional                    | Secret   |
+| `TNGO_ALERTS_IOS_KEY`                  | Apple push key (.p8 text) that sends alerts to iPhones                       | Phone alerts, iPhone           | Optional                    | Secret   |
+| `TNGO_ALERTS_IOS_KEY_ID`               | Name the Apple push key                                                      | Phone alerts, iPhone           | Optional                    | Plain    |
+| `TNGO_ALERTS_IOS_TEAM_ID`              | Name the Apple developer team                                                | Phone alerts, iPhone           | Optional                    | Plain    |
 | `TNGO_APP_STORE`                       | Remove the Store from the phone app when exactly off; default on             | Phone app Store tab            | Optional                    | Plain    |
 | `TNGO_BACKUP_ENABLED`                  | Enable time-limited backup requests                                          | Owner backup                   | Required                    | Plain    |
 | `TNGO_BACKUP_SHA256`                   | Check the backup credential digest                                           | Owner backup                   | Required                    | Secret   |
