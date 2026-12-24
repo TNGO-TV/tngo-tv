@@ -9,6 +9,12 @@
   border-radius: 0;
   box-shadow: none;
 }
+/* On a small picture the Play button would sit on a film's own title, bottom left. */
+@media (max-width: 899px) {
+  .channelStage .channelPicture {
+    --player-start-side: flex-end;
+  }
+}
 .channelRail {
   display: flex;
   flex-direction: column;
