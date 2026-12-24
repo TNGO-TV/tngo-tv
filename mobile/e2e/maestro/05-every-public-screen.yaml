@@ -62,9 +62,14 @@ onFlowComplete:
       - evalScript: ${http.get('http://127.0.0.1:8099/site/off')}
 - stopApp
 - launchApp
+# An older Mac can take a minute to open the app.
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
 - scrollUntilVisible:
     element:
       text: "Retry"
+    timeout: 60000
 - takeScreenshot: home-no-connection
 - runFlow:
     when:
@@ -75,7 +80,12 @@ onFlowComplete:
 - evalScript: ${output.launchRestoreNetwork = false}
 - stopApp
 - launchApp
+# An older Mac can take a minute to open the app.
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 120000
 - scrollUntilVisible:
     element:
       text: "Journey article"
+    timeout: 60000
 - takeScreenshot: home-connection-back

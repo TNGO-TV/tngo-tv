@@ -6,7 +6,9 @@ tags:
   - isolated-fixtures
 ---
 - assertTrue: ${ISOLATED_FIXTURE == 'true'}
-- launchApp
+- launchApp:
+    permissions:
+      notifications: unset
 - tapOn: "Notifications"
 - extendedWaitUntil:
     visible: "Turn on alerts"
@@ -18,7 +20,9 @@ tags:
     timeout: 30000
 - takeScreenshot: alerts-question
 - tapOn: "Allow"
-- waitForAnimationToEnd:
-    timeout: 10000
+# A simulated iPhone may get no address from Apple. The app has to say so, never wait forever.
+- extendedWaitUntil:
+    visible: "(Turn off alerts|The service is unavailable.*)"
+    timeout: 60000
 - takeScreenshot: alerts-answered
 - stopApp

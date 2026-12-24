@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import https from "node:https";
 import { setTimeout as wait } from "node:timers/promises";
-import { connected, controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
+import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
 import { startCheckerWorker } from "../../tests/helpers/trigger-page-worker.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
@@ -35,40 +35,45 @@ const worker = await startCheckerWorker(
   },
 );
 await storeTrailer(worker);
-controls();
-https
-  .createServer(
-    { key: await readFile(key), cert: await readFile(cert) },
-    async (request, response) => {
-      const url = new URL(request.url, "https://tngo.tv");
-      if (!connected()) return void response.destroy();
-      if (await stream(request, response)) return;
-      try {
-        const chunks = [];
-        for await (const chunk of request) chunks.push(chunk);
-        const headers = { ...request.headers };
-        for (const name of ["host", "connection", "content-length", "transfer-encoding"])
-          delete headers[name];
-        const answer = await worker.runtime.dispatchFetch(url.href, {
-          method: request.method,
-          headers,
-          redirect: "manual",
-          cf: { country: "US", asn: 7922 },
-          ...(chunks.length ? { body: Buffer.concat(chunks) } : {}),
-        });
-        const body = Buffer.from(await answer.arrayBuffer());
-        const reply = Object.fromEntries(answer.headers);
-        const slow = process.env.JOURNEYS_SLOW && existsSync(process.env.JOURNEYS_SLOW);
-        if (slow) await wait(1500);
-        delete reply["content-encoding"];
-        delete reply["transfer-encoding"];
-        response.writeHead(answer.status, { ...reply, "content-length": body.length });
-        response.end(body);
-        console.log(answer.status, request.method, url.pathname, slow ? "slow" : "");
-      } catch (error) {
-        console.log("failed", request.method, url.pathname, error.message);
-        response.destroy();
-      }
-    },
-  )
-  .listen(Number(port), "0.0.0.0", () => console.log("ready"));
+const server = https.createServer(
+  { key: await readFile(key), cert: await readFile(cert) },
+  async (request, response) => {
+    const url = new URL(request.url, "https://tngo.tv");
+    if (await stream(request, response)) return;
+    try {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const headers = { ...request.headers };
+      for (const name of ["host", "connection", "content-length", "transfer-encoding"])
+        delete headers[name];
+      const answer = await worker.runtime.dispatchFetch(url.href, {
+        method: request.method,
+        headers,
+        redirect: "manual",
+        cf: { country: "US", asn: 7922 },
+        ...(chunks.length ? { body: Buffer.concat(chunks) } : {}),
+      });
+      const body = Buffer.from(await answer.arrayBuffer());
+      const reply = Object.fromEntries(answer.headers);
+      const slow = process.env.JOURNEYS_SLOW && existsSync(process.env.JOURNEYS_SLOW);
+      if (slow) await wait(1500);
+      delete reply["content-encoding"];
+      delete reply["transfer-encoding"];
+      response.writeHead(answer.status, { ...reply, "content-length": body.length });
+      response.end(body);
+      console.log(answer.status, request.method, url.pathname, slow ? "slow" : "");
+    } catch (error) {
+      console.log("failed", request.method, url.pathname, error.message);
+      response.destroy();
+    }
+  },
+);
+const listen = (done) => server.listen(Number(port), "0.0.0.0", done);
+listen(() => console.log("ready"));
+// Without a connection the phone is refused at once. An iPhone repeats a dropped request for ever.
+controls((online) => {
+  if (online === server.listening) return;
+  if (online) return void listen();
+  server.close();
+  server.closeAllConnections();
+});

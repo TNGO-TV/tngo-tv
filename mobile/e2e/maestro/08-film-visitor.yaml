@@ -10,6 +10,7 @@ tags:
 - tapOn: "Watch"
 - scrollUntilVisible:
     element: "Checker film.*"
+    timeout: 60000
 - tapOn: "Checker film.*"
 - extendedWaitUntil:
     visible: "Watch free"

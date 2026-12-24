@@ -30,6 +30,7 @@
     "expo-notifications": "~56.0.26",
     "expo-secure-store": "~56.0.4",
     "expo-sharing": "~56.0.26",
+    "expo-splash-screen": "~56.0.0",
     "expo-sqlite": "~56.0.6",
     "expo-system-ui": "~56.0.5",
     "expo-video": "~56.1.4",
