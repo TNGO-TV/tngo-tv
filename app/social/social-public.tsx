@@ -17,7 +17,6 @@ export type PublicSocialData = {
     name: string;
     href: string;
     logo: string;
-    surface: "light" | "dark";
   }>;
   unavailable: boolean;
 };
@@ -41,7 +40,7 @@ export const usePublicSocial = () => useContext(PublicContext);
 export function ChannelAvatar({ slug, name }: { slug: string; name: string }) {
   const channel = usePublicSocial().channels.find((c) => c.slug === slug);
   return channel?.logo ? (
-    <span className="sp-logo" data-surface={channel.surface}>
+    <span className="sp-logo">
       <img src={channel.logo} alt="" />
     </span>
   ) : (
