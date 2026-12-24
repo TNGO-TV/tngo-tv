@@ -1943,12 +1943,22 @@ export function SocialProfileScreen({
     </View>
   );
 }
+const happened: Record<string, string> = {
+  follow: "Started following you",
+  hit: "Gave you a Hit",
+  miss: "Gave you a Miss",
+  flip: "Flipped your post",
+  comment: "Commented",
+  reply: "Replied to your comment",
+};
 export function SocialNotificationsScreen({
   api,
   navigate,
+  alerts,
 }: {
   api: SocialApi;
   navigate: Navigate;
+  alerts?: React.ReactNode;
 }) {
   const mutation = useSocialMutation();
   const resource = usePublicResource(
@@ -1981,6 +1991,7 @@ export function SocialNotificationsScreen({
       <Copy kind="h2" style={{ color: colors.accent }}>
         Notifications
       </Copy>
+      {alerts}
       <SocialStatus resource={resource} />
       <MutationError mutation={mutation} reload={resource.retry} />
       {resource.data?.map((item) => (
@@ -2006,7 +2017,7 @@ export function SocialNotificationsScreen({
         >
           <Copy kind="title">{item.name}</Copy>
           <Copy kind="small" muted>
-            {item.kind}
+            {happened[item.kind] ?? item.kind}
           </Copy>
         </Pressable>
       ))}

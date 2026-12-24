@@ -36,9 +36,13 @@ This checklist is preparation, not a legal classification or a store declaration
       has no series, check-in, general safety, weather or organizer-update fields and
       no push registration. Their unavailable states are deliberate release gaps.
       Do not cache arbitrary response fields or add operational weapon activity data.
-- [ ] If push is integrated later, test denied permission, unsupported device,
-      token registration failure, revocation, and manual-refresh fallback. This build
-      requests no notification permission and promises no push delivery.
+- [ ] Alerts on a locked phone stay hidden until the site has the sending keys
+      (`TNGO_ALERTS_*` in `docs/SETTINGS.md`). The phone's question appears only after
+      the member taps Turn on alerts. Before switching a platform on, test on a real
+      phone: permission denied, no Google services, address refused by the site, turned
+      off, signed out, and a tap on an alert. Android also needs `google-services.json`
+      from the TNGO Firebase project; iPhone needs the push capability on the Apple
+      account. The store privacy answers must then name the phone's push address.
 
 ## Appearance integration
 

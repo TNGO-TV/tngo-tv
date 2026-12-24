@@ -180,10 +180,14 @@ test("the Store switch is on unless it is set to off", async () => {
   ]) {
     const { GET } = await load("app/api/mobile/v1/settings/route.ts", {
       env: { TNGO_APP_STORE: value },
+      alertPlatforms: () => ({ android: false, ios: true }),
     });
     const response = GET();
     assert.equal(response.headers.get("cache-control"), "no-store");
-    assert.deepEqual(await response.json(), { store });
+    assert.deepEqual(await response.json(), {
+      store,
+      alerts: { android: false, ios: true },
+    });
   }
 });
 

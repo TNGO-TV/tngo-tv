@@ -174,6 +174,8 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/internal/asset-source/[assetId]": "machine",
   "/api/invitations": "machine",
   "/api/invitations/accept": "signed_in",
+  // Signing in is checked inside: a phone that has signed out must still be able to switch off.
+  "/api/mobile/v1/alerts": "visitor",
   "/api/mobile/v1/analytics": "visitor",
   "/api/mobile/v1/brands": "visitor",
   "/api/mobile/v1/brands/[slug]": "visitor",

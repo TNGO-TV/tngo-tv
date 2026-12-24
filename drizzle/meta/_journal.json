@@ -1121,6 +1121,13 @@
       "when": 1797976800000,
       "tag": "0250_social_chat_mls",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "6",
+      "when": 1798081200000,
+      "tag": "0251_phone_alerts",
+      "breakpoints": true
     }
   ]
 }
