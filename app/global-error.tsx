@@ -13,7 +13,7 @@ export default function GlobalError({ error }: { error?: Error }) {
         style={{
           margin: 0,
           background: "#101511",
-          color: "#f6f7f8",
+          color: "#ffffff",
           fontFamily: "Barlow, Arial, sans-serif",
           lineHeight: 1.6,
         }}

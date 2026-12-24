@@ -7,7 +7,7 @@
 }
 
 .dm-hero {
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 28px 0 32px;
 }
 
@@ -227,7 +227,7 @@
 }
 
 .dm-selectedBanner {
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 14px 16px;
   display: flex;
   flex-wrap: wrap;
@@ -261,7 +261,7 @@
 
 .dm-dealerCard[data-active="true"] {
   border-color: #111315;
-  background: #f6f7f8;
+  background: #ffffff;
 }
 
 .dm-dealerTop {
@@ -302,8 +302,9 @@
 }
 
 .dm-badgeNeutral {
+  box-shadow: inset 0 0 0 1px #111315;
   border-radius: 999px;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #111315;
   font-family: var(--body);
   font-size: var(--text-xs);
@@ -355,8 +356,8 @@
 }
 
 .dm-emptyBox {
-  background: #f6f7f8;
-  padding: 24px;
+  background: #ffffff;
+  padding-block: 24px;
 }
 
 .dm-emptyTitle {

@@ -33,7 +33,7 @@ Follow the current owner order and your thread's slice queue. Read `docs/handoff
 ## Presentation
 
 1. **Approved Palette ONLY:**
-   - Pure Crisp White: `#FFFFFF` (subtle neutral surface tint `#F6F7F8` max — NO muddy beige/cream `#f8f7f3`, `#f1efe9`, `#f4f3ee`).
+   - Pure Crisp White: `#FFFFFF`, exactly, for every light background on the public site. No off-white tint: `#F6F7F8` is retired there (Jonathan, 24 Dec 2026) and stays only in Studio tools. NO beige/cream (`#f8f7f3`, `#f1efe9`, `#f4f3ee`).
    - Charcoal / Obsidian: `#333333` (logo charcoal), `#111315` (primary ink / dark bands), `#0E1012` (deep broadcast black), neutral muted ink `#4A4F55` / `#626870`.
    - Exact TNGO Logo Lime: `#C6D92C` ONLY.
 2. **ZERO Olive / Baby-Puke Green — BANNED FOREVER:**

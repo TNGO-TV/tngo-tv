@@ -119,7 +119,7 @@
   transition: background-color 140ms ease;
 }
 .cdModules li:hover {
-  background-color: #f6f7f8;
+  background-color: #ffffff;
 }
 .cdModules li span {
   flex: 1;

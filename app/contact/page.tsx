@@ -20,7 +20,10 @@ const TOPICS = [
     body: "For competitive shooters and creators. Tell us what you shoot and what you film.",
     cta: "Ask about Pro Squad",
     href: "/enquire?intent=creator",
-    photo: { name: "pro-squad", alt: "A competitor aims a rifle from the ground while a teammate watches through a spotting scope" },
+    photo: {
+      name: "pro-squad",
+      alt: "A competitor aims a rifle from the ground while a teammate watches through a spotting scope",
+    },
   },
   {
     title: "Brands",
@@ -34,7 +37,10 @@ const TOPICS = [
     body: "Build a course for TNGO Academy and teach it under your own name.",
     cta: "Teach a course",
     href: "/enquire?intent=teaching",
-    photo: { name: "instructors", alt: "A man aims a rifle on an outdoor range while others watch" },
+    photo: {
+      name: "instructors",
+      alt: "A man aims a rifle on an outdoor range while others watch",
+    },
   },
 ] as const;
 
@@ -69,7 +75,7 @@ export default function ContactPage() {
           <LinkCards cards={TOPICS} label="Work with us" />
         </div>
       </section>
-      <section id="support" className="photoSection photoSection--raised">
+      <section id="support" className="photoSection">
         <div className="tv-container">
           <h2>Support</h2>
           <p>

@@ -129,7 +129,7 @@ async function handle(request: Request, context: Context) {
       (character) => `&#${character.charCodeAt(0)};`,
     );
     return new Response(
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson | TNGO</title><style>html,body{margin:0;height:100%;background:#050605;color:#f5f6f1;font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style></head><body><p role="status">${text}</p></body></html>`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson | TNGO</title><style>html,body{margin:0;height:100%;background:#050605;color:#ffffff;font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style></head><body><p role="status">${text}</p></body></html>`,
       {
         status: response.status,
         headers: {

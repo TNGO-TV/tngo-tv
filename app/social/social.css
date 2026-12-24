@@ -1739,7 +1739,7 @@
 }
 
 .sx-notice[data-unread="true"] {
-  background: #f6f7f8;
+  box-shadow: inset 3px 0 0 #c6d92c;
 }
 
 .sx-noticeText {
@@ -1839,7 +1839,7 @@
 }
 
 .sx .sx-switch:checked {
-  background: #f6f7f8;
+  background: #ffffff;
   border-color: var(--sc-accent-ink);
 }
 
@@ -3300,7 +3300,7 @@
   --sc-muted: #333333;
   --sc-border: #c2c8cb;
   --sc-surface: #ffffff;
-  --sc-surface-2: #f6f7f8;
+  --sc-surface-2: #ffffff;
   --sc-lime: #111315;
   --sc-lime-ink: #111315;
   color: #111315;
@@ -3410,7 +3410,7 @@
 .sx-messageDialog .sx-messageButton:disabled {
   opacity: 1;
   color: #333333;
-  background: #f1f2ef;
+  background: #ffffff;
   border-color: #c2c8cb;
   cursor: not-allowed;
 }
@@ -3519,7 +3519,7 @@
 .sx-messageRow[aria-pressed="true"],
 .sx-messageRow[aria-current="page"] {
   border-color: #111315;
-  background: #f6f7f8;
+  background: #ffffff;
 }
 .sx-messagePane {
   display: flex;
@@ -3675,7 +3675,7 @@
   justify-content: space-between;
   gap: 16px;
   border-top: 1px solid #c2c8cb;
-  background: #f6f7f8;
+  background: #ffffff;
 }
 .sx-messageAlert p {
   margin: 0;

@@ -106,7 +106,7 @@ export function InstallView() {
           <Facts items={STEPS} />
         </div>
       </section>
-      <section className="photoSection photoSection--raised">
+      <section className="photoSection">
         <div className="tv-container">
           <h2>Once it is installed</h2>
           <Facts items={GOOD_TO_KNOW} />

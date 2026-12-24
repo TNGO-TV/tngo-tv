@@ -19,7 +19,7 @@
 .tv-surface-light {
   --color-tv-ink: #ffffff;
   --color-tv-panel: #ffffff;
-  --color-tv-raised: #f6f7f8;
+  --color-tv-raised: #ffffff;
   --color-tv-line: #333333;
   --color-tv-lime: #c6d92c;
   --color-tv-lime-hover: #c6d92c;
@@ -63,11 +63,12 @@
   color: #333333;
 }
 .tv-surface-light .tv-btn-ghost:hover:not(:disabled) {
-  background-color: #f6f7f8;
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px #333333;
   border-color: #333333;
 }
 .tv-surface-light .tv-neutral-box {
-  background: #f6f7f8;
+  background: #ffffff;
   border: 0;
 }
 .tv-surface-light .tv-chip {
@@ -78,7 +79,8 @@
 .tv-surface-light .tv-chip:hover:not(:disabled) {
   border-color: #333333;
   color: #333333;
-  background-color: #f6f7f8;
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px #333333;
 }
 .tv-surface-light .tv-chip[aria-pressed="true"],
 .tv-surface-light .tv-chip[aria-selected="true"],

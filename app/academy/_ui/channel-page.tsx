@@ -159,7 +159,7 @@ export async function AcademyChannelPage({
           )}
         </div>
       </section>
-      <section className="photoSection photoSection--raised" aria-labelledby="other-channels">
+      <section className="photoSection" aria-labelledby="other-channels">
         <div className="tv-container">
           <h2 id="other-channels">Other subjects</h2>
           <AcademyChannelRow

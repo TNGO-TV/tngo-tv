@@ -184,7 +184,7 @@ export default async function CreatorsPage() {
           moreLabel="All Flares"
         />
 
-        <section className="photoSection photoSection--raised">
+        <section className="photoSection">
           <div className="tv-container">
             <h2>How it works</h2>
             <Facts items={WORKFLOW_STEPS} numbered />

@@ -546,7 +546,7 @@ export function StoreHomepage({
                   pts
                 </p>
                 {quickViewProduct.requires_ffl ? (
-                  <p className="mt-3 bg-[#F6F7F8] p-3 text-xs text-[#111315]">
+                  <p className="mt-3 bg-[#FFFFFF] p-3 text-xs text-[#111315]">
                     This item ships to a licensed dealer of your choice, who completes the transfer.
                   </p>
                 ) : null}

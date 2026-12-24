@@ -105,7 +105,6 @@ export default async function BrandDirectoryPage() {
       </section>
 
       <PhotoSplit
-        raised
         flip
         title="Run your own channel"
         media={

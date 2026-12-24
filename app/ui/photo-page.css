@@ -149,9 +149,6 @@
 .photoSectionHead--action .photoActions {
   margin-top: 0;
 }
-.photoSection--raised {
-  background: var(--color-tv-raised);
-}
 @media (min-width: 900px) {
   .photoSection {
     padding-block: 76px;
@@ -416,9 +413,6 @@ a.photoCard:hover h3 {
 .photoSplit {
   display: grid;
   background: #ffffff;
-}
-.photoSplit--raised {
-  background: var(--color-tv-raised);
 }
 .photoSplitMedia img {
   display: block;

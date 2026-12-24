@@ -3,7 +3,7 @@
 .sc {
   --sc-bg: #ffffff;
   --sc-surface: #ffffff;
-  --sc-surface-2: #f6f7f8;
+  --sc-surface-2: #ffffff;
   --sc-field: #ffffff;
   --sc-border: #e2e4e2;
   --sc-border-strong: #333333;
@@ -893,7 +893,7 @@
   --sc-field: #2b2b2b;
   --sc-surface-2: #111315;
   --sc-ink: #ffffff;
-  --sc-soft: #f6f7f8;
+  --sc-soft: #ffffff;
   --sc-muted: #e0e2e0;
   --sc-subtle: #d4d7d4;
   --sc-accent-ink: #c6d92c;

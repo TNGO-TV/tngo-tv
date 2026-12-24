@@ -22,18 +22,16 @@
 :root {
   --shop-light-page: #ffffff;
   --shop-light-deep: #ffffff;
-  --shop-light-raised: #f7f7f7;
   --shop-light-border: #e2e4e2;
   --shop-light-text: #333333;
   --shop-light-muted: #525754;
   --shop-light-subdued: #6a706c;
-  --shop-placeholder: #eceeec;
   --shop-dark-page: #0b0d0c;
   --shop-dark-deep: #050605;
   --shop-dark-panel: #151816;
   --shop-dark-raised: #1e221f;
   --shop-dark-border: #303630;
-  --shop-dark-text: #f4f5ef;
+  --shop-dark-text: #ffffff;
   --shop-dark-muted: #a5ada5;
   --shop-dark-subdued: #707a72;
 }
@@ -170,7 +168,7 @@
   --raised: #333333;
   --border: #333333;
   --text: #ffffff;
-  --muted: #f6f7f8;
+  --muted: #ffffff;
   --subdued: rgb(255 255 255 / 75%);
   --ink: var(--page);
   --paper: var(--text);
@@ -880,10 +878,10 @@ dialog.age .ageCard h1:focus {
 }
 /* Builder B: bindings matching the existing TNGO colour Light/Dark modes. */
 :root {
-  --billing-light-page: #f6f7f8;
+  --billing-light-page: #ffffff;
   --billing-light-panel: #fff;
-  --billing-light-raised: #f6f7f8;
-  --billing-light-border: #d8dcd2;
+  --billing-light-raised: #ffffff;
+  --billing-light-border: #e5e7eb;
   --billing-light-muted: #333333;
   --billing-dark-muted: var(--muted);
   --billing-dark-border: var(--border);

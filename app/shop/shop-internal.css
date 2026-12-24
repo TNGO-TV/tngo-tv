@@ -7,7 +7,7 @@
 }
 
 .si-hero {
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 36px 0 44px;
 }
 
@@ -124,7 +124,7 @@
 .si-faqGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: 32px;
   margin-top: 24px;
 }
 
@@ -135,8 +135,8 @@
 }
 
 .si-faqCard {
-  background: #f6f7f8;
-  padding: 22px;
+  background: #ffffff;
+  padding-right: 22px;
 }
 
 .si-faqTitle {
@@ -154,14 +154,14 @@
 }
 
 .si-pdpTopBar {
-  background: #f6f7f8;
+  background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
   padding: 14px 0;
 }
 
 .si-pdpTrustBanner {
   margin: 24px 0 8px;
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 18px 22px;
   display: flex;
   flex-wrap: wrap;

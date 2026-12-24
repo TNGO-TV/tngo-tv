@@ -28,8 +28,8 @@
 .sr-tab {
   min-height: 44px;
   padding: 0 16px;
-  background: #f6f7f8;
-  border: 1px solid transparent;
+  background: #ffffff;
+  border: 1px solid #333333;
   color: #333333;
   font-size: 14px;
   font-weight: 700;
@@ -37,9 +37,7 @@
 }
 
 .sr-tab:hover {
-  border-color: #333333;
-  color: #333333;
-  background: #f6f7f8;
+  box-shadow: inset 0 0 0 1px #333333;
 }
 
 .sr-tab-active {
@@ -63,7 +61,7 @@
 }
 
 .sr-alert {
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 18px 20px;
   margin-bottom: 20px;
 }

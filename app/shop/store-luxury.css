@@ -19,7 +19,7 @@
 }
 
 .sfLux-announce[data-tone="stone"] {
-  background: #f6f7f8;
+  background: #ffffff;
   color: #111315;
 }
 
@@ -280,7 +280,7 @@
 .sfLux-cardMedia {
   position: relative;
   aspect-ratio: 4 / 5;
-  background: #f6f7f8;
+  background: #ffffff;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -392,7 +392,7 @@
 .sfLux-quickView {
   min-height: 38px;
   padding: 0 10px;
-  background: #f6f7f8;
+  background: #ffffff;
   color: #111315;
   border: 1px solid #4a4f55;
   font-family: var(--body);
@@ -407,7 +407,7 @@
 
 /* Upsell & Cross-Sell Engine */
 .sfLux-upsell {
-  background: #f6f7f8;
+  background: #ffffff;
   padding: 24px;
 }
 
@@ -421,7 +421,7 @@
   margin-top: 8px;
   height: 6px;
   width: 100%;
-  background: #f6f7f8;
+  background: #ffffff;
   overflow: hidden;
 }
 
@@ -459,7 +459,7 @@
 .sfLux-upsellThumb {
   width: 76px;
   aspect-ratio: 4 / 5;
-  background: #f6f7f8;
+  background: #ffffff;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -501,7 +501,7 @@
 }
 
 .sfLux-modalMedia {
-  background: #f6f7f8;
+  background: #ffffff;
   aspect-ratio: 4 / 5;
   display: flex;
   align-items: center;
