@@ -41,10 +41,11 @@ test("the newsletter strip sends the address once, to TNGO's sign-up page, and s
   status = 200;
   await send.click();
   await box.getByRole("status").waitFor();
-  assert.match(await box.getByRole("status").innerText(), /Check your inbox/);
+  assert.match(await box.getByRole("status").innerText(), /You’re on the list/);
+  assert.doesNotMatch(await box.getByRole("status").innerText(), /email|inbox/i);
   assert.equal(sent.length, 2);
   assert.equal(sent[1].url, "https://app.tervory.com/join/tngo-tv/box");
-  assert.deepEqual(sent[1].body, { email: "fan@example.test" });
+  assert.deepEqual(sent[1].body, { email: "fan@example.test", website: "" });
   assert.equal(sent[1].headers.cookie, undefined);
   assert.equal(sent[1].headers.referer, undefined);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

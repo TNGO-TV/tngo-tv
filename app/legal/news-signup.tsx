@@ -2,18 +2,19 @@
 import { useState, type FormEvent } from "react";
 import "./news-signup.css";
 
-// TNGO's sign-up page in Trigger CRM. It keeps the address, sends the email that asks for a yes, and never shows it to staff.
+// TNGO's sign-up list in Trigger CRM. It keeps the address, the date and the words above the box, and sends no email yet.
+// `website` is a field people never see: Trigger CRM turns away a program that fills it in.
 const NEWS_SIGNUP_URL = "https://app.tervory.com/join/tngo-tv/box";
 const UNAVAILABLE = "Sign-up is unavailable right now. Try again shortly.";
 
-export async function requestNews(email: string): Promise<string | null> {
+export async function requestNews(email: string, website = ""): Promise<string | null> {
   try {
     const response = await fetch(NEWS_SIGNUP_URL, {
       method: "POST",
       credentials: "omit",
       referrerPolicy: "no-referrer",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, website }),
       signal: AbortSignal.timeout(20_000),
     });
     if (response.ok) return null;
@@ -30,10 +31,13 @@ export function NewsSignup() {
   const [problem, setProblem] = useState<string | null>(null);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    const form = new FormData(event.currentTarget);
     setState("busy");
     setProblem(null);
-    const wrong = await requestNews(email);
+    const wrong = await requestNews(
+      String(form.get("email") ?? "").trim(),
+      String(form.get("website") ?? ""),
+    );
     setProblem(wrong);
     setState(wrong ? "ready" : "asked");
   };
@@ -60,11 +64,17 @@ export function NewsSignup() {
         </p>
         {state === "asked" ? (
           <p className="newsSignupAsked" role="status">
-            <strong>Check your inbox.</strong> We sent you one email. Press the button in it and
-            you’re in.
+            <strong>You’re on the list.</strong> Thank you for signing up.
           </p>
         ) : (
           <form onSubmit={(event) => void submit(event)}>
+            <input
+              className="newsSignupTrap"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             <div className="newsSignupRow">
               <input
                 name="email"
