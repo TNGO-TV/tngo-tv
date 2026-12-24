@@ -86,7 +86,7 @@ export default function ShopFflGuidePage() {
           </div>
         </header>
 
-        <BuyerJourney defaultState="TX" showGuideLink={false} />
+        <BuyerJourney defaultState="TX" />
 
         <section className="si-section" aria-labelledby="ffl-faq-heading">
           <div className="tv-container">

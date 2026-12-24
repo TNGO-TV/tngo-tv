@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { US_STATE_JOURNEYS, getStateJourney } from "../../lib/domain/shop-state-journey";
 import "./buyer-journey.css";
 import { Glyph } from "../ui/glyph";
@@ -9,9 +8,6 @@ import { Glyph } from "../ui/glyph";
 type JourneyMode = "firearm" | "gear";
 
 type JourneyStop = { id: string; title: string; text: string };
-
-/** Stop centres, matching the five equal columns of the step row beneath the line. */
-const STOP_X = [104, 312, 520, 728, 936] as const;
 
 function buildStops(mode: JourneyMode, stateName: string, pickupNote: string): JourneyStop[] {
   if (mode === "gear") {
@@ -40,20 +36,12 @@ function buildStops(mode: JourneyMode, stateName: string, pickupNote: string): J
   ];
 }
 
-export function BuyerJourney({
-  defaultState = "TX",
-  showGuideLink = true,
-}: {
-  defaultState?: string;
-  showGuideLink?: boolean;
-}) {
+export function BuyerJourney({ defaultState = "TX" }: { defaultState?: string }) {
   const [stateCode, setStateCode] = useState(defaultState);
   const [mode, setMode] = useState<JourneyMode>("firearm");
-  const [activeStage, setActiveStage] = useState(0);
 
   const stateInfo = getStateJourney(stateCode);
   const stops = buildStops(mode, stateInfo.name, stateInfo.pickupDetail);
-  const current = stops[activeStage] ?? stops[0];
 
   return (
     <section id="buyer-journey" className="bj-section" aria-labelledby="buyer-journey-heading">
@@ -80,7 +68,6 @@ export function BuyerJourney({
                   data-active={mode === "firearm" ? "true" : "false"}
                   onClick={() => {
                     setMode("firearm");
-                    setActiveStage(0);
                   }}
                 >
                   Firearms
@@ -91,7 +78,6 @@ export function BuyerJourney({
                   data-active={mode === "gear" ? "true" : "false"}
                   onClick={() => {
                     setMode("gear");
-                    setActiveStage(0);
                   }}
                 >
                   Optics and gear
@@ -106,7 +92,6 @@ export function BuyerJourney({
                   value={stateCode}
                   onChange={(e) => {
                     setStateCode(e.target.value);
-                    setActiveStage(3);
                   }}
                 >
                   {US_STATE_JOURNEYS.map((st) => (
@@ -119,61 +104,14 @@ export function BuyerJourney({
             </div>
           </div>
 
-          <div className="bj-mapWrap">
-            <svg
-              viewBox="0 0 1040 40"
-              className="bj-mapSvg"
-              role="img"
-              aria-label={`Step ${activeStage + 1} of 5: ${current.title}`}
-            >
-              <line x1="104" y1="20" x2="936" y2="20" stroke="#4A4F55" strokeWidth="2" />
-              <line
-                x1="104"
-                y1="20"
-                x2={STOP_X[activeStage]}
-                y2="20"
-                stroke="#C6D92C"
-                strokeWidth="3"
-              />
-              {stops.map((stop, idx) => (
-                <circle
-                  key={stop.id}
-                  className="bj-nodeGroup"
-                  onClick={() => setActiveStage(idx)}
-                  cx={STOP_X[idx]}
-                  cy="20"
-                  r={idx === activeStage ? 11 : 8}
-                  fill={idx <= activeStage ? "#C6D92C" : "#111315"}
-                  stroke={idx <= activeStage ? "#C6D92C" : "#FFFFFF"}
-                  strokeWidth="2.5"
-                />
-              ))}
-            </svg>
-          </div>
-
-          <div className="bj-steps" role="tablist" aria-label="Order steps">
-            {stops.map((stop, idx) => {
-              const state = idx < activeStage ? "done" : idx === activeStage ? "now" : "pending";
-              return (
-                <button
-                  key={stop.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeStage}
-                  data-state={state}
-                  onClick={() => setActiveStage(idx)}
-                  className="bj-stepBtn"
-                >
-                  {stop.title}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="bj-feed" aria-live="polite">
-            <h3 className="bj-stageHeading">{current.title}</h3>
-            <p className="bj-feedUpdate">{current.text}</p>
-          </div>
+          <ol className="bj-steps">
+            {stops.map((stop) => (
+              <li key={stop.id}>
+                <h3>{stop.title}</h3>
+                <p>{stop.text}</p>
+              </li>
+            ))}
+          </ol>
 
           {mode === "firearm" ? (
             <div className="bj-stateInsight">
@@ -210,11 +148,6 @@ export function BuyerJourney({
             <span>
               State rules change. Your dealer has the final word on what you need to bring.
             </span>
-            {showGuideLink ? (
-              <Link href="/shop/ffl-guide" className="bj-guideLink">
-                How buying works
-              </Link>
-            ) : null}
           </div>
         </div>
       </div>

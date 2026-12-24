@@ -9,7 +9,6 @@ import { findShopCollection } from "../../lib/domain/shop-state-journey";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
 import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
-import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
@@ -473,9 +472,6 @@ export function StoreHomepage({
           ) : null}
         </div>
       </section>
-
-      {/* 7B. HOW AN ORDER REACHES YOU, BY STATE */}
-      <BuyerJourney defaultState="TX" showGuideLink={true} />
 
       {/* 8. TRUST STANDARDS */}
       <section className="storeStandards" aria-label="TNGO Store standards">
