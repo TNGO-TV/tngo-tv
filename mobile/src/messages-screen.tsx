@@ -1428,7 +1428,9 @@ function Field({
   const colors = useThemeColors();
   return (
     <TextInput
-      accessibilityLabel={label}
+      // A screen reader reads the placeholder of an empty box; with a label as
+      // well, an iPhone says it twice.
+      accessibilityLabel={value ? label : undefined}
       placeholder={label}
       placeholderTextColor={colors.muted}
       value={value}

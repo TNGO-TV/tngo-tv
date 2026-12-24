@@ -243,9 +243,13 @@ async function person(t, f, id, phone = createPhone(t)) {
     phone,
     view,
     screen: () => plain(view.toJSON()),
+    /** By what a screen reader says: the label, or an empty box's placeholder. */
     find: (label) =>
       view.root.findAll(
-        (node) => typeof node.type === "string" && node.props.accessibilityLabel === label,
+        ({ type, props }) =>
+          typeof type === "string" &&
+          (props.accessibilityLabel ?? (props.value === "" ? props.placeholder : undefined)) ===
+            label,
       )[0],
     async until(check, what) {
       const wanted = typeof check === "string" ? () => me.screen().includes(check) : check;
@@ -265,7 +269,10 @@ async function person(t, f, id, phone = createPhone(t)) {
       await settle();
     },
     async write(text) {
+      // An iPhone reads label and placeholder of an empty box, so only one may be set.
+      assert.equal(me.find("Message").props.accessibilityLabel, undefined);
       await act(async () => me.find("Message").props.onChangeText(text));
+      assert.equal(me.find("Message").props.accessibilityLabel, "Message");
       await me.press("Send");
     },
     open: (target) => act(async () => go({ target })),
