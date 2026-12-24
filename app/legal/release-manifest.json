@@ -1,7 +1,64 @@
 {
-  "reviewRevision": "review-20261223-v5",
+  "reviewRevision": "review-20261224-v6",
   "activePublishedRevision": null,
   "releases": [
+    {
+      "version": "review-20261224-v6",
+      "status": "candidate",
+      "publishedAt": null,
+      "documents": [
+        {
+          "documentKey": "terms",
+          "sha256": "653295d1d5fa77494e349663a79536334a69acafde3072883ac2fcf44e4b9102",
+          "publishedAt": "2026-12-23T13:54:28.000Z",
+          "approval": {
+            "by": "TNGO TV owner",
+            "kind": "owner",
+            "date": "2026-12-23"
+          }
+        },
+        {
+          "documentKey": "privacy",
+          "sha256": "f6f4c7dd8cfc15c2336848e7234a1adf53f6f9e5db82b77a39eecde79f1e4c02",
+          "publishedAt": "2026-12-24T00:45:26.000Z",
+          "approval": {
+            "by": "TNGO TV owner",
+            "kind": "owner",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "documentKey": "community",
+          "sha256": "7658c5079162b22f3ac9ced9e927d302fcce2e24f62ee4ffbee44a57b03d9093",
+          "publishedAt": "2026-12-23T13:54:28.000Z",
+          "approval": {
+            "by": "TNGO TV owner",
+            "kind": "owner",
+            "date": "2026-12-23"
+          }
+        },
+        {
+          "documentKey": "copyright",
+          "sha256": "68f5052b7cb4f58323587e056102c0cbb46481c43e840edd357a974a596d8ba0",
+          "publishedAt": "2026-12-23T13:54:28.000Z",
+          "approval": {
+            "by": "TNGO TV owner",
+            "kind": "owner",
+            "date": "2026-12-23"
+          }
+        },
+        {
+          "documentKey": "creators",
+          "sha256": "d9b898fd7ec5d4b2796891e7674cdb24ff8d63fa624fdf235b8b096f3f568d93",
+          "publishedAt": "2026-12-23T13:54:28.000Z",
+          "approval": {
+            "by": "TNGO TV owner",
+            "kind": "owner",
+            "date": "2026-12-23"
+          }
+        }
+      ]
+    },
     {
       "version": "review-20261223-v5",
       "status": "candidate",

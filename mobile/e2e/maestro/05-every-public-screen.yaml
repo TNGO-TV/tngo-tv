@@ -14,7 +14,10 @@ onFlowComplete:
 - evalScript: ${output.launchRestoreNetwork = false}
 - assertTrue: ${ISOLATED_FIXTURE == 'true'}
 - launchApp
-- assertVisible: "Live broadcasts"
+# Home shows the trailer by its own title once it has loaded.
+- extendedWaitUntil:
+    visible: "Journey trailer"
+    timeout: 30000
 - scrollUntilVisible:
     element:
       text: "Journey article"

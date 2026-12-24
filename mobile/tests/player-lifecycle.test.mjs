@@ -44,7 +44,7 @@ async function mountedPlayer() {
     if (!same(slots[index]?.deps, deps)) pending.push({ kind, index, run, deps });
   };
   const deps = {
-    h, Fragment: "Fragment", View: "View", Text: "Text", Pressable: "Pressable", VideoView: "VideoView", Action: "Action", Copy: "Copy", FoundationIcon: "FoundationIcon", colors: {}, styles: {}, LessonPlaybackAccess: {}, NativeAccess: {},
+    h, Fragment: "Fragment", View: "View", Text: "Text", Pressable: "Pressable", VideoView: "VideoView", Action: "Action", Copy: "Copy", FoundationIcon: "FoundationIcon", seekPlayer(player, seconds) { player.currentTime = seconds; }, StoryWindow: "StoryWindow", colors: {}, styles: {}, LessonPlaybackAccess: {}, NativeAccess: {},
     useContext: (context) => context === deps.NativeAccess ? nativeAllowed : enabled,
     useRef(value) { const index = cursor++; return slots[index] ??= { current: value }; },
     useCallback(callback, dependencies) { const index = cursor++; if (!same(slots[index]?.deps, dependencies)) slots[index] = { deps: dependencies, callback }; return slots[index].callback; },
@@ -126,6 +126,17 @@ test("absolute seek keeps precision, clamping, readiness and per-source revision
   assert.deepEqual(first.seeks, [37.125, 100, 0]);
   ui.render({ ...initial, manifest: "https://stream.mux.com/two.m3u8", seekTo: { seconds: 37.125, revision: 3 } });
   assert.equal(first.released, true); assert.deepEqual(ui.handles[1].seeks, [37.125], "a new source must accept the previous source's seek revision"); ui.unmount();
+});
+test("Play starts a film again once it has ended, and resumes it anywhere else", async () => {
+  const ui = await mountedPlayer(); const initial = props(); ui.render(initial); const handle = ui.handles[0];
+  const press = () => nodes(ui.tree).find((node) => node.props.accessibilityLabel === "Play").props.onPress();
+  handle.currentTime = 42; handle.seeks.length = 0; press();
+  assert.deepEqual([handle.seeks, handle.played], [[], 1]);
+  handle.playing = false; handle.currentTime = 99.98; handle.seeks.length = 0; ui.render(initial); press();
+  assert.deepEqual([handle.seeks, handle.played], [[0], 2]);
+  // A length that is not known yet is not an end.
+  handle.playing = false; handle.duration = 0; handle.currentTime = 0; handle.seeks.length = 0; ui.render(initial); press();
+  assert.deepEqual([handle.seeks, handle.played], [[], 3]); ui.unmount();
 });
 test("play/pause, access suspension and resource/listener cleanup preserve native ownership", async () => {
   const ui = await mountedPlayer(); const initial = props(); ui.render(initial); const handle = ui.handles[0];

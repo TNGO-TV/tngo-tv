@@ -1,0 +1,88 @@
+appId: tv.tngo.app
+name: A member plays the trailer and a film
+# Signed in, on the isolated service (mobile/e2e/chat-service.mjs). The test film counts its own
+# seconds on the picture, so the screenshots show that it moves.
+tags:
+  - isolated-fixtures
+onFlowComplete:
+  - evalScript: ${http.get('http://127.0.0.1:8099/video/on')}
+---
+- assertTrue: ${ISOLATED_FIXTURE == 'true'}
+- evalScript: ${http.get('http://127.0.0.1:8099/video/on')}
+- launchApp
+- extendedWaitUntil:
+    visible: "Play Journey trailer"
+    timeout: 60000
+- tapOn: "Play Journey trailer"
+- extendedWaitUntil:
+    visible:
+      id: "trailer-video"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trailer-playing
+
+- tapOn: "Watch"
+- scrollUntilVisible:
+    element: "Checker film.*"
+- tapOn: "Checker film.*"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- takeScreenshot: film-start
+- tapOn: "Pause"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 10000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      text: "Captions"
+      enabled: true
+    timeout: 15000
+- tapOn: "Captions"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: film-captions
+# The button returns to Play when the film has run to its end, and starts it again.
+- extendedWaitUntil:
+    notVisible: "Pause"
+    timeout: 60000
+- takeScreenshot: film-end
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 10000
+- takeScreenshot: film-again
+
+# The video host fails: the app says so, and the film plays once it is back.
+- evalScript: ${http.get('http://127.0.0.1:8099/video/off')}
+- stopApp
+- launchApp
+- tapOn: "Watch"
+- scrollUntilVisible:
+    element: "Checker film.*"
+- tapOn: "Checker film.*"
+# Right under the picture, without scrolling.
+- extendedWaitUntil:
+    visible: "Retry playback"
+    timeout: 60000
+- assertVisible: "The film did not play.*"
+- takeScreenshot: film-failed
+- evalScript: ${http.get('http://127.0.0.1:8099/video/on')}
+- tapOn: "Retry playback"
+- scrollUntilVisible:
+    element: "Play"
+    direction: UP
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- takeScreenshot: film-after-retry

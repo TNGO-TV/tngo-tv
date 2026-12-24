@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # public: signed out, every public screen. chat: a made-up member in Social chat.
+        # public: signed out, every public screen. chat: a made-up member in Social chat and playing a film.
         journey: [public, chat]
     env:
       EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
@@ -80,7 +80,7 @@ jobs:
       - name: Build the app for the emulator
         run: |
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=TNGO journeys" \
-            -addext "subjectAltName=DNS:tngo.tv" \
+            -addext "subjectAltName=DNS:tngo.tv,DNS:stream.mux.com" \
             -keyout "$RUNNER_TEMP/journeys-key.pem" -out "$RUNNER_TEMP/journeys-cert.pem"
           # The chat build is signed in as a made-up member of the private site. It is never uploaded.
           if [ "${{ matrix.journey }}" = chat ]; then

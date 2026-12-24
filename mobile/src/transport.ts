@@ -8,6 +8,7 @@ const statusCodes: Partial<Record<number, ErrorCode>> = {
   403: "FORBIDDEN",
   404: "NOT_FOUND",
   409: "CONFLICT",
+  428: "CHECK_REQUIRED",
   429: "RATE_LIMITED",
 };
 export type LessonFile = { mime: string; bytes: Uint8Array };

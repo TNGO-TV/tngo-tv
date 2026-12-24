@@ -12,7 +12,9 @@ The "TNGO app journeys" workflow (started by hand) builds the website and the ap
 emulator, then 05 again with every answer 1.5 seconds late, then 5,000 random taps. The emulator's DNS knows only
 `tngo.tv`, as the runner itself, so nothing reaches the live site. Pictures and logs are kept as the
 `app-journeys-public` artifact. A second build in the same run is signed in as a made-up member and
-runs flow 06 against `chat-service.mjs` (`app-journeys-chat`). Flows 02 and 04 are not part of it.
+runs flows 06 and 07 against `chat-service.mjs` (`app-journeys-chat`). Flow 08 runs signed out.
+The films come from `fixtures/film`, served by the runner as `stream.mux.com`. Flows 02 and 04 are
+not part of it.
 
 ## Maestro prerequisites and evidence
 
