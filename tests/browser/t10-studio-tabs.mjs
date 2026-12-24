@@ -12,6 +12,7 @@ import { AGE_COOKIE } from "../../scripts/acceptance/rendered-pages-rules.mjs";
 const operationsHeadings = {
   Overview: "Operations overview",
   "Live Events": "Broadcast Studio",
+  "Live Shopping": "Live Shopping",
   "Upload Media": "Official Channel Intake",
   "Review & Release": "Official Media Review",
   "Processing Health": "Processing health",
