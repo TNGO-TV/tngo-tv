@@ -108,7 +108,7 @@ export async function AcademyChannelPage({
               <h2 id="channel-courses" className="tv-h2">
                 {all.length
                   ? `${courses.length} ${courses.length === 1 ? "course" : "courses"}`
-                  : "Courses"}
+                  : "Teach on TNGO"}
               </h2>
             </div>
             {all.length ? (
@@ -147,9 +147,11 @@ export async function AcademyChannelPage({
             </div>
           ) : (
             <div className="academyNoCourses">
-              <p>{`No ${channel.name} courses are published yet. If you teach this, send us your course.`}</p>
+              <p>
+                Build your course once and teach it to shooters everywhere, under your own name.
+              </p>
               <Link prefetch={false} href="/enquire?intent=teaching" className="tv-btn-lime">
-                Teach this subject
+                Teach a course
               </Link>
             </div>
           )}

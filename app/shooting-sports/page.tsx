@@ -6,7 +6,7 @@ import { listCalendarEvents } from "../../lib/server/calendar";
 import { publishedHomeMedia } from "../../lib/server/home-editorial";
 import { homepageNewsFeed } from "../../lib/server/home-news";
 import { AgeGateBoundary } from "../age-gate";
-import { PhotoHero } from "../ui/photo-page";
+import { Photo, PhotoHero } from "../ui/photo-page";
 import { LiveBroadcastTrailer } from "../homepage/live-broadcast-trailer";
 import "./shooting-sports.css";
 
@@ -34,7 +34,6 @@ export default async function ShootingSportsPage() {
     publishedHomeMedia().catch(() => []),
   ]);
   const events = withSchedule(published, { upcoming: true, limit: 6 });
-  const next = events[0];
   const sportStories = (newsFeed?.categories.sport ?? []).slice(0, 6);
   const trailerRecord = visibleHomeMedia(homeMedia).find(
     (item) => item.slot === "live-broadcast-trailer",
@@ -46,17 +45,15 @@ export default async function ShootingSportsPage() {
       <PhotoHero
         title="Shooting sports"
         lede="Watch match films, read about the people who shoot them, and plan your 2027 season."
-        aside={
-          next ? (
-            <>
-              <p className="sportsNext">Next on the calendar</p>
-              <h2>
-                <Link href={`/calendar/${next.id}`}>{next.name}</Link>
-              </h2>
-              <p>{next.dates ?? displayDate(next.date)}</p>
-              <p>{[next.discipline, next.location].filter(Boolean).join(", ")}</p>
-            </>
-          ) : null
+        media={
+          <Photo
+            photo={{
+              name: "sports-hero",
+              alt: "A competitor lies behind a scoped rifle, ready to shoot",
+            }}
+            sizes="100vw"
+            eager
+          />
         }
       >
         <Link href="/calendar" className="tv-btn-lime">
@@ -125,7 +122,7 @@ export default async function ShootingSportsPage() {
               ))}
             </ul>
           ) : (
-            <p className="sportsNoNews">No sport news yet.</p>
+            <p className="sportsNoNews">Match reports and results are in TNGO News.</p>
           )}
         </div>
       </section>

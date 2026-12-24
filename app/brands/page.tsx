@@ -31,6 +31,16 @@ export default async function BrandDirectoryPage() {
       <PhotoHero
         title="Brands"
         lede="Watch the films, see the new products and find the manuals from the companies that make them."
+        media={
+          <Photo
+            photo={{
+              name: "brands-hero",
+              alt: "A man in a helmet and ear protection shouts with joy behind a belt-fed machine gun",
+            }}
+            sizes="100vw"
+            eager
+          />
+        }
       >
         <a href="/enquire?intent=brand" className="tv-btn-lime">
           Start a channel
@@ -86,7 +96,6 @@ export default async function BrandDirectoryPage() {
                     data-placecard="true"
                     aria-hidden="true"
                   />
-                  <p>Brand channels appear here.</p>
                 </li>
               ))}
             </ul>

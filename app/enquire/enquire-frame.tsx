@@ -18,12 +18,12 @@ const PROCESS_STEPS = [
     body: "Tell us what you want to do. If you have a film or a website to show us, add the link.",
   },
   {
-    title: "Keep your reference number",
-    body: "You get it as soon as your message is saved. It shows we have your message. It is not a booking.",
+    title: "Get a reference number",
+    body: "It shows on this page once your message is saved. Quote it if you write to us again.",
   },
   {
-    title: "Settle the terms with us",
-    body: "If we go ahead, we agree the price, rights and dates with you before any work starts.",
+    title: "Hear back from us",
+    body: "We reply by email. Nothing is booked until you and TNGO agree the price, rights and dates.",
   },
 ] as const;
 

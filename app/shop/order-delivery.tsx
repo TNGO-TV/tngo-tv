@@ -14,7 +14,7 @@ export function OrderDelivery() {
             <Photo
               photo={{
                 name: "dealer-order",
-                alt: "A hunter sits in tall golden grass behind a scoped rifle on a tripod",
+                alt: "A scoped rifle in a painted stock rests on a pack in the hills",
               }}
               sizes="(min-width: 760px) 50vw, 100vw"
             />
@@ -31,7 +31,7 @@ export function OrderDelivery() {
             <Photo
               photo={{
                 name: "gear-order",
-                alt: "A kneeling shooter in ear protection, sunglasses and a plate carrier",
+                alt: "A man in a cap, sunglasses and a field jacket",
               }}
               sizes="(min-width: 760px) 50vw, 100vw"
             />

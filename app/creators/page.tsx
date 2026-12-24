@@ -147,8 +147,8 @@ export default async function CreatorsPage() {
                 check.
               </p>
               <p>
-                Live fire, gun builds and hunting are what our audience comes to watch, so film
-                them.
+                Live fire, gun builds and hunting are all welcome here. That is what our audience
+                comes to watch.
               </p>
             </PhotoSplit>
           </div>

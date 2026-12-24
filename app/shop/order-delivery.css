@@ -49,10 +49,18 @@
   }
 }
 
-/* How buying works: the steps, then pickup rules for the buyer's own state. */
-.si-page {
-  --color-tv-muted: #4a4f55;
+@media (min-width: 1200px) {
+  .odCards p,
+  .odPickup p {
+    --reading-size: 20px;
+  }
+  .odCards article > a {
+    min-height: 52px;
+    font-size: 17px;
+  }
 }
+
+/* How buying works: the steps, then pickup rules for the buyer's own state. */
 .odPickup {
   display: grid;
   gap: 32px;

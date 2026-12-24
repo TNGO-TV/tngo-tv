@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LinkCards, PhotoHero } from "../ui/photo-page";
+import { LinkCards, Photo, PhotoHero } from "../ui/photo-page";
 
 export const metadata: Metadata = {
   title: "Contact TNGO TV",
@@ -43,24 +43,39 @@ export default function ContactPage() {
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="Contact TNGO TV"
-        lede="Email support for help with your account or a film. For everything else, pick the closest match below and it goes to the right person."
-        aside={
-          <section id="support">
-            <h2>Support</h2>
-            <p>
-              If a film won’t play or you can’t get into your account, send us the page link and
-              tell us what happened.
-            </p>
-            <p>
-              <strong>Email: support@tngo.tv</strong>
-            </p>
-          </section>
+        lede="Need help with your account or a film? Email support. Want to advertise, open a channel or teach a course? Pick one below."
+        media={
+          <Photo
+            photo={{
+              name: "contact-hero",
+              alt: "A bearded man in snow camouflage laughs in the snow",
+            }}
+            sizes="100vw"
+            eager
+          />
         }
-      />
-      <section className="photoSection">
+      >
+        <a href="mailto:support@tngo.tv" className="tv-btn-lime">
+          Email support
+        </a>
+        <a href="#work-with-us" className="tv-btn-ghost photoHeroSecond">
+          Work with us
+        </a>
+      </PhotoHero>
+      <section id="work-with-us" className="photoSection">
         <div className="tv-container">
           <h2>Work with us</h2>
           <LinkCards cards={TOPICS} label="Work with us" />
+        </div>
+      </section>
+      <section id="support" className="photoSection photoSection--raised">
+        <div className="tv-container">
+          <h2>Support</h2>
+          <p>
+            If a film won’t play or you can’t get into your account, email{" "}
+            <a href="mailto:support@tngo.tv">support@tngo.tv</a>. Send us the page link and tell us
+            what happened.
+          </p>
         </div>
       </section>
     </main>

@@ -165,7 +165,6 @@ export const US_STATE_JOURNEYS: readonly UsStateJourney[] = [
     fflChecklist: [
       "Valid government photo ID with current address",
       "Your TNGO order confirmation",
-      "Form 4473, completed at the dealer",
     ],
   })),
   ...WAITING_PERIOD_STATES.map(([code, name, pickupBadge, pickupDetail]) => ({
@@ -178,7 +177,6 @@ export const US_STATE_JOURNEYS: readonly UsStateJourney[] = [
     fflChecklist: [
       "Valid government photo ID with current address",
       "Any state safety certificate or carry permit",
-      "Form 4473, completed at the dealer",
     ],
   })),
   ...PERMIT_GUIDED_STATES.map(([code, name, pickupBadge, pickupDetail]) => ({
@@ -191,7 +189,6 @@ export const US_STATE_JOURNEYS: readonly UsStateJourney[] = [
     fflChecklist: [
       "Valid government photo ID with current address",
       `Your ${name} permit or license, where required`,
-      "Form 4473, completed at the dealer",
     ],
   })),
 ].sort((a, b) => a.name.localeCompare(b.name));

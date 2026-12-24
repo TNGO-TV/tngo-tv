@@ -5,7 +5,7 @@ import Link from "../visitor-navigation";
 import { academyChannels } from "../../lib/domain/academy-layout";
 import type { PublishedAcademyCourse } from "../../lib/server/academy-public";
 import type { PublicAcademyBanner } from "../../lib/server/academy-banners";
-import { PhotoHero } from "../ui/photo-page";
+import { Photo, PhotoHero } from "../ui/photo-page";
 import { AcademyChannelRow } from "./_ui/channel-row";
 import { CourseCard } from "./_ui/course-card";
 
@@ -44,7 +44,7 @@ export function AcademyHomeView({
     <main id="main-content" className="tv-surface tv-surface-light">
       <PhotoHero
         title="TNGO Academy"
-        lede="Learn to shoot, hunt, fish and look after your firearms, in courses from working instructors."
+        lede="Learn to shoot, hunt, fish and look after your firearms."
         media={
           featureBanner ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -53,11 +53,20 @@ export function AcademyHomeView({
               alt={featureBanner.altText || featureBanner.headline}
               fetchPriority="high"
             />
-          ) : undefined
+          ) : (
+            <Photo
+              photo={{
+                name: "academy-hero",
+                alt: "A shooter aims a rifle on an outdoor range while others watch",
+              }}
+              sizes="100vw"
+              eager
+            />
+          )
         }
       >
         <Link prefetch={false} href="/academy/firearms-101" className="tv-btn-lime">
-          Start Firearms 101
+          Firearms 101
         </Link>
         <Link prefetch={false} href="/academy/library" className="tv-btn-ghost photoHeroSecond">
           My Learning
@@ -233,11 +242,10 @@ export function AcademyHomeView({
       >
         <div className="tv-container photoSectionHead photoSectionHead--action">
           <div>
-            <h2>{courses.length > 0 ? "Teach on TNGO" : "Courses"}</h2>
+            <h2>Teach on TNGO</h2>
             <p>
-              {courses.length > 0
-                ? "Build your course once and teach it to shooters everywhere, under your own name."
-                : "No courses are published yet. If you teach shooting, hunting or gunsmithing, yours could be the first."}
+              Do you teach shooting, hunting or gunsmithing? Build your course once and teach it to
+              shooters everywhere, under your own name.
             </p>
           </div>
           <div className="photoActions">

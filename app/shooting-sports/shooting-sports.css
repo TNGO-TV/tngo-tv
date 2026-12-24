@@ -1,14 +1,4 @@
 /* Shooting sports (/shooting-sports): the page is built from ui/photo-page.css; these are its own parts. */
-.sportsNext {
-  margin: 0 0 8px;
-  font-weight: 700;
-}
-.sportsNext + h2 a {
-  text-decoration: none;
-}
-.sportsNext + h2 a:hover {
-  text-decoration: underline;
-}
 /* The next six matches, as type on open ground. */
 .sportsMatches {
   display: grid;
@@ -55,5 +45,15 @@
 @media (min-width: 1100px) {
   .sportsMatches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .sportsMatchDate,
+  .sportsMatchPlace,
+  .sportsNoNews {
+    font-size: 19px;
+  }
+  .sportsMatchName {
+    font-size: 26px;
   }
 }

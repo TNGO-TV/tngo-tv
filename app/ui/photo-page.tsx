@@ -30,19 +30,17 @@ export function Photo({
 }
 
 /** The opening of a page. With a photo, the whole 16:9 photo runs edge to edge behind the copy; on a phone the whole photo comes first and the copy follows it. Each photo belongs
- * to one page, so a page without its own photo opens in type, with an optional aside. */
+ * to one page, so a form or install page opens in type on a light, compact ground. */
 export function PhotoHero({
   title,
   lede,
   media,
-  aside,
   before,
   children,
 }: {
   title: string;
   lede: string;
   media?: ReactNode;
-  aside?: ReactNode;
   before?: ReactNode;
   children?: ReactNode;
 }) {
@@ -56,7 +54,6 @@ export function PhotoHero({
           <p>{lede}</p>
           {children ? <div className="photoHeroActions">{children}</div> : null}
         </div>
-        {aside ? <div className="photoHeroAside">{aside}</div> : null}
       </div>
     </section>
   );

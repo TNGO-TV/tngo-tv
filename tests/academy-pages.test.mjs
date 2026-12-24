@@ -107,10 +107,9 @@ test("a channel page links every other channel, filters with a plain form and li
   assert.match(free, /1 course</);
   assert.match(free, />Clear</);
   published = [];
-  assert.match(
-    await html(page.AcademyChannelPage({ slug: "firearms-101" })),
-    /No Firearms 101 courses are published yet\./,
-  );
+  const empty = await html(page.AcademyChannelPage({ slug: "firearms-101" }));
+  assert.match(empty, /Teach on TNGO/);
+  assert.doesNotMatch(empty, /published yet|coming soon/i);
   await assert.rejects(page.AcademyChannelPage({ slug: "missing" }), /NOT_FOUND/);
   assert.equal(page.academyChannelMetadata("gunsmith").title, "Gunsmith | TNGO Academy");
 });

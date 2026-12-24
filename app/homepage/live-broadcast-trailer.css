@@ -159,3 +159,17 @@
     margin-bottom: 52px;
   }
 }
+
+@media (min-width: 1200px) {
+  .lbt-section {
+    --reading-size: 18px;
+    --control-size: 17px;
+  }
+  .lbt-pillarName {
+    font-size: 22px;
+  }
+  .lbt-barMeta,
+  .lbt-soundBtn {
+    font-size: 17px;
+  }
+}
