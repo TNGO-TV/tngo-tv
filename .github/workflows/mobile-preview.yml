@@ -29,7 +29,7 @@ jobs:
           if [ -n "$EXPO_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
           else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice title=App preview::EXPO_TOKEN is not set yet. No phone build was started. iOS still needs the owner's Apple Developer account."; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.token.outputs.ready == 'true'
 
       - uses: actions/setup-node@v4
