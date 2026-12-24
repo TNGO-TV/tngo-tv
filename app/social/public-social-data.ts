@@ -1,7 +1,7 @@
 import { listBrandFeedFlares } from "../../lib/server/brand-social";
 import { getPublicFlaresPage } from "../../lib/server/public-flares";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
-import { channelMark } from "../../lib/domain/brand-presentation";
+import { logoOnWhite } from "../../lib/domain/brand-presentation";
 import { logError } from "../../lib/server/log";
 import type { PublicSocialData } from "./social-public";
 
@@ -36,7 +36,7 @@ export async function publicSocialData(): Promise<PublicSocialData> {
             slug: channel.slug,
             name: channel.name,
             href: channel.channelPath,
-            ...channelMark(channel.logo),
+            logo: logoOnWhite(channel.logo).src,
           }))
         : [],
     unavailable:

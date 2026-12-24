@@ -952,7 +952,7 @@ test("Homepage uses the redesigned master section order without the superseded w
   const source = await readFile(new URL("../app/homepage-view.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /<CardWheel|<HomeFeatures|<FeaturedEvents/);
 });
-test("Brand page header shows the whole horizontal logo and its banner never cuts the artwork safe area", async () => {
+test("Brand page header shows the whole horizontal logo and its banner never cuts the artwork", async () => {
   const hero = "/api/v1/brand-artwork/keltec/logo_on_dark?v=art_dark%3A2";
   const channel = {
     id: "channel_manufacturer_keltec",
@@ -1032,7 +1032,7 @@ test("Brand page header shows the whole horizontal logo and its banner never cut
   const css = await readFile(new URL("../app/channels/channel-page.css", import.meta.url), "utf8");
   const banner = css.match(/\.channelBanner \{[^}]*\}/)[0];
   assert.match(banner, /aspect-ratio: 16 \/ 9/);
-  assert.match(banner, /max-height: max\(70vh, 50vw\)/);
+  assert.doesNotMatch(banner, /max-height/);
   assert.match(
     css,
     /\.channelLogo \{[^}]*height: 72px;[^}]*aspect-ratio: 3 \/ 1;[^}]*object-fit: contain;/,

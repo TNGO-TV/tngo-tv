@@ -59,11 +59,8 @@ test("Academy catalogues use published inventory and the five approved channels"
     assert.match(await read(`../app/academy/${slug}/page.tsx`), new RegExp(`slug="${slug}"`));
   assert.match(home + channel, /listPublishedAcademyCourses/);
   assert.match(channel, /if \(!channel\) notFound\(\)/);
-  // Every channel stays reachable from every channel page, with or without courses.
-  assert.match(
-    channel,
-    /rows=\{academyChannels\s+\.filter\(\(item\) => item\.slug !== channel\.slug\)\s+\.map/,
-  );
+  // Every channel stays reachable from every Academy page, with or without courses: the bar lists them.
+  assert.match(await read("../app/academy/_ui/academy-nav.tsx"), /\{academyChannels\.map\(/);
   assert.match(channel, /<CourseGrid/);
 });
 

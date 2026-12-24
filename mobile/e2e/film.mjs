@@ -12,9 +12,12 @@ const types = {
   vtt: "text/vtt",
 };
 let playing = true;
+<<<<<<< HEAD
 let online = true;
 /** False while a journey has the whole service switched off, as if the phone lost its connection. */
 export const connected = () => online;
+=======
+>>>>>>> origin/main
 
 export const filmPage = {
   route: "/watch",
@@ -59,15 +62,23 @@ export async function stream(request, response) {
   return true;
 }
 
+<<<<<<< HEAD
 /** Lets a journey switch the video host, or everything, off and on from the machine it runs on. */
+=======
+/** Lets a journey switch the video host off and on from the machine it runs on. */
+>>>>>>> origin/main
 export function controls(port = 8099) {
   http
     .createServer((request, response) => {
       if (request.url === "/video/off") playing = false;
       if (request.url === "/video/on") playing = true;
+<<<<<<< HEAD
       if (request.url === "/site/off") online = false;
       if (request.url === "/site/on") online = true;
       response.end(JSON.stringify({ playing, online }));
+=======
+      response.end(String(playing));
+>>>>>>> origin/main
     })
     .listen(port, "127.0.0.1");
 }

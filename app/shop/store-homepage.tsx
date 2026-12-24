@@ -9,7 +9,6 @@ import { findShopCollection } from "../../lib/domain/shop-state-journey";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
 import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
-import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
 import "./store-luxury.css";
 
@@ -218,7 +217,7 @@ export function StoreHomepage({
             <span className="text-base font-bold">TNGO Store</span>
             <nav aria-label="Shop navigation">
               <a href="#catalogue" className="hover:underline">
-                {showMakers ? "Makers" : "Products"}
+                {showMakers ? "Brands" : "Products"}
               </a>
               <a href="#departments" className="hover:underline">
                 Departments
@@ -441,13 +440,13 @@ export function StoreHomepage({
                   : query
                     ? `Search: "${query}"`
                     : showMakers
-                      ? "Meet the makers"
+                      ? "Brands"
                       : "All products"}
               </h2>
             </div>
             {showMakers ? (
               <Link href="/brands" className="sfLux-btnOutline">
-                See the brands
+                See all brands
               </Link>
             ) : null}
           </div>
@@ -473,9 +472,6 @@ export function StoreHomepage({
           ) : null}
         </div>
       </section>
-
-      {/* 7B. HOW AN ORDER REACHES YOU, BY STATE */}
-      <BuyerJourney defaultState="TX" showGuideLink={true} />
 
       {/* 8. TRUST STANDARDS */}
       <section className="storeStandards" aria-label="TNGO Store standards">

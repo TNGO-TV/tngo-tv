@@ -1,13 +1,10 @@
-/* The brand's own logo is drawn for dark backgrounds, so its bar is always dark. */
+/* The name and the brand's logo for white pages, straight on the page under its photo. */
 .brandCardBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   min-height: 72px;
-  padding: 12px 20px;
-  background: #111315;
-  color: #ffffff;
 }
 .brandCardBar h3 {
   margin: 0;

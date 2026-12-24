@@ -42,15 +42,31 @@ xcrun simctl boot "$phone"
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl keychain "$phone" add-root-cert "$cert"
 xcrun simctl install "$phone" "$app"
+# A new simulator indexes and updates itself for a while, and Maestro's helper on the phone can take
+# minutes to start until it has finished.
+xcrun simctl launch "$phone" tv.tngo.app
+sleep 90
+xcrun simctl terminate "$phone" tv.tngo.app || true
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 MAESTRO_CLI_NO_ANALYTICS=1
 
 failed=0
 run() {
   local name="$1"
   shift
   echo "Journey: $name"
-  (cd "$out" && maestro --device "$phone" test -e ISOLATED_FIXTURE=true --format junit \
-    --output "$name.xml" --debug-output "$out/$name" "$@") \
-    || { echo "::error::Journey failed: $name"; failed=1; xcrun simctl io "$phone" screenshot "$out/$name-failed.png" || true; }
+  for attempt in 1 2 3; do
+    if (cd "$out" && maestro --device "$phone" test -e ISOLATED_FIXTURE=true --format junit \
+      --output "$name.xml" --debug-output "$out/$name" "$@") 2>&1 | tee "$out/$name-$attempt.txt"; then
+      return
+    fi
+    # Only a broken helper earns another go. A journey that ran and failed is a failure.
+    grep -qE "driver not ready in time|Device became unreachable" "$out/$name-$attempt.txt" "$out/$name.xml" 2>/dev/null || break
+    echo "::warning::Maestro's helper stopped before the end of $name (attempt $attempt)"
+    rm -f "$out/$name.xml"
+  done
+  echo "::error::Journey failed: $name"
+  failed=1
+  xcrun simctl io "$phone" screenshot "$out/$name-failed.png" || true
 }
 flows="$PWD/mobile/e2e/maestro"
 if [ "$journey" = chat ]; then

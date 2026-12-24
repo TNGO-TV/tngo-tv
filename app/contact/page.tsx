@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { LinkRows, PhotoHero } from "../ui/photo-page";
+import Link from "../visitor-navigation";
+import { PhotoHero } from "../ui/photo-page";
 
 export const metadata: Metadata = {
   title: "Contact TNGO TV",
@@ -9,26 +10,18 @@ export const metadata: Metadata = {
 
 const TOPICS = [
   {
-    title: "Advertise",
-    body: "Sponsor a broadcast, a news section or a homepage spot.",
     cta: "Contact advertising",
     href: "/enquire?intent=advertising",
   },
   {
-    title: "Pro Squad",
-    body: "For competitors and creators. Tell us what you shoot and what you make.",
     cta: "Contact Pro Squad",
     href: "/enquire?intent=creator",
   },
   {
-    title: "Brands",
-    body: "Run an official channel for your films, launches and products.",
     cta: "Start a brand channel",
     href: "/enquire?intent=brand",
   },
   {
-    title: "Instructors",
-    body: "Teach a course at TNGO Academy.",
     cta: "Teach a course",
     href: "/enquire?intent=teaching",
   },
@@ -56,7 +49,13 @@ export default function ContactPage() {
       <section className="photoSection">
         <div className="tv-container">
           <h2>Work with us</h2>
-          <LinkRows rows={TOPICS} />
+          <div className="photoActions">
+            {TOPICS.map((topic) => (
+              <Link key={topic.href} prefetch={false} href={topic.href} className="tv-btn-ghost">
+                {topic.cta}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </main>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { channelMark } from "../lib/domain/brand-presentation.ts";
+import { logoOnWhite } from "../lib/domain/brand-presentation.ts";
 
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
 
@@ -19,15 +19,16 @@ test("a store with no products introduces the brands instead of an empty All pro
   // Real, published channels only, and a failed read still shows the shop.
   assert.match(page, /getVerifiedFoundingBrandChannels\(\)/);
   assert.match(page, /logError\("payments\.shop\.makers"/);
-  assert.match(home, /showMakers\s*\?\s*"Meet the makers"\s*:\s*"All products"/);
-  assert.match(makers, /data-surface=\{maker\.surface\}/);
-  // Wide tiles carry the full logo; a small mark alone does not name the brand.
-  assert.match(page, /channelMark\(\{ \.\.\.channel\.logo, compact: undefined \}\)/);
-  const mark = channelMark({
-    compact: undefined,
-    hero: "/api/v1/brand-artwork/keltec/logo_on_dark",
-    surface: "light",
-  });
-  assert.match(mark.logo, /logo_on_dark/);
-  assert.equal(mark.surface, "dark");
+  assert.match(home, /showMakers\s*\?\s*"Brands"\s*:\s*"All products"/);
+  // Logos sit straight on the white page, in their version for white; without one, the name shows.
+  assert.doesNotMatch(makers, /surface/);
+  assert.match(page, /logoOnWhite\(channel\.logo\)/);
+  const light = "/api/v1/brand-artwork/keltec/logo_on_light?v=a%3A2";
+  const dark = "/api/v1/brand-artwork/keltec/logo_on_dark?v=b%3A2";
+  assert.match(logoOnWhite({ hero: dark, card: light }).src, /logo_on_light/);
+  assert.equal(logoOnWhite({ hero: dark, card: dark }).src, "");
+  assert.equal(
+    logoOnWhite({ hero: "/branding/channels/x/logo.webp" }).src,
+    "/branding/channels/x/logo.webp",
+  );
 });

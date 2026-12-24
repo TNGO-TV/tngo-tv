@@ -28,7 +28,8 @@
   background: #0e1012;
 }
 
-/* Keep the full frame below the sticky header. On phones the copy follows the image. */
+/* The artwork is 16:9 (2560 × 1440 or 1920 × 1080), so the section is 16:9 across the full width:
+   the whole picture shows, edge to edge. On phones and tablets the copy follows it. */
 .homeHeroBand {
   position: relative;
   width: 100%;
@@ -45,21 +46,23 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: right center;
 }
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .homeHeroBand {
-    min-height: min(56.25vw, calc(100svh - var(--site-header-h)));
-    display: flex;
-    align-items: center;
-    padding: 36px 0;
+    aspect-ratio: 16 / 9;
+    padding: 0;
   }
   .homeHeroBackdrop {
     position: absolute;
-    inset: 0 0 0 auto;
-    height: 100%;
-    max-width: 100%;
+    inset: 0;
     margin: 0;
+  }
+  /* The copy sits in the first screen, however far the picture runs below it. */
+  .homeHeroInner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: min(56.25vw, calc(100svh - var(--site-header-h)));
   }
   .homeHeroScrim {
     position: absolute;

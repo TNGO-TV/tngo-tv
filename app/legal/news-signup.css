@@ -1,0 +1,159 @@
+/* The newsletter strip above the footer. Its artwork is one picture for each layout, edge to edge:
+   strip-computer.webp 2880 x 640, words on the left half and the subject on the right;
+   strip-phone.webp 1170 x 1560, the subject in the top half and the words below. */
+.newsSignup {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: max(320px, 22.23vw);
+  border-bottom: 1px solid #333;
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #ffffff;
+  background: #0e1012;
+}
+.newsSignupArt img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 50%;
+}
+/* Keeps the words readable on any artwork. */
+.newsSignup::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(14 16 18 / 88%) 30%, rgb(14 16 18 / 0%) 58%);
+}
+.newsSignupInner {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 24px 32px;
+}
+.newsSignupInner > * {
+  max-width: min(520px, 46vw);
+}
+.newsSignup h2 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: clamp(30px, 3.2vw, 48px);
+  font-weight: 700;
+  line-height: 1.08;
+}
+.newsSignup h2 span {
+  color: #c6d92c;
+}
+.newsSignup p {
+  margin: 0;
+}
+.newsSignup .newsSignupLead {
+  max-width: none;
+  font-size: clamp(14px, 1.28vw, 18px);
+  white-space: nowrap;
+}
+.newsSignupRow {
+  display: flex;
+  margin-top: 20px;
+}
+.newsSignupTrap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.newsSignupRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px 0 0 6px;
+  background: #ffffff;
+  color: #111315;
+  font: inherit;
+}
+.newsSignupRow input::placeholder {
+  color: #626870;
+  opacity: 1;
+}
+.newsSignupRow button {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  background: #c6d92c;
+  color: #111315;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.newsSignupRow button:disabled {
+  cursor: default;
+}
+.newsSignupRow :is(input, button):focus-visible {
+  position: relative;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.newsSignup .newsSignupProblem {
+  margin-top: 10px;
+  font-weight: 700;
+}
+.newsSignup .newsSignupAsked {
+  text-wrap: balance;
+  margin-top: 20px;
+  font-size: 18px;
+}
+@media (max-width: 1000px) {
+  .newsSignup .newsSignupLead {
+    max-width: 46vw;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 640px) {
+  .newsSignup {
+    align-items: flex-end;
+    min-height: min(133.34vw, 640px);
+  }
+  .newsSignup::before {
+    background: linear-gradient(rgb(14 16 18 / 0%) 42%, rgb(14 16 18 / 88%) 62%);
+  }
+  .newsSignupArt img {
+    object-position: top;
+  }
+  .newsSignupInner {
+    padding: 56vw 20px 32px;
+  }
+  .newsSignupInner > * {
+    max-width: none;
+  }
+  .newsSignup h2 {
+    font-size: clamp(27px, 8.2vw, 44px);
+  }
+  .newsSignup .newsSignupLead {
+    max-width: none;
+    font-size: 16px;
+  }
+  .newsSignupRow {
+    margin-top: 16px;
+  }
+  .newsSignupRow button {
+    padding: 0 18px;
+  }
+}
+@media print {
+  .newsSignup {
+    display: none;
+  }
+}
