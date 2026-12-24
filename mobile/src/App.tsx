@@ -2043,6 +2043,18 @@ function FilmPlayer({
             key={id}
             info={
               <View style={{ gap: 8 }}>
+                {failed && (
+                  <View style={{ gap: 16 }}>
+                    <Copy>The film did not play. Check your connection and try again.</Copy>
+                    <Action
+                      label="Retry playback"
+                      onPress={() => {
+                        setFailed(false);
+                        resource.retry();
+                      }}
+                    />
+                  </View>
+                )}
                 <Copy kind="title">{data.page.film.title}</Copy>
                 {!!data.page.film.description && (
                   <Copy kind="small" mode="dark" muted>
@@ -2095,15 +2107,6 @@ function FilmPlayer({
                 onPress={() => void actions.load()}
               />
             </View>
-          )}
-          {failed && (
-            <Action
-              label="Retry playback"
-              onPress={() => {
-                setFailed(false);
-                resource.retry();
-              }}
-            />
           )}
         </>
       )}

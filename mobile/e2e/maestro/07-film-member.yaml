@@ -70,9 +70,11 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Checker film.*"
 - tapOn: "Checker film.*"
-- scrollUntilVisible:
-    element: "Retry playback"
+# Right under the picture, without scrolling.
+- extendedWaitUntil:
+    visible: "Retry playback"
     timeout: 60000
+- assertVisible: "The film did not play.*"
 - takeScreenshot: film-failed
 - evalScript: ${http.get('http://127.0.0.1:8099/video/on')}
 - tapOn: "Retry playback"
