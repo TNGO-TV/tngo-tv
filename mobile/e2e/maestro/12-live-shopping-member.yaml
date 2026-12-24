@@ -36,6 +36,10 @@ tags:
       platform: Android
     commands:
       - hideKeyboard
+      - scrollUntilVisible:
+          element:
+            id: "show-chat-send"
+          centerElement: true
 - tapOn:
     id: "show-chat-send"
 - extendedWaitUntil:
