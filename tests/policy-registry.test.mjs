@@ -10,15 +10,17 @@ const reviewV2 = await json("app/legal/revisions/review-20261027-v2.json");
 const reviewV3 = await json("app/legal/revisions/review-20261223-v3.json");
 const reviewV4 = await json("app/legal/revisions/review-20261223-v4.json");
 const reviewV5 = await json("app/legal/revisions/review-20261223-v5.json");
+const reviewV6 = await json("app/legal/revisions/review-20261224-v6.json");
 const manifest = await json("app/legal/release-manifest.json");
-const reviewDocuments = reviewV5;
+const reviewDocuments = reviewV6;
 const { resolvePolicyRevision, currentPublishedPolicyRelease } = await load(
   "app/legal/policy-registry.ts",
-  { reviewV1, reviewV2, reviewV3, reviewV4, reviewV5, manifest },
+  { reviewV1, reviewV2, reviewV3, reviewV4, reviewV5, reviewV6, manifest },
 );
 test("preserved review bytes match every declared hash and exact revision", () => {
-  assert.equal(manifest.reviewRevision, "review-20261223-v5");
+  assert.equal(manifest.reviewRevision, "review-20261224-v6");
   for (const [version, documents] of [
+    ["review-20261224-v6", reviewV6],
     ["review-20261223-v5", reviewV5],
     ["review-20261223-v4", reviewV4],
     ["review-20261223-v3", reviewV3],
@@ -42,7 +44,7 @@ test("preserved review bytes match every declared hash and exact revision", () =
 });
 test("the current review copy names only tngo.tv mailboxes; the earlier revision keeps its exact bytes", () => {
   for (const document of reviewV2) {
-    assert.equal(resolvePolicyRevision(document.key).version, "review-20261223-v5");
+    assert.equal(resolvePolicyRevision(document.key).version, "review-20261224-v6");
     assert.doesNotMatch(resolvePolicyRevision(document.key).markdown, /tngotv/i);
     assert.equal(
       document.markdown,
@@ -59,11 +61,14 @@ test("the published privacy policy names its operator and sign-in provider, and 
     privacy.markdown,
     /Clerk|Cloudflare|Stripe|Google|\bR2\b|PlanetScale|Tactical Nation/i,
   );
-  assert.deepEqual(manifest.releases[0].documents.find((d) => d.publishedAt).approval, {
-    by: "TNGO TV owner",
-    kind: "owner",
-    date: "2026-12-23",
-  });
+  assert.deepEqual(
+    manifest.releases[0].documents.find((d) => d.documentKey === "privacy").approval,
+    {
+      by: "TNGO TV owner",
+      kind: "owner",
+      date: "2026-12-24",
+    },
+  );
   for (const document of reviewV3.filter((d) => d.key !== "privacy"))
     assert.deepEqual(
       document,
@@ -99,14 +104,33 @@ test("the privacy policy says who can see contact details, and the other four on
         ),
     );
 });
+test("the newest privacy policy adds only the owner's newsletter wording", () => {
+  for (const document of reviewV6) {
+    const before = reviewV5.find((d) => d.key === document.key).markdown;
+    if (document.key !== "privacy") assert.equal(document.markdown, before);
+    else
+      assert.equal(
+        document.markdown
+          .replace(
+            "\n\nYou agree to receive our newsletter. You can unsubscribe at any time via the link in the email.",
+            "",
+          )
+          .replace(
+            "Version 1.3 | Effective date: 24 December 2026",
+            "Version 1.2 | Effective date: 23 December 2026",
+          ),
+        before,
+      );
+  }
+});
 test("every policy is in effect on the owner's approval", () => {
   for (const document of manifest.releases[0].documents)
     assert.deepEqual(document.approval, {
       by: "TNGO TV owner",
       kind: "owner",
-      date: "2026-12-23",
+      date: document.documentKey === "privacy" ? "2026-12-24" : "2026-12-23",
     });
-  for (const document of reviewV5)
+  for (const document of reviewV6)
     assert.equal(resolvePolicyRevision(document.key).status, "published");
 });
 test("partial, duplicate, unknown and mismatched selectors cannot serve a newer or different document", () => {
