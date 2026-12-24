@@ -32,7 +32,7 @@ test("an empty homepage preserves keyboard focus when the viewport resizes and l
   assert.ok(scripts.filter((path) => /\/film-player-[^/]+\.js$/.test(path)).length <= 1);
 });
 
-test("home shows the full photo, moves cards without scrollbars and limits each organisation to four fixtures", async (t) => {
+test("home shows the full photo edge to edge, moves cards without scrollbars and limits each organisation to four fixtures", async (t) => {
   const worker = await publicWorker(t);
   const browser = await launchBrowser(chromium);
   t.after(() => browser.close());
@@ -46,6 +46,8 @@ test("home shows the full photo, moves cards without scrollbars and limits each 
     [390, 844],
     [1456, 700],
     [1920, 1080],
+    [1821, 875],
+    [2560, 1080],
   ]) {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(
@@ -54,15 +56,20 @@ test("home shows the full photo, moves cards without scrollbars and limits each 
     );
     const facts = await page.evaluate(() => {
       const hero = document.querySelector(".homeHeroBackdropImg");
+      const frame = hero.getBoundingClientRect();
+      const actions = document.querySelector(".homeHeroActions").getBoundingClientRect();
+      const wide = document.documentElement.clientWidth;
       const strip = document.querySelector(".calShow-marqueeWrap").getBoundingClientRect();
       const panels = [...document.querySelectorAll(".calShow-groupStack .calShow-fixtureList")];
       return {
         full:
           getComputedStyle(hero).objectFit === "contain" &&
           hero.naturalWidth > 0 &&
-          hero.getBoundingClientRect().top >=
-            document.querySelector(".tngoHeader").getBoundingClientRect().bottom - 1 &&
-          hero.getBoundingClientRect().bottom <= innerHeight + 1,
+          Math.abs(frame.width / frame.height - hero.naturalWidth / hero.naturalHeight) < 0.01 &&
+          Math.abs(frame.left) < 1 &&
+          Math.abs(frame.right - wide) < 1 &&
+          frame.top >= document.querySelector(".tngoHeader").getBoundingClientRect().bottom - 1 &&
+          actions.bottom <= innerHeight,
         carousels: [".homeStreamGrid", ".calShow-highlightRail"].map(
           (sel) => getComputedStyle(document.querySelector(sel)).overflowX,
         ),

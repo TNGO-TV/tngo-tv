@@ -22,20 +22,13 @@ export function optimizedBrandLogo(source: string) {
   }
   return { src: source, srcSet: undefined };
 }
-/** A channel's mark for a small tile, on the background it was drawn for. Uploaded compact marks and
- * dark-surface logos are light artwork; only the light-surface logo is dark. */
-export function channelMark(logo: {
-  compact?: string;
-  hero?: string;
-  card?: string;
-  surface: "light" | "dark";
-}): { logo: string; surface: "light" | "dark" } {
-  const uploaded = [logo.compact, logo.hero].find((source) =>
-    /-artwork\/[^/?]+\/(?:compact_mark|logo_on_dark)(?:\?|$)/.test(source ?? ""),
+/** A channel's full logo in the version drawn for white pages, so it needs no tile behind it.
+ * Empty when the brand has only supplied artwork for dark backgrounds: show its name instead. */
+export function logoOnWhite(logo: { hero?: string; card?: string; light?: string }) {
+  const source = [logo.light, logo.card, logo.hero].find((candidate) =>
+    /-artwork\/[^/?]+\/logo_on_light(?:\?|$)|^\/branding\//.test(candidate ?? ""),
   );
-  if (uploaded) return { logo: optimizedBrandLogo(uploaded).src, surface: "dark" };
-  const source = logo.compact || logo.card || logo.hero || "";
-  return { logo: optimizedBrandLogo(source).src, surface: logo.surface };
+  return optimizedBrandLogo(source ?? "");
 }
 export function exactMediaShape(width: number, height: number, shape: "film" | "story" | "flare") {
   // Same rule as lib/domain/upload-standard.ts: TNGO's exact shape, at TNGO's size or larger.

@@ -28,8 +28,7 @@ export function Photo({
   );
 }
 
-/** The opening of a page. With a photo, the photo fills the right side and fades into the copy
- * on the left; on a phone the whole photo comes first and the copy follows it. Each photo belongs
+/** The opening of a page. With a photo, the whole 16:9 photo runs edge to edge behind the copy; on a phone the whole photo comes first and the copy follows it. Each photo belongs
  * to one page, so a page without its own photo opens in type, with an optional aside. */
 export function PhotoHero({
   title,

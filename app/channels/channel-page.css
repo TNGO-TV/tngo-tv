@@ -7,9 +7,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  /* Never cut into the artwork's safe area (2304 × 1152 of 2560 × 1440, a 2 : 1 band):
-     the banner may shorten to 70vh, but never below half its width. */
-  max-height: max(70vh, 50vw);
+  /* The artwork's own shape (2560 × 1440): the whole picture shows at every window size. */
   overflow: hidden;
   background: var(--color-tv-ink);
 }
@@ -174,7 +172,6 @@
 @media (max-width: 767px) {
   .channelBanner {
     aspect-ratio: 9 / 16;
-    max-height: 80vh;
   }
   /* No portrait picture: phones show the landscape hero whole, never a 9:16 crop of it. */
   .channelBanner--wide {

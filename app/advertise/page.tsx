@@ -62,7 +62,7 @@ export default function AdvertisePage() {
           media={
             <Photo
               photo={{ name: "chassis", alt: "A precision rifle in a chassis, set on a tripod" }}
-              sizes="(min-width: 900px) 68vw, 100vw"
+              sizes="100vw"
               eager
             />
           }
