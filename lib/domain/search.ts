@@ -15,6 +15,7 @@ export type SearchResult = {
   title: string;
   href: string;
   image?: string;
+  imageSet?: string;
 };
 export function searchExpression(query: string) {
   const words =

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import test from 'node:test';import assert from 'node:assert/strict';import {studiosFixture,load} from './helpers/studios-fixture.mjs';
 import { storyEditDeps } from './support/story-edit-deps.mjs';
 async function setup(){const f=await studiosFixture(),domain=await load('lib/domain/social.ts'),social=await load('lib/server/social.ts',{...domain,getD1:()=>f.db,getCustomerContext:()=>({user:{accountUserId:'search-owner'}}),requireSameOrigin:()=>null}),searchDomain=await load('lib/domain/search.ts'),stories=await load('lib/server/social-stories.ts',{...storyEditDeps,...domain,...social,getD1:()=>f.db});const publicFilms=await load('lib/server/public-watch-film.ts',{getD1:()=>f.db,muxPlaybackConfigured:()=>true,shortFormEligibleSql:()=>'(1)',isExcludedMarketingVideo:()=>false,getPublicCreatorFilm:async()=>null});const search=await load('lib/server/search.ts',{...searchDomain,...social,...stories,...publicFilms,getD1:()=>f.db,publicSearchCourse:async()=>null,getNewsArticle:async()=>null,getVerifiedBrandChannel:async()=>null});const profiles=[];for(const account of ['a','b']){profiles.push(await load('lib/server/social.ts',{...domain,getD1:()=>f.db,getCustomerContext:()=>({user:{accountUserId:'search-'+account}}),requireSameOrigin:()=>null}).then(service=>service.saveSocialProfile(new Request('https://offline.invalid',{method:'POST'}),{name:'Artemis '+account,bio:''})));}return {...f,social,search,searchDomain,profiles};}
@@ -22,4 +23,32 @@ test('course search accepts published titles containing test and rechecks withdr
   assert.deepEqual((await results()).map(course => course.title), [title]);
   f.raw.prepare("UPDATE courses SET status='archived' WHERE id=?").run('accuracy');
   assert.deepEqual(await results(), []);
+});
+
+test("search shows a brand's logo drawn for white pages, and never cuts a picture", async (t) => {
+  const f = await studiosFixture();
+  t.after(() => f.close());
+  const { title } = f.raw
+    .prepare("SELECT title FROM tngo_search_documents WHERE id LIKE 'brand:%' LIMIT 1")
+    .get();
+  const search = await load("lib/server/search.ts", {
+    ...(await load("lib/domain/search.ts")),
+    ...(await load("lib/domain/brand-presentation.ts")),
+    getD1: () => f.db,
+    getVerifiedBrandChannel: async () => ({
+      name: "Zephyrline",
+      slug: "zephyrline",
+      logo: {
+        hero: "/api/v1/brand-artwork/zephyrline/logo_on_dark?v=1",
+        card: "/api/v1/brand-artwork/zephyrline/logo_on_light?v=1",
+      },
+    }),
+  });
+  const { items } = await search.searchPublished(title, "brands", null);
+  assert.ok(items.length > 0);
+  assert.match(items[0].image, /\/logo_on_light\?/);
+  assert.match(items[0].imageSet, /480w/);
+  const page = await readFile(new URL("../app/search/search-app.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /object-cover/);
+  assert.match(page, /object-contain/);
 });
