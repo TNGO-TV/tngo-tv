@@ -10,7 +10,8 @@ import { listPublishedAcademyCourses } from "../../../lib/server/academy-source"
 import Link from "../../visitor-navigation";
 import { humanize } from "../academy-components";
 import { CourseGrid } from "./course-card";
-import { PageHead } from "../../ui/page-head";
+import { LinkRows, Photo, PhotoHero } from "../../ui/photo-page";
+import { academyChannelPhoto } from "./channel-photos";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -80,70 +81,98 @@ export async function AcademyChannelPage({
   );
   return (
     <main id="main-content" className="tv-surface tv-surface-light">
-      <PageHead
-        crumbs={[{ label: "Academy", href: "/academy" }, { label: channel.name }]}
-        eyebrow="Academy channel"
+      <PhotoHero
         title={channel.name}
         lede={channel.description}
-      >
-        <nav aria-label="Academy channels" className="mt-8 flex flex-wrap gap-2">
-          {academyChannels.map((item) => (
-            <Link
-              key={item.slug}
-              prefetch={false}
-              href={academyChannelPath(item.slug)}
-              className="tv-chip"
-              aria-current={item.slug === channel.slug ? "page" : undefined}
-            >
-              {item.name}
-            </Link>
-          ))}
-        </nav>
-      </PageHead>
-      <section className="tv-section" aria-labelledby="channel-courses">
+        before={
+          <nav aria-label="Breadcrumb">
+            <ol className="tv-crumbs photoHeroCrumbs">
+              <li>
+                <Link prefetch={false} href="/academy">
+                  Academy
+                </Link>
+              </li>
+              <li>
+                <span aria-current="page">{channel.name}</span>
+              </li>
+            </ol>
+          </nav>
+        }
+        media={
+          <Photo
+            photo={academyChannelPhoto(channel.slug)}
+            sizes="(min-width: 900px) 68vw, 100vw"
+            eager
+          />
+        }
+      />
+      <section className="photoSection" aria-labelledby="channel-courses">
         <div className="tv-container">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="tv-eyebrow">Courses</p>
               <h2 id="channel-courses" className="tv-h2">
-                {courses.length} {courses.length === 1 ? "course" : "courses"}
+                {all.length
+                  ? `${courses.length} ${courses.length === 1 ? "course" : "courses"}`
+                  : "Courses"}
               </h2>
             </div>
-            <form
-              method="get"
-              className="flex flex-wrap items-end gap-3"
-              aria-label="Filter courses"
-            >
-              {select("level", "Level", [
-                { value: "", label: "All levels" },
-                ...levels.map((level) => ({ value: level, label: humanize(level) })),
-              ])}
-              {select("length", "Length", lengthOptions)}
-              {select("price", "Price", priceOptions)}
-              <button type="submit" className="tv-btn-ghost">
-                Apply
-              </button>
-              {filtered ? (
-                <Link
-                  prefetch={false}
-                  href={academyChannelPath(channel.slug)}
-                  className="tv-btn-ghost"
-                >
-                  Clear
-                </Link>
-              ) : null}
-            </form>
+            {all.length ? (
+              <form
+                method="get"
+                className="flex flex-wrap items-end gap-3"
+                aria-label="Filter courses"
+              >
+                {select("level", "Level", [
+                  { value: "", label: "All levels" },
+                  ...levels.map((level) => ({ value: level, label: humanize(level) })),
+                ])}
+                {select("length", "Length", lengthOptions)}
+                {select("price", "Price", priceOptions)}
+                <button type="submit" className="tv-btn-ghost">
+                  Apply
+                </button>
+                {filtered ? (
+                  <Link
+                    prefetch={false}
+                    href={academyChannelPath(channel.slug)}
+                    className="tv-btn-ghost"
+                  >
+                    Clear
+                  </Link>
+                ) : null}
+              </form>
+            ) : null}
           </div>
-          <div className="mt-8">
-            <CourseGrid
-              courses={courses}
-              empty={
-                filtered
-                  ? "No courses in this channel match those filters."
-                  : `No courses are published in ${channel.name} yet.`
-              }
-            />
-          </div>
+          {all.length ? (
+            <div className="academyCourseList">
+              <CourseGrid
+                courses={courses}
+                empty="No courses in this channel match those filters."
+              />
+            </div>
+          ) : (
+            <div className="academyNoCourses">
+              <p>{`No courses are published in ${channel.name} yet.`}</p>
+              <Link prefetch={false} href="/enquire?intent=teaching" className="photoLink">
+                Teach this subject
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+      <section className="photoSection photoSection--raised" aria-labelledby="other-channels">
+        <div className="tv-container">
+          <h2 id="other-channels">More from the Academy</h2>
+          <LinkRows
+            rows={academyChannels
+              .filter((item) => item.slug !== channel.slug)
+              .map((item) => ({
+                title: item.name,
+                body: item.description,
+                href: academyChannelPath(item.slug),
+                cta: "Open channel",
+              }))}
+          />
         </div>
       </section>
     </main>

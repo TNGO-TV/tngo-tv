@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { PageHead } from "../ui/page-head";
+import { AccessCard, AccessShell, type AccessPillar } from "../access-kit/access-shell";
 
 const storageKey = "tngo:brand-access:invitation";
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
@@ -16,6 +16,32 @@ const roleLabels = {
   brand_editor: "Channel editor",
   brand_viewer: "Channel viewer",
 } as const;
+
+/** What a channel's own team does in Channel Studio. */
+const CHANNEL_WORK: ReadonlyArray<AccessPillar> = [
+  {
+    key: "publish",
+    title: "Films, artwork and photo posts",
+    text: "Upload them yourself. TNGO reviews each one before it goes live.",
+    icon: (
+      <path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM10 9.5v5l4.5-2.5z" />
+    ),
+  },
+  {
+    key: "embed",
+    title: "Your films on your own site",
+    text: "Put the TNGO player on your product pages and see how often each film is played.",
+    icon: <path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" />,
+  },
+  {
+    key: "team",
+    title: "Your team",
+    text: "Each person signs in with their own account, as an administrator, editor or viewer.",
+    icon: (
+      <path d="M9 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 18.5c.5-3 2.7-4.5 5.5-4.5s5 1.5 5.5 4.5M15.5 6a2.8 2.8 0 0 1 0 5.3M17.5 14.3c1.7.6 2.7 2 3 4.2" />
+    ),
+  },
+];
 
 /** Channel invitations (/channel-access): the invitation code (from the secure
  * link fragment or pasted), Accept invitation, Sign in, and the channel access it grants. */
@@ -74,7 +100,7 @@ export function ChannelAccess({ returnTo }: { returnTo: string }) {
           response.status === 401
             ? "Sign in to accept this invitation."
             : payload.error === "INVITATION_EMAIL_MISMATCH"
-              ? "Sign in with the verified intended account."
+              ? "Sign in with the account this invitation was made for."
               : (payload.message ?? "The invitation could not be accepted."),
         );
       }
@@ -91,60 +117,56 @@ export function ChannelAccess({ returnTo }: { returnTo: string }) {
   }
 
   return (
-    <main id="main-content" className="tv-surface">
-      <PageHead
-        narrow
-        eyebrow="TNGO TV"
-        title="Your official channel starts here."
-        lede="Accept the invitation your channel sent you. Sign in with the verified intended account first."
-      />
-      <section className="tv-section">
-        <div className="tv-container tv-container--narrow grid gap-6">
-          {membership ? (
-            <div className="tv-panel" role="status">
-              <h2 className="mb-2 text-xl font-bold">Channel access</h2>
-              <p className="mb-4">
-                {membership.channelName} · {roleLabels[membership.role]}
+    <AccessShell
+      title="Run your channel on TNGO"
+      lead="Accept your invitation to open Channel Studio."
+      pillars={CHANNEL_WORK}
+    >
+      {membership ? (
+        <AccessCard heading="Channel access">
+          <p className="ax-cardIntro" role="status">
+            {membership.channelName} · {roleLabels[membership.role]}
+          </p>
+          <Link
+            className="ax-btn"
+            href={`/channel-studio?channel=${encodeURIComponent(membership.channelSlug)}`}
+          >
+            Open Channel Studio
+          </Link>
+        </AccessCard>
+      ) : (
+        <AccessCard
+          heading="Channel invitation"
+          intro="Sign in first, with the TNGO account the invitation was made for."
+        >
+          <form className="ax-form" onSubmit={accept}>
+            <label className="ax-field">
+              <span>Invitation code</span>
+              <input
+                name="token"
+                autoComplete="off"
+                placeholder={token ? "Saved from your invitation link" : undefined}
+              />
+            </label>
+            {message ? (
+              <p className="ax-alert" role="alert">
+                {message}
               </p>
+            ) : null}
+            <div className="ax-actions">
+              <button type="submit" className="ax-btn" disabled={working}>
+                Accept invitation
+              </button>
               <Link
-                className="tv-btn-lime"
-                href={`/channel-studio?channel=${encodeURIComponent(membership.channelSlug)}`}
+                className="ax-btn ax-btnGhost"
+                href={`/sign-in?return_to=${encodeURIComponent(returnTo)}`}
               >
-                Open Channel Studio
+                Sign in
               </Link>
             </div>
-          ) : (
-            <form className="tv-panel tv-form" onSubmit={accept}>
-              <h2 className="text-xl font-bold">Channel invitation</h2>
-              <label className="tv-field">
-                Invitation code
-                <input
-                  className="tv-input"
-                  name="token"
-                  autoComplete="off"
-                  placeholder={token ? "Saved from your invitation link" : undefined}
-                />
-              </label>
-              <div className="tv-actions">
-                <button type="submit" className="tv-btn-lime" disabled={working}>
-                  Accept invitation
-                </button>
-                <Link
-                  className="tv-btn-ghost"
-                  href={`/sign-in?return_to=${encodeURIComponent(returnTo)}`}
-                >
-                  Sign in
-                </Link>
-              </div>
-            </form>
-          )}
-          {message ? (
-            <p className="tv-status" role="alert">
-              {message}
-            </p>
-          ) : null}
-        </div>
-      </section>
-    </main>
+          </form>
+        </AccessCard>
+      )}
+    </AccessShell>
   );
 }

@@ -230,10 +230,8 @@ export function FeedPage({
     <SocialPage me={me}>
       <header className="sp-feedHead">
         <div>
-          <p>TNGO SOCIAL</p>
           <h1>Home Feed</h1>
         </div>
-        <span>Beyond the broadcast</span>
       </header>
       <SocialLink className="sx-btn ghost" href="/social/security">
         <TngoE2eeLockIcon size={20} /> Privacy explained

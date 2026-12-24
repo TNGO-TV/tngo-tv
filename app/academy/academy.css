@@ -17,3 +17,17 @@
 /* Academy catalogue: compact course discovery, with TNGO's own identity. */
 
 /* Broadcast presentation: one hierarchy, consistent media surfaces. */
+
+.academyNoCourses,
+.academyNoCourses p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--color-tv-muted);
+}
+div.academyNoCourses {
+  margin-top: 14px;
+}
+.academyCourseList {
+  margin-top: 20px;
+}

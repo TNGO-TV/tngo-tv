@@ -78,7 +78,9 @@ test("Appearance shows whole logos with a separate status and a square optional 
         await expect(image).toHaveCSS("object-fit", "contain");
         await image.evaluate((el) => el.decode());
         // Sections above can still be loading and push the image away, so picture and position
-        // must belong together: whole image on screen, in the same place before and after.
+        // must belong together: whole image on screen, in the same place before and after. A decoded
+        // image can still be missing from the next frame, so its middle must show before the edges
+        // are judged.
         let box, shot;
         await expect(async () => {
           await image.scrollIntoViewIfNeeded();
@@ -87,6 +89,9 @@ test("Appearance shows whole logos with a separate status and a square optional 
           expect(await image.boundingBox()).toEqual(box);
           expect(box.y).toBeGreaterThanOrEqual(0);
           expect(box.y + box.height).toBeLessThanOrEqual(shot.height);
+          const middle =
+            Math.round(box.y + box.height / 2) * shot.width + Math.round(box.x + box.width / 2);
+          expect(shot.data.readUInt32BE(4 * middle)).toBe(fixture.color);
         }).toPass({ timeout: 15000 });
         const status = await group.getByText("Supplied", { exact: true }).boundingBox();
         expect(status.y).toBeGreaterThanOrEqual(box.y + box.height);

@@ -1,22 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PageHead } from "../ui/page-head";
+import { PhotoHero, PointList } from "../ui/photo-page";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
-const COPY: Record<string, string> = {
-  "iPhone and iPad":
-    "Open this site in Safari. Tap Share, then Add to Home Screen. If shown, turn on Open as Web App, then tap Add.",
-  Android:
-    "Open this site in Chrome. In the browser menu choose Install app or Add to Home screen. The wording depends on your browser.",
-  Desktop:
-    "Use the install icon in Chrome or Edge’s address bar when available. Other browsers can use a bookmark.",
-  "Offline and updates":
-    "Only a connection-help page and install icons are saved offline. We do not download videos, lessons or account pages. Failed changes are never replayed in the background.\n\nWhen an update is ready, finish playback and save your work, then close every TNGO tab and installed window. Reopen TNGO to use the update. No update button interrupts your current session.",
-};
+const STEPS = [
+  {
+    title: "iPhone and iPad",
+    body: "Open this site in Safari. Tap Share, then Add to Home Screen. If shown, turn on Open as Web App, then tap Add.",
+  },
+  {
+    title: "Android",
+    body: "Open this site in Chrome. In the browser menu choose Install app or Add to Home screen. The wording depends on your browser.",
+  },
+  {
+    title: "Computer",
+    body: "Use the install icon in Chrome or Edge’s address bar when available. Other browsers can use a bookmark.",
+  },
+] as const;
+
+const GOOD_TO_KNOW = [
+  {
+    title: "Without a connection",
+    body: "TNGO needs the internet to play films and lessons. Offline, you will see a page that helps you reconnect.",
+  },
+  {
+    title: "Updates",
+    body: "When an update is ready, finish what you are watching and save your work. Then close every TNGO tab and window, and open TNGO again.",
+  },
+] as const;
 
 /** /install: Install app uses the browser's install prompt where offered; each platform has its
  * own steps. */
@@ -69,38 +84,32 @@ export function InstallView() {
   }
   return (
     <main id="main-content" className="tv-surface">
-      <PageHead
-        narrow
-        eyebrow="TNGO TV"
+      <PhotoHero
         title="Install TNGO TV"
         lede="Add TNGO TV to your home screen or desktop and open it like an app."
       >
-        <div className="tv-actions">
-          <button
-            type="button"
-            className="tv-btn-lime"
-            disabled={installed}
-            onClick={() => void install()}
-          >
-            {installed ? "Installed" : "Install app"}
-          </button>
-        </div>
-        <p role="status" className="mt-4 text-sm text-tv-muted">
+        <button
+          type="button"
+          className="tv-btn-lime"
+          disabled={installed}
+          onClick={() => void install()}
+        >
+          {installed ? "Installed" : "Install app"}
+        </button>
+        <p role="status" className="w-full">
           {installed ? "This window is running as an installed app." : message}
         </p>
-      </PageHead>
-      <section className="tv-section">
-        <div className="tv-container tv-container--narrow grid gap-6 md:grid-cols-2">
-          {Object.entries(COPY).map(([title, text]) => (
-            <section key={title} className="tv-panel" aria-label={title}>
-              <h2 className="mb-3 text-lg font-bold">{title}</h2>
-              {text.split("\n\n").map((paragraph) => (
-                <p key={paragraph} className="mb-3 text-tv-muted last:mb-0">
-                  {paragraph}
-                </p>
-              ))}
-            </section>
-          ))}
+      </PhotoHero>
+      <section className="photoSection">
+        <div className="tv-container">
+          <h2>Steps for your device</h2>
+          <PointList points={STEPS} />
+        </div>
+      </section>
+      <section className="photoSection photoSection--raised">
+        <div className="tv-container">
+          <h2>Good to know</h2>
+          <PointList points={GOOD_TO_KNOW} />
         </div>
       </section>
     </main>

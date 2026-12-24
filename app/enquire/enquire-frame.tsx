@@ -8,6 +8,7 @@ import {
   resolveTngoEnquiryRoute,
   type TngoEnquiryIntent,
 } from "../../lib/domain/tngo-enquiries";
+import { PhotoHero, PointList } from "../ui/photo-page";
 
 const FORM_ID = "tngo-enquiry";
 
@@ -174,26 +175,19 @@ function EnquiryForm({
         <input name="website" tabIndex={-1} autoComplete="off" />
       </form>
 
-      <main id="main-content" className="py-10 lg:py-16">
-        <div className="tv-container">
-          <div className="pb-6">
-            <h1 className="mt-2 text-3xl font-bold text-white sm:text-5xl">Contact TNGO</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-tv-muted sm:text-base">
-              Advertising, brand channels, creator films or teaching. You will get a reference
-              number when you send this.
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left: Live Enquiry Form */}
-            <section aria-label="Enquiry form" className="lg:col-span-7">
+      <main id="main-content">
+        <PhotoHero
+          title="Contact TNGO"
+          lede="Advertising, brand channels, creator films or teaching. You will get a reference number when you send this."
+        />
+        <div className="tv-container photoSection">
+          <div className="enq-layout">
+            <section aria-label="Enquiry form">
               {status ? (
                 <div
                   role={reference ? "status" : "alert"}
                   className={`mb-6 border px-4 py-3 text-sm font-medium ${
-                    reference
-                      ? "border-current text-tv-lime"
-                      : "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
+                    reference ? "border-current" : "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
                   }`}
                 >
                   {status}
@@ -337,8 +331,7 @@ function EnquiryForm({
                   <span>{route.consent}</span>
                 </label>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-5">
-                  <span className="tv-mono text-xs text-tv-muted">Goes to: {route.label}</span>
+                <div>
                   <button
                     type="submit"
                     form={FORM_ID}
@@ -351,44 +344,9 @@ function EnquiryForm({
               </div>
             </section>
 
-            {/* Right: Operational Desks & 3-Step Process */}
-            <aside className="flex flex-col gap-6 lg:col-span-5">
-              <div>
-                <div className="mt-4 flex flex-col gap-2">
-                  {TNGO_ENQUIRY_ROUTES.map((option) => {
-                    const active = option.intent === route.intent;
-                    return (
-                      <button
-                        key={option.intent}
-                        type="button"
-                        disabled={busy}
-                        onClick={() => selectIntent(option.intent)}
-                        className={`flex items-center justify-between border px-4 py-3 text-left text-sm font-semibold transition-colors ${
-                          active
-                            ? "border-transparent bg-tv-lime text-white"
-                            : "border-transparent text-tv-muted hover:underline"
-                        }`}
-                      >
-                        <span>{option.label}</span>
-                        <span className="tv-mono text-xs text-tv-lime">
-                          {active ? "Selected" : "Select"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <div className="mt-4 flex flex-col gap-4">
-                  {PROCESS_STEPS.map((step) => (
-                    <div key={step.title}>
-                      <h2 className="mt-1 text-base font-bold text-white">{step.title}</h2>
-                      <p className="mt-1 text-xs leading-relaxed text-tv-muted">{step.body}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <aside className="enq-next">
+              <h2>What happens next</h2>
+              <PointList points={PROCESS_STEPS} numbered stacked />
             </aside>
           </div>
         </div>

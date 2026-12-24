@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import { photoPage } from "./support/photo-page.mjs";
 
 async function load(file, deps = {}) {
   const source = await readFile(file, "utf8");
@@ -35,6 +36,7 @@ async function load(file, deps = {}) {
 
 test("Creator is a channel page and does not list Academy classes", async () => {
   const { default: Page } = await load("app/creators/page.tsx", {
+    ...photoPage,
     SiteHeader: () => null,
     Link: ({ children, href }) => React.createElement("a", { href }, children),
     CreatorBottomNav: () => null,

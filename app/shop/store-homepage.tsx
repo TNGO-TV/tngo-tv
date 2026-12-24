@@ -7,6 +7,7 @@ import { shopMoney } from "../../lib/domain/shop-money";
 import type { ShopStorefrontCms } from "../../lib/domain/shop-cms";
 import { findShopCollection } from "../../lib/domain/shop-state-journey";
 import { StoreCatalogue, type StorefrontProduct } from "./store-catalogue";
+import { StoreMakers, type StoreMaker } from "./store-makers";
 import { UpsellRail } from "./upsell-rail";
 import { BuyerJourney } from "./buyer-journey";
 import "./storefront.css";
@@ -132,6 +133,8 @@ export function StoreHomepage({
   sort = "featured",
   after = "",
   next = null,
+  showMakers = false,
+  makers = [],
 }: {
   cms: ShopStorefrontCms;
   products: StorefrontProduct[];
@@ -140,6 +143,9 @@ export function StoreHomepage({
   sort?: string;
   after?: string;
   next?: string | null;
+  /** The store lists nothing yet: introduce the brands instead of an empty shelf. */
+  showMakers?: boolean;
+  makers?: StoreMaker[];
 }) {
   const router = useRouter();
   const [quickViewProduct, setQuickViewProduct] = useState<StorefrontProduct | null>(null);
@@ -212,16 +218,13 @@ export function StoreHomepage({
             <span className="text-base font-bold">TNGO Store</span>
             <nav aria-label="Shop navigation">
               <a href="#catalogue" className="hover:underline">
-                Products
+                {showMakers ? "Makers" : "Products"}
               </a>
               <a href="#departments" className="hover:underline">
                 Departments
               </a>
               <Link href="/shop/collections/tngo-collabs" className="hover:underline">
                 TNGO Collabs
-              </Link>
-              <Link href="/shop/configurator" className="hover:underline">
-                Rifle builder
               </Link>
               <Link href="/shop/dealers" className="hover:underline">
                 Find a dealer
@@ -437,19 +440,30 @@ export function StoreHomepage({
                   ? "TNGO Collabs"
                   : query
                     ? `Search: "${query}"`
-                    : "All products"}
+                    : showMakers
+                      ? "Meet the makers"
+                      : "All products"}
               </h2>
             </div>
+            {showMakers ? (
+              <Link href="/brands" className="sfLux-btnOutline">
+                See the brands
+              </Link>
+            ) : null}
           </div>
 
-          <StoreCatalogue
-            products={products}
-            query={query}
-            collection={collection}
-            sort={sort}
-            after={after}
-            next={next}
-          />
+          {showMakers ? (
+            <StoreMakers makers={makers} />
+          ) : (
+            <StoreCatalogue
+              products={products}
+              query={query}
+              collection={collection}
+              sort={sort}
+              after={after}
+              next={next}
+            />
+          )}
 
           {/* 7. UPSELL & CROSS-SELL ENGINE */}
           {products.length > 0 ? (

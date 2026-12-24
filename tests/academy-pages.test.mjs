@@ -6,6 +6,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { load } from "./helpers/studios-fixture.mjs";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
+import { photoPage } from "./support/photo-page.mjs";
 
 const Link = ({ href, prefetch, children, ...rest }) =>
   React.createElement("a", { href, ...rest }, children);
@@ -75,9 +76,11 @@ test("a course card shows the course's own facts, and with progress continues in
   assert.match(empty, /class="tv-empty">None yet\.</);
 });
 
-test("a channel page links every channel, filters with a plain form and lists its courses", async () => {
+test("a channel page links every other channel, filters with a plain form and lists its courses", async () => {
   let published = [course("a"), course("b", { accessModel: "free", level: "advanced" })];
   const page = await load("app/academy/_ui/channel-page.tsx", {
+    ...photoPage,
+    ...(await load("app/academy/_ui/channel-photos.ts")),
     React,
     Link,
     notFound,
@@ -88,10 +91,10 @@ test("a channel page links every channel, filters with a plain form and lists it
     listPublishedAcademyCourses: async () => published,
   });
   const all = await html(page.AcademyChannelPage({ slug: "firearms-101" }));
-  for (const channel of layout.academyChannels)
+  for (const channel of layout.academyChannels.filter((item) => item.slug !== "firearms-101"))
     assert.match(all, new RegExp(`href="/academy/${channel.slug}"`));
-  assert.match(all, /href="\/academy\/firearms-101" class="tv-chip" aria-current="page"/);
-  assert.match(all, /<h1 class="tv-h1">Firearms 101<\/h1>/);
+  assert.match(all, /<span aria-current="page">Firearms 101<\/span>/);
+  assert.match(all, /<h1>Firearms 101<\/h1>/);
   assert.match(all, /2 courses/);
   assert.match(all, /<form [^>]*aria-label="Filter courses" method="get"/);
   assert.match(all, /<option value="advanced">Advanced<\/option>/);

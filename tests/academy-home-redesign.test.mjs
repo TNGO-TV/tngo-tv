@@ -5,6 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { transpileFixture } from "./support/fixture-logger.mjs";
+import { photoPage } from "./support/photo-page.mjs";
 
 async function loadTsx(relative, deps) {
   const source = await readFile(new URL(`../${relative}`, import.meta.url), "utf8");
@@ -49,23 +50,27 @@ const cards = await loadTsx("app/academy/_ui/course-card.tsx", {
   humanize: (value) => value.charAt(0).toUpperCase() + value.slice(1),
   formatCoursePrice: (course) => (course.accessModel === "free" ? "Free" : "$49"),
 });
+const photos = await loadTsx("app/academy/_ui/channel-photos.ts", {});
 const { AcademyHomeView } = await loadTsx("app/academy/academy-home-view.tsx", {
   React,
   Link,
   academyChannels: layout.academyChannels,
   academyChannelPath: layout.academyChannelPath,
   CourseCard: cards.CourseCard,
+  ...photoPage,
+  ...photos,
 });
 
-test("AcademyHomeView renders all five official channels and neutral empty boxes when no courses exist", () => {
+test("AcademyHomeView renders all five official channels with their photos and no blank boxes when no courses exist", () => {
   const html = renderToStaticMarkup(
     React.createElement(AcademyHomeView, { courses: [], banners: [] }),
   );
   for (const channel of layout.academyChannels) {
     assert.match(html, new RegExp(`href="/academy/${channel.slug}"`));
     assert.match(html, new RegExp(channel.name));
+    assert.ok(html.includes(`/pages/${channel.slug}-960.webp`), channel.slug);
   }
-  assert.match(html, /tv-neutral-box/);
+  assert.doesNotMatch(html, /tv-neutral-box/);
   assert.doesNotMatch(
     html,
     /academy\.tngo\.tv|brands\.tngo\.tv|coming soon|No courses yet|Lorem ipsum|MEDIA SPEC/i,

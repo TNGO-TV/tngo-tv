@@ -144,6 +144,7 @@
 
 .dm-mapCanvas {
   width: 100%;
+  padding: 0 12px;
   background: #111315;
 }
 
@@ -153,8 +154,36 @@
   height: auto;
 }
 
-.dm-stateDot {
+.dm-state {
   cursor: pointer;
+}
+.dm-state path {
+  fill: #4a4f55;
+  stroke: #111315;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.dm-stateLabel {
+  fill: #ffffff;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.dm-state:hover path {
+  fill: #333333;
+}
+.dm-state[data-selected="true"] path {
+  fill: #c6d92c;
+}
+/* Too small to read on a phone, where the list above the map names each state. */
+@media (max-width: 639px) {
+  .dm-stateLabel {
+    display: none;
+  }
+}
+.dm-stateLabel[data-selected="true"] {
+  fill: #111315;
 }
 
 .dm-pin {

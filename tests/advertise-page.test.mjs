@@ -5,6 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { transpileFixture } from "./support/fixture-logger.mjs";
+import { photoPage } from "./support/photo-page.mjs";
 
 test("Advertise page renders matte charcoal sponsorship overview linking to /enquire?intent=advertising", async () => {
   const source = await readFile(new URL("../app/advertise/page.tsx", import.meta.url), "utf8");
@@ -20,15 +21,17 @@ test("Advertise page renders matte charcoal sponsorship overview linking to /enq
     .map((node) => node.getFullText(parsed))
     .join("\n");
   const key = `__adv_test_${crypto.randomUUID().replaceAll("-", "")}`;
-  globalThis[key] = {
+  const deps = {
+    ...photoPage,
     React,
     AgeGateBoundary: () => null,
     SiteHeader: () => null,
     Link: ({ children, prefetch: _prefetch, ...props }) =>
       React.createElement("a", props, children),
   };
+  globalThis[key] = deps;
   const js = transpileFixture(
-    `const {React,AgeGateBoundary,SiteHeader,Link} = globalThis[${JSON.stringify(key)}];\n${body}`,
+    `const {${Object.keys(deps).join(",")}} = globalThis[${JSON.stringify(key)}];\n${body}`,
     {
       compilerOptions: {
         target: ts.ScriptTarget.ES2022,
