@@ -42,6 +42,14 @@ const HOMEPAGE_SLOTS: readonly SlotSpec[] = [
     acceptsVideo: true,
   },
   {
+    slot: "live-shopping-explainer",
+    label: "Live Shopping — Zin.Zan Explainer Video",
+    width: 1920,
+    height: 1080,
+    ratio: "16:9",
+    acceptsVideo: true,
+  },
+  {
     slot: "films",
     label: "Films Format Card",
     width: 1920,

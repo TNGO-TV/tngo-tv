@@ -1,5 +1,269 @@
-/* Live Shopping: the picture runs to the left edge and the rail beside it has the same height, so
-   the opening is one block with nothing boxed or left over. */
+/* Live Shopping: framed 16:9 broadcast stage inside .tv-container with the official
+   TNGO · powered by Zin.Zan skin bar below the picture and a crisp white editorial rail. */
+
+.liveStage {
+  background: #ffffff;
+  color: #111315;
+  padding-block: 20px 32px;
+}
+
+.liveStageGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.liveStageColumn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.liveStageFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0e1012;
+}
+
+.liveStageFrame .tngoPlayer,
+.showPicture .tngoPlayer,
+.showRecording .tngoPlayer {
+  aspect-ratio: 16 / 9;
+  --media-object-fit: contain;
+}
+
+.liveStageFrame .tngoPlayerPoster img:not(.tngoPlayerMark),
+.showPicture .tngoPlayerPoster img:not(.tngoPlayerMark),
+.showRecording .tngoPlayerPoster img:not(.tngoPlayerMark) {
+  object-fit: contain;
+}
+
+.liveStageMedia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0e1012;
+}
+
+/* Broadcast slate shown inside the 16:9 frame until an explainer film or poster is published. */
+.liveStageSlate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: clamp(16px, 4vw, 44px) clamp(20px, 5vw, 52px);
+  background: #0e1012;
+  color: #ffffff;
+}
+
+.liveStageSlateAccent {
+  width: 44px;
+  height: 3px;
+  background: #c6d92c;
+}
+
+.liveStageSlateLogo {
+  display: block;
+  width: auto;
+  height: clamp(20px, 3vw, 34px);
+}
+
+.liveStageSlateHeading {
+  margin: 0;
+  max-width: 28ch;
+  color: #ffffff;
+  font-size: clamp(16px, 2.2vw, 28px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.liveStageSlateCaption {
+  margin: 0;
+  max-width: 52ch;
+  color: #d4d8dd;
+  font-size: clamp(13px, 1.35vw, 17px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Official TNGO · powered by Zin.Zan player skin bar directly below the 16:9 player. */
+.liveZinzanBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-height: 48px;
+  padding: 9px 16px;
+  background: #0e1012;
+  color: #ffffff;
+}
+
+.liveZinzanBarBrand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.liveZinzanBarTngo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  text-decoration: none;
+}
+
+.liveZinzanBarTngo img {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+
+.liveZinzanBarDivider {
+  width: 1px;
+  height: 18px;
+  background: rgb(255 255 255 / 0.24);
+  flex: none;
+}
+
+.liveZinzanBarPowered {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.liveZinzanBarPowered img {
+  display: block;
+  width: auto;
+  height: 20px;
+}
+
+.liveZinzanBarLabel {
+  color: #d4d8dd;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.liveZinzanBarStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c6d92c;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.liveZinzanBarDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c6d92c;
+  flex: none;
+}
+
+.liveZinzanBar :is(a):focus-visible {
+  outline: 2px solid #c6d92c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .liveZinzanBar {
+    padding: 8px 12px;
+  }
+  .liveZinzanBarTngo img {
+    height: 24px;
+  }
+  .liveZinzanBarPowered img {
+    height: 16px;
+  }
+}
+
+/* Right editorial rail on crisp white: clean hierarchy, zero grey tiles or wireframe boxes. */
+.liveStageRail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  background: #ffffff;
+  color: #111315;
+}
+
+.liveStageAccent {
+  width: 48px;
+  height: 4px;
+  background: #c6d92c;
+}
+
+.liveStageNext {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 14px;
+  border-left: 3px solid #c6d92c;
+}
+
+.liveStageNextLabel {
+  color: #111315;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.liveStageNextTitle {
+  color: #111315;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.liveStageNextMeta {
+  margin: 0;
+  color: #4a4f55;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.liveStageStatus {
+  margin: 0;
+  color: #4a4f55;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.liveStageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.liveStage + .channelSection {
+  padding-top: 32px;
+}
+
+.liveStage ~ .channelSection + .channelSection {
+  padding-top: 0;
+}
+
+/* Shared channel typography and cards (used by Live Shopping, past shows, and store film products). */
 .channelStage {
   background: #ffffff;
   color: #111315;
@@ -8,10 +272,13 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
+  aspect-ratio: 16 / 9;
+  --media-object-fit: contain;
 }
 /* On a small picture the Play button would sit on a film's own title, bottom left. */
 @media (max-width: 899px) {
-  .channelStage .channelPicture {
+  .channelStage .channelPicture,
+  .liveStageFrame {
     --player-start-side: flex-end;
   }
 }
@@ -24,18 +291,19 @@
 }
 .channelTitle h1 {
   margin: 0;
-  font-size: 32px;
+  color: #111315;
+  font-size: clamp(30px, 3vw, 40px);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 .channelTitle p {
   --reading-size: 17px;
-  margin: 8px 0 0;
-  line-height: 1.4;
+  margin: 10px 0 0;
+  line-height: 1.45;
   color: #4a4f55;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .channelList {
@@ -67,6 +335,8 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   height: auto;
+  object-fit: contain;
+  background: #0e1012;
 }
 .channelList button > span {
   display: grid;
@@ -193,7 +463,9 @@
 /* A show on air: the live picture, then Shop or Chat beside it. */
 .showPicture {
   position: relative;
+  width: 100%;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: #0e1012;
 }
 .showLive {
@@ -227,8 +499,9 @@
 }
 .showTabs button {
   min-height: 44px;
-  border: 0;
-  background: #e6eaed;
+  border: 1px solid #333333;
+  border-radius: 6px;
+  background: #ffffff;
   color: #111315;
   font: inherit;
   font-size: 16px;
@@ -236,6 +509,7 @@
   cursor: pointer;
 }
 .showTabs button[aria-pressed="true"] {
+  border-color: #111315;
   background: #111315;
   color: #ffffff;
 }
@@ -382,54 +656,25 @@
   padding-block: 28px 40px;
 }
 
-@media (min-width: 1100px) {
-  .channelStage {
-    --channel-rail: clamp(400px, 27vw, 560px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--channel-rail);
-    height: calc((100vw - var(--channel-rail)) * 9 / 16);
+@media (min-width: 1024px) {
+  /* Fit the 16:9 broadcast player + controls + Zin.Zan skin bar cleanly above the fold inside .tv-container. */
+  .liveStage {
+    padding-block: 28px 40px;
+    --live-stage-max-h: calc(100dvh - var(--site-header-h, 112px) - 140px);
+    --live-stage-player-w: min(880px, max(480px, calc(var(--live-stage-max-h) * 16 / 9)));
   }
-  .channelStage .channelPicture {
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .channelRail {
-    padding: 24px 28px;
-    overflow: hidden;
-  }
-  /* Only whole rows show. Films that don't fit go on a second page, reached by swiping sideways. */
-  .channelList {
-    display: flex;
-    flex: 1;
-    flex-flow: column wrap;
-    align-content: flex-start;
-    min-height: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .channelList::-webkit-scrollbar {
-    display: none;
-  }
-  .channelList > li {
-    width: 100%;
-    scroll-snap-align: start;
-  }
-  .showPicture {
-    height: 100%;
-    aspect-ratio: auto;
+  .liveStageGrid {
+    grid-template-columns: minmax(0, var(--live-stage-player-w)) minmax(300px, 1fr);
+    gap: 36px;
   }
   .showChat {
     min-height: 0;
   }
   .showChat ul {
-    flex: 1 1 0;
-    min-height: 0;
-    max-height: none;
+    max-height: 340px;
   }
   .showRecording > * {
-    max-width: calc((100vh - 120px) * 16 / 9);
+    max-width: calc((100dvh - var(--site-header-h, 112px) - 88px) * 16 / 9);
     margin-inline: auto;
   }
 }

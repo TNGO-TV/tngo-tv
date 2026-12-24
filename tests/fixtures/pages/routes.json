@@ -548,6 +548,10 @@
       "route": "/studio/homepage",
       "source": "app/studio/homepage/page.tsx"
     },
+    "/studio/hotspots": {
+      "route": "/studio/hotspots",
+      "source": "app/studio/hotspots/page.tsx"
+    },
     "/studio/intake": {
       "route": "/studio/intake",
       "source": "app/studio/intake/page.tsx"

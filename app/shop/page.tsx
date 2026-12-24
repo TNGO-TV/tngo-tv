@@ -5,6 +5,7 @@ import { liveShoppingFilms } from "../../lib/server/live-shopping";
 import { logError } from "../../lib/server/log";
 import { shopCatalogue } from "../../lib/server/shop";
 import { getPublishedShopCms } from "../../lib/server/shop-cms";
+import { listPublishedHotspotScenes } from "../../lib/server/shop-hotspots";
 import { getVerifiedFoundingBrandChannels } from "../../lib/server/founding-brand-channels";
 import { logoOnWhite } from "../../lib/domain/brand-presentation";
 import { buildCatalogueJsonLd, SHOP_ORIGIN } from "../../lib/domain/shop-seo";
@@ -55,7 +56,7 @@ export default async function ShopPage({
   const sort = param("sort");
   const after = param("after");
 
-  const [{ products, next }, cms, films] = await Promise.all([
+  const [{ products, next }, cms, films, hotspotScenes] = await Promise.all([
     shopCatalogue(after, undefined, { query, collection, sort }).catch((error) => {
       if (!(error instanceof Error && error.name === "AbortError"))
         logError("payments.shop.catalogue", error);
@@ -66,6 +67,12 @@ export default async function ShopPage({
       ? []
       : liveShoppingFilms().catch((error) => {
           logError("live-shopping.films", error);
+          return [];
+        }),
+    query || collection || after
+      ? []
+      : listPublishedHotspotScenes("shop").catch((error) => {
+          logError("payments.shop.hotspots", error);
           return [];
         }),
   ]);
@@ -106,6 +113,7 @@ export default async function ShopPage({
           showMakers={showMakers}
           makers={makers}
           films={films}
+          hotspotScenes={hotspotScenes}
           query={query}
           collection={collection}
           sort={sort}
