@@ -161,7 +161,7 @@ export const US_STATE_JOURNEYS: readonly UsStateJourney[] = [
     tier: "express" as const,
     pickupBadge: "No state waiting period",
     pickupHeadline: `Pickup in ${name}`,
-    pickupDetail: `Your dealer runs the background check when you collect. ${name} does not add a waiting period.`,
+    pickupDetail: `Your dealer runs the background check when you pick up. ${name} does not add a waiting period.`,
     fflChecklist: [
       "Valid government photo ID with current address",
       "Your TNGO order confirmation",

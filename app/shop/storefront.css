@@ -208,6 +208,7 @@
   color: var(--st-ink);
 }
 .storeStandard span {
+  text-wrap: pretty;
   font-size: 16px;
   line-height: 1.55;
   color: var(--st-slate);

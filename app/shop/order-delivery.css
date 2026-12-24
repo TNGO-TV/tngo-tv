@@ -80,6 +80,7 @@
   font-size: 16px;
 }
 .odPickup p {
+  text-wrap: pretty;
   --reading-size: 18px;
   margin: 24px 0 0;
   max-width: 50ch;
