@@ -122,9 +122,9 @@ test(
           await page.waitForFunction(() => document.querySelectorAll(".storeCard").length === 6);
           assert.equal(await page.locator(".storeCard").count(), 6);
         }
-        await page.goto(worker.origin + "/shop?collection=tngo-collabs", {
-          waitUntil: "networkidle",
-        });
+        // Everything checked here is in the served HTML and its styles. Waiting for the network to go
+        // quiet as well timed out twice on CI, right after the paging above, with no page fault.
+        await page.goto(worker.origin + "/shop?collection=tngo-collabs", { waitUntil: "load" });
         const selected = page.locator('.sfLux-deptTile[data-selected="true"]');
         assert.equal(await selected.count(), 1);
         assert.equal(
