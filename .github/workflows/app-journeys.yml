@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: app-journeys-${{ inputs.phone }}-${{ github.ref }}
+  group: app-journeys-${{ inputs.phone }}-${{ inputs.journey }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
