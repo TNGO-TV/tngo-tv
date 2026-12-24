@@ -290,6 +290,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/channels/[slug]/flares": publicRead,
   "/api/v1/channels/[slug]/flares/[flareId]/image": publicRead,
   "/api/v1/channels/[slug]/flares/[flareId]/reactions": "member_unverified",
+  "/api/v1/channels/[slug]/live-shows/[showId]": publicRead,
   "/api/v1/channels/[slug]/official-media": publicRead,
   "/api/v1/channels/[slug]/social-links": publicRead,
   "/api/v1/channels/founding-brands": publicRead,

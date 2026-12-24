@@ -290,6 +290,32 @@ export async function showManifest(id: string, api = defaultApi) {
   }
 }
 
+/** A brand's show for the brand's Zin.Zan store, which adds its own product cues to the picture.
+ * The show belongs to the TNGO channel that carries the brand's name. */
+export async function brandShow(channel: string, id: string, api = defaultApi) {
+  const show = await getD1()
+    .prepare(
+      `SELECT s.recording_published AS recorded,s.recording_playback_id AS recordingId
+       FROM live_shows s JOIN channels c ON c.name=s.brand COLLATE NOCASE
+       WHERE s.id=? AND s.status='published' AND c.slug=? AND c.channel_type='manufacturer'
+         AND c.verification_status='verified' AND c.publishing_status='active'`,
+    )
+    .bind(id, channel)
+    .first<{ recorded: number; recordingId: string | null }>();
+  if (!show) throw notFound();
+  const answer = { channel, showId: id, viewerAuthorized: true };
+  if ((await onAir(api))?.id === id)
+    return {
+      ...answer,
+      state: "live",
+      manifestUrl: await showManifest(id, api),
+      programTimeMs: Date.now(),
+      discontinuitySequence: 0,
+    };
+  if (!show.recorded || !show.recordingId) throw notFound();
+  return { ...answer, state: "ended", recordingId: show.recordingId };
+}
+
 /** A viewer's question. Only while the show is on air. */
 export async function sendShowMessage(
   showId: string,
@@ -357,7 +383,7 @@ export async function studioShows(api = defaultApi) {
   const db = getD1();
   // Brings the camera's state up to date, so the desk says whether its picture is arriving.
   await onAir(api);
-  const [shows, products, messages, catalogue] = await Promise.all([
+  const [shows, products, messages, catalogue, brands] = await Promise.all([
     db
       .prepare(
         `SELECT ${SHOW},s.status,s.version,s.event_id AS eventId,s.current_product_id AS currentProductId,
@@ -415,6 +441,12 @@ export async function studioShows(api = defaultApi) {
         currency: string;
         stock: number;
       }>(),
+    db
+      .prepare(
+        `SELECT name FROM channels WHERE channel_type='manufacturer' AND verification_status='verified'
+         AND publishing_status='active' ORDER BY name LIMIT 200`,
+      )
+      .all<{ name: string }>(),
   ]);
   return {
     shows: (shows.results ?? []).map(({ imageKey, ...show }) => ({
@@ -426,6 +458,7 @@ export async function studioShows(api = defaultApi) {
       messages: (messages.results ?? []).filter((row) => row.showId === show.id),
     })),
     catalogue: catalogue.results ?? [],
+    brands: (brands.results ?? []).map((brand) => brand.name),
   };
 }
 

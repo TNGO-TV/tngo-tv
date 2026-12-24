@@ -319,3 +319,38 @@ test("a show needs its details, a 16:9 picture and products that are in the stor
     .run(new Date(Date.now() - 61 * 60_000).toISOString());
   assert.deepEqual((await f.shows.showProgramme(f.api)).schedule, []);
 });
+
+test("a brand's Zin.Zan store reads the brand's own show and no other", async () => {
+  const f = await setup();
+  const pof = f.raw.prepare("SELECT slug,name FROM channels WHERE slug='pof-usa'").get();
+  if (!pof)
+    insert(f.raw, "channels", {
+      id: "channel_pof",
+      organization_id: "org_tngo",
+      slug: "pof-usa",
+      name: "POF USA",
+      channel_type: "manufacturer",
+      verification_status: "verified",
+      publishing_status: "active",
+    });
+  const id = await f.started();
+  const read = (channel) => f.shows.brandShow(channel, id, f.api);
+  await assert.rejects(read("pof-usa"), refused("SHOW_NOT_FOUND"), "nothing arrives yet");
+
+  f.mux.status = "active";
+  f.nextCheck();
+  const live = await read("pof-usa");
+  assert.equal(live.state, "live");
+  assert.equal(live.viewerAuthorized, true);
+  assert.match(live.manifestUrl, /^https:\/\/stream\.mux\.com\/LivePicture0001\.m3u8\?token=/);
+  assert.ok(Math.abs(live.programTimeMs - Date.now()) < 5000);
+  await assert.rejects(read("another-brand"), refused("SHOW_NOT_FOUND"));
+
+  f.setStatus(id, "stopped");
+  await assert.rejects(read("pof-usa"), refused("SHOW_NOT_FOUND"), "no recording is published");
+  f.raw
+    .prepare("UPDATE live_shows SET recording_published=1,recording_playback_id='Recording00001'")
+    .run();
+  const ended = await read("pof-usa");
+  assert.deepEqual([ended.state, ended.recordingId], ["ended", "Recording00001"]);
+});

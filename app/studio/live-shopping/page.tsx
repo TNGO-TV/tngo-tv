@@ -33,7 +33,7 @@ type StoreProduct = {
   currency: string;
   stock: number;
 };
-type Desk = { shows: Show[]; catalogue: StoreProduct[] };
+type Desk = { shows: Show[]; catalogue: StoreProduct[]; brands: string[] };
 type Draft = {
   id?: string;
   version?: number;
@@ -184,6 +184,7 @@ export default function LiveDeskPage() {
       <input
         required
         maxLength={maxLength}
+        list={key === "brand" ? "desk-brands" : undefined}
         value={draft[key]}
         onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
       />
@@ -245,6 +246,11 @@ export default function LiveDeskPage() {
             {field("title", "Title", 80)}
             {field("host", "Host", 60)}
             {field("brand", "Brand", 60)}
+            <datalist id="desk-brands">
+              {desk?.brands.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             <label>
               Date and time on this computer
               <input
