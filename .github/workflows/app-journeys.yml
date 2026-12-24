@@ -12,6 +12,11 @@ on:
         type: choice
         default: both
         options: [both, android, iphone]
+      journey:
+        description: Which journeys to run
+        type: choice
+        default: both
+        options: [both, public, chat]
 
 permissions:
   contents: read
@@ -29,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         # public: signed out, every public screen. chat: a made-up member in Social chat and playing a film.
-        journey: [public, chat]
+        journey: ${{ fromJSON(inputs.journey == 'both' && '["public","chat"]' || format('["{0}"]', inputs.journey)) }}
     env:
       EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
       # The public build has the released build's own sign-in settings, so the same code starts.
@@ -165,7 +170,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        journey: [public, chat]
+        journey: ${{ fromJSON(inputs.journey == 'both' && '["public","chat"]' || format('["{0}"]', inputs.journey)) }}
     env:
       EXPO_PUBLIC_TNGO_API_ORIGIN: https://tngo.tv
       EXPO_PUBLIC_TRIGGER_NATIVE_READY: "true"
