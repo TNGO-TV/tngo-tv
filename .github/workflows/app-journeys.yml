@@ -51,7 +51,7 @@ jobs:
       # avdmanager and the emulator otherwise look in different folders on this runner.
       ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -147,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -184,7 +184,7 @@ jobs:
       EXPO_PUBLIC_TRIGGER_CLIENT_ID: ${{ matrix.journey == 'chat' && 'isolated-web-client' || '404840740061972995' }}
       EXPO_PUBLIC_TRIGGER_ORG_ID: ${{ matrix.journey == 'public' && '466967818264006861032333092885' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
