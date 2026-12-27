@@ -76,7 +76,9 @@ export function SiteAnalytics() {
             capture_pageview: true,
             capture_pageleave: true,
             // Brands acceptance requires anonymous real-visitor speed measurements.
-            capture_performance: publicBrowsingPage(currentPath) ? { web_vitals: true } : undefined,
+            capture_performance: publicBrowsingPage(window.location.pathname)
+              ? { web_vitals: true }
+              : undefined,
             autocapture: { capture_copied_text: false },
             disable_session_recording: !allowReplay,
             capture_exceptions: {
