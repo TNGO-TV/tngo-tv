@@ -105,20 +105,38 @@ export async function handleCustomerAuthentication(
       sub = session?.sub ?? null;
     }
     if (!sub) return await anonymous();
-    if (
-      env.DB &&
-      (await env.DB.prepare(
-        "SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?) LIMIT 1",
-      )
-        .bind(sub, `deleted_${await sha256Hex(sub)}`)
-        .first())
-    ) {
-      if (path.startsWith("/api/"))
-        return Response.json(
-          { error: "ACCOUNT_DELETED" },
-          { status: 403, headers: { "cache-control": "private, no-store" } },
+    if (env.DB) {
+      const deletedId = `deleted_${await sha256Hex(sub)}`;
+      let disabled = false;
+      try {
+        disabled = Boolean(
+          await env.DB.prepare(
+            "SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?) AND (last_stage IS NULL OR last_stage<>'intent_pending') LIMIT 1",
+          )
+            .bind(sub, deletedId)
+            .first(),
         );
-      return await anonymous();
+      } catch (lookupError) {
+        if (/no such column:\s*last_stage/i.test(String(lookupError))) {
+          disabled = Boolean(
+            await env.DB.prepare(
+              "SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?) LIMIT 1",
+            )
+              .bind(sub, deletedId)
+              .first(),
+          );
+        } else {
+          throw lookupError;
+        }
+      }
+      if (disabled) {
+        if (path.startsWith("/api/"))
+          return Response.json(
+            { error: "ACCOUNT_DELETED" },
+            { status: 403, headers: { "cache-control": "private, no-store" } },
+          );
+        return await anonymous();
+      }
     }
     const result = await withCustomerContext(
       {

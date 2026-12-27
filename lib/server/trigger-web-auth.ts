@@ -408,8 +408,27 @@ export async function completeTriggerAccountErasure(
     return response;
   });
   if (!vault.purged) throw new TriggerAuthError("VAULT_ERASURE_PENDING");
+  const vaultPurgedAt = new Date().toISOString();
   await deleteTriggerIdentity(env, accountUserId);
-  return { accountUserId, vaultPurged: true, issuerDeleted: true, sessionsRevoked: true };
+  const issuerDeletedAt = new Date().toISOString();
+  return {
+    accountUserId,
+    vaultPurged: true,
+    issuerDeleted: true,
+    sessionsRevoked: true,
+    vaultStatus: "tngo_purged",
+    issuerStatus: "deleted",
+    sessionsStatus: "issuer_revoked",
+    vaultPurgedAt,
+    issuerDeletedAt,
+    sessionsRevokedAt: issuerDeletedAt,
+    receipt: {
+      source: "trigger_account_admin",
+      vault: "purged",
+      identity: "deleted",
+      sessions: "revoked",
+    },
+  };
 }
 // Our own outage keeps its error status, so monitoring sees it.
 const UNAVAILABLE_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">

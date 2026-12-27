@@ -13,7 +13,10 @@ import { getD1 } from "../../../../db";
 import { getCustomerContext } from "../../../../lib/server/customer-context";
 import { apiError, requireSameOrigin } from "../../../../lib/server/request";
 import { readBoundedJson, brandStudioError } from "../../../../lib/server/brand-studio";
-import { requestAccountDeletion } from "../../../../lib/server/account-deletion";
+import {
+  recordAccountDeletionIntent,
+  requestAccountDeletion,
+} from "../../../../lib/server/account-deletion";
 import {
   requestTriggerAccountApi,
   triggerAccountApiOrigin,
@@ -66,10 +69,17 @@ export async function POST(request: Request) {
     ) {
       triggerAccountApiOrigin(settings);
       const bearer = await triggerAccountAccessToken(request, settings, user.accountUserId);
+      const db = getD1();
+      // W22: Persist a durable resumable deletion intent BEFORE calling Tank or the vault,
+      // preserving the single original purge_after deadline without disabling local state yet.
+      await recordAccountDeletionIntent(db, user);
       const receipt = verifiedTriggerDeletion(
         await requestTriggerAccountApi(settings, bearer, "delete-account"),
         user.accountUserId,
       );
+      const issuerDeletedAt = new Date().toISOString();
+      let vaultStatus = "tank_purged";
+      let vaultPurgedAt = issuerDeletedAt;
       // Tank normally purges the vault. An app without that association must still
       // obtain TNGO's own purge acknowledgement before recording completion.
       if (receipt.steps.vault === "not_applicable") {
@@ -87,16 +97,38 @@ export async function POST(request: Request) {
           },
         );
         if (!vault.purged) throw new TriggerAccountApiError("TRIGGER_VAULT_UNAVAILABLE");
+        vaultStatus = "tngo_purged";
+        vaultPurgedAt = new Date().toISOString();
       }
-      // Do not disable the local account on a retryable Tank failure. Once the
-      // issuer confirms deletion, retain the existing D1 anonymization/retention path.
-      const result = await requestAccountDeletion(getD1(), user, async (accountUserId) => {
+      // W04: Issuer-wide session revocation evidence comes strictly from the issuer receipt,
+      // never from local browser cookie clearing (forgetTriggerWebSession).
+      const sessionsStatus = receipt.steps.sessions ?? "issuer_account_deleted";
+      const result = await requestAccountDeletion(db, user, async (accountUserId) => {
         if (accountUserId !== receipt.userId) throw new Error("Identity mismatch");
-        await forgetTriggerWebSession(request, settings);
-        return { accountUserId, vaultPurged: true, issuerDeleted: true, sessionsRevoked: true };
+        return {
+          accountUserId,
+          vaultPurged: true,
+          issuerDeleted: true,
+          sessionsRevoked: true,
+          vaultStatus,
+          issuerStatus: receipt.steps.identity,
+          sessionsStatus,
+          vaultPurgedAt,
+          issuerDeletedAt,
+          sessionsRevokedAt: issuerDeletedAt,
+          receipt: {
+            source: "trigger_account_api",
+            vault: receipt.steps.vault,
+            identity: receipt.steps.identity,
+            sessions: sessionsStatus,
+          },
+        };
       });
       const headers = new Headers({ "cache-control": "private, no-store" });
-      if (result.deleted) clearTriggerCookies(headers);
+      if (result.deleted) {
+        await forgetTriggerWebSession(request, settings);
+        clearTriggerCookies(headers);
+      }
       return Response.json(result, { status: result.deleted ? 200 : 202, headers });
     }
     if (!settings.TRIGGER_ACCOUNT_ADMIN)

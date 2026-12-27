@@ -28,6 +28,7 @@ import {
 } from "./social-stories";
 import { wroteRow } from "./d1-changes";
 import { listBrandStories } from "./brand-social";
+import { exportSocialData, streamSocialExportJson, jsonStreamResponse } from "./account-export";
 
 async function commentTarget(viewer: string, type: string, target: string) {
   if (type === "flare") return (await getSocialFlare(viewer, target)).profile_id;
@@ -191,117 +192,7 @@ export async function saveSocialSettings(viewer: string, input: Record<string, u
   return { ok: true };
 }
 export async function socialExport(viewer: string) {
-  const db = getD1(),
-    profile = await db
-      .prepare(
-        "SELECT id,type,name,bio,privacy,interests_json,onboarded,settings_json,created_at,updated_at FROM social_profiles WHERE id=?",
-      )
-      .bind(viewer)
-      .first();
-  const data: Record<string, unknown> = { profile };
-  for (const table of [
-    "social_flares",
-    "social_comments",
-    "social_reactions",
-    "social_flips",
-    "social_bunker",
-    "social_notifications",
-    "social_story_views",
-    "social_story_reactions",
-  ]) {
-    data[table] =
-      (await db.prepare(`SELECT * FROM ${table} WHERE profile_id=?`).bind(viewer).all()).results ??
-      [];
-  }
-  data.warnings = (await db
-    .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_warnings'")
-    .first())
-    ? ((
-        await db
-          .prepare(
-            "SELECT id,message,created_at,acknowledged_at FROM social_warnings WHERE profile_id=?",
-          )
-          .bind(viewer)
-          .all()
-      ).results ?? [])
-    : [];
-  data.images =
-    (
-      await db
-        .prepare(
-          "SELECT id,flare_id,alt,position,width,height,created_at FROM social_images WHERE profile_id=?",
-        )
-        .bind(viewer)
-        .all()
-    ).results ?? [];
-  data.stories =
-    (
-      await db
-        .prepare(
-          "SELECT id,caption,visibility,status,duration,created_at,published_at,expires_at FROM social_stories WHERE profile_id=?",
-        )
-        .bind(viewer)
-        .all()
-    ).results ?? [];
-  data.follows =
-    (
-      await db
-        .prepare(
-          "SELECT follower_id,following_id,created_at FROM social_follows WHERE follower_id=? OR following_id=?",
-        )
-        .bind(viewer, viewer)
-        .all()
-    ).results ?? [];
-  data.blocks =
-    (
-      await db
-        .prepare("SELECT blocked_id,created_at FROM social_blocks WHERE blocker_id=?")
-        .bind(viewer)
-        .all()
-    ).results ?? [];
-  data.reports =
-    (
-      await db
-        .prepare(
-          "SELECT target_type,target_id,reason,details,status,created_at FROM social_reports WHERE reporter_id=?",
-        )
-        .bind(viewer)
-        .all()
-    ).results ?? [];
-  if (
-    await db
-      .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='social_messages'")
-      .first()
-  ) {
-    data.messages =
-      (
-        await db
-          .prepare(
-            "SELECT m.id,m.sender_id,m.body,m.flare_id,m.status,m.created_at FROM social_messages m JOIN social_conversations c ON c.id=m.conversation_id WHERE ? IN(c.first_profile_id,c.second_profile_id) ORDER BY m.sequence",
-          )
-          .bind(viewer)
-          .all()
-      ).results ?? [];
-    data.messageReads =
-      (
-        await db
-          .prepare(
-            "SELECT conversation_id,through_sequence,muted FROM social_message_reads WHERE profile_id=?",
-          )
-          .bind(viewer)
-          .all()
-      ).results ?? [];
-    data.messageReports =
-      (
-        await db
-          .prepare(
-            "SELECT message_id,reason,details,status,created_at FROM social_message_reports WHERE reporter_id=?",
-          )
-          .bind(viewer)
-          .all()
-      ).results ?? [];
-  }
-  return data;
+  return exportSocialData(getD1(), viewer);
 }
 export async function handleSocialCommunity(request: Request, path: string[]) {
   const [area, target, operation] = path,
@@ -323,11 +214,8 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
   if (area === "export" && !write) {
     try {
       const viewer = await currentSocialProfile(request);
-      return Response.json(await socialExport(viewer.id), {
-        headers: {
-          "cache-control": "private, no-store",
-          "content-disposition": 'attachment; filename="tngo-social-data.json"',
-        },
+      return jsonStreamResponse(streamSocialExportJson(getD1(), viewer.id), {
+        "content-disposition": 'attachment; filename="tngo-social-data.json"',
       });
     } catch (e) {
       return socialReply(

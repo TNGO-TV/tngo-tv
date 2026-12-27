@@ -175,33 +175,112 @@ export async function createInstructorApplication(
     !Number.isFinite(Date.parse(receipt.consentedAt))
   )
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
-  const id = `lead_${crypto.randomUUID()}`,
+  const db = getD1(),
+    id = `lead_${crypto.randomUUID()}`,
     leadToken = crypto.randomUUID() + crypto.randomUUID(),
-    attachments: Array<{ key: string; name: string }> = [];
-  for (const [index, file] of preparedFiles.entries()) {
-    const key = `academy/applications/${id}/${crypto.randomUUID()}`;
-    await env.BUCKET.put(key, file.bytes, { httpMetadata: { contentType: file.type } });
-    attachments.push({ key, name: `certification-${index + 1}.${file.extension}` });
-  }
-  const payload = {
-    ...review,
-    commsTermsVersion: receipt.termsVersion,
-    consentedAt: receipt.consentedAt,
+    attachments: Array<{ key: string; name: string }> = [],
+    stagedUploads: Array<{ id: string; key: string; name: string; contentType: string }> = [],
+    expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+  const abandonStaged = async () => {
+    if (!stagedUploads.length) return;
+    try {
+      await db
+        .prepare(
+          "UPDATE academy_application_uploads SET status='abandoned',updated_at=CURRENT_TIMESTAMP WHERE lead_id=? AND status='staged'",
+        )
+        .bind(id)
+        .run();
+    } catch {
+      /* Staged rows still expire automatically via expires_at for scheduled collection. */
+    }
   };
-  await getD1().batch([
-    getD1()
-      .prepare(
-        "INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)",
-      )
-      .bind(id, accountUserId, "", input.name),
-    getD1()
-      .prepare(
-        "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)",
-      )
-      .bind(id, await sha256Hex(leadToken), JSON.stringify(payload), JSON.stringify(attachments)),
-  ]);
+
+  try {
+    for (const [index, file] of preparedFiles.entries()) {
+      const uploadId = `upload_${crypto.randomUUID()}`,
+        key = `academy/applications/${id}/${crypto.randomUUID()}`,
+        fileName = `certification-${index + 1}.${file.extension}`;
+      // Stage durable D1 manifest row BEFORE writing bytes to R2 so crashes never orphan objects.
+      await db
+        .prepare(
+          "INSERT INTO academy_application_uploads(id,lead_id,account_user_id,object_key,file_name,content_type,status,expires_at) VALUES(?,?,?,?,?,?,'staged',?)",
+        )
+        .bind(uploadId, id, accountUserId, key, fileName, file.type, expiresAt)
+        .run();
+      stagedUploads.push({ id: uploadId, key, name: fileName, contentType: file.type });
+      await env.BUCKET.put(key, file.bytes, { httpMetadata: { contentType: file.type } });
+      attachments.push({ key, name: fileName });
+    }
+    const payload = {
+      ...review,
+      commsTermsVersion: receipt.termsVersion,
+      consentedAt: receipt.consentedAt,
+    };
+    const statements = [
+      db
+        .prepare(
+          "INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)",
+        )
+        .bind(id, accountUserId, "", input.name),
+      db
+        .prepare(
+          "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)",
+        )
+        .bind(id, await sha256Hex(leadToken), JSON.stringify(payload), JSON.stringify(attachments)),
+      ...stagedUploads.map((upload) =>
+        db
+          .prepare(
+            "UPDATE academy_application_uploads SET status='promoted',updated_at=CURRENT_TIMESTAMP WHERE id=? AND lead_id=? AND status='staged'",
+          )
+          .bind(upload.id, id),
+      ),
+    ];
+    await db.batch(statements);
+  } catch (error) {
+    await abandonStaged();
+    throw error;
+  }
   await notifyAcademyLead(id);
   return { id, leadId: id, leadToken, status: "submitted" as const };
+}
+
+function isMissingR2Object(error: unknown): boolean {
+  const status = Number((error as { status?: number } | null)?.status);
+  const code = String((error as { code?: string; name?: string } | null)?.code ?? "");
+  return status === 404 || code === "NoSuchKey";
+}
+
+/** Collects abandoned or expired unpromoted instructor application uploads from R2 and D1. */
+export async function collectAbandonedApplicationUploads(
+  db: D1Database,
+  bucket: Pick<R2Bucket, "delete">,
+  at = new Date().toISOString(),
+): Promise<number> {
+  const rows = await db
+    .prepare(
+      `SELECT id, object_key FROM academy_application_uploads
+       WHERE status='abandoned' OR (status='staged' AND expires_at<=?)
+       ORDER BY expires_at ASC, id ASC LIMIT 100`,
+    )
+    .bind(at)
+    .all<{ id: string; object_key: string }>();
+  let collected = 0;
+  for (const row of rows.results ?? []) {
+    try {
+      await bucket.delete(row.object_key);
+    } catch (error) {
+      if (!isMissingR2Object(error)) continue;
+    }
+    await db
+      .prepare(
+        "DELETE FROM academy_application_uploads WHERE id=? AND status IN ('staged','abandoned')",
+      )
+      .bind(row.id)
+      .run();
+    collected++;
+  }
+  return collected;
 }
 export type InstructorApplicationView = {
   id: string;
