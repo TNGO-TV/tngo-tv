@@ -346,7 +346,17 @@ const worker = {
             isDocumentRequest(renderRequest) &&
             (requiredLevel() === undefined || url.pathname.replace(/\/$/, "") === NOT_FOUND_PAGE);
           if (PAYWALL_ENFORCED && !missing) {
-            const denied = await enforceRouteAccess(renderRequest, requiredLevel());
+            // Only the credential-free catalogue projection is public. Preserve the membership
+            // gate on requests capable of reading viewer progress, including encoded aliases.
+            const level = requiredLevel();
+            const viewerCatalog =
+              level === "visitor" &&
+              (request.headers.has("cookie") || request.headers.has("authorization")) &&
+              decodeURIComponent(url.pathname).replace(/\/$/, "") === CATALOG;
+            const denied = await enforceRouteAccess(
+              renderRequest,
+              viewerCatalog ? "member_unverified" : level,
+            );
             if (denied) return denied;
           }
           const backup = await ownerBackup(renderRequest, env);

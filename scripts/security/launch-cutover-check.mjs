@@ -4,6 +4,9 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { spawnSync } from "node:child_process";
 import { toProductionConfig, assertProduction } from "../cloudflare-production-config.mjs";
+import { verifyD1MigrationGate } from "./d1-release-gate.mjs";
+import { verifySourceToBinaryProvenance } from "./binary-provenance-gate.mjs";
+import { verifyMobileReleaseAssurance } from "./mobsf-release-gate.mjs";
 class GateFailure extends Error {}
 function check(value, label) {
   if (!value) throw new GateFailure(label);
@@ -187,6 +190,85 @@ export function offline(x) {
   mobile(x);
   return entries.length;
 }
+/** Evidence belongs to the protected production environment, never to the proposed branch. */
+export function productionProof(targetSha, proof, remoteNames) {
+  const x = inputs();
+  offline(x);
+  const gate = verifyD1MigrationGate({ targetSha, environment: "production", proof });
+  check(
+    proof.compatibilityPassed === true && proof.databaseId === x.config.d1_databases[0].database_id,
+    "wrong database or unapproved compatibility",
+  );
+  check(
+    proof.latestMigration === x.files.at(-1) && isDeepStrictEqual(remoteNames, x.files),
+    "applied migration list differs from candidate",
+  );
+  const age = Date.now() - Date.parse(proof.restoreVerifiedAt);
+  check(
+    age >= 0 &&
+      age <= 7 * 86400000 &&
+      /^[a-f0-9]{64}$/.test(proof.backupSha256) &&
+      proof.restoredSha256 === proof.backupSha256,
+    "fresh backup and restore receipt required",
+  );
+  return gate;
+}
+async function production(env) {
+  const account = env.CLOUDFLARE_ACCOUNT_ID;
+  const token = env.CLOUDFLARE_API_TOKEN;
+  check(
+    /^[a-f0-9]{32}$/.test(account) && token && env.TNGO_D1_RELEASE_PROOF,
+    "production proof or read access unavailable",
+  );
+  const db = inputs().config.d1_databases[0].database_id;
+  const response = await fetch(
+    "https://api.cloudflare.com/client/v4/accounts/" + account + "/d1/database/" + db + "/query",
+    {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ sql: "SELECT name FROM d1_migrations ORDER BY name LIMIT 1000" }),
+    },
+  );
+  check(response.ok, "migration ledger unavailable");
+  const body = await response.json();
+  const query = body.result?.[0];
+  check(
+    body.success === true && query?.success === true && query.meta?.rows_written === 0,
+    "migration ledger query failed",
+  );
+  productionProof(
+    env.GITHUB_SHA,
+    JSON.parse(env.TNGO_D1_RELEASE_PROOF),
+    query.results.map((row) => row.name),
+  );
+  console.log("Production D1 evidence and applied migration names match this commit.");
+}
+export function mobileProof(sha, evidence, platform, artifact) {
+  const { provenance, androidSummary, iosSummary, expectedAndroidSha256, expectedIosSha256 } =
+    evidence;
+  check(platform === "ios" || platform === "android", "unknown platform");
+  check(
+    artifact === (platform === "ios" ? expectedIosSha256 : expectedAndroidSha256) &&
+      expectedIosSha256 !== expectedAndroidSha256,
+    "archive digest mismatch",
+  );
+  const source = verifySourceToBinaryProvenance(provenance);
+  check(
+    source.commitSha === sha && source.packageLink === "tv.tngo.app@" + inputs().app.version,
+    "unexpected native source",
+  );
+  const digest = createHash("sha256").update(JSON.stringify(provenance.manifest)).digest("hex");
+  check(digest === provenance.signature.signedSha256, "signed manifest digest mismatch");
+  return verifyMobileReleaseAssurance({
+    androidSummary,
+    iosSummary,
+    expectedAndroidSha256,
+    expectedIosSha256,
+  });
+}
+
 export async function live(origin, request = fetch) {
   check(origin === site, "unexpected origin");
   const failed = [];
@@ -204,8 +286,11 @@ export async function live(origin, request = fetch) {
         (html
           ? /\bprivate\b/i.test(policy) &&
             /\bno-store\b/i.test(policy) &&
-            /^(hit|miss|stale)$/.test(get("x-tngo-edge"))
-          : /\bpublic\b/.test(policy) &&
+            !get("x-tngo-edge") &&
+            /'nonce-[^']+'/.test(get("content-security-policy"))
+          : /^(hit|miss)$/.test(get("x-tngo-edge")) &&
+            !/private|no-store/i.test(policy) &&
+            /\bpublic\b/.test(policy) &&
             /s-maxage=30\b/.test(policy) &&
             /stale-while-revalidate=120\b/.test(policy));
       const body = await response.text();
@@ -236,7 +321,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     check(
       !args.length ||
         (args.length === 2 && ["--live-origin", "--built-config"].includes(args[0])) ||
-        (args.length === 1 && args[0] === "--synthetic"),
+        (args.length === 1 &&
+          ["--synthetic", "--mobile-proof", "--production-proof"].includes(args[0])),
       "arguments",
     );
     const count = offline(inputs(args[0] === "--built-config" ? args[1] : undefined));
@@ -245,6 +331,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       count,
       "journal entries, production configuration and mobile source. Live D1, backup/restore, serving SHA and signed binaries unverified.",
     );
+    if (args[0] === "--production-proof") await production(process.env);
+    if (args[0] === "--mobile-proof") {
+      const { GITHUB_SHA, TNGO_MOBILE_RELEASE_PROOF, BUILD_PLATFORM, ARCHIVE_SHA256 } = process.env;
+      check(TNGO_MOBILE_RELEASE_PROOF, "missing protected mobile proof");
+      mobileProof(
+        GITHUB_SHA,
+        JSON.parse(TNGO_MOBILE_RELEASE_PROOF),
+        BUILD_PLATFORM,
+        ARCHIVE_SHA256,
+      );
+      console.log("Mobile provenance and both scan receipts match the store candidate.");
+    }
     if (args[0] === "--live-origin") await live(args[1]);
     if (args[0] === "--synthetic") {
       const suites = [

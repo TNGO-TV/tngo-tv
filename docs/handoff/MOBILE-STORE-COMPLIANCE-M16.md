@@ -14,7 +14,7 @@ profiles, device tokens, raw logs and personal data outside Git.
       EAS project, frozen credentials and public Trigger values in the actual build environment.
 - [ ] On an approved Mac run the device archive with [Xcode 26 or later and the iOS 26 SDK or later](https://developer.apple.com/news/upcoming-requirements/). The
       macos-15 option in app-journeys selects Xcode 26.3 for simulator testing. The manual
-      mobile-release workflow dispatches EAS from Linux. Neither a simulator test nor an
+      mobile-release workflow dispatches EAS from macos-15 for iOS and Ubuntu 24.04 for Android. Neither a simulator test nor an
       EAS job request proves the IPA identity. Verify codesign, team and bundle IDs,
       distribution profile, push entitlement, associated domains and export compliance.
       Keep ITSAppUsesNonExemptEncryption true pending review of native chat crypto.
@@ -84,9 +84,37 @@ These are fields to investigate. Final answers require the signed builds and pro
 Run the offline gate again with `--built-config dist/server/wrangler.json` against the
 fresh Worker build. Run `--synthetic` for isolated auth, watch, chat, flares, enquiry,
 cache and deletion suites. Run `--live-origin https://tngo.tv` for read-only public checks.
-HTML receives a fresh nonce and CSRF token after edge lookup and must remain private.
+Vinext marks nonce-bearing HTML no-store. Preserve that directive. Only an eligible public catalogue response should produce a cache hit.
 Compare the serving Worker version with the candidate SHA separately. Require fresh
 environment-bound D1 migration, integrity, foreign-key, backup and restore receipts and
 run d1-release-gate.mjs before cutover. Check every applied migration through the candidate
-journal tip. The promotion script defaults compatibility to passing unless explicitly set
-to false. Verify workflow success alone does not establish these external receipts.
+journal tip. The offline gate checks the deployment generator and built configuration.
+It cannot establish the state of a remote database or the identity of a signed build.
+
+### Required release inputs
+
+- **Worker promotion and direct release** run `--production-proof` before switching code.
+  Provide the production environment's `CLOUDFLARE_ACCOUNT_ID`, a scoped
+  `TNGO_D1_READ_TOKEN` for reading the migration ledger and `TNGO_D1_RELEASE_PROOF`
+  as protected JSON. Use the exact production database ID, commit SHA and SQL filename
+  in `databaseId`, `commitSha` and `latestMigration`. Supply `environment` set to production,
+  dated `appliedAt` and `restoreVerifiedAt` values within seven days and matching lowercase
+  SHA-256 digests of the canonical backup and restored contents in `backupSha256` and
+  `restoredSha256`. The release reviewer must confirm `integrityOk`, `foreignKeysOk`,
+  `rollbackControlsVerified`, `storageContinuityVerified` and `compatibilityPassed` from
+  independent receipts. Missing or mismatched evidence stops promotion. Coordinate any
+  pending migrations through an approved database change before the release job.
+  A Worker rollback cannot undo destructive schema changes.
+- **Store builds** require the expected `TNGO_APPLE_TEAM_ID` or colon-separated uppercase
+  `TNGO_ANDROID_UPLOAD_CERT_SHA256` under the mobile-release environment. Retrieve the exact
+  EAS artifacts for review. The workflow validates the selected archive before handing its
+  digest to the assurance job. Keep the paired proof available when approving that job.
+  If scans finish later, rerun only the failed assurance job for the same build.
+- **Mobile assurance** runs `--mobile-proof` using protected `TNGO_MOBILE_RELEASE_PROOF` JSON.
+  Include `provenance` in binary-provenance-gate.mjs input format, bound to the commit and
+  `tv.tngo.app@<app version>`. Verify the detached signature independently before attesting
+  to it. The signed digest covers the UTF-8 compact JSON manifest in its original key order.
+  Supply `expectedAndroidSha256`, `expectedIosSha256`, `androidSummary` and `iosSummary`
+  for verifyMobileReleaseAssurance. Match the separately measured hashes and review both
+  signed archives. A preview keystore, a simulator or a scan of a different digest cannot
+  qualify. No job submits an app.

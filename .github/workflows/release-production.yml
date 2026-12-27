@@ -59,6 +59,13 @@ jobs:
           done
           echo "::error title=Release refused::verify did not finish"; exit 1
 
+      - name: Require exact production migration and recovery evidence
+        env:
+          TNGO_D1_RELEASE_PROOF: ${{ secrets.TNGO_D1_RELEASE_PROOF }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TNGO_D1_READ_TOKEN }}
+        run: node scripts/security/launch-cutover-check.mjs --production-proof
+
       - name: Install browser checks (outside the app lockfile)
         run: |
           mkdir -p "$RUNNER_TEMP/e2e" && cd "$RUNNER_TEMP/e2e"
@@ -80,6 +87,7 @@ jobs:
           sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
           npm run install:ci
           npm run build
+          node scripts/security/launch-cutover-check.mjs --built-config dist/server/wrangler.json
           cfg=$(node scripts/cloudflare-production-config.mjs dist)
           echo "CFG=$cfg" >> "$GITHUB_ENV"
           echo "::notice title=Production config::$(node -e 'const c=require(process.argv[1]);console.log(JSON.stringify({name:c.name,db:c.d1_databases,bucket:c.r2_buckets,images:c.images,assets:!!c.assets,vars:Object.keys(c.vars||{}),flags:c.compatibility_flags}))' "$PWD/$cfg")"
@@ -126,8 +134,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          set -o pipefail
           npx wrangler d1 migrations apply tngo-tv --remote --config deploy/cloudflare-production/wrangler.migrations.json 2>&1 | tail -n 40 | tee migrate.log
           echo "::notice title=Migrations::$(grep -cE '0(05|06|07)[0-9]_' migrate.log) migration lines; $(tail -n 3 migrate.log | tr '\n' ' ' | cut -c1-300)"
+
+      - name: Require exact production migration and recovery evidence
+        env:
+          TNGO_D1_RELEASE_PROOF: ${{ secrets.TNGO_D1_RELEASE_PROOF }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TNGO_D1_READ_TOKEN }}
+        run: node scripts/security/launch-cutover-check.mjs --production-proof
 
       - name: 5. Upload the new version and switch tngo.tv to it
         env:

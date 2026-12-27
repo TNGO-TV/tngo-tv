@@ -114,6 +114,9 @@ jobs:
           fi
           exit "$status"
 
+      - name: Verify offline migration journal, generated bindings and mobile manifests
+        run: node scripts/security/launch-cutover-check.mjs --built-config dist/server/wrangler.json
+
       - name: Share the production build with the test shards
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -301,6 +304,7 @@ jobs:
   # Moves release/tngo-tv (what Cloudflare deploys) to this commit, only after verify passed on
   # a push to the live branch. Fast-forward only: an older run never moves it backwards.
   promote:
+    environment: production
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -314,5 +318,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.23.4"
+      - name: Require exact production migration and recovery evidence
+        env:
+          TNGO_D1_RELEASE_PROOF: ${{ secrets.TNGO_D1_RELEASE_PROOF }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TNGO_D1_READ_TOKEN }}
+        run: node scripts/security/launch-cutover-check.mjs --production-proof
+
       - name: Classify and fast-forward release/tngo-tv to the verified commit
         run: node scripts/security/promote-release.mjs
