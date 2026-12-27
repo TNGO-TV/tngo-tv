@@ -11,10 +11,11 @@ export const OPLI_CAPABILITIES = Object.freeze({
   perArtifactApproval: false,
   serverTransportConnected: false,
 });
+export type OpliJobState = "idle" | "queued" | "working" | "done" | "failed" | "migration_required";
 export type OpliProject = {
   project: { id: string; title: string };
   job: {
-    state: "idle" | "queued" | "working" | "done" | "failed";
+    state: OpliJobState;
     review_state: "ready_for_review" | "unavailable";
     publication_state: "unapproved" | "approved";
     review_artifacts: Record<string, string>;
@@ -38,14 +39,21 @@ export type OpliCorrection = { revision: string; item: string; author: string; r
   | { op: "move"; to: number }
   | { op: "caption"; text: string }
 );
+function normalizeOpliState(raw: unknown): OpliJobState | null {
+  if (raw === "migration-required" || raw === "migration_required") return "migration_required";
+  if (typeof raw === "string" && ["idle", "queued", "working", "done", "failed"].includes(raw))
+    return raw as OpliJobState;
+  return null;
+}
 export function parseOpliProject(value: unknown): OpliProject {
   const project = value as OpliProject;
+  const state = normalizeOpliState(project?.job?.state);
   if (
     !project ||
     typeof project.project?.id !== "string" ||
     !/^[a-zA-Z0-9_-]+$/.test(project.project.id) ||
     typeof project.project.title !== "string" ||
-    !["idle", "queued", "working", "done", "failed"].includes(project.job?.state) ||
+    !state ||
     !Array.isArray(project.cuts)
   )
     throw new Error("Invalid Studio project response.");
@@ -55,19 +63,23 @@ export function parseOpliProject(value: unknown): OpliProject {
       !/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(project.job.version))
   )
     throw new Error("Invalid render version.");
-  if (project.job.state === "done" && !project.job.version)
+  if (state === "done" && !project.job.version)
     throw new Error("Completed render version is missing.");
   if (
     project.job.approval &&
-    (project.job.state !== "done" || project.job.approval.version !== project.job.version)
+    (state !== "done" || project.job.approval.version !== project.job.version)
   )
     throw new Error("Approval does not match the current completed version.");
   if (
     !["ready_for_review", "unavailable"].includes(project.job.review_state) ||
     !["unapproved", "approved"].includes(project.job.publication_state) ||
     (project.job.review_state === "ready_for_review" &&
-      (project.job.state !== "done" || !project.job.version)) ||
-    (project.job.publication_state === "approved") !== Boolean(project.job.approval)
+      (state !== "done" || !project.job.version)) ||
+    (project.job.publication_state === "approved") !== Boolean(project.job.approval) ||
+    (state === "migration_required" &&
+      (project.job.review_state !== "unavailable" ||
+        project.job.publication_state !== "unapproved" ||
+        Boolean(project.job.approval)))
   )
     throw new Error("Invalid review or publication state.");
   for (const cut of project.cuts) {
@@ -106,14 +118,14 @@ export function parseOpliProject(value: unknown): OpliProject {
       ([name, hash]) => !/^[A-Za-z0-9_-]+\.mp4$/.test(name) || !/^[a-f0-9]{64}$/.test(hash),
     ) ||
     (Object.keys(review).length > 0 &&
-      (project.job.state !== "done" || project.job.review_state !== "ready_for_review"))
+      (state !== "done" || project.job.review_state !== "ready_for_review"))
   )
     throw new Error("Invalid current review artifacts.");
   const text = (value: unknown) => (typeof value === "string" ? value.slice(0, 2000) : "");
   return {
     project: { id: project.project.id, title: project.project.title },
     job: {
-      state: project.job.state,
+      state,
       review_state: project.job.review_state,
       publication_state: project.job.publication_state,
       review_artifacts: { ...review },
@@ -178,6 +190,8 @@ export function createOpliDirectorClient(fetcher: typeof fetch = fetch) {
     return parseOpliProject(await request(`/projects/${encodeURIComponent(id)}`));
   }
   function completed(current: OpliProject) {
+    if (current.job.state === "migration_required")
+      throw new Error("This legacy project requires operator migration before review or changes.");
     if (current.job.state !== "done" || !current.job.version)
       throw new Error("Review the current completed render before approval or corrections.");
     return current.job.version;
@@ -256,7 +270,7 @@ export function createOpliDirectorClient(fetcher: typeof fetch = fetch) {
         !Number.isInteger(grant.expires_at) ||
         Number(grant.expires_at) * 1000 <= Date.now() ||
         typeof grant.url !== "string" ||
-        !/^\/api\/studio\/director\/opli\/media\/[a-f0-9-]{36}$/.test(grant.url)
+        !/^\/api\/studio\/director\/opli\/media\/[A-Za-z0-9_.-]{16,2048}$/.test(grant.url)
       )
         throw new Error("Invalid private review receipt.");
       return grant as {
@@ -288,6 +302,8 @@ export function createOpliDirectorClient(fetcher: typeof fetch = fetch) {
       return project(current.project.id);
     },
     async retry(current: OpliProject) {
+      if (current.job.state === "migration_required")
+        throw new Error("Migration-required projects are read-only and cannot be retried.");
       if (current.job.state !== "failed") throw new Error("Only failed jobs can be retried.");
       await request(`/projects/${current.project.id}/retry`, {});
       return project(current.project.id);

@@ -427,7 +427,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
         </div>
 
         {mode !== "home" ? (
-          <div className="calShow-tabRow" role="tablist" aria-label="Calendar filter">
+          <div className="calShow-tabRow" role="group" aria-label="Filter schedule by date window">
             {(
               [
                 ["beta", `Jan – Feb (${BETA_JAN_FEB_2027_EVENTS.length})`],
@@ -439,8 +439,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
               <button
                 key={key}
                 type="button"
-                role="tab"
-                aria-selected={filter === key}
+                aria-pressed={filter === key}
                 onClick={() => {
                   setFilter(key);
                   setActiveOrg("ALL");
@@ -460,13 +459,12 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
         )}
       </div>
 
-      {/* SLEEK BROADCAST UNDERLINE SERIES TABS */}
-      <div className="calShow-orgTabs" role="tablist" aria-label="Filter events by organization">
+      {/* SLEEK BROADCAST UNDERLINE SERIES FILTERS */}
+      <div className="calShow-orgTabs" role="group" aria-label="Filter events by organization">
         {mode !== "home" ? (
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedOrg === "ALL"}
+            aria-pressed={selectedOrg === "ALL"}
             onClick={() => setActiveOrg("ALL")}
             className={
               selectedOrg === "ALL" ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
@@ -479,8 +477,7 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
           <button
             key={org.name}
             type="button"
-            role="tab"
-            aria-selected={selectedOrg === org.name}
+            aria-pressed={selectedOrg === org.name}
             onClick={() => setActiveOrg(org.name)}
             className={
               selectedOrg === org.name ? "calShow-tabBtn calShow-tabBtnActive" : "calShow-tabBtn"
@@ -496,7 +493,12 @@ export function CalendarShowcase({ mode = "page" }: { mode?: "home" | "page" | "
       <div
         className="calShow-groupStack"
         data-stable={mode === "home" || undefined}
-        aria-label="Event schedule"
+        role="region"
+        aria-label={`Event schedule: ${selectedOrg === "ALL" ? "All Series" : selectedOrg} (${
+          selectedOrg === "ALL"
+            ? windowEvents.length
+            : (orgTabs.find((org) => org.name === selectedOrg)?.count ?? 0)
+        } events)`}
       >
         {organizerGroups.map((group) => {
           const inactive = selectedOrg !== "ALL" && selectedOrg !== group.organization;

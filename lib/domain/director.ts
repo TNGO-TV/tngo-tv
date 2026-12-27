@@ -26,7 +26,7 @@ export type DirectorJob = {
   revision: number;
   title: string;
   brief: Brief;
-  state: "uploading" | "queued" | "rendering" | "review" | "failed";
+  state: "uploading" | "queued" | "rendering" | "review" | "failed" | "migration_required";
   safeToClose: boolean;
   sources: Source[];
   artifacts: Artifact[];
@@ -116,6 +116,11 @@ function checkBinding(value: Record<string, unknown>) {
   id(value.renderVersion);
   digest(value.sha256);
 }
+function normalizeJobState(value: unknown): DirectorJob["state"] {
+  if (value === "migration-required" || value === "migration_required") return "migration_required";
+  oneOf(value, ["uploading", "queued", "rendering", "review", "failed"]);
+  return value as DirectorJob["state"];
+}
 export function parseSnapshot(value: unknown): DirectorSnapshot {
   const root = record(value);
   oneOf(root.contract, [DIRECTOR_CONTRACT]);
@@ -123,6 +128,7 @@ export function parseSnapshot(value: unknown): DirectorSnapshot {
   oneOf(root.role, ["director"]);
   oneOf(root.fixture, [true, false]);
   const jobIds = new Set();
+  const normalizedJobs: DirectorJob[] = [];
   for (const item of array(root.jobs)) {
     const job = record(item);
     id(job.id);
@@ -130,7 +136,7 @@ export function parseSnapshot(value: unknown): DirectorSnapshot {
     text(job.title);
     if (jobIds.has(job.id)) throw new Error("Director contract: duplicate job.");
     jobIds.add(job.id);
-    oneOf(job.state, ["uploading", "queued", "rendering", "review", "failed"]);
+    const normalizedState = normalizeJobState(job.state);
     oneOf(job.safeToClose, [true, false]);
     const brief = record(job.brief);
     text(brief.story);
@@ -156,8 +162,10 @@ export function parseSnapshot(value: unknown): DirectorSnapshot {
       if (job.safeToClose && !source.durable)
         throw new Error("Director contract: unsafe close receipt.");
     }
-    if (job.safeToClose && (job.state === "uploading" || !sourceIds.size))
+    if (job.safeToClose && (normalizedState === "uploading" || !sourceIds.size))
       throw new Error("Director contract: upload not durably queued.");
+    if (normalizedState === "migration_required" && job.safeToClose)
+      throw new Error("Director contract: migration-required job cannot be queued.");
     const artifactIds = new Set();
     for (const item of array(job.artifacts)) {
       const artifact = record(item);
@@ -200,8 +208,9 @@ export function parseSnapshot(value: unknown): DirectorSnapshot {
         linked.add(source.id);
       }
     }
+    normalizedJobs.push({ ...(job as unknown as DirectorJob), state: normalizedState });
   }
-  return value as DirectorSnapshot;
+  return { ...(root as unknown as DirectorSnapshot), jobs: normalizedJobs };
 }
 export function parsePlayback(
   value: unknown,

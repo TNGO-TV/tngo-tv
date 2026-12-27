@@ -82,6 +82,52 @@ export async function PUT(request: Request) {
     }),
   );
 
+  const upsertProjection = () =>
+    db
+      .prepare(
+        `
+      INSERT INTO playback_progress
+        (id, user_email, account_user_id, episode_id, position_ms, duration_ms, completed,
+         last_event_id, occurred_at, updated_at)
+      VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(account_user_id, episode_id) WHERE account_user_id IS NOT NULL DO UPDATE SET
+        position_ms = excluded.position_ms,
+        duration_ms = excluded.duration_ms,
+        completed = excluded.completed,
+        last_event_id = excluded.last_event_id,
+        occurred_at = excluded.occurred_at,
+        updated_at = excluded.updated_at
+      WHERE excluded.occurred_at > playback_progress.occurred_at
+         OR (
+           excluded.occurred_at = playback_progress.occurred_at
+           AND (
+             excluded.completed > playback_progress.completed
+             OR (
+               excluded.completed = playback_progress.completed
+               AND (
+                 excluded.position_ms > playback_progress.position_ms
+                 OR (
+                   excluded.position_ms = playback_progress.position_ms
+                   AND excluded.last_event_id > playback_progress.last_event_id
+                 )
+               )
+             )
+           )
+         )
+    `,
+      )
+      .bind(
+        `progress_${crypto.randomUUID()}`,
+        auth.principal.accountUserId,
+        episodeId,
+        positionMs,
+        durationMs,
+        payload.completed ? 1 : 0,
+        eventId,
+        normalizedOccurredAt,
+        now,
+      );
+
   const receipt = await db
     .prepare(
       `
@@ -112,6 +158,8 @@ export async function PUT(request: Request) {
       .bind(eventId, auth.principal.accountUserId)
       .first<{ payloadSha256: string }>();
     if (existing?.payloadSha256 === payloadSha256) {
+      // An identical replay repairs an absent or older projection without regressing newer state.
+      await upsertProjection().run();
       return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
     }
     return apiError(
@@ -122,35 +170,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    await db
-      .prepare(
-        `
-      INSERT INTO playback_progress
-        (id, user_email, account_user_id, episode_id, position_ms, duration_ms, completed,
-         last_event_id, occurred_at, updated_at)
-      VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(account_user_id, episode_id) WHERE account_user_id IS NOT NULL DO UPDATE SET
-        position_ms = excluded.position_ms,
-        duration_ms = excluded.duration_ms,
-        completed = excluded.completed,
-        last_event_id = excluded.last_event_id,
-        occurred_at = excluded.occurred_at,
-        updated_at = excluded.updated_at
-      WHERE excluded.occurred_at > playback_progress.occurred_at
-    `,
-      )
-      .bind(
-        `progress_${crypto.randomUUID()}`,
-        auth.principal.accountUserId,
-        episodeId,
-        positionMs,
-        durationMs,
-        payload.completed ? 1 : 0,
-        eventId,
-        normalizedOccurredAt,
-        now,
-      )
-      .run();
+    await upsertProjection().run();
   } catch (reason) {
     await db
       .prepare("DELETE FROM playback_progress_events WHERE id = ? AND account_user_id = ?")

@@ -12,7 +12,14 @@ export async function GET(request: Request) {
     return auth.response;
   }
   try {
-    const result = { courses: await d1LearnerLibrary(auth.principal.accountUserId) };
+    const params = new URL(request.url).searchParams;
+    const rawLimit = params.get("limit");
+    const limit = rawLimit && /^\d+$/.test(rawLimit) ? Number(rawLimit) : undefined;
+    const courses = await d1LearnerLibrary(auth.principal.accountUserId, {
+      cursor: params.get("cursor"),
+      limit,
+    });
+    const result = { courses, nextCursor: courses.nextCursor };
     return result
       ? Response.json(result, { headers: { "cache-control": "private, no-store" } })
       : academyLearnerCourseNotFound();
