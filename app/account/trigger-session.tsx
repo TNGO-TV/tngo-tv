@@ -95,7 +95,12 @@ export function useTrigger() {
   const { user, isSignedIn, sessionId } = useUser();
   return {
     signOut,
-    openUserProfile: () => window.location.assign("/account/settings"),
+    openUserProfile: () => {
+      if (typeof window === "undefined") return false;
+      if (window.location.pathname === "/account/settings") return false;
+      window.location.assign("/account/settings");
+      return true;
+    },
     user: isSignedIn ? user : null,
     session: sessionId ? { id: sessionId } : null,
   };

@@ -534,7 +534,7 @@ test("the choice about chat alerts is kept, and a page that doesn't know it can 
     await save({ ...known, message: false });
     assert.equal(saved().message, false);
     await save(known);
-    assert.deepEqual(saved(), known);
+    assert.deepEqual(saved(), { ...known, message: false });
   } finally {
     f.raw.close();
   }

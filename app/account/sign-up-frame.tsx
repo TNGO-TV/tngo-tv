@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useUser } from "./trigger-session";
 import { useEmailSignUp, normalizeSignUpPhone, SIGNUP_COMMS_TERMS_VERSION } from "./email-sign-up";
+import { pinnedSignUpPolicies } from "../legal/pinned-policies";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 import { AccessCard, invitationSteps } from "../access-kit/access-shell";
 export function SignUpFrame({ returnTo, enabled }: { returnTo: string; enabled: boolean }) {
@@ -17,6 +18,7 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
     { isSignedIn } = useUser();
   const [phone, setPhone] = useState(""),
     [consent, setConsent] = useState(false);
+  const pinned = typeof pinnedSignUpPolicies === "function" ? pinnedSignUpPolicies() : null;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -33,6 +35,14 @@ function LiveSignUp({ returnTo }: { returnTo: string }) {
         legalAccepted: true,
         commsTermsAccepted: true,
         commsTermsVersion: SIGNUP_COMMS_TERMS_VERSION,
+        ...(pinned
+          ? {
+              policyAcceptance: {
+                terms: { version: pinned.terms.version, sha256: pinned.terms.sha256 },
+                privacy: { version: pinned.privacy.version, sha256: pinned.privacy.sha256 },
+              },
+            }
+          : {}),
       },
       returnTo,
       csrfToken || undefined,
@@ -81,7 +91,10 @@ export function SignUpView({
   submit,
 }: SignUpViewProps) {
   const destination = safeAccountReturnTo(returnTo),
-    invited = destination === "/invite/accept";
+    invited = destination === "/invite/accept",
+    pinned = typeof pinnedSignUpPolicies === "function" ? pinnedSignUpPolicies() : null,
+    termsHref = pinned?.terms.href ?? "/legal/terms",
+    privacyHref = pinned?.privacy.href ?? "/legal/privacy";
   if (isSignedIn)
     return (
       <AccessCard heading="You're signed in" intro={<p>Continue with your account.</p>}>
@@ -143,16 +156,16 @@ export function SignUpView({
             onChange={(e) => changeConsent?.(e.target.checked)}
           />
           <span>
-            I agree to the <Link href="/legal/terms">TNGO Terms of Use</Link> and consent to my
-            email address and phone number being securely vaulted and used by TNGO for product
-            updates, news, security checks, and account communications.
+            I agree to the <Link href={termsHref}>TNGO Terms of Use</Link> and consent to my email
+            address and phone number being securely vaulted and used by TNGO for product updates,
+            news, security checks, and account communications.
           </span>
         </label>
         <p id="signUpConsentHelp" className="ax-note">
           <span>
             Terms of Use &amp; Communications Consent is required. Product updates and news remain
             subject to applicable separate consent and opt-out choices. This does not override
-            marketing preferences. Read the <Link href="/legal/privacy">Privacy Policy</Link>.
+            marketing preferences. Read the <Link href={privacyHref}>Privacy Policy</Link>.
           </span>
         </p>
         {error && (
@@ -175,7 +188,7 @@ export function SignUpView({
         <p className="ax-note">
           <span>
             Your password and verification are handled by Trigger. Contact details are never stored
-            in this browser. <Link href="/legal/privacy">Privacy Policy</Link>
+            in this browser. <Link href={privacyHref}>Privacy Policy</Link>
           </span>
         </p>
         <Link

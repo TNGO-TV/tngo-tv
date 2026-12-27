@@ -68,3 +68,62 @@ export function currentPublishedPolicyRelease() {
     )?.release ?? null
   );
 }
+
+export type PinnedPolicyDocument = {
+  documentKey: "terms" | "privacy";
+  version: string;
+  sha256: string;
+  publishedAt: string;
+  href: string;
+};
+
+export type PinnedSignUpPolicySelection = {
+  terms: { version: string; sha256: string };
+  privacy: { version: string; sha256: string };
+};
+
+function resolveApprovedPublishedPolicy(key: "terms" | "privacy"): PinnedPolicyDocument {
+  // Select the latest owner-approved published document while keeping unapproved releases inactive.
+  for (const item of archives) {
+    const declared = (item.release.documents as DeclaredDocument[] | undefined)?.find(
+      (doc) => doc.documentKey === key && Boolean(doc.publishedAt),
+    );
+    const archived = item.documents.find((doc) => doc.key === key);
+    if (declared && archived && archived.sha256 === declared.sha256 && declared.publishedAt) {
+      const version = item.release.version;
+      return {
+        documentKey: key,
+        version,
+        sha256: declared.sha256,
+        publishedAt: declared.publishedAt,
+        href: `/legal/${key}?version=${encodeURIComponent(version)}&sha256=${declared.sha256}`,
+      };
+    }
+  }
+  throw new Error(`Approved published policy missing for ${key}`);
+}
+
+export function pinnedSignUpPolicies(): {
+  terms: PinnedPolicyDocument;
+  privacy: PinnedPolicyDocument;
+} {
+  return {
+    terms: resolveApprovedPublishedPolicy("terms"),
+    privacy: resolveApprovedPublishedPolicy("privacy"),
+  };
+}
+
+export function verifyPinnedSignUpPolicies(
+  accepted: unknown,
+): accepted is PinnedSignUpPolicySelection {
+  if (!accepted || typeof accepted !== "object" || Array.isArray(accepted)) return false;
+  const candidate = accepted as Record<string, unknown>;
+  const current = pinnedSignUpPolicies();
+  for (const key of ["terms", "privacy"] as const) {
+    const entry = candidate[key];
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+    const { version, sha256 } = entry as Record<string, unknown>;
+    if (version !== current[key].version || sha256 !== current[key].sha256) return false;
+  }
+  return true;
+}
