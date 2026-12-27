@@ -7,6 +7,7 @@ Required means the named feature needs the setting. Bindings are runtime resourc
 | `ASSETS`                               | Serve static files                                                           | Site delivery                  | Required                    | Plain    |
 | `BRAND_PACK_SIGNING_SECRET`            | Sign time-limited upload tokens for Brand Onboarding Packs                   | Brand Onboarding Packs         | Optional                    | Secret   |
 | `BUCKET`                               | Store private objects in R2                                                  | Media and course storage       | Required                    | Plain    |
+| `TNGO_STUDIO_EXPORTS`                  | Read private Broadcast Studio exports                                        | Media Review                   | Optional                    | Plain    |
 | `DB`                                   | Store application records in D1                                              | Core database                  | Required                    | Plain    |
 | `CHAT_LOG`                             | Orders and delivers sealed Social chat messages (class `ChatLog`)            | Encrypted Social chat          | Required for feature        | Plain    |
 | `EMAIL`                                | Send email from no-reply@tngo.tv (Cloudflare Email Sending binding)          | Invitations, welcome, leads    | Required                    | Plain    |
@@ -258,3 +259,11 @@ retry controls rather than inventing an empty list or successful revocation.
 Deletion still requires the two-step typed DELETE confirmation. Accepted deletion clears only
 that account's local browser encrypted keys/history under the same Web Lock used by Messages;
 a local cleanup error is visible and never claims success. Mobile cleanup remains unchanged.
+
+### Broadcast Studio private imports
+
+Bind `TNGO_STUDIO_EXPORTS` to Opli Studio's private FILES bucket for reads. Keep the TNGO archive in `BUCKET`. Configure Opli's HANDOFF_SIGNING_SECRET to match `TNGO_MEDIA_SOURCE_SIGNING_SECRET` (32 or more characters) through the secret managers. The signer must be trusted for source URLs too. No keys or credentials belong in browser configuration.
+
+Use the TNGO channel ID as the Studio production tenant ID. Within five minutes of export, a signed-in owner or active channel editor can POST `{ "channelId": "...", "manifestKey": "p/<production>/films/<film>.handoff.json", "language": "en" }` with the site's Origin to `/api/studio/media-review/handoff` or `/api/brand-studio/handoff`. Production and film IDs are 20 lowercase hexadecimal characters. Language defaults to English. The signed v1 contract requires approval, passing film-specific QC and measured loudness. The exporter signs caption paths only. TNGO reads VTT preferentially, converts SRT when needed and records the resulting VTT digest. Restrict export bucket writes to the trusted Studio service.
+
+Imports retain a private MP4 up to 5 GiB. A retry after an interrupted database write reuses the verified archive. Changed content for a previously imported film requires a new film ID. Confirm hosting and music rights in Media Review before Mux submission. Import grants no release permission.

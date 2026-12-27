@@ -7,6 +7,7 @@ const names = [
   "ASSETS",
   "BRAND_PACK_SIGNING_SECRET",
   "BUCKET",
+  "TNGO_STUDIO_EXPORTS",
   "CHAT_LOG",
   "DB",
   "EMAIL",

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import DirectorView from "./director-view";
+import { Handoff } from "./handoff";
 
 /** The existing Studio layout and this server capability route both enforce owner access. */
 export function DirectorEntry() {
@@ -35,10 +36,13 @@ export function DirectorEntry() {
     return () => controller.abort();
   }, []);
   return (
-    <DirectorView
-      enabled={access.enabled}
-      fixtureControls={access.fixtureControls}
-      offlineReview={access.offlineReview}
-    />
+    <>
+      {access.enabled && <Handoff />}
+      <DirectorView
+        enabled={access.enabled}
+        fixtureControls={access.fixtureControls}
+        offlineReview={access.offlineReview}
+      />
+    </>
   );
 }
