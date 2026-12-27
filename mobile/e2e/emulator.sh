@@ -9,7 +9,7 @@ host="$(hostname -I | awk '{print $1}')"
 
 service_script=local-service.mjs
 if [ "$journey" = chat ]; then service_script=chat-service.mjs; fi
-JOURNEYS_SLOW="$out/slow" node "mobile/e2e/$service_script" "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
+TNGO_E2E_BIND_HOST="$host" TNGO_E2E_RUNNER_ISOLATED=1 JOURNEYS_SLOW="$out/slow" node "mobile/e2e/$service_script" "$key" "$cert" 8443 > "$out/service.log" 2>&1 &
 service=$!
 trap 'kill "$service" 2>/dev/null || true; adb emu kill >/dev/null 2>&1 || true' EXIT
 timeout 90 bash -c "until grep -qx ready '$out/service.log'; do sleep 1; done"
