@@ -4,7 +4,6 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -48,7 +47,12 @@ import {
   type FlareCard,
 } from "./catalogue.ts";
 import { SITE, triggerConfiguration, triggerDeletionReady } from "./runtime.ts";
-import { captureAppEvent, flaresFlagEnabled, startAppAnalytics } from "./analytics.ts";
+import {
+  captureAppEvent,
+  flaresFlagEnabled,
+  shutdownAppAnalytics,
+  startAppAnalytics,
+} from "./analytics.ts";
 import { TriggerSignIn, UnavailableSignIn } from "./sign-in.tsx";
 import {
   colors,
@@ -66,11 +70,7 @@ import { NewsArticleScreen } from "./news-article-screen.tsx";
 import { SearchScreen } from "./search-screen.tsx";
 import { useStoreOn } from "./store-switch.ts";
 import { StoreScreen } from "./store-screen.tsx";
-import {
-  LiveShoppingEntry,
-  LiveShoppingScreen,
-  LiveShowScreen,
-} from "./live-shopping-screen.tsx";
+import { LiveShoppingEntry, LiveShoppingScreen, LiveShowScreen } from "./live-shopping-screen.tsx";
 import {
   TngoAlertsIcon,
   TngoEventsIcon,
@@ -106,6 +106,7 @@ import {
 } from "./site-data.ts";
 import { Player } from "./player.tsx";
 import { PhoneAlerts, forgetPhone, useAlertTaps, useAlertUpkeep } from "./phone-alerts.tsx";
+import { clearPendingAlertIntent, consumePendingAlertIntent } from "./phone-alerts-state.ts";
 import { createFilmActions } from "./film-actions.ts";
 import { LearnerCourseScreen, LessonScreen } from "./learning-screens.tsx";
 import {
@@ -114,7 +115,7 @@ import {
   PreviewScreen,
   CatalogueCourseTile,
 } from "./academy-read-screens.tsx";
-import { initializeLessonFiles } from "./lesson-files.tsx";
+import { disposeAllLessonFiles, initializeLessonFiles } from "./lesson-files.tsx";
 import { HomeScreen } from "./home-screen.tsx";
 import { CalendarScreen, CalendarEventScreen } from "./calendar-screens.tsx";
 import { AccountComplianceSection, parseDeletionResult } from "./account-compliance.tsx";
@@ -324,19 +325,20 @@ function PhoneApp({
   const width = Platform.OS === "web" ? Math.min(dimensions.width, 390) : dimensions.width;
   const storeOn = useStoreOn(api);
   const screens = useNavigationContainerRef<Routes>();
-  const alertTapped = useRef<"SocialMessages" | "SocialNotifications" | null>(null);
-  const openAlerts = () => {
-    if (!alertTapped.current || !authReady || !signedIn || !screens.isReady()) return;
-    screens.navigate(alertTapped.current);
-    alertTapped.current = null;
-  };
+  const openAlerts = useCallback(() => {
+    if (!authReady || !signedIn || !userId || !screens.isReady()) return;
+    const intent = consumePendingAlertIntent(userId);
+    if (!intent) return;
+    screens.navigate(intent.route);
+  }, [authReady, signedIn, userId, screens]);
   useAlertUpkeep(api, authReady, signedIn);
-  useAlertTaps((messages) => {
-    alertTapped.current = messages ? "SocialMessages" : "SocialNotifications";
+  useAlertTaps(() => {
     openAlerts();
   });
-  // A tap that started the app waits for the sign-in to be read.
-  useEffect(openAlerts);
+  // A tap that started the app waits for the sign-in and navigation container to be ready.
+  useEffect(() => {
+    openAlerts();
+  }, [openAlerts]);
   const props = {
     api,
     token,
@@ -350,6 +352,9 @@ function PhoneApp({
     preferenceError,
     changePreference,
     signOut: async () => {
+      clearPendingAlertIntent();
+      disposeAllLessonFiles();
+      await shutdownAppAnalytics().catch(() => {});
       await forgetPhone(api);
       api.clear();
       await signOut();
@@ -363,7 +368,7 @@ function PhoneApp({
             <NavigationContainer
               ref={screens}
               onReady={() => {
-                if (alertTapped.current) openAlerts();
+                openAlerts();
               }}
               theme={{
                 ...theme,

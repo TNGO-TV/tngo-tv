@@ -31,11 +31,16 @@ export function TriggerAuthProvider({ children }: { children: ReactNode }) {
     <Context.Provider value={controller}>
       {children}
       {state.cleanupIncomplete && (
-        <View accessibilityRole="alert" style={{ padding: 20 }}>
+        <View accessibilityRole="alert" style={{ padding: 20, gap: 10 }}>
           <Copy>Some sign-out cleanup could not be completed. Retry on this device.</Copy>
           <Action
             label="Retry sign-out cleanup"
             onPress={() => void controller.signOut().catch(() => {})}
+          />
+          <Action
+            label="Forget this device offline"
+            secondary
+            onPress={() => void controller.forgetDeviceOffline().catch(() => {})}
           />
         </View>
       )}
@@ -57,6 +62,7 @@ export function useTriggerAuth() {
       signIn: controller.signIn,
       signUp: controller.signUp,
       signOut: controller.signOut,
+      forgetDeviceOffline: controller.forgetDeviceOffline,
     }),
     [controller, state],
   );

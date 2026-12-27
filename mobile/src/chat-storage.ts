@@ -80,7 +80,14 @@ const nameOf = (accountId: string) => "tngo-chat-" + bytesToHex(sha256(utf8ToByt
 const fileOf = (accountId: string) => nameOf(accountId) + ".db";
 
 const queues = new Map<string, Promise<unknown>>();
-/** One thing at a time for each account, so a key is never used twice. */
+const epochs = new Map<string, number>();
+const activeHandles = new Map<string, Set<() => Promise<void>>>();
+
+function epochOf(name: string) {
+  return epochs.get(name) ?? 0;
+}
+
+/** One thing at a time for each account, so open, close, write, and erase never race. */
 function inLine<T>(name: string, action: () => Promise<T>): Promise<T> {
   const result = (queues.get(name) ?? Promise.resolve()).then(action, action);
   queues.set(
@@ -116,22 +123,46 @@ export function openAppChat(
   supplied?: ChatStorageDriver,
 ): Promise<ChatStore & { close: () => void }> {
   const name = nameOf(accountId);
+  const startEpoch = epochOf(name);
+  const ensureCurrent = () => {
+    if (epochOf(name) !== startEpoch) throw new ChatError("CHAT_CLOSED");
+  };
   return guarded(async () => {
     const phone = await (supplied ?? native());
-    const { db, box } = await inLine(name + ":open", async () => {
+    ensureCurrent();
+    const { db, box } = await inLine(name, async () => {
+      ensureCurrent();
       const known = await phone.exists(fileOf(accountId));
-      const saved = await phone.readKey(name);
+      ensureCurrent();
+      let saved: string | null;
+      try {
+        saved = await phone.readKey(name);
+      } catch {
+        throw new ChatError("CHAT_STORAGE_UNAVAILABLE");
+      }
+      ensureCurrent();
       // The files came back without their key, as after moving to a new phone.
       if (known && !saved) throw new ChatError("CHAT_STORAGE_INVALID");
       const secret = saved ?? bytesToHex(phone.random(32));
-      if (!saved) await phone.writeKey(name, secret);
+      if (!saved) {
+        ensureCurrent();
+        await phone.writeKey(name, secret);
+      }
+      ensureCurrent();
       const opened = await phone.open(fileOf(accountId));
-      // A step counts once it is really on disk, and what is erased is wiped.
-      await opened.execAsync(
-        "PRAGMA journal_mode = DELETE; PRAGMA synchronous = EXTRA; PRAGMA secure_delete = ON;" +
-          "CREATE TABLE IF NOT EXISTS chat (name TEXT PRIMARY KEY NOT NULL, value BLOB NOT NULL) WITHOUT ROWID;",
-      );
-      return { db: opened, box: await phone.sealing(secret) };
+      try {
+        ensureCurrent();
+        // A step counts once it is really on disk, and what is erased is wiped.
+        await opened.execAsync(
+          "PRAGMA journal_mode = DELETE; PRAGMA synchronous = EXTRA; PRAGMA secure_delete = ON;" +
+            "CREATE TABLE IF NOT EXISTS chat (name TEXT PRIMARY KEY NOT NULL, value BLOB NOT NULL) WITHOUT ROWID;",
+        );
+        ensureCurrent();
+        return { db: opened, box: await phone.sealing(secret) };
+      } catch (error) {
+        await opened.closeAsync().catch(() => {});
+        throw error;
+      }
     });
     // A value sealed for one account and name can't be passed off as another.
     const about = (item: string) => utf8ToBytes(accountId + "\0" + item);
@@ -140,13 +171,26 @@ export function openAppChat(
     const opened = new Map<string, Uint8Array | null>();
     let closed = false;
     const check = () => {
-      if (closed) throw new ChatError("CHAT_CLOSED");
+      if (closed || epochOf(name) !== startEpoch) throw new ChatError("CHAT_CLOSED");
     };
+    const closeNow = async () => {
+      if (closed) return;
+      closed = true;
+      opened.clear();
+      await db.closeAsync().catch(() => {});
+    };
+    let handles = activeHandles.get(name);
+    if (!handles) {
+      handles = new Set();
+      activeHandles.set(name, handles);
+    }
+    handles.add(closeNow);
     return {
       close() {
         if (closed) return;
         closed = true;
         opened.clear();
+        handles?.delete(closeNow);
         // After whatever is still being stored.
         void inLine(name, () => db.closeAsync()).catch(() => {});
       },
@@ -164,7 +208,7 @@ export function openAppChat(
             } catch {
               throw new ChatError("CHAT_STORAGE_INVALID");
             }
-          if (!closed) opened.set(item, value);
+          if (!closed && epochOf(name) === startEpoch) opened.set(item, value);
           return value;
         }),
       commit: (changes) =>
@@ -175,6 +219,7 @@ export function openAppChat(
           const sealed: [string, Uint8Array | null][] = [];
           for (const [item, value] of news)
             sealed.push([item, value && (await box.seal(value, about(item)))]);
+          check();
           await db.withTransactionAsync(async () => {
             for (const [item, value] of sealed)
               if (value)
@@ -185,17 +230,28 @@ export function openAppChat(
               else await db.runAsync("DELETE FROM chat WHERE name = ?", [item]);
           });
           // Only what is really stored now. After a failure the old values stand.
-          if (!closed) for (const [item, value] of news) opened.set(item, value);
+          if (!closed && epochOf(name) === startEpoch) {
+            for (const [item, value] of news) opened.set(item, value);
+          }
         }),
     };
   });
 }
 
-/** Erases this account's keys and messages from this phone. */
+/** Erases this account's keys and messages from this phone, cancelling any in-flight open first. */
 export async function eraseAppChat(accountId: string, supplied?: ChatStorageDriver) {
   const name = nameOf(accountId);
+  // Advance epoch immediately so any suspended openAppChat aborts before creating files or keys.
+  epochs.set(name, epochOf(name) + 1);
   const phone = await (supplied ?? native());
   await inLine(name, async () => {
+    const handles = activeHandles.get(name);
+    if (handles) {
+      for (const closeHandle of [...handles]) {
+        handles.delete(closeHandle);
+        await closeHandle();
+      }
+    }
     // Without its key the rest can't be read, even if removing it fails.
     await phone.deleteKey(name);
     if (await phone.exists(fileOf(accountId))) await phone.remove(fileOf(accountId));

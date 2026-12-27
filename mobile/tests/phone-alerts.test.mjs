@@ -4,6 +4,15 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { AppError, errorMessage } from "../src/contracts.ts";
 import { object } from "../src/site-data.ts";
+import {
+  acknowledgeAlertRemoval,
+  enqueueAlertRemoval,
+  holdPendingAlertIntent,
+  parseAlertState,
+  pruneExpiredRemovals,
+  recordAlertEnrollment,
+  serializeAlertState,
+} from "../src/phone-alerts-state.ts";
 
 const h = (type, props, ...children) => ({ type, props: props ?? {}, children });
 const nodes = (value) =>
@@ -48,6 +57,13 @@ async function phone({
     AppError,
     errorMessage,
     object,
+    acknowledgeAlertRemoval,
+    enqueueAlertRemoval,
+    holdPendingAlertIntent,
+    parseAlertState,
+    pruneExpiredRemovals,
+    recordAlertEnrollment,
+    serializeAlertState,
     Action: "Action",
     Copy: "Copy",
     View: "View",

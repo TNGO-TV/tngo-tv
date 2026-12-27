@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Alert,
+  AppState,
   FlatList,
   Keyboard,
   Linking,
@@ -11,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import { PostHogMaskView } from "posthog-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { randomUUID } from "expo-crypto";
@@ -23,6 +25,7 @@ import {
   type ChatTimer,
 } from "../../lib/domain/chat-client.ts";
 import { chat as chatSession, useChat } from "./chat-session.ts";
+import { shouldAcknowledgeChatRead } from "./chat-visibility.ts";
 import { Copy } from "./foundations.tsx";
 import { TngoDisappearingTimerIcon, TngoE2eeLockIcon } from "./icons/tngo-icons.tsx";
 import { parseMessageContacts, type MessagePeer } from "./messages-data.ts";
@@ -179,6 +182,8 @@ function Messages({
       ) : chat || peer ? (
         <Conversation
           me={me}
+          userId={userId}
+          modalOpen={sheet !== null}
           chat={chat}
           peer={peer}
           version={session.version}
@@ -511,6 +516,8 @@ function useKeyboardSpace() {
 
 function Conversation({
   me,
+  userId,
+  modalOpen,
   chat,
   peer,
   version,
@@ -521,6 +528,8 @@ function Conversation({
   details,
 }: {
   me: string;
+  userId: string;
+  modalOpen: boolean;
   chat?: ChatSummary;
   peer?: MessagePeer;
   version: number;
@@ -532,6 +541,12 @@ function Conversation({
 }) {
   const colors = useThemeColors(),
     { frame, measure, space } = useKeyboardSpace();
+  const isFocused = useIsFocused();
+  const [appState, setAppState] = useState(AppState.currentState ?? "active");
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => setAppState(next));
+    return () => sub.remove();
+  }, []);
   const [items, setItems] = useState<ChatItem[]>([]),
     [more, setMore] = useState(false),
     [pages, setPages] = useState(1);
@@ -544,11 +559,19 @@ function Conversation({
     [error, setError] = useState("");
   const [report, setReport] = useState<ChatItem | null>(null);
   const id = chat?.id;
+  const acknowledge = shouldAcknowledgeChatRead({
+    isFocused,
+    appState,
+    modalOpen: modalOpen || choosing || report !== null,
+    chatId: id,
+    activeAccountId: userId,
+    loadedAccountId: chatSession.account(),
+  });
   useEffect(() => {
     if (!id) return;
     let active = true;
     void chatSession
-      .read(id, pages)
+      .read(id, pages, { acknowledge })
       .then((history) => {
         if (!active || !history) return;
         setItems(history.items);
@@ -558,7 +581,7 @@ function Conversation({
     return () => {
       active = false;
     };
-  }, [id, pages, version]);
+  }, [id, pages, version, acknowledge]);
   // The list starts at the bottom, so the newest comes first in it.
   const newestFirst = useMemo(() => [...items].reverse(), [items]);
   const title = chat ? chatTitle(chat, me) : (peer?.name ?? "");

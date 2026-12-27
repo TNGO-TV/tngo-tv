@@ -124,24 +124,91 @@ export function parseSquad(data: unknown): SquadMember[] {
   });
 }
 
-/** Every channel is read on its own, so one that fails leaves the rest of the feed in place. */
+const DEFAULT_MAX_CONCURRENT_BRANDS = 4;
+
+/** Bounded concurrent channel reads with coalescing and optional partial streaming so one slow/failing channel never blocks the feed (03/M21). */
 export async function loadBrandPages(
   api: Pick<ReturnType<typeof createTransport>, "request">,
   signal: AbortSignal,
+  loadOptions?: {
+    maxConcurrency?: number;
+    maxChannels?: number;
+    onPartial?: (snapshot: { pages: BrandPage[]; missing: string[]; done: boolean }) => void;
+  },
 ): Promise<{ pages: BrandPage[]; missing: string[] }> {
   const options = { signal, auth: "optional" as const };
-  const brands = await api.request("/api/mobile/v1/catalogue", parseBrands, options);
-  const results = await Promise.allSettled(
-    brands.map((brand) => api.request(`/api/mobile/v1/brands/${brand.slug}`, parseBrand, options)),
+  const rawBrands = await api.request("/api/mobile/v1/catalogue", parseBrands, options);
+  // Coalesce duplicate slugs and enforce bounded first-page cap when specified.
+  const seen = new Set<string>();
+  const brands = rawBrands.filter((brand) => {
+    if (seen.has(brand.slug)) return false;
+    seen.add(brand.slug);
+    return true;
+  });
+  const bounded =
+    loadOptions?.maxChannels && Number.isSafeInteger(loadOptions.maxChannels)
+      ? brands.slice(0, Math.max(1, loadOptions.maxChannels))
+      : brands;
+  const concurrency = Math.max(
+    1,
+    Math.min(
+      8,
+      loadOptions?.maxConcurrency && Number.isSafeInteger(loadOptions.maxConcurrency)
+        ? loadOptions.maxConcurrency
+        : DEFAULT_MAX_CONCURRENT_BRANDS,
+    ),
   );
-  if (signal.aborted) throw new AppError("CANCELLED");
-  const pages = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
-  const failed = results.find((result) => result.status === "rejected");
-  if (!pages.length && failed) throw failed.reason;
-  return {
-    pages,
-    missing: brands.filter((_, i) => results[i].status === "rejected").map((brand) => brand.name),
+
+  const settled: (PromiseSettledResult<BrandPage> | undefined)[] = Array(bounded.length);
+  let cursor = 0;
+  const emitPartial = (done: boolean) => {
+    if (!loadOptions?.onPartial || signal.aborted) return;
+    const pages: BrandPage[] = [];
+    const missing: string[] = [];
+    for (let i = 0; i < bounded.length; i += 1) {
+      const entry = settled[i];
+      if (!entry) continue;
+      if (entry.status === "fulfilled") pages.push(entry.value);
+      else missing.push(bounded[i].name);
+    }
+    loadOptions.onPartial({ pages, missing, done });
   };
+
+  const worker = async () => {
+    while (!signal.aborted) {
+      const index = cursor++;
+      if (index >= bounded.length) return;
+      try {
+        const value = await api.request(
+          `/api/mobile/v1/brands/${bounded[index].slug}`,
+          parseBrand,
+          options,
+        );
+        settled[index] = { status: "fulfilled", value };
+      } catch (reason) {
+        settled[index] = { status: "rejected", reason };
+      }
+      emitPartial(false);
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, bounded.length) }, () => worker()));
+  if (signal.aborted) throw new AppError("CANCELLED");
+
+  const pages: BrandPage[] = [];
+  const missing: string[] = [];
+  let firstError: unknown;
+  for (let i = 0; i < bounded.length; i += 1) {
+    const entry = settled[i];
+    if (entry?.status === "fulfilled") pages.push(entry.value);
+    else {
+      missing.push(bounded[i].name);
+      if (firstError === undefined && entry?.status === "rejected") firstError = entry.reason;
+    }
+  }
+  if (!pages.length && firstError !== undefined) throw firstError;
+  emitPartial(true);
+  return { pages, missing };
 }
 
 export function parseFilm(data: unknown): FilmPage {

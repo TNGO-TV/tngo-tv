@@ -13,7 +13,20 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
-FORBIDDEN = {'READ_MEDIA_IMAGES', 'READ_EXTERNAL_STORAGE', 'ACCESS_FINE_LOCATION', 'READ_CONTACTS'}
+# Unified final permission policy matching all 11 blockedPermissions in mobile/app.json.
+FORBIDDEN = {
+    'READ_EXTERNAL_STORAGE',
+    'WRITE_EXTERNAL_STORAGE',
+    'VIBRATE',
+    'READ_MEDIA_IMAGES',
+    'READ_MEDIA_VIDEO',
+    'ACCESS_FINE_LOCATION',
+    'ACCESS_COARSE_LOCATION',
+    'READ_CONTACTS',
+    'WRITE_CONTACTS',
+    'SYSTEM_ALERT_WINDOW',
+    'RECEIVE_BOOT_COMPLETED',
+}
 SECRET = re.compile(rb'(?:(?<![A-Za-z0-9_-])sk_(?:live|test)_[A-Za-z0-9]{12,}|(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\s+[A-Za-z0-9+/=\r\n]{32,}|(?<![A-Za-z0-9_])(?:CLERK_SECRET_KEY|API_SECRET|API_KEY)\s*[=:]\s*[\"\x27]?[A-Za-z0-9_/-]{16,})', re.I)
 
 

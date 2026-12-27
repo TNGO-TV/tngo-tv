@@ -9,6 +9,7 @@ import { TRIGGER_REDIRECT_URI, triggerScopes } from "./trigger-config.ts";
 import type { TriggerDependencies } from "./trigger-session.ts";
 
 export const TRIGGER_SESSION_KEY = "tngo.trigger.session.v1";
+export const TRIGGER_LOGOUT_DECISION_KEY = "tngo.trigger.logout.pending.v1";
 const options = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 let cryptoReady: Promise<void> | undefined;
 async function prepareCrypto() {
@@ -27,6 +28,20 @@ export function nativeTriggerDependencies(): TriggerDependencies {
     },
     read: () => SecureStore.getItemAsync(TRIGGER_SESSION_KEY, options),
     write: (value) => SecureStore.setItemAsync(TRIGGER_SESSION_KEY, value, options),
+    readLogoutDecision: async () =>
+      (await SecureStore.getItemAsync(TRIGGER_LOGOUT_DECISION_KEY, options)) === "1",
+    writeLogoutDecision: async (pending) => {
+      if (pending) {
+        await SecureStore.setItemAsync(TRIGGER_LOGOUT_DECISION_KEY, "1", options);
+        return;
+      }
+      const existing = await SecureStore.getItemAsync(TRIGGER_LOGOUT_DECISION_KEY, options).catch(
+        () => null,
+      );
+      if (existing === "1") {
+        await SecureStore.deleteItemAsync(TRIGGER_LOGOUT_DECISION_KEY, options);
+      }
+    },
     wipe: async () => {
       // Remove the previous provider's known token cache on explicit sign-out as well.
       const result = await Promise.allSettled(

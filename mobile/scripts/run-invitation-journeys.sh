@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+APP_ID="tv.tngo.app"
 command -v adb >/dev/null || { echo 'BLOCKED: adb unavailable'; exit 1; }
 command -v maestro >/dev/null || { echo 'BLOCKED: Maestro unavailable'; exit 1; }
 adb get-state >/dev/null 2>&1 || { echo 'BLOCKED: no connected Android device'; exit 1; }
-adb shell pm path com.tngotv.viewer.preview | rg -q '^package:' || { echo 'BLOCKED: TNGO APK not installed'; exit 1; }
-for required in TNGO_BRAND_NAME TNGO_FILM_TITLE TNGO_TEST_EMAIL TNGO_TEST_EMAIL_CODE TNGO_COURSE_TITLE TNGO_LESSON_TITLE TNGO_FLARE_IMAGE TNGO_FLARE_IMAGE_NAME TNGO_FLARE_CAPTION TNGO_FEEDBACK_MESSAGE; do
-  [[ -n "${!required:-}" ]] || { echo "BLOCKED: missing $required"; exit 1; }
+adb shell pm path "$APP_ID" | grep -q '^package:' || { echo "BLOCKED: TNGO APK ($APP_ID) not installed"; exit 1; }
+# Active synthetic journey flows use isolated runner fixtures (no production credentials).
+FLOWS=(
+  "e2e/maestro/01-public-browse.yaml"
+  "e2e/maestro/03-events-offline-and-theme.yaml"
+  "e2e/maestro/04-account-deletion-and-compliance.yaml"
+)
+for flow in "${FLOWS[@]}"; do
+  [[ -f "$flow" ]] || { echo "BLOCKED: missing active flow $flow"; exit 1; }
 done
-# Authentication codes and learner data can appear in Maestro output. Keep raw
-# artifacts local; attach only reviewed screenshots and the pass/fail summary.
-for flow in brand-rows learning create-flare feedback; do
-  maestro test ".maestro/$flow.yaml"
+# Keep raw artifacts private/local; attach only reviewed synthetic screenshots and pass/fail summary.
+for flow in "${FLOWS[@]}"; do
+  maestro test "$flow"
 done

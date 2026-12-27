@@ -473,6 +473,8 @@ test("note draft and uncertain save survive a hidden lesson without a second wri
       useResource: () => ({ data: notes, retry() {} }),
       colors: {},
       timeLabel: () => "0:00",
+      LESSON_NOTE_MAX_BYTES: 10_000,
+      utf8ByteLength: (value) => new TextEncoder().encode(value).byteLength,
       randomUUID: () => "10000000-0000-4000-8000-000000000002",
       saveAnnotation: async (_api, _base, request) => {
         saves.push(request);
