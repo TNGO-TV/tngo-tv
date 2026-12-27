@@ -12,6 +12,9 @@ type Preferences = {
   comments: string;
   notifications: Record<string, boolean>;
   blocks: { id: string; name: string }[];
+  blocksNextCursor?: string | null;
+  blocksTotal?: number;
+  revision?: string;
 };
 type Profile = { name: string; bio: string };
 type Snapshot = {
@@ -24,6 +27,7 @@ type Snapshot = {
   socialAvailable: boolean;
 };
 type Operation = { userId: string; id: string };
+export type AccountCredentialAction = "email" | "password" | "profile" | "security";
 const notificationLabels = [
   ["follow", "Follows"],
   ["comment", "Comments"],
@@ -34,6 +38,16 @@ const notificationLabels = [
   ["upload", "Upload published"],
   ["course", "Course receipt"],
 ] as const;
+const credentialActionGuidance: Record<AccountCredentialAction, string> = {
+  email:
+    "Your sign-in email is managed by Trigger. Save any changes here first, then sign in with Trigger recovery or contact TNGO support to verify an email change.",
+  password:
+    "Your password is managed by Trigger. Save any changes here first, then use Forgot password on the Trigger sign-in screen to reset it.",
+  profile:
+    "Update your bio below and choose Save changes. Display name and avatar changes sync from your Trigger account on sign-in.",
+  security:
+    "Two-step sign-in is managed by Trigger. Review or sign out of active devices in the Active sessions section below.",
+};
 function Choices({
   label,
   value,
@@ -69,12 +83,14 @@ function Choices({
 /** Account settings state and actions (preferences, profile bio, blocks, deletion). */
 export function useAccountSettings() {
   const { user, isLoaded, isSignedIn } = useUser(),
-    { openUserProfile, signOut } = useTrigger();
+    { signOut } = useTrigger();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
     [notice, setNotice] = useState<{ userId: string; text: string } | null>(null),
     [operation, setOperation] = useState<Operation | null>(null),
     [confirmation, setConfirmation] = useState<{ userId: string; value: string } | null>(null),
     [showBlocks, setShowBlocks] = useState(false),
+    [loadingMoreBlocks, setLoadingMoreBlocks] = useState(false),
+    [pendingBroadenConfirm, setPendingBroadenConfirm] = useState(false),
     [refresh, setRefresh] = useState(0);
   const deletionDialog = useRef<HTMLDialogElement>(null),
     userId = user?.id ?? "",
@@ -113,6 +129,7 @@ export function useAccountSettings() {
         if (controller.signal.aborted) return;
         const account = social.status === "fulfilled" ? social.value.profile : null,
           bio = account?.bio ?? "";
+        setPendingBroadenConfirm(false);
         setSnapshot({
           userId,
           preferences: prefs.value,
@@ -132,16 +149,22 @@ export function useAccountSettings() {
     };
   }, [isSignedIn, userId, refresh]);
   function preferences(change: (value: Preferences) => Preferences) {
+    setPendingBroadenConfirm(false);
     setSnapshot((value) =>
       value?.userId === userId ? { ...value, preferences: change(value.preferences) } : value,
     );
   }
-  function manageProfile() {
-    try {
-      openUserProfile();
-    } catch {
-      setNotice({ userId, text: "Profile settings unavailable." });
+  function manageAccountAction(action: AccountCredentialAction) {
+    setNotice({ userId, text: credentialActionGuidance[action] });
+    if (typeof document === "undefined") return;
+    if (action === "profile") {
+      document.getElementById("settings-bio")?.focus();
+    } else if (action === "security") {
+      document.getElementById("settings-sessions")?.scrollIntoView({ behavior: "smooth" });
     }
+  }
+  function manageProfile() {
+    manageAccountAction("profile");
   }
   function begin() {
     const token = { userId, id: crypto.randomUUID() };
@@ -155,18 +178,70 @@ export function useAccountSettings() {
   function headers() {
     return { "content-type": "application/json", "x-tngo-account-scope": data?.scope ?? "" };
   }
-  async function save(event?: FormEvent) {
+  async function save(event?: FormEvent, options?: { confirmBroadenVisibility?: boolean }) {
     event?.preventDefault();
     if (!current || !data || busy) return;
+    const patch: Record<string, unknown> = {};
+    if (current.saved.revision) patch.expectedRevision = current.saved.revision;
+    if (data.privacy !== current.saved.privacy) patch.privacy = data.privacy;
+    if (data.comments !== current.saved.comments) patch.comments = data.comments;
+    const changedNotifications: Record<string, boolean> = {};
+    for (const [key, value] of Object.entries(data.notifications)) {
+      if (value !== current.saved.notifications[key]) changedNotifications[key] = value;
+    }
+    if (Object.keys(changedNotifications).length > 0) {
+      patch.notifications = changedNotifications;
+    }
+    const broadening = current.saved.privacy !== "public" && data.privacy === "public";
+    if (broadening) {
+      if (options?.confirmBroadenVisibility !== true) {
+        setPendingBroadenConfirm(true);
+        setNotice({
+          userId,
+          text: "Making your profile public makes it visible to everyone. Confirm below to save.",
+        });
+        return;
+      }
+      patch.confirmBroadenVisibility = true;
+    }
+    const hasPreferencePatch =
+      patch.privacy !== undefined ||
+      patch.comments !== undefined ||
+      patch.notifications !== undefined;
     const token = begin();
     try {
-      const response = await fetch("/api/account/preferences", {
-        method: "PATCH",
-        headers: headers(),
-        body: JSON.stringify(data),
-      });
-      if (!response.ok)
-        throw Error(response.status === 409 ? "Reload your account." : "Settings unavailable.");
+      let nextPreferences = data;
+      if (hasPreferencePatch) {
+        const response = await fetch("/api/account/preferences", {
+          method: "PATCH",
+          headers: headers(),
+          body: JSON.stringify(patch),
+        });
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as {
+            code?: string;
+            error?: string;
+          } | null;
+          if (response.status === 409 && body?.code === "VISIBILITY_CONFIRMATION_REQUIRED") {
+            setPendingBroadenConfirm(true);
+            throw Error("Confirm that you want to make your profile public before saving.");
+          }
+          if (response.status === 409 && body?.code === "PREFERENCES_CONFLICT") {
+            throw Error(
+              "Your settings changed in another session. Reload to review before saving.",
+            );
+          }
+          throw Error(response.status === 409 ? "Reload your account." : "Settings unavailable.");
+        }
+        const saved = (await response.json()) as Partial<Preferences>;
+        nextPreferences = {
+          ...data,
+          privacy: saved.privacy ?? data.privacy,
+          comments: saved.comments ?? data.comments,
+          notifications: saved.notifications ?? data.notifications,
+          revision: saved.revision ?? data.revision,
+        };
+      }
       let profile = current.profile;
       const name = user?.fullName ?? user?.username ?? profile?.name ?? "";
       if (
@@ -182,9 +257,16 @@ export function useAccountSettings() {
         if (!saved.ok) throw Error("Profile update unavailable.");
         profile = ((await saved.json()) as { profile: Profile }).profile;
       }
+      setPendingBroadenConfirm(false);
       setSnapshot((value) =>
         value?.userId === token.userId
-          ? { ...value, saved: data, savedBio: current.bio, profile }
+          ? {
+              ...value,
+              preferences: nextPreferences,
+              saved: nextPreferences,
+              savedBio: current.bio,
+              profile,
+            }
           : value,
       );
       setNotice({ userId: token.userId, text: "Changes saved." });
@@ -195,6 +277,43 @@ export function useAccountSettings() {
       });
     } finally {
       finish(token);
+    }
+  }
+  async function loadMoreBlocks() {
+    if (!data?.blocksNextCursor || loadingMoreBlocks || busy) return;
+    setLoadingMoreBlocks(true);
+    try {
+      const response = await fetch(
+        `/api/account/preferences?blocksCursor=${encodeURIComponent(data.blocksNextCursor)}`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) throw Error("Blocked accounts unavailable.");
+      const next = (await response.json()) as Preferences;
+      setSnapshot((value) => {
+        if (value?.userId !== userId) return value;
+        const seen = new Set(value.preferences.blocks.map((block) => block.id));
+        const appended = next.blocks.filter((block) => !seen.has(block.id));
+        const mergedBlocks = [...value.preferences.blocks, ...appended];
+        return {
+          ...value,
+          preferences: {
+            ...value.preferences,
+            blocks: mergedBlocks,
+            blocksNextCursor: next.blocksNextCursor ?? null,
+            blocksTotal: next.blocksTotal ?? mergedBlocks.length,
+          },
+          saved: {
+            ...value.saved,
+            blocks: mergedBlocks,
+            blocksNextCursor: next.blocksNextCursor ?? null,
+            blocksTotal: next.blocksTotal ?? mergedBlocks.length,
+          },
+        };
+      });
+    } catch {
+      setNotice({ userId, text: "Blocked accounts unavailable." });
+    } finally {
+      setLoadingMoreBlocks(false);
     }
   }
   async function unblock(id: string) {
@@ -214,10 +333,18 @@ export function useAccountSettings() {
               preferences: {
                 ...value.preferences,
                 blocks: value.preferences.blocks.filter((block) => block.id !== id),
+                blocksTotal: Math.max(
+                  0,
+                  (value.preferences.blocksTotal ?? value.preferences.blocks.length) - 1,
+                ),
               },
               saved: {
                 ...value.saved,
                 blocks: value.saved.blocks.filter((block) => block.id !== id),
+                blocksTotal: Math.max(
+                  0,
+                  (value.saved.blocksTotal ?? value.saved.blocks.length) - 1,
+                ),
               },
             }
           : value,
@@ -263,6 +390,7 @@ export function useAccountSettings() {
     }
   }
   function cancel() {
+    setPendingBroadenConfirm(false);
     setSnapshot((value) =>
       value?.userId === userId
         ? { ...value, preferences: value.saved, bio: value.savedBio }
@@ -293,9 +421,13 @@ export function useAccountSettings() {
     notice: notice?.userId === userId ? notice.text : "",
     showBlocks,
     setShowBlocks,
+    loadingMoreBlocks,
+    loadMoreBlocks,
+    pendingBroadenConfirm,
     deletionDialog,
     setConfirmation,
     preferences,
+    manageAccountAction,
     manageProfile,
     save,
     unblock,
@@ -321,17 +453,20 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
     notice,
     showBlocks,
     setShowBlocks,
+    loadingMoreBlocks,
+    loadMoreBlocks,
     deletionDialog,
     setConfirmation,
     userId,
     preferences,
-    manageProfile,
+    manageAccountAction,
     unblock,
     remove,
     setBio,
     openDeletion,
   } = settings;
   if (!user) return null;
+  const blocksTotal = data?.blocksTotal ?? data?.blocks.length ?? 0;
   return (
     <div className="settingsExtras">
       <fieldset className="settingsColumns" disabled={busy}>
@@ -352,13 +487,14 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
             data-tv-focus=""
             type="button"
             className="settingsSecondary"
-            onClick={manageProfile}
+            onClick={() => manageAccountAction("profile")}
           >
             Name, username and photo
           </button>
           <label className="settingsField">
             Bio
             <textarea
+              id="settings-bio"
               data-tv-focus=""
               rows={2}
               maxLength={500}
@@ -376,11 +512,13 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
             data-tv-focus=""
             type="button"
             className="settingsSecondary"
-            onClick={manageProfile}
+            onClick={() => manageAccountAction("security")}
           >
             {"Account security"}
           </button>
-          <AccountSessions key={userId} accountId={userId} />
+          <div id="settings-sessions">
+            <AccountSessions key={userId} accountId={userId} />
+          </div>
           <button
             data-tv-focus=""
             type="button"
@@ -420,7 +558,7 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
             aria-expanded={showBlocks}
             onClick={() => setShowBlocks((value) => !value)}
           >
-            Blocked accounts
+            {blocksTotal > 0 ? `Blocked accounts (${blocksTotal})` : "Blocked accounts"}
           </button>
           {showBlocks && (
             <div className="settingsBlocks">
@@ -437,6 +575,17 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
                   </button>
                 </article>
               ))}
+              {data?.blocksNextCursor ? (
+                <button
+                  data-tv-focus=""
+                  type="button"
+                  className="settingsSecondary"
+                  disabled={busy || loadingMoreBlocks}
+                  onClick={() => void loadMoreBlocks()}
+                >
+                  {loadingMoreBlocks ? "Loading…" : "Load more blocked accounts"}
+                </button>
+              ) : null}
             </div>
           )}
           <a data-tv-focus="" className="settingsSecondary" href="/api/account/export">
@@ -467,12 +616,18 @@ export function SettingsExtras({ settings }: { settings: AccountSettings }) {
             ))}
           <Choices
             label="Messages"
-            value="true"
+            value={data ? String(data.notifications.message === true) : ""}
             options={[
               ["true", "On"],
               ["false", "Off"],
             ]}
-            disabled
+            disabled={!data}
+            onChange={(enabled) =>
+              preferences((value) => ({
+                ...value,
+                notifications: { ...value.notifications, message: enabled === "true" },
+              }))
+            }
           />
         </section>
       </fieldset>

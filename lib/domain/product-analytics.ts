@@ -24,9 +24,66 @@ export const ACCOUNT_TEXT_MASK =
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
+function isPublicBrowsingPath(path: string) {
+  if (
+    [
+      "/",
+      "/advertise",
+      "/brand-channel-guide",
+      "/businesses",
+      "/contact",
+      "/enquire",
+      "/install",
+      "/instructors",
+      "/live-shopping",
+      "/search",
+      "/shooting-sports",
+      "/social",
+      "/viewers",
+    ].includes(path) ||
+    /^\/(?:news|calendar|brands|legal|watch)(?:\/|$)/.test(path)
+  )
+    return true;
+  if (/^\/(?:businesses|instructors)\/[^/]+$/.test(path)) return path !== "/instructors/book";
+  if (/^\/live-shopping\/[^/]+$/.test(path)) return true;
+  if (/^\/shop\/collections\/[^/]+$/.test(path)) return true;
+  if (/^\/(?:shop|creators)(?:\/[^/]+)?$/.test(path)) {
+    return ![
+      "/shop/cart",
+      "/shop/checkout",
+      "/shop/orders",
+      "/shop/cms",
+      "/creators/sign-up",
+      "/creators/onboarding",
+    ].includes(path);
+  }
+  if (/^\/academy\/teach\/onboarding\/[a-z-]+$/.test(path)) return true;
+  return /^\/academy(?:$|\/(?:courses|upcoming)\/|\/(?:advanced-skills|firearms-101|gunsmith|skills-and-training|sport-shooting)$)/.test(
+    path,
+  );
+}
+
 /** Decrypted chats are on screen here. Session replay must never run on these pages. */
 export function privateConversationPage(path: string) {
   return /^\/social\/messages(?:\/|$)/.test(path);
+}
+
+export type OptionalRecordingConsent = "pending" | "granted" | "declined" | "withdrawn";
+
+/** Shared path exclusions used identically for replay initialization, route transitions, and teardown. */
+export function recordingBlockedPath(path: string): boolean {
+  const clean = path.split(/[?#]/, 1)[0] || "/";
+  return (
+    isPublicBrowsingPath(clean) ||
+    privateConversationPage(clean) ||
+    /^\/(?:invite|sign-up|sign-in|legal)(?:\/|$)/.test(clean) ||
+    /^\/account\/settings(?:\/|$)/.test(clean)
+  );
+}
+
+/** Optional session replay stays off pending explicit separate approval, independent of age or account terms. */
+export function replayAllowed(path: string, consent: OptionalRecordingConsent): boolean {
+  return consent === "granted" && !recordingBlockedPath(path);
 }
 
 const PROJECT_KEY = /^phc_[A-Za-z0-9]{8,200}$/;

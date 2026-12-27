@@ -170,6 +170,19 @@ async function sendIos(token: string, kind: string) {
   throw new Error(`ALERT_IOS_${response.status}`);
 }
 
+async function isAlertEligible(db: ReturnType<typeof getD1>, profile: string, kind: string) {
+  const row = await db
+    .prepare(
+      `SELECT 1 FROM social_profiles p
+       WHERE p.id=? AND p.status='active'
+         AND COALESCE(json_extract(p.settings_json,'$.notifications.'||?),1)<>0
+       LIMIT 1`,
+    )
+    .bind(profile, kind)
+    .first();
+  return Boolean(row);
+}
+
 async function deliver(profile: string, kind: string) {
   const ready = alertPlatforms();
   const db = getD1();
@@ -178,7 +191,7 @@ async function deliver(profile: string, kind: string) {
       await db
         .prepare(
           `SELECT a.id,a.platform,a.token FROM alert_phones a JOIN social_profiles p ON p.id=a.profile_id
- WHERE a.profile_id=? AND COALESCE(json_extract(p.settings_json,'$.notifications.'||?),1)<>0`,
+ WHERE a.profile_id=? AND p.status='active' AND COALESCE(json_extract(p.settings_json,'$.notifications.'||?),1)<>0`,
         )
         .bind(profile, kind)
         .all<Phone>()
@@ -188,6 +201,8 @@ async function deliver(profile: string, kind: string) {
       .filter((phone) => ready[phone.platform])
       .map(async (phone) => {
         try {
+          // Recheck active profile and notification opt-out immediately before external dispatch.
+          if (!(await isAlertEligible(db, profile, kind))) return;
           const gone = await (phone.platform === "ios" ? sendIos : sendAndroid)(phone.token, kind);
           if (gone) await db.prepare("DELETE FROM alert_phones WHERE id=?").bind(phone.id).run();
         } catch (error) {
