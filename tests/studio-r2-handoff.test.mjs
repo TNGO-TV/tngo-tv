@@ -1,4 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { readFile, cp, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import { publicWorker } from "./helpers/public-worker.mjs";
+import { isolatedTriggerIssuer, triggerFixtureLogin } from "./support/trigger-identity-fixture.mjs";
 import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { inspectPage, PLACEHOLDER_WORDS } from "../scripts/acceptance/rendered-pages-rules.mjs";
 import { triggerWorker } from "./helpers/trigger-worker.mjs";
@@ -109,6 +113,9 @@ async function setup(t) {
       },
     },
     BUCKET: {
+      async delete(k) {
+        saved.delete(k);
+      },
       async head(k) {
         return saved.get(k);
       },
@@ -240,11 +247,35 @@ test("interrupted D1 batch retries from retained archive without duplicating the
   };
   assert.equal((await send()).status, 503);
   assert.equal(saved.size, 1);
+  const [interrupted] = saved.keys();
   db.batch = batch;
   assert.equal((await send()).status, 201);
+  assert.deepEqual([...saved.keys()], [interrupted]);
+  assert.equal(
+    raw.prepare("SELECT count(*) AS n FROM media_assets WHERE status='handoff_retry'").get().n,
+    0,
+  );
   assert.equal((await send()).status, 200);
   assert.equal(
     raw.prepare("SELECT count(*) n FROM media_processing_jobs WHERE provider='mux'").get().n,
+    1,
+  );
+});
+test("a lost D1 acknowledgment never removes a committed archive", async (t) => {
+  const { db, send, saved, raw } = await setup(t);
+  const batch = db.batch;
+  db.batch = async (statements) => {
+    await batch(statements);
+    throw Error("synthetic lost response");
+  };
+  assert.equal((await send()).status, 200);
+  const committed = raw
+    .prepare("SELECT storage_key FROM media_uploads WHERE initiated_by=?")
+    .get("trigger:fixture");
+  assert.deepEqual([...saved.keys()], [committed.storage_key]);
+  assert.equal((await send()).status, 200);
+  assert.equal(
+    raw.prepare("SELECT count(*) AS n FROM media_processing_jobs WHERE provider='mux'").get().n,
     1,
   );
 });
@@ -420,4 +451,164 @@ test("published local film, channel artwork and event titles fill the public edi
     if (["/", "/watch", "/brands"].includes(route))
       assert.ok(images.length && images.every((w) => w > 0), route);
   }
+});
+
+// Use a disposable entry module around the unchanged built bundle. The R2 copy and
+// D1 batch are real. Withdraw on the storage boundary without timing sleeps.
+test("built Worker rolls back mid-copy withdrawal without orphaning R2 or damaging an authorized retry", async (t) => {
+  const root = await mkdtemp(resolve(tmpdir(), "handoff-race-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = resolve(root, "dist/server");
+  await cp("dist/server", dir, { recursive: true, filter: (path) => !path.endsWith(".map") });
+  for (const path of ["drizzle", "dist/client"])
+    await symlink(resolve(path), resolve(root, path), "dir");
+  const config = JSON.parse(await readFile(dir + "/wrangler.json", "utf8"));
+  await writeFile(
+    dir + "/race.js",
+    `
+import worker from "./${config.main}";
+export * from "./${config.main}";
+import { withEnv } from "cloudflare:workers";
+
+export default {
+  fetch(request, env, ctx) {
+    const mode = request.headers.get("x-withdraw");
+    if (mode !== "yes" && mode !== "race") return worker.fetch(request, env, ctx);
+    const bucket = new Proxy(env.BUCKET, {
+      get(target, key) {
+        if (key === "put") return async (...args) => {
+          await env.DB.prepare("UPDATE organization_memberships SET status='revoked' WHERE id='race-owner'").run();
+          const result = await target.put(...args);
+          if (mode === "race") await fetch("https://race.fixture.invalid/commit");
+          return result;
+        };
+        const value = target[key];
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+    });
+    const scoped = { ...env, BUCKET: bucket };
+    return withEnv(scoped, () => worker.fetch(request, scoped, ctx));
+  }
+};
+ `,
+  );
+  await writeFile(dir + "/wrangler.json", JSON.stringify({ ...config, main: "race.js" }));
+  const subject = "fixture_owner";
+  const second = "fixture_backup";
+  const issuer = isolatedTriggerIssuer([subject, second]);
+  let commitOther;
+  const runtime = await publicWorker(
+    t,
+    {
+      ...issuer.bindings,
+      TRIGGER_OWNER_SUBJECTS: subject + "," + second,
+      TNGO_MEDIA_SOURCE_SIGNING_SECRET: secret,
+    },
+    root,
+    (request) =>
+      request.url === "https://race.fixture.invalid/commit" ? commitOther() : issuer.fetch(request),
+    {
+      exports: { TriggerAuthState: { type: "durable-object", storage: "sqlite" } },
+      env: {
+        TRIGGER_AUTH_STATE: { type: "durable-object", worker: "", exportName: "TriggerAuthState" },
+        TNGO_STUDIO_EXPORTS: { type: "r2", name: "studio-exports" },
+      },
+    },
+  );
+  const db = await runtime.getD1Database("DB");
+  await db
+    .prepare(
+      "INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status) VALUES('race-owner','org_tngo','owner@fixture.test',?,'owner','active')",
+    )
+    .bind("trigger:" + subject)
+    .run();
+  const channelId = await db.prepare("SELECT id FROM channels WHERE slug='pof-usa'").first("id");
+  const other = await db.prepare("SELECT id FROM channels WHERE slug='hardy-rifles'").first("id");
+  const source = await runtime.getR2Bucket("TNGO_STUDIO_EXPORTS"),
+    archive = await runtime.getR2Bucket("BUCKET");
+  const core = exportFilm(channelId),
+    manifestKey = base + ".handoff.json";
+  await source.put(core.r2_video_key, video);
+  await source.put(core.captions_srt_key, subtitle);
+  await source.put(manifestKey, JSON.stringify(signed(core)));
+  const dispatch = async (req) =>
+    runtime.dispatchFetch(req.url, {
+      method: req.method,
+      redirect: "manual",
+      headers: Object.fromEntries(req.headers),
+      ...(req.body ? { body: await req.arrayBuffer() } : {}),
+    });
+  const { cookie } = await triggerFixtureLogin(dispatch, issuer, subject);
+  const origin = "https://tngo.tv";
+  const post = (id = channelId, withdraw = "no", session = cookie) =>
+    dispatch(
+      new Request(origin + "/api/brand-studio/handoff", {
+        method: "POST",
+        headers: {
+          origin,
+          cookie: session,
+          "content-type": "application/json",
+          "x-withdraw": withdraw,
+        },
+        body: JSON.stringify({ channelId: id, manifestKey }),
+      }),
+    );
+  const counts = () =>
+    db
+      .prepare(
+        "SELECT (SELECT count(*) FROM media_assets) AS assets,(SELECT count(*) FROM media_uploads) AS uploads,(SELECT count(*) FROM official_channel_media) AS films,(SELECT count(*) FROM studio_media_captions) AS captions,(SELECT count(*) FROM media_processing_jobs) AS jobs",
+      )
+      .first();
+  const before = await counts();
+  const rejected = await post(channelId, "yes");
+  assert.equal(
+    await db
+      .prepare("SELECT status FROM organization_memberships WHERE id='race-owner'")
+      .first("status"),
+    "revoked",
+  );
+  assert.deepEqual(await counts(), before);
+  assert.equal((await archive.list()).objects.length, 0);
+  assert.equal(rejected.status, 403);
+  assert.equal((await post()).status, 403);
+  await db
+    .prepare("UPDATE organization_memberships SET status='active' WHERE id='race-owner'")
+    .run();
+  assert.equal((await post(other)).status, 403);
+  // Pause a second withdrawn upload after its real put. Commit an authorized
+  // delivery before the loser reaches D1, then verify exactly which key survived.
+  await db
+    .prepare(
+      "INSERT INTO organization_memberships(id,organization_id,user_email,account_user_id,role,status) VALUES('race-backup','org_tngo','backup@fixture.test',?,'owner','active')",
+    )
+    .bind("trigger:" + second)
+    .run();
+  const backup = await triggerFixtureLogin(dispatch, issuer, second);
+  let winnerStatus;
+  commitOther = async () => {
+    const winner = await post(channelId, "no", backup.cookie);
+    winnerStatus = winner.status;
+    await winner.arrayBuffer();
+    return new Response(null, { status: 204 });
+  };
+  const raced = await post(channelId, "race");
+  assert.equal(winnerStatus, 201);
+  assert.equal(raced.status, 403);
+  assert.equal((await post()).status, 403);
+  assert.equal((await post(channelId, "no", backup.cookie)).status, 200);
+  await db
+    .prepare("UPDATE organization_memberships SET status='active' WHERE id='race-owner'")
+    .run();
+  assert.equal((await post()).status, 200);
+  const objects = (await archive.list()).objects;
+  assert.equal(objects.length, 1);
+  const winnerKey = await db
+    .prepare("SELECT storage_key FROM media_uploads WHERE initiated_by=?")
+    .bind("trigger:" + second)
+    .first("storage_key");
+  assert.equal(objects[0].key, winnerKey);
+  assert.equal(digest(new Uint8Array(await (await archive.get(winnerKey)).arrayBuffer())), sha256);
+  assert.equal((await post(other)).status, 403);
+  const after = await counts();
+  for (const key of Object.keys(before)) assert.equal(after[key], before[key] + 1);
 });

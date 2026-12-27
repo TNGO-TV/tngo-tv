@@ -13,6 +13,15 @@ import { handoffCaptions } from "./studio-captions";
 import { logError } from "./log";
 import { wroteRow } from "./d1-changes";
 
+// Used both for fresh primary reads and inside D1 writes. All five values
+// (channel, role, subject, role, subject) are bound by the server.
+const authority = `FROM channel_studio_workspaces w
+ JOIN channels c ON c.id=w.channel_id AND c.organization_id=w.organization_id
+ WHERE w.organization_id='org_tngo' AND w.channel_id=? AND w.status='active'
+ AND c.verification_status='verified' AND c.publishing_status='active'
+ AND ((?='owner' AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=w.organization_id AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner')))
+ OR (?='brand_editor' AND EXISTS(SELECT 1 FROM channel_memberships WHERE organization_id=w.organization_id AND channel_id=w.channel_id AND account_user_id=? AND status='active' AND role='brand_editor')))`;
+
 const keyPattern = /^p\/([a-f0-9]{20})\/films\/([a-f0-9]{20})\.handoff\.json$/;
 const hex = /^[0-9a-f]{64}$/;
 const fields =
@@ -163,7 +172,7 @@ async function readText(bucket: R2Bucket, key: string, limit: number) {
 
 // Hash before writing. R2 checks the digest again during the conditional copy.
 // A failed D1 batch can resume from this immutable, content-bound archive.
-async function retain(source: R2Bucket, film: ExportFilm, asset: string, key: string) {
+async function verifyVideo(source: R2Bucket, film: ExportFilm) {
   const video = await source.get(film.base + ".mp4");
   if (!video || video.size !== film.bytes || (film.etag !== null && film.etag !== video.etag))
     invalid();
@@ -188,10 +197,21 @@ async function retain(source: R2Bucket, film: ExportFilm, asset: string, key: st
     new TextDecoder().decode(header.slice(4, 8)) !== "ftyp"
   )
     invalid();
+  return video.etag;
+}
+
+async function retain(
+  source: R2Bucket,
+  film: ExportFilm,
+  asset: string,
+  key: string,
+  etag: string,
+) {
+  const size = film.bytes;
   const bucket = env.BUCKET;
   let archive = await bucket.head(key);
   if (!archive) {
-    const copy = await source.get(film.base + ".mp4", { onlyIf: { etagMatches: video.etag } });
+    const copy = await source.get(film.base + ".mp4", { onlyIf: { etagMatches: etag } });
     if (!copy || !("body" in copy) || copy.size !== size) invalid();
     archive =
       (await bucket.put(key, copy.body, {
@@ -227,7 +247,7 @@ async function ingest(
   const asset = "asset_" + id,
     media = "media_" + id,
     upload = "upload_" + id;
-  const key = "private/studio/" + asset + "/" + film.sha + ".mp4";
+
   const caption = film.captionKey
     ? await handoffCaptions(
         await readText(source, film.captionKey, 48 * 1024),
@@ -245,8 +265,18 @@ async function ingest(
       caption?.vttSha256,
     ]),
   );
+  // Every authorization decision after streaming must hit the primary. A session's
+  // subsequent reads may be served by a replica behind a concurrent withdrawal.
+  const primary = () => getD1().withSession("first-primary");
+  const scope = [channel.id, channel.role, actor, channel.role, actor];
+  async function authorized() {
+    return !!(await primary()
+      .prepare(`SELECT 1 ${authority}`)
+      .bind(...scope)
+      .first());
+  }
   async function receipt() {
-    const prior = await db
+    const prior = await primary()
       .prepare(
         `SELECT u.initiation_request_sha256 AS fingerprint FROM media_uploads u
  JOIN official_channel_media m ON m.id=u.target_media_id AND m.archive_asset_id=u.asset_id AND m.channel_id=u.channel_id AND m.organization_id=u.organization_id
@@ -263,33 +293,46 @@ async function ingest(
       { mediaId: media, assetId: asset, replayed: status === 200 },
       { status, headers: { "cache-control": "private, no-store" } },
     );
-  if (await receipt()) return respond(200);
-  const etag = await retain(source, film, asset, key);
+  if (await receipt()) {
+    if (!(await authorized())) invalid(403);
+    return respond(200);
+  }
+  const sourceEtag = await verifyVideo(source, film);
+  if (!(await authorized())) invalid(403);
+  // A retry may atomically claim a previous interrupted copy. Other deliveries
+  // always write distinct keys, even for two sessions of the same account.
+  const retryId = "handoff_retry_" + (await sha256Hex(JSON.stringify([id, actor, fingerprint])));
+  const prefix = "private/studio/" + asset + "/" + film.sha + "/";
+  const retry = await db
+    .prepare(
+      `DELETE FROM media_assets WHERE id=? AND organization_id='org_tngo'
+ AND kind='video_master' AND status='handoff_retry' AND created_by=? AND sha256=?
+ AND instr(storage_key,?)=1 AND EXISTS(SELECT 1 ${authority}) RETURNING storage_key AS storageKey`,
+    )
+    .bind(retryId, actor, film.sha, prefix, ...scope)
+    .first<{ storageKey: string }>();
+  const key = retry?.storageKey ?? prefix + crypto.randomUUID() + ".mp4";
+  if (!key.startsWith(prefix)) invalid(409);
+  let etag: string;
+  try {
+    etag = await retain(source, film, asset, key, sourceEtag);
+  } catch (error) {
+    await env.BUCKET.delete(key);
+    if (!(await authorized())) invalid(403);
+    throw error;
+  }
   const now = new Date().toISOString(),
     name = film.film + ".mp4";
+  // The scalar subquery returns NULL on withdrawal. The NOT NULL asset primary
+  // key then aborts the entire batch before any dependent insert can run.
   const statements = [
     db
       .prepare(
         `INSERT INTO media_assets(id,organization_id,kind,status,archive_provider,video_provider,stream_access_policy,storage_key,filename,mime_type,byte_size,created_by,created_at,updated_at)
- SELECT ?,'org_tngo','video_master','archive_validated','r2_owned','mux','signed_required',?,?,'video/mp4',?,?,?,?
- FROM channel_studio_workspaces w WHERE w.organization_id='org_tngo' AND w.channel_id=? AND w.status='active' AND
- ((?='owner' AND EXISTS(SELECT 1 FROM organization_memberships WHERE organization_id=w.organization_id AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner')))
- OR (?='brand_editor' AND EXISTS(SELECT 1 FROM channel_memberships WHERE organization_id=w.organization_id AND channel_id=w.channel_id AND account_user_id=? AND status='active' AND role='brand_editor')))`,
+ VALUES((SELECT ? ${authority}),
+ 'org_tngo','video_master','archive_validated','r2_owned','mux','signed_required',?,?,'video/mp4',?,?,?,?)`,
       )
-      .bind(
-        asset,
-        key,
-        name,
-        film.bytes,
-        actor,
-        now,
-        now,
-        channel.id,
-        channel.role,
-        actor,
-        channel.role,
-        actor,
-      ),
+      .bind(asset, ...scope, key, name, film.bytes, actor, now, now),
     db
       .prepare(
         `INSERT INTO official_channel_media(id,organization_id,channel_id,title,description,media_kind,mime_type,source_provider,source_file_id,source_path,inclusion_status,release_status,automatic_publish,automatic_syndication,created_at,updated_at)
@@ -369,7 +412,36 @@ async function ingest(
     const results = await db.batch(statements);
     if (!results.every(wroteRow)) invalid(409);
   } catch (error) {
-    // A concurrent delivery may have committed while the archive was being verified.
+    // A lost batch acknowledgement is not evidence of rollback. Never delete
+    // a committed key, including one that won on another request.
+    const committed = () =>
+      primary()
+        .prepare(
+          "SELECT storage_key AS storageKey FROM media_assets WHERE id=? AND organization_id='org_tngo'",
+        )
+        .bind(asset)
+        .first<{ storageKey: string }>();
+    const winner = await committed();
+    const allowed = await authorized();
+    if (winner?.storageKey !== key) {
+      let retained = false;
+      if (!winner && allowed) {
+        // Preserve a verified copy only for an authorized interrupted delivery.
+        // Claiming it on retry is single-use and cannot expose a published asset.
+        const saved = await db
+          .prepare(
+            `INSERT INTO media_assets(id,organization_id,kind,status,archive_provider,storage_key,filename,mime_type,byte_size,sha256,created_by)
+ SELECT ?,'org_tngo','video_master','handoff_retry','r2_owned',?,?,'video/mp4',?,?,?
+ WHERE NOT EXISTS(SELECT 1 FROM media_assets WHERE id=?) AND EXISTS(SELECT 1 ${authority}) ON CONFLICT(id) DO NOTHING`,
+          )
+          .bind(retryId, key, name, film.bytes, film.sha, actor, asset, ...scope)
+          .run();
+        retained = wroteRow(saved);
+      }
+      if (!retained && (winner || (await committed())?.storageKey !== key))
+        await env.BUCKET.delete(key);
+    }
+    if (!allowed) invalid(403);
     if (await receipt()) return respond(200);
     throw error;
   }
