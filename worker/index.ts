@@ -1,3 +1,4 @@
+import { publicCatalogURL } from "../lib/server/edge-cache";
 import { logError } from "../lib/server/log";
 import { appLinkResponse } from "../lib/domain/app-links";
 import {
@@ -12,6 +13,8 @@ import {
   type PageMeasure,
   anonymousPageRequest,
   cachedPublicPage,
+  publicPageRevision,
+  publicPageKey,
   isPublicPageRequest,
 } from "./public-page-cache";
 import { cachedPublicData, publicDataRequest } from "./public-data-cache";
@@ -100,8 +103,143 @@ function publicPageTiming() {
   };
 }
 
+const PUBLIC_POLICY = "public, s-maxage=30, stale-while-revalidate=120";
+// Keep only the publication version locally. Storing revision markers in caches.default
+// would write even when a later render sets a session cookie or returns an error.
+const mediaRevisions = new Map<string, { at: number; version: string }>();
+async function mediaRevision(request: Request, db: D1Database, measure: PageMeasure) {
+  const url = new URL(request.url);
+  const key = url.origin + "/" + url.pathname.split("/")[1];
+  const now = Date.now();
+  const prior = mediaRevisions.get(key);
+  const remember = url.origin === "https://tngo.tv" && typeof db?.withSession === "function";
+  if (remember && prior && now >= prior.at && now - prior.at < PUBLIC_REVISION_TTL_MS)
+    return prior.version;
+  const version = await measure("revision", () => publicPageRevision(request, db));
+  if (remember) mediaRevisions.set(key, { at: now, version });
+  return version;
+}
+const CATALOG = "/api/v1/catalog/home";
+function mediaURL(request: Request, url: URL) {
+  if (!["GET", "HEAD"].includes(request.method) || url.protocol !== "https:") return null;
+  const h = request.headers;
+  if (h.has("host") && h.get("host") !== url.host) return null;
+  if (h.has("accept-language") && !/^en(?:-US)?(?:,en;q=0\.9)?$/i.test(h.get("accept-language")!))
+    return null;
+  if (h.has("sec-ch-ua-mobile") && !/^\?[01]$/.test(h.get("sec-ch-ua-mobile")!)) return null;
+  for (const name of h.keys()) {
+    if (/^(?:cookie|authorization|proxy-authorization|origin|range|rsc|forwarded)$/.test(name))
+      return null;
+    if (/^(?:if-|cf-access-|oai-|next-|x-(?!forwarded-for$|forwarded-proto$|real-ip$))/.test(name))
+      return null;
+  }
+  if (url.pathname === CATALOG) return publicCatalogURL(request);
+  const accept = h.get("accept") ?? "*/*";
+  if ((!accept.includes("text/html") && accept !== "*/*") || accept.includes("text/x-component"))
+    return null;
+  for (const key of url.searchParams.keys())
+    if (!/^(utm_(source|medium|campaign|term|content)|gclid|fbclid)$/.test(key)) return null;
+  return new URL(url.pathname, url.origin);
+}
+function storableMedia(response: Response, api: boolean) {
+  const h = response.headers;
+  const mime = h.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (
+    response.status !== 200 ||
+    mime !== (api ? "application/json" : "text/html") ||
+    h.has("set-cookie") ||
+    h.has("content-range") ||
+    h.has("x-tngo-csrf-token") ||
+    h.has("content-security-policy")
+  )
+    return false;
+  if (
+    [
+      "cache-control",
+      "cdn-cache-control",
+      "cloudflare-cdn-cache-control",
+      "surrogate-control",
+    ].some((name) => /private|no-store|no-cache/i.test(h.get(name) ?? ""))
+  )
+    return false;
+  return (h.get("vary") ?? "")
+    .split(",")
+    .every((value) => MEDIA_VARIANTS.has(value.trim().toLowerCase()));
+}
+const MEDIA_VARIANTS = new Set([
+  "",
+  "cookie",
+  "authorization",
+  "accept",
+  "accept-encoding",
+  "accept-language",
+  "user-agent",
+  "sec-ch-ua-mobile",
+  "rsc",
+  "next-url",
+  "x-vinext-interception-context",
+  "x-vinext-mounted-slots",
+  "x-vinext-rsc-render-mode",
+  "next-router-state-tree",
+  "next-router-prefetch",
+  "next-router-segment-prefetch",
+]);
+function varyMedia(headers: Headers, names: string[]) {
+  const vary = new Set(
+    (headers.get("vary") ?? "").split(",").map((value) => value.trim().toLowerCase()),
+  );
+  for (const name of names) if (!vary.has(name.toLowerCase())) headers.append("vary", name);
+}
+async function mediaResponse(
+  request: Request,
+  url: URL,
+  cache: Cache,
+  build: string,
+  db: D1Database,
+  render: (normalized?: URL) => Promise<Response>,
+  waitUntil: (p: Promise<unknown>) => void,
+  measure: PageMeasure,
+) {
+  const api = url.pathname === CATALOG;
+  const normalized = mediaURL(request, url);
+  const deliver = (response: Response, state?: "hit" | "miss") => {
+    const headers = new Headers(response.headers);
+    varyMedia(headers, ["Cookie", "Authorization", "Accept-Language"]);
+    if (!api) varyMedia(headers, ["User-Agent", "Sec-CH-UA-Mobile"]);
+    headers.set("cache-control", state ? PUBLIC_POLICY : "private, no-store");
+    if (state) headers.set("x-tngo-edge", state);
+    else headers.delete("x-tngo-edge");
+    return new Response(request.method === "HEAD" ? null : response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  };
+  if (!normalized) return deliver(await measure("render", render));
+  const clean = new Request(normalized, { headers: request.headers });
+  let key: Request;
+  try {
+    const revision = await mediaRevision(clean, db, measure);
+    key = new Request(publicPageKey(clean, build + "-public-v2", revision).url);
+    const hit = await measure("edge", () => cache.match(key));
+    if (hit && storableMedia(hit, api)) return deliver(hit, "hit");
+  } catch {
+    return deliver(await measure("render", render));
+  }
+  // The renderer must never reflect stripped tracking values into a shared copy.
+  const result = await measure("render", () => render(normalized));
+  if (!storableMedia(result, api)) return deliver(result);
+  const response = deliver(result, "miss");
+  if (request.method === "GET") {
+    const copy = response.clone();
+    waitUntil(cache.put(key, copy).catch(() => undefined));
+  }
+  return response;
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const original = request;
     request = stripIdentityHeaders(request);
     const url = new URL(request.url);
     const appLinks = appLinkResponse(request);
@@ -177,7 +315,7 @@ const worker = {
         : (caches as CacheStorage & { default?: Cache }).default;
     const build = typeof __TNGO_BRANDS_BUILD__ === "string" ? __TNGO_BRANDS_BUILD__ : "development";
     const cacheBuild = build + "-nonce-v1";
-    const render = async () => {
+    const render = async (normalized?: URL) => {
       // Only the renderer receives this nonce. Replace client CSP and nonce headers before vinext reads them.
       const page = !url.pathname.startsWith("/api/") && !url.pathname.startsWith("/_");
       const nonce = page
@@ -193,7 +331,13 @@ const worker = {
         incoming.delete("content-security-policy-report-only");
         incoming.set("x-tngo-render-nonce", nonce);
       }
-      const renderRequest = new Request(request, { headers: incoming });
+      const renderRequest = normalized
+        ? new Request(normalized, {
+            method: request.method,
+            headers: incoming,
+            signal: request.signal,
+          })
+        : new Request(request, { headers: incoming });
       const response = await withPageRecovery(renderRequest, () =>
         handleCustomerAuthentication(renderRequest, env, async () => {
           // An address outside the route map (or the not-found page itself) gets the designed
@@ -272,29 +416,44 @@ const worker = {
     const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
     // Filtered Watch queries retain their existing separate cache policy.
     const timing = publicPage ? publicPageTiming() : undefined;
+    const media =
+      url.pathname === "/" ||
+      /^\/brands(?:\/[a-z0-9-]+)?$/.test(url.pathname) ||
+      url.pathname === CATALOG;
     const response = embedOrigin
       ? await embedRequest.run({ client: embedFor! }, render)
-      : publicDataRequest(request) && (!PAYWALL_ENFORCED || requiredLevel() === "visitor")
-        ? await cachedPublicData(request, cache, cacheBuild, render, waitUntil)
-        : !publicPage || privatePage()
-          ? timing
-            ? await timing.measure("render", render)
-            : await render()
-          : cache && url.pathname === "/watch" && url.search
-            ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
-            : await cachedPublicPage(
-                request,
-                cache,
-                cacheBuild,
-                render,
-                waitUntil,
-                Date.now(),
-                env.DB,
-                typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
-                  ? PUBLIC_REVISION_TTL_MS
-                  : 0,
-                timing?.measure,
-              );
+      : media && cache && !privatePage()
+        ? await mediaResponse(
+            original,
+            url,
+            cache,
+            cacheBuild,
+            env.DB,
+            render,
+            waitUntil,
+            timing?.measure ?? ((_stage, run) => run()),
+          )
+        : publicDataRequest(request) && (!PAYWALL_ENFORCED || requiredLevel() === "visitor")
+          ? await cachedPublicData(request, cache, cacheBuild, render, waitUntil)
+          : !publicPage || privatePage()
+            ? timing
+              ? await timing.measure("render", render)
+              : await render()
+            : cache && url.pathname === "/watch" && url.search
+              ? await cachedWatch(request, env.DB, cache, render, cacheBuild, timing?.measure)
+              : await cachedPublicPage(
+                  request,
+                  cache,
+                  cacheBuild,
+                  render,
+                  waitUntil,
+                  Date.now(),
+                  env.DB,
+                  typeof (env.DB as Partial<D1Database> | undefined)?.withSession === "function"
+                    ? PUBLIC_REVISION_TTL_MS
+                    : 0,
+                  timing?.measure,
+                );
     const headers = new Headers(response.headers);
     const contentType = headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (
@@ -302,6 +461,10 @@ const worker = {
       privatePage()
     )
       headers.set("cache-control", "private, no-store");
+    if (media) {
+      varyMedia(headers, ["Cookie", "Authorization"]);
+      if (!headers.has("x-tngo-edge") || !cache) headers.set("cache-control", "private, no-store");
+    }
     if (timing) headers.set("server-timing", timing.header());
     if (!indexablePublicRequest(url.hostname, url.pathname, env.TNGO_PUBLIC_INDEXING_ENABLED))
       headers.set("x-robots-tag", "noindex, nofollow, noarchive, noimageindex");
@@ -315,7 +478,8 @@ const worker = {
       statusText: response.statusText,
       headers,
     });
-    return personalize ? personalize(delivery) : delivery;
+    const result = personalize ? personalize(delivery) : delivery;
+    return media && result.ok && request.method === "HEAD" ? new Response(null, result) : result;
   },
 
   /** Scheduled cron handler: scheduled news publish, media recovery, account purge, and H5P draft cleanup. */
