@@ -174,12 +174,18 @@ export function verifiedTriggerDeletion(value: unknown, accountUserId: string) {
     !["deleted", "already_deleted"].includes(String(value.steps.identity))
   )
     invalid();
+  const rawSessions = value.steps.sessions;
+  if (rawSessions !== undefined && !["revoked", "already_revoked"].includes(String(rawSessions)))
+    invalid();
   return {
     deleted: true as const,
     userId: accountUserId,
     steps: {
       vault: value.steps.vault as "purged" | "not_applicable",
       identity: value.steps.identity as "deleted" | "already_deleted",
+      ...(rawSessions !== undefined
+        ? { sessions: rawSessions as "revoked" | "already_revoked" }
+        : {}),
     },
   };
 }

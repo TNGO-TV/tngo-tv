@@ -135,7 +135,15 @@ test("documented Tank failure and malformed success never acknowledge deletion o
     f.setReply(() => Response.json(body, { status }));
     const r = await f.deletion.POST(request("/api/account/delete", "POST", { confirm: "DELETE" }));
     assert.equal(r.status, status === 200 ? 503 : status);
-    assert.equal(f.raw.prepare("SELECT count(*) n FROM account_deletions").get().n, 0);
+    const pending = f.raw
+      .prepare(
+        "SELECT account_user_id, clerk_deleted_at, purged_at, last_stage FROM account_deletions WHERE account_user_id=?",
+      )
+      .get(accountUserId);
+    assert.equal(pending?.account_user_id, accountUserId);
+    assert.equal(pending?.clerk_deleted_at, null);
+    assert.equal(pending?.purged_at, null);
+    assert.equal(pending?.last_stage, "intent_pending");
     assert.equal(
       f.raw.prepare("SELECT count(*) n FROM account_erasure_acknowledgements").get().n,
       0,

@@ -331,22 +331,45 @@ const worker = {
         .then(({ recoverMediaJobs }) => recoverMediaJobs(env.DB, "cron:media-recovery"))
         .catch((error) => logError("cron.recoverMediaJobs", error)),
     );
-    if (env.TRIGGER_ACCOUNT_ADMIN) {
-      ctx.waitUntil(
-        Promise.all([
-          import("../lib/server/trigger-web-auth"),
-          import("../lib/server/account-deletion"),
-        ])
-          .then(([{ completeTriggerAccountErasure }, { runAccountPurgeBatch }]) =>
-            runAccountPurgeBatch(env.DB, (id) => completeTriggerAccountErasure(env, id)),
-          )
-          .catch(() => logError("cron.runAccountPurgeBatch", new Error("Identity purge pending"))),
-      );
-    }
+    ctx.waitUntil(
+      Promise.all([
+        import("../lib/server/trigger-web-auth"),
+        import("../lib/server/account-deletion"),
+        import("../lib/server/account-redaction"),
+      ])
+        .then(
+          ([
+            { completeTriggerAccountErasure },
+            { runAccountPurgeBatch },
+            { createExternalErasureHooks },
+          ]) => {
+            const hooks = createExternalErasureHooks(
+              env as unknown as {
+                BUCKET?: Pick<R2Bucket, "delete">;
+                TNGO_EXTERNAL_ERASURE_ADAPTER?: Fetcher;
+              },
+            );
+            const issuerAdapter = env.TRIGGER_ACCOUNT_ADMIN
+              ? (id: string) => completeTriggerAccountErasure(env, id)
+              : null;
+            return runAccountPurgeBatch(env.DB, issuerAdapter, undefined, hooks);
+          },
+        )
+        .catch(() => logError("cron.runAccountPurgeBatch", new Error("Identity purge pending"))),
+    );
     ctx.waitUntil(
       import("../lib/server/academy-h5p-lifecycle")
         .then(({ collectH5pDrafts }) => collectH5pDrafts(env.DB, env.BUCKET))
         .catch((error) => logError("cron.collectH5pDrafts", error)),
+    );
+    ctx.waitUntil(
+      import("../lib/server/academy-instructor-applications")
+        .then(({ collectAbandonedApplicationUploads }) =>
+          env.BUCKET && typeof env.DB?.prepare === "function"
+            ? collectAbandonedApplicationUploads(env.DB, env.BUCKET)
+            : 0,
+        )
+        .catch((error) => logError("cron.collectAbandonedApplicationUploads", error)),
     );
   },
 };

@@ -269,3 +269,29 @@ export async function saveNewsletterPreference(
     throw new NewsletterPreferenceError("SAVE_FAILED", 503);
   }
 }
+
+/** Records whether a newsletter preference row has been forwarded to an external CRM provider. */
+export async function markNewsletterProviderLinkStatus(
+  accountUserId: string,
+  linkStatus: "local_only" | "linked" | "erased" | "pending_review",
+  database: Database = getD1().withSession("first-primary"),
+) {
+  try {
+    await database
+      .prepare(
+        `UPDATE newsletter_preferences
+         SET provider_link_status = CASE
+           WHEN provider_link_status = 'linked' AND ? = 'pending_review' THEN 'linked'
+           ELSE ?
+         END
+         WHERE organization_id='org_tngo' AND account_user_id=?`,
+      )
+      .bind(linkStatus, linkStatus, accountUserId)
+      .run();
+  } catch (error) {
+    // Non-blocking: older minimal test tables without provider_link_status stay compatible.
+    if (!/no such column:\s*provider_link_status/i.test(String(error))) {
+      logError("public.newsletter.link_status", error);
+    }
+  }
+}
