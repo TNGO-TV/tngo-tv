@@ -1,3 +1,4 @@
+import { broadcastHls } from "../../app/live/broadcast";
 import type { ChannelFilm, ChannelProduct } from "../domain/live-shopping";
 import { logError } from "./log";
 import { listPublicWatchFilms } from "./public-watch-film";
@@ -116,4 +117,39 @@ export async function liveShoppingFilms(): Promise<ChannelFilm[]> {
   const place = (film: ChannelFilm) =>
     film.product ? PRODUCTS.findIndex((product) => product.filmId === film.id) : PRODUCTS.length;
   return channel.sort((a, b) => place(a) - place(b)).slice(0, 8);
+}
+
+/** Resolve an editorially selected public broadcast before opening its room.
+ * The room snapshot itself has no tenant field. Never authorize from a snapshot. */
+export async function publicBroadcast(showId: string, read: typeof fetch = fetch) {
+  if (typeof showId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(showId)) return null;
+  const tenant_id = "tngo-official";
+  try {
+    const response = await read(
+      "https://zinzan.tervory.com/v1/zinzan/live/shows?tenant_id=tngo-official",
+      {
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout(2000),
+      },
+    );
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    if (!body || typeof body !== "object" || !("shows" in body) || !Array.isArray(body.shows))
+      return null;
+    const matches = body.shows.filter((row) => row?.show_id === showId);
+    const [show] = matches;
+    if (
+      matches.length !== 1 ||
+      show.tenant_id !== tenant_id ||
+      show.status !== "live" ||
+      !broadcastHls(show.stream_hls)
+    )
+      return null;
+    return { show_id: showId, tenant_id };
+  } catch (error) {
+    logError("broadcast.catalogue", error);
+    return null;
+  }
 }
