@@ -1163,6 +1163,13 @@
       "when": 1798300000000,
       "tag": "0256_scale_progress_and_captions",
       "breakpoints": true
+    },
+    {
+      "idx": 166,
+      "version": "6",
+      "when": 1798383600000,
+      "tag": "0257_remove_zinzan_brand_channel",
+      "breakpoints": true
     }
   ]
 }

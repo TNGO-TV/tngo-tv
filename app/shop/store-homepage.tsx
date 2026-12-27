@@ -16,7 +16,7 @@ import type { ChannelFilm } from "../../lib/domain/live-shopping";
 import type { PublicHotspotScene } from "../../lib/domain/shop-hotspots";
 import { ShopHotspots } from "../components/shop-hotspots";
 import { CardRow } from "../ui/card-row";
-import { Photo, PhotoHero, type PagePhoto } from "../ui/photo-page";
+import { Photo, type PagePhoto } from "../ui/photo-page";
 import "./storefront.css";
 import "./store-luxury.css";
 
@@ -235,7 +235,7 @@ export function StoreHomepage({
         </div>
       ) : null}
 
-      {/* 2. FLAGSHIP LUXURY HERO */}
+      {/* 2. STORE NAVIGATION & COMPACT EDITORIAL HERO */}
       <header className="sfLux-hero">
         <div className="tv-container">
           <div className="sfLux-nav">
@@ -247,14 +247,14 @@ export function StoreHomepage({
               <a href="#departments" className="hover:underline">
                 Departments
               </a>
+              <Link prefetch={false} href="/live-shopping" className="hover:underline">
+                Live Shopping
+              </Link>
               <Link href="/shop/collections/tngo-collabs" className="hover:underline">
                 TNGO Collabs
               </Link>
               <Link href="/shop/dealers" className="hover:underline">
-                Find a dealer
-              </Link>
-              <Link href="/shop/ffl-guide" className="sfLux-navGuide hover:underline">
-                How buying works
+                Find an FFL
               </Link>
             </nav>
             <div className="sfLux-accountLinks">
@@ -268,40 +268,66 @@ export function StoreHomepage({
           </div>
         </div>
       </header>
-      <PhotoHero
-        title={cms.hero.headline}
-        lede={cms.hero.subheadline}
-        media={
-          cms.hero.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cms.hero.imageUrl} alt={cms.hero.imageAlt} fetchPriority="high" />
-          ) : (
-            <Photo photo={HERO_PHOTO} sizes="100vw" eager />
-          )
-        }
-        before={
-          cms.hero.badgeText || cms.hero.kicker ? (
-            <div className="sfLux-heroTop">
-              {cms.hero.badgeText ? (
-                <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
+
+      <section className="sfLux-editorialHero" aria-labelledby="shop-hero-heading">
+        <div className="tv-container">
+          <div className="sfLux-editorialGrid">
+            <div className="sfLux-editorialCopy">
+              {cms.hero.badgeText || cms.hero.kicker ? (
+                <div className="sfLux-heroTop">
+                  {cms.hero.badgeText ? (
+                    <span className="sfLux-heroBadge">{cms.hero.badgeText}</span>
+                  ) : null}
+                  {cms.hero.kicker ? <strong>{cms.hero.kicker}</strong> : null}
+                </div>
               ) : null}
-              {cms.hero.kicker ? <strong>{cms.hero.kicker}</strong> : null}
+              <h1 id="shop-hero-heading">{cms.hero.headline}</h1>
+              <p className="sfLux-editorialLede">{cms.hero.subheadline}</p>
+
+              <form action="/shop#catalogue" method="get" className="sfLux-heroSearch">
+                <label htmlFor="shop-hero-search" className="sr-only">
+                  Search rifles, optics, suppressors, and accessories
+                </label>
+                <input
+                  id="shop-hero-search"
+                  type="search"
+                  name="q"
+                  defaultValue={query}
+                  placeholder="Search rifles, optics, suppressors, accessories…"
+                  className="sfLux-heroSearchInput"
+                />
+                <button type="submit" className="sfLux-heroSearchBtn">
+                  Search
+                </button>
+              </form>
+
+              <div className="sfLux-editorialActions">
+                <Link
+                  href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")}
+                  className="tv-btn-lime"
+                >
+                  {cms.hero.primaryCtaLabel}
+                </Link>
+                <Link prefetch={false} href="/live-shopping" className="sfLux-heroBtnGhost">
+                  Live Shopping
+                </Link>
+                <Link href="/shop/ffl-guide" className="sfLux-heroTextLink">
+                  How FFL transfer works
+                </Link>
+              </div>
             </div>
-          ) : null
-        }
-      >
-        <Link href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")} className="tv-btn-lime">
-          {cms.hero.primaryCtaLabel}
-        </Link>
-        {cms.hero.secondaryCtaLabel ? (
-          <Link
-            href={safeStoreHref(cms.hero.secondaryCtaHref, "/shop/collections/tngo-collabs")}
-            className="tv-btn-ghost photoHeroSecond"
-          >
-            {cms.hero.secondaryCtaLabel}
-          </Link>
-        ) : null}
-      </PhotoHero>
+
+            <div className="sfLux-editorialMedia">
+              {cms.hero.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cms.hero.imageUrl} alt={cms.hero.imageAlt} fetchPriority="high" />
+              ) : (
+                <Photo photo={HERO_PHOTO} sizes="(min-width: 960px) 46vw, 100vw" eager />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 3. SHOP BY DEPARTMENT */}
       {enabledDepartments.length > 0 ? (
@@ -408,36 +434,38 @@ export function StoreHomepage({
         </section>
       ) : null}
 
-      {/* 5. TNGO COLLABS EDITORIAL SPOTLIGHT */}
+      {/* 5. TNGO COLLABS COMPACT EDITORIAL SPOTLIGHT */}
       {cms.collabs.enabled ? (
-        <div id="collabs">
-          <PhotoHero
-            heading="h2"
-            title={cms.collabs.headline}
-            lede={cms.collabs.body}
-            media={
-              cms.collabs.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={cms.collabs.imageUrl} alt={cms.collabs.headline} loading="lazy" />
-              ) : (
-                <Photo photo={COLLABS_PHOTO} sizes="100vw" />
-              )
-            }
-            before={
-              cms.collabs.eyebrow || cms.collabs.tags.length > 0 ? (
-                <div className="sfLux-heroTop">
-                  {[cms.collabs.eyebrow, ...cms.collabs.tags].filter(Boolean).map((tag) => (
-                    <strong key={tag}>{tag}</strong>
-                  ))}
+        <section id="collabs" className="sfLux-section" aria-labelledby="shop-collabs-heading">
+          <div className="tv-container">
+            <div className="sfLux-collabsBand">
+              <div className="sfLux-collabsCopy">
+                {cms.collabs.eyebrow || cms.collabs.tags.length > 0 ? (
+                  <div className="sfLux-heroTop">
+                    {[cms.collabs.eyebrow, ...cms.collabs.tags].filter(Boolean).map((tag) => (
+                      <strong key={tag}>{tag}</strong>
+                    ))}
+                  </div>
+                ) : null}
+                <h2 id="shop-collabs-heading">{cms.collabs.headline}</h2>
+                <p>{cms.collabs.body}</p>
+                <div className="sfLux-collabsActions">
+                  <Link href="/shop/collections/tngo-collabs" className="tv-btn-lime">
+                    {cms.collabs.ctaLabel}
+                  </Link>
                 </div>
-              ) : null
-            }
-          >
-            <Link href="/shop/collections/tngo-collabs" className="tv-btn-lime">
-              {cms.collabs.ctaLabel}
-            </Link>
-          </PhotoHero>
-        </div>
+              </div>
+              <div className="sfLux-collabsMedia">
+                {cms.collabs.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={cms.collabs.imageUrl} alt={cms.collabs.headline} loading="lazy" />
+                ) : (
+                  <Photo photo={COLLABS_PHOTO} sizes="(min-width: 960px) 42vw, 100vw" />
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
       ) : null}
 
       {/* 6. FULL SERVER-PAGINATED CATALOGUE */}

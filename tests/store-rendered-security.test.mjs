@@ -111,7 +111,7 @@ test(
           assert.equal(new Set(seen).size, 61);
           assert.ok(seen.slice(0, 21).every((href) => Number(href.slice(-3)) % 3 === 0));
           await page.getByRole("link", { name: "First page", exact: true }).click();
-          await page.getByRole("searchbox").fill("Cotton Works");
+          await page.getByRole("searchbox", { name: "Search TNGO Store" }).fill("Cotton Works");
           await page.getByRole("combobox", { name: "Sort products" }).selectOption("price-desc");
           await page.getByRole("button", { name: "Apply", exact: true }).click();
           await page.waitForLoadState("networkidle");

@@ -407,22 +407,13 @@ test("published channels prioritize POF USA, KelTec, Archon and MDT in a single 
     "keltec",
     "mdt",
     "pof-usa",
-    "zin-zan",
   ].map((slug) => ({ slug, name: slug, channelPath: "/brands/" + slug }));
   const html = renderToStaticMarkup(
     React.createElement(HomepageView, { content: domain.defaultHomepage, brands }),
   );
   assert.deepEqual(
     [...html.matchAll(/class="homeStreamName">([^<]+)/g)].map((m) => m[1]),
-    [
-      "pof-usa",
-      "keltec",
-      "archon-firearms",
-      "mdt",
-      "berger-bullets",
-      "grayboe-rifle-stocks",
-      "zin-zan",
-    ],
+    ["pof-usa", "keltec", "archon-firearms", "mdt", "berger-bullets", "grayboe-rifle-stocks"],
   );
 });
 test("Homepage renders only explicitly published, correctly shaped D1 slot media inside always-on sections", () => {
