@@ -202,7 +202,7 @@ export async function POST(request: Request) {
     if (existingMembership) {
       throw new BrandStudioInputError(
         "CHANNEL_MEMBERSHIP_EXISTS",
-        "This email already has an open membership for the selected channel.",
+        "This account already has an open membership for the selected channel.",
         409,
       );
     }
@@ -232,11 +232,26 @@ export async function POST(request: Request) {
             `
             UPDATE channel_invitations
             SET status = 'expired', version = version + 1, updated_at = ?
-            WHERE organization_id = ? AND channel_id = ? AND invited_email = ?
+            WHERE organization_id = ? AND channel_id = ?
               AND status = 'pending' AND expires_at <= ?
           `,
           )
-          .bind(nowIso, auth.organizationId, channel.id, invitedEmail, nowIso),
+          .bind(nowIso, auth.organizationId, channel.id, nowIso),
+        db
+          .prepare(
+            `
+            UPDATE channel_invitations
+            SET status = 'revoked', revoked_by = ?, revoked_at = ?,
+                version = version + 1, updated_at = ?
+            WHERE organization_id = ? AND channel_id = ?
+              AND status = 'pending'
+              AND id IN (
+                SELECT record_id FROM account_identity_bindings
+                WHERE table_name = 'channel_invitations' AND account_user_id = ?
+              )
+          `,
+          )
+          .bind(auth.actor, nowIso, nowIso, auth.organizationId, channel.id, intendedAccount),
         db
           .prepare(
             `
@@ -266,9 +281,10 @@ export async function POST(request: Request) {
             INSERT INTO channel_audit_events
               (id, organization_id, channel_id, actor_email, actor_role,
                action, entity_type, entity_id, request_id,
-               payload_json, payload_sha256, occurred_at, created_at)
+               payload_json, payload_sha256, occurred_at, created_at,
+               actor_account_user_id)
             SELECT ?, ?, ?, ?, 'owner', 'brand_access.invitation_created',
-                   'channel_invitation', ?, ?, ?, ?, ?, ?
+                   'channel_invitation', ?, ?, ?, ?, ?, ?, ?
             WHERE EXISTS (
               SELECT 1 FROM channel_invitations
               WHERE id = ? AND organization_id = ? AND channel_id = ?
@@ -287,6 +303,7 @@ export async function POST(request: Request) {
             auditPayloadSha256,
             nowIso,
             nowIso,
+            auth.actor,
             invitationId,
             auth.organizationId,
             channel.id,
@@ -301,12 +318,12 @@ export async function POST(request: Request) {
     } catch {
       throw new BrandStudioInputError(
         "INVITATION_CONFLICT",
-        "An active invitation or membership already exists for this email and channel.",
+        "An active invitation or membership already exists for this account and channel.",
         409,
       );
     }
 
-    if (!wroteRow(results[1]) || !wroteRow(results[2]) || !wroteRow(results[3])) {
+    if (!wroteRow(results[2]) || !wroteRow(results[3]) || !wroteRow(results[4])) {
       throw new BrandStudioInputError(
         "INVITATION_NOT_CREATED",
         "The invitation could not be recorded atomically.",

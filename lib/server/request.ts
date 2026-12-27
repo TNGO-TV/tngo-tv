@@ -103,9 +103,13 @@ export async function requireViewer(request: Request) {
   return { principal, response: null } as const;
 }
 
+export function actorIdentifier() {
+  return actorEmail().trim().toLowerCase() || actorUserId();
+}
+
 export function requireActor() {
-  const actor = actorEmail();
-  if (!actorUserId()) {
+  const userId = actorUserId();
+  if (!userId) {
     return {
       actor: null,
       response: Response.json(
@@ -115,7 +119,7 @@ export function requireActor() {
     } as const;
   }
 
-  return { actor, response: null } as const;
+  return { actor: actorEmail().trim().toLowerCase() || userId, response: null } as const;
 }
 
 export function requestId(request: Request) {

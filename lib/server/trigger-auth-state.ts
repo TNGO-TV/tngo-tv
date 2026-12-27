@@ -37,12 +37,17 @@ export class TriggerAuthState {
       return new Response(null, { status: 204 });
     }
     if (request.method === "PUT") {
-      const { value, expiresAt } = (await request.json()) as { value: unknown; expiresAt: number };
+      const { value, expiresAt, leaseToken } = (await request.json()) as {
+        value: unknown;
+        expiresAt: number;
+        leaseToken?: string;
+      };
       if (
         !Number.isSafeInteger(expiresAt) ||
         expiresAt <= Date.now() ||
         expiresAt > Date.now() + SESSION_TTL ||
-        JSON.stringify(value).length > 40_000
+        JSON.stringify(value).length > 40_000 ||
+        (leaseToken !== undefined && (typeof leaseToken !== "string" || !leaseToken))
       )
         return new Response(null, { status: 400 });
       const nonce = crypto.getRandomValues(new Uint8Array(12));
@@ -53,7 +58,29 @@ export class TriggerAuthState {
           encoder.encode(JSON.stringify(value)),
         ),
       );
-      await this.ctx.storage.put("record", { expiresAt, nonce: b64(nonce), data: b64(data) });
+      const encrypted = { expiresAt, nonce: b64(nonce), data: b64(data) };
+      if (leaseToken !== undefined) {
+        const committed = await this.ctx.storage.transaction(async (txn) => {
+          const existing = await txn.get("record");
+          const lease = await txn.get<{ token: string; until: number } | number>("lease");
+          if (
+            !existing ||
+            !lease ||
+            typeof lease !== "object" ||
+            lease.token !== leaseToken ||
+            lease.until <= Date.now()
+          ) {
+            return false;
+          }
+          await txn.put("record", encrypted);
+          await txn.delete("lease");
+          return true;
+        });
+        if (!committed) return new Response(null, { status: 409 });
+        await this.ctx.storage.setAlarm(expiresAt);
+        return new Response(null, { status: 204 });
+      }
+      await this.ctx.storage.put("record", encrypted);
       await this.ctx.storage.delete("lease");
       await this.ctx.storage.setAlarm(expiresAt);
       return new Response(null, { status: 204 });
@@ -61,13 +88,21 @@ export class TriggerAuthState {
     // One renewal at a time: the issuer retires a refresh token when it is used, so two requests that
     // renew together would sign the member out.
     if (request.method === "PATCH") {
-      const taken = await this.ctx.storage.transaction(async (txn) => {
+      const claimed = await this.ctx.storage.transaction(async (txn) => {
         if (!(await txn.get("record"))) return null;
-        if (((await txn.get<number>("lease")) ?? 0) > Date.now()) return false;
-        await txn.put("lease", Date.now() + LEASE_TTL);
-        return true;
+        const lease = await txn.get<{ token: string; until: number } | number>("lease");
+        const until = typeof lease === "number" ? lease : (lease?.until ?? 0);
+        if (until > Date.now()) return false;
+        const token = crypto.randomUUID();
+        await txn.put("lease", { token, until: Date.now() + LEASE_TTL });
+        return token;
       });
-      return new Response(null, { status: taken === null ? 404 : taken ? 204 : 409 });
+      if (claimed === null) return new Response(null, { status: 404 });
+      if (claimed === false) return new Response(null, { status: 409 });
+      return new Response(null, {
+        status: 204,
+        headers: { "x-trigger-lease": claimed },
+      });
     }
     if (!["GET", "POST"].includes(request.method)) return new Response(null, { status: 405 });
     const record = await this.ctx.storage.transaction(async (txn) => {

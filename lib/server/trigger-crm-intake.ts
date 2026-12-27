@@ -25,7 +25,7 @@ export type TriggerCrmIntakeConfig = {
 };
 
 export type TriggerCrmIntakeResult =
-  | { forwarded: true; status: number }
+  | { forwarded: true; status: number; pending?: boolean }
   | {
       forwarded: false;
       reason: "unconfigured" | "invalid_email" | "upstream_error" | "timeout" | "network_error";
@@ -136,6 +136,9 @@ async function postIntake(
     logEvent("public.newsletter.trigger_crm", { request, status: response.status });
     return { forwarded: false, status: response.status, reason: "upstream_error" };
   }
+  if (response.status === 202) {
+    return { forwarded: true, status: response.status, pending: true };
+  }
   return { forwarded: true, status: response.status };
 }
 
@@ -183,4 +186,100 @@ export async function forwardNewsletterToTriggerCrm(
   } finally {
     clearTimeout(timer);
   }
+}
+
+const RECONCILE_SUBJECT_RE = /^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/;
+
+export type NewsletterReconcileResult = {
+  state: "suppressed" | "blank_contact" | "unconfigured" | "accepted" | "pending" | "unavailable";
+  dispatched: boolean;
+  version: number;
+  status: "subscribed" | "unsubscribed" | "absent";
+};
+
+/**
+ * Bind downstream CRM reconciliation strictly to a verified opaque account ID.
+ * Replaying an older subscribe version after a newer opt-out (or account erasure) stays suppressed.
+ */
+export async function reconcileTriggerNewsletterChoice(
+  input: {
+    accountUserId: string;
+    intendedVersion: number;
+    intendedStatus: "subscribed" | "unsubscribed";
+    email?: string | null;
+    name?: string | null;
+    ref?: string;
+  },
+  options: {
+    db: Pick<D1Database, "prepare">;
+    env?: Record<string, unknown>;
+    fetcher?: Fetcher;
+    timeoutMs?: number;
+    request?: Request;
+  },
+): Promise<NewsletterReconcileResult> {
+  if (!RECONCILE_SUBJECT_RE.test(input.accountUserId)) {
+    return { state: "suppressed", dispatched: false, version: 0, status: "absent" };
+  }
+  const deleted = await options.db
+    .prepare("SELECT 1 FROM account_deletions WHERE account_user_id = ? LIMIT 1")
+    .bind(input.accountUserId)
+    .first();
+  if (deleted) {
+    return { state: "suppressed", dispatched: false, version: 0, status: "unsubscribed" };
+  }
+  const latest = await options.db
+    .prepare(
+      "SELECT status, version FROM newsletter_preferences WHERE organization_id = 'org_tngo' AND account_user_id = ? LIMIT 1",
+    )
+    .bind(input.accountUserId)
+    .first<{ status: "subscribed" | "unsubscribed"; version: number }>();
+
+  if (!latest) {
+    return { state: "suppressed", dispatched: false, version: 0, status: "absent" };
+  }
+  if (
+    input.intendedStatus !== "subscribed" ||
+    latest.status !== "subscribed" ||
+    input.intendedVersion < latest.version
+  ) {
+    return {
+      state: "suppressed",
+      dispatched: false,
+      version: latest.version,
+      status: latest.status,
+    };
+  }
+  const cleanedEmail = (input.email ?? "").trim();
+  if (!cleanedEmail || !EMAIL_RE.test(cleanedEmail)) {
+    return {
+      state: "blank_contact",
+      dispatched: false,
+      version: latest.version,
+      status: latest.status,
+    };
+  }
+  const forwarded = await forwardNewsletterToTriggerCrm(
+    { email: cleanedEmail, name: input.name, ref: input.ref },
+    options,
+  );
+  if (forwarded.forwarded) {
+    return {
+      state: forwarded.pending ? "pending" : "accepted",
+      dispatched: true,
+      version: latest.version,
+      status: latest.status,
+    };
+  }
+  return {
+    state:
+      forwarded.reason === "unconfigured"
+        ? "unconfigured"
+        : forwarded.reason === "invalid_email"
+          ? "blank_contact"
+          : "unavailable",
+    dispatched: false,
+    version: latest.version,
+    status: latest.status,
+  };
 }
