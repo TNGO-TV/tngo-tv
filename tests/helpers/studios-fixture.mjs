@@ -8,14 +8,27 @@ export async function load(relative, dependencies = {}) {
     dependencies = { ...(await import("../../lib/domain/page-cursor.ts")), ...dependencies };
   if (relative === "lib/server/account-deletion.ts") {
     const crypto = await load("lib/server/crypto.ts");
-    dependencies = { ...(await load("lib/server/account-redaction.ts", crypto)), ...dependencies };
+    const d1Changes = await load("lib/server/d1-changes.ts");
+    dependencies = {
+      ...(await load("lib/server/account-redaction.ts", crypto)),
+      ...d1Changes,
+      ...dependencies,
+    };
   }
   if (relative === "lib/server/social.ts") dependencies = { sendAlert() {}, ...dependencies };
-  if (relative === "lib/server/social-community.ts")
-    dependencies = { alertPlatforms: () => ({ android: false, ios: false }), ...dependencies };
+  if (relative === "lib/server/social-community.ts") {
+    const accountData = await load("lib/server/account-data.ts");
+    const accountExport = await load("lib/server/account-export.ts", accountData);
+    dependencies = {
+      alertPlatforms: () => ({ android: false, ios: false }),
+      ...accountExport,
+      ...dependencies,
+    };
+  }
   if (relative === "app/api/v1/newsletter-preferences/route.ts")
     dependencies = {
       forwardNewsletterToTriggerCrm: async () => ({ forwarded: false, reason: "unconfigured" }),
+      markNewsletterProviderLinkStatus: async () => {},
       ...dependencies,
     };
   if (relative === "worker/index.ts")

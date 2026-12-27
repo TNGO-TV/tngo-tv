@@ -2,6 +2,7 @@ import { logError } from "../../../../lib/server/log";
 import {
   getNewsletterPreference,
   saveNewsletterPreference,
+  markNewsletterProviderLinkStatus,
   NewsletterPreferenceError,
 } from "../../../../lib/server/newsletter-preferences";
 import { forwardNewsletterToTriggerCrm } from "../../../../lib/server/trigger-crm-intake";
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
       user,
     );
     if (result.status === "subscribed" && !result.replayed) {
-      await forwardNewsletterToTriggerCrm(
+      const forwarded = await forwardNewsletterToTriggerCrm(
         {
           email: user.email,
           name: user.fullName || user.displayName || "",
@@ -71,6 +72,15 @@ export async function POST(request: Request) {
         },
         { request },
       );
+      if (forwarded.forwarded) {
+        await markNewsletterProviderLinkStatus(user.accountUserId, "linked");
+      } else if (
+        forwarded.reason === "timeout" ||
+        forwarded.reason === "network_error" ||
+        forwarded.reason === "upstream_error"
+      ) {
+        await markNewsletterProviderLinkStatus(user.accountUserId, "pending_review");
+      }
     }
     return Response.json(result, {
       status: result.replayed ? 200 : 201,
