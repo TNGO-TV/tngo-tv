@@ -60,6 +60,9 @@ export default async function ShootingSportsPage() {
         <Link href="/calendar" className="tv-btn-lime">
           See the 2027 calendar
         </Link>
+        <Link href="/on-the-range" className="tv-btn-ghost photoHeroSecond">
+          On The Range
+        </Link>
         <Link href="/watch" className="tv-btn-ghost photoHeroSecond">
           Watch films
         </Link>

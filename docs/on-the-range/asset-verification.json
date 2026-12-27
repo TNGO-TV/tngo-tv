@@ -1,0 +1,51 @@
+[
+  {
+    "file": "tngo_dryfire_01_third_scale_uspsa.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/LOOP-PST",
+    "marker_ids": []
+  },
+  {
+    "file": "tngo_dryfire_02_precision_dots.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/DRYFIRE",
+    "marker_ids": []
+  },
+  {
+    "file": "tngo_target_01_b8_repair.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/PST-01",
+    "marker_ids": [0, 1, 2, 3]
+  },
+  {
+    "file": "tngo_target_02_chest_head.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/PST-03",
+    "marker_ids": [4, 5, 6, 7]
+  },
+  {
+    "file": "tngo_target_03_4box_offset.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/CRB-01",
+    "marker_ids": [8, 9, 10, 11]
+  },
+  {
+    "file": "tngo_target_04_5dot_coldbore.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/PRC-01",
+    "marker_ids": [12, 13, 14, 15]
+  },
+  {
+    "file": "tngo_target_05_positional_3circle.pdf",
+    "width_pt": 612,
+    "height_pt": 792,
+    "qr": "https://tngo.tv/r/PRC-02",
+    "marker_ids": [16, 17, 18, 19]
+  }
+]

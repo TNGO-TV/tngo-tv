@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "catalog_path": "/range-pack/v1/library.json",
+  "assets": [
+    {
+      "path": "/range-pack/v1/library.json",
+      "sha256": "60cab0cfbde033a249e35295a706ceac69d2c8b0baece6ec6c557601a46655cc",
+      "bytes": 47667
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_dryfire_01_third_scale_uspsa.pdf",
+      "sha256": "167779ae450e82eb1feb796b89a55d89545ab30065cc7139d385df23d0aeb16e",
+      "bytes": 26940
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_dryfire_01_third_scale_uspsa.svg",
+      "sha256": "27394508f62ab8db7f5d6de846247ee72e10fb17214b18cfd5da13afec898599",
+      "bytes": 19201
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_dryfire_02_precision_dots.pdf",
+      "sha256": "8bc8eeaa3395b8a293ed7c3d159020c19c1b207474c11945a4d85bfcd4101379",
+      "bytes": 32299
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_dryfire_02_precision_dots.svg",
+      "sha256": "70febdedf51de83196928cd322df4a9436b25b264df218295417814957dbc370",
+      "bytes": 21732
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_01_b8_repair.pdf",
+      "sha256": "772c947b2303567968fbe9b8ee0487ef879d54b1542ef41d703c42f1eae0f386",
+      "bytes": 27199
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_01_b8_repair.svg",
+      "sha256": "36bff63b9c4754df47270b978da46573963e39014be0c6157e51619134f6f679",
+      "bytes": 28225
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_02_chest_head.pdf",
+      "sha256": "84aea62ab3c9d06a62ad773eb9a097386cb913ceff68412b3784b9ac4c5c4c4f",
+      "bytes": 28124
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_02_chest_head.svg",
+      "sha256": "ffa73bddd14453a48e6a6a1f7a20b6891d8022de2ee8b072910bafc512dd2326",
+      "bytes": 27633
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_03_4box_offset.pdf",
+      "sha256": "28fb71958cdc9fd753b9f75c52322da61f77a5326e005046a1fcb4c1a9c5e59d",
+      "bytes": 30464
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_03_4box_offset.svg",
+      "sha256": "2c1604e08506e27bf5572fe5143ee6e4fc3dc2076ac084887f4c385b603e3617",
+      "bytes": 28591
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_04_5dot_coldbore.pdf",
+      "sha256": "3a1b38a03e765b4450f7805a3e9773508ff6d8d362cb11a76bef25037913c86c",
+      "bytes": 29266
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_04_5dot_coldbore.svg",
+      "sha256": "8048aede6b05fad9928b79bdecd15e85681ec1be922fc395a9330c4a1ec09d2d",
+      "bytes": 29861
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_05_positional_3circle.pdf",
+      "sha256": "6e43096f4ac10513162dbedcbb654ec1b6051c839c84b91419b8ed2231478640",
+      "bytes": 28715
+    },
+    {
+      "path": "/range-pack/v1/targets/tngo_target_05_positional_3circle.svg",
+      "sha256": "26f265b8ade19e000069c83c60d290d730279e8d99d892ffcf31b7af08f89051",
+      "bytes": 28860
+    }
+  ]
+}

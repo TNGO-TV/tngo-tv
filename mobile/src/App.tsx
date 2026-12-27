@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -137,9 +138,13 @@ import { NativeFlareComposer } from "./flare-composer.tsx";
 import { NativeStoryComposer } from "./story-composer.tsx";
 
 import { InviteLinks } from "./invite-links.tsx";
+import { OnTheRangeScreen } from "./on-the-range/screen.tsx";
+import { clearRangeJournal } from "./on-the-range/storage.ts";
+import { rangeLinkId } from "./on-the-range/links.ts";
 
 type Routes = {
   Home: undefined;
+  OnTheRange: { drillId?: string } | undefined;
   Store: undefined;
   LiveShopping: undefined;
   LiveShow: { id: string };
@@ -325,6 +330,32 @@ function PhoneApp({
   const width = Platform.OS === "web" ? Math.min(dimensions.width, 390) : dimensions.width;
   const storeOn = useStoreOn(api);
   const screens = useNavigationContainerRef<Routes>();
+  const pendingRangeLink = useRef<string | null>(null);
+  const openRangeLink = useCallback(() => {
+    if (screens.isReady() && pendingRangeLink.current) {
+      const drillId = pendingRangeLink.current;
+      pendingRangeLink.current = null;
+      screens.navigate("OnTheRange", { drillId });
+    }
+  }, [screens]);
+  useEffect(() => {
+    let live = true;
+    const receive = (raw: string | null) => {
+      const id = rangeLinkId(raw);
+      if (live && id) {
+        pendingRangeLink.current = id;
+        openRangeLink();
+      }
+    };
+    void Linking.getInitialURL()
+      .then(receive)
+      .catch(() => {});
+    const sub = Linking.addEventListener("url", ({ url }) => receive(url));
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, [openRangeLink]);
   const openAlerts = useCallback(() => {
     if (!authReady || !signedIn || !userId || !screens.isReady()) return;
     const intent = consumePendingAlertIntent(userId);
@@ -369,6 +400,7 @@ function PhoneApp({
               ref={screens}
               onReady={() => {
                 openAlerts();
+                openRangeLink();
               }}
               theme={{
                 ...theme,
@@ -445,6 +477,17 @@ function PhoneApp({
                 </Stack.Screen>
                 <Stack.Screen name="Lesson">
                   {(screen) => <Page {...screen} {...props} />}
+                </Stack.Screen>
+                <Stack.Screen name="OnTheRange">
+                  {({ navigation, route }) => (
+                    <OnTheRangeScreen
+                      accountId={signedIn ? userId : undefined}
+                      key={route.params?.drillId ?? "catalog"}
+                      initialId={route.params?.drillId}
+                      onClose={() => navigation.goBack()}
+                      onSignIn={() => navigation.navigate("SignIn")}
+                    />
+                  )}
                 </Stack.Screen>
                 <Stack.Screen name="Calendar">
                   {(screen) => <Page {...screen} {...props} />}
@@ -601,7 +644,10 @@ function Page({
         flare = /^#flare-([A-Za-z0-9_-]{1,80})$/.exec(url.hash)?.[1];
       if (flare) navigation.navigate("BrandFlare", { slug, id: flare });
       else navigation.navigate("Brand", { slug });
-    } else if (path === "/shooting-sports") navigation.navigate("Watch", { tab: "Range Day" });
+    } else if (path === "/on-the-range") navigation.navigate("OnTheRange");
+    else if (rangeLinkId(SITE + path))
+      navigation.navigate("OnTheRange", { drillId: path.split("/")[2] });
+    else if (path === "/shooting-sports") navigation.navigate("Watch", { tab: "Range Day" });
     else if (path === "/live-shopping") navigation.navigate("LiveShopping");
     else if (/^\/live-shopping\/[A-Za-z0-9_-]{1,80}$/.test(path))
       navigation.navigate("LiveShow", { id: path.split("/")[2] });
@@ -1226,7 +1272,10 @@ function Page({
                                   idempotencyKey: `account-delete-${accountId}-${Date.now()}`,
                                   auth: "required",
                                 }),
-                              clearLocalData: () => clearAccountChat(accountId),
+                              clearLocalData: async () => {
+                                await clearRangeJournal(accountId);
+                                await clearAccountChat(accountId);
+                              },
                             }
                           : undefined
                       }
