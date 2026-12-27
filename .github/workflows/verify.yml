@@ -39,6 +39,10 @@ jobs:
           cache: npm
       - run: npm run install:ci
       - run: npm audit --omit=dev --audit-level=high
+      - name: Mobile lockfile audit and multi-lock dependency governance
+        run: |
+          npm --prefix mobile audit --omit=dev --audit-level=high
+          node scripts/security/dependency-gate.mjs
       - name: Pinned Gitleaks (all introduced commits)
         env:
           SCAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -74,11 +78,11 @@ jobs:
 
   checks:
     name: Type-check, lint and build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.23.4"
           cache: npm
@@ -111,7 +115,7 @@ jobs:
           exit "$status"
 
       - name: Share the production build with the test shards
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: verify-build-${{ github.run_id }}
           path: dist/
@@ -125,22 +129,28 @@ jobs:
     name: Tests (shard ${{ matrix.shard }}/4)
     # Some tests read the built Worker, so the shards start from the checks job's build.
     needs: checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.23.4"
           cache: npm
       - name: Install dependencies (locked)
         run: npm run install:ci
+      - name: Verify pinned FFmpeg runtime for media regression tests
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
       - name: Download the production build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: verify-build-${{ github.run_id }}
           path: dist/
@@ -150,6 +160,7 @@ jobs:
           TNGO_TEST_SHARD: "${{ matrix.shard }}/4"
           TNGO_TEST_CONCURRENCY: "4"
           TNGO_TEST_TIMEOUT_MS: "1680000"
+          TNGO_REQUIRE_FFMPEG: "1"
         run: |
           set +e
           node scripts/cloud-verify.mjs 2>&1 | tee verify.log
@@ -188,8 +199,8 @@ jobs:
       matrix:
         width: [390, 1440, 1920]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.23.4"
           cache: npm
@@ -198,7 +209,7 @@ jobs:
       - name: Install Chrome for the check
         run: npx playwright install --with-deps chromium
       - name: Download the production build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: verify-build-${{ github.run_id }}
           path: dist/
@@ -210,7 +221,7 @@ jobs:
         run: node --test tests/browser/t10-studio-tabs.mjs
       - name: Upload screenshots and report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: rendered-pages-${{ matrix.width }}-${{ github.run_id }}
           path: artifacts/rendered-pages/
@@ -224,14 +235,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.23.4"
           cache: npm
       - run: npm run install:ci
       - run: npx playwright install --with-deps chromium
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: verify-build-${{ github.run_id }}
           path: dist/
@@ -251,26 +262,26 @@ jobs:
         browser: [chromium, firefox, webkit]
         width: [390, 1440, 1920]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.23.4"
           cache: npm
       - run: npm run install:ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: verify-build-${{ github.run_id }}
           path: dist/
       - run: node scripts/acceptance/browser-smoke.mjs --browser=${{ matrix.browser }} --width=${{ matrix.width }}
       - name: Dashboard and public-route WCAG 2.1 AA gate
         run: node tests/browser/dashboard-hardening-suite.mjs --browser=${{ matrix.browser }} --width=${{ matrix.width }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: dashboard-hardening-${{ matrix.browser }}-${{ matrix.width }}
           path: artifacts/dashboard-hardening/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: browser-smoke-${{ matrix.browser }}-${{ matrix.width }}
@@ -279,7 +290,7 @@ jobs:
   verify:
     needs: [checks, tests, rendered-pages, security, static-analysis, browser-journeys, browser-accessibility]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: All checks and every test shard passed
@@ -292,24 +303,16 @@ jobs:
   promote:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 200
-      - name: Fast-forward release/tngo-tv to the verified commit
-        run: |
-          set -euo pipefail
-          git fetch --depth=200 origin release/tngo-tv || true
-          if git rev-parse -q --verify origin/release/tngo-tv >/dev/null; then
-            current=$(git rev-parse origin/release/tngo-tv)
-            if ! git merge-base --is-ancestor "$current" "$GITHUB_SHA"; then
-              echo "::notice title=Release not moved::release/tngo-tv ($current) is not behind $GITHUB_SHA (a newer commit was already released)."
-              exit 0
-            fi
-          fi
-          git push origin "$GITHUB_SHA:refs/heads/release/tngo-tv"
-          echo "::notice title=Released::tngo.tv will deploy $GITHUB_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22.23.4"
+      - name: Classify and fast-forward release/tngo-tv to the verified commit
+        run: node scripts/security/promote-release.mjs

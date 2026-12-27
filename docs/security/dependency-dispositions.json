@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-27T00:00:00.000Z",
+  "scope": ["package-lock.json", "mobile/package-lock.json", "crypto/chat-core/Cargo.lock"],
+  "approvedInstallScriptPackages": [
+    "esbuild",
+    "sharp",
+    "workerd",
+    "unrs-resolver",
+    "protobufjs",
+    "@tailwindcss/oxide",
+    "core-js",
+    "fsevents"
+  ],
+  "entries": [
+    {
+      "id": "MOB-MOD-001",
+      "lockfile": "mobile/package-lock.json",
+      "severity": "moderate",
+      "package": "css-what, css-select, glob, minimatch",
+      "pathClass": "react-native-svg-and-expo-build-graph",
+      "shippedInRuntime": false,
+      "historicalAttributedCount": 13,
+      "currentModerateCount": 8,
+      "owner": "TNGO Release Owner",
+      "reason": "Current locked mobile graph reports 0 high/critical and 8 moderate transitive items (attributed from the 13 historical moderate mobile entries) via react-native-svg/css-what and expo/@expo/fingerprint/minimatch/glob; scheduled for coordinated Expo SDK + ESLint upgrade.",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    }
+  ]
+}

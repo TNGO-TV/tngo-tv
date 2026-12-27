@@ -8,8 +8,20 @@ import { chatWorker } from "../../tests/helpers/chat-worker.mjs";
 import { controls, filmPage, seedFilm, storeTrailer, stream } from "./film.mjs";
 import { seedShows, storeShowPhotos } from "./show.mjs";
 import { chatClient, exchange, memoryStore } from "../../tests/support/chat-fixture.mjs";
+import { resolveChatServiceConfig } from "./chat-service-config.mjs";
 
 const [key, cert, port] = process.argv.slice(2);
+const serviceConfig = resolveChatServiceConfig({
+  port,
+  bindHost: process.env.TNGO_E2E_BIND_HOST || "127.0.0.1",
+  emulatorRunner: process.env.TNGO_E2E_RUNNER_ISOLATED === "1",
+});
+let loggedLines = 0;
+function boundedLog(...args) {
+  if (loggedLines >= serviceConfig.maxLogLines) return;
+  loggedLines += 1;
+  console.log(...args);
+}
 // Any value offers the choice on an iPhone. Nothing here can reach Apple.
 const alerts = {
   TNGO_ALERTS_IOS_KEY: "journeys",
@@ -50,7 +62,10 @@ const friend = chatClient.createChatClient({
 });
 await friend.enroll();
 const answered = new Set();
+let pollTimer = null;
+let stopped = false;
 async function answer() {
+  if (stopped) return;
   try {
     await friend.sync();
     for (const chat of await friend.chats()) {
@@ -59,17 +74,17 @@ async function answer() {
         if (answered.has(message.id)) continue;
         answered.add(message.id);
         await friend.send(chat.id, "Friend read: " + message.body);
-        console.log("answered a message");
+        boundedLog("answered a message");
       }
     }
   } catch (error) {
-    console.log("friend waits:", error.message);
+    boundedLog("friend waits:", error.message);
   }
-  setTimeout(answer, 1500);
+  if (!stopped) pollTimer = setTimeout(answer, 1500);
 }
 void answer();
 
-https
+const server = https
   .createServer(
     { key: await readFile(key), cert: await readFile(cert) },
     async (request, response) => {
@@ -94,11 +109,21 @@ https
         delete kept["transfer-encoding"];
         response.writeHead(reply.status, { ...kept, "content-length": body.length });
         response.end(body);
-        console.log(reply.status, request.method, url.pathname);
+        boundedLog(reply.status, request.method, url.pathname);
       } catch (error) {
-        console.log("failed", request.method, url.pathname, error.message);
+        boundedLog("failed", request.method, url.pathname, error.message);
         response.destroy();
       }
     },
   )
-  .listen(Number(port), "0.0.0.0", () => console.log("ready"));
+  .listen(serviceConfig.port, serviceConfig.host, () => console.log("ready"));
+
+function shutdown() {
+  stopped = true;
+  if (pollTimer) clearTimeout(pollTimer);
+  server.close(() => {
+    void worker.runtime?.dispose?.().finally(() => process.exit(0));
+  });
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

@@ -111,10 +111,19 @@ export function executionOptions(step, environment = process.env) {
   };
 }
 
+export function assertSupportedNodeVersion(version = process.versions.node) {
+  const [major, minor, patch] = String(version)
+    .replace(/^v/, "")
+    .split(".")
+    .map((part) => Number(part));
+  const ok = major > 22 || (major === 22 && (minor > 23 || (minor === 23 && (patch ?? 0) >= 4)));
+  if (!ok) {
+    throw new Error(`Node.js 22.23.4+ is required for cloud checks (found ${version}).`);
+  }
+}
+
 function main() {
-  const [major, minor] = process.versions.node.split(".").map(Number);
-  if (major < 22 || (major === 22 && minor < 13))
-    throw new Error("Node.js 22.13+ is required for cloud checks.");
+  assertSupportedNodeVersion(process.versions.node);
   const testFiles = readdirSync(join(projectRoot, "tests"))
     .filter((name) => name.endsWith(".test.mjs"))
     .sort()
