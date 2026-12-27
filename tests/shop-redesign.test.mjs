@@ -37,13 +37,13 @@ test("OrderJourney renders one 50/50 US map and accessible step tabs without ove
   assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\)/);
 });
 
-test("StoreHomepage leads with compact editorial hero, instant search, Rig 3D, and Live Shopping", () => {
+test("StoreHomepage leads with compact editorial hero, instant search, and Live Shopping without withdrawn configurator links", () => {
   const src = read("app/shop/store-homepage.tsx");
 
   assert.doesNotMatch(src, /<PhotoHero/);
+  assert.doesNotMatch(src, /\/shop\/configurator/);
   assert.match(src, /sfLux-editorialHero/);
   assert.match(src, /sfLux-heroSearch/);
-  assert.match(src, /href="\/shop\/configurator"/);
-  assert.match(src, /href="\/live"/);
+  assert.match(src, /href="\/live-shopping"/);
   assert.match(src, /<OrderJourney\s*\/>/);
 });

@@ -247,10 +247,7 @@ export function StoreHomepage({
               <a href="#departments" className="hover:underline">
                 Departments
               </a>
-              <Link href="/shop/configurator" className="hover:underline">
-                Rig 3D
-              </Link>
-              <Link href="/live" className="hover:underline">
+              <Link prefetch={false} href="/live-shopping" className="hover:underline">
                 Live Shopping
               </Link>
               <Link href="/shop/collections/tngo-collabs" className="hover:underline">
@@ -305,17 +302,17 @@ export function StoreHomepage({
               </form>
 
               <div className="sfLux-editorialActions">
-                <Link href="/shop/configurator" className="tv-btn-lime">
-                  Build in Rig 3D
-                </Link>
-                <Link href="/live" className="sfLux-heroBtnGhost">
-                  Live Shopping
-                </Link>
                 <Link
                   href={safeStoreHref(cms.hero.primaryCtaHref, "#catalogue")}
-                  className="sfLux-heroTextLink"
+                  className="tv-btn-lime"
                 >
                   {cms.hero.primaryCtaLabel}
+                </Link>
+                <Link prefetch={false} href="/live-shopping" className="sfLux-heroBtnGhost">
+                  Live Shopping
+                </Link>
+                <Link href="/shop/ffl-guide" className="sfLux-heroTextLink">
+                  How FFL transfer works
                 </Link>
               </div>
             </div>

@@ -113,11 +113,11 @@ function LiveZinzanBar({ isLive = false }: { isLive?: boolean }) {
           <img src="/branding/tngo-icon-96.webp" alt="TNGO TV" width={51} height={96} />
         </Link>
         <span className="liveZinzanBarDivider" aria-hidden="true" />
-        <Link prefetch={false} href="/brands/zin-zan" className="liveZinzanBarPowered">
+        <span className="liveZinzanBarPowered">
           <span className="liveZinzanBarLabel">powered by</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/branding/zinzan-logo.webp" alt="Zin.Zan" width={463} height={96} />
-        </Link>
+        </span>
       </div>
       <span className="liveZinzanBarStatus">
         {isLive ? <span className="liveZinzanBarDot" aria-hidden="true" /> : null}
@@ -231,9 +231,6 @@ function ExplainerStage({
             <div className="liveStageActions">
               <Link prefetch={false} href="/shop" className="tv-btn-lime">
                 Shop the Store
-              </Link>
-              <Link prefetch={false} href="/brands/zin-zan" className="tv-btn-ghost">
-                Zin.Zan Channel
               </Link>
               <Link prefetch={false} href="/enquire?intent=advertising" className="tv-btn-ghost">
                 Run a Brand Show
