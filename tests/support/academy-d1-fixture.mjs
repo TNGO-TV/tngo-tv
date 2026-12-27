@@ -117,19 +117,24 @@ export async function d1Fixture(t) {
       return { success: true, meta: raw.prepare(this.sql).run(...this.args) };
     }
   }
+  let tail = Promise.resolve();
   const db = {
     prepare: (sql) => new Statement(sql),
-    async batch(statements) {
-      raw.exec("BEGIN");
-      try {
-        const results = [];
-        for (const s of statements) results.push(await s.run());
-        raw.exec("COMMIT");
-        return results;
-      } catch (e) {
-        raw.exec("ROLLBACK");
-        throw e;
-      }
+    batch(statements) {
+      const task = tail.then(async () => {
+        raw.exec("BEGIN");
+        try {
+          const results = [];
+          for (const s of statements) results.push(await s.run());
+          raw.exec("COMMIT");
+          return results;
+        } catch (e) {
+          raw.exec("ROLLBACK");
+          throw e;
+        }
+      });
+      tail = task.catch(() => {});
+      return task;
     },
   };
   class AcademyLearnerInputError extends Error {

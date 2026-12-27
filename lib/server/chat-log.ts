@@ -10,6 +10,8 @@
  * device's signature and the member list. */
 
 export const CHAT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+/** Delivery receipt deduplication metadata follows its own explicit 14-day retention policy. */
+const CHAT_ACCEPTED_TTL_MS = CHAT_TTL_MS;
 const PAGE = 100;
 /** Stops one chat from filling its storage; far above normal use in 14 days. */
 const MAX_ENTRIES = 20_000;
@@ -97,7 +99,11 @@ export class ChatLog {
     this.rows(`CREATE TABLE IF NOT EXISTS chat(
       one INTEGER PRIMARY KEY CHECK(one=1), epoch INTEGER NOT NULL, info TEXT)`);
     this.rows(`CREATE TABLE IF NOT EXISTS places(
-      device TEXT PRIMARY KEY, after INTEGER NOT NULL, welcome TEXT)`);
+      device TEXT PRIMARY KEY, after INTEGER NOT NULL, welcome TEXT, welcome_at INTEGER)`);
+    const placeCols = this.rows<{ name: string }>("PRAGMA table_info(places)");
+    if (!placeCols.some((col) => col.name === "welcome_at")) {
+      this.rows("ALTER TABLE places ADD COLUMN welcome_at INTEGER");
+    }
     this.rows(`CREATE TABLE IF NOT EXISTS entries(
       seq INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, sender TEXT NOT NULL,
       id TEXT, body TEXT NOT NULL, at INTEGER NOT NULL)`);
@@ -106,6 +112,7 @@ export class ChatLog {
     this.rows(`CREATE TABLE IF NOT EXISTS accepted(
       sender TEXT NOT NULL, id TEXT NOT NULL, seq INTEGER NOT NULL, at INTEGER NOT NULL,
       PRIMARY KEY(sender,id))`);
+    this.rows("CREATE INDEX IF NOT EXISTS accepted_at ON accepted(at)");
     this.ready = true;
   }
 
@@ -127,12 +134,16 @@ export class ChatLog {
     )[0];
   }
 
-  /** Deletes what every device has, and anything older than 14 days. */
+  /** Deletes what every device has, expired bodies/welcomes, and expired delivery receipts. */
   private tidy(now: number) {
     const slowest = this.rows<{ after: number | null }>("SELECT min(after) AS after FROM places")[0]
       ?.after;
     this.rows("DELETE FROM entries WHERE seq<=? OR at<=?", slowest ?? 0, now - CHAT_TTL_MS);
-    this.rows("DELETE FROM accepted WHERE at<=?", now - CHAT_TTL_MS);
+    this.rows("DELETE FROM accepted WHERE at<=?", now - CHAT_ACCEPTED_TTL_MS);
+    this.rows(
+      "UPDATE places SET welcome=NULL, welcome_at=NULL WHERE welcome IS NOT NULL AND welcome_at IS NOT NULL AND welcome_at<=?",
+      now - CHAT_TTL_MS,
+    );
   }
 
   private add(kind: ChatLogEntry["kind"], sender: string, id: string | null, body: string) {
@@ -169,20 +180,27 @@ export class ChatLog {
   }
 
   private info() {
+    this.tidy(Date.now());
     const chat = this.chat();
     if (!chat?.info) return refuse("CHAT_NOT_OPEN", 404);
     return { epoch: chat.epoch, info: chat.info };
   }
 
   private read(device: string, after: number | null): ChatLogView {
+    const now = Date.now();
+    this.tidy(now);
     const chat = this.chat();
     let place = this.place(device);
     const last = this.last();
     if (place && after !== null && after > place.after && after <= last) {
       // Having read past its invitation, a device has no more use for it.
-      this.rows("UPDATE places SET after=?,welcome=NULL WHERE device=?", after, device);
+      this.rows(
+        "UPDATE places SET after=?,welcome=NULL,welcome_at=NULL WHERE device=?",
+        after,
+        device,
+      );
       place = { after, welcome: null };
-      this.tidy(Date.now());
+      this.tidy(now);
     }
     const behind = !!place && after !== null && after < place.after;
     const from = place ? Math.max(place.after, after ?? 0) : 0;
@@ -231,6 +249,7 @@ export class ChatLog {
   }
 
   private message(command: Extract<ChatLogCommand, { action: "message" }>) {
+    this.tidy(Date.now());
     const chat = this.chat();
     if (!chat || !this.place(command.device)) return refuse("CHAT_NOT_MEMBER", 403);
     const known = this.rows<{ seq: number }>(
@@ -257,11 +276,17 @@ export class ChatLog {
   }
 
   private change(command: Extract<ChatLogCommand, { action: "change" }>) {
+    const now = Date.now();
+    this.tidy(now);
     let chat = this.chat();
     if (!chat && command.epoch === 0 && !command.joining) {
       // The first change sets the chat up, in one step so it can't be half done.
       this.rows("INSERT INTO chat(one,epoch,info) VALUES(1,0,NULL)");
-      this.rows("INSERT INTO places(device,after,welcome) VALUES(?,?,NULL)", command.device, 0);
+      this.rows(
+        "INSERT INTO places(device,after,welcome,welcome_at) VALUES(?,?,NULL,NULL)",
+        command.device,
+        0,
+      );
       chat = { epoch: 0, info: null };
     }
     if (!chat) return refuse("CHAT_NOT_OPEN", 404);
@@ -270,16 +295,18 @@ export class ChatLog {
     const seq = this.add("change", command.device, null, command.body);
     this.rows("UPDATE chat SET epoch=epoch+1,info=?", command.info);
     for (const device of command.removed) this.rows("DELETE FROM places WHERE device=?", device);
+    const welcomeAt = command.welcome ? now : null;
     for (const device of command.added)
       this.rows(
-        "INSERT OR REPLACE INTO places(device,after,welcome) VALUES(?,?,?)",
+        "INSERT OR REPLACE INTO places(device,after,welcome,welcome_at) VALUES(?,?,?,?)",
         device,
         seq,
         command.welcome,
+        welcomeAt,
       );
     if (command.joining)
       this.rows(
-        "INSERT OR REPLACE INTO places(device,after,welcome) VALUES(?,?,NULL)",
+        "INSERT OR REPLACE INTO places(device,after,welcome,welcome_at) VALUES(?,?,NULL,NULL)",
         command.device,
         seq,
       );
@@ -293,9 +320,19 @@ export class ChatLog {
   }
 
   private async schedule() {
-    const oldest = this.rows<{ at: number | null }>("SELECT min(at) AS at FROM entries")[0]?.at;
-    if (oldest == null) return;
-    const due = oldest + CHAT_TTL_MS + 1000;
+    const entryOldest = this.rows<{ at: number | null }>("SELECT min(at) AS at FROM entries")[0]
+      ?.at;
+    const acceptedOldest = this.rows<{ at: number | null }>("SELECT min(at) AS at FROM accepted")[0]
+      ?.at;
+    const welcomeOldest = this.rows<{ at: number | null }>(
+      "SELECT min(welcome_at) AS at FROM places WHERE welcome IS NOT NULL AND welcome_at IS NOT NULL",
+    )[0]?.at;
+    const deadlines: number[] = [];
+    if (entryOldest != null) deadlines.push(entryOldest + CHAT_TTL_MS + 1000);
+    if (acceptedOldest != null) deadlines.push(acceptedOldest + CHAT_ACCEPTED_TTL_MS + 1000);
+    if (welcomeOldest != null) deadlines.push(welcomeOldest + CHAT_TTL_MS + 1000);
+    if (!deadlines.length) return;
+    const due = Math.min(...deadlines);
     const set = await this.ctx.storage.getAlarm();
     if (set === null || set > due) await this.ctx.storage.setAlarm(due);
   }

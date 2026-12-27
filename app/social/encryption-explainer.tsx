@@ -17,7 +17,8 @@ export function EncryptionExplainer() {
       <p>
         A message is locked on your device before it leaves, and opens only on the devices of the
         people in the chat. TNGO passes it on without being able to read it. That goes for direct
-        chats and groups alike, and there is no setting that turns it off.
+        chats and groups alike, and there is no setting that turns it off. Only an active profile
+        can join chats; draft profiles cannot send or receive messages.
       </p>
       <h2>Ready for quantum computers</h2>
       <p>
@@ -37,31 +38,36 @@ export function EncryptionExplainer() {
       <h2>Your history stays with you</h2>
       <p>
         Your messages are kept on your own devices, not in a TNGO account. We delete each locked
-        message once every device has received it, or after 14 days. Our host can restore its
-        storage for up to 30 days, so a copy may remain there that long, still locked. A new device
-        starts empty, and clearing your browser&apos;s data removes the messages saved there.
+        message once every participating device has received it, or after 14 days, and delivery
+        receipt metadata and unread invitations expire on the same 14-day schedule. Our host can
+        restore its storage for up to 30 days, so an encrypted copy may remain in host recovery
+        backups that long. A new device starts empty, revoking a device clears its active session,
+        and clearing your browser&apos;s data removes the messages saved there.
       </p>
       <h2>Be sure who you&apos;re talking to</h2>
       <p>
         In a chat, open Details and compare the safety code with the other person, face to face or
-        on a call. If someone you compared with starts using a new device, TNGO tells you and holds
-        your messages until you say it&apos;s fine.
+        on a call. The code reflects the current devices of both people. If either person&apos;s
+        devices change after you compare, the verified badge clears and TNGO holds outgoing messages
+        when the other person adds a new device until you check again.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <TngoDisappearingTimerIcon color="#111315" />
         <h2>Messages that disappear</h2>
       </div>
       <p>
-        You can have a message removed from every device after 24 hours or 7 days. Nothing can stop
-        someone from taking a screenshot first.
+        You can set a message to expire after 24 hours or 7 days across history, list previews, and
+        unsent drafts on participating devices. Timers cannot guarantee wiping remote copies on
+        offline devices, device backups, or screenshots taken beforehand.
       </p>
       <h2>What TNGO can see</h2>
       <p>
         Who is in a chat, the name of a group, which devices take part, and when messages are sent.
-        Small messages all look the same size. If you report a message, that one message and your
-        note are sent to TNGO. If you turn on alerts in the app, Apple or Google learns that you
-        have a new message, but not who wrote it or what it says. Anyone signed in can join an event
-        room, so treat rooms, Flares and Stories as public.
+        Small messages all look the same size. If you explicitly report a message, that single
+        message and your note are sent to TNGO for moderation review. If you turn on optional alerts
+        in the app, Apple or Google learns that you have a new message, but not who wrote it or what
+        it says. Anyone signed in with an active profile can join an event room, so treat rooms,
+        Flares and Stories as public.
       </p>
       <h2>For the curious</h2>
       <p>

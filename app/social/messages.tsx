@@ -37,6 +37,8 @@ const PROBLEMS: Record<string, string> = {
   CHAT_CODE_CHANGED: "The safety code changed while you were comparing. Compare the new one.",
   CHAT_CONFIRM_REQUIRED: "Check this person's new device first.",
   CHAT_CORE_CHANGED: "Messages couldn't start safely. Reload the page to try again.",
+  CHAT_CORE_RESET:
+    "Encrypted messaging encountered a runtime interruption. Select Try again to reload from saved storage.",
   CHAT_DEVICE_LIMIT: "You already use Messages on 10 devices. Switch one off, then try again here.",
   CHAT_FULL: "This chat is full.",
   CHAT_MEMBERSHIP_REQUIRED: "You're no longer in this chat.",
@@ -160,17 +162,24 @@ export function MessageView({
     [error, setError] = useState("");
   const [shared, setShared] = useState(flare);
   const ready = session.phase === "ready";
+  const invalidated = session.phase === "revoked" || session.phase === "off";
+  const activeSelected = invalidated ? "" : selected;
+  const activeDraft = invalidated ? null : draft;
+  const activeSearch = invalidated ? "" : search;
+  const activeDialog = invalidated && dialog !== "security" ? null : dialog;
+  const activeRooms = invalidated ? null : rooms;
 
   const chat =
-    session.chats.find((known) => known.id === selected) ??
+    session.chats.find((known) => known.id === activeSelected) ??
     session.chats.find(
       (known) =>
         known.kind === "dm" &&
         known.state !== "closed" &&
-        known.members.some((member) => member.id === selected && member.id !== me.id),
+        known.members.some((member) => member.id === activeSelected && member.id !== me.id),
     );
-  const peer = draft?.peer ?? contacts.find((contact) => contact.id === selected);
-  const matches = (value: string) => value.toLowerCase().includes(search.trim().toLowerCase());
+  const peer = activeDraft?.peer ?? contacts.find((contact) => contact.id === activeSelected);
+  const matches = (value: string) =>
+    value.toLowerCase().includes(activeSearch.trim().toLowerCase());
   const listed = session.chats.filter(
     (known) =>
       (tab === "rooms") === (known.kind === "public") &&
@@ -221,7 +230,7 @@ export function MessageView({
             type="search"
             placeholder="Search conversations"
             maxLength={100}
-            value={search}
+            value={activeSearch}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
@@ -285,7 +294,7 @@ export function MessageView({
           ))}
           {tab === "rooms" ? (
             <EventRooms
-              rooms={rooms}
+              rooms={activeRooms}
               joined={session.chats}
               matches={matches}
               disabled={!ready || busy}
@@ -302,7 +311,7 @@ export function MessageView({
             !listed.length &&
             ready && (
               <p className="sx-messageQuiet">
-                {search ? "Nothing matches your search." : "Your chats will appear here."}
+                {activeSearch ? "Nothing matches your search." : "Your chats will appear here."}
               </p>
             )
           )}
@@ -344,7 +353,7 @@ export function MessageView({
                 ? "Join an event room"
                 : flareLink
                   ? "Who should get this Flare?"
-                  : selected && inbox.data
+                  : activeSelected && inbox.data
                     ? "You can't message this person yet"
                     : "Private by design"}
             </h2>
@@ -353,21 +362,21 @@ export function MessageView({
                 ? "Any TNGO member can join an event room and read along, so treat it as public."
                 : flareLink
                   ? "Choose a chat or start a new one. The link is ready to send."
-                  : selected && inbox.data
+                  : activeSelected && inbox.data
                     ? PROBLEMS.MESSAGE_ACCESS_REQUIRED
                     : "Only you and the people in a chat can read it. Not even TNGO can."}
             </p>
           </div>
         )}
-        {error && !dialog && (
+        {error && !activeDialog && (
           <p className="sx-messageNotice" role="alert">
             {error}
           </p>
         )}
       </section>
-      {(dialog === "chat" || dialog === "group") && (
+      {(activeDialog === "chat" || activeDialog === "group") && (
         <NewChat
-          group={dialog === "group"}
+          group={activeDialog === "group"}
           contacts={contacts}
           inboxState={<DataState data={inbox.data} error={inbox.error} retry={inbox.reload} />}
           busy={busy}
@@ -392,7 +401,7 @@ export function MessageView({
           }
         />
       )}
-      {dialog === "details" && chat && (
+      {activeDialog === "details" && chat && (
         <ChatDetailsDialog
           me={me}
           chat={chat}
@@ -407,7 +416,7 @@ export function MessageView({
           }}
         />
       )}
-      {dialog === "security" && (
+      {activeDialog === "security" && (
         <SecurityDialog
           phase={session.phase}
           here={session.device}

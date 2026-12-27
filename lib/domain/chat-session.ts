@@ -53,11 +53,18 @@ export type ChatHost = {
   account?: () => Promise<string | null>;
   /** Whether someone can see the screen right now. */
   visible: () => boolean;
+  /** Broadcast revocation or local erasure to sibling tabs in the same browser (04/C13). */
+  notifyInvalidated?: (accountId: string, reason: "revoked" | "erased") => void;
 };
 
 /** Kept with the chats once the server knows this device: whose they are. */
 const ENROLLED = "enrolled";
-const codeOf = (error: unknown) => (error instanceof ChatError ? error.code : "CHAT_UNAVAILABLE");
+const codeOf = (error: unknown) =>
+  error instanceof ChatError
+    ? error.code
+    : typeof (error as { code?: unknown })?.code === "string"
+      ? (error as { code: string }).code
+      : "CHAT_UNAVAILABLE";
 
 export function createChatSession(host: ChatHost) {
   let state = EMPTY_CHAT_SESSION,
@@ -74,6 +81,10 @@ export function createChatSession(host: ChatHost) {
     state = { ...state, ...change, version: state.version + 1 };
     for (const listener of listeners) listener();
   };
+  const replaceState = (next: Partial<ChatSession>) => {
+    state = { ...EMPTY_CHAT_SESSION, ...next, version: state.version + 1 };
+    for (const listener of listeners) listener();
+  };
   function stop() {
     run++;
     starting = null;
@@ -81,6 +92,12 @@ export function createChatSession(host: ChatHost) {
     client = null;
     close();
     close = () => {};
+  }
+  function revokeLocally(broadcast = true) {
+    const affected = accountId;
+    stop();
+    replaceState({ phase: "revoked" });
+    if (broadcast && affected) host.notifyInvalidated?.(affected, "revoked");
   }
 
   /** Sets this device up on first use, or picks up where it was. */
@@ -106,7 +123,7 @@ export function createChatSession(host: ChatHost) {
         if (!store || !resuming) {
           const capability = await host.request();
           if (!current()) return;
-          if (capability.enabled !== true) return show({ phase: "unavailable" });
+          if (capability.enabled !== true) return replaceState({ phase: "unavailable" });
           known = String(capability.accountId);
           profile = String(capability.profileId);
           store = await host.open(known);
@@ -132,13 +149,14 @@ export function createChatSession(host: ChatHost) {
         await sync();
       } catch (error) {
         if (!current()) return next?.close();
+        const errCode = codeOf(error);
+        if (errCode === "CHAT_DEVICE_REVOKED" || errCode === "CHAT_DEVICE_REQUIRED") {
+          revokeLocally(true);
+          return;
+        }
         close();
         close = () => {};
-        show(
-          codeOf(error) === "CHAT_DEVICE_REVOKED"
-            ? { phase: "revoked" }
-            : { phase: "failed", error: codeOf(error) },
-        );
+        replaceState({ phase: "failed", error: errCode });
       }
     })();
     starting = attempt.finally(() => {
@@ -161,9 +179,16 @@ export function createChatSession(host: ChatHost) {
           if (client === active) show({ offline: false, chats, devices: active.devices() });
         } catch (error) {
           if (client !== active) continue;
-          if (codeOf(error) === "CHAT_DEVICE_REQUIRED") {
+          const errCode = codeOf(error);
+          if (errCode === "CHAT_DEVICE_REQUIRED" || errCode === "CHAT_DEVICE_REVOKED") {
+            revokeLocally(true);
+            return;
+          }
+          if (errCode === "CHAT_CORE_RESET") {
+            // 04/C12: Discard uncommitted in-memory state; next start() reloads cleanly from durable store.
             stop();
-            return show({ phase: "revoked" });
+            show({ phase: "failed", error: "CHAT_CORE_RESET", offline: false });
+            return;
           }
           const chats = await active.chats().catch(() => state.chats);
           if (client === active) show({ offline: true, chats });
@@ -179,9 +204,22 @@ export function createChatSession(host: ChatHost) {
     const active = client;
     try {
       return await action(active);
+    } catch (error) {
+      if (client === active) {
+        const errCode = codeOf(error);
+        if (errCode === "CHAT_DEVICE_REQUIRED" || errCode === "CHAT_DEVICE_REVOKED") {
+          revokeLocally(true);
+        } else if (errCode === "CHAT_CORE_RESET") {
+          stop();
+          show({ phase: "failed", error: "CHAT_CORE_RESET", offline: false });
+        }
+      }
+      throw error;
     } finally {
-      const chats = await active.chats().catch(() => state.chats);
-      if (client === active) show({ chats, devices: active.devices() });
+      if (client === active) {
+        const chats = await active.chats().catch(() => state.chats);
+        if (client === active) show({ chats, devices: active.devices() });
+      }
     }
   }
 
@@ -198,6 +236,23 @@ export function createChatSession(host: ChatHost) {
     start,
     sync,
     act,
+    /** Refreshes local previews/unread counts on visibility changes so expired timers clear immediately (04/C2). */
+    async sweep() {
+      const active = client;
+      if (!active) return;
+      const chats = await active.chats().catch(() => null);
+      if (chats && client === active) show({ chats });
+    },
+    /** Invalidates this tab immediately when another tab revokes or erases local storage (04/C13). */
+    invalidate(reason: "revoked" | "erased") {
+      if (reason === "revoked") {
+        revokeLocally(false);
+        return;
+      }
+      stop();
+      accountId = "";
+      replaceState({ phase: "off" });
+    },
     /** A chat's newest messages. Seeing them marks them as read. */
     async read(chatId: string, pages: number) {
       if (!client) return null;
@@ -210,17 +265,17 @@ export function createChatSession(host: ChatHost) {
     leave() {
       stop();
       accountId = "";
-      state = { ...EMPTY_CHAT_SESSION, version: state.version };
-      show({});
+      replaceState({ phase: "off" });
     },
     /** Erases the keys and messages here and starts again as a new device. */
     async reset() {
       const account = accountId || String((await host.request()).accountId);
       stop();
+      replaceState({ phase: "off" });
+      if (account) host.notifyInvalidated?.(account, "erased");
       await syncing?.catch(() => {});
       await host.erase(account);
-      state = { ...EMPTY_CHAT_SESSION, version: state.version };
-      show({});
+      accountId = "";
       await start();
     },
   };

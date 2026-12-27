@@ -289,61 +289,141 @@ async function ownDevices(profile: string): Promise<OwnDevice[]> {
   return rows.results ?? [];
 }
 
-/** Everything a device needs to catch up, in one request. */
+const SYNC_DEFAULT_LIMIT = 100;
+const SYNC_MAX_LIMIT = 100;
+const SYNC_CONCURRENCY = 8;
+const SYNC_DEFAULT_MAX_BYTES = 1_500_000;
+const SYNC_MIN_BYTES = 64 * 1024;
+const SYNC_MAX_BYTES = 2 * 1024 * 1024;
+
+type SyncCursor = { joinedAt: number; chatId: string };
+
+function parseSyncCursor(raw: unknown): SyncCursor | null {
+  if (raw == null) return null;
+  if (typeof raw !== "object" || Array.isArray(raw)) throw new SocialError("CHAT_INVALID");
+  const obj = raw as Record<string, unknown>;
+  return { joinedAt: whole(obj.joinedAt), chatId: opaqueId(obj.chatId) };
+}
+
+/** Everything a device needs to catch up, paginated cleanly with bounded work and byte caps. */
 async function sync(profile: string, device: string, payload: Payload, logs: ChatLogNamespace) {
   const db = getD1(),
     at = Date.now();
   const places = new Map<string, number>();
-  if (!Array.isArray(payload.places) || payload.places.length > 200)
+  if (!Array.isArray(payload.places) || payload.places.length > 2000)
     throw new SocialError("CHAT_INVALID");
   for (const place of payload.places as Payload[])
     places.set(opaqueId(place.chat) + "." + whole(place.generation, 1), whole(place.after));
+  const cursor = parseSyncCursor(payload.cursor);
+  const limit =
+    payload.limit === undefined
+      ? SYNC_DEFAULT_LIMIT
+      : Math.min(SYNC_MAX_LIMIT, Math.max(1, whole(payload.limit, 1)));
+  const maxBytes =
+    payload.maxBytes === undefined
+      ? SYNC_DEFAULT_MAX_BYTES
+      : Math.min(SYNC_MAX_BYTES, Math.max(SYNC_MIN_BYTES, whole(payload.maxBytes, 1)));
+
   // Once an hour is enough to know a device is still in use.
   await db
     .prepare("UPDATE chat_devices SET seen_at=? WHERE id=? AND seen_at<?")
     .bind(at, device, at - 60 * 60 * 1000)
     .run();
-  const ids = await db
-    .prepare(
-      "SELECT chat_id FROM chat_members WHERE profile_id=? ORDER BY joined_at DESC,chat_id LIMIT 100",
-    )
-    .bind(profile)
-    .all<{ chat_id: string }>();
-  const chats = await Promise.all(
-    (ids.results ?? []).map(async ({ chat_id }): Promise<ChatView | null> => {
-      try {
-        const chat = await chatDetails(profile, chat_id);
-        const after = places.get(chat.id + "." + chat.generation) ?? null;
-        const log = await ask<ChatLogView>(logs, chat, { action: "read", device, after });
-        // A device still on the encryption before this one first reads what is
-        // left there, so moving a chat to a newer standard loses nothing.
-        const before = places.get(chat.id + "." + (chat.generation - 1));
-        const previous =
-          before === undefined
-            ? null
-            : await ask<ChatLogView>(
-                logs,
-                { id: chat.id, generation: chat.generation - 1 },
-                { action: "read", device, after: before },
-              );
-        return { ...chat, log, previous };
-      } catch (error) {
-        // One chat being closed to us must not hold up the others.
-        if (error instanceof SocialError && [403, 404].includes(error.status)) return null;
-        throw error;
+  const membershipRows = cursor
+    ? await db
+        .prepare(
+          `SELECT chat_id, joined_at FROM chat_members
+           WHERE profile_id=? AND (joined_at < ? OR (joined_at = ? AND chat_id < ?))
+           ORDER BY joined_at DESC, chat_id DESC LIMIT ?`,
+        )
+        .bind(profile, cursor.joinedAt, cursor.joinedAt, cursor.chatId, limit + 1)
+        .all<{ chat_id: string; joined_at: number }>()
+    : await db
+        .prepare(
+          `SELECT chat_id, joined_at FROM chat_members
+           WHERE profile_id=? ORDER BY joined_at DESC, chat_id DESC LIMIT ?`,
+        )
+        .bind(profile, limit + 1)
+        .all<{ chat_id: string; joined_at: number }>();
+
+  const fetched = membershipRows.results ?? [];
+  const hasMoreRows = fetched.length > limit;
+  const pageRows = hasMoreRows ? fetched.slice(0, limit) : fetched;
+
+  const chats: ChatView[] = [];
+  const closed: string[] = [];
+  let bytesUsed = 0;
+  let lastCursor: SyncCursor | null = null;
+  let truncatedByBytes = false;
+
+  for (let start = 0; start < pageRows.length && !truncatedByBytes; start += SYNC_CONCURRENCY) {
+    const chunk = pageRows.slice(start, start + SYNC_CONCURRENCY);
+    const resolved = await Promise.all(
+      chunk.map(async (row) => {
+        try {
+          const chat = await chatDetails(profile, row.chat_id);
+          const after = places.get(chat.id + "." + chat.generation) ?? null;
+          const log = await ask<ChatLogView>(logs, chat, { action: "read", device, after });
+          // A device still on the encryption before this one first reads what is
+          // left there, so moving a chat to a newer standard loses nothing.
+          const before = places.get(chat.id + "." + (chat.generation - 1));
+          const previous =
+            before === undefined
+              ? null
+              : await ask<ChatLogView>(
+                  logs,
+                  { id: chat.id, generation: chat.generation - 1 },
+                  { action: "read", device, after: before },
+                );
+          return { row, view: { ...chat, log, previous } as ChatView, denied: false };
+        } catch (error) {
+          // One chat being closed to us must not hold up the others.
+          if (error instanceof SocialError && [403, 404].includes(error.status)) {
+            return { row, view: null, denied: true };
+          }
+          throw error;
+        }
+      }),
+    );
+    for (const item of resolved) {
+      if (item.denied) {
+        closed.push(item.row.chat_id);
+        lastCursor = { joinedAt: item.row.joined_at, chatId: item.row.chat_id };
+        continue;
       }
-    }),
-  );
+      if (!item.view) continue;
+      const estimatedBytes = JSON.stringify(item.view).length;
+      if (chats.length > 0 && bytesUsed + estimatedBytes > maxBytes) {
+        truncatedByBytes = true;
+        break;
+      }
+      bytesUsed += estimatedBytes;
+      chats.push(item.view);
+      lastCursor = { joinedAt: item.row.joined_at, chatId: item.row.chat_id };
+    }
+  }
+
+  const hasMore = truncatedByBytes || hasMoreRows;
+  const nextCursor = hasMore ? lastCursor : null;
   return {
-    chats: chats.filter((chat) => chat !== null),
+    chats,
+    closed,
+    hasMore,
+    nextCursor,
+    snapshotComplete: !hasMore,
     devices: await ownDevices(profile),
     packages: await packagesLeft(device),
   };
 }
 
+function canonicalDmId(a: string, b: string) {
+  const pair = [a, b].sort().join("\0");
+  return "dm_" + bytesToHex(sha256(new TextEncoder().encode("tngo-dm-v1\0" + pair))).slice(0, 32);
+}
+
 async function create(profile: string, payload: Payload) {
   const db = getD1(),
-    id = opaqueId(payload.id),
+    requestedId = opaqueId(payload.id),
     name = textValue(payload.name, 80),
     kind = payload.kind as ChatKind;
   if (
@@ -364,10 +444,9 @@ async function create(profile: string, payload: Payload) {
     !(await db.prepare("SELECT 1 FROM events WHERE id=? AND published=1").bind(eventId).first())
   )
     throw new SocialError("CHAT_EVENT_UNAVAILABLE", 404);
-  // Two people share one direct chat and an event has one room, whoever starts it.
-  const existing =
+  const findExisting = () =>
     kind === "dm"
-      ? await db
+      ? db
           .prepare(
             `SELECT c.id FROM chats c JOIN chat_members a ON a.chat_id=c.id AND a.profile_id=?
  JOIN chat_members b ON b.chat_id=c.id AND b.profile_id=? WHERE c.kind='dm' ORDER BY c.created_at LIMIT 1`,
@@ -375,28 +454,37 @@ async function create(profile: string, payload: Payload) {
           .bind(profile, others[0])
           .first<{ id: string }>()
       : kind === "public"
-        ? await db
+        ? db
             .prepare("SELECT id FROM chats WHERE kind='public' AND event_id=?")
             .bind(eventId)
             .first<{ id: string }>()
-        : await db
+        : db
             .prepare("SELECT id FROM chats WHERE id=? AND owner_profile_id=?")
-            .bind(id, profile)
+            .bind(requestedId, profile)
             .first<{ id: string }>();
+
+  // Two people share one direct chat and an event has one room, whoever starts it.
+  const existing = await findExisting();
   if (existing) {
     if (kind === "public") return join(profile, existing.id);
     return { chat: await chatDetails(profile, existing.id) };
   }
+  // Canonical deterministic ID for new DMs guarantees concurrent initiators converge on one row.
+  const id = kind === "dm" ? canonicalDmId(profile, others[0]) : requestedId;
   const at = Date.now();
+  const dmConflict = kind === "dm" ? " ON CONFLICT(id) DO NOTHING" : "";
+  const memberConflict = kind === "dm" ? " ON CONFLICT(chat_id,profile_id) DO NOTHING" : "";
   const member = (who: string) =>
     db
-      .prepare("INSERT INTO chat_members(chat_id,profile_id,joined_at) VALUES(?,?,?)")
+      .prepare(
+        `INSERT INTO chat_members(chat_id,profile_id,joined_at) VALUES(?,?,?)${memberConflict}`,
+      )
       .bind(id, who, at);
   try {
     await db.batch([
       db
         .prepare(
-          "INSERT INTO chats(id,owner_profile_id,name,kind,event_id,renewed_at,created_at) VALUES(?,?,?,?,?,?,?)",
+          `INSERT INTO chats(id,owner_profile_id,name,kind,event_id,renewed_at,created_at) VALUES(?,?,?,?,?,?,?)${dmConflict}`,
         )
         .bind(id, kind === "public" ? null : profile, name, kind, eventId, at, at),
       member(profile),
@@ -405,6 +493,14 @@ async function create(profile: string, payload: Payload) {
   } catch (error) {
     if (String(error).includes("CHAT_MEMBER_ACCESS_REQUIRED"))
       throw new SocialError("MESSAGE_ACCESS_REQUIRED", 404);
+    // Concurrent DM or public room creation raced: converge onto the committed winner.
+    if (kind === "dm" || kind === "public") {
+      const winner = await findExisting();
+      if (winner) {
+        if (kind === "public") return join(profile, winner.id);
+        return { chat: await chatDetails(profile, winner.id) };
+      }
+    }
     throw new SocialError("CHAT_CONFLICT", 409);
   }
   return { chat: await chatDetails(profile, id) };
@@ -452,14 +548,19 @@ async function addMember(profile: string, payload: Payload) {
   ownedGroup(profile, chat);
   if (chat.members.some((known) => known.id === member)) return { chat };
   if (chat.members.length >= CHAT_MAX_MEMBERS) throw new SocialError("CHAT_FULL", 409);
-  await getD1()
+  const inserted = await getD1()
     .prepare(
-      `INSERT INTO chat_members(chat_id,profile_id,joined_at) SELECT ?,?,? WHERE NOT EXISTS(
- SELECT 1 FROM social_blocks b JOIN chat_members m ON m.chat_id=?
- WHERE (b.blocker_id=? AND b.blocked_id=m.profile_id) OR (b.blocked_id=? AND b.blocker_id=m.profile_id))
- ON CONFLICT(chat_id,profile_id) DO NOTHING`,
+      `INSERT INTO chat_members(chat_id,profile_id,joined_at)
+       SELECT ?,?,?
+       WHERE (SELECT COUNT(*) FROM chat_members WHERE chat_id=?) < ?
+         AND NOT EXISTS(
+           SELECT 1 FROM social_blocks b JOIN chat_members m ON m.chat_id=?
+           WHERE (b.blocker_id=? AND b.blocked_id=m.profile_id)
+              OR (b.blocked_id=? AND b.blocker_id=m.profile_id)
+         )
+       ON CONFLICT(chat_id,profile_id) DO NOTHING`,
     )
-    .bind(chat.id, member, Date.now(), chat.id, member, member)
+    .bind(chat.id, member, Date.now(), chat.id, CHAT_MAX_MEMBERS, chat.id, member, member)
     .run()
     .catch((error: unknown) => {
       if (String(error).includes("CHAT_MEMBER_ACCESS_REQUIRED"))
@@ -467,9 +568,11 @@ async function addMember(profile: string, payload: Payload) {
       throw error;
     });
   const next = await chatDetails(profile, chat.id);
-  if (!next.members.some((known) => known.id === member))
-    throw new SocialError("MESSAGE_ACCESS_REQUIRED", 404);
-  return { chat: next };
+  if (next.members.some((known) => known.id === member)) return { chat: next };
+  if (!wroteRow(inserted) && next.members.length >= CHAT_MAX_MEMBERS) {
+    throw new SocialError("CHAT_FULL", 409);
+  }
+  throw new SocialError("MESSAGE_ACCESS_REQUIRED", 404);
 }
 
 /** Deletes a chat and its stored log, earlier generations included. The log
