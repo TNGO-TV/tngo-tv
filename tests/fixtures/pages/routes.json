@@ -413,6 +413,10 @@
       "source": "app/search/page.tsx",
       "alsoSignedIn": true
     },
+    "/live": {
+      "route": "/live",
+      "source": "app/live/page.tsx"
+    },
     "/live-shopping": {
       "route": "/live-shopping",
       "source": "app/live-shopping/page.tsx"

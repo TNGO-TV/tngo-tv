@@ -130,7 +130,7 @@ export async function publicBroadcast(showId: string, read: typeof fetch = fetch
       {
         cache: "no-store",
         credentials: "omit",
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(2000),
       },
     );

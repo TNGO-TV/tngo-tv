@@ -238,7 +238,7 @@ test("public room selection requires one live row owned by TNGO and an approved 
   assert.deepEqual(
     await publicBroadcast(show_id, async (url, options) => {
       assert.equal(url, "https://zinzan.tervory.com/v1/zinzan/live/shows?tenant_id=tngo-official");
-      assert.equal(options.redirect, "error");
+      assert.equal(options.redirect, "manual");
       assert.equal(options.credentials, "omit");
       assert.ok(options.signal instanceof AbortSignal);
       return Response.json({ shows: [row] });
@@ -260,3 +260,134 @@ test("stale duplicate deltas never cause a resync; non-contiguous revisions requ
   assert.equal(room.getSnapshot().cue, "Kickoff");
   stop();
 });
+
+test(
+  "the built /live route plays a tenant-verified sports room and ends cleanly",
+  { timeout: 90000 },
+  async (t) => {
+    const { startCheckerWorker } = await import("./helpers/trigger-page-worker.mjs");
+    const { chromium } = await import("playwright");
+    const { launchMediaBrowser } = await import("./support/browser.mjs");
+    const { readFile } = await import("node:fs/promises");
+    const { WebSocketPair, Response: EdgeResponse } = await import("miniflare");
+    const { default: AxeBuilder } = await import("@axe-core/playwright");
+    const entry = { route: "/live" };
+    const sessions = [];
+    const replies = [];
+    const worker = await startCheckerWorker(
+      process.cwd(),
+      [entry],
+      {},
+      {
+        seedDatabase(db) {
+          db.exec(
+            "INSERT INTO channels(id,organization_id,slug,name,channel_type,verification_status,publishing_status) VALUES('channel_tngo_originals','org_tngo','tngo-originals','Sports','platform','verified','active')",
+          );
+          db.prepare(
+            `INSERT INTO broadcast_events(id,organization_id,channel_id,title,source_type,content_policy,status,provider_input_id,create_idempotency_key,create_request_sha256,created_by,updated_by,created_at,updated_at)
+ VALUES('sports-event','org_tngo','channel_tngo_originals','Sports finals','live_encoder','general','forwarding','sports-input','sports-key',?,'fixture','fixture','now','now')`,
+          ).run("0".repeat(64));
+          db.prepare(
+            `INSERT INTO live_shows(id,title,host,brand,starts_at,image_key,status,event_id,created_by,updated_by,created_at,updated_at) VALUES(?, 'Sports finals','Sports desk','Sports', '2020-01-01','sports.webp','published','sports-event','fixture','fixture','now','now')`,
+          ).run(show_id);
+        },
+        outbound(request) {
+          const url = new URL(request.url);
+          if (url.origin !== "https://zinzan.tervory.com") throw Error("Unexpected provider");
+          if (url.pathname === "/v1/zinzan/live/shows")
+            return Response.json({ shows: [{ tenant_id, show_id, status: "live", stream_hls }] });
+          assert.equal(url.pathname, "/v1/zinzan/live/shows/sports-finals/ws");
+          assert.equal(url.searchParams.get("show_id"), show_id);
+          assert.equal(url.searchParams.get("tenant_id"), tenant_id);
+          assert.equal(request.headers.get("cookie"), null);
+          const pair = new WebSocketPair();
+          const server = pair[1];
+          server.accept();
+          sessions.push(server);
+          server.addEventListener("message", (event) => {
+            replies.push(event.data);
+            if (event.data === "sync")
+              server.send(
+                JSON.stringify(state(5, { cue: "Second half", presenter: "Sports desk" })),
+              );
+          });
+          server.send(
+            JSON.stringify(state(1, { presenter: "Sports desk", messages: ["private"] })),
+          );
+          return new EdgeResponse(null, { status: 101, webSocket: pair[0] });
+        },
+      },
+    );
+    t.after(() => worker.close());
+    const browser = await launchMediaBrowser(chromium, worker.browserOptions);
+    t.after(() => browser.close());
+    const context = await browser.newContext();
+    await worker.configure(context, entry);
+    await context.addCookies([{ name: "tngo_age", value: "1", url: worker.origin }]);
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const fixture = new URL("./fixtures/broadcast-playback/", import.meta.url);
+    await page.route("https://stream.mux.com/**", async (route) => {
+      const name = new URL(route.request().url()).pathname.slice(1);
+      const headers = { "access-control-allow-origin": "*" };
+      if (name === "SportsFinals01.m3u8")
+        return route.fulfill({
+          headers,
+          contentType: "application/vnd.apple.mpegurl",
+          body: (await readFile(new URL("fixture.m3u8", fixture), "utf8"))
+            .replace("#EXT-X-PLAYLIST-TYPE:VOD\n", "")
+            .replace("#EXT-X-ENDLIST\n", ""),
+        });
+      if (!/^segment-\d+\.mpegts$/.test(name)) return route.fulfill({ status: 404 });
+      return route.fulfill({
+        headers,
+        contentType: "video/mp2t",
+        body: await readFile(new URL(name, fixture)),
+      });
+    });
+    const response = await page.goto(worker.origin + "/live", { waitUntil: "networkidle" });
+    assert.equal(response.status(), 200);
+    assert.equal(
+      await page.evaluate(async () => (await fetch("/live/room?show_id=other")).status),
+      204,
+    );
+    assert.equal(sessions.length, 0);
+    await page.getByRole("button", { name: "Join broadcast" }).click();
+    await page.getByText("Sports desk", { exact: true }).waitFor();
+    assert.equal(sessions.length, 1);
+    assert.deepEqual(
+      (await new AxeBuilder({ page }).include("main").analyze()).violations.map((v) => v.id),
+      [],
+    );
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("video")?.currentTime > 0);
+    sessions[0].send(JSON.stringify(delta(1, 2, { cue: "Half time" })));
+    await page.getByText("Half time", { exact: true }).waitFor();
+    assert.equal(await page.getByText("private").count(), 0);
+    for (const width of [390, 1440, 1920]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1200 });
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      );
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.screenshot({
+        path: "artifacts/broadcast/live-" + width + ".png",
+        animations: "disabled",
+      });
+    }
+    sessions[0].send(JSON.stringify(delta(4, 5, { cue: "gap" })));
+    await page.getByText("Second half", { exact: true }).waitFor();
+    assert.deepEqual(replies, ["sync"]);
+    sessions[0].send(JSON.stringify(delta(5, 6, { status: "ended" })));
+    await page.locator("video").waitFor({ state: "detached" });
+    await worker.localDatabase
+      .prepare("UPDATE live_shows SET status='draft' WHERE id=?")
+      .bind(show_id)
+      .run();
+    assert.equal(
+      await page.evaluate(async () => (await fetch("/live/room?show_id=sports-finals")).status),
+      204,
+    );
+    assert.equal(sessions.length, 1);
+  },
+);

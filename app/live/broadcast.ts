@@ -1,7 +1,12 @@
 // Zin.Zan's room has one show per Durable Object. Never fall back to its default show.
 type Room = Readonly<{ show_id: string; tenant_id: string }>;
 type Fields = Record<string, unknown>;
-type Picture = Readonly<{ title: string; presenter: string; cue: string; stream_hls: string }>;
+export type Picture = Readonly<{
+  title: string;
+  presenter: string;
+  cue: string;
+  stream_hls: string;
+}>;
 type Listener = () => void;
 const fields = (value: unknown): value is Fields =>
   !!value && typeof value === "object" && !Array.isArray(value);
@@ -44,12 +49,7 @@ function initial() {
   };
 }
 
-/** One instance per verified public room. The host supplies the authorized transport and
- * tenant-owned show from its catalogue, never a route parameter or viewer-selected URL. */
-export function createBroadcastRoom(
-  { show_id, tenant_id }: Room,
-  connect: (url: string) => WebSocket,
-) {
+export function roomUrl({ show_id, tenant_id }: Room) {
   if (
     tenant_id !== "tngo-official" ||
     typeof show_id !== "string" ||
@@ -57,7 +57,17 @@ export function createBroadcastRoom(
   )
     throw new Error("INVALID_BROADCAST_ROOM");
   // The upgrade is forwarded unchanged. The room also needs show_id in the query for wake-up.
-  const url = `wss://zinzan.tervory.com/v1/zinzan/live/shows/${show_id}/ws?show_id=${show_id}&tenant_id=${tenant_id}`;
+  return `wss://zinzan.tervory.com/v1/zinzan/live/shows/${show_id}/ws?show_id=${show_id}&tenant_id=${tenant_id}`;
+}
+
+/** One instance per verified public room. The host supplies the authorized transport and
+ * tenant-owned show from its catalogue, never a route parameter or viewer-selected URL. */
+export function createBroadcastRoom(
+  { show_id, tenant_id }: Room,
+  connect: (url: string) => WebSocket,
+  onDisconnect?: () => void,
+) {
+  const url = roomUrl({ show_id, tenant_id });
   const belongs = (data: Fields) =>
     (!("show_id" in data) || data.show_id === show_id) &&
     (!("tenant_id" in data) || data.tenant_id === tenant_id);
@@ -97,6 +107,10 @@ export function createBroadcastRoom(
     publish();
   }
   function retry() {
+    if (onDisconnect) {
+      onDisconnect();
+      return;
+    }
     disconnect();
     if (listeners.size && retries < 3) timer = setTimeout(open, 1000 * 2 ** retries++);
   }
