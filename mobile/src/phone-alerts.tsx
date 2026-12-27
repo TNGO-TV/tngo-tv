@@ -6,11 +6,22 @@ import type { Notification } from "expo-notifications";
 import { errorMessage, AppError } from "./contracts.ts";
 import { Action, Copy } from "./foundations.tsx";
 import { object } from "./site-data.ts";
+import {
+  acknowledgeAlertRemoval,
+  enqueueAlertRemoval,
+  holdPendingAlertIntent,
+  parseAlertState,
+  pruneExpiredRemovals,
+  recordAlertEnrollment,
+  serializeAlertState,
+} from "./phone-alerts-state.ts";
 import type { createTransport } from "./transport.ts";
 
 type Api = ReturnType<typeof createTransport>;
 /** The address this phone last gave TNGO. Its presence means alerts are on. */
 const key = "tngo-alerts";
+/** Secondary versioned removal queue so re-enrolling a newer token never drops prior removals (03/M07). */
+const queueKey = "tngo-alerts-v2";
 /** Marks an address whose member signed out before the site could be told. */
 const leaving = "off:";
 const path = "/api/mobile/v1/alerts";
@@ -41,12 +52,49 @@ async function address() {
     clearTimeout(timer);
   }
 }
+async function loadState() {
+  const [rawV2, rawLegacy] = await Promise.all([
+    SecureStore.getItemAsync(queueKey).catch(() => null),
+    SecureStore.getItemAsync(key).catch(() => null),
+  ]);
+  return parseAlertState(rawV2 ?? rawLegacy);
+}
+async function persistQueue(state: ReturnType<typeof parseAlertState>) {
+  if (!state || state.pendingRemovals.length === 0) {
+    await SecureStore.deleteItemAsync(queueKey).catch(() => {});
+    return;
+  }
+  await SecureStore.setItemAsync(queueKey, serializeAlertState(state)).catch(() => {});
+}
+async function drainPendingRemovals(api: Api, signal?: AbortSignal): Promise<Set<string>> {
+  const drained = new Set<string>();
+  const rawV2 = await SecureStore.getItemAsync(queueKey).catch(() => null);
+  const parsed = parseAlertState(rawV2);
+  if (!parsed) return drained;
+  let next = pruneExpiredRemovals(parsed);
+  for (const entry of [...next.pendingRemovals]) {
+    await api.request(path, accepted, {
+      body: { on: false, token: entry.token },
+      idempotencyKey: randomUUID(),
+      auth: "optional",
+      signal,
+    });
+    drained.add(entry.token);
+    next = acknowledgeAlertRemoval(next, entry.token, entry.version);
+  }
+  await persistQueue(next);
+  return drained;
+}
 async function give(api: Api, token: string) {
+  const previous = await loadState();
   await api.request(path, accepted, {
     body: { on: true, platform: Platform.OS, token },
     idempotencyKey: randomUUID(),
   });
+  const nextVersion = (previous?.version ?? 0) + 1;
+  const nextState = recordAlertEnrollment(token, nextVersion, Date.now(), previous);
   await SecureStore.setItemAsync(key, token);
+  await persistQueue(nextState);
 }
 /** Asks the phone's permission. False when the person, or the phone's settings, said no. */
 export async function turnAlertsOn(api: Api) {
@@ -66,22 +114,32 @@ export async function turnAlertsOn(api: Api) {
 }
 export async function turnAlertsOff(api: Api, signal?: AbortSignal) {
   if (!native) return;
+  const drained = await drainPendingRemovals(api, signal);
   const token = (await SecureStore.getItemAsync(key))?.replace(leaving, "");
   if (!token) return;
-  await api.request(path, accepted, {
-    body: { on: false, token },
-    idempotencyKey: randomUUID(),
-    auth: "optional",
-    signal,
-  });
+  if (!drained.has(token)) {
+    await api.request(path, accepted, {
+      body: { on: false, token },
+      idempotencyKey: randomUUID(),
+      auth: "optional",
+      signal,
+    });
+  }
   await SecureStore.deleteItemAsync(key);
+  await SecureStore.deleteItemAsync(queueKey).catch(() => {});
 }
 /** Signing out never waits long for this. What fails here is tried again by `useAlertUpkeep`. */
 export async function forgetPhone(api: Api) {
   const saved = native ? await SecureStore.getItemAsync(key).catch(() => null) : null;
   if (!saved) return;
-  if (!saved.startsWith(leaving))
+  if (!saved.startsWith(leaving)) {
+    const rawV2 = await SecureStore.getItemAsync(queueKey).catch(() => null);
     await SecureStore.setItemAsync(key, leaving + saved).catch(() => {});
+    const existing = parseAlertState(rawV2);
+    if (existing && existing.pendingRemovals.length > 0) {
+      await persistQueue(enqueueAlertRemoval(existing));
+    }
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   await turnAlertsOff(api, controller.signal).catch(() => {});
@@ -93,6 +151,7 @@ export function useAlertUpkeep(api: Api, ready: boolean, signedIn: boolean) {
   useEffect(() => {
     if (!native || !ready) return;
     void (async () => {
+      await drainPendingRemovals(api);
       const saved = await SecureStore.getItemAsync(key);
       if (!saved) return;
       if (!signedIn || saved.startsWith(leaving)) return turnAlertsOff(api);
@@ -104,6 +163,14 @@ export function useAlertUpkeep(api: Api, ready: boolean, signedIn: boolean) {
   }, [api, ready, signedIn]);
 }
 const chat = (notification: Notification) => notification.request.content.data?.kind === "message";
+const recipientOf = (notification: Notification) => {
+  const value = notification.request.content.data?.accountId;
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+};
+const intentIdOf = (notification: Notification) => {
+  const identifier = (notification.request as { identifier?: unknown } | undefined)?.identifier;
+  return typeof identifier === "string" && identifier.trim() ? identifier.trim() : randomUUID();
+};
 /** Opens the chats or the notification list when an alert is tapped, also when the tap started
  * the app. */
 export function useAlertTaps(open: (messages: boolean) => void) {
@@ -115,6 +182,16 @@ export function useAlertTaps(open: (messages: boolean) => void) {
     if (!native) return;
     let alive = true;
     let stop = () => {};
+    const dispatch = (notification: Notification) => {
+      const isMessages = chat(notification);
+      holdPendingAlertIntent({
+        id: intentIdOf(notification),
+        route: isMessages ? "SocialMessages" : "SocialNotifications",
+        recipientAccountId: recipientOf(notification),
+        receivedAt: Date.now(),
+      });
+      latest.current(isMessages);
+    };
     void library()
       .then((notifications) => {
         if (!alive) return;
@@ -128,13 +205,13 @@ export function useAlertTaps(open: (messages: boolean) => void) {
           }),
         });
         const listener = notifications.addNotificationResponseReceivedListener((tap) =>
-          latest.current(chat(tap.notification)),
+          dispatch(tap.notification),
         );
         stop = () => listener.remove();
         const first = notifications.getLastNotificationResponse();
         if (first) {
           notifications.clearLastNotificationResponse();
-          latest.current(chat(first.notification));
+          dispatch(first.notification);
         }
       })
       .catch(() => {});

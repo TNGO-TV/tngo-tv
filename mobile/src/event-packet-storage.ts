@@ -41,8 +41,15 @@ function packet(value: unknown): EventPacket {
 function decode(raw: string | null): Cache {
   if (!raw) return blank();
   if (raw.length > 1_000_000) throw new AppError("INVALID_RESPONSE");
-  const v = JSON.parse(raw);
+  let v: Record<string, unknown>;
+  try {
+    v = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    throw new AppError("INVALID_RESPONSE");
+  }
   if (
+    !v ||
+    typeof v !== "object" ||
     v.version !== 1 ||
     !v.packets ||
     !v.months ||
@@ -181,7 +188,16 @@ export function createEventPacketStore(storage: PacketStorage = deviceStorage) {
         const savedAt = new Date().toISOString(),
           next = copy();
         const packets = events.map((event) => packet({ ...event, savedAt }));
-        for (const p of packets) next.packets[p.id] = p;
+        for (const p of packets) {
+          next.packets[p.id] = p;
+          // Atomically remove a rescheduled event from any previous month index.
+          const currentMonth = p.date.slice(0, 7);
+          for (const [monthKey, entry] of Object.entries(next.months)) {
+            if (monthKey !== currentMonth && entry.ids.includes(p.id)) {
+              entry.ids = entry.ids.filter((id) => id !== p.id);
+            }
+          }
+        }
         if (month) {
           if (!validMonth(month)) throw new AppError("INVALID_RESPONSE");
           next.months[month] = {
@@ -214,6 +230,16 @@ export function createEventPacketStore(storage: PacketStorage = deviceStorage) {
           month.ids = month.ids.filter((entry) => entry !== id);
         await commit(next);
       }),
+    /** Confirmed recovery path when persisted offline logistics JSON is damaged/corrupted. */
+    recoverCorruptedCache() {
+      revision++;
+      return serial(async () => {
+        await storage.remove();
+        cache = blank();
+        loaded = true;
+        emit();
+      });
+    },
     // Invalidate pending network responses before waiting for disk operations.
     clear() {
       revision++;

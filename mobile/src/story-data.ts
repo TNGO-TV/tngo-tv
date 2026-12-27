@@ -1,7 +1,21 @@
 import { AppError } from "./contracts.ts";
 import { object } from "./site-data.ts";
 import { socialId } from "./social-data.ts";
-export function parseStoryUpload(value: unknown) {
+
+export function storyEditRevision(edit: {
+  x: number;
+  y: number;
+  zoom: number;
+  start: number;
+  end: number;
+}): string {
+  const parts = [edit.x, edit.y, edit.zoom, edit.start, edit.end].map((n) =>
+    Number.isFinite(n) ? Number(n.toFixed(4)) : 0,
+  );
+  return `v1:${parts.join(":")}`;
+}
+
+export function parseStoryUpload(value: unknown, options?: { expectedEditRevision?: string }) {
   const data = object(value),
     id = socialId(data.id);
   if (
@@ -10,10 +24,26 @@ export function parseStoryUpload(value: unknown) {
       (typeof data.error !== "string" || !/^[A-Z0-9_]{1,80}$/.test(data.error)))
   )
     throw new AppError("INVALID_RESPONSE");
+  const status = data.status as "processing" | "draft" | "published" | "error";
+  const editRevision = typeof data.editRevision === "string" ? data.editRevision : undefined;
+  const derivativeVerified =
+    typeof data.derivativeVerified === "boolean" ? data.derivativeVerified : undefined;
+  if (status === "published") {
+    if (derivativeVerified === false) throw new AppError("INVALID_RESPONSE");
+    if (
+      options?.expectedEditRevision &&
+      editRevision !== undefined &&
+      editRevision !== options.expectedEditRevision
+    ) {
+      throw new AppError("INVALID_RESPONSE");
+    }
+  }
   return {
     id,
-    status: data.status as "processing" | "draft" | "published" | "error",
+    status,
     error: data.error as string | undefined,
+    editRevision,
+    derivativeVerified,
   };
 }
 

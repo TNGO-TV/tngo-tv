@@ -22,6 +22,8 @@ export type TriggerDependencies = {
   write: (value: string) => Promise<void>;
   wipe: () => Promise<void>;
   clearAccount: (userId: string) => Promise<void>;
+  readLogoutDecision?: () => Promise<boolean>;
+  writeLogoutDecision?: (pending: boolean) => Promise<void>;
   authorize: (
     config: TriggerConfig,
     discovery: Discovery,
@@ -98,6 +100,7 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
   const persist = async (value: Session, version: number) => {
     check(version);
     await deps.write(JSON.stringify(value));
+    await deps.writeLogoutDecision?.(false).catch(() => {});
     check(version);
     unverified = null;
     publish(value);
@@ -125,49 +128,69 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
     pendingCleanup = null;
     return next.accessToken;
   };
-  const cleanup = async (old: Session | null) => {
+  const cleanup = async (old: Session | null, options?: { offlineOnly?: boolean }) => {
     // Revocation failure must not prevent local key/token removal; retain only an in-memory retry.
-    const results = await Promise.allSettled([
-      deps.wipe(),
-      ...(old
-        ? [
-            deps.clearAccount(old.userId),
-            (async () => {
-              if (!config) throw authFailure();
-              const discovery = await discover(config, deps.send);
-              const revocations = await Promise.allSettled(
-                [
-                  [old.refreshToken, "refresh_token"],
-                  [old.accessToken, "access_token"],
-                ]
-                  .filter(([token]) => !!token)
-                  .map(async ([token, hint]) => {
-                    const response = await deps.send(discovery.revocationEndpoint, {
-                      method: "POST",
-                      credentials: "omit",
-                      redirect: "error",
-                      cache: "no-store",
-                      signal: AbortSignal.timeout(15000),
-                      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                      body: new URLSearchParams({
-                        token: token!,
-                        token_type_hint: hint!,
-                        client_id: config.clientId,
-                      }).toString(),
-                    });
-                    if (!response.ok) throw authFailure();
-                  }),
-              );
-              if (revocations.some((result) => result.status === "rejected")) throw authFailure();
-            })(),
-          ]
-        : []),
-    ]);
+    const tasks: Promise<unknown>[] = [deps.wipe()];
+    if (old) {
+      tasks.push(deps.clearAccount(old.userId));
+      if (!options?.offlineOnly) {
+        tasks.push(
+          (async () => {
+            if (!config) throw authFailure();
+            const discovery = await discover(config, deps.send);
+            const revocations = await Promise.allSettled(
+              [
+                [old.refreshToken, "refresh_token"],
+                [old.accessToken, "access_token"],
+              ]
+                .filter(([token]) => !!token)
+                .map(async ([token, hint]) => {
+                  const response = await deps.send(discovery.revocationEndpoint, {
+                    method: "POST",
+                    credentials: "omit",
+                    redirect: "error",
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(15000),
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({
+                      token: token!,
+                      token_type_hint: hint!,
+                      client_id: config.clientId,
+                    }).toString(),
+                  });
+                  if (!response.ok) throw authFailure();
+                }),
+            );
+            if (revocations.some((result) => result.status === "rejected")) throw authFailure();
+          })(),
+        );
+      }
+    }
+    const results = await Promise.allSettled(tasks);
     const failed = results.some((result) => result.status === "rejected");
+    if (!failed) {
+      await deps.writeLogoutDecision?.(false).catch(() => {});
+      pendingCleanup = null;
+    }
     state = { ...state, cleanupIncomplete: failed };
     listeners.forEach((listener) => listener());
     if (failed) throw new Error("Sign-out cleanup incomplete. Try again.");
-    pendingCleanup = null;
+  };
+  const parseSaved = (raw: string | null): Session | null => {
+    if (!raw || !config) return null;
+    const old = JSON.parse(raw) as Session;
+    if (
+      typeof old.nonce !== "string" ||
+      !/^[A-Za-z0-9_-]{16,128}$/.test(old.nonce) ||
+      old.issuer !== config.issuer ||
+      old.clientId !== config.clientId ||
+      typeof old.userId !== "string" ||
+      !/^trigger:[A-Za-z0-9_-]{1,180}$/.test(old.userId) ||
+      typeof old.refreshToken !== "string" ||
+      !/^[A-Za-z0-9_-]{32,2048}$/.test(old.refreshToken)
+    )
+      throw authFailure();
+    return old;
   };
   const initialize = () =>
     (initialized ??= serial(async () => {
@@ -178,27 +201,33 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
       }
       let saved: Session | null = null;
       try {
+        const logoutPending = (await deps.readLogoutDecision?.().catch(() => false)) === true;
         const raw = await deps.read();
         check(version);
+        if (logoutPending) {
+          // A prior explicit sign-out did not finish cleanup: fail closed and never silently restore.
+          let prior: Session | null = null;
+          try {
+            prior = parseSaved(raw);
+          } catch {
+            prior = null;
+          }
+          pendingCleanup = pendingCleanup ?? prior;
+          publish(null);
+          await cleanup(pendingCleanup).catch(() => {});
+          return;
+        }
         if (!raw) {
           publish(null);
           return;
         }
-        const old = JSON.parse(raw) as Session;
-        if (
-          typeof old.nonce !== "string" ||
-          !/^[A-Za-z0-9_-]{16,128}$/.test(old.nonce) ||
-          old.issuer !== config.issuer ||
-          old.clientId !== config.clientId ||
-          typeof old.userId !== "string" ||
-          !/^trigger:[A-Za-z0-9_-]{1,180}$/.test(old.userId) ||
-          typeof old.refreshToken !== "string" ||
-          !/^[A-Za-z0-9_-]{32,2048}$/.test(old.refreshToken)
-        )
-          throw authFailure();
-        saved = old;
+        saved = parseSaved(raw);
+        if (!saved) {
+          publish(null);
+          return;
+        }
         // A persisted flag/userId is never sufficient authentication: restore through a verified refresh.
-        await refresh(old, version);
+        await refresh(saved, version);
       } catch (error) {
         if (version === generation && saved && error instanceof AuthUnavailable) {
           // No connection at start-up: stay signed out, keep the session, and verify it next time.
@@ -206,6 +235,8 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
           initialized = undefined;
           publish(null);
         } else if (version === generation) {
+          // Definitive refusal on cold start: clean up the validated prior account before allowing another sign-in.
+          pendingCleanup = pendingCleanup ?? saved;
           publish(null);
           await cleanup(pendingCleanup).catch(() => {});
         }
@@ -305,7 +336,21 @@ export function createTriggerSession(config: TriggerConfig | null, deps: Trigger
       pendingCleanup = session ?? pendingCleanup ?? unverified;
       unverified = null;
       publish(null);
-      return serial(() => cleanup(pendingCleanup));
+      return serial(async () => {
+        await deps.writeLogoutDecision?.(true).catch(() => {});
+        await cleanup(pendingCleanup);
+      });
+    },
+    /** Local-only offline recovery: wipes tokens and local account data on this device without waiting for issuer revocation. */
+    forgetDeviceOffline() {
+      generation++;
+      pendingCleanup = session ?? pendingCleanup ?? unverified;
+      unverified = null;
+      publish(null);
+      return serial(async () => {
+        await deps.writeLogoutDecision?.(true).catch(() => {});
+        await cleanup(pendingCleanup, { offlineOnly: true });
+      });
     },
   };
 }

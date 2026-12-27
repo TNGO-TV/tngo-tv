@@ -253,12 +253,14 @@ export function createChatSession(host: ChatHost) {
       accountId = "";
       replaceState({ phase: "off" });
     },
-    /** A chat's newest messages. Seeing them marks them as read. */
-    async read(chatId: string, pages: number) {
+    /** A chat's newest messages. Seeing them marks them as read only when visibly focused. */
+    async read(chatId: string, pages: number, options?: { acknowledge?: boolean }) {
       if (!client) return null;
       const history = await client.history(chatId, pages);
       const unread = state.chats.find((chat) => chat.id === chatId)?.unread;
-      if (unread && host.visible()) await act((chat) => chat.read(chatId));
+      const shouldAcknowledge =
+        options?.acknowledge !== undefined ? options.acknowledge : host.visible();
+      if (unread && shouldAcknowledge && host.visible()) await act((chat) => chat.read(chatId));
       return history;
     },
     /** Lets go of everything in memory. What is stored stays. */

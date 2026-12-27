@@ -6,6 +6,7 @@ import { createChatSession } from "../../lib/domain/chat-session.ts";
 import { exchange } from "../modules/tngo-chat-core/index.ts";
 import { eraseAppChat, hasAppChat, openAppChat } from "./chat-storage.ts";
 import { createChatTransport } from "./messages-data.ts";
+import { normalizeDeviceLabel } from "./chat-device-label.ts";
 
 const EVERY_MS = 4000;
 const EVERY_QUIET_MS = 20_000;
@@ -17,9 +18,9 @@ const transport = createChatTransport(() => getToken());
 /** What people recognise their phone by in the list of devices. Not the name
  * they gave it: that often holds their own. */
 function phoneLabel() {
-  if (Platform.OS === "ios") return Platform.isPad ? "TNGO app on iPad" : "TNGO app on iPhone";
   const model = (Platform.constants as { Model?: unknown }).Model;
-  return ("TNGO app on " + (typeof model === "string" && model ? model : "Android")).slice(0, 60);
+  const isPad = Platform.OS === "ios" && Boolean(Platform.isPad);
+  return normalizeDeviceLabel(Platform.OS, isPad, model);
 }
 const seen = () => AppState.currentState === "active";
 
