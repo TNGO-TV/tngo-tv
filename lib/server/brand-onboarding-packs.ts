@@ -285,7 +285,18 @@ function packMediaUrl(packId: string, slot: "banner" | "logo" | "mark", key: str
   return `/api/studio/brand-packs/${encodeURIComponent(packId)}/media/${slot}`;
 }
 
-export function mapBrandPackRow(row: BrandOnboardingPackRow): BrandOnboardingPackView {
+function maskPackEmail(email: string): string {
+  const trimmed = email.trim();
+  const at = trimmed.indexOf("@");
+  if (at <= 0) return "";
+  return `${trimmed[0]}***@${trimmed.slice(at + 1)}`;
+}
+
+export function mapBrandPackRow(
+  row: BrandOnboardingPackRow,
+  options: { includeContacts?: boolean } = {},
+): BrandOnboardingPackView {
+  const includeContacts = options.includeContacts === true;
   return {
     id: row.id,
     slug: row.slug,
@@ -294,9 +305,9 @@ export function mapBrandPackRow(row: BrandOnboardingPackRow): BrandOnboardingPac
     about: row.about,
     websiteUrl: row.website_url,
     storeUrl: row.store_url,
-    contactName: row.contact_name,
-    contactEmail: row.contact_email,
-    contactPhone: row.contact_phone,
+    contactName: includeContacts ? row.contact_name : null,
+    contactEmail: includeContacts ? row.contact_email : maskPackEmail(row.contact_email),
+    contactPhone: includeContacts ? row.contact_phone : null,
     socialLinks: safeJson<BrandPackSocial[]>(row.social_links_json, []),
     bannerUrl: packMediaUrl(row.id, "banner", row.banner_key),
     logoUrl: packMediaUrl(row.id, "logo", row.logo_key),
@@ -316,7 +327,28 @@ export async function listBrandOnboardingPacks(db: ShopDatabase = getD1()) {
   const { results } = await db
     .prepare("SELECT * FROM brand_onboarding_packs ORDER BY created_at DESC LIMIT 100")
     .all<BrandOnboardingPackRow>();
-  return (results ?? []).map(mapBrandPackRow);
+  return (results ?? []).map((row) => mapBrandPackRow(row, { includeContacts: false }));
+}
+
+export async function getBrandOnboardingPackContact(packId: string, db: ShopDatabase = getD1()) {
+  const row = await db
+    .prepare(
+      "SELECT id, contact_name, contact_email, contact_phone FROM brand_onboarding_packs WHERE id = ? LIMIT 1",
+    )
+    .bind(packId)
+    .first<{
+      id: string;
+      contact_name: string | null;
+      contact_email: string;
+      contact_phone: string | null;
+    }>();
+  if (!row) throw new BrandPackError("PACK_NOT_FOUND", 404);
+  return {
+    id: row.id,
+    contactName: row.contact_name,
+    contactEmail: row.contact_email,
+    contactPhone: row.contact_phone,
+  };
 }
 
 /** 3-minute Studio cloud publish: seeds up to 4 featured products into shop_products with auto-SEO and marks pack published. */

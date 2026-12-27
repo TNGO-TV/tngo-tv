@@ -201,6 +201,21 @@ export async function POST(request: Request) {
             invitation.invitedEmail,
             now,
           ),
+        db
+          .prepare(
+            `
+          UPDATE channel_invitations
+          SET status = 'revoked', revoked_by = ?, revoked_at = ?,
+              version = version + 1, updated_at = ?
+          WHERE organization_id = 'org_tngo' AND channel_id = ?
+            AND id <> ? AND status = 'pending'
+            AND id IN (
+              SELECT record_id FROM account_identity_bindings
+              WHERE table_name = 'channel_invitations' AND account_user_id = ?
+            )
+        `,
+          )
+          .bind(actor, now, now, invitation.channelId, invitation.id, accountUserId),
       ]);
     } catch {
       return apiError(

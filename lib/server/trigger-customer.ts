@@ -172,16 +172,19 @@ async function loadJwks(
   fetchImpl: typeof fetch,
   forceRefresh: boolean,
   nowMs: number,
+  signal?: AbortSignal,
 ): Promise<JsonWebKeyWithMeta[]> {
   const cached = jwksCache.get(issuer);
   if (!forceRefresh && cached && nowMs - cached.fetchedAt < JWKS_TTL_MS) {
     return cached.keys;
   }
+  const fetchSignal = signal ?? AbortSignal.timeout(10_000);
   const discoveryUrl = `${issuer}/.well-known/openid-configuration`;
   const discoveryRes = await fetchImpl(discoveryUrl, {
     method: "GET",
     redirect: "manual",
     headers: { accept: "application/json" },
+    signal: fetchSignal,
   });
   if (!discoveryRes.ok) throw new Error("TRIGGER_DISCOVERY_UNAVAILABLE");
   const discovery = (await discoveryRes.json()) as { issuer?: string; jwks_uri?: string };
@@ -197,6 +200,7 @@ async function loadJwks(
     method: "GET",
     redirect: "manual",
     headers: { accept: "application/json" },
+    signal: fetchSignal,
   });
   if (!jwksRes.ok) throw new Error("TRIGGER_JWKS_UNAVAILABLE");
   const body = (await jwksRes.json()) as { keys?: JsonWebKeyWithMeta[] };
@@ -225,6 +229,7 @@ export async function verifyTriggerJwt(
     jwks?: JsonWebKeyWithMeta[];
     nowMs?: number;
     nonce?: string;
+    signal?: AbortSignal;
   } = {},
 ): Promise<VerifiedTriggerSession | null> {
   if (typeof token !== "string" || !token || token.length > MAX_JWT_CHARS) return null;
@@ -330,10 +335,10 @@ export async function verifyTriggerJwt(
   } else {
     const fetchImpl = options.fetchImpl ?? fetch;
     try {
-      const keys = await loadJwks(config.issuer, fetchImpl, false, nowMs);
+      const keys = await loadJwks(config.issuer, fetchImpl, false, nowMs, options.signal);
       verified = await verifyWithKeys(keys);
       if (!verified && header.kid) {
-        const refreshed = await loadJwks(config.issuer, fetchImpl, true, nowMs);
+        const refreshed = await loadJwks(config.issuer, fetchImpl, true, nowMs, options.signal);
         verified = await verifyWithKeys(refreshed);
       }
     } catch {

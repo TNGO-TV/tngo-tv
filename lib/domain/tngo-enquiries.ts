@@ -1,5 +1,5 @@
 /** Public intent descriptors only. Native company/team/stage IDs are server-owned. */
-export type TngoEnquiryIntent = "creator" | "teaching" | "advertising" | "brand";
+export type TngoEnquiryIntent = "creator" | "teaching" | "advertising" | "brand" | "calendar";
 
 function descriptor(intent: TngoEnquiryIntent, label: string, team: string) {
   return Object.freeze({
@@ -15,6 +15,7 @@ export const TNGO_ENQUIRY_ROUTES = Object.freeze([
   descriptor("teaching", "TNGO TV Teaching Partnerships", "Teaching Partners"),
   descriptor("advertising", "TNGO TV Advertising & Sponsorships", "Advertising & Sponsorships"),
   descriptor("brand", "TNGO TV Brand Partnerships", "Advertising & Sponsorships"),
+  descriptor("calendar", "TNGO TV Event Calendar", "Editorial Calendar"),
 ]);
 
 export function resolveTngoEnquiryRoute(value: unknown) {

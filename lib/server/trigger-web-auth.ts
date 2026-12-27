@@ -100,25 +100,39 @@ export function clearTriggerCookies(headers: Headers) {
   headers.append("set-cookie", setCookie(SESSION_COOKIE, "", 0));
   headers.append("set-cookie", setCookie(FLOW_COOKIE, "", 0));
 }
+/** Strictly shorter than TriggerAuthState LEASE_TTL (20s) so renewal cannot outlast its lease. */
+const RENEWAL_BUDGET_MS = 15_000;
+
 async function state<T>(
   env: TriggerWebEnvironment,
   key: string,
   method: "GET" | "POST" | "PUT" | "DELETE",
   value?: T,
   expiresAt?: number,
+  leaseToken?: string,
 ): Promise<T | null> {
   configuration(env);
   try {
     const response = await env.TRIGGER_AUTH_STATE!.getByName(await digest(key)).fetch(
       new Request("https://trigger-state.internal/record", {
         method,
-        ...(value === undefined ? {} : { body: JSON.stringify({ value, expiresAt }) }),
+        ...(value === undefined
+          ? {}
+          : {
+              body: JSON.stringify(
+                leaseToken === undefined ? { value, expiresAt } : { value, expiresAt, leaseToken },
+              ),
+            }),
       }),
     );
     if (response.status === 404) return null;
+    if (method === "PUT" && leaseToken !== undefined && response.status === 409) {
+      throw new TriggerAuthError("TRIGGER_LEASE_STALE");
+    }
     if (!response.ok) throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
     return response.status === 204 ? null : ((await response.json()) as T);
-  } catch {
+  } catch (error) {
+    if (error instanceof TriggerAuthError && error.message === "TRIGGER_LEASE_STALE") throw error;
     // A storage outage is not proof that the member has signed out.
     throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
   }
@@ -131,12 +145,16 @@ type Discovery = {
   revocation_endpoint: string;
   code_challenge_methods_supported?: string[];
 };
-async function discovery(env: TriggerWebEnvironment, fetchImpl: typeof fetch) {
+async function discovery(
+  env: TriggerWebEnvironment,
+  fetchImpl: typeof fetch,
+  signal: AbortSignal = AbortSignal.timeout(10000),
+) {
   const config = configuration(env);
   const response = await fetchImpl(`${config.issuer}/.well-known/openid-configuration`, {
     redirect: "manual",
     cache: "no-store",
-    signal: AbortSignal.timeout(10000),
+    signal,
   });
   if (!response.ok) throw new TriggerAuthError("TRIGGER_DISCOVERY_UNAVAILABLE");
   const doc = (await response.json()) as Discovery;
@@ -176,12 +194,13 @@ type StoredSession = {
   revoked?: boolean;
 };
 /** Null when another request is already renewing this session. */
-async function claimRenewal(env: TriggerWebEnvironment, key: string) {
+async function claimRenewal(env: TriggerWebEnvironment, key: string): Promise<string | null> {
   try {
     const response = await env
       .TRIGGER_AUTH_STATE!.getByName(await digest(key))
       .fetch(new Request("https://trigger-state.internal/record", { method: "PATCH" }));
-    return response.status === 204;
+    if (response.status !== 204) return null;
+    return response.headers.get("x-trigger-lease") || "legacy-lease";
   } catch {
     throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
   }
@@ -196,7 +215,8 @@ async function renewSession(
   const key = `session:${value}`;
   const usable = record.accessExp! + RENEW_GRACE > Date.now() ? record : null;
   if (!record.refreshToken) return record.accessExp! > Date.now() ? record : null;
-  if (!(await claimRenewal(env, key))) {
+  const leaseToken = await claimRenewal(env, key);
+  if (!leaseToken) {
     for (let attempt = 0; attempt < 12; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 250));
       const latest = await state<StoredSession>(env, key, "GET");
@@ -205,14 +225,15 @@ async function renewSession(
     }
     return usable;
   }
+  const deadline = AbortSignal.timeout(RENEWAL_BUDGET_MS);
   let response: Response;
   try {
-    const doc = await discovery(env, fetchImpl);
+    const doc = await discovery(env, fetchImpl, deadline);
     response = await fetchImpl(doc.token_endpoint, {
       method: "POST",
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(10000),
+      signal: deadline,
       body: new URLSearchParams({
         grant_type: "refresh_token",
         refresh_token: record.refreshToken,
@@ -227,11 +248,16 @@ async function renewSession(
     return null;
   }
   if (!response.ok) return usable;
+  if (deadline.aborted) return usable;
   const tokens = (await response.json()) as { access_token?: string; refresh_token?: string };
   const access =
     typeof tokens.access_token === "string"
-      ? await verifyTriggerJwt(tokens.access_token, configuration(env), { fetchImpl })
+      ? await verifyTriggerJwt(tokens.access_token, configuration(env), {
+          fetchImpl,
+          signal: deadline,
+        })
       : null;
+  if (deadline.aborted) return usable;
   // The old refresh token is spent, so an answer that does not verify ends the session.
   if (!access || access.user.accountUserId !== record.sub) {
     await state(env, key, "DELETE");
@@ -243,11 +269,27 @@ async function renewSession(
     accessExp: access.expiresAt,
     refreshToken: tokens.refresh_token ?? record.refreshToken,
   };
-  // A sign-out during the renewal wins.
+  // A sign-out or newer renewal during our flight wins atomically via leaseToken verification.
   const latest = await state<StoredSession>(env, key, "GET");
   if (!latest || latest.revoked) return null;
-  await state<StoredSession>(env, key, "PUT", renewed, record.exp);
-  return renewed;
+  try {
+    await state<StoredSession>(
+      env,
+      key,
+      "PUT",
+      renewed,
+      record.exp,
+      leaseToken === "legacy-lease" ? undefined : leaseToken,
+    );
+    return renewed;
+  } catch (error) {
+    if (error instanceof TriggerAuthError && error.message === "TRIGGER_LEASE_STALE") {
+      const current = await state<StoredSession>(env, key, "GET");
+      if (!current || current.revoked) return null;
+      return current.accessExp! > record.accessExp! ? current : usable;
+    }
+    throw error;
+  }
 }
 export async function readTriggerWebSession(
   request: Request,

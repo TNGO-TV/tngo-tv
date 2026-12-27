@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "../../visitor-navigation";
 import { SHOT_BONUS_SPONSOR } from "../../../lib/domain/calendar-2027";
+import { botCheckMessage, TurnstileField, useTurnstile } from "../../turnstile-field";
 
 const CATEGORIES = [
   "Sport Shooting",
@@ -12,13 +13,29 @@ const CATEGORIES = [
   "Exhibition / Trade Show",
 ] as const;
 
-export function EventSubmitForm({
-  initialOrg = "",
-  invitedBy = "",
-}: {
+type EventSubmitFormProps = {
   initialOrg?: string;
   invitedBy?: string;
-}) {
+};
+
+export function EventSubmitForm(props: EventSubmitFormProps) {
+  return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+    <VerifiedEventSubmitForm {...props} />
+  ) : (
+    <EventSubmitFormInner {...props} />
+  );
+}
+
+function VerifiedEventSubmitForm(props: EventSubmitFormProps) {
+  const verification = useTurnstile();
+  return <EventSubmitFormInner {...props} verification={verification} />;
+}
+
+function EventSubmitFormInner({
+  initialOrg = "",
+  invitedBy = "",
+  verification,
+}: EventSubmitFormProps & { verification?: ReturnType<typeof useTurnstile> }) {
   const [organization, setOrganization] = useState(initialOrg);
   const [eventName, setEventName] = useState("");
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -30,14 +47,18 @@ export function EventSubmitForm({
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [notes, setNotes] = useState("");
+  const [website, setWebsite] = useState("");
   const [consent, setConsent] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const retry = useRef<{ fingerprint: string; key: string } | null>(null);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError("");
     if (!organization.trim() || !eventName.trim() || !startDate.trim() || !venue.trim()) {
       setError("Complete organization, event name, date, and venue.");
@@ -52,44 +73,72 @@ export function EventSubmitForm({
       return;
     }
 
+    const messageLines = [
+      `EVENT SUBMISSION — TNGO.TV EVENT CALENDAR`,
+      `Organization / Club: ${organization.trim()}`,
+      `Event Name: ${eventName.trim()}`,
+      `Category: ${category}`,
+      `Dates: ${startDate.trim()}${endDate.trim() ? ` to ${endDate.trim()}` : ""}`,
+      `Venue / Location: ${venue.trim()}`,
+      `Official Event Page: ${organizerUrl.trim() || "Not provided"}`,
+      `Google Maps Link: ${mapsUrl.trim() || "Not provided"}`,
+      invitedBy ? `Invited By: ${invitedBy}` : null,
+      notes.trim() ? `Notes: ${notes.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const bodyPayload = {
+      intent: "calendar",
+      name: contactName.trim(),
+      replyEmail: contactEmail.trim(),
+      country: "",
+      subject: `[EVENT] ${eventName.trim()} (${organization.trim()})`.slice(0, 160),
+      message: messageLines.slice(0, 2000),
+      consentConfirmed: true,
+      website,
+    };
+    const fingerprint = JSON.stringify(bodyPayload);
+    const key =
+      retry.current?.fingerprint === fingerprint ? retry.current.key : crypto.randomUUID();
+    retry.current = { fingerprint, key };
+
     setBusy(true);
     try {
-      const messageLines = [
-        `EVENT SUBMISSION — TNGO.TV EVENT CALENDAR`,
-        `Organization / Club: ${organization.trim()}`,
-        `Event Name: ${eventName.trim()}`,
-        `Category: ${category}`,
-        `Dates: ${startDate.trim()}${endDate.trim() ? ` to ${endDate.trim()}` : ""}`,
-        `Venue / Location: ${venue.trim()}`,
-        `Official Event Page: ${organizerUrl.trim() || "Not provided"}`,
-        `Google Maps Link: ${mapsUrl.trim() || "Not provided"}`,
-        invitedBy ? `Invited By: ${invitedBy}` : null,
-        notes.trim() ? `Notes: ${notes.trim()}` : null,
-      ]
-        .filter(Boolean)
-        .join("\n");
-
       const res = await fetch("/api/v1/tngo-enquiries", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          intent: "brand",
-          name: contactName.trim(),
-          replyEmail: contactEmail.trim(),
-          country: "United States",
-          subject: `[EVENT] ${eventName.trim()} (${organization.trim()})`.slice(0, 160),
-          message: messageLines.slice(0, 2000),
-          consentAccepted: true,
-        }),
+        headers: {
+          ...verification?.headers(),
+          "content-type": "application/json",
+          "idempotency-key": key,
+        },
+        body: fingerprint,
       });
-      const payload = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      if (!res.ok) {
-        throw new Error(payload.message || "Could not submit your event right now. Please retry.");
+      const payload = (await res.json().catch(() => ({}))) as {
+        accepted?: boolean;
+        reference?: string;
+        message?: string;
+        error?: string;
+      };
+      if (
+        !res.ok ||
+        payload.accepted !== true ||
+        typeof payload.reference !== "string" ||
+        !/^TNGO-[A-Z0-9-]{8,32}$/.test(payload.reference)
+      ) {
+        throw new Error(
+          botCheckMessage(payload.error) ||
+            payload.message ||
+            "Could not submit your event right now. Please retry.",
+        );
       }
+      setReference(payload.reference);
+      retry.current = null;
       setSubmitted(true);
     } catch (err) {
       setError((err as Error).message);
     } finally {
+      verification?.reset();
       setBusy(false);
     }
   }
@@ -104,6 +153,11 @@ export function EventSubmitForm({
           Thank you for sending your event details to TNGO.TV. Our editorial calendar team will
           verify your dates, venue, and logo and publish your listing on the TNGO Event Calendar.
         </p>
+        {reference ? (
+          <p className="mt-3 text-xs font-semibold text-tv-lime" role="status">
+            Editorial reference: {reference}
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link prefetch={false} href="/calendar" className="tv-btn-lime">
             VIEW EVENT CALENDAR
@@ -116,6 +170,7 @@ export function EventSubmitForm({
               setEndDate("");
               setVenue("");
               setNotes("");
+              setReference("");
               setSubmitted(false);
             }}
             className="tv-btn-ghost"
@@ -132,6 +187,16 @@ export function EventSubmitForm({
       onSubmit={(e) => void handleSubmit(e)}
       className="mx-auto max-w-3xl border border-tv-line bg-tv-panel p-6 sm:p-8"
     >
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="sr-only"
+      />
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-tv-line pb-5">
         <div>
           <h2 className="mt-1 text-2xl font-bold text-white">Event details</h2>
@@ -310,6 +375,12 @@ export function EventSubmitForm({
           Event Calendar.
         </span>
       </label>
+
+      {verification ? (
+        <div className="mt-4">
+          <TurnstileField action="enquire" widget={verification.widget} />
+        </div>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-tv-line pt-5">
         <Link
