@@ -17,3 +17,33 @@ test("Shop catalogue and ShopApp use matte broadcast charcoal without wireframe 
   assert.match(appSrc, /tv-surface/);
   assert.doesNotMatch(appSrc, /TextPlaceholder/);
 });
+
+test("OrderJourney renders one 50/50 US map and accessible step tabs without oversized slideshow cards", () => {
+  const jsx = read("app/shop/order-journey.tsx");
+  const css = read("app/shop/order-journey.css");
+
+  assert.match(jsx, /\/shop-journey\/us-map\.svg/);
+  assert.match(jsx, /role="tablist"/);
+  assert.match(jsx, /role="tab"/);
+  assert.match(jsx, /role="tabpanel"/);
+  assert.match(jsx, /href="\/shop\/dealers"/);
+  assert.match(jsx, /href="\/shop\/ffl-guide"/);
+
+  // Old bloated slideshow artifacts must be gone
+  assert.doesNotMatch(jsx, /ojTrack|ojOrder|ojParcel|journey-order|rifle\.webp|scope\.webp/);
+  assert.doesNotMatch(jsx, /setInterval|setTimeout/);
+
+  // 50/50 split grid on desktop
+  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\)/);
+});
+
+test("StoreHomepage leads with compact editorial hero, instant search, Rig 3D, and Live Shopping", () => {
+  const src = read("app/shop/store-homepage.tsx");
+
+  assert.doesNotMatch(src, /<PhotoHero/);
+  assert.match(src, /sfLux-editorialHero/);
+  assert.match(src, /sfLux-heroSearch/);
+  assert.match(src, /href="\/shop\/configurator"/);
+  assert.match(src, /href="\/live"/);
+  assert.match(src, /<OrderJourney\s*\/>/);
+});
