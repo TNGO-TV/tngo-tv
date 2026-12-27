@@ -53,8 +53,27 @@ export type ChatSummary = ChatDetails & {
   changed: string[];
 };
 
-type Trust = { devices: string[]; verified: boolean; changed: boolean };
-type Outgoing = { id: string; text: string; sealed?: { body: string; epoch: number } };
+type Trust = {
+  devices: string[];
+  ownDevices?: string[];
+  rosterDigest?: string;
+  verified: boolean;
+  changed: boolean;
+};
+type Outgoing = {
+  id: string;
+  text: string;
+  expiresAt?: number | null;
+  sealed?: { body: string; epoch: number };
+};
+type PendingJoin = {
+  generation: number;
+  fromEpoch: number;
+  epoch: number;
+  members: ChatDevice[];
+  returning: boolean;
+  at: number;
+};
 type ChatRecord = {
   details: ChatDetails;
   /** The encryption this device is on. 0: not in yet. */
@@ -65,6 +84,10 @@ type ChatRecord = {
   renewedAt: number;
   /** This device made a change and hasn't seen it come back yet. */
   pending: boolean;
+  /** Bounded pending external join persisted before commit so crash recovery reconciles safely. */
+  pendingJoin?: PendingJoin | null;
+  /** Monotonic delivery watermark applied across all history pages (04/C10). */
+  deliveredSeq?: number;
   /** When this device last had to let itself back in, to notice a broken chat. */
   returns: number[];
   outbox: Outgoing[];
@@ -212,12 +235,20 @@ export function createChatClient(options: {
       return action(w);
     });
   const groupKey = (chat: string, generation: number) => `group:${chat}.${generation}`;
+  const pendingJoinKey = (chat: string, generation: number) => `pending-join:${chat}.${generation}`;
   const pageKey = (chat: string, page: number) => `history:${chat}:${page}`;
 
   async function call<T = Record<string, unknown>>(w: Work, command: object, group?: string) {
-    const output = chatOutput(
-      await core(chatInput(await w.read("device"), group ? await w.read(group) : NOTHING, command)),
-    );
+    let rawOutput: Uint8Array;
+    try {
+      rawOutput = await core(
+        chatInput(await w.read("device"), group ? await w.read(group) : NOTHING, command),
+      );
+    } catch (error) {
+      if (error instanceof ChatError) throw error;
+      throw new ChatError("CHAT_CORE_RESET");
+    }
+    const output = chatOutput(rawOutput);
     w.write("device", output.device);
     if (group) w.write(group, output.chat.length ? output.chat : null);
     return output.result as T;
@@ -238,7 +269,57 @@ export function createChatClient(options: {
     return result as T;
   }
 
-  // ---- History ----
+  // ---- History & Atomic Disappearing Expiry (04/C2) ----
+
+  function outgoingExpiresAt(item: Outgoing): number | null {
+    if (item.expiresAt !== undefined) return item.expiresAt;
+    try {
+      const parsed = JSON.parse(item.text) as { expiresAt?: unknown };
+      return typeof parsed.expiresAt === "number" ? parsed.expiresAt : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function sweepExpiredRecord(w: Work, chatId: string, record: ChatRecord, cutoff = now()) {
+    let dirty = false;
+    if (record.outbox.length) {
+      const kept = record.outbox.filter((item) => {
+        const exp = outgoingExpiresAt(item);
+        return exp === null || exp > cutoff;
+      });
+      if (kept.length !== record.outbox.length) {
+        record.outbox = kept;
+        dirty = true;
+      }
+    }
+    let expiredUnread = 0;
+    let lastAliveBody: string | null = null;
+    let anyExpiredPage = false;
+    for (let page = 1; page <= record.pages; page++) {
+      const list = await w.json<ChatItem[]>(pageKey(chatId, page), []);
+      const alive: ChatItem[] = [];
+      for (const item of list) {
+        if (item.expiresAt !== null && item.expiresAt <= cutoff) {
+          anyExpiredPage = true;
+          if (item.kind === "text" && item.profile !== profile) expiredUnread++;
+          continue;
+        }
+        alive.push(item);
+        lastAliveBody = item.body;
+      }
+      if (alive.length !== list.length) {
+        w.writeJson(pageKey(chatId, page), alive);
+        dirty = true;
+      }
+    }
+    if (anyExpiredPage) {
+      record.preview = lastAliveBody ?? "";
+      if (expiredUnread > 0) record.unread = Math.max(0, record.unread - expiredUnread);
+      dirty = true;
+    }
+    return dirty;
+  }
 
   async function append(w: Work, chatId: string, items: ChatItem[]) {
     const record = w.index.chats[chatId];
@@ -292,13 +373,46 @@ export function createChatClient(options: {
       ? "You"
       : (record.details.members.find((member) => member.id === who)?.name ?? "Someone");
 
+  function sortedDevices(group: ChatDevice[], who: string) {
+    return [...new Set(group.filter((d) => d.profile === who).map((d) => d.device))].sort();
+  }
+
+  function rosterDigest(group: ChatDevice[], selfProfile: string, peerProfile: string) {
+    const own = sortedDevices(group, selfProfile).join(",");
+    const peer = sortedDevices(group, peerProfile).join(",");
+    return `${selfProfile}:${own}|${peerProfile}:${peer}`;
+  }
+
+  function trustStillMatchesRoster(trust: Trust | undefined, record: ChatRecord, who: string) {
+    if (!trust?.verified || trust.changed) return false;
+    const peerDevices = sortedDevices(record.inGroup, who);
+    if (!peerDevices.length) return false;
+    if (trust.rosterDigest) {
+      return rosterDigest(record.inGroup, profile, who) === trust.rosterDigest;
+    }
+    const storedPeer = [...trust.devices].sort();
+    if (
+      storedPeer.length !== peerDevices.length ||
+      storedPeer.some((d, i) => d !== peerDevices[i])
+    ) {
+      return false;
+    }
+    if (trust.ownDevices) {
+      const own = sortedDevices(record.inGroup, profile);
+      const storedOwn = [...trust.ownDevices].sort();
+      if (storedOwn.length !== own.length || storedOwn.some((d, i) => d !== own[i])) return false;
+    }
+    return true;
+  }
+
   /** Remembers everyone's devices and says so when one is new. */
   function meet(w: Work, record: ChatRecord, group: ChatDevice[]): ChatItem[] {
     // A public room is open to strangers, so it says nothing about who they are.
     if (record.details.kind === "public") return [];
     const notices: ChatItem[] = [];
+    const ownNow = sortedDevices(group, profile);
     for (const who of new Set(group.map((device) => device.profile))) {
-      const devices = group.filter((d) => d.profile === who).map((d) => d.device);
+      const devices = sortedDevices(group, who);
       const known = (w.index.trust[who] ??= { devices: [], verified: false, changed: false });
       const fresh = devices.filter((device) => !known.devices.includes(device));
       if (fresh.length && known.devices.length) {
@@ -312,7 +426,24 @@ export function createChatClient(options: {
         );
         if (known.verified) known.changed = true;
       }
-      known.devices.push(...fresh);
+      if (known.verified && who !== profile) {
+        const expectedDigest = known.rosterDigest;
+        if (expectedDigest && rosterDigest(group, profile, who) !== expectedDigest) {
+          // If the peer's device set changed (removed/replaced), clear verified status.
+          const peerSame =
+            devices.length === known.devices.length &&
+            [...known.devices].sort().every((d, i) => d === devices[i]);
+          if (!peerSame && !fresh.length) {
+            known.verified = false;
+          } else if (known.ownDevices) {
+            const ownSame =
+              ownNow.length === known.ownDevices.length &&
+              [...known.ownDevices].sort().every((d, i) => d === ownNow[i]);
+            if (!ownSame) known.verified = false;
+          }
+        }
+      }
+      known.devices = [...new Set([...known.devices, ...fresh])];
     }
     return notices;
   }
@@ -320,8 +451,18 @@ export function createChatClient(options: {
   // ---- Joining and following a chat ----
 
   function forget(w: Work, record: ChatRecord) {
-    if (record.generation) w.write(groupKey(record.details.id, record.generation), null);
-    Object.assign(record, { generation: 0, after: 0, epoch: 0, inGroup: [], pending: false });
+    if (record.generation) {
+      w.write(groupKey(record.details.id, record.generation), null);
+      w.write(pendingJoinKey(record.details.id, record.generation), null);
+    }
+    Object.assign(record, {
+      generation: 0,
+      after: 0,
+      epoch: 0,
+      inGroup: [],
+      pending: false,
+      pendingJoin: null,
+    });
     // What was sealed for the old keys has to be sealed again.
     for (const item of record.outbox) delete item.sealed;
   }
@@ -332,6 +473,7 @@ export function createChatClient(options: {
     record.epoch = group.epoch;
     record.inGroup = group.members;
     record.pending = false;
+    record.pendingJoin = null;
     record.renewedAt = 0;
     return meet(w, record, group.members);
   }
@@ -356,10 +498,11 @@ export function createChatClient(options: {
   }
 
   /** This device lets itself in: a second device, a public room, or a return
-   * after too long away. */
+   * after too long away. Persists pending state BEFORE sending commit (04/C7). */
   async function enter(w: Work, record: ChatRecord) {
     const chat = chatIdentity(record.details),
-      key = groupKey(chat.chat, chat.generation);
+      key = groupKey(chat.chat, chat.generation),
+      stagingKey = pendingJoinKey(chat.chat, chat.generation);
     const returning = record.generation === chat.generation;
     for (let attempt = 0; attempt < 4; attempt++) {
       const { info } = await ask<{ info: string }>(w, "info", {
@@ -367,10 +510,20 @@ export function createChatClient(options: {
         generation: chat.generation,
       });
       forget(w, record);
-      w.write(key, null);
+      w.write(stagingKey, null);
       const group = await call<
         GroupState & { commit: string; group_info: string; from_epoch: number }
-      >(w, { do: "join_external", group_info: info, chat }, key);
+      >(w, { do: "join_external", group_info: info, chat }, stagingKey);
+      record.pendingJoin = {
+        generation: chat.generation,
+        fromEpoch: group.from_epoch,
+        epoch: group.epoch,
+        members: group.members,
+        returning,
+        at: now(),
+      };
+      // Persist staged MLS group state durably BEFORE sending external join commit to server.
+      await w.save();
       try {
         const { seq } = await ask<{ seq: number }>(w, "change", {
           chat: chat.chat,
@@ -383,6 +536,9 @@ export function createChatClient(options: {
           removed: [],
           joining: true,
         });
+        const stagedBytes = await w.read(stagingKey);
+        w.write(key, stagedBytes.length ? stagedBytes : null);
+        w.write(stagingKey, null);
         const notices = arrived(w, record, group, seq);
         record.renewedAt = now();
         if (returning) record.returns = [...record.returns, now()].slice(-5);
@@ -390,8 +546,14 @@ export function createChatClient(options: {
         await w.save();
         return true;
       } catch (error) {
-        w.write(key, null);
-        if (code(error) !== "CHAT_MOVED_ON") throw error;
+        if (code(error) === "CHAT_MOVED_ON") {
+          w.write(stagingKey, null);
+          record.pendingJoin = null;
+          await w.save();
+          continue;
+        }
+        // Keep pendingJoin durable on ambiguous network/crash failure so next sync reconciles!
+        throw error;
       }
     }
     return false;
@@ -583,14 +745,23 @@ export function createChatClient(options: {
     if (!others.length) return;
     const reached = Math.min(...others.map(({ device }) => log.received[device] ?? 0));
     let changed = false;
+    if (reached > (record.deliveredSeq ?? 0)) {
+      record.deliveredSeq = reached;
+      changed = true;
+    }
+    const watermark = record.deliveredSeq ?? reached;
     for (let page = record.pages; page >= Math.max(1, record.pages - 1); page--) {
       const list = await w.json<ChatItem[]>(pageKey(record.details.id, page), []);
+      let pageChanged = false;
       for (const item of list)
-        if (item.status === "sent" && item.seq !== undefined && item.seq <= reached) {
+        if (item.status === "sent" && item.seq !== undefined && item.seq <= watermark) {
           item.status = "delivered";
-          changed = true;
+          pageChanged = true;
         }
-      if (changed) w.writeJson(pageKey(record.details.id, page), list);
+      if (pageChanged) {
+        w.writeJson(pageKey(record.details.id, page), list);
+        changed = true;
+      }
     }
     if (changed) await w.save();
   }
@@ -638,12 +809,20 @@ export function createChatClient(options: {
           .map((member) => member.id)
           .filter((who) => w.index.trust[who]?.changed);
 
-  /** Sends what is waiting, in order. True: the chat moved on, read it again. */
+  /** Sends what is waiting, in order. Sweeps expired items BEFORE any transport (04/C2). */
   async function flush(w: Work, record: ChatRecord) {
     const chat = chatIdentity(record.details),
       key = groupKey(chat.chat, chat.generation);
+    if (await sweepExpiredRecord(w, chat.chat, record)) await w.save();
     while (record.outbox.length) {
       const next = record.outbox[0];
+      const exp = outgoingExpiresAt(next);
+      if (exp !== null && exp <= now()) {
+        record.outbox.shift();
+        await sweepExpiredRecord(w, chat.chat, record);
+        await w.save();
+        continue;
+      }
       if (record.generation !== chat.generation) return false;
       if (alone(record)) return false;
       if (blockedBy(w, record).length) return false;
@@ -690,6 +869,8 @@ export function createChatClient(options: {
       inGroup: [],
       renewedAt: 0,
       pending: false,
+      pendingJoin: null,
+      deliveredSeq: 0,
       returns: [],
       outbox: [],
       pages: 0,
@@ -714,6 +895,38 @@ export function createChatClient(options: {
     const me = w.index.device;
     const listed = details.devices.some((device) => device.device === me);
     if (!listed) return false;
+
+    // 04/C7: Reconcile any persisted pending external join after an interruption.
+    if (record.pendingJoin) {
+      const pending = record.pendingJoin;
+      const stagingKey = pendingJoinKey(view.id, pending.generation);
+      const staged = await w.read(stagingKey);
+      if (
+        pending.generation === details.generation &&
+        staged.length > 0 &&
+        log.devices.includes(me) &&
+        log.epoch >= pending.epoch
+      ) {
+        const key = groupKey(view.id, details.generation);
+        w.write(key, staged);
+        w.write(stagingKey, null);
+        const notices = arrived(
+          w,
+          record,
+          { epoch: pending.epoch, members: pending.members, waiting: false },
+          log.after ?? 0,
+        );
+        record.renewedAt = now();
+        if (pending.returning) record.returns = [...record.returns, now()].slice(-5);
+        await append(w, view.id, notices);
+        await w.save();
+        return true;
+      }
+      // Pending join was never committed on the server (or generation moved on): discard cleanly.
+      w.write(stagingKey, null);
+      record.pendingJoin = null;
+      await w.save();
+    }
 
     if (!record.generation) {
       if (log.welcome && (await acceptWelcome(w, record, log))) return true;
@@ -766,26 +979,55 @@ export function createChatClient(options: {
     for (let round = 0; round < 12; round++) {
       const places = Object.values(w.index.chats)
         .filter((record) => record.generation)
+        .slice(0, 2000)
         .map((record) => ({
           chat: record.details.id,
           generation: record.generation,
           after: record.after,
         }));
-      const answer = await ask<{
-        chats: ChatView[];
-        devices: OwnDevice[];
-        packages: { ready: number; renewedAt: number };
-      }>(w, "sync", { places });
-      ownDevices = answer.devices;
-      for (const [id, record] of Object.entries(w.index.chats))
-        if (!record.closed && !answer.chats.some((chat) => chat.id === id)) {
+
+      // 04/C1 & 04/C8: Paginate completely across all membership pages before discarding state.
+      const allChats: ChatView[] = [];
+      const explicitClosed = new Set<string>();
+      let cursor: { joinedAt: number; chatId: string } | null = null;
+      let completeSnapshot = false;
+      let latestPackages: { ready: number; renewedAt: number } | null = null;
+      for (let page = 0; page < 25; page++) {
+        const answer: {
+          chats: ChatView[];
+          closed?: string[];
+          hasMore?: boolean;
+          nextCursor?: { joinedAt: number; chatId: string } | null;
+          snapshotComplete?: boolean;
+          devices: OwnDevice[];
+          packages: { ready: number; renewedAt: number };
+        } = await ask(w, "sync", cursor ? { places, cursor } : { places });
+        ownDevices = answer.devices;
+        latestPackages = answer.packages;
+        allChats.push(...answer.chats);
+        for (const closedId of answer.closed ?? []) explicitClosed.add(closedId);
+        if (!answer.hasMore || !answer.nextCursor) {
+          // Complete when server reports snapshotComplete or legacy server returned < 100 rows.
+          completeSnapshot = answer.snapshotComplete !== false;
+          break;
+        }
+        cursor = answer.nextCursor;
+      }
+
+      const seenIds = new Set(allChats.map((chat) => chat.id));
+      for (const [id, record] of Object.entries(w.index.chats)) {
+        const shouldClose =
+          !record.closed && (explicitClosed.has(id) || (completeSnapshot && !seenIds.has(id)));
+        if (shouldClose) {
           forget(w, record);
           record.closed = true;
           await w.save();
         }
+      }
       if (
-        answer.packages.ready < CHAT_KEY_PACKAGES_LOW ||
-        now() - answer.packages.renewedAt > 14 * DAY
+        latestPackages &&
+        (latestPackages.ready < CHAT_KEY_PACKAGES_LOW ||
+          now() - latestPackages.renewedAt > 14 * DAY)
       ) {
         const packages = await call(w, keyPackages());
         await w.save();
@@ -793,7 +1035,7 @@ export function createChatClient(options: {
       }
       let more = false;
       failure = null;
-      for (const chat of answer.chats) {
+      for (const chat of allChats) {
         if (round > 0 && only && chat.id !== only) continue;
         try {
           if (await advance(w, chat)) more = true;
@@ -840,7 +1082,7 @@ export function createChatClient(options: {
       unread: record.unread,
       verified: record.details.members
         .map((member) => member.id)
-        .filter((who) => w.index.trust[who]?.verified && !w.index.trust[who].changed),
+        .filter((who) => trustStillMatchesRoster(w.index.trust[who], record, who)),
       changed,
     };
   }
@@ -882,31 +1124,47 @@ export function createChatClient(options: {
     resume: () => work(async (w) => w.index.device),
     sync: () => work((w) => syncAll(w)),
     chats: () =>
-      work(async (w) =>
-        Object.values(w.index.chats)
+      work(async (w) => {
+        const cutoff = now();
+        let swept = false;
+        for (const [id, record] of Object.entries(w.index.chats)) {
+          if (await sweepExpiredRecord(w, id, record, cutoff)) swept = true;
+        }
+        if (swept) await w.save();
+        return Object.values(w.index.chats)
           .map((record) => summary(w, record))
-          .sort((a, b) => b.at - a.at),
-      ),
+          .sort((a, b) => b.at - a.at);
+      }),
     /** The newest `pages` × 100 items of a chat, oldest first. */
     history: (chatId: string, pages = 1) =>
       work(async (w) => {
         const record = known(w, chatId),
           items: ChatItem[] = [];
+        const cutoff = now();
+        let dirty = await sweepExpiredRecord(w, chatId, record, cutoff);
         const first = Math.max(1, record.pages - pages + 1);
-        let expired = false;
+        const watermark = record.deliveredSeq ?? 0;
         for (let page = first; page <= record.pages; page++) {
           const list = await w.json<ChatItem[]>(pageKey(chatId, page), []);
-          const alive = list.filter((item) => item.expiresAt === null || item.expiresAt > now());
-          if (alive.length !== list.length) {
-            w.writeJson(pageKey(chatId, page), alive);
-            expired = true;
+          let pageDirty = false;
+          for (const item of list) {
+            if (
+              watermark > 0 &&
+              item.status === "sent" &&
+              item.seq !== undefined &&
+              item.seq <= watermark
+            ) {
+              item.status = "delivered";
+              pageDirty = true;
+            }
           }
-          items.push(...alive);
+          if (pageDirty) {
+            w.writeJson(pageKey(chatId, page), list);
+            dirty = true;
+          }
+          items.push(...list);
         }
-        if (expired) {
-          record.preview = items.at(-1)?.body ?? "";
-          await w.save();
-        }
+        if (dirty) await w.save();
         return { items, more: first > 1 };
       }),
     create: (name: string, kind: ChatKind, members: string[], eventId: string | null) =>
@@ -944,7 +1202,8 @@ export function createChatClient(options: {
     read: (chatId: string) =>
       work(async (w) => {
         const record = known(w, chatId);
-        if (!record.unread) return;
+        const swept = await sweepExpiredRecord(w, chatId, record);
+        if (!record.unread && !swept) return;
         record.unread = 0;
         await w.save();
       }),
@@ -957,6 +1216,7 @@ export function createChatClient(options: {
         if (!text || text.length > CHAT_BODY_LIMIT) throw new ChatError("CHAT_INVALID");
         if (record.closed) throw new ChatError("CHAT_MEMBERSHIP_REQUIRED");
         if (blockedBy(w, record).length) throw new ChatError("CHAT_CONFIRM_REQUIRED");
+        await sweepExpiredRecord(w, chatId, record);
         if (record.outbox.length >= 100) throw new ChatError("CHAT_OUTBOX_FULL");
         const id = randomId(),
           at = now(),
@@ -964,6 +1224,7 @@ export function createChatClient(options: {
           expiresAt = life === null ? null : at + life;
         record.outbox.push({
           id,
+          expiresAt,
           text: JSON.stringify({ type: "text", body: text, createdAt: at, expiresAt }),
         });
         const waiting = alone(record);
@@ -1015,7 +1276,9 @@ export function createChatClient(options: {
         );
         if (digits !== shown.replaceAll(" ", "")) throw new ChatError("CHAT_CODE_CHANGED");
         w.index.trust[who] = {
-          devices: record.inGroup.filter((d) => d.profile === who).map((d) => d.device),
+          devices: sortedDevices(record.inGroup, who),
+          ownDevices: sortedDevices(record.inGroup, profile),
+          rosterDigest: rosterDigest(record.inGroup, profile, who),
           verified: true,
           changed: false,
         };
@@ -1026,7 +1289,14 @@ export function createChatClient(options: {
     accept: (who: string) =>
       work(async (w) => {
         const trust = w.index.trust[who];
-        if (trust) Object.assign(trust, { verified: false, changed: false });
+        if (trust) {
+          Object.assign(trust, {
+            verified: false,
+            changed: false,
+            ownDevices: undefined,
+            rosterDigest: undefined,
+          });
+        }
         await w.save();
         await syncAll(w);
       }),

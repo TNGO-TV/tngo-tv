@@ -36,11 +36,24 @@ function loadCore() {
     const hash = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
     if (hash !== CHAT_CORE.sha256) throw new ChatError("CHAT_CORE_CHANGED");
     await initCore({ module_or_path: await WebAssembly.compile(file) });
-    return exchange;
+    const guarded: ChatCore = (input) => {
+      try {
+        return exchange(input);
+      } catch (error) {
+        // 04/C12: Discard poisoned WASM instance after runtime trap so next start reloads cleanly.
+        core = null;
+        if (error instanceof ChatError) throw error;
+        throw new ChatError("CHAT_CORE_RESET");
+      }
+    };
+    return guarded;
   })();
   core.catch(() => (core = null));
   return core;
 }
+
+const lifecycleChannel =
+  typeof BroadcastChannel === "function" ? new BroadcastChannel("tngo-chat-lifecycle") : null;
 
 /** What people recognise their browser by in the list of devices. */
 function browserLabel() {
@@ -79,7 +92,27 @@ const session = createChatSession({
   label: browserLabel,
   randomId: () => crypto.randomUUID(),
   visible: () => document.visibilityState === "visible",
+  notifyInvalidated(accountId, reason) {
+    try {
+      lifecycleChannel?.postMessage({ accountId, reason });
+    } catch {
+      // Best-effort cross-tab invalidation; local tab is already wiped.
+    }
+  },
 });
+if (lifecycleChannel) {
+  lifecycleChannel.onmessage = (event: MessageEvent) => {
+    const data = event.data as { accountId?: unknown; reason?: unknown } | null;
+    if (
+      data &&
+      typeof data.accountId === "string" &&
+      (data.reason === "revoked" || data.reason === "erased") &&
+      (!session.account() || session.account() === data.accountId)
+    ) {
+      session.invalidate(data.reason);
+    }
+  };
+}
 export const startChat = session.start;
 export const syncChat = session.sync;
 export const withChat = session.act;
@@ -102,7 +135,10 @@ function plan() {
   );
 }
 function visible() {
-  if (document.visibilityState === "visible" && session.running()) void syncChat();
+  if (document.visibilityState === "visible" && session.running()) {
+    void session.sweep();
+    void syncChat();
+  }
 }
 function subscribe(listener: () => void) {
   if (!listeners.size) {
