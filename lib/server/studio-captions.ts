@@ -268,3 +268,30 @@ export async function saveStudioCaptions(
     revisionToken: vttSha256 ? buildRevisionToken(row.assetId, language, version, vttSha256) : null,
   };
 }
+
+// Opli supplies timed text, not a provider track. Convert only SRT timing lines,
+// preserving numeric cue labels and punctuation in the spoken text.
+export async function handoffCaptions(text: string, srt: boolean, language: unknown) {
+  const normalized = text
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .trim();
+  const vtt = srt
+    ? "WEBVTT\n\n" +
+      normalized
+        .split(/\n{2,}/)
+        .map((block) => {
+          const lines = block.split("\n");
+          const index = /^\d+$/.test(lines[0]) ? 1 : 0;
+          lines[index] = (lines[index] ?? "").replace(
+            /^(\d{2,}:\d\d:\d\d),(\d{3} --> \d{2,}:\d\d:\d\d),(\d{3})$/,
+            "$1.$2.$3",
+          );
+          return lines.join("\n");
+        })
+        .join("\n\n")
+    : normalized;
+  validateVtt(vtt);
+  const lang = normalizeCaptionLanguage(language);
+  return { vtt, language: lang, vttSha256: await captionSha256(vtt) };
+}
