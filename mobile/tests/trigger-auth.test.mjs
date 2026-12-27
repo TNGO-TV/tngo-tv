@@ -409,3 +409,107 @@ test("documented numeric application@project client IDs work, while contact addr
   await assert.rejects(g.controller.signIn());
   assert.equal(g.saved(), null);
 });
+
+test("03/M01 & 03/M02: failed sign-out persists nonsecret logout decision, exposes offline forget, and cold refresh refusal cleans prior account", async () => {
+  const { createTriggerSession } = await import("../src/trigger-session.ts");
+  const config = {
+    issuer: "https://customer-auth.tervory.com",
+    clientId: "404840740061972995",
+    orgId: "466967818264006861032333092885",
+  };
+  const savedSession = JSON.stringify({
+    issuer: config.issuer,
+    clientId: config.clientId,
+    userId: "trigger:member_a",
+    nonce: "nonce_value_1234567890",
+    accessToken: "a".repeat(48),
+    refreshToken: "r".repeat(48),
+    expiresAt: Date.now() + 60_000,
+  });
+
+  let stored = savedSession;
+  let logoutPending = false;
+  let clearedAccounts = [];
+  let wipeShouldFail = true;
+  const makeDeps = (sendImpl) => ({
+    send: sendImpl,
+    read: async () => stored,
+    write: async (v) => {
+      stored = v;
+    },
+    wipe: async () => {
+      if (wipeShouldFail) throw new Error("keystore busy");
+      stored = null;
+    },
+    clearAccount: async (id) => {
+      clearedAccounts.push(id);
+    },
+    readLogoutDecision: async () => logoutPending,
+    writeLogoutDecision: async (v) => {
+      logoutPending = v;
+    },
+    authorize: async () => null,
+  });
+
+  const controller1 = createTriggerSession(
+    config,
+    makeDeps(async () => new Response(null, { status: 503 })),
+  );
+  assert.equal(typeof controller1.forgetDeviceOffline, "function");
+
+  await controller1.initialize().catch(() => {});
+  await assert.rejects(() => controller1.signOut(), /cleanup incomplete/i);
+  assert.equal(controller1.snapshot().isSignedIn, false);
+  assert.equal(logoutPending, true, "nonsecret logout decision must be persisted");
+
+  let refreshCalled = false;
+  const controller2 = createTriggerSession(
+    config,
+    makeDeps(async (url) => {
+      if (String(url).includes("/token")) refreshCalled = true;
+      return new Response(null, { status: 503 });
+    }),
+  );
+  await controller2.initialize();
+  assert.equal(controller2.snapshot().isSignedIn, false);
+  assert.equal(
+    refreshCalled,
+    false,
+    "restart after pending logout must fail closed without refreshing",
+  );
+
+  wipeShouldFail = false;
+  await controller2.forgetDeviceOffline();
+  assert.equal(stored, null);
+  assert.equal(logoutPending, false);
+  assert.equal(controller2.snapshot().cleanupIncomplete, false);
+
+  stored = savedSession;
+  logoutPending = false;
+  clearedAccounts = [];
+  const controller3 = createTriggerSession(
+    config,
+    makeDeps(async (url) => {
+      if (String(url).includes("openid-configuration")) {
+        return Response.json({
+          issuer: config.issuer,
+          authorization_endpoint: `${config.issuer}/oauth/authorize`,
+          token_endpoint: `${config.issuer}/oauth/token`,
+          jwks_uri: `${config.issuer}/oauth/jwks`,
+          revocation_endpoint: `${config.issuer}/oauth/revoke`,
+        });
+      }
+      if (String(url).includes("jwks")) return Response.json({ keys: [] });
+      return new Response(JSON.stringify({ error: "invalid_grant" }), {
+        status: 400,
+        headers: { "content-type": "application/json" },
+      });
+    }),
+  );
+  await controller3.initialize();
+  assert.equal(controller3.snapshot().isSignedIn, false);
+  assert.ok(
+    clearedAccounts.includes("trigger:member_a"),
+    "definitive cold refresh refusal must clear prior validated account data",
+  );
+});

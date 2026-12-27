@@ -1,5 +1,6 @@
 import {
   POSTHOG_US_HOST,
+  dropClickText,
   flaresRollout,
   sanitizeAnalyticsProperties,
   isAnalyticsEvent,
@@ -78,8 +79,11 @@ export async function startAppAnalytics(origin: string) {
           console: false,
         },
       },
-      before_send: (event) =>
-        sanitizeNativeAnalyticsEvent(event as unknown as Record<string, unknown>) as typeof event,
+      before_send: (event) => {
+        const record = event as unknown as Record<string, unknown>;
+        dropClickText(record);
+        return sanitizeNativeAnalyticsEvent(record) as unknown as typeof event;
+      },
     });
     if (startGen !== clientGeneration) {
       const disposable = next as PostHog & { shutdown?: () => Promise<void> | void };
