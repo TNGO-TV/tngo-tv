@@ -90,11 +90,12 @@ export async function brandStudioAccessForEmail(
   email: string,
   accountUserId = "",
 ): Promise<BrandStudioPrincipal | null> {
-  const actor = email.trim().toLowerCase();
+  const normalizedEmail = email.trim().toLowerCase();
   if (!accountUserId) return null;
+  const actor = normalizedEmail || accountUserId;
 
   const db = getD1();
-  const owner = ownerIdentityAllowed(actor, accountUserId)
+  const owner = ownerIdentityAllowed(normalizedEmail, accountUserId)
     ? await db
         .prepare(
           `
@@ -329,6 +330,10 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
   const payloadJson = JSON.stringify(input.payload ?? {});
   const payloadSha256 = await sha256Hex(payloadJson);
   const guardClause = input.guard ? ` WHERE ${input.guard.clause}` : "";
+  const contextAccountId = typeof actorUserId === "function" ? actorUserId() : "";
+  const resolvedActor = input.actor.trim() || contextAccountId;
+  const resolvedAccountId =
+    contextAccountId || (/^(?:clerk:|trigger:)/.test(resolvedActor) ? resolvedActor : null);
   const statement = db
     .prepare(
       `
@@ -342,7 +347,7 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
     .bind(
       `channel_audit_${crypto.randomUUID()}`,
       input.channelId,
-      input.actor,
+      resolvedActor,
       input.actorRole ?? "brand_viewer",
       input.action,
       input.entityType,
@@ -352,7 +357,7 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
       payloadSha256,
       now,
       now,
-      typeof actorUserId === "function" ? actorUserId() || null : null,
+      resolvedAccountId,
       ...(input.guard?.binds ?? []),
     );
   return statement;

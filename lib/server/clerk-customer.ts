@@ -91,8 +91,8 @@ export async function handleCustomerAuthentication(
     /^\/api\/social\/story-source\//.test(path) ||
     /^\/api\/v1\/official-channel-media\/[^/]+\/source$/.test(path) ||
     (isViewerPath(path) && !isJwtBearer(request));
+  let sub: string | null = null;
   try {
-    let sub: string | null = null;
     if (!reservedBearer && request.headers.has("authorization")) {
       const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
       const verified = token && (await verifyTriggerJwt(token, config));
@@ -104,12 +104,26 @@ export async function handleCustomerAuthentication(
           : null;
       sub = session?.sub ?? null;
     }
-    if (!sub) return await anonymous();
+  } catch (error) {
+    if (request.signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+      throw error;
+    }
+    logError("public.trigger.authenticate", new Error("Authentication unavailable"), {
+      request,
+      status: 503,
+    });
+    return Response.json(
+      { error: "AUTH_UNAVAILABLE" },
+      { status: 503, headers: { "cache-control": "private, no-store" } },
+    );
+  }
+  if (!sub) return anonymous();
+  let deleted = false;
+  try {
     if (env.DB) {
       const deletedId = `deleted_${await sha256Hex(sub)}`;
-      let disabled = false;
       try {
-        disabled = Boolean(
+        deleted = Boolean(
           await env.DB.prepare(
             "SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?) AND (last_stage IS NULL OR last_stage<>'intent_pending') LIMIT 1",
           )
@@ -118,7 +132,7 @@ export async function handleCustomerAuthentication(
         );
       } catch (lookupError) {
         if (/no such column:\s*last_stage/i.test(String(lookupError))) {
-          disabled = Boolean(
+          deleted = Boolean(
             await env.DB.prepare(
               "SELECT 1 FROM account_deletions WHERE account_user_id IN (?,?) LIMIT 1",
             )
@@ -129,41 +143,45 @@ export async function handleCustomerAuthentication(
           throw lookupError;
         }
       }
-      if (disabled) {
-        if (path.startsWith("/api/"))
-          return Response.json(
-            { error: "ACCOUNT_DELETED" },
-            { status: 403, headers: { "cache-control": "private, no-store" } },
-          );
-        return await anonymous();
-      }
     }
-    const result = await withCustomerContext(
-      {
-        user: {
-          accountUserId: sub,
-          email: "",
-          fullName: null,
-          displayName: "TNGO member",
-          provider: "trigger",
-        },
-        clerkSessionPresent: false,
-        canUseOwnerMembership: config.ownerSubjects.has(sub.slice(8)),
-        db: env.DB,
-        studioReturnTo: path,
-      },
-      next,
-    );
-    const response = new Response(result.body, result);
-    response.headers.set("cache-control", "private, no-store");
-    return response;
-  } catch {
-    logError("public.trigger.authenticate", new Error("Authentication unavailable"), {
+  } catch (error) {
+    if (request.signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+      throw error;
+    }
+    logError("public.trigger.authenticate_db", new Error("Authentication store unavailable"), {
+      request,
       status: 503,
     });
     return Response.json(
-      { error: "AUTH_UNAVAILABLE" },
+      { error: "AUTH_STORE_UNAVAILABLE" },
       { status: 503, headers: { "cache-control": "private, no-store" } },
     );
   }
+  if (deleted) {
+    if (path.startsWith("/api/"))
+      return Response.json(
+        { error: "ACCOUNT_DELETED" },
+        { status: 403, headers: { "cache-control": "private, no-store" } },
+      );
+    return anonymous();
+  }
+  const result = await withCustomerContext(
+    {
+      user: {
+        accountUserId: sub,
+        email: "",
+        fullName: null,
+        displayName: "TNGO member",
+        provider: "trigger",
+      },
+      clerkSessionPresent: false,
+      canUseOwnerMembership: config.ownerSubjects.has(sub.slice(8)),
+      db: env.DB,
+      studioReturnTo: path,
+    },
+    next,
+  );
+  const response = new Response(result.body, result);
+  response.headers.set("cache-control", "private, no-store");
+  return response;
 }

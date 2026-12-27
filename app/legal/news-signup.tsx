@@ -6,40 +6,56 @@ import "./news-signup.css";
 // `website` is a field people never see: Trigger CRM turns away a program that fills it in.
 const NEWS_SIGNUP_URL = "https://app.tervory.com/join/tngo-tv/box";
 const UNAVAILABLE = "Sign-up is unavailable right now. Try again shortly.";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function requestNews(email: string, website = ""): Promise<string | null> {
+export type NewsSignupOutcome =
+  { state: "accepted" | "pending"; error: null } | { state: "error"; error: string };
+
+export async function requestNewsOutcome(email: string, website = ""): Promise<NewsSignupOutcome> {
+  const cleaned = email.trim().toLowerCase();
+  if (!cleaned || cleaned.length > 254 || !EMAIL_RE.test(cleaned)) {
+    return { state: "error", error: "Enter a complete email address." };
+  }
   try {
     const response = await fetch(NEWS_SIGNUP_URL, {
       method: "POST",
       credentials: "omit",
       referrerPolicy: "no-referrer",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, website }),
+      body: JSON.stringify({ email: cleaned, website }),
       signal: AbortSignal.timeout(20_000),
     });
-    if (response.ok) return null;
-    if (response.status === 422) return "Enter a complete email address.";
-    if (response.status === 429) return "Too many tries. Wait a minute and try again.";
-    return UNAVAILABLE;
+    if (response.status === 202) return { state: "pending", error: null };
+    if (response.ok) return { state: "accepted", error: null };
+    if (response.status === 422)
+      return { state: "error", error: "Enter a complete email address." };
+    if (response.status === 429)
+      return { state: "error", error: "Too many tries. Wait a minute and try again." };
+    return { state: "error", error: UNAVAILABLE };
   } catch {
-    return UNAVAILABLE;
+    return { state: "error", error: UNAVAILABLE };
   }
 }
 
+export async function requestNews(email: string, website = ""): Promise<string | null> {
+  const outcome = await requestNewsOutcome(email, website);
+  return outcome.error;
+}
+
 export function NewsSignup() {
-  const [state, setState] = useState<"ready" | "busy" | "asked">("ready");
+  const [state, setState] = useState<"ready" | "busy" | "asked" | "pending">("ready");
   const [problem, setProblem] = useState<string | null>(null);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setState("busy");
     setProblem(null);
-    const wrong = await requestNews(
+    const outcome = await requestNewsOutcome(
       String(form.get("email") ?? "").trim(),
       String(form.get("website") ?? ""),
     );
-    setProblem(wrong);
-    setState(wrong ? "ready" : "asked");
+    setProblem(outcome.error);
+    setState(outcome.error ? "ready" : outcome.state === "pending" ? "pending" : "asked");
   };
   return (
     <section className="newsSignup ph-mask" aria-labelledby="newsSignupTitle">
@@ -62,9 +78,19 @@ export function NewsSignup() {
         <p className="newsSignupLead">
           For special promotions, latest releases and news from around the entire industry.
         </p>
-        {state === "asked" ? (
+        <p className="newsSignupNote">
+          Mailing list sign-up is separate from Account Settings newsletter preferences.
+        </p>
+        {state === "asked" || state === "pending" ? (
           <p className="newsSignupAsked" role="status">
-            <strong>You’re on the list.</strong> Thank you for signing up.
+            <strong>
+              {state === "pending"
+                ? "Request received — pending confirmation."
+                : "You’re on the list."}
+            </strong>{" "}
+            {state === "pending"
+              ? "Check your inbox to confirm your mailing list sign-up."
+              : "Thank you for signing up."}
           </p>
         ) : (
           <form onSubmit={(event) => void submit(event)}>

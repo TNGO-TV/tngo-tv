@@ -31,15 +31,17 @@ type OauthStateRow = {
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const actor = actorEmail();
+  const userId = actorUserId();
+  const email = actorEmail();
   const code = requestUrl.searchParams.get("code")?.trim() ?? "";
   const rawState = requestUrl.searchParams.get("state")?.trim() ?? "";
-  if (!actor || !code || !rawState || rawState.length > 256) {
+  if (!userId || !code || !rawState || rawState.length > 256) {
     return redirectResult("/channel-studio", "youtube", "not_connected");
   }
 
-  const principal = await brandStudioAccessForEmail(actor, actorUserId());
+  const principal = await brandStudioAccessForEmail(email, userId);
   if (!principal) return redirectResult("/channel-studio", "youtube", "access_required");
+  const actor = principal.actor;
   const stateSha256 = await sha256Hex(rawState);
   const now = new Date().toISOString();
   const db = getD1();
