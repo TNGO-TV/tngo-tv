@@ -262,7 +262,16 @@ a local cleanup error is visible and never claims success. Mobile cleanup remain
 
 ### Broadcast Studio private imports
 
-Bind `TNGO_STUDIO_EXPORTS` to Opli Studio's private FILES bucket for reads. Keep the TNGO archive in `BUCKET`. Configure Opli's HANDOFF_SIGNING_SECRET to match `TNGO_MEDIA_SOURCE_SIGNING_SECRET` (32 or more characters) through the secret managers. The signer must be trusted for source URLs too. No keys or credentials belong in browser configuration.
+The production build binds `TNGO_STUDIO_EXPORTS` to Opli Studio's private `FILES` bucket (`tngo-studio`) and `BUCKET` to the separate `tngo-tv` archive. The receiver reads exports only. A native R2 binding gives the Worker bucket-wide write capability too. Require the storage owner's approval before deploying this mapping. Never use production buckets for test fixtures.
+
+Before promotion, verify the following in order.
+
+1. Apply the reviewed TNGO migrations in order. Migration `0256_scale_progress_and_captions.sql` adds the language and digest required for caption imports. A Worker deploy alone does not migrate D1.
+2. Verify Opli's `0002_isolation_and_qc.sql` and map approved identities to the exact active TNGO channel ID using `TENANT_MAP` or verified tenant claims. Leave `DEFAULT_TENANT` unset. Review existing unassigned productions individually.
+3. Verify the signing configuration below and run a synthetic signed import in isolation. Check the private archive digest, caption and rights block, then retry and confirm a single review and processing job.
+4. Verify the cutover allowlist matches both buckets exactly. Promote through Verify TNGO and check the serving version's binding names. Roll back to the previous verified Worker version if the binding or tenant check fails. Leave D1 and stored media intact.
+
+Configure Opli's HANDOFF_SIGNING_SECRET to match `TNGO_MEDIA_SOURCE_SIGNING_SECRET` (32 or more characters) through the secret managers. The signer must be trusted for source URLs too. No keys or credentials belong in browser configuration.
 
 Use the TNGO channel ID as the Studio production tenant ID. Within five minutes of export, a signed-in owner or active channel editor can POST `{ "channelId": "...", "manifestKey": "p/<production>/films/<film>.handoff.json", "language": "en" }` with the site's Origin to `/api/studio/media-review/handoff` or `/api/brand-studio/handoff`. Production and film IDs are 20 lowercase hexadecimal characters. Language defaults to English. The signed v1 contract requires approval, passing film-specific QC and measured loudness. The exporter signs caption paths only. TNGO reads VTT preferentially, converts SRT when needed and records the resulting VTT digest. Restrict export bucket writes to the trusted Studio service.
 
