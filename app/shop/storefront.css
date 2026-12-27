@@ -188,13 +188,14 @@
 .storeStandards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 32px;
-  padding-block: 8px 64px;
+  gap: 20px 32px;
+  padding-block: 28px 48px;
+  border-top: 1px solid var(--st-line);
 }
 .storeStandard {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 4px;
 }
 .storeStandardNum {
   font-family: var(--body);
@@ -203,15 +204,15 @@
   color: var(--st-muted);
 }
 .storeStandard strong {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--st-ink);
 }
 .storeStandard span {
   text-wrap: pretty;
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--st-slate);
 }
 

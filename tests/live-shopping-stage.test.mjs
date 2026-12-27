@@ -170,7 +170,7 @@ test("LiveChannel and /live-shopping remove the brand-channel promo playlist and
   assert.match(slateHtml, /Live Drops · Shoppable Video · Powered by Zin\.Zan/);
   assert.match(slateHtml, /<h1>Live Shopping<\/h1>/);
   assert.match(slateHtml, /href="\/shop"[^>]*>Shop the Store</);
-  assert.match(slateHtml, /href="\/brands\/zin-zan"[^>]*>Zin\.Zan Channel</);
+  assert.doesNotMatch(slateHtml, /\/brands\/zin-zan|Zin\.Zan Channel/);
   assert.match(slateHtml, /href="\/enquire\?intent=advertising"[^>]*>Run a Brand Show</);
   assert.match(slateHtml, /data-hotspots-slot="true"/);
 
