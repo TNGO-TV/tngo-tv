@@ -17,6 +17,7 @@ async function unavailable(request: Request) {
         request,
         env.TNGO_DIRECTOR_OPLI,
         `${auth.organizationId}:${actorUserId()}`,
+        { secret: env.TNGO_MEDIA_SOURCE_SIGNING_SECRET },
       );
     // Fail closed until a server-owned, tenant-scoped session transport is separately connected.
     // Never forward browser-supplied keys, cookies, tenant IDs or upstream URLs.

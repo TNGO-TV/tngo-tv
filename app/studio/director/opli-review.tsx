@@ -146,6 +146,12 @@ export function OpliReview() {
             <p data-testid="opli-state">
               {project.job.state} · {project.job.review_state}
             </p>
+            {project.job.state === "migration_required" && (
+              <p role="status" data-testid="opli-migration-required">
+                Migration required — this legacy project is read-only. Complete explicit Studio
+                project migration before reviewing, correcting, retrying, or approving.
+              </p>
+            )}
             <p className="director-version" data-testid="opli-version">
               Render version: {project.job.version ?? "Pending"}
             </p>

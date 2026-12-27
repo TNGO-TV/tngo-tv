@@ -1156,6 +1156,13 @@
       "when": 1798200000000,
       "tag": "0255_account_deletion_and_erasure",
       "breakpoints": true
+    },
+    {
+      "idx": 165,
+      "version": "6",
+      "when": 1798300000000,
+      "tag": "0256_scale_progress_and_captions",
+      "breakpoints": true
     }
   ]
 }

@@ -92,12 +92,21 @@ function Velocity({
 export function ChannelDashboardReport({
   slug,
   media,
+  totals,
+  libraryStatus,
   canEdit,
   openUpload,
   openFlare,
 }: {
   slug: string;
   media: { status: string }[] | null;
+  totals?: {
+    total: number;
+    publishedFlares: number;
+    clearedMedia: number;
+    otherItems: number;
+  } | null;
+  libraryStatus?: "loading" | "ready" | "partial" | "unavailable";
   canEdit: boolean;
   openUpload: () => void;
   openFlare: () => void;
@@ -125,6 +134,31 @@ export function ChannelDashboardReport({
     free = sum(current, "free"),
     views = member + free;
   const priorViews = sum(previous, "member") + sum(previous, "free");
+  const reviewRows = totals
+    ? [
+        { label: "Published Flares", count: totals.publishedFlares },
+        { label: "Cleared media", count: totals.clearedMedia },
+        { label: "Other library items", count: totals.otherItems },
+      ]
+    : media
+      ? [
+          {
+            label: "Published Flares",
+            count: media.filter((item) => item.status === "live").length,
+          },
+          {
+            label: "Cleared media",
+            count: media.filter((item) => item.status === "approved").length,
+          },
+          {
+            label: "Other library items",
+            count: media.filter((item) => !["live", "approved"].includes(item.status)).length,
+          },
+        ]
+      : null;
+  const confirmedEmpty =
+    (libraryStatus ? libraryStatus === "ready" : true) &&
+    (totals ? totals.total === 0 : media?.length === 0);
   return (
     <>
       <div className="execHeader">
@@ -222,26 +256,8 @@ export function ChannelDashboardReport({
         </section>
       )}
       {report && <MixReport title="Content mix" rows={report.content} />}
-      {media && (
-        <MixReport
-          title="Library review mix"
-          rows={[
-            {
-              label: "Published Flares",
-              count: media.filter((item) => item.status === "live").length,
-            },
-            {
-              label: "Cleared media",
-              count: media.filter((item) => item.status === "approved").length,
-            },
-            {
-              label: "Other library items",
-              count: media.filter((item) => !["live", "approved"].includes(item.status)).length,
-            },
-          ]}
-        />
-      )}
-      {media?.length === 0 && (
+      {reviewRows && <MixReport title="Library review mix" rows={reviewRows} />}
+      {confirmedEmpty && (
         <section className="execPanel">
           <ReportEmpty
             title="Your library starts here"

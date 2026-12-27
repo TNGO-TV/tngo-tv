@@ -1,4 +1,5 @@
 import { getD1 } from "../../db";
+import { cursorPage, readPageCursor } from "../domain/page-cursor";
 import type {
   PublishedAcademyCourse,
   PublishedAcademyCourseDetail,
@@ -200,30 +201,75 @@ export async function d1CourseAccess(courseId: string, userId: string) {
     .bind(courseId, userId)
     .first<{ enrollmentId: string; status: "active" | "completed" }>();
 }
-export async function d1LearnerLibrary(userId: string): Promise<LearnerAcademyCourse[]> {
+type LearnerLibraryRow = CourseCardRow & {
+  enrollmentId: string;
+  enrollmentStatus: "active" | "completed";
+  enrolledAt: string;
+  progressAvg: number | null;
+};
+
+const DEFAULT_LIBRARY_LIMIT = 24;
+const MAX_LIBRARY_LIMIT = 50;
+
+export async function d1LearnerLibrary(
+  userId: string,
+  options?: { cursor?: string | null; limit?: number },
+): Promise<LearnerAcademyCourse[] & { nextCursor: string | null }> {
+  const scopeKey = `academy-library:${userId}`;
+  const after = readPageCursor(options?.cursor, scopeKey, () => {
+    throw new AcademyLearnerInputError("INVALID_CURSOR", "Refresh your course library.", 400);
+  });
+  const rawLimit = options?.limit ?? DEFAULT_LIBRARY_LIMIT;
+  const limit = Number.isSafeInteger(rawLimit)
+    ? Math.max(1, Math.min(MAX_LIBRARY_LIMIT, rawLimit))
+    : DEFAULT_LIBRARY_LIMIT;
   const rows = (
     await getD1()
       .prepare(
-        "SELECT e.* FROM enrolments e JOIN courses c ON c.id=e.course_id WHERE e.account_user_id=? AND e.status IN ('active','completed') AND c.organization_id='org_tngo' AND c.status='published' ORDER BY e.enrolled_at DESC",
+        `SELECT course.*, channel.name AS channelName,
+          e.id AS enrollmentId, e.status AS enrollmentStatus, e.enrolled_at AS enrolledAt,
+          COUNT(lesson.id) AS lessonCount,
+          COALESCE(SUM(lesson.duration_seconds), 0) AS duration,
+          COALESCE(AVG(COALESCE(progress.percent, 0)), 0) AS progressAvg
+        FROM enrolments e
+        JOIN courses course
+          ON course.id = e.course_id
+         AND course.organization_id = 'org_tngo'
+         AND course.status = 'published'
+        LEFT JOIN course_channels channel
+          ON channel.id = course.channel_id
+        LEFT JOIN lessons lesson
+          ON lesson.course_id = course.id
+         AND lesson.status = 'published'
+        LEFT JOIN lesson_progress progress
+          ON progress.lesson_id = lesson.id
+         AND progress.enrolment_id = e.id
+        WHERE e.account_user_id = ?
+          AND e.status IN ('active', 'completed')
+          AND (? IS NULL OR e.enrolled_at < ? OR (e.enrolled_at = ? AND e.id < ?))
+        GROUP BY e.id
+        ORDER BY e.enrolled_at DESC, e.id DESC
+        LIMIT ?`,
       )
-      .bind(userId)
-      .all<D1Enrolment>()
+      .bind(
+        userId,
+        after?.[0] ?? null,
+        after?.[0] ?? null,
+        after?.[0] ?? null,
+        after?.[1] ?? null,
+        limit + 1,
+      )
+      .all<LearnerLibraryRow>()
   ).results;
-  const courses = await Promise.all(
-    rows.map(async (e) => {
-      const c = await getD1PublishedCourse(e.course_id, "id");
-      if (!c) return null;
-      const progress = await courseProgress(e.id, e.course_id);
-      return {
-        ...c,
-        enrollmentId: e.id,
-        enrollmentStatus: e.status,
-        progressPercent: progress,
-        enrolledAt: e.enrolled_at,
-      };
-    }),
-  );
-  return courses.filter((c): c is NonNullable<typeof c> => c !== null);
+  const page = cursorPage(rows, limit, scopeKey, (row) => [row.enrolledAt, row.enrollmentId]);
+  const items = page.map((row) => ({
+    ...card(row),
+    enrollmentId: row.enrollmentId,
+    enrollmentStatus: row.enrollmentStatus,
+    progressPercent: Math.floor(row.progressAvg ?? 0),
+    enrolledAt: row.enrolledAt,
+  }));
+  return Object.assign(items, { nextCursor: page.nextCursor });
 }
 export async function courseProgress(enrolmentId: string, courseId: string) {
   const row = await getD1()

@@ -127,9 +127,27 @@ paths:
               $ref: "#/components/schemas/ProgressUpdate"
       responses:
         "204":
-          description: Progress accepted.
+          description: Progress accepted (or identical replay confirmed and projection repaired if needed).
+        "400":
+          description: Invalid JSON, progress values, or timestamp outside the accepted window.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Published episode not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Event identifier already used with different progress data or another account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   securitySchemes:
     bearerAuth:
@@ -156,6 +174,13 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CatalogRail"
+        cursorVersion:
+          type: integer
+          const: 1
+        nextCursor:
+          type: [string, "null"]
+        hasMore:
+          type: boolean
     CatalogRail:
       type: object
       additionalProperties: false
@@ -172,7 +197,21 @@ components:
     CatalogItem:
       type: object
       additionalProperties: false
-      required: [id, title, programmeTitle, synopsis, channelName, kind, classification, disclosure, durationSeconds, resumePositionSeconds, completed, artwork]
+      required:
+        [
+          id,
+          title,
+          programmeTitle,
+          synopsis,
+          channelName,
+          kind,
+          classification,
+          disclosure,
+          durationSeconds,
+          resumePositionSeconds,
+          completed,
+          artwork,
+        ]
       properties:
         id:
           type: string
@@ -244,7 +283,8 @@ components:
     DeviceAuthorization:
       type: object
       additionalProperties: false
-      required: [deviceCode, userCode, verificationUri, verificationUriComplete, expiresIn, interval]
+      required:
+        [deviceCode, userCode, verificationUri, verificationUriComplete, expiresIn, interval]
       properties:
         deviceCode:
           type: string
