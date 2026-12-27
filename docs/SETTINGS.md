@@ -130,11 +130,12 @@ Creators mark each in-video sponsor read (start, end and sponsor) when they subm
 
 ## Trigger web sign-in cutover
 
-| Setting                  | Purpose                                                                                         | Required        | Visibility |
-| ------------------------ | ----------------------------------------------------------------------------------------------- | --------------- | ---------- |
-| `TRIGGER_SESSION_SECRET` | Random 32+ character secret for signed opaque sessions and encrypted server transaction storage | Yes             | Secret     |
-| `TRIGGER_AUTH_STATE`     | Private Durable Object namespace bound to exported `TriggerAuthState`                           | Yes             | Binding    |
-| `TRIGGER_ACCOUNT_ADMIN`  | Compatibility identity deletion service binding (see contract below)                            | Before deletion | Binding    |
+| Setting                         | Purpose                                                                                         | Required        | Visibility |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- | --------------- | ---------- |
+| `TRIGGER_SESSION_SECRET`        | Random 32+ character secret for signed opaque sessions and encrypted server transaction storage | Yes             | Secret     |
+| `TRIGGER_AUTH_STATE`            | Private Durable Object namespace bound to exported `TriggerAuthState`                           | Yes             | Binding    |
+| `TRIGGER_ACCOUNT_ADMIN`         | Compatibility identity deletion service binding (see contract below)                            | Before deletion | Binding    |
+| `TNGO_EXTERNAL_ERASURE_ADAPTER` | Optional private service binding for idempotent scoped external provider erasure confirmations  | Optional        | Binding    |
 
 The release owner must add a **new SQLite Durable Object migration** for `TriggerAuthState`
 and the `TRIGGER_AUTH_STATE` binding. This branch does not modify production Wrangler or secrets.
