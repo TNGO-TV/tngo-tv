@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { startCheckerWorker } from "./helpers/trigger-page-worker.mjs";
 import { inspectPage, PLACEHOLDER_WORDS } from "../scripts/acceptance/rendered-pages-rules.mjs";
 import { triggerWorker } from "./helpers/trigger-worker.mjs";
@@ -327,8 +328,27 @@ test("built Trigger Worker verifies the Studio object in separate R2 and enforce
 });
 
 test("published local film, channel artwork and event titles fill the public editorial surfaces", async (t) => {
-  const pages = [{ route: "/watch", fixture: "tests/fixtures/pages/zinzan-film.sql" }];
-  const worker = await startCheckerWorker(process.cwd(), pages);
+  const owner = { route: "/studio", fixture: "tests/fixtures/pages/free-film-channel.sql" };
+  const pages = [{ route: "/watch", fixture: "tests/fixtures/pages/zinzan-film.sql" }, owner];
+  const worker = await startCheckerWorker(
+    process.cwd(),
+    pages,
+    {},
+    {
+      async outbound(request) {
+        const url = new URL(request.url);
+        if (
+          url.origin !== "https://image.mux.com" ||
+          url.pathname !== "/CheckerFilm01/thumbnail.webp" ||
+          !url.searchParams.has("token")
+        )
+          throw Error("Unknown fixture image");
+        return new Response(await readFile("public/homepage/pof-flare.webp"), {
+          headers: { "Content-Type": "image/webp" },
+        });
+      },
+    },
+  );
   t.after(() => worker.close());
   const browser = await launchBrowser(chromium, worker.browserOptions);
   t.after(() => browser.close());
@@ -339,14 +359,26 @@ test("published local film, channel artwork and event titles fill the public edi
   await context.addCookies([{ name: "tngo_age", value: "1", url: worker.origin }]);
   const page = await context.newPage();
   for (const route of [
-    "/watch",
     "/",
     "/brands",
     "/calendar",
     "/live-shopping",
     "/academy",
     "/news",
+    "/watch",
   ]) {
+    if (route === "/watch") {
+      const admin = await browser.newContext({ ignoreHTTPSErrors: true });
+      await worker.configure(admin, owner);
+      const published = await worker
+        .request(admin)
+        .post("/api/studio/brand-public-profiles/pof-usa", {
+          headers: { origin: worker.origin },
+          data: { action: "publish", expectedVersion: 1 },
+        });
+      assert.equal(published.status(), 200);
+      await admin.close();
+    }
     const response = await page.goto(worker.origin + route, { waitUntil: "networkidle" });
     assert.equal(response.status(), 200, route);
     const facts = await page.evaluate(inspectPage);

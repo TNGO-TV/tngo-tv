@@ -67,7 +67,7 @@ export function Handoff() {
   return (
     <details className="director">
       <summary>Import a Broadcast Studio export</summary>
-      <form className="director-jobs" onSubmit={submit}>
+      <form className="flex flex-col gap-3" onSubmit={submit}>
         <p>
           Choose the destination channel and paste the manifest key from an approved export within
           five minutes.
