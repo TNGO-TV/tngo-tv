@@ -269,7 +269,7 @@ test(
     const { chromium } = await import("playwright");
     const { launchMediaBrowser } = await import("./support/browser.mjs");
     const { readFile } = await import("node:fs/promises");
-    const { WebSocketPair, Response: EdgeResponse } = await import("miniflare");
+    const { WebSocketPair, EdgeResponse } = await import("./support/miniflare.mjs");
     const { default: AxeBuilder } = await import("@axe-core/playwright");
     const entry = { route: "/live" };
     const sessions = [];
