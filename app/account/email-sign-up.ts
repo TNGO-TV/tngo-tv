@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
+import type { PinnedSignUpPolicySelection } from "../legal/pinned-policies";
 export const SIGNUP_COMMS_TERMS_VERSION = "2026-12-20";
 export type SignUpContact = {
   phoneNumber: string;
@@ -9,6 +10,7 @@ export type SignUpContact = {
 };
 export type EmailSignUpDetails = SignUpContact & {
   legalAccepted: true;
+  policyAcceptance?: PinnedSignUpPolicySelection;
 };
 
 /** International contact format only; this does not verify ownership or deliverability. */
@@ -52,21 +54,27 @@ export function useEmailSignUp() {
       try {
         const headers: Record<string, string> = { "content-type": "application/json" };
         if (csrfToken) headers["x-tngo-csrf"] = csrfToken;
+        const payload: Record<string, unknown> = {
+          mode: "sign-up",
+          returnTo: safeAccountReturnTo(returnTo),
+          phoneNumber: normalizeSignUpPhone(details.phoneNumber),
+          commsTermsAccepted: details.commsTermsAccepted,
+          commsTermsVersion: details.commsTermsVersion,
+        };
+        if (details.policyAcceptance) payload.policyAcceptance = details.policyAcceptance;
         const response = await fetch("/api/auth/login", {
           method: "POST",
           credentials: "same-origin",
           cache: "no-store",
           redirect: "error",
           headers,
-          body: JSON.stringify({
-            mode: "sign-up",
-            returnTo: safeAccountReturnTo(returnTo),
-            phoneNumber: normalizeSignUpPhone(details.phoneNumber),
-            commsTermsAccepted: details.commsTermsAccepted,
-            commsTermsVersion: details.commsTermsVersion,
-          }),
+          body: JSON.stringify(payload),
         });
-        const result = (await response.json()) as { url?: string };
+        const result = (await response.json()) as { url?: string; error?: string };
+        if (response.status === 409 && result?.error === "POLICY_VERSION_CHANGED") {
+          setError("The Terms of Use or Privacy Policy changed. Reload to review and try again.");
+          return false;
+        }
         if (!response.ok || !result.url || new URL(result.url).protocol !== "https:")
           throw new Error("Signup unavailable");
         window.location.assign(result.url);

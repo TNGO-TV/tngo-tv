@@ -12,11 +12,15 @@ function ConnectedSettings() {
   return <SettingsView settings={settings} />;
 }
 function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSettings> | null }) {
-  const { user, isLoaded, isSignedIn, data, busy, notice } = settings ?? {};
+  const { user, isLoaded, isSignedIn, data, busy, notice, pendingBroadenConfirm } = settings ?? {};
   const signedIn = settings && isLoaded && isSignedIn && user;
   const status = !settings
     ? "Account access is unavailable."
     : notice || (isLoaded && isSignedIn && !data ? "Loading settings…" : "");
+  const runAction = (action: "email" | "password") => {
+    if (settings?.manageAccountAction) settings.manageAccountAction(action);
+    else settings?.manageProfile();
+  };
   return (
     <main id="main-content" className="tv-surface tv-surface-light">
       <PageHead
@@ -33,9 +37,9 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
               role="status"
             >
               {status}
-              {notice && !data ? (
+              {notice && (!data || notice.includes("Reload")) ? (
                 <button type="button" className="tv-btn-ghost" onClick={settings?.retry}>
-                  Retry
+                  {data ? "Reload settings" : "Retry"}
                 </button>
               ) : null}
             </p>
@@ -47,7 +51,7 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
                 <button
                   type="button"
                   className="tv-input text-left"
-                  onClick={settings?.manageProfile}
+                  onClick={() => runAction("email")}
                   disabled={!signedIn}
                 >
                   {signedIn
@@ -60,7 +64,7 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
                 <button
                   type="button"
                   className="tv-input text-left"
-                  onClick={settings?.manageProfile}
+                  onClick={() => runAction("password")}
                   disabled={!signedIn}
                 >
                   {signedIn ? "Change password" : "••••••••"}
@@ -95,14 +99,25 @@ function SettingsView({ settings }: { settings: ReturnType<typeof useAccountSett
               <span>Private profile</span>
             </label>
             <div className="tv-actions">
-              <button
-                type="button"
-                className="tv-btn-lime"
-                onClick={() => void settings?.save()}
-                disabled={!data || busy}
-              >
-                Save changes
-              </button>
+              {pendingBroadenConfirm ? (
+                <button
+                  type="button"
+                  className="tv-btn-lime"
+                  onClick={() => void settings?.save(undefined, { confirmBroadenVisibility: true })}
+                  disabled={!data || busy}
+                >
+                  Confirm public profile
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="tv-btn-lime"
+                  onClick={() => void settings?.save()}
+                  disabled={!data || busy}
+                >
+                  Save changes
+                </button>
+              )}
               {signedIn ? (
                 <button type="button" className="tv-btn-ghost" onClick={settings.signOutNow}>
                   Sign out

@@ -8,14 +8,36 @@ import {
   ACCOUNT_TEXT_MASK,
   POSTHOG_US_HOST,
   dropClickText,
-  privateConversationPage,
+  recordingBlockedPath,
   redactCaptureProperties,
+  replayAllowed,
   type AnalyticsConfig,
+  type OptionalRecordingConsent,
 } from "../../lib/domain/product-analytics";
 
-/** Session replay is off on public pages, and always off where private chats are shown. */
-function recordingBlocked(path: string) {
-  return publicBrowsingPage(path) || privateConversationPage(path);
+const REPLAY_CONSENT_STORAGE_KEY = "tngo-optional-recording-consent";
+const REPLAY_CONSENT_EVENT = "tngo:recording-consent";
+
+export function readOptionalRecordingConsent(): OptionalRecordingConsent {
+  if (typeof window === "undefined") return "pending";
+  try {
+    const raw = window.localStorage.getItem(REPLAY_CONSENT_STORAGE_KEY);
+    if (raw === "granted" || raw === "declined" || raw === "withdrawn") return raw;
+  } catch {
+    // Hardened storage defaults safely to pending (replay off).
+  }
+  return "pending";
+}
+
+export function setOptionalRecordingConsent(choice: OptionalRecordingConsent) {
+  if (typeof window === "undefined") return;
+  try {
+    if (choice === "pending") window.localStorage.removeItem(REPLAY_CONSENT_STORAGE_KEY);
+    else window.localStorage.setItem(REPLAY_CONSENT_STORAGE_KEY, choice);
+  } catch {
+    // Ignore storage restriction; still broadcast withdrawal/decline immediately.
+  }
+  window.dispatchEvent(new CustomEvent(REPLAY_CONSENT_EVENT, { detail: choice }));
 }
 
 /** Starts US PostHog only when the Worker has a project key. People stay anonymous. */
@@ -24,12 +46,13 @@ export function SiteAnalytics() {
   const resumeRecording = useRef(false);
   useEffect(() => {
     if (!pathname) return;
-    // Invitation fragments must never be captured by pageview or replay.
+    // Invitation fragments and sign-up must never be captured by pageview or replay.
     if (window.location.pathname.startsWith("/invite") || window.location.pathname === "/sign-up")
       return;
     const controller = new AbortController();
     let stopRecording: (() => void) | undefined;
-    // Analytics (and session replay) start after the page has loaded and the browser is idle, so
+    let onConsentChange: ((event: Event) => void) | undefined;
+    // Analytics start after the page has loaded and the browser is idle, so
     // they never compete with the page itself on a phone.
     const start = () =>
       void fetch("/api/v1/analytics/config", { cache: "no-store", signal: controller.signal })
@@ -41,6 +64,9 @@ export function SiteAnalytics() {
             return;
           const posthog = (await import("posthog-js")).default;
           if (controller.signal.aborted) return;
+          const currentPath = window.location.pathname;
+          const consent = readOptionalRecordingConsent();
+          const allowReplay = replayAllowed(currentPath, consent);
           posthog.init(config.projectKey, {
             api_host: POSTHOG_US_HOST,
             ui_host: "https://us.posthog.com",
@@ -54,7 +80,7 @@ export function SiteAnalytics() {
               ? { web_vitals: true }
               : undefined,
             autocapture: { capture_copied_text: false },
-            disable_session_recording: recordingBlocked(window.location.pathname),
+            disable_session_recording: !allowReplay,
             capture_exceptions: {
               capture_unhandled_errors: true,
               capture_unhandled_rejections: true,
@@ -65,14 +91,12 @@ export function SiteAnalytics() {
               maskTextSelector: ACCOUNT_TEXT_MASK,
             },
             before_send: (event) => {
-              if (publicBrowsingPage(window.location.pathname) && event.event !== "$web_vitals")
-                return null;
+              const activePath = window.location.pathname;
+              if (activePath.startsWith("/invite") || activePath === "/sign-up") return null;
+              if (publicBrowsingPage(activePath) && event.event !== "$web_vitals") return null;
               if (event.properties) {
                 for (const [key, value] of Object.entries(event.properties)) {
-                  if (
-                    publicBrowsingPage(window.location.pathname) &&
-                    /element|target|attribution/i.test(key)
-                  ) {
+                  if (publicBrowsingPage(activePath) && /element|target|attribution/i.test(key)) {
                     delete event.properties[key];
                     continue;
                   }
@@ -98,19 +122,30 @@ export function SiteAnalytics() {
             },
           });
           posthog.register({ environment: config.environment });
-          if (
-            resumeRecording.current &&
-            !recordingBlocked(window.location.pathname) &&
-            !posthog.has_opted_out_capturing()
-          )
+          if (resumeRecording.current && allowReplay && !posthog.has_opted_out_capturing())
             posthog.startSessionRecording();
           resumeRecording.current = false;
           stopRecording = () => {
-            if (recordingBlocked(window.location.pathname) && posthog.sessionRecordingStarted()) {
-              resumeRecording.current = true;
+            const nextPath = window.location.pathname;
+            const nextConsent = readOptionalRecordingConsent();
+            if (
+              (!replayAllowed(nextPath, nextConsent) || recordingBlockedPath(nextPath)) &&
+              posthog.sessionRecordingStarted()
+            ) {
+              resumeRecording.current = nextConsent === "granted";
               posthog.stopSessionRecording();
             }
           };
+          onConsentChange = (event: Event) => {
+            const nextConsent =
+              (event as CustomEvent<OptionalRecordingConsent>).detail ??
+              readOptionalRecordingConsent();
+            if (!replayAllowed(window.location.pathname, nextConsent)) {
+              resumeRecording.current = false;
+              if (posthog.sessionRecordingStarted()) posthog.stopSessionRecording();
+            }
+          };
+          window.addEventListener(REPLAY_CONSENT_EVENT, onConsentChange);
           bindProductAnalytics((event, properties) => {
             posthog.capture(event, properties);
           });
@@ -128,6 +163,7 @@ export function SiteAnalytics() {
     return () => {
       controller.abort();
       stopRecording?.();
+      if (onConsentChange) window.removeEventListener(REPLAY_CONSENT_EVENT, onConsentChange);
       bindProductAnalytics(() => {});
       window.removeEventListener("load", schedule);
       if (idle !== undefined) window.cancelIdleCallback(idle);
