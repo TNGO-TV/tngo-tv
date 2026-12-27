@@ -17,19 +17,27 @@ if [ -z "$BINARY_PATH" ] || [ ! -f "$BINARY_PATH" ]; then
   exit 1
 fi
 
+umask 077
 mkdir -p "$OUT_DIR"
 API_KEY="$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
 CONTAINER="tngo-mobsf-$$"
+MOBSF_IMAGE="${MOBSF_IMAGE:-opensecurity/mobile-security-framework-mobsf:v4.3.2@sha256:7d307232c19b372c5e64151df6be8f1f047362077647908f90f6f51b7c32a5f9}"
+if [[ ! "$MOBSF_IMAGE" =~ @sha256:[a-f0-9]{64}$ ]]; then
+  echo "MOBSF_IMAGE must be pinned by @sha256 digest" >&2
+  exit 2
+fi
 
 cleanup() {
-  docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  timeout --signal=TERM --kill-after=5s 15s docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-echo "Starting open-source MobSF container..."
-docker run -d --name "$CONTAINER" -p 127.0.0.1:8000:8000 \
+echo "Starting pinned open-source MobSF container..."
+docker run -d --name "$CONTAINER" --cap-drop=ALL -p 127.0.0.1:8000:8000 \
   -e MOBSF_API_KEY="$API_KEY" \
-  opensecurity/mobile-security-framework-mobsf:latest >/dev/null
+  "$MOBSF_IMAGE" >/dev/null
 
 ready=false
 for _ in $(seq 1 60); do

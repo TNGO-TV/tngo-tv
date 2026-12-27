@@ -256,6 +256,68 @@ export function evaluateMobSF(report) {
   };
 }
 
+const SHA256_RE = /^[a-f0-9]{64}$/;
+const PINNED_IMAGE_RE = /@sha256:[a-f0-9]{64}$/;
+
+function assertPlatformSummary(summary, expectedSha, expectedPlatform, maxAgeMs, now) {
+  if (!summary || typeof summary !== "object") {
+    throw new Error(`MOBILE_ASSURANCE_MISSING: ${expectedPlatform} assessment is required`);
+  }
+  if (summary.platform !== expectedPlatform) {
+    throw new Error(`MOBILE_ASSURANCE_PLATFORM_MISMATCH: expected ${expectedPlatform}`);
+  }
+  if (
+    summary.passed !== true ||
+    summary.high !== 0 ||
+    !Number.isFinite(summary.score) ||
+    summary.score < 85
+  ) {
+    throw new Error(
+      `MOBILE_ASSURANCE_POLICY_FAILED: ${expectedPlatform} requires score >= 85 and zero high findings`,
+    );
+  }
+  if (!SHA256_RE.test(String(expectedSha ?? "")) || summary.artifactSha256 !== expectedSha) {
+    throw new Error(
+      `MOBILE_ASSURANCE_DIGEST_MISMATCH: ${expectedPlatform} assessment does not match candidate binary`,
+    );
+  }
+  if (!PINNED_IMAGE_RE.test(String(summary.scannerImage ?? ""))) {
+    throw new Error(
+      `MOBILE_ASSURANCE_UNPINNED_TOOL: ${expectedPlatform} scanner must be digest-pinned`,
+    );
+  }
+  const assessedMs = Date.parse(String(summary.assessedAt ?? ""));
+  if (!Number.isFinite(assessedMs) || assessedMs > now + 60_000 || now - assessedMs > maxAgeMs) {
+    throw new Error(`MOBILE_ASSURANCE_STALE: ${expectedPlatform} assessment is expired or undated`);
+  }
+  if (expectedPlatform === "android") {
+    const abis = Array.isArray(summary.abis) ? summary.abis : [];
+    if (!abis.includes("arm64-v8a")) {
+      throw new Error("MOBILE_ASSURANCE_ABI_COVERAGE: Android assessment must cover arm64-v8a");
+    }
+  }
+}
+
+export function verifyMobileReleaseAssurance({
+  androidSummary,
+  iosSummary,
+  expectedAndroidSha256,
+  expectedIosSha256,
+  maxAgeDays = 7,
+  now = Date.now(),
+} = {}) {
+  const maxAgeMs = Math.max(1, Number(maxAgeDays)) * 24 * 60 * 60 * 1000;
+  assertPlatformSummary(androidSummary, expectedAndroidSha256, "android", maxAgeMs, now);
+  assertPlatformSummary(iosSummary, expectedIosSha256, "ios", maxAgeMs, now);
+  return {
+    passed: true,
+    androidSha256: expectedAndroidSha256,
+    iosSha256: expectedIosSha256,
+    androidScore: androidSummary.score,
+    iosScore: iosSummary.score,
+  };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const [, , input, output] = process.argv;

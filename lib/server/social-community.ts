@@ -176,18 +176,47 @@ export async function saveSocialSettings(viewer: string, input: Record<string, u
     throw new SocialError("INVALID_SETTINGS");
   const n = input.notifications;
   if (!n || typeof n !== "object" || Array.isArray(n)) throw new SocialError("INVALID_SETTINGS");
+  const db = getD1();
+  const existing = await db
+    .prepare(
+      "SELECT privacy,settings_json,account_user_id FROM social_profiles WHERE id=? AND status<>'deleted'",
+    )
+    .bind(viewer)
+    .first<{ privacy: string; settings_json: string; account_user_id: string | null }>();
+  if (
+    existing &&
+    existing.privacy !== "public" &&
+    input.privacy === "public" &&
+    input.expectedRevision !== undefined &&
+    input.confirmBroadenVisibility !== true
+  ) {
+    throw new SocialError("VISIBILITY_CONFIRMATION_REQUIRED", 409);
+  }
+  const previousSettings = existing?.settings_json
+    ? (JSON.parse(existing.settings_json) as { notifications?: Record<string, unknown> })
+    : {};
+  const previousNotifications =
+    previousSettings.notifications && typeof previousSettings.notifications === "object"
+      ? previousSettings.notifications
+      : {};
   const notifications: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(previousNotifications)) {
+    if (typeof value === "boolean") notifications[key] = value;
+  }
   for (const kind of ["follow", "hit", "miss", "flip", "comment", "reply"]) {
     const value = (n as Record<string, unknown>)[kind];
     if (typeof value !== "boolean") throw new SocialError("INVALID_SETTINGS");
     notifications[kind] = value;
   }
-  // Pages opened before chat had alerts don't send this one.
+  // Pages opened before chat had alerts omit `message`: preserve any prior explicit opt-out.
   if (typeof (n as Record<string, unknown>).message === "boolean")
     notifications.message = (n as { message: boolean }).message;
-  await getD1()
-    .prepare("UPDATE social_profiles SET privacy=?,settings_json=?,updated_at=? WHERE id=?")
-    .bind(input.privacy, JSON.stringify({ comments: input.comments, notifications }), now(), viewer)
+  const at = now();
+  await db
+    .prepare(
+      "UPDATE social_profiles SET privacy=?,settings_json=?,updated_at=? WHERE id=? AND status<>'deleted'",
+    )
+    .bind(input.privacy, JSON.stringify({ comments: input.comments, notifications }), at, viewer)
     .run();
   return { ok: true };
 }

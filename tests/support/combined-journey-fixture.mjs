@@ -156,6 +156,10 @@ export function createCombinedInvitationJourney(t) {
         : resolve(dirname(filename), specifier);
       if (base === resolve(root, "db") || base === resolve(root, "db/index"))
         return { getD1: () => db };
+      if (base.endsWith(".json") && existsSync(base)) {
+        assert.ok(base.startsWith(root), "Fixture imports stay within this checkout");
+        return JSON.parse(readFileSync(base, "utf8"));
+      }
       const target = [
         base,
         `${base}.ts`,

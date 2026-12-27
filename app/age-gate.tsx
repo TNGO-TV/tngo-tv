@@ -77,6 +77,27 @@ export function useTngoAgeGate() {
   return { accepted, accept };
 }
 
+export function safePolicyReturnPath(value: string | null | undefined): string {
+  if (typeof value !== "string") return "/";
+  const trimmed = value.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    trimmed.startsWith("/legal")
+  ) {
+    return "/";
+  }
+  return trimmed;
+}
+
+function policyHrefWithReturn(policyPath: string, currentPath: string): string {
+  const safeReturn = safePolicyReturnPath(currentPath);
+  return safeReturn === "/"
+    ? policyPath
+    : `${policyPath}?return_to=${encodeURIComponent(safeReturn)}`;
+}
+
 export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccept: () => void }) {
   const interactive = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -95,6 +116,10 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
   }, [accepted, interactive]);
 
   if (accepted) return null;
+  const currentPath =
+    interactive && typeof window !== "undefined"
+      ? `${window.location.pathname}${window.location.search}`
+      : "/";
   function enter() {
     dialogRef.current?.close();
     onAccept();
@@ -154,16 +179,16 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
           I am 18 or older
         </button>
         <nav className="agePolicies" aria-label="Policies before entry">
-          <Link prefetch={false} href="/legal/terms">
+          <Link prefetch={false} href={policyHrefWithReturn("/legal/terms", currentPath)}>
             Terms of Use
           </Link>
-          <Link prefetch={false} href="/legal/privacy">
+          <Link prefetch={false} href={policyHrefWithReturn("/legal/privacy", currentPath)}>
             Privacy &amp; Cookies
           </Link>
-          <Link prefetch={false} href="/legal/community">
+          <Link prefetch={false} href={policyHrefWithReturn("/legal/community", currentPath)}>
             Community &amp; Content
           </Link>
-          <Link prefetch={false} href="/legal">
+          <Link prefetch={false} href={policyHrefWithReturn("/legal", currentPath)}>
             All policies
           </Link>
         </nav>
@@ -172,7 +197,23 @@ export function TngoAgeGate({ accepted, onAccept }: { accepted: boolean; onAccep
   );
 }
 
-export function AgeGateBoundary() {
+export function AgeGateBoundary({ policyReadingPath = false }: { policyReadingPath?: boolean }) {
   const { accepted, accept } = useTngoAgeGate();
+  const interactive = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
+  if (policyReadingPath) {
+    if (accepted) return null;
+    const returnTo =
+      interactive && typeof window !== "undefined"
+        ? safePolicyReturnPath(new URLSearchParams(window.location.search).get("return_to"))
+        : "/";
+    // Policy-only pre-entry reading path: never blocks legal text and saves no consent.
+    return (
+      <div role="region" aria-label="Policy review before entry" className="tv-container py-3">
+        <Link prefetch={false} href={returnTo} className="tv-btn-ghost">
+          Return to entry decision
+        </Link>
+      </div>
+    );
+  }
   return <TngoAgeGate accepted={accepted} onAccept={accept} />;
 }

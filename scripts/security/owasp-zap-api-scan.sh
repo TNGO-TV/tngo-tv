@@ -43,7 +43,8 @@ cp "$ROOT/scripts/security/zap-passive-plan.yaml" "$PRIVATE_DIR/plan.yaml"
 # Keep all raw scan logs/reports private, and export a numeric-only summary.
 mkdir -p "$PRIVATE_DIR/home"
 scan_status=0
-timeout --signal=TERM --kill-after=15s 10m docker run --rm --name "$CONTAINER" --network none --user "$(id -u):$(id -g)" \
+timeout --signal=TERM --kill-after=15s 10m docker run --rm --name "$CONTAINER" --network none \
+  --cap-drop=ALL --security-opt no-new-privileges:true --user "$(id -u):$(id -g)" \
   -e HOME=/zap/wrk/home \
   -v "$PRIVATE_DIR:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
   zap.sh -cmd -dir /zap/wrk/home -autorun /zap/wrk/plan.yaml \

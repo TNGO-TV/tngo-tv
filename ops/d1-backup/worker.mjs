@@ -20,9 +20,26 @@ const COLUMNS = `SELECT m.name AS "table", c.name AS "column" FROM sqlite_schema
 
 /** The whole database as SQL, read in one transaction so every table is from the same moment. */
 export async function copySql(db) {
-  const [schema, columns] = (await db.batch([db.prepare(SCHEMA), db.prepare(COLUMNS)])).map(
-    ({ results }) => results,
+  const preflight = await db.batch([
+    db.prepare(SCHEMA),
+    db.prepare(COLUMNS),
+    db.prepare("PRAGMA page_count"),
+    db.prepare("PRAGMA page_size"),
+  ]);
+  const estimatedMetaBytes = Math.max(
+    preflight[0]?.meta?.size_after ?? 0,
+    preflight[1]?.meta?.size_after ?? 0,
   );
+  const pageCount = Number(preflight[2]?.results?.[0]?.page_count ?? 0);
+  const pageSize = Number(preflight[3]?.results?.[0]?.page_size ?? 0);
+  const estimatedPageBytes =
+    Number.isFinite(pageCount) && Number.isFinite(pageSize) && pageCount > 0 && pageSize > 0
+      ? pageCount * pageSize
+      : 0;
+  if (Math.max(estimatedMetaBytes, estimatedPageBytes) > MAX_BYTES) {
+    throw new BackupError("DATABASE_TOO_LARGE");
+  }
+  const [schema, columns] = preflight.slice(0, 2).map(({ results }) => results);
   const search = schema.filter(({ sql }) => /^CREATE VIRTUAL TABLE/i.test(sql));
   if (
     search.some(({ sql }) => !/USING\s+fts5\s*\(/i.test(sql) || !/\bcontent\s*=\s*'\w+'/i.test(sql))
@@ -65,6 +82,7 @@ export async function copySql(db) {
     "BEGIN TRANSACTION;",
     ...tables.map(({ sql }) => `${sql};`),
   ];
+  let estimatedSqlBytes = lines.reduce((sum, line) => sum + line.length + 1, 0);
   let rows = 0;
   sources.forEach((source, i) => {
     const values = read[2 + i * 2].results;
@@ -73,8 +91,12 @@ export async function copySql(db) {
     // Putting rows back starts new counters: the copied ones replace them.
     if (source.name === "sqlite_sequence") lines.push("DELETE FROM sqlite_sequence;");
     const into = `INSERT INTO ${ident(source.name)} (${source.columns.map(ident).join(",")}) VALUES(`;
-    for (const row of values)
-      lines.push(`${into}${source.columns.map((_, c) => row[`c${c}`]).join(",")});`);
+    for (const row of values) {
+      const statement = `${into}${source.columns.map((_, c) => row[`c${c}`]).join(",")});`;
+      estimatedSqlBytes += statement.length + 1;
+      if (estimatedSqlBytes > MAX_BYTES) throw new BackupError("DATABASE_TOO_LARGE");
+      lines.push(statement);
+    }
   });
   for (const { name, sql } of search)
     lines.push(`${sql};`, `INSERT INTO ${ident(name)}(${ident(name)}) VALUES('rebuild');`);
@@ -84,7 +106,36 @@ export async function copySql(db) {
     "COMMIT;",
     "",
   );
-  return { sql: new TextEncoder().encode(lines.join("\n")), tables: tables.length, rows };
+  const encoded = new TextEncoder().encode(lines.join("\n"));
+  if (encoded.byteLength > MAX_BYTES) throw new BackupError("DATABASE_TOO_LARGE");
+  return { sql: encoded, tables: tables.length, rows };
+}
+
+/**
+ * Reconciles restored backup records against post-snapshot erasures and session revocations
+ * so directory/reports/tokens stay aligned with deletion horizons independently of relay generations.
+ */
+export function reconcileBackupPrivacy({
+  accounts = [],
+  sessions = [],
+  erasedAccountIds = [],
+  revokedSessionIds = [],
+  deletionHorizonIso,
+}) {
+  if (!Number.isFinite(Date.parse(String(deletionHorizonIso ?? "")))) {
+    throw new BackupError("INVALID_DELETION_HORIZON");
+  }
+  const erasedSet = new Set(erasedAccountIds);
+  const revokedSet = new Set(revokedSessionIds);
+  const remainingAccounts = accounts.filter((id) => !erasedSet.has(id));
+  const remainingSessions = sessions.filter((id) => !revokedSet.has(id));
+  return {
+    deletionHorizonIso,
+    remainingAccounts,
+    remainingSessions,
+    reappliedErasures: accounts.length - remainingAccounts.length,
+    reappliedRevocations: sessions.length - remainingSessions.length,
+  };
 }
 
 /** One header line, then the ciphertext. Only the private key kept on Server A opens the wrapped key. */

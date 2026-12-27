@@ -36,6 +36,42 @@ export function summarizeZap(report, scanStatus = 0, target = "local_build") {
   };
 }
 
+export function verifyPassiveWebEvidence({
+  summary,
+  expectedCommit,
+  maxAgeHours = 24,
+  now = Date.now(),
+} = {}) {
+  if (!summary || typeof summary !== "object") {
+    throw new Error("PASSIVE_WEB_EVIDENCE_MISSING");
+  }
+  if (
+    !/^[a-f0-9]{40}$/.test(String(expectedCommit ?? "")) ||
+    summary.commitSha !== expectedCommit
+  ) {
+    throw new Error("PASSIVE_WEB_COMMIT_MISMATCH");
+  }
+  if (summary.target !== "local_build") {
+    throw new Error(
+      "PASSIVE_WEB_TARGET_INVALID: release gate requires local_build passive evidence",
+    );
+  }
+  if (
+    summary.passed !== true ||
+    summary.scannerExitCode !== 0 ||
+    summary.high !== 0 ||
+    summary.medium !== 0
+  ) {
+    throw new Error("PASSIVE_WEB_FINDINGS_REJECTED");
+  }
+  const assessedMs = Date.parse(String(summary.assessedAt ?? ""));
+  const maxAgeMs = Math.max(1, Number(maxAgeHours)) * 60 * 60 * 1000;
+  if (!Number.isFinite(assessedMs) || assessedMs > now + 60_000 || now - assessedMs > maxAgeMs) {
+    throw new Error("PASSIVE_WEB_EVIDENCE_STALE");
+  }
+  return { passed: true, commitSha: expectedCommit, target: summary.target };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const [, , input, output, scanStatus = "0", target = "local_build"] = process.argv;

@@ -52,14 +52,29 @@ function moovOf(file) {
   throw new Error("no moov");
 }
 
-test("MP4 picture size and duration come from the moov box", (t) => {
-  let ffmpeg = true;
+function detectFfmpegVersion() {
   try {
-    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+    const out = execFileSync("ffmpeg", ["-version"], { encoding: "utf8" });
+    return out.split("\n", 1)[0]?.trim() || "unknown";
   } catch {
-    ffmpeg = false;
+    return null;
   }
-  if (!ffmpeg) return t.skip("ffmpeg is not installed");
+}
+
+function requireOrSkipFfmpeg(t) {
+  const version = detectFfmpegVersion();
+  if (version) {
+    t.diagnostic(`ffmpeg runtime: ${version}`);
+    return version;
+  }
+  if (process.env.TNGO_REQUIRE_FFMPEG === "1" || process.env.CI === "true") {
+    assert.fail("ffmpeg runtime is required in CI / TNGO_REQUIRE_FFMPEG=1 and cannot be skipped");
+  }
+  return t.skip("ffmpeg is not installed");
+}
+
+test("MP4 picture size and duration come from the moov box", (t) => {
+  if (!requireOrSkipFfmpeg(t)) return;
   const dir = mkdtempSync(join(tmpdir(), "drive-video-"));
   for (const [w, h] of [
     [1920, 1080],
@@ -91,4 +106,30 @@ test("MP4 picture size and duration come from the moov box", (t) => {
     assert.ok(Math.abs(picture.durationSeconds - 2) < 0.2);
   }
   assert.equal(mp4PictureFromMoov(new Uint8Array(16)), null);
+});
+
+test("WebM transcode produces a valid EBML container with non-empty video frames", (t) => {
+  if (!requireOrSkipFfmpeg(t)) return;
+  const dir = mkdtempSync(join(tmpdir(), "drive-video-webm-"));
+  const file = join(dir, "sample.webm");
+  execFileSync("ffmpeg", [
+    "-loglevel",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "color=c=black:s=640x360:d=1:r=10",
+    "-t",
+    "1",
+    "-c:v",
+    "libvpx",
+    "-an",
+    file,
+  ]);
+  const bytes = readFileSync(file);
+  assert.ok(bytes.byteLength > 64, "WebM output must be non-empty");
+  // EBML header magic bytes: 0x1A 0x45 0xDF 0xA3
+  assert.deepEqual([...bytes.subarray(0, 4)], [0x1a, 0x45, 0xdf, 0xa3]);
+  // MP4 moov parser must return null for non-MP4 WebM bytes.
+  assert.equal(mp4PictureFromMoov(new Uint8Array(bytes)), null);
 });

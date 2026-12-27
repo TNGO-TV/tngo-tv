@@ -18,6 +18,10 @@ import { requireSameOrigin } from "./request";
 import { readBoundedJson } from "./brand-studio";
 import { logError } from "./log";
 import type { TriggerAccountApiEnvironment } from "./trigger-account-api";
+import {
+  verifyPinnedSignUpPolicies,
+  type PinnedSignUpPolicySelection,
+} from "../../app/legal/pinned-policies";
 
 export interface TriggerWebEnvironment
   extends TriggerEnvironment, ExecutiveVaultEnvironment, TriggerAccountApiEnvironment {
@@ -184,6 +188,7 @@ type Flow = {
   returnTo: string;
   expiresAt: number;
   contact?: Partial<VaultContactInput>;
+  policyAcceptance?: PinnedSignUpPolicySelection;
 };
 type StoredSession = {
   sub: string;
@@ -486,8 +491,9 @@ async function beginFlow(
   {
     prompt,
     contact,
+    policyAcceptance,
     resumed = false,
-  }: Pick<Flow, "contact"> & { prompt?: string; resumed?: boolean },
+  }: Pick<Flow, "contact" | "policyAcceptance"> & { prompt?: string; resumed?: boolean },
 ) {
   const doc = await discovery(env, fetchImpl),
     flowId = random();
@@ -499,6 +505,7 @@ async function beginFlow(
     returnTo: safeAccountReturnTo(returnTo),
     expiresAt: Date.now() + FLOW_TTL,
     ...(contact ? { contact } : {}),
+    ...(policyAcceptance ? { policyAcceptance } : {}),
   };
   await state(env, `flow:${flowId}`, "PUT", flow, flow.expiresAt);
   const target = new URL(doc.authorization_endpoint);
@@ -549,8 +556,10 @@ export async function handleTriggerAuth(
         phoneNumber?: string;
         commsTermsAccepted?: boolean;
         commsTermsVersion?: string;
+        policyAcceptance?: unknown;
       }>(request, 4096);
       let contact: Flow["contact"];
+      let policyAcceptance: PinnedSignUpPolicySelection | undefined;
       if (input.mode === "sign-up") {
         // The name and email address are typed once, on the sign-in page, and arrive confirmed.
         const phoneNumber = normalizeE164Phone(input.phoneNumber);
@@ -565,6 +574,14 @@ export async function handleTriggerAuth(
         };
         if (input.commsTermsVersion !== "2026-12-20")
           throw new TriggerAuthError("CONSENT_VERSION_INVALID", 400);
+        if (input.policyAcceptance !== undefined) {
+          if (
+            typeof verifyPinnedSignUpPolicies !== "function" ||
+            !verifyPinnedSignUpPolicies(input.policyAcceptance)
+          )
+            throw new TriggerAuthError("POLICY_VERSION_CHANGED", 409);
+          policyAcceptance = input.policyAcceptance;
+        }
         if (!env.TNGO_VAULT_URL || !env.TNGO_VAULT_INGEST_TOKEN)
           throw new TriggerAuthError("VAULT_NOT_CONFIGURED");
       } else if (input.mode !== "sign-in") throw new TriggerAuthError("AUTH_MODE_INVALID", 400);
@@ -572,6 +589,7 @@ export async function handleTriggerAuth(
       const started = await beginFlow(env, url.origin, input.returnTo, fetchImpl, {
         prompt: contact ? "create" : "login",
         contact,
+        policyAcceptance,
       });
       const headers = new Headers(privateHeaders);
       headers.append("set-cookie", started.cookie);
@@ -648,6 +666,12 @@ export async function handleTriggerAuth(
       )
         throw new TriggerAuthError("AUTH_TOKEN_INVALID", 401);
       if (flow.contact) {
+        if (
+          flow.policyAcceptance !== undefined &&
+          typeof verifyPinnedSignUpPolicies === "function" &&
+          !verifyPinnedSignUpPolicies(flow.policyAcceptance)
+        )
+          throw new TriggerAuthError("POLICY_VERSION_CHANGED", 409);
         if (!identity.confirmedEmail) throw new TriggerAuthError("AUTH_EMAIL_MISSING");
         await vaultExecutiveContact(
           env,
