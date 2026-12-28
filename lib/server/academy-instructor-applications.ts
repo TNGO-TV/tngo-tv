@@ -225,9 +225,20 @@ export async function createInstructorApplication(
         .bind(id, accountUserId, "", input.name),
       db
         .prepare(
-          "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)",
+          // The NOT NULL constraint aborts the whole batch if collection won.
+          `INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json)
+           VALUES(?,?,?,CASE WHEN (SELECT count(*) FROM academy_application_uploads
+             WHERE lead_id=? AND account_user_id=? AND status='staged')=? THEN ? END)`,
         )
-        .bind(id, await sha256Hex(leadToken), JSON.stringify(payload), JSON.stringify(attachments)),
+        .bind(
+          id,
+          await sha256Hex(leadToken),
+          JSON.stringify(payload),
+          id,
+          accountUserId,
+          stagedUploads.length,
+          JSON.stringify(attachments),
+        ),
       ...stagedUploads.map((upload) =>
         db
           .prepare(
@@ -267,18 +278,25 @@ export async function collectAbandonedApplicationUploads(
     .all<{ id: string; object_key: string }>();
   let collected = 0;
   for (const row of rows.results ?? []) {
+    // Recheck after selection and reserve before touching R2. Failed deletes stay retryable.
+    const claim = await db
+      .prepare(
+        `UPDATE academy_application_uploads SET status='abandoned',updated_at=CURRENT_TIMESTAMP
+         WHERE id=? AND object_key=? AND (status='abandoned' OR (status='staged' AND expires_at<=?))`,
+      )
+      .bind(row.id, row.object_key, at)
+      .run();
+    if (!claim.meta.changes) continue;
     try {
       await bucket.delete(row.object_key);
     } catch (error) {
       if (!isMissingR2Object(error)) continue;
     }
-    await db
-      .prepare(
-        "DELETE FROM academy_application_uploads WHERE id=? AND status IN ('staged','abandoned')",
-      )
+    const removed = await db
+      .prepare("DELETE FROM academy_application_uploads WHERE id=? AND status='abandoned'")
       .bind(row.id)
       .run();
-    collected++;
+    if (removed.meta.changes) collected++;
   }
   return collected;
 }
