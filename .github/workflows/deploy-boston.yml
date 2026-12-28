@@ -47,7 +47,7 @@ jobs:
 
       - name: Check out source
         if: steps.secrets.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Prepare SSH (strict host checking)
         if: steps.secrets.outputs.ready == 'true'
