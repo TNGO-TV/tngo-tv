@@ -92,6 +92,9 @@ const session = createChatSession({
   label: browserLabel,
   randomId: () => crypto.randomUUID(),
   visible: () => document.visibilityState === "visible",
+  notifySummary(accountId) {
+    lifecycleChannel?.postMessage({ accountId, reason: "summary" });
+  },
   notifyInvalidated(accountId, reason) {
     try {
       lifecycleChannel?.postMessage({ accountId, reason });
@@ -103,6 +106,10 @@ const session = createChatSession({
 if (lifecycleChannel) {
   lifecycleChannel.onmessage = (event: MessageEvent) => {
     const data = event.data as { accountId?: unknown; reason?: unknown } | null;
+    if (data?.reason === "summary" && session.account() === data.accountId) {
+      void session.sweep();
+      return;
+    }
     if (
       data &&
       typeof data.accountId === "string" &&

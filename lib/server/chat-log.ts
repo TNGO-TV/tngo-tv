@@ -141,7 +141,7 @@ export class ChatLog {
     this.rows("DELETE FROM entries WHERE seq<=? OR at<=?", slowest ?? 0, now - CHAT_TTL_MS);
     this.rows("DELETE FROM accepted WHERE at<=?", now - CHAT_ACCEPTED_TTL_MS);
     this.rows(
-      "UPDATE places SET welcome=NULL, welcome_at=NULL WHERE welcome IS NOT NULL AND welcome_at IS NOT NULL AND welcome_at<=?",
+      "UPDATE places SET welcome=NULL, welcome_at=NULL WHERE welcome IS NOT NULL AND (welcome_at IS NULL OR welcome_at<=?)",
       now - CHAT_TTL_MS,
     );
   }
@@ -204,11 +204,25 @@ export class ChatLog {
     }
     const behind = !!place && after !== null && after < place.after;
     const from = place ? Math.max(place.after, after ?? 0) : 0;
+    // Size the prefix before loading the encrypted bodies into Worker memory.
+    // A single indivisible change may exceed the target and must still advance.
+    let take = 0,
+      bytes = 0;
+    if (place)
+      for (const { size } of this.rows<{ size: number }>(
+        "SELECT length(CAST(body AS BLOB)) AS size FROM entries WHERE seq>? ORDER BY seq LIMIT ?",
+        from,
+        PAGE,
+      )) {
+        if (take && bytes + size > 1_500_000) break;
+        take++;
+        bytes += size;
+      }
     const entries = place
       ? this.rows<ChatLogEntry>(
           'SELECT seq,kind,sender AS "from",id,body FROM entries WHERE seq>? ORDER BY seq LIMIT ?',
           from,
-          PAGE,
+          take,
         )
       : [];
     const places = this.rows<{ device: string; after: number }>("SELECT device,after FROM places");
@@ -225,7 +239,8 @@ export class ChatLog {
       gap: !!place && next !== from + 1,
       behind,
       received: Object.fromEntries(places.map((row) => [row.device, row.after])),
-      more: entries.length === PAGE,
+      more:
+        entries.length === PAGE || (entries.length > 0 && entries[entries.length - 1].seq < last),
     };
   }
 
@@ -328,9 +343,9 @@ export class ChatLog {
       "SELECT min(welcome_at) AS at FROM places WHERE welcome IS NOT NULL AND welcome_at IS NOT NULL",
     )[0]?.at;
     const deadlines: number[] = [];
-    if (entryOldest != null) deadlines.push(entryOldest + CHAT_TTL_MS + 1000);
-    if (acceptedOldest != null) deadlines.push(acceptedOldest + CHAT_ACCEPTED_TTL_MS + 1000);
-    if (welcomeOldest != null) deadlines.push(welcomeOldest + CHAT_TTL_MS + 1000);
+    if (entryOldest != null) deadlines.push(entryOldest + CHAT_TTL_MS);
+    if (acceptedOldest != null) deadlines.push(acceptedOldest + CHAT_ACCEPTED_TTL_MS);
+    if (welcomeOldest != null) deadlines.push(welcomeOldest + CHAT_TTL_MS);
     if (!deadlines.length) return;
     const due = Math.min(...deadlines);
     const set = await this.ctx.storage.getAlarm();

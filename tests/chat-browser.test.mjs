@@ -409,3 +409,36 @@ test("the phone app's own way in works, and nothing else gets through it", async
   });
   assert.equal(foreign.status(), 403);
 });
+
+test("CHTIME a denied device clears both tabs without clearing the other peer", async (t) => {
+  const { worker, open, ready, errors } = await setup(t);
+  const peer = await ready(await open(1));
+  const first = await ready(await open(0, "/social/messages/fixture_peer"));
+  const text = "synthetic pending view";
+  await say(first, text);
+  await log(first).getByText(text, { exact: true }).waitFor();
+  const second = await first.context().newPage();
+  second.setDefaultTimeout(15000);
+  await second.setViewportSize({ width: 390, height: 844 });
+  await second.goto(worker.origin + "/social/messages");
+  await ready(second);
+  await second.getByRole("button", { name: /Alpine Arms/ }).click();
+  await log(second).getByText(text, { exact: true }).waitFor();
+  await button(first, "New chat").click();
+  await first.getByRole("dialog").waitFor();
+  // Only the second tab receives the synthetic denial. The first uses BroadcastChannel.
+  await second.route("**/api/social/chat", (route) =>
+    route.fulfill({ status: 403, json: { error: "CHAT_DEVICE_REVOKED" } }),
+  );
+  await second.evaluate(() => window.dispatchEvent(new Event("online")));
+  for (const tab of [first, second]) {
+    await tab
+      .getByText("Messages is switched off in this browser", { exact: true })
+      .waitFor({ state: "attached" });
+    assert.equal(await tab.getByText(text, { exact: true }).count(), 0);
+    assert.equal(await tab.getByRole("dialog").count(), 0);
+    assert.equal(await tab.getByRole("log").count(), 0);
+  }
+  await ready(peer);
+  assert.deepEqual(errors, []);
+});
