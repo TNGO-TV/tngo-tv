@@ -5,7 +5,10 @@ const origin = "https://tngo.tv",
   issuer = "https://customer-auth.tervory.com";
 const b64 = (value) => Buffer.from(value).toString("base64url");
 async function fixture(overrides = {}) {
-  const mod = await loadD1Module("lib/server/trigger-web-auth.ts", { logError: () => {}, ...overrides });
+  const mod = await loadD1Module("lib/server/trigger-web-auth.ts", {
+    logError: () => {},
+    ...overrides,
+  });
   const objects = new Map(),
     calls = [];
   const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
@@ -314,7 +317,9 @@ test("W21: a published date without owner approval cannot authorize signup", asy
         ? {}
         : { approval: { kind: "owner", by: "Test owner", date: "2026-12-24" } }),
     }));
-    const f = await fixture({ manifest: { releases: [{ version: pins.terms.version, documents }] } });
+    const f = await fixture({
+      manifest: { releases: [{ version: pins.terms.version, documents }] },
+    });
     const flow = await f.login(contact);
     assert.equal(flow.response.status, 503);
     assert.equal(flow.cookie, undefined);
