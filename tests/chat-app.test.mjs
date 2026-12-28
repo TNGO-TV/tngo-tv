@@ -2,7 +2,7 @@
  * core against the real server code. Only the phone itself is stood in for. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
@@ -67,7 +67,12 @@ async function openApp(phone) {
   code ??= (
     await build({
       stdin: {
-        contents: `export * from "./src/messages-screen.tsx"; export * from "./src/chat-session.ts"; export * from "./src/chat-storage.ts";`,
+        contents: `
+          export * from "./src/messages-screen.tsx";
+          export * from "./src/security-explainer-screen.tsx";
+          export * from "./src/chat-session.ts";
+          export * from "./src/chat-storage.ts";
+        `,
         resolveDir: root,
       },
       bundle: true,
@@ -483,4 +488,78 @@ test("groups, event rooms, a shared Flare and switching this phone off", async (
   await ben.press("Erase and start again");
   await ben.press("Close Security and devices");
   await ben.until("New group");
+});
+
+test("CHNOTICE the app explains offline expiry limits in both timer and security views", async (t) => {
+  const f = await chatFixture(t);
+  const ana = await person(t, f, "ana");
+  await ana.until("Your chats will appear here");
+  await ana.press("New chat");
+  await ana.press("ben");
+  await ana.press("Disappearing messages: never");
+  let view;
+  await act(async () => {
+    view = TestRenderer.create(React.createElement(ana.app.SecurityExplainerScreen));
+  });
+  t.after(() => act(() => view.unmount()));
+  for (const copy of [ana.screen(), plain(view.toJSON())]) {
+    assert.doesNotMatch(copy, /removed from every device/i);
+    assert.match(copy, /timer starts when you tap Send/i);
+    assert.match(copy, /offline/i);
+    assert.match(copy, /screenshots/i);
+    assert.match(copy, /backups/i);
+  }
+  await ana.press("After 24 hours");
+  assert.ok(ana.find("Disappearing messages: after 24 hours"));
+  await ana.press("Disappearing messages: after 24 hours");
+  await ana.press("After 7 days");
+  assert.ok(ana.find("Disappearing messages: after 7 days"));
+  await ana.write("timer fixture");
+  await ana.until("Expires ");
+  await ana.until("Waiting to send");
+  ana.net.offline = true;
+  await ana.sync();
+  await ana.until("Timed messages can expire before you reconnect.");
+  await ana.close();
+});
+
+test("CHNOTICE interrupted local erasure and a restored file cannot revive history without its key", async (t) => {
+  const phone = createPhone(t, "ios");
+  phone.auth = {};
+  const app = await openApp(phone);
+  const local = await app.openAppChat("account-ana");
+  const [key] = phone.keys.keys();
+  const file = key + ".db";
+  const peer = await app.openAppChat("account-ben");
+  const fixture = new TextEncoder().encode("synthetic history");
+  const peerFixture = new TextEncoder().encode("unrelated synthetic history");
+  await local.commit(new Map([["history", fixture]]));
+  await peer.commit(new Map([["history", peerFixture]]));
+  const encrypted = phone.file(file);
+  assert.equal(encrypted.includes(fixture), false);
+  const remove = phone.remove;
+  phone.remove = (name) => {
+    assert.equal(name, file);
+    assert.equal(phone.keys.has(key), false);
+    throw new Error("interrupted unlink");
+  };
+  await assert.rejects(app.clearAccountChat("account-ana"), /interrupted unlink/);
+  await assert.rejects(local.read("history"), { code: "CHAT_CLOSED" });
+  assert.equal(phone.has(file), true);
+  phone.remove = remove;
+  const restarted = await openApp(phone);
+  await assert.rejects(restarted.openAppChat("account-ana"), { code: "CHAT_STORAGE_INVALID" });
+  await restarted.clearAccountChat("account-ana");
+  assert.equal(phone.has(file), false);
+  writeFileSync(join(phone.folder, file), encrypted);
+  const restored = await openApp(phone);
+  await assert.rejects(restored.openAppChat("account-ana"), { code: "CHAT_STORAGE_INVALID" });
+  assert.equal(phone.keys.has(key), false);
+  await restored.clearAccountChat("account-ana");
+  assert.equal(phone.has(file), false);
+  assert.deepEqual(await peer.read("history"), peerFixture);
+  peer.close();
+  const other = await app.openAppChat("account-ben");
+  assert.deepEqual(await other.read("history"), peerFixture);
+  await app.clearAccountChat("account-ben");
 });

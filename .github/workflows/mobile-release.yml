@@ -20,7 +20,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.platform == 'ios' && 'macos-15' || 'ubuntu-24.04' }}
+    outputs:
+      digest: ${{ steps.archive.outputs.digest }}
     timeout-minutes: 60
     environment: mobile-release
     env:
@@ -34,8 +36,8 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.23.4"
           cache: npm
@@ -52,6 +54,9 @@ jobs:
           esac
           test -n "$EXPO_TOKEN" || { echo '::error::Expo access is not configured'; exit 1; }
           node -e 'const c = require("./app.json").expo; if (!c.extra?.eas?.projectId) throw Error("EAS project is not linked"); if (["testflight", "production"].includes(process.env.BUILD_PROFILE) && c.extra.releaseReady !== true) throw Error("Integrated release evidence is incomplete; see STORE-SUBMISSION-CHECKLIST.md")'
+      - name: Validate source and store profiles before packaging
+        working-directory: .
+        run: node scripts/security/launch-cutover-check.mjs
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -84,4 +89,82 @@ jobs:
           };
           fs.writeFileSync("eas.json", JSON.stringify(config, null, 2) + "\n");
           NODE
-          npx --yes eas-cli@28.5.0 build --platform "$BUILD_PLATFORM" --profile "$BUILD_PROFILE" --non-interactive --freeze-credentials
+          npx --yes eas-cli@28.5.0 build --platform "$BUILD_PLATFORM" --profile "$BUILD_PROFILE" --non-interactive --freeze-credentials --json > "${RUNNER_TEMP:-.}/tngo-build.json"
+      - name: Verify the exact store archive and record its digest
+        id: archive
+        if: inputs.profile == 'production' || inputs.profile == 'testflight'
+        working-directory: .
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          APPLE_TEAM: ${{ vars.TNGO_APPLE_TEAM_ID }}
+          ANDROID_CERT: ${{ vars.TNGO_ANDROID_UPLOAD_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          url=$(jq -er --arg platform "$PLATFORM" '
+            select(length == 1) | .[0] |
+            select(.status == "FINISHED" and (.platform | ascii_downcase) == $platform) |
+            .artifacts.buildUrl | select(startswith("https://expo.dev/artifacts/eas/"))
+          ' "$RUNNER_TEMP/tngo-build.json")
+          case "$PLATFORM" in
+            ios) archive="$RUNNER_TEMP/store.ipa" ;;
+            android) archive="$RUNNER_TEMP/store.aab" ;;
+            *) exit 1 ;;
+          esac
+          curl --silent --fail --location --proto '=https' --proto-redir '=https' "$url" -o "$archive"
+          if [ "$PLATFORM" = ios ]; then
+            test -n "$APPLE_TEAM"
+            ditto -x -k "$archive" "$RUNNER_TEMP/store"
+            apps=("$RUNNER_TEMP"/store/Payload/*.app)
+            test "${#apps[@]}" = 1
+            app="${apps[0]}"
+            codesign --verify --deep --strict "$app"
+            codesign -dv --verbose=4 "$app" 2>&1 | grep -Fxq "TeamIdentifier=$APPLE_TEAM"
+            test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = tv.tngo.app
+            test "$(plutil -extract ITSAppUsesNonExemptEncryption raw "$app/Info.plist")" = true
+            plutil -lint "$app/PrivacyInfo.xcprivacy"
+            plutil -convert json -o - "$app/PrivacyInfo.xcprivacy" | jq -e --slurpfile source mobile/app.json '
+              .NSPrivacyAccessedAPITypes as $types |
+              all($source[0].expo.ios.privacyManifests.NSPrivacyAccessedAPITypes[];
+                . as $entry | any($types[];
+                  .NSPrivacyAccessedAPIType == $entry.NSPrivacyAccessedAPIType and
+                  (.NSPrivacyAccessedAPITypeReasons | contains($entry.NSPrivacyAccessedAPITypeReasons))))
+            ' >/dev/null
+            codesign -d --entitlements :- "$app" > "$RUNNER_TEMP/entitlements.plist" 2>/dev/null
+            test "$(plutil -extract application-identifier raw "$RUNNER_TEMP/entitlements.plist")" = "$APPLE_TEAM.tv.tngo.app"
+            test "$(plutil -extract get-task-allow raw "$RUNNER_TEMP/entitlements.plist")" = false
+          else
+            test -n "$ANDROID_CERT"
+            export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+            curl --fail --silent --location --proto '=https' \
+              https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$BUNDLETOOL_JAR"
+            printf '%s  %s\n' 378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584 "$BUNDLETOOL_JAR" | sha256sum --check
+            bash scripts/security/verify-android-binary.sh "$archive"
+            test "$(java -jar "$BUNDLETOOL_JAR" dump manifest --bundle="$archive" --xpath=/manifest/@package)" = tv.tngo.app
+            jarsigner -verify "$archive" > "$RUNNER_TEMP/signature.log"
+            grep -q 'jar verified' "$RUNNER_TEMP/signature.log"
+            if grep -qi 'unsigned entries' "$RUNNER_TEMP/signature.log"; then exit 1; fi
+            fingerprint=$(keytool -printcert -jarfile "$archive" | awk '/SHA256:/{print $2}')
+            test "$fingerprint" = "$ANDROID_CERT"
+          fi
+          digest=$(shasum -a 256 "$archive" | awk '{print $1}')
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Store candidate SHA-256 $digest"
+
+  assurance:
+    needs: build
+    if: inputs.profile == 'production' || inputs.profile == 'testflight'
+    runs-on: ubuntu-24.04
+    environment: mobile-release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.23.4"
+      - name: Require signed source provenance and fresh paired MobSF evidence
+        env:
+          ARCHIVE_SHA256: ${{ needs.build.outputs.digest }}
+          BUILD_PLATFORM: ${{ inputs.platform }}
+          TNGO_MOBILE_RELEASE_PROOF: ${{ secrets.TNGO_MOBILE_RELEASE_PROOF }}
+        run: node scripts/security/launch-cutover-check.mjs --mobile-proof
