@@ -29,7 +29,7 @@ async function fixture(t) {
       Response.json({
         deleted: true,
         userId: accountUserId,
-        steps: { vault: "purged", identity: "deleted" },
+        steps: { vault: "purged", identity: "deleted", sessions: "revoked" },
       }),
     forgot = 0,
     vault = 0;
@@ -126,10 +126,18 @@ test("documented Tank failure and malformed success never acknowledge deletion o
   const f = await fixture(t);
   for (const [status, body] of [
     [503, { detail: { error: "TRIGGER_VAULT_UNAVAILABLE" } }],
+    [
+      200,
+      { deleted: true, userId: accountUserId, steps: { vault: "purged", identity: "deleted" } },
+    ],
     [502, { detail: { error: "TRIGGER_ISSUER_UNAVAILABLE" } }],
     [
       200,
-      { deleted: true, userId: "trigger:other", steps: { vault: "purged", identity: "deleted" } },
+      {
+        deleted: true,
+        userId: "trigger:other",
+        steps: { vault: "purged", identity: "deleted", sessions: "revoked" },
+      },
     ],
   ]) {
     f.setReply(() => Response.json(body, { status }));
@@ -172,7 +180,7 @@ test("confirmed deletion records subject-bound receipts, retains the deadline an
     Response.json({
       deleted: true,
       userId: accountUserId,
-      steps: { vault: "not_applicable", identity: "already_deleted" },
+      steps: { vault: "not_applicable", identity: "already_deleted", sessions: "already_revoked" },
     }),
   );
   result = await f.deletion.POST(request("/api/account/delete", "POST", { confirm: "DELETE" }));

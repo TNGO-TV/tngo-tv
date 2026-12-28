@@ -533,9 +533,14 @@ export async function runAccountPurgeBatch(
     if (!hasQueueCols) return true;
     const res = await db
       .prepare(
-        "UPDATE account_deletions SET lease_until=?,last_stage=? WHERE account_user_id=? AND purged_at IS NULL AND (lease_until IS NULL OR lease_until<=?)",
+        `UPDATE account_deletions SET lease_until=?,
+           last_stage=CASE WHEN last_stage='intent_pending' THEN last_stage ELSE ? END
+         WHERE account_user_id=? AND purged_at IS NULL AND (lease_until IS NULL OR lease_until<=?)
+           AND (next_retry_at IS NULL OR next_retry_at<=?)
+           AND EXISTS(SELECT 1 FROM account_erasure_acknowledgements a
+                      WHERE a.account_user_id=account_deletions.account_user_id)=?`,
       )
-      .bind(leaseUntil, stage, id, at)
+      .bind(leaseUntil, stage, id, at, at, stage === "purging" ? 1 : 0)
       .run();
     return wroteRow(res);
   };
@@ -559,9 +564,9 @@ export async function runAccountPurgeBatch(
     const nextRetryAt = new Date(nowMs + retryDelayMs(nextCount)).toISOString();
     await db
       .prepare(
-        "UPDATE account_deletions SET failure=?,retry_count=?,next_retry_at=?,lease_until=NULL,last_stage=? WHERE account_user_id=? AND purged_at IS NULL",
+        "UPDATE account_deletions SET failure=?,retry_count=?,next_retry_at=?,lease_until=NULL,last_stage=CASE WHEN last_stage='intent_pending' THEN last_stage ELSE ? END WHERE account_user_id=? AND purged_at IS NULL AND lease_until=?",
       )
-      .bind(failure, nextCount, nextRetryAt, stage, id)
+      .bind(failure, nextCount, nextRetryAt, stage, id, leaseUntil)
       .run();
   };
 
@@ -578,7 +583,7 @@ export async function runAccountPurgeBatch(
                AND NOT EXISTS(SELECT 1 FROM account_erasure_acknowledgements a WHERE a.account_user_id=account_deletions.account_user_id)
                AND (next_retry_at IS NULL OR next_retry_at<=?)
                AND (lease_until IS NULL OR lease_until<=?)
-             ORDER BY COALESCE(next_retry_at, requested_at) ASC, requested_at ASC
+             ORDER BY COALESCE(next_retry_at, requested_at) ASC, requested_at ASC, account_user_id ASC
              LIMIT 10`,
           )
           .bind(at, at)
@@ -622,7 +627,7 @@ export async function runAccountPurgeBatch(
              AND EXISTS(SELECT 1 FROM account_erasure_acknowledgements a WHERE a.account_user_id=account_deletions.account_user_id)
              AND (next_retry_at IS NULL OR next_retry_at<=?)
              AND (lease_until IS NULL OR lease_until<=?)
-           ORDER BY COALESCE(next_retry_at, purge_after) ASC, purge_after ASC
+           ORDER BY COALESCE(next_retry_at, purge_after) ASC, purge_after ASC, account_user_id ASC
            LIMIT 10`,
         )
         .bind(at, at, at)
