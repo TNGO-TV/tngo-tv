@@ -486,6 +486,22 @@ test("02/W10: d1LearnerLibrary runs constant O(1) statements per page at 0, 1, 2
       seen.add(item.id);
     }
     cursor = page.nextCursor;
+    if (cursor && pages === 0) {
+      const decoded = Buffer.from(cursor, "base64url").toString();
+      assert.ok(!decoded.includes("trigger:learner_a"), "library URL must omit the subject");
+      const legacy = JSON.parse(decoded);
+      legacy[1] = "academy-library:trigger:learner_a";
+      const old = Buffer.from(JSON.stringify(legacy)).toString("base64url");
+      for (const candidate of [cursor, old]) {
+        await assert.rejects(
+          core.d1LearnerLibrary("trigger:learner_b", { cursor: candidate }),
+          { code: "INVALID_CURSOR" },
+        );
+      }
+      const continued = await core.d1LearnerLibrary("trigger:learner_a", { cursor: old, limit: 25 });
+      assert.equal(continued[0].id, "course_075");
+      assert.ok(!Buffer.from(continued.nextCursor, "base64url").toString().includes("trigger:"));
+    }
     pages += 1;
   } while (cursor);
 
@@ -525,7 +541,7 @@ test("02/W11: /api/v1/catalog/home pages deterministically across tied timestamp
   }
 
   let currentAccount = "trigger:viewer_a";
-  const route = await load("app/api/v1/catalog/home/route.ts", {
+  const route = await loadD1Module("app/api/v1/catalog/home/route.ts", {
     ...f.deps,
     requireViewer: async () => ({
       principal: { accountUserId: currentAccount, email: "" },
@@ -544,8 +560,21 @@ test("02/W11: /api/v1/catalog/home pages deterministically across tied timestamp
   assert.equal(originals1.items.length, 10, "catalogue page respects limit");
   assert.ok(typeof page1.nextCursor === "string" && page1.nextCursor.length > 0);
 
+  const decoded = Buffer.from(page1.nextCursor, "base64url").toString();
+  assert.ok(!decoded.includes(currentAccount), "catalogue URL must omit the subject");
+  const legacy = JSON.parse(decoded);
+  legacy[1] = "catalog-home:trigger:viewer_a";
+  const old = Buffer.from(JSON.stringify(legacy)).toString("base64url");
+  const oldRequest = () =>
+    new Request(`https://tngo.local/api/v1/catalog/home?limit=10&cursor=${old}`);
+  const continued = await route.GET(oldRequest());
+  assert.equal(continued.status, 200);
+  const next = (await continued.json()).nextCursor;
+  assert.ok(!Buffer.from(next, "base64url").toString().includes("trigger:"));
+
   // Account switch with Account A's cursor MUST be rejected (400).
   currentAccount = "trigger:viewer_b";
+  assert.equal((await route.GET(oldRequest())).status, 400);
   const switched = await route.GET(
     new Request(
       `https://tngo.local/api/v1/catalog/home?limit=10&cursor=${encodeURIComponent(page1.nextCursor)}`,
