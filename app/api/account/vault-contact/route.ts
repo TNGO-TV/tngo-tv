@@ -60,7 +60,8 @@ export async function POST(request: Request) {
       accountUserId: user.accountUserId,
       email: input.email ?? user.email,
       phoneNumber: input.phoneNumber ?? "",
-      displayName: input.displayName ?? user.fullName ?? user.displayName,
+      // An absent name preserves the vaulted name. Session labels can be placeholders.
+      displayName: input.displayName,
       commsTermsAccepted: input.commsTermsAccepted === true,
       commsTermsVersion: input.commsTermsVersion ?? "",
       source: nativeBearer ? "mobile" : (input.source ?? "web"),

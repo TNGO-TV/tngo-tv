@@ -612,6 +612,26 @@ test(
       (await (await worker.api(context, "/api/auth/session")).json()).userId,
       "trigger:fixture_signup",
     );
+    const { accountSubjectScope } = await load("lib/domain/account-scope.ts");
+    const subject = "trigger:fixture_signup";
+    for (const displayName of ["Corrected Name", "", undefined]) {
+      const before = vaults.length;
+      const update = await worker.api(context, "/api/account/vault-contact", {
+        method: "POST",
+        headers: {
+          origin: worker.origin,
+          "x-tngo-account-scope": await accountSubjectScope(subject),
+        },
+        data: { ...contact, email: "corrected@example.test", displayName },
+      });
+      assert.equal(update.status(), 200);
+      assert.equal(vaults.length, before + 1);
+      const sent = vaults.at(-1);
+      assert.equal(sent.accountUserId, subject);
+      assert.equal(sent.displayName, displayName ?? "");
+      assert.equal(sent.email, "corrected@example.test");
+      assert.equal(Object.hasOwn(sent, "policyAcceptance"), false);
+    }
     assert.doesNotMatch(
       JSON.stringify(await context.storageState()),
       /fixture_signup@|12025550123/,
