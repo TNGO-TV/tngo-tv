@@ -19,6 +19,7 @@ async function settingsHarness() {
     reloads = 0;
   const value = {
     privacy: "public",
+    revision: "initial",
     deletionReady: false,
     settings: { comments: "everyone", notifications: {} },
     blocks: [],
@@ -101,17 +102,19 @@ async function settingsHarness() {
 
 test("Settings keeps edits made during a delayed successful save visibly unsaved until their own write", async () => {
   for (const edit of ["privacy", "comments", "notification"]) {
-    const h = await settingsHarness(),
-      first = h.submit();
+    const h = await settingsHarness();
+    h.toggles()[0].props.onChange({ target: { checked: false } });
+    const first = h.submit();
     assert.equal(h.saveDisabled(), true);
     if (edit === "privacy") h.selects()[0].props.onChange({ target: { value: "followers" } });
     if (edit === "comments") h.selects()[1].props.onChange({ target: { value: "followers" } });
     if (edit === "notification") h.toggles()[1].props.onChange({ target: { checked: false } });
-    h.requests[0].resolve({ ok: true });
+    h.requests[0].resolve({ ok: true, revision: "next" });
     await first;
-    assert.equal(h.requests[0].payload.privacy, "public");
-    assert.equal(h.requests[0].payload.comments, "everyone");
-    assert.equal(h.requests[0].payload.notifications.comment, true);
+    assert.deepEqual(h.requests[0].payload, {
+      expectedRevision: "initial",
+      notifications: { follow: false },
+    });
     assert.equal(h.status(), "Unsaved changes", edit + " was edited after the submitted snapshot");
     assert.equal(
       h.reloads(),
@@ -122,13 +125,15 @@ test("Settings keeps edits made during a delayed successful save visibly unsaved
     h.props.value = { ...h.props.value, privacy: "public" };
     const second = h.submit();
     assert.equal(h.requests.length, 2);
+    assert.equal(h.requests[1].payload.expectedRevision, "next");
+    assert.equal(h.requests[1].payload.notifications?.follow, undefined);
     if (edit === "privacy") assert.equal(h.requests[1].payload.privacy, "followers");
     if (edit === "comments") assert.equal(h.requests[1].payload.comments, "followers");
     if (edit === "notification") {
       assert.equal(h.requests[1].payload.notifications.comment, false);
       assert.equal(h.requests[1].payload.notifications.reply, false);
     }
-    h.requests[1].resolve({ ok: true });
+    h.requests[1].resolve({ ok: true, revision: "final" });
     await second;
     assert.equal(h.status(), "Saved");
     assert.equal(h.reloads(), 0);
@@ -138,8 +143,9 @@ test("Settings keeps edits made during a delayed successful save visibly unsaved
 });
 
 test("Settings retains the latest draft after failure and does not issue duplicate pending writes", async () => {
-  const h = await settingsHarness(),
-    form = h.render();
+  const h = await settingsHarness();
+  h.toggles()[0].props.onChange({ target: { checked: false } });
+  const form = h.render();
   const first = h.submit(form),
     duplicate = h.submit(form);
   const initialRequests = h.requests.length;
@@ -152,8 +158,13 @@ test("Settings retains the latest draft after failure and does not issue duplica
   assert.equal(h.saveDisabled(), false);
   assert.equal(h.reloads(), 0);
   const retry = h.submit();
+  assert.deepEqual(h.requests[1].payload, {
+    expectedRevision: "initial",
+    notifications: { follow: false },
+    privacy: "followers",
+  });
   assert.equal(h.requests[1].payload.privacy, "followers");
-  h.requests[1].resolve({ ok: true });
+  h.requests[1].resolve({ ok: true, revision: "final" });
   await retry;
   assert.equal(h.status(), "Saved");
   assert.equal(h.reloads(), 0);

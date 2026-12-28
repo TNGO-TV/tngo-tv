@@ -206,10 +206,18 @@ export async function createInstructorApplication(
         .prepare(
           "INSERT INTO academy_application_uploads(id,lead_id,account_user_id,object_key,file_name,content_type,status,expires_at) VALUES(?,?,?,?,?,?,'staged',?)",
         )
-        .bind(uploadId, id, accountUserId, key, fileName, file.type, expiresAt)
+        .bind("put:" + uploadId, id, accountUserId, key, fileName, file.type, expiresAt)
         .run();
       stagedUploads.push({ id: uploadId, key, name: fileName, contentType: file.type });
       await env.BUCKET.put(key, file.bytes, { httpMetadata: { contentType: file.type } });
+      // A collector may have claimed the row during put. Retire only the in-flight
+      // marker, never its claim. An abandoned row cannot pass the promotion guard.
+      await db
+        .prepare(
+          "UPDATE academy_application_uploads SET id=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND object_key=? AND status IN ('staged','abandoned')",
+        )
+        .bind(uploadId, "put:" + uploadId, key)
+        .run();
       attachments.push({ key, name: fileName });
     }
     const payload = {
@@ -223,11 +231,30 @@ export async function createInstructorApplication(
           "INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)",
         )
         .bind(id, accountUserId, "", input.name),
-      db
-        .prepare(
-          "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,?)",
-        )
-        .bind(id, await sha256Hex(leadToken), JSON.stringify(payload), JSON.stringify(attachments)),
+      // No upload is staged for a file-free application. Keep that path independent
+      // of the manifest schema, without falling back on any attachment error.
+      preparedFiles.length === 0
+        ? db
+            .prepare(
+              "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,'[]')",
+            )
+            .bind(id, await sha256Hex(leadToken), JSON.stringify(payload))
+        : db
+            .prepare(
+              // The NOT NULL constraint aborts the whole batch if collection won.
+              `INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json)
+           VALUES(?,?,?,CASE WHEN (SELECT count(*) FROM academy_application_uploads
+             WHERE lead_id=? AND account_user_id=? AND status='staged')=? THEN ? END)`,
+            )
+            .bind(
+              id,
+              await sha256Hex(leadToken),
+              JSON.stringify(payload),
+              id,
+              accountUserId,
+              stagedUploads.length,
+              JSON.stringify(attachments),
+            ),
       ...stagedUploads.map((upload) =>
         db
           .prepare(
@@ -254,31 +281,51 @@ function isMissingR2Object(error: unknown): boolean {
 /** Collects abandoned or expired unpromoted instructor application uploads from R2 and D1. */
 export async function collectAbandonedApplicationUploads(
   db: D1Database,
-  bucket: Pick<R2Bucket, "delete">,
+  bucket: Pick<R2Bucket, "delete"> & Partial<Pick<R2Bucket, "head">>,
   at = new Date().toISOString(),
 ): Promise<number> {
   const rows = await db
     .prepare(
       `SELECT id, object_key FROM academy_application_uploads
-       WHERE status='abandoned' OR (status='staged' AND expires_at<=?)
+       WHERE (status='abandoned' AND substr(id,1,4)<>'put:') OR (status IN ('staged','abandoned') AND expires_at<=?)
        ORDER BY expires_at ASC, id ASC LIMIT 100`,
     )
     .bind(at)
     .all<{ id: string; object_key: string }>();
   let collected = 0;
   for (const row of rows.results ?? []) {
+    // Recheck after selection and reserve before touching R2. Failed deletes stay retryable.
+    const claim = await db
+      .prepare(
+        `UPDATE academy_application_uploads SET status='abandoned',updated_at=CURRENT_TIMESTAMP
+         WHERE id=? AND object_key=? AND (status='abandoned' OR (status='staged' AND expires_at<=?))`,
+      )
+      .bind(row.id, row.object_key, at)
+      .run();
+    if (!claim.meta.changes) continue;
+    // A successful delete of a missing object proves nothing while a put is
+    // outstanding. Keep durable authority and revisit uncertain writes fairly.
+    let settled = !row.id.startsWith("put:");
     try {
+      if (!settled) {
+        await db
+          .prepare(
+            "UPDATE academy_application_uploads SET expires_at=? WHERE id=? AND status='abandoned'",
+          )
+          .bind(new Date(Date.parse(at) + 3600000).toISOString(), row.id)
+          .run();
+        settled = Boolean(await bucket.head?.(row.object_key));
+      }
       await bucket.delete(row.object_key);
     } catch (error) {
       if (!isMissingR2Object(error)) continue;
     }
-    await db
-      .prepare(
-        "DELETE FROM academy_application_uploads WHERE id=? AND status IN ('staged','abandoned')",
-      )
+    if (!settled) continue;
+    const removed = await db
+      .prepare("DELETE FROM academy_application_uploads WHERE id=? AND status='abandoned'")
       .bind(row.id)
       .run();
-    collected++;
+    if (removed.meta.changes) collected++;
   }
   return collected;
 }

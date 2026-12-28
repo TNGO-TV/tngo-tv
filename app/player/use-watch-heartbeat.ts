@@ -53,7 +53,7 @@ export function useWatchHeartbeat(
       const report = opened ? watchedMs : 0;
       opened = true;
       watchedMs = 0;
-      lastSent = Date.now();
+      lastSent = Math.max(Date.now(), lastSent + 1);
       const durationMs = finite ? Math.round(duration * 1000) : 1;
       const positionMs = finite ? Math.min(Math.round(media.currentTime * 1000), durationMs) : 0;
       void fetch(endpoint, {
@@ -64,7 +64,8 @@ export function useWatchHeartbeat(
         body: JSON.stringify({
           positionMs,
           durationMs,
-          occurredAt: new Date().toISOString(),
+          occurredAt: new Date(lastSent).toISOString(),
+          eventId: `${session}:${lastSent}`,
           session,
           watchedMs: report,
         }),

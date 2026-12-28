@@ -1,4 +1,5 @@
 import { getD1 } from "../../db";
+import { accountSubjectScope } from "../domain/account-scope";
 import { cursorPage, readPageCursor } from "../domain/page-cursor";
 import type {
   PublishedAcademyCourse,
@@ -215,10 +216,16 @@ export async function d1LearnerLibrary(
   userId: string,
   options?: { cursor?: string | null; limit?: number },
 ): Promise<LearnerAcademyCourse[] & { nextCursor: string | null }> {
-  const scopeKey = `academy-library:${userId}`;
-  const after = readPageCursor(options?.cursor, scopeKey, () => {
-    throw new AcademyLearnerInputError("INVALID_CURSOR", "Refresh your course library.", 400);
-  });
+  const legacyScope = `academy-library:${userId}`;
+  const scopeKey = `academy-page:${await accountSubjectScope(legacyScope)}`;
+  const after = readPageCursor(
+    options?.cursor,
+    scopeKey,
+    () => {
+      throw new AcademyLearnerInputError("INVALID_CURSOR", "Refresh your course library.", 400);
+    },
+    legacyScope,
+  );
   const rawLimit = options?.limit ?? DEFAULT_LIBRARY_LIMIT;
   const limit = Number.isSafeInteger(rawLimit)
     ? Math.max(1, Math.min(MAX_LIBRARY_LIMIT, rawLimit))

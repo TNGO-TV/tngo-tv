@@ -136,7 +136,7 @@ Creators mark each in-video sponsor read (start, end and sponsor) when they subm
 | ------------------------------- | ----------------------------------------------------------------------------------------------- | --------------- | ---------- |
 | `TRIGGER_SESSION_SECRET`        | Random 32+ character secret for signed opaque sessions and encrypted server transaction storage | Yes             | Secret     |
 | `TRIGGER_AUTH_STATE`            | Private Durable Object namespace bound to exported `TriggerAuthState`                           | Yes             | Binding    |
-| `TRIGGER_ACCOUNT_ADMIN`         | Compatibility identity deletion service binding (see contract below)                            | Before deletion | Binding    |
+| `TRIGGER_ACCOUNT_ADMIN`         | Private user deletion retry service bound to `tngo-erasure-admin`                               | Before deletion | Binding    |
 | `TNGO_EXTERNAL_ERASURE_ADAPTER` | Optional private service binding for idempotent scoped external provider erasure confirmations  | Optional        | Binding    |
 
 The release owner must add a **new SQLite Durable Object migration** for `TriggerAuthState`
@@ -174,6 +174,8 @@ last-owner, self-revoke, atomic audit and concurrent revocation protections; a n
 subject must also be explicitly configured. Account deletion immediately revokes devices
 and memberships by account ID, and calls the vault and issuer adapters with that same subject.
 No empty-email membership lookup or automatic contact-to-subject linkage is permitted.
+
+Only leased, unacknowledged user requests in `intent_pending` qualify for the scheduled retry. The private Worker has no public route. It checks the production D1 lease and uses a short-lived ES256 proof for the dedicated vault receiver. Its signing key stays in the Worker secret store.
 
 When the compatibility/scheduled deletion adapter is used, `TRIGGER_ACCOUNT_ADMIN` must implement private `POST /v1/account/delete` with
 `{accountUserId: "trigger:<sub>", revokeSessions: true}` and acknowledge

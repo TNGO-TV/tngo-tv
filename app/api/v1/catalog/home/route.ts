@@ -1,3 +1,4 @@
+import { accountSubjectScope } from "../../../../../lib/domain/account-scope";
 import { publicCatalogURL } from "../../../../../lib/server/edge-cache";
 import { getD1 } from "../../../../../db";
 import { requireViewer } from "../../../../../lib/server/request";
@@ -41,8 +42,7 @@ type CatalogCursorKey = [string, string, string];
 
 const privateHeaders = { "cache-control": "private, no-store", vary: "Cookie, Authorization" };
 
-function writeCatalogCursor(accountUserId: string, key: CatalogCursorKey): string {
-  const scope = `catalog-home:${accountUserId}`;
+function writeCatalogCursor(scope: string, key: CatalogCursorKey): string {
   const bytes = new TextEncoder().encode(JSON.stringify([CURSOR_VERSION, scope, key, "keyset"]));
   return btoa(String.fromCharCode(...bytes))
     .replaceAll("+", "-")
@@ -52,7 +52,8 @@ function writeCatalogCursor(accountUserId: string, key: CatalogCursorKey): strin
 
 function readCatalogCursor(
   value: string | null,
-  accountUserId: string,
+  scope: string,
+  legacyScope: string,
 ): { ok: true; key: CatalogCursorKey | null } | { ok: false } {
   if (!value) return { ok: true, key: null };
   if (value.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(value)) return { ok: false };
@@ -64,12 +65,11 @@ function readCatalogCursor(
         ),
       ),
     );
-    const expectedScope = `catalog-home:${accountUserId}`;
     if (
       !Array.isArray(body) ||
       body.length !== 4 ||
       body[0] !== CURSOR_VERSION ||
-      body[1] !== expectedScope ||
+      (body[1] !== scope && body[1] !== legacyScope) ||
       !Array.isArray(body[2]) ||
       body[2].length !== 3 ||
       body[3] !== "keyset" ||
@@ -198,10 +198,10 @@ export async function GET(request: Request) {
     limit = Math.min(MAX_CATALOG_LIMIT, parsedLimit);
   }
 
-  const parsedCursor = readCatalogCursor(
-    url.searchParams.get("cursor"),
-    auth.principal.accountUserId,
-  );
+  // Older clients may still present a subject-bearing cursor. Never issue one.
+  const legacyScope = `catalog-home:${auth.principal.accountUserId}`;
+  const scope = `catalog-page:${await accountSubjectScope(legacyScope)}`;
+  const parsedCursor = readCatalogCursor(url.searchParams.get("cursor"), scope, legacyScope);
   if (!parsedCursor.ok) {
     return Response.json(
       { error: "INVALID_CURSOR", message: "Refresh the catalogue." },
@@ -285,11 +285,7 @@ export async function GET(request: Request) {
   const lastRow = pageRows[pageRows.length - 1];
   const nextCursor =
     hasMore && lastRow
-      ? writeCatalogCursor(auth.principal.accountUserId, [
-          lastRow.updatedAt,
-          lastRow.createdAt,
-          lastRow.episodeId,
-        ])
+      ? writeCatalogCursor(scope, [lastRow.updatedAt, lastRow.createdAt, lastRow.episodeId])
       : null;
 
   const items = pageRows.map((row) => toCatalogItem(row, origin));

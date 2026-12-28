@@ -36,6 +36,7 @@ export type ChatItem = {
   expiresAt: number | null;
   /** Only our own messages: its number in the server's order. */
   seq?: number;
+  generation?: number;
   status: ChatStatus;
 };
 export type ChatSummary = ChatDetails & {
@@ -43,6 +44,7 @@ export type ChatSummary = ChatDetails & {
    * kept and sent later. confirm: a person you verified has a new device.
    * joining: this device is still being let in. closed: no longer a member. */
   state: "ready" | "waiting" | "confirm" | "joining" | "closed";
+  nextExpiry?: number;
   preview: string;
   at: number;
   /** Messages from others since this chat was last opened. */
@@ -203,6 +205,7 @@ export function createChatClient(options: {
     private values = new Map<string, Uint8Array | null>();
     private dirty = new Set<string>();
     index!: Index;
+    deadlines = new Map<string, number>();
     async read(key: string) {
       if (!this.values.has(key)) this.values.set(key, await store.read(key));
       return this.values.get(key) ?? NOTHING;
@@ -259,11 +262,14 @@ export function createChatClient(options: {
     action: string,
     payload: Record<string, unknown> = {},
     extra: Record<string, unknown> = {},
+    deadline: number | null = null,
   ) {
     check();
     const signed = JSON.stringify({ device: w.index.device, at: now(), action, payload });
     // Signing reads the device's key and changes nothing.
     const { signature } = await call<{ signature: string }>(w, { do: "sign", text: signed });
+    check();
+    if (deadline !== null && now() >= deadline) throw new ChatError("CHAT_EXPIRED");
     const result = await request({ device: w.index.device, signed, signature, ...extra });
     check();
     return result as T;
@@ -293,18 +299,26 @@ export function createChatClient(options: {
         dirty = true;
       }
     }
-    let expiredUnread = 0;
+    // Only the newest unread incoming items contribute to the badge.
+    let incoming = 0;
+    const expiredIndices: number[] = [];
+    let deadline = Infinity;
     let lastAliveBody: string | null = null;
     let anyExpiredPage = false;
     for (let page = 1; page <= record.pages; page++) {
       const list = await w.json<ChatItem[]>(pageKey(chatId, page), []);
       const alive: ChatItem[] = [];
       for (const item of list) {
-        if (item.expiresAt !== null && item.expiresAt <= cutoff) {
+        const expired = item.expiresAt !== null && item.expiresAt <= cutoff;
+        if (record.unread && item.kind === "text" && item.profile !== profile) {
+          if (expired) expiredIndices.push(incoming);
+          incoming++;
+        }
+        if (expired) {
           anyExpiredPage = true;
-          if (item.kind === "text" && item.profile !== profile) expiredUnread++;
           continue;
         }
+        if (item.expiresAt !== null) deadline = Math.min(deadline, item.expiresAt);
         alive.push(item);
         lastAliveBody = item.body;
       }
@@ -313,9 +327,11 @@ export function createChatClient(options: {
         dirty = true;
       }
     }
+    if (Number.isFinite(deadline)) w.deadlines.set(chatId, deadline);
     if (anyExpiredPage) {
       record.preview = lastAliveBody ?? "";
-      if (expiredUnread > 0) record.unread = Math.max(0, record.unread - expiredUnread);
+      if (record.unread)
+        record.unread -= expiredIndices.filter((index) => index >= incoming - record.unread).length;
       dirty = true;
     }
     return dirty;
@@ -451,12 +467,15 @@ export function createChatClient(options: {
   // ---- Joining and following a chat ----
 
   function forget(w: Work, record: ChatRecord) {
+    if (record.pendingJoin)
+      w.write(pendingJoinKey(record.details.id, record.pendingJoin.generation), null);
     if (record.generation) {
       w.write(groupKey(record.details.id, record.generation), null);
       w.write(pendingJoinKey(record.details.id, record.generation), null);
     }
     Object.assign(record, {
       generation: 0,
+      deliveredSeq: 0,
       after: 0,
       epoch: 0,
       inGroup: [],
@@ -754,7 +773,12 @@ export function createChatClient(options: {
       const list = await w.json<ChatItem[]>(pageKey(record.details.id, page), []);
       let pageChanged = false;
       for (const item of list)
-        if (item.status === "sent" && item.seq !== undefined && item.seq <= watermark) {
+        if (
+          item.status === "sent" &&
+          item.seq !== undefined &&
+          (item.generation ?? 1) === record.generation &&
+          item.seq <= watermark
+        ) {
           item.status = "delivered";
           pageChanged = true;
         }
@@ -838,17 +862,28 @@ export function createChatClient(options: {
         await w.save();
       }
       try {
-        const { seq } = await ask<{ seq: number }>(w, "message", {
-          chat: chat.chat,
-          generation: chat.generation,
-          epoch: next.sealed.epoch,
-          id: next.id,
-          body: next.sealed.body,
-        });
+        const { seq } = await ask<{ seq: number }>(
+          w,
+          "message",
+          {
+            chat: chat.chat,
+            generation: chat.generation,
+            epoch: next.sealed.epoch,
+            id: next.id,
+            body: next.sealed.body,
+          },
+          {},
+          exp,
+        );
         record.outbox.shift();
-        await patch(w, chat.chat, next.id, { seq, status: "sent" });
+        await patch(w, chat.chat, next.id, { seq, generation: record.generation, status: "sent" });
         await w.save();
       } catch (error) {
+        if (code(error) === "CHAT_EXPIRED" && exp !== null && exp <= now()) {
+          await sweepExpiredRecord(w, chat.chat, record);
+          await w.save();
+          continue;
+        }
         if (code(error) !== "CHAT_MOVED_ON") throw error;
         delete next.sealed;
         await w.save();
@@ -882,7 +917,10 @@ export function createChatClient(options: {
     if (record.details.kind !== details.kind || record.details.owner !== details.owner)
       throw new ChatError("CHAT_CHANGED_IDENTITY");
     record.details = details;
-    record.closed = false;
+    if (record.closed) {
+      record.closed = false;
+      await w.save();
+    }
 
     if (record.generation && record.generation !== details.generation) {
       if (previous?.entries.length && !previous.gap) {
@@ -975,79 +1013,107 @@ export function createChatClient(options: {
   }
 
   async function syncAll(w: Work, only?: string) {
+    type Cursor = { joinedAt: number; chatId: string };
+    type Page = {
+      version?: number;
+      chats: ChatView[];
+      closed?: string[];
+      unavailable?: string[];
+      hasMore?: boolean;
+      nextCursor?: Cursor | null;
+      devices: OwnDevice[];
+      packages: { ready: number; renewedAt: number };
+    };
     let failure: unknown = null;
-    for (let round = 0; round < 12; round++) {
-      const places = Object.values(w.index.chats)
-        .filter((record) => record.generation)
+    const missing = new Set(Object.keys(w.index.chats).filter((id) => !w.index.chats[id].closed));
+    let again = new Set<string>();
+    let replenished = false;
+
+    // Apply one bounded response at a time. A moving keyset is not a deletion
+    // proof. Explicitly recheck missing conversations with the same access rules.
+    async function scan(focus?: string[]) {
+      const records = focus ? focus.map((id) => w.index.chats[id]) : Object.values(w.index.chats);
+      const places = records
+        .filter((record) => record?.generation)
         .slice(0, 2000)
         .map((record) => ({
           chat: record.details.id,
           generation: record.generation,
           after: record.after,
         }));
-
-      // 04/C1 & 04/C8: Paginate completely across all membership pages before discarding state.
-      const allChats: ChatView[] = [];
-      const explicitClosed = new Set<string>();
-      let cursor: { joinedAt: number; chatId: string } | null = null;
-      let completeSnapshot = false;
-      let latestPackages: { ready: number; renewedAt: number } | null = null;
-      for (let page = 0; page < 25; page++) {
-        const answer: {
-          chats: ChatView[];
-          closed?: string[];
-          hasMore?: boolean;
-          nextCursor?: { joinedAt: number; chatId: string } | null;
-          snapshotComplete?: boolean;
-          devices: OwnDevice[];
-          packages: { ready: number; renewedAt: number };
-        } = await ask(w, "sync", cursor ? { places, cursor } : { places });
+      const positioned = new Set(places.map((place) => place.chat));
+      let cursor: Cursor | null = null;
+      const seen = new Set<string>();
+      for (;;) {
+        const answer: Page = await ask(w, "sync", { version: 2, limit: 20, places, focus, cursor });
         ownDevices = answer.devices;
-        latestPackages = answer.packages;
-        allChats.push(...answer.chats);
-        for (const closedId of answer.closed ?? []) explicitClosed.add(closedId);
-        if (!answer.hasMore || !answer.nextCursor) {
-          // Complete when server reports snapshotComplete or legacy server returned < 100 rows.
-          completeSnapshot = answer.snapshotComplete !== false;
-          break;
-        }
-        cursor = answer.nextCursor;
-      }
-
-      const seenIds = new Set(allChats.map((chat) => chat.id));
-      for (const [id, record] of Object.entries(w.index.chats)) {
-        const shouldClose =
-          !record.closed && (explicitClosed.has(id) || (completeSnapshot && !seenIds.has(id)));
-        if (shouldClose) {
+        if (focus && answer.version !== 2) throw new ChatError("CHAT_UNAVAILABLE");
+        for (const id of answer.closed ?? []) {
+          missing.delete(id);
+          const record = w.index.chats[id];
+          if (!record || record.closed) continue;
           forget(w, record);
           record.closed = true;
           await w.save();
         }
-      }
-      if (
-        latestPackages &&
-        (latestPackages.ready < CHAT_KEY_PACKAGES_LOW ||
-          now() - latestPackages.renewedAt > 14 * DAY)
-      ) {
-        const packages = await call(w, keyPackages());
-        await w.save();
-        await ask(w, "packages", packages);
-      }
-      let more = false;
-      failure = null;
-      for (const chat of allChats) {
-        if (round > 0 && only && chat.id !== only) continue;
-        try {
-          if (await advance(w, chat)) more = true;
-        } catch (error) {
-          check();
-          // One chat in trouble must not hold up the others. What it changed in
-          // memory but never stored is thrown away.
-          failure = error;
-          await reload(w);
+        for (const id of answer.unavailable ?? []) {
+          missing.delete(id);
+          failure ??= new ChatError("CHAT_UNAVAILABLE");
         }
+        if (
+          !replenished &&
+          answer.packages &&
+          (answer.packages.ready < CHAT_KEY_PACKAGES_LOW ||
+            now() - answer.packages.renewedAt > 14 * DAY)
+        ) {
+          const packages = await call(w, keyPackages());
+          await w.save();
+          await ask(w, "packages", packages);
+          replenished = true;
+        }
+        for (const chat of answer.chats) {
+          if (seen.has(chat.id)) continue;
+          seen.add(chat.id);
+          if (!focus && w.index.chats[chat.id]?.generation && !positioned.has(chat.id)) continue;
+          missing.delete(chat.id);
+          try {
+            if (await advance(w, chat)) again.add(chat.id);
+          } catch (error) {
+            check();
+            if (
+              ["CHAT_DEVICE_REVOKED", "CHAT_DEVICE_REQUIRED", "CHAT_CORE_RESET"].includes(
+                code(error),
+              )
+            )
+              throw error;
+            failure ??= error;
+            await reload(w);
+          }
+        }
+        if (!answer.hasMore) return answer.version === 2;
+        const next: Cursor | null | undefined = answer.nextCursor;
+        if (
+          !next ||
+          !Number.isSafeInteger(next.joinedAt) ||
+          !next.chatId ||
+          (cursor &&
+            (next.joinedAt > cursor.joinedAt ||
+              (next.joinedAt === cursor.joinedAt && next.chatId >= cursor.chatId)))
+        )
+          throw new ChatError("CHAT_INVALID");
+        cursor = next;
       }
-      if (!more) break;
+    }
+    async function focused(ids: string[]) {
+      for (let i = 0; i < ids.length; i += 20) await scan(ids.slice(i, i + 20));
+    }
+    const versioned = await scan();
+    if (versioned) await focused([...missing]);
+    for (let round = 1; round < 12 && again.size; round++) {
+      const ids = [...again].filter((id) => !only || id === only);
+      again = new Set();
+      if (versioned) await focused(ids);
+      else await scan();
     }
     if (failure) throw failure;
   }
@@ -1077,6 +1143,7 @@ export function createChatClient(options: {
             : alone(record)
               ? "waiting"
               : "ready",
+      nextExpiry: w.deadlines.get(record.details.id),
       preview: record.preview,
       at: record.at,
       unread: record.unread,
@@ -1152,6 +1219,7 @@ export function createChatClient(options: {
               watermark > 0 &&
               item.status === "sent" &&
               item.seq !== undefined &&
+              (item.generation ?? 1) === record.generation &&
               item.seq <= watermark
             ) {
               item.status = "delivered";

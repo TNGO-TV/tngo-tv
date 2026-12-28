@@ -530,6 +530,7 @@ function TriggerSecurity({ deletionReady }: { deletionReady: boolean }) {
   );
 }
 type Settings = {
+  revision: string;
   privacy: string;
   deletionReady: boolean;
   phoneAlerts?: boolean;
@@ -551,11 +552,15 @@ function SettingsForm({ value, reload }: { value: Settings; reload: () => void }
     }),
     [status, setStatus] = useState(""),
     [busy, setBusy] = useState(false),
+    [confirmVisibility, setConfirmVisibility] = useState(false),
+    [conflict, setConflict] = useState(false),
+    baseline = useRef({ privacy, comments, notifications, revision: value.revision }),
     enabled = useCustomerSessionEnabled(),
     revision = useRef(0),
     pending = useRef(false);
   const changed = (update: () => void) => {
     revision.current++;
+    setConfirmVisibility(false);
     setStatus("");
     update();
   };
@@ -564,15 +569,52 @@ function SettingsForm({ value, reload }: { value: Settings; reload: () => void }
       className="sx-settings"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (pending.current) return;
+        if (pending.current || conflict) return;
+        const saved = baseline.current;
+        const rank = ["private", "followers", "public"];
+        const widening = rank.indexOf(privacy) > rank.indexOf(saved.privacy);
+        if (widening && !confirmVisibility) {
+          setConfirmVisibility(true);
+          setStatus(
+            privacy === "public"
+              ? "Everyone will be able to see your profile."
+              : "Your followers will be able to see your profile.",
+          );
+          return;
+        }
+        const changes = Object.fromEntries(
+          Object.entries(notifications).filter(([key, flag]) => saved.notifications[key] !== flag),
+        );
+        if (
+          privacy === saved.privacy &&
+          comments === saved.comments &&
+          !Object.keys(changes).length
+        ) {
+          setStatus("Saved");
+          return;
+        }
         pending.current = true;
         const submittedRevision = revision.current;
         setBusy(true);
         try {
-          await socialApi("settings", { privacy, comments, notifications });
+          const result = await socialApi("settings", {
+            expectedRevision: saved.revision,
+            ...(privacy !== saved.privacy ? { privacy } : {}),
+            ...(widening ? { confirmBroadenVisibility: true } : {}),
+            ...(comments !== saved.comments ? { comments } : {}),
+            ...(Object.keys(changes).length ? { notifications: changes } : {}),
+          });
+          if (!("revision" in result) || typeof result.revision !== "string")
+            throw Error("PREFERENCES_CONFLICT");
+          baseline.current = { privacy, comments, notifications, revision: result.revision };
+          setConfirmVisibility(false);
           setStatus(revision.current === submittedRevision ? "Saved" : "Unsaved changes");
         } catch (e) {
-          setStatus((e as Error).message);
+          setConfirmVisibility(false);
+          if ((e as Error).message === "PREFERENCES_CONFLICT") {
+            setConflict(true);
+            setStatus("Your settings changed in another tab. Reload to review them before saving.");
+          } else setStatus((e as Error).message);
         } finally {
           pending.current = false;
           setBusy(false);
@@ -704,9 +746,19 @@ function SettingsForm({ value, reload }: { value: Settings; reload: () => void }
         <Link className="sx-btn ghost" href="/social">
           Cancel
         </Link>
-        <button disabled={busy} className="sx-btn primary">
-          Save changes
-        </button>
+        {conflict ? (
+          <button type="button" className="sx-btn primary" onClick={reload}>
+            Reload settings
+          </button>
+        ) : (
+          <button disabled={busy || !value.revision} className="sx-btn primary">
+            {confirmVisibility
+              ? privacy === "public"
+                ? "Confirm public profile"
+                : "Confirm followers"
+              : "Save changes"}
+          </button>
+        )}
       </div>
     </form>
   );

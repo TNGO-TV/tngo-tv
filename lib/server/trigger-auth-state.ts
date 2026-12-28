@@ -33,6 +33,24 @@ export class TriggerAuthState {
   async fetch(request: Request) {
     if (new URL(request.url).pathname !== "/record") return new Response(null, { status: 404 });
     if (request.method === "DELETE") {
+      const token = request.headers.get("x-trigger-lease");
+      if (token !== null) {
+        // An issuer refusal ends only the session owned by this still-current renewal.
+        const removed = await this.ctx.storage.transaction(async (txn) => {
+          const lease = await txn.get<{ token: string; until: number } | number>("lease");
+          if (
+            !lease ||
+            typeof lease !== "object" ||
+            lease.token !== token ||
+            lease.until <= Date.now()
+          )
+            return false;
+          await txn.delete("record");
+          await txn.delete("lease");
+          return true;
+        });
+        return new Response(null, { status: removed ? 204 : 409 });
+      }
       await this.ctx.storage.deleteAll();
       return new Response(null, { status: 204 });
     }

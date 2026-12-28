@@ -1,3 +1,5 @@
+import type { PinnedSignUpPolicySelection } from "../../app/legal/pinned-policies";
+
 /**
  * Strict WRITE-ONLY + PURGE client for the Offsite 3-Executive Contact Vault.
  *
@@ -137,6 +139,7 @@ export async function vaultExecutiveContact(
   env: ExecutiveVaultEnvironment,
   input: Partial<VaultContactInput>,
   fetchImpl: typeof fetch = fetch,
+  policyAcceptance?: PinnedSignUpPolicySelection,
 ): Promise<{ vaulted: true; termsVersion: string; consentedAt: string }> {
   const record = validateVaultContactInput(input);
   const { baseUrl, token } = resolveVaultEndpoint(env);
@@ -147,6 +150,7 @@ export async function vaultExecutiveContact(
     termsAccepted: true,
     termsVersion: record.termsVersion,
     displayName: record.displayName ?? "",
+    ...(policyAcceptance ? { policyAcceptance } : {}),
   };
   let response: Response;
   try {
@@ -168,7 +172,8 @@ export async function vaultExecutiveContact(
   if ((response.status >= 300 && response.status < 400) || response.headers.has("location")) {
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
   }
-  if (!response.ok) {
+  // A signup requires the vault's completed write. Never retry without its policy evidence.
+  if (!response.ok || (policyAcceptance && response.status !== 204)) {
     if (response.status === 400) throw new ExecutiveVaultError("VAULT_REJECTED", 400);
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
   }

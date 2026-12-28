@@ -19,7 +19,7 @@ const PARTS = [
   ],
   [
     "Your history stays with you",
-    "Your messages are kept on your own devices, not in a TNGO account. On this phone they are sealed with a key from the phone's own secure storage. We delete each locked message once every device has received it, or after 14 days. Our host can restore its storage for up to 30 days, so a copy may remain there that long, still locked. A new device starts empty, and deleting the app or signing out removes the messages saved here.",
+    "Your messages are kept on your own devices, not in a TNGO account. On this phone they are sealed with a key from the phone's own secure storage. We delete each locked message once every device has received it, or after 14 days. Our host can restore its storage for up to 30 days, so a copy may remain there that long, still locked. A new device starts empty. When you sign out, the app deletes this account’s chat key before removing its local history. If cleanup stops after key deletion, the encrypted file may remain but this phone can no longer open it.",
   ],
   [
     "Be sure who you're talking to",
@@ -27,7 +27,7 @@ const PARTS = [
   ],
   [
     "Messages that disappear",
-    "You can have a message removed from every device after 24 hours or 7 days. Nothing can stop someone from taking a screenshot first.",
+    "Choose 24 hours or 7 days. The timer starts when you tap Send. Messages can expire before delivery. Chat removes expired messages and previews when it checks them. Offline devices may keep copies longer. The timer can’t erase screenshots or backups.",
   ],
   [
     "What TNGO can see",
