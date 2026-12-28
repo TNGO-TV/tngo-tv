@@ -12,10 +12,18 @@ test("Worker preserves both publication caches and the authentication/recovery r
     rendered = [],
     authenticated = [],
     recovered = [];
-  let revision = 1;
+  let revision = 1,
+    reads = 0,
+    writes = 0;
   const cache = {
-    match: async (key) => entries.get(key.url)?.clone(),
-    put: async (key, response) => entries.set(key.url, response),
+    match: async (key) => {
+      reads++;
+      return entries.get(key.url)?.clone();
+    },
+    put: async (key, response) => {
+      writes++;
+      entries.set(key.url, response);
+    },
   };
   const db = {
     prepare: (sql) => ({ sql, first: async () => ({ version: revision }) }),
@@ -79,15 +87,16 @@ test("Worker preserves both publication caches and the authentication/recovery r
         { rsc: "1" },
       ]) {
         const count = rendered.length;
-        await run(path, headers);
-        await run(path, headers);
-        // Brand pages read no cookies on the server, so a visitor with cookies gets the public edge copy.
-        const shared = path !== "/watch" && headers.cookie;
+        const prior = [reads, writes];
+        const one = await run(path, headers);
+        const two = await run(path, headers);
+        assert.notEqual(one, two, `${path} never replays private markup`);
         assert.equal(
           rendered.length,
-          count + (shared ? 1 : 2),
-          `${path} ${shared ? "shares the public copy with cookie visitors" : "bypasses personalized/RSC HTML"}`,
+          count + 2,
+          `${path} bypasses ambiguous cookies, credentials and RSC`,
         );
+        assert.deepEqual([reads, writes], prior, `${path} must not access the public cache`);
       }
     }
     const home = rendered.length;

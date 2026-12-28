@@ -1,3 +1,4 @@
+import { publicCatalogURL } from "../../../../../lib/server/edge-cache";
 import { getD1 } from "../../../../../db";
 import { requireViewer } from "../../../../../lib/server/request";
 
@@ -38,7 +39,7 @@ type CatalogItem = {
 
 type CatalogCursorKey = [string, string, string];
 
-const privateHeaders = { "cache-control": "private, no-store" };
+const privateHeaders = { "cache-control": "private, no-store", vary: "Cookie, Authorization" };
 
 function writeCatalogCursor(accountUserId: string, key: CatalogCursorKey): string {
   const scope = `catalog-home:${accountUserId}`;
@@ -132,7 +133,50 @@ function toCatalogItem(row: CatalogRow, origin: string): CatalogItem {
 
 export async function GET(request: Request) {
   const auth = await requireViewer(request);
-  if (auth.response) return auth.response;
+  if (auth.response) {
+    const page = auth.response.status === 401 ? publicCatalogURL(request) : null;
+    if (!page) {
+      const headers = new Headers(auth.response.headers);
+      headers.set("cache-control", privateHeaders["cache-control"]);
+      headers.append("vary", privateHeaders.vary);
+      return new Response(auth.response.body, { status: auth.response.status, headers });
+    }
+    // Public metadata only. No progress join, user identifiers or viewer cursors.
+    const limit = Number(page.searchParams.get("limit") ?? DEFAULT_CATALOG_LIMIT);
+    const offset = Number(page.searchParams.get("cursor")?.slice(7) ?? 0);
+    const { results } = await getD1()
+      .prepare(
+        `
+    SELECT e.id AS episodeId, e.title, p.title AS programmeTitle,
+      p.synopsis, p.classification, p.disclosure, c.name AS channelName,
+      ma.duration_ms AS durationMs, NULL AS positionMs, NULL AS completed
+      ${publishedCatalogFrom}
+      WHERE e.status='published' AND p.status='published'
+        AND p.organization_id=e.organization_id AND p.rights_confirmed=1
+      ORDER BY e.updated_at DESC,e.created_at DESC,e.id DESC
+      LIMIT ? OFFSET ?
+    `,
+      )
+      .bind(limit + 1, offset)
+      .all<CatalogRow>();
+    const items = results.slice(0, limit).map((row) => toCatalogItem(row, page.origin));
+    const hasMore = results.length > limit && offset + limit <= 99999;
+    return Response.json(
+      {
+        generatedAt: new Date().toISOString(),
+        rails: items.length ? [{ id: "tngo-originals", title: "TNGO Originals", items }] : [],
+        cursorVersion: CURSOR_VERSION,
+        nextCursor: hasMore ? "public-" + (offset + limit) : null,
+        hasMore,
+      },
+      {
+        headers: {
+          "cache-control": "public, s-maxage=30, stale-while-revalidate=120",
+          vary: privateHeaders.vary,
+        },
+      },
+    );
+  }
 
   const url = new URL(request.url);
   const rawLimit = url.searchParams.get("limit");
