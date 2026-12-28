@@ -231,22 +231,30 @@ export async function createInstructorApplication(
           "INSERT INTO course_leads(id,organization_id,account_user_id,email,kind,message) VALUES(?,'org_tngo',?,?,'instructor',?)",
         )
         .bind(id, accountUserId, "", input.name),
-      db
-        .prepare(
-          // The NOT NULL constraint aborts the whole batch if collection won.
-          `INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json)
+      // No upload is staged for a file-free application. Keep that path independent
+      // of the manifest schema, without falling back on any attachment error.
+      preparedFiles.length === 0
+        ? db
+            .prepare(
+              "INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json) VALUES(?,?,?,'[]')",
+            )
+            .bind(id, await sha256Hex(leadToken), JSON.stringify(payload))
+        : db
+            .prepare(
+              // The NOT NULL constraint aborts the whole batch if collection won.
+              `INSERT INTO academy_instructor_applications_d1(lead_id,claim_token_hash,payload_json,attachments_json)
            VALUES(?,?,?,CASE WHEN (SELECT count(*) FROM academy_application_uploads
              WHERE lead_id=? AND account_user_id=? AND status='staged')=? THEN ? END)`,
-        )
-        .bind(
-          id,
-          await sha256Hex(leadToken),
-          JSON.stringify(payload),
-          id,
-          accountUserId,
-          stagedUploads.length,
-          JSON.stringify(attachments),
-        ),
+            )
+            .bind(
+              id,
+              await sha256Hex(leadToken),
+              JSON.stringify(payload),
+              id,
+              accountUserId,
+              stagedUploads.length,
+              JSON.stringify(attachments),
+            ),
       ...stagedUploads.map((upload) =>
         db
           .prepare(
