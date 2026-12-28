@@ -81,6 +81,42 @@ function exportFilm(channelId) {
     created_at: now,
   };
 }
+function readerFor(get) {
+  return async (request) => {
+    assert.equal(request.method, "GET");
+    assert.equal(request.url, "https://studio.internal/export");
+    const token = request.headers.get("x-export");
+    const c = JSON.parse(decodeURIComponent(token));
+    assert.equal(
+      request.headers.get("x-export-mac"),
+      createHmac("sha256", secret)
+        .update("studio-read-v1:" + token)
+        .digest("hex"),
+    );
+    assert.equal(c.aud, "tngo-tv");
+    assert.match(c.actor, /^[0-9a-f]{64}$/);
+    assert.equal(c.production, production);
+    assert.equal(c.film, film);
+    const json = await get(base + ".handoff.json");
+    const manifest = JSON.parse(Buffer.from(json).toString());
+    const headers = { "x-export-version": manifest.manifest_sha256 };
+    if (c.op === "manifest") return new Response(json, { headers });
+    if (c.version !== manifest.manifest_sha256 || c.tenant !== manifest.tenant_id)
+      return new Response(null, { status: 403 });
+    if (c.op === "confirm") return new Response(null, { headers, status: 204 });
+    const data = await get(base + (c.op === "video" ? ".mp4" : ".captions." + c.op));
+    if (!data) return new Response(null, { status: 403 });
+    return new Response(data, {
+      headers: {
+        ...headers,
+        "x-export-etag": digest(Buffer.from(data)),
+        "x-export-size": String(data.byteLength),
+        "x-caption-sha256": digest(Buffer.from(data)),
+      },
+    });
+  };
+}
+
 async function setup(t) {
   const f = await studiosFixture();
   t.after(() => f.close());
@@ -98,20 +134,8 @@ async function setup(t) {
   ]);
   const saved = new Map();
   const env = {
-    TNGO_MEDIA_SOURCE_SIGNING_SECRET: secret,
-    TNGO_STUDIO_EXPORTS: {
-      async get(key) {
-        const data = files.get(key);
-        if (!data) return null;
-        return {
-          size: data.length,
-          body: new Response(data).body,
-          etag: digest(data),
-          text: async () => data.toString(),
-          arrayBuffer: async () => new Response(data).arrayBuffer(),
-        };
-      },
-    },
+    TNGO_STUDIO_HANDOFF_SECRET: secret,
+    TNGO_STUDIO_READER: { fetch: readerFor((key) => files.get(key)) },
     BUCKET: {
       async delete(k) {
         saved.delete(k);
@@ -127,7 +151,7 @@ async function setup(t) {
         if (saved.has(k)) return null;
         const result = {
           size: data.length,
-          etag: digest(data),
+          etag: digest(Buffer.from(data)),
           customMetadata: opts.customMetadata,
           checksums: { sha256: new Uint8Array(createHash("sha256").update(data).digest()).buffer },
         };
@@ -138,6 +162,20 @@ async function setup(t) {
   };
   const deps = {
     ...f.deps,
+    FixedLengthStream: class extends TransformStream {
+      constructor(length) {
+        let count = 0;
+        super({
+          transform(chunk, controller) {
+            count += chunk.byteLength;
+            controller.enqueue(chunk);
+          },
+          flush() {
+            assert.equal(count, length);
+          },
+        });
+      }
+    },
     env,
     ownerIdentityAllowed: (_, id) => id === "trigger:fixture",
     createHash,
@@ -325,9 +363,15 @@ test("built Trigger Worker verifies the Studio object in separate R2 and enforce
     bindings: {
       TRIGGER_OWNER_SUBJECTS: subject,
       TNGO_STUDIO_DIRECTOR_ENABLED: "true",
-      TNGO_MEDIA_SOURCE_SIGNING_SECRET: secret,
+      TNGO_STUDIO_HANDOFF_SECRET: secret,
     },
-    env: { TNGO_STUDIO_EXPORTS: { type: "r2", name: "studio-exports" } },
+    env: {
+      STUDIO_FIXTURE_FILES: { type: "r2", name: "studio-exports" },
+      TNGO_STUDIO_READER: {
+        type: "fetcher",
+        handler: readerFor(async (key) => (await source.get(key))?.arrayBuffer()),
+      },
+    },
   });
   const db = await fixture.runtime.getD1Database("DB");
   await db
@@ -337,7 +381,7 @@ test("built Trigger Worker verifies the Studio object in separate R2 and enforce
     .bind("trigger:" + subject)
     .run();
   const channelId = await db.prepare("SELECT id FROM channels WHERE slug='pof-usa'").first("id");
-  const source = await fixture.runtime.getR2Bucket("TNGO_STUDIO_EXPORTS");
+  const source = await fixture.runtime.getR2Bucket("STUDIO_FIXTURE_FILES");
   const core = exportFilm(channelId);
   const manifestKey = base + ".handoff.json";
   await source.put(core.r2_video_key, video);
@@ -502,7 +546,7 @@ export default {
     {
       ...issuer.bindings,
       TRIGGER_OWNER_SUBJECTS: subject + "," + second,
-      TNGO_MEDIA_SOURCE_SIGNING_SECRET: secret,
+      TNGO_STUDIO_HANDOFF_SECRET: secret,
     },
     root,
     (request) =>
@@ -511,7 +555,11 @@ export default {
       exports: { TriggerAuthState: { type: "durable-object", storage: "sqlite" } },
       env: {
         TRIGGER_AUTH_STATE: { type: "durable-object", worker: "", exportName: "TriggerAuthState" },
-        TNGO_STUDIO_EXPORTS: { type: "r2", name: "studio-exports" },
+        STUDIO_FIXTURE_FILES: { type: "r2", name: "studio-exports" },
+        TNGO_STUDIO_READER: {
+          type: "fetcher",
+          handler: readerFor(async (key) => (await source.get(key))?.arrayBuffer()),
+        },
       },
     },
   );
@@ -524,7 +572,7 @@ export default {
     .run();
   const channelId = await db.prepare("SELECT id FROM channels WHERE slug='pof-usa'").first("id");
   const other = await db.prepare("SELECT id FROM channels WHERE slug='hardy-rifles'").first("id");
-  const source = await runtime.getR2Bucket("TNGO_STUDIO_EXPORTS"),
+  const source = await runtime.getR2Bucket("STUDIO_FIXTURE_FILES"),
     archive = await runtime.getR2Bucket("BUCKET");
   const core = exportFilm(channelId),
     manifestKey = base + ".handoff.json";
@@ -611,4 +659,52 @@ export default {
   assert.equal((await post(other)).status, 403);
   const after = await counts();
   for (const key of Object.keys(before)) assert.equal(after[key], before[key] + 1);
+});
+
+test("withdrawn producer consent after archive copy removes only this attempt", async (t) => {
+  const { send, saved, deps, raw } = await setup(t);
+  const service = deps.env.TNGO_STUDIO_READER;
+  const fetch = service.fetch;
+  let confirmations = 0;
+  service.fetch = async (req) => {
+    const { op } = JSON.parse(decodeURIComponent(req.headers.get("x-export")));
+    if (op === "confirm" && saved.size) {
+      confirmations++;
+      return new Response(null, { status: 403 });
+    }
+    return fetch(req);
+  };
+  assert.equal((await send()).status, 403);
+  assert.equal(confirmations, 1);
+  assert.equal(saved.size, 0);
+  assert.equal(raw.prepare("SELECT count(*) AS n FROM media_uploads").get().n, 0);
+  service.fetch = fetch;
+  assert.equal((await send()).status, 201);
+});
+
+test("service response version, caption digest, redirects and missing service fail before retention", async (t) => {
+  const { send, deps, saved, raw } = await setup(t);
+  const service = deps.env.TNGO_STUDIO_READER;
+  const fetch = service.fetch;
+  for (const [target, header, status] of [
+    ["manifest", "x-export-version", 409],
+    ["srt", "x-caption-sha256", 422],
+    ["video", "x-export-version", 409],
+    ["manifest", "redirect", 503],
+  ]) {
+    service.fetch = async (req) => {
+      const response = await fetch(req);
+      const { op } = JSON.parse(decodeURIComponent(req.headers.get("x-export")));
+      if (op === target) {
+        if (header === "redirect") return Response.redirect("https://fixture.invalid/");
+        response.headers.set(header, "0".repeat(64));
+      }
+      return response;
+    };
+    assert.equal((await send()).status, status);
+  }
+  delete deps.env.TNGO_STUDIO_READER;
+  assert.equal((await send()).status, 503);
+  assert.equal(saved.size, 0);
+  assert.equal(raw.prepare("SELECT count(*) AS n FROM media_uploads").get().n, 0);
 });

@@ -158,22 +158,108 @@ async function verify(
 }
 type ExportFilm = Awaited<ReturnType<typeof verify>>;
 
-async function readText(bucket: R2Bucket, key: string, limit: number) {
-  const object = await bucket.get(key);
-  if (!object || object.size < 1 || object.size > limit) invalid();
-  const bytes = await object.arrayBuffer();
-  if (bytes.byteLength !== object.size) invalid();
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    invalid();
+// This binding can call only the producer's named read entrypoint. It is not a bucket.
+type Operation = "manifest" | "video" | "vtt" | "srt" | "confirm";
+async function exportReader(
+  service: Pick<Fetcher, "fetch">,
+  secret: string,
+  tenant: string,
+  subject: string,
+  production: string,
+  film: string,
+) {
+  const actor = await sha256Hex(subject);
+  let version = "";
+  let manifestVersion: string | null = null;
+  async function request(op: Operation) {
+    const token = encodeURIComponent(
+      JSON.stringify({
+        aud: "tngo-tv",
+        tenant,
+        actor,
+        production,
+        film,
+        op,
+        version,
+        at: Date.now(),
+      }),
+    );
+    const mac = await hmacSha256Hex(secret, "studio-read-v1:" + token);
+    const result = await service.fetch(
+      new Request("https://studio.internal/export", {
+        headers: { "x-export": token, "x-export-mac": mac },
+        redirect: "manual",
+      }),
+    );
+    if (result.status !== (op === "confirm" ? 204 : 200) || result.redirected)
+      invalid(result.status === 403 ? 403 : 503);
+    const digest = result.headers.get("x-export-version");
+    if (op === "manifest") manifestVersion = digest;
+    else if (digest !== version) invalid(409);
+    return result;
   }
+  async function text(op: "manifest" | "vtt" | "srt", limit: number) {
+    const result = await request(op);
+    if (!result.body) invalid();
+    const reader = result.body.getReader(),
+      data = new Uint8Array(limit);
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (size + value.length > limit) {
+        await reader.cancel();
+        invalid();
+      }
+      data.set(value, size);
+      size += value.length;
+    }
+    if (!size) invalid();
+    const bytes = data.subarray(0, size);
+    if (
+      op !== "manifest" &&
+      !matches(
+        createHash("sha256").update(bytes).digest("hex"),
+        result.headers.get("x-caption-sha256"),
+      )
+    )
+      invalid();
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      invalid();
+    }
+  }
+  const verified = await verify(
+    await text("manifest", 24 * 1024),
+    secret,
+    tenant,
+    production,
+    film,
+  );
+  if (manifestVersion !== verified.hash) invalid(409);
+  version = verified.hash;
+  return {
+    verified,
+    text,
+    async confirm() {
+      await request("confirm");
+    },
+    async video(etag?: string) {
+      const response = await request("video");
+      const tag = response.headers.get("x-export-etag");
+      const size = Number(response.headers.get("x-export-size"));
+      if (!tag || !response.body || size !== verified.bytes || (etag && tag !== etag)) invalid();
+      return { body: response.body, etag: tag, size };
+    },
+  };
 }
+type Reader = Awaited<ReturnType<typeof exportReader>>;
 
 // Hash before writing. R2 checks the digest again during the conditional copy.
 // A failed D1 batch can resume from this immutable, content-bound archive.
-async function verifyVideo(source: R2Bucket, film: ExportFilm) {
-  const video = await source.get(film.base + ".mp4");
+async function verifyVideo(source: Reader, film: ExportFilm) {
+  const video = await source.video();
   if (!video || video.size !== film.bytes || (film.etag !== null && film.etag !== video.etag))
     invalid();
   const hash = createHash("sha256");
@@ -200,26 +286,25 @@ async function verifyVideo(source: R2Bucket, film: ExportFilm) {
   return video.etag;
 }
 
-async function retain(
-  source: R2Bucket,
-  film: ExportFilm,
-  asset: string,
-  key: string,
-  etag: string,
-) {
+async function retain(source: Reader, film: ExportFilm, asset: string, key: string, etag: string) {
   const size = film.bytes;
   const bucket = env.BUCKET;
   let archive = await bucket.head(key);
   if (!archive) {
-    const copy = await source.get(film.base + ".mp4", { onlyIf: { etagMatches: etag } });
+    const copy = await source.video(etag);
     if (!copy || !("body" in copy) || copy.size !== size) invalid();
-    archive =
-      (await bucket.put(key, copy.body, {
+    // A service response can be chunked. R2 requires a known-length body.
+    const stream = new FixedLengthStream(size);
+    const [written] = await Promise.all([
+      bucket.put(key, stream.readable, {
         onlyIf: { etagDoesNotMatch: "*" },
         sha256: film.sha,
         customMetadata: { organization: "org_tngo", asset },
         httpMetadata: { contentType: "video/mp4" },
-      })) ?? (await bucket.head(key));
+      }),
+      copy.body.pipeTo(stream.writable),
+    ]);
+    archive = written ?? (await bucket.head(key));
   }
   const checksum = archive?.checksums.sha256;
   if (
@@ -236,7 +321,7 @@ async function retain(
 }
 
 async function ingest(
-  source: R2Bucket,
+  source: Reader,
   channel: BrandStudioChannel,
   actor: string,
   film: ExportFilm,
@@ -250,7 +335,7 @@ async function ingest(
 
   const caption = film.captionKey
     ? await handoffCaptions(
-        await readText(source, film.captionKey, 48 * 1024),
+        await source.text(film.captionKey.endsWith(".srt") ? "srt" : "vtt", 48 * 1024),
         film.captionKey.endsWith(".srt"),
         language,
       )
@@ -294,6 +379,7 @@ async function ingest(
       { status, headers: { "cache-control": "private, no-store" } },
     );
   if (await receipt()) {
+    await source.confirm();
     if (!(await authorized())) invalid(403);
     return respond(200);
   }
@@ -316,6 +402,7 @@ async function ingest(
   let etag: string;
   try {
     etag = await retain(source, film, asset, key, sourceEtag);
+    await source.confirm();
   } catch (error) {
     await env.BUCKET.delete(key);
     if (!(await authorized())) invalid(403);
@@ -425,7 +512,16 @@ async function ingest(
     const allowed = await authorized();
     if (winner?.storageKey !== key) {
       let retained = false;
+      let approved = false;
       if (!winner && allowed) {
+        try {
+          await source.confirm();
+          approved = true;
+        } catch {
+          /* Never retain after loss of approval. */
+        }
+      }
+      if (!winner && allowed && approved) {
         // Preserve a verified copy only for an authorized interrupted delivery.
         // Claiming it on retry is single-use and cannot expose a published asset.
         const saved = await db
@@ -442,7 +538,10 @@ async function ingest(
         await env.BUCKET.delete(key);
     }
     if (!allowed) invalid(403);
-    if (await receipt()) return respond(200);
+    if (await receipt()) {
+      await source.confirm();
+      return respond(200);
+    }
     throw error;
   }
   return respond(201);
@@ -451,8 +550,8 @@ async function ingest(
 export async function receiveStudioHandoff(request: Request) {
   try {
     if (request.headers.get("origin") !== new URL(request.url).origin) invalid(403);
-    const actor = requireActor();
-    if (actor.response) return actor.response;
+    const identity = requireActor();
+    if (identity.response) return identity.response;
     const auth = await requireBrandStudio(request);
     if (auth.response) return auth.response;
     const input = await readBoundedJson<unknown>(request, 2048);
@@ -472,17 +571,16 @@ export async function receiveStudioHandoff(request: Request) {
       invalid(403);
     const match = keyPattern.exec(input.manifestKey);
     if (!match) invalid();
-    const source = (env as typeof env & { TNGO_STUDIO_EXPORTS?: R2Bucket }).TNGO_STUDIO_EXPORTS;
-    const secret = env.TNGO_MEDIA_SOURCE_SIGNING_SECRET?.trim();
-    if (!source || !env.BUCKET || !secret || secret.length < 32) invalid(503);
-    const film = await verify(
-      await readText(source, input.manifestKey, 24 * 1024),
-      secret,
-      channel.id,
-      match[1],
-      match[2],
-    );
-    return await ingest(source, channel, actorUserId(), film, input.language);
+    const bindings = env as typeof env & {
+      TNGO_STUDIO_READER?: Pick<Fetcher, "fetch">;
+      TNGO_STUDIO_HANDOFF_SECRET?: string;
+    };
+    const service = bindings.TNGO_STUDIO_READER;
+    const secret = bindings.TNGO_STUDIO_HANDOFF_SECRET?.trim();
+    if (!service || !env.BUCKET || !secret || secret.length < 32) invalid(503);
+    const actor = actorUserId();
+    const source = await exportReader(service, secret, channel.id, actor, match[1], match[2]);
+    return await ingest(source, channel, actor, source.verified, input.language);
   } catch (error) {
     if (error instanceof BrandStudioInputError)
       return apiError(
