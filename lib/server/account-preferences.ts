@@ -26,6 +26,8 @@ type SocialSettings = { comments?: string; notifications?: Record<string, boolea
 type BlockRow = { id: string; name: string };
 
 async function computePreferencesRevision(parts: {
+  userId: string;
+  miss: boolean;
   prefUpdatedAt: string | null;
   socialUpdatedAt: string | null;
   privacy: string;
@@ -40,6 +42,8 @@ async function computePreferencesRevision(parts: {
     "SHA-256",
     new TextEncoder().encode(
       JSON.stringify({
+        subject: parts.userId,
+        miss: parts.miss,
         p: parts.prefUpdatedAt ?? "",
         s: parts.socialUpdatedAt ?? "",
         privacy: parts.privacy,
@@ -54,6 +58,14 @@ async function computePreferencesRevision(parts: {
 }
 
 export async function readAccountPreferences(
+  db: D1Database,
+  userId: string,
+  options?: { blocksCursor?: string | null; blocksLimit?: number },
+) {
+  return (await preferenceSnapshot(db, userId, options)).preferences;
+}
+
+export async function preferenceSnapshot(
   db: D1Database,
   userId: string,
   options?: { blocksCursor?: string | null; blocksLimit?: number },
@@ -129,6 +141,8 @@ export async function readAccountPreferences(
   const privacy = social?.privacy ?? stored?.privacy ?? "public";
   const comments = settings.comments ?? stored?.comments ?? "everyone";
   const revision = await computePreferencesRevision({
+    userId,
+    miss: settings.notifications?.miss ?? true,
     prefUpdatedAt: stored?.updatedAt ?? null,
     socialUpdatedAt: social?.updated_at ?? null,
     privacy,
@@ -137,13 +151,17 @@ export async function readAccountPreferences(
   });
 
   return {
-    privacy,
-    comments,
-    notifications,
-    blocks,
-    blocksNextCursor,
-    blocksTotal,
-    revision,
+    preferences: {
+      privacy,
+      comments,
+      notifications,
+      blocks,
+      blocksNextCursor,
+      blocksTotal,
+      revision,
+    },
+    stored,
+    social,
   };
 }
 
@@ -158,7 +176,13 @@ export async function saveAccountPreferences(
     confirmBroadenVisibility?: unknown;
   },
 ) {
-  const current = await readAccountPreferences(db, userId, { blocksLimit: 1 });
+  const {
+    preferences: current,
+    stored,
+    social,
+  } = await preferenceSnapshot(db, userId, {
+    blocksLimit: 1,
+  });
   if (input.expectedRevision !== undefined) {
     if (typeof input.expectedRevision !== "string" || input.expectedRevision !== current.revision) {
       throw new BrandStudioInputError(
@@ -180,8 +204,7 @@ export async function saveAccountPreferences(
   const broadening = privacyProvided && current.privacy !== "public" && nextPrivacy === "public";
   if (
     broadening &&
-    (input.expectedRevision !== undefined || input.confirmBroadenVisibility === false) &&
-    input.confirmBroadenVisibility !== true
+    (input.expectedRevision === undefined || input.confirmBroadenVisibility !== true)
   ) {
     throw new BrandStudioInputError(
       "VISIBILITY_CONFIRMATION_REQUIRED",
@@ -211,6 +234,12 @@ export async function saveAccountPreferences(
       if (typeof value !== "boolean") {
         throw new BrandStudioInputError("PREFERENCES_INVALID", "Check your preferences.");
       }
+      if (value && notifications[key] === false && input.expectedRevision === undefined)
+        throw new BrandStudioInputError(
+          "PREFERENCES_CONFLICT",
+          "Review your current settings.",
+          409,
+        );
       notifications[key] = value;
     }
   } else if (!privacyProvided && input.comments === undefined) {
@@ -218,10 +247,16 @@ export async function saveAccountPreferences(
   }
 
   const at = new Date().toISOString();
-  await db.batch([
+  const [written] = await db.batch([
     db
       .prepare(
-        "INSERT INTO account_preferences(account_user_id,privacy,comments,notifications_json,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(account_user_id) DO UPDATE SET privacy=excluded.privacy,comments=excluded.comments,notifications_json=excluded.notifications_json,updated_at=excluded.updated_at",
+        `INSERT INTO account_preferences(account_user_id,privacy,comments,notifications_json,updated_at)
+         SELECT ?,?,?,?,?
+         WHERE (SELECT json_array(privacy,comments,notifications_json,updated_at)
+                FROM account_preferences WHERE account_user_id=?) IS ?
+           AND (SELECT json_array(id,privacy,settings_json,updated_at)
+                FROM social_profiles WHERE account_user_id=? AND status<>'deleted') IS ?
+         ON CONFLICT(account_user_id) DO UPDATE SET privacy=excluded.privacy,comments=excluded.comments,notifications_json=excluded.notifications_json,updated_at=excluded.updated_at`,
       )
       .bind(
         userId,
@@ -229,10 +264,23 @@ export async function saveAccountPreferences(
         comments,
         JSON.stringify(notifications),
         at,
+        userId,
+        stored
+          ? JSON.stringify([
+              stored.privacy,
+              stored.comments,
+              stored.notifications,
+              stored.updatedAt,
+            ])
+          : null,
+        userId,
+        social
+          ? JSON.stringify([social.id, social.privacy, social.settings_json, social.updated_at])
+          : null,
       ),
     db
       .prepare(
-        "UPDATE social_profiles SET privacy=?,settings_json=json_set(settings_json,'$.comments',?,'$.notifications.follow',json(?),'$.notifications.reply',json(?),'$.notifications.comment',json(?),'$.notifications.hit',json(?),'$.notifications.flip',json(?),'$.notifications.message',json(?)),updated_at=? WHERE account_user_id=? AND status<>'deleted'",
+        "UPDATE social_profiles SET privacy=?,settings_json=json_set(settings_json,'$.comments',?,'$.notifications.follow',json(?),'$.notifications.reply',json(?),'$.notifications.comment',json(?),'$.notifications.hit',json(?),'$.notifications.flip',json(?),'$.notifications.message',json(?)),updated_at=? WHERE changes()>0 AND account_user_id=? AND status<>'deleted'",
       )
       .bind(
         nextPrivacy,
@@ -242,6 +290,8 @@ export async function saveAccountPreferences(
         userId,
       ),
   ]);
+  if (!written.meta.changes)
+    throw new BrandStudioInputError("PREFERENCES_CONFLICT", "Review your current settings.", 409);
   const updated = await readAccountPreferences(db, userId, { blocksLimit: 1 });
   return {
     privacy: updated.privacy,

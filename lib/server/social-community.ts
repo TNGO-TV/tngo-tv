@@ -1,3 +1,4 @@
+import { preferenceSnapshot } from "./account-preferences";
 import { readPageCursor, cursorPage } from "../domain/page-cursor";
 import { alertPlatforms } from "./alerts";
 import { logError } from "./log";
@@ -169,29 +170,51 @@ export async function communityReport(viewer: string, input: Record<string, unkn
   return { id: reportId, status: "Reported" };
 }
 export async function saveSocialSettings(viewer: string, input: Record<string, unknown>) {
-  if (
-    !["public", "followers", "private"].includes(String(input.privacy)) ||
-    !["everyone", "followers"].includes(String(input.comments))
-  )
-    throw new SocialError("INVALID_SETTINGS");
-  const n = input.notifications;
+  const versioned = input.expectedRevision !== undefined;
+  const n = versioned && input.notifications === undefined ? {} : input.notifications;
   if (!n || typeof n !== "object" || Array.isArray(n)) throw new SocialError("INVALID_SETTINGS");
   const db = getD1();
   const existing = await db
     .prepare(
-      "SELECT privacy,settings_json,account_user_id FROM social_profiles WHERE id=? AND status<>'deleted'",
+      "SELECT privacy,settings_json,account_user_id,updated_at FROM social_profiles WHERE id=? AND status<>'deleted'",
     )
     .bind(viewer)
-    .first<{ privacy: string; settings_json: string; account_user_id: string | null }>();
+    .first<{
+      privacy: string;
+      settings_json: string;
+      account_user_id: string | null;
+      updated_at: string;
+    }>();
+  if (!existing) throw new SocialError("INVALID_SETTINGS");
+  const snapshot =
+    input.expectedRevision !== undefined && existing.account_user_id
+      ? await preferenceSnapshot(db, existing.account_user_id, { blocksLimit: 1 })
+      : null;
   if (
-    existing &&
-    existing.privacy !== "public" &&
-    input.privacy === "public" &&
     input.expectedRevision !== undefined &&
-    input.confirmBroadenVisibility !== true
-  ) {
+    (!snapshot ||
+      snapshot.preferences.revision !== input.expectedRevision ||
+      snapshot.social?.id !== viewer ||
+      snapshot.social.settings_json !== existing.settings_json ||
+      snapshot.social.privacy !== existing.privacy)
+  )
+    throw new SocialError("PREFERENCES_CONFLICT", 409);
+  const privacy =
+    snapshot && input.privacy === undefined ? snapshot.preferences.privacy : input.privacy;
+  const comments =
+    snapshot && input.comments === undefined ? snapshot.preferences.comments : input.comments;
+  const rank = ["private", "followers", "public"];
+  if (
+    typeof privacy !== "string" ||
+    !rank.includes(privacy) ||
+    (comments !== "everyone" && comments !== "followers")
+  )
+    throw new SocialError("INVALID_SETTINGS");
+  if (
+    rank.indexOf(privacy) > rank.indexOf(existing.privacy) &&
+    (!snapshot || input.confirmBroadenVisibility !== true)
+  )
     throw new SocialError("VISIBILITY_CONFIRMATION_REQUIRED", 409);
-  }
   const previousSettings = existing?.settings_json
     ? (JSON.parse(existing.settings_json) as { notifications?: Record<string, unknown> })
     : {};
@@ -205,19 +228,68 @@ export async function saveSocialSettings(viewer: string, input: Record<string, u
   }
   for (const kind of ["follow", "hit", "miss", "flip", "comment", "reply"]) {
     const value = (n as Record<string, unknown>)[kind];
+    if (snapshot && value === undefined) continue;
     if (typeof value !== "boolean") throw new SocialError("INVALID_SETTINGS");
     notifications[kind] = value;
   }
   // Pages opened before chat had alerts omit `message`: preserve any prior explicit opt-out.
+  if (snapshot && "message" in n && typeof n.message !== "boolean")
+    throw new SocialError("INVALID_SETTINGS");
   if (typeof (n as Record<string, unknown>).message === "boolean")
     notifications.message = (n as { message: boolean }).message;
-  const at = now();
-  await db
-    .prepare(
-      "UPDATE social_profiles SET privacy=?,settings_json=?,updated_at=? WHERE id=? AND status<>'deleted'",
+  if (
+    !snapshot &&
+    Object.entries(notifications).some(
+      ([k, enabled]) => enabled && previousNotifications[k] === false,
     )
-    .bind(input.privacy, JSON.stringify({ comments: input.comments, notifications }), at, viewer)
+  )
+    throw new SocialError("PREFERENCES_CONFLICT", 409);
+  const at = now();
+  const serialized = JSON.stringify({ ...previousSettings, comments, notifications });
+  const result = await db
+    .prepare(
+      `UPDATE social_profiles SET privacy=?,settings_json=?,updated_at=?
+       WHERE id=? AND status<>'deleted' AND account_user_id IS ? AND privacy=?
+         AND settings_json=? AND updated_at IS ?
+         ${snapshot ? `AND (SELECT json_array(privacy,comments,notifications_json,updated_at) FROM account_preferences WHERE account_user_id=?) IS ?` : ""}`,
+    )
+    .bind(
+      privacy,
+      serialized,
+      at,
+      viewer,
+      existing.account_user_id,
+      existing.privacy,
+      existing.settings_json,
+      existing.updated_at,
+      ...(snapshot
+        ? [
+            existing.account_user_id,
+            snapshot.stored
+              ? JSON.stringify([
+                  snapshot.stored.privacy,
+                  snapshot.stored.comments,
+                  snapshot.stored.notifications,
+                  snapshot.stored.updatedAt,
+                ])
+              : null,
+          ]
+        : []),
+    )
     .run();
+  if (!result.meta.changes) throw new SocialError("PREFERENCES_CONFLICT", 409);
+  if (snapshot && existing.account_user_id) {
+    const saved = await preferenceSnapshot(db, existing.account_user_id, { blocksLimit: 1 });
+    if (
+      saved.social?.id !== viewer ||
+      saved.social.updated_at !== at ||
+      saved.social.privacy !== privacy ||
+      saved.social.settings_json !== serialized ||
+      JSON.stringify(saved.stored) !== JSON.stringify(snapshot.stored)
+    )
+      throw new SocialError("PREFERENCES_CONFLICT", 409);
+    return { ok: true, revision: saved.preferences.revision };
+  }
   return { ok: true };
 }
 export async function socialExport(viewer: string) {
@@ -427,21 +499,25 @@ export async function handleSocialCommunity(request: Request, path: string[]) {
       }
       if (area === "settings") {
         if (write) return saveSocialSettings(viewer.id, await socialJson(request));
-        const settings = await db
-            .prepare("SELECT settings_json FROM social_profiles WHERE id=?")
-            .bind(viewer.id)
-            .first<{ settings_json: string }>(),
-          blocks = await db
-            .prepare(
-              "SELECT p.id,p.name FROM social_blocks b JOIN social_profiles p ON p.id=b.blocked_id WHERE b.blocker_id=? ORDER BY p.name",
-            )
-            .bind(viewer.id)
-            .all();
+        const owner = await db
+          .prepare("SELECT account_user_id FROM social_profiles WHERE id=? AND status='active'")
+          .bind(viewer.id)
+          .first<{ account_user_id: string }>();
+        if (!owner?.account_user_id) throw new SocialError("ACCOUNT_UNAVAILABLE", 403);
+        const snapshot = await preferenceSnapshot(db, owner.account_user_id, { blocksLimit: 1 });
+        if (snapshot.social?.id !== viewer.id) throw new SocialError("ACCOUNT_UNAVAILABLE", 403);
+        const blocks = await db
+          .prepare(
+            "SELECT p.id,p.name FROM social_blocks b JOIN social_profiles p ON p.id=b.blocked_id WHERE b.blocker_id=? ORDER BY p.name",
+          )
+          .bind(viewer.id)
+          .all();
         return {
           deletionReady: socialDeletionConfigured(),
           phoneAlerts: Object.values(alertPlatforms()).some(Boolean),
-          privacy: viewer.privacy,
-          settings: JSON.parse(settings?.settings_json ?? "{}"),
+          privacy: snapshot.preferences.privacy,
+          revision: snapshot.preferences.revision,
+          settings: JSON.parse(snapshot.social.settings_json),
           blocks: blocks.results ?? [],
         };
       }
