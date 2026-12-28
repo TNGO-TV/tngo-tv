@@ -291,7 +291,7 @@ export const ROUTE_ACCESS: Record<string, RouteRule> = {
   "/api/v1/calendar": publicRead,
   "/api/v1/calendar/[id]": publicRead,
   "/api/v1/calendar/invite": publicRead,
-  "/api/v1/catalog/home": "member_unverified",
+  "/api/v1/catalog/home": publicRead,
   "/api/v1/channels/[slug]/flares": publicRead,
   "/api/v1/channels/[slug]/flares/[flareId]/image": publicRead,
   "/api/v1/channels/[slug]/flares/[flareId]/reactions": "member_unverified",
