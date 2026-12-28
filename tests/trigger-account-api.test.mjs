@@ -190,22 +190,28 @@ test("deletion receipts must bind the authenticated subject and complete steps",
   const good = {
     deleted: true,
     userId: "trigger:member",
-    steps: { vault: "purged", identity: "deleted" },
+    steps: { vault: "purged", identity: "deleted", sessions: "revoked" },
   };
   for (const vault of ["purged", "not_applicable"])
     for (const identity of ["deleted", "already_deleted"])
-      assert.equal(
-        api.verifiedTriggerDeletion({ ...good, steps: { vault, identity } }, "trigger:member")
-          .deleted,
-        true,
-      );
+      for (const sessions of ["revoked", "already_revoked"])
+        assert.equal(
+          api.verifiedTriggerDeletion(
+            { ...good, steps: { vault, identity, sessions } },
+            "trigger:member",
+          ).steps.sessions,
+          sessions,
+        );
   for (const v of [
     null,
     {},
     { ...good, deleted: false },
     { ...good, userId: "trigger:other" },
-    { ...good, steps: { vault: "failed", identity: "kept" } },
-    { ...good, steps: { vault: "purged", identity: "failed" } },
+    { ...good, steps: { vault: "purged", identity: "deleted" } },
+    { ...good, steps: { ...good.steps, sessions: "unknown" } },
+    { ...good, steps: { ...good.steps, sessions: ["revoked"] } },
+    { ...good, steps: { ...good.steps, vault: "failed" } },
+    { ...good, steps: { ...good.steps, identity: "failed" } },
   ])
     assert.throws(() => api.verifiedTriggerDeletion(v, "trigger:member"), {
       code: "TRIGGER_ACCOUNT_RESPONSE_INVALID",
