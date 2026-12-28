@@ -568,3 +568,75 @@ test("noncanonical status is anonymous without reading state; login and logout r
   }
   assert.equal(f.calls.length, calls);
 });
+
+test("W13: a delayed issuer refusal cannot delete a newer renewal", async (t) => {
+  const f = await fixture();
+  f.setAccessTtl(30);
+  const cookie = sessionCookie(await f.callback(await f.login()));
+  const read = () =>
+    f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env, f.fetchImpl);
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const first = Promise.withResolvers(),
+    release = Promise.withResolvers();
+  f.setRefresh(async () => {
+    first.resolve();
+    await release.promise;
+    return new Response(null, { status: 400 });
+  });
+  const stale = read();
+  await first.promise;
+  now += 21000;
+  f.setRefresh(async () =>
+    Response.json({
+      access_token: await f.token({ exp: Math.floor(now / 1000) + 900 }),
+      refresh_token: "next-token",
+    }),
+  );
+  assert.equal((await read())?.sub, "trigger:opaque-member");
+  release.resolve();
+  await stale;
+  assert.equal((await read())?.sub, "trigger:opaque-member");
+});
+test("W13: delayed issuer failure cannot restore grace after logout", async () => {
+  const f = await fixture();
+  f.setAccessTtl(30);
+  const cookie = sessionCookie(await f.callback(await f.login()));
+  const first = Promise.withResolvers(),
+    release = Promise.withResolvers();
+  f.setRefresh(async () => {
+    first.resolve();
+    await release.promise;
+    return new Response(null, { status: 503 });
+  });
+  const stale = f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env, f.fetchImpl);
+  await first.promise;
+  const done = await f.mod.handleTriggerAuth(
+    f.request("/api/auth/logout", { method: "POST", cookie }),
+    f.env,
+    f.fetchImpl,
+  );
+  release.resolve();
+  assert.ok(done.ok);
+  assert.equal(await stale, null);
+});
+
+test("W13: an interrupted refresh body rechecks grace instead of ending the session", async () => {
+  const f = await fixture();
+  f.setAccessTtl(30);
+  const cookie = sessionCookie(await f.callback(await f.login()));
+  f.setRefresh(
+    async () =>
+      new Response(
+        new ReadableStream({
+          start(c) {
+            c.error(new DOMException("Interrupted", "AbortError"));
+          },
+        }),
+      ),
+  );
+  assert.equal(
+    (await f.mod.readTriggerWebSession(f.request("/account", { cookie }), f.env, f.fetchImpl))?.sub,
+    "trigger:opaque-member",
+  );
+});
