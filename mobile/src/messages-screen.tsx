@@ -74,9 +74,11 @@ const agoOf = (at: number) => {
 };
 const statusText = (item: ChatItem, chat: ChatSummary, me: string) =>
   item.status === "waiting"
-    ? chat.kind === "dm"
-      ? `Sends when ${chatTitle(chat, me)} opens Messages`
-      : "Sends when someone else opens Messages"
+    ? item.expiresAt !== null
+      ? "Waiting to send"
+      : chat.kind === "dm"
+        ? `Sends when ${chatTitle(chat, me)} opens Messages`
+        : "Sends when someone else opens Messages"
     : { sending: "Sending", sent: "Sent", delivered: "Delivered", received: "" }[item.status];
 /** Asks before something that can't be undone. */
 const sure = (title: string, text: string, label: string, action: () => void) =>
@@ -614,11 +616,11 @@ function Conversation({
     }
   };
   const status = offline
-    ? "You're offline. Messages go out as soon as you're back."
+    ? "You're offline. Timed messages can expire before you reconnect."
     : chat?.state === "joining"
       ? "This phone is being added. It works as soon as someone in the chat is online."
       : waiting
-        ? `${chat.kind === "dm" ? title + " hasn't" : "Nobody else has"} opened Messages yet. What you write is kept here and sent when they do.`
+        ? `${chat.kind === "dm" ? title + " hasn't" : "Nobody else has"} opened Messages yet. Messages wait here until then or until they expire.`
         : "";
 
   return (
@@ -780,8 +782,8 @@ function Conversation({
       {choosing && (
         <Sheet title="Disappearing messages" close={() => setChoosing(false)}>
           <Copy muted>
-            What you send from now on is removed from every device after this time. Nothing can stop
-            someone from taking a screenshot first.
+            The timer starts when you tap Send, even if the message is still waiting to go out.
+            Offline devices may keep copies longer. The timer can’t erase screenshots or backups.
           </Copy>
           {(
             [
@@ -865,7 +867,7 @@ function Bubble({
         <Copy kind="label" muted style={own ? { color: "#F6F7F8" } : undefined}>
           {[
             timeOf(item.at),
-            item.expiresAt === null ? "" : "Disappears " + dayOf(item.expiresAt),
+            item.expiresAt === null ? "" : "Expires " + dayOf(item.expiresAt),
             status,
           ]
             .filter(Boolean)

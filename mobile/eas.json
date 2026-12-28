@@ -51,9 +51,12 @@
       "extends": "base",
       "distribution": "store",
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "buildConfiguration": "Release"
       },
-      "autoIncrement": true
+      "autoIncrement": true,
+      "environment": "production",
+      "credentialsSource": "remote"
     },
     "production": {
       "extends": "base",
@@ -62,9 +65,12 @@
         "buildType": "app-bundle"
       },
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "buildConfiguration": "Release"
       },
-      "autoIncrement": true
+      "autoIncrement": true,
+      "environment": "production",
+      "credentialsSource": "remote"
     }
   }
 }
