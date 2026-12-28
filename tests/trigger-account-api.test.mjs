@@ -60,6 +60,10 @@ test("account operations forward bearer only to fixed paths with manual redirect
       ["https://tank.fixture.invalid/v1/trigger/sessions/session_123", "DELETE"],
     ],
   );
+  assert.deepEqual(
+    calls.map(({ init }) => new Headers(init.headers).get("X-Trigger-Session-Receipt")),
+    ["subject", null, null],
+  );
   for (const { init } of calls) {
     assert.equal(init.redirect, "manual");
     assert.equal(init.cache, "no-store");
@@ -194,7 +198,7 @@ test("deletion receipts must bind the authenticated subject and complete steps",
   };
   for (const vault of ["purged", "not_applicable"])
     for (const identity of ["deleted", "already_deleted"])
-      for (const sessions of ["revoked", "already_revoked"])
+      for (const sessions of ["revoked", "already_absent"])
         assert.equal(
           api.verifiedTriggerDeletion(
             { ...good, steps: { vault, identity, sessions } },
@@ -208,7 +212,18 @@ test("deletion receipts must bind the authenticated subject and complete steps",
     { ...good, deleted: false },
     { ...good, userId: "trigger:other" },
     { ...good, steps: { vault: "purged", identity: "deleted" } },
-    { ...good, steps: { ...good.steps, sessions: "unknown" } },
+    ...[
+      null,
+      true,
+      false,
+      "unknown",
+      "already_revoked",
+      "absent",
+      "already_absent,revoked",
+      "",
+      {},
+    ].map((sessions) => ({ ...good, steps: { ...good.steps, sessions } })),
+    { ...good, steps: { ...good.steps, sessionError: "partial" } },
     { ...good, steps: { ...good.steps, sessions: ["revoked"] } },
     { ...good, steps: { ...good.steps, vault: "failed" } },
     { ...good, steps: { ...good.steps, identity: "failed" } },

@@ -131,6 +131,15 @@ test("documented Tank failure and malformed success never acknowledge deletion o
       { deleted: true, userId: accountUserId, steps: { vault: "purged", identity: "deleted" } },
     ],
     [502, { detail: { error: "TRIGGER_ISSUER_UNAVAILABLE" } }],
+    [502, { detail: { error: "TRIGGER_SESSION_INVENTORY_UNVERIFIED" } }],
+    [
+      200,
+      {
+        deleted: true,
+        userId: accountUserId,
+        steps: { vault: "purged", identity: "deleted", sessions: "already_revoked" },
+      },
+    ],
     [
       200,
       {
@@ -180,7 +189,7 @@ test("confirmed deletion records subject-bound receipts, retains the deadline an
     Response.json({
       deleted: true,
       userId: accountUserId,
-      steps: { vault: "not_applicable", identity: "already_deleted", sessions: "already_revoked" },
+      steps: { vault: "not_applicable", identity: "already_deleted", sessions: "already_absent" },
     }),
   );
   result = await f.deletion.POST(request("/api/account/delete", "POST", { confirm: "DELETE" }));

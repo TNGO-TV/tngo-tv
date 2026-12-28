@@ -65,7 +65,9 @@ export async function requestTriggerAccountApi(
         authorization: `Bearer ${bearer}`,
         "X-Trigger-App-Key": env.TRIGGER_ACCOUNT_API_APP_KEY!,
         accept: "application/json",
-        ...(operation === "delete-account" ? { "content-type": "application/json" } : {}),
+        ...(operation === "delete-account"
+          ? { "content-type": "application/json", "X-Trigger-Session-Receipt": "subject" }
+          : {}),
       },
       ...(operation === "delete-account" ? { body: JSON.stringify({ confirm: "DELETE" }) } : {}),
       redirect: "manual",
@@ -170,12 +172,13 @@ export function verifiedTriggerDeletion(value: unknown, accountUserId: string) {
     value.deleted !== true ||
     value.userId !== accountUserId ||
     !object(value.steps) ||
+    Object.keys(value.steps).some((key) => !["identity", "vault", "sessions"].includes(key)) ||
     (value.steps.vault !== "purged" && value.steps.vault !== "not_applicable") ||
     (value.steps.identity !== "deleted" && value.steps.identity !== "already_deleted")
   )
     invalid();
   const rawSessions = value.steps.sessions;
-  if (rawSessions !== "revoked" && rawSessions !== "already_revoked") invalid();
+  if (rawSessions !== "revoked" && rawSessions !== "already_absent") invalid();
   return {
     deleted: true as const,
     userId: accountUserId,

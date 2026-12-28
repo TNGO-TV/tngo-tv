@@ -49,6 +49,7 @@ test(
             ),
           });
         if (path === "/v1/trigger/accounts/me") {
+          assert.equal(request.headers.get("x-trigger-session-receipt"), "subject");
           assert.equal(request.headers.get("content-type"), "application/json");
           assert.equal(await request.text(), '{"confirm":"DELETE"}');
           deleted.push(sub);
