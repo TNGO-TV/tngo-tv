@@ -31,7 +31,10 @@ test("production config points at tngo.tv's own database, bucket and images, wit
       database_id: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5",
     },
   ]);
-  assert.deepEqual(out.r2_buckets, [{ binding: "BUCKET", bucket_name: "tngo-tv" }]);
+  assert.deepEqual(out.r2_buckets, [
+    { binding: "BUCKET", bucket_name: "tngo-tv" },
+    { binding: "TNGO_STUDIO_EXPORTS", bucket_name: "tngo-studio" },
+  ]);
   assert.deepEqual(out.images, { binding: "IMAGES" });
   assert.equal(out.routes, undefined);
   assert.deepEqual(out.vars, { TNGO_E2EE_ENABLED: "true" });
@@ -73,4 +76,23 @@ test("production config sends email only from no-reply@tngo.tv", () => {
       }),
     /EMAIL binding/,
   );
+});
+
+test("production isolates Studio exports and rejects ambiguous or cross-environment R2 access", () => {
+  const out = toProductionConfig(built);
+  const [archive, studio] = out.r2_buckets;
+  assert.deepEqual(toProductionConfig(out).r2_buckets, out.r2_buckets);
+  assert.deepEqual(built.r2_buckets, [{ binding: "BUCKET", bucket_name: "site-creator-r2" }]);
+  assert.throws(() => assertProduction({ ...out, r2_buckets: [archive] }), /R2/);
+  for (const r2_buckets of [
+    [archive, studio, studio],
+    [archive, archive, studio],
+    [archive, { ...studio, bucket_name: "tngo-tv" }],
+    [archive, { ...studio, bucket_name: "tngo-studio-test" }],
+    [archive, { ...studio, preview_bucket_name: "tngo-studio-test" }],
+    [archive, studio, { binding: "EXTRA", bucket_name: "tngo-studio" }],
+  ]) {
+    assert.throws(() => assertProduction({ ...out, r2_buckets }), /R2/);
+    assert.throws(() => toProductionConfig({ ...built, r2_buckets }), /R2/);
+  }
 });

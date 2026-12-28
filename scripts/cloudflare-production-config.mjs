@@ -4,6 +4,7 @@
 //
 // Usage: node scripts/cloudflare-production-config.mjs dist
 import { readFile, readdir, writeFile } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 
 export const PRODUCTION = Object.freeze({
@@ -14,6 +15,7 @@ export const PRODUCTION = Object.freeze({
     database_id: "1a8c5a4d-d405-4d0f-a3f4-4a1d48318bb5",
   },
   r2: { binding: "BUCKET", bucket_name: "tngo-tv" },
+  studioExports: { binding: "TNGO_STUDIO_EXPORTS", bucket_name: "tngo-studio" },
   // Cloudflare Email Sending (owner, 8 Dec 2026). Only the site's own sender may use it.
   email: { name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] },
   // The first encrypted chat's relay. Unused, but its migration is part of the Worker's history.
@@ -55,6 +57,8 @@ export function toProductionConfig(config) {
   );
   if (!out.r2_buckets.some((b) => b.binding === "BUCKET"))
     out.r2_buckets.push({ ...PRODUCTION.r2 });
+  if (!out.r2_buckets.some((b) => b.binding === PRODUCTION.studioExports.binding))
+    out.r2_buckets.push({ ...PRODUCTION.studioExports });
   const vars = { ...(out.vars ?? {}), TNGO_E2EE_ENABLED: "true" };
   out.vars = vars;
   const doBindings = (out.durable_objects?.bindings ?? []).filter(
@@ -114,11 +118,8 @@ export function assertProduction(config) {
   const db = (config.d1_databases ?? []).find((d) => d.binding === "DB");
   if (db?.database_id !== PRODUCTION.d1.database_id)
     throw new Error("DB must be the production database");
-  if (
-    (config.r2_buckets ?? []).find((b) => b.binding === "BUCKET")?.bucket_name !==
-    PRODUCTION.r2.bucket_name
-  )
-    throw new Error("BUCKET must be the production bucket");
+  if (!isDeepStrictEqual(config.r2_buckets, [PRODUCTION.r2, PRODUCTION.studioExports]))
+    throw new Error("R2 must contain only the production archive and Studio exports");
 }
 
 async function findConfigs(dir) {
