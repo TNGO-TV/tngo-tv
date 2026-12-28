@@ -55,7 +55,7 @@ test(
           return Response.json({
             deleted: true,
             userId: "trigger:" + sub,
-            steps: { vault: "purged", identity: "deleted" },
+            steps: { vault: "purged", identity: "deleted", sessions: "revoked" },
           });
         }
         const id = path.split("/").at(-1);
@@ -152,7 +152,7 @@ test(
       (
         await db
           .prepare(
-            "SELECT account_user_id FROM account_erasure_acknowledgements WHERE account_user_id=?",
+            "SELECT account_user_id FROM account_erasure_acknowledgements WHERE account_user_id=? AND sessions_status='revoked'",
           )
           .bind("trigger:account_member")
           .first()
