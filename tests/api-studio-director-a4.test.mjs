@@ -99,6 +99,48 @@ test("02/W09: identical replay repairs missing or older projection while preserv
       }),
     );
 
+  // Simulate losing the response after a committed write, on both the old and
+  // batched paths. The accepted identity must never become available for reuse.
+  const rawPrepare = f.db.prepare.bind(f.db);
+  const rawBatch = f.db.batch.bind(f.db);
+  const lost = {
+    ...body1,
+    eventId: "lost_w09",
+    positionSeconds: 10,
+    occurredAt: new Date(Date.now() - 30000).toISOString(),
+  };
+  try {
+    f.db.prepare = (sql) => {
+      const statement = rawPrepare(sql);
+      if (!/INSERT INTO playback_progress\s/.test(sql)) return statement;
+      return {
+        bind(...args) {
+          const bound = statement.bind(...args);
+          const run = bound.run.bind(bound);
+          bound.run = async () => {
+            await run();
+            throw Error("projection reply lost");
+          };
+          return bound;
+        },
+      };
+    };
+    f.db.batch = async (statements) => {
+      const restored = statements.map((stmt) => rawPrepare(stmt.sql).bind(...stmt.args));
+      await rawBatch(restored);
+      throw Error("projection reply lost");
+    };
+    await assert.rejects(put(lost), /projection reply lost/);
+  } finally {
+    f.db.prepare = rawPrepare;
+    f.db.batch = rawBatch;
+  }
+  assert.equal(
+    f.raw.prepare("SELECT count(*) n FROM playback_progress_events WHERE id=?").get(lost.eventId).n,
+    1,
+  );
+  assert.equal((await put({ ...lost, positionSeconds: 11 })).status, 409);
+  assert.equal((await put(lost)).status, 204);
   // First commit succeeds and creates both event receipt and projection.
   assert.equal((await put(body1)).status, 204);
   assert.equal(
