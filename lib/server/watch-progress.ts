@@ -87,7 +87,8 @@ async function readWatchSession(
       .bind(viewer, session)
       .first<WatchSessionRow>();
     return { row: row ?? null, hasEventColumns: true };
-  } catch {
+  } catch (error) {
+    if (!/no such column:\s*last_(?:event_id|occurred_at)/i.test(String(error))) throw error;
     const row = await db
       .prepare(
         "SELECT film_id,started_at,last_beat_at,credited_ms FROM watch_time_sessions WHERE viewer_hash=? AND session_id=?",
@@ -127,10 +128,6 @@ export async function saveWatchProgress(
   const duration = film.durationMs ?? reportedDuration;
   if (position > duration + 1000) throw new SocialError("INVALID_PROGRESS");
   const db = getD1();
-  if (watchTime) {
-    const { row } = await readWatchSession(db, viewer, watchTime.session);
-    if (row && row.film_id !== filmId) throw new SocialError("INVALID_PROGRESS");
-  }
   const window = Math.floor(now / 60000);
   const allowed = await db
     .prepare(
@@ -140,79 +137,49 @@ export async function saveWatchProgress(
     .first();
   if (!allowed) throw new SocialError("RATE_LIMITED", 429);
   const normalizedOccurredAt = new Date(at).toISOString();
-  await db
-    .prepare(
-      "INSERT INTO watch_film_progress(viewer_hash,film_id,position_ms,duration_ms,occurred_at) VALUES(?,?,?,?,?) ON CONFLICT(viewer_hash,film_id) DO UPDATE SET position_ms=excluded.position_ms,duration_ms=excluded.duration_ms,occurred_at=excluded.occurred_at WHERE excluded.occurred_at>watch_film_progress.occurred_at",
-    )
-    .bind(viewer, filmId, Math.min(position, duration), duration, normalizedOccurredAt)
-    .run();
-  if (!watchTime) return { ok: true };
-  const credited = await creditWatchTime(
-    viewer,
-    filmId,
-    watchTime.session,
-    watchTime.reported,
-    now,
-    {
-      eventId,
-      occurredAt: normalizedOccurredAt,
-    },
-  );
-  return credited === null ? { ok: true } : { ok: true, creditedMs: credited };
-}
 
-/**
- * Credits watch time reported by the player. The browser says how long media played since its
- * previous heartbeat; the server credits no more than the wall-clock time since this session's
- * previous heartbeat, caps cumulative session credit at elapsed wall-clock time plus a single
- * jitter allowance, rejects duplicate/late events, and never credits more than one minute per beat.
- * The first heartbeat of a session only opens it. Returns null when no watch-time report is carried.
- */
-export async function creditWatchTime(
-  viewer: string,
-  filmId: string,
-  session: unknown,
-  watchedMs: unknown,
-  now = Date.now(),
-  meta?: { eventId?: string | null; occurredAt?: string | null },
-): Promise<number | null> {
-  const parsed = parseWatchTimeInput(session, watchedMs);
-  if (!parsed) return null;
-  const eventId = parseEventId(meta?.eventId);
-  const occurredAt =
-    typeof meta?.occurredAt === "string" && Number.isFinite(Date.parse(meta.occurredAt))
-      ? new Date(Date.parse(meta.occurredAt)).toISOString()
-      : null;
-  const db = getD1(),
-    at = new Date(now).toISOString();
-  const initial = await readWatchSession(db, viewer, parsed.session);
-  if (!initial.row) {
-    const opened = initial.hasEventColumns
-      ? await db
+  const projection = db
+    .prepare(
+      `INSERT INTO watch_film_progress(viewer_hash,film_id,position_ms,duration_ms,occurred_at) SELECT ?,?,?,?,? WHERE ${watchTime ? "changes()>0" : "1"} ON CONFLICT(viewer_hash,film_id) DO UPDATE SET position_ms=excluded.position_ms,duration_ms=excluded.duration_ms,occurred_at=excluded.occurred_at WHERE excluded.occurred_at>watch_film_progress.occurred_at`,
+    )
+    .bind(viewer, filmId, Math.min(position, duration), duration, normalizedOccurredAt);
+  if (!watchTime) {
+    await projection.run();
+    return { ok: true };
+  }
+  const { session, reported } = watchTime;
+  const atServer = new Date(now).toISOString();
+  // Commit a resume point only when this beat owns the interval. Both statements
+  // roll back together, including on a failed projection or lost write.
+  const commit = async (statement: D1PreparedStatement, credit: number) => {
+    const [result] = await db.batch([statement, projection]);
+    return { ok: true, creditedMs: wroteRow(result) ? credit : 0 };
+  };
+  const { row, hasEventColumns } = await readWatchSession(db, viewer, session);
+  if (!row) {
+    const opened = hasEventColumns
+      ? db
           .prepare(
             "INSERT OR IGNORE INTO watch_time_sessions(viewer_hash,session_id,film_id,started_at,last_beat_at,credited_ms,last_event_id,last_occurred_at) VALUES(?,?,?,?,?,0,?,?)",
           )
-          .bind(viewer, parsed.session, filmId, at, at, eventId, occurredAt ?? at)
-          .run()
-      : await db
+          .bind(viewer, session, filmId, atServer, atServer, eventId, normalizedOccurredAt)
+      : db
           .prepare(
             "INSERT OR IGNORE INTO watch_time_sessions(viewer_hash,session_id,film_id,started_at,last_beat_at,credited_ms) VALUES(?,?,?,?,?,0)",
           )
-          .bind(viewer, parsed.session, filmId, at, at)
-          .run();
-    if (wroteRow(opened)) return 0;
+          .bind(viewer, session, filmId, atServer, atServer);
+    return commit(opened, 0);
   }
-  const { row, hasEventColumns } = await readWatchSession(db, viewer, parsed.session);
-  if (!row || row.film_id !== filmId) throw new SocialError("INVALID_PROGRESS");
-  // Monotonic event identity and client timestamp: duplicate or late events credit 0.
-  if (hasEventColumns) {
-    if (eventId && row.last_event_id && row.last_event_id === eventId) return 0;
-    if (occurredAt && row.last_occurred_at && occurredAt <= row.last_occurred_at) return 0;
-  }
+  if (row.film_id !== filmId) throw new SocialError("INVALID_PROGRESS");
+  if (
+    (eventId && row.last_event_id === eventId) ||
+    (row.last_occurred_at && normalizedOccurredAt <= row.last_occurred_at)
+  )
+    return { ok: true, creditedMs: 0 };
   const last = Date.parse(row.last_beat_at);
   const started = Date.parse(row.started_at);
   const elapsed = Number.isFinite(last) ? Math.max(0, now - last) : 0;
-  if (elapsed <= 0) return 0;
+  if (elapsed <= 0) return { ok: true, creditedMs: 0 };
   const sessionElapsed = Number.isFinite(started) ? Math.max(0, now - started) : elapsed;
   // Grant jitter allowance at most once across the lifetime of the session.
   const sessionRemaining = Math.max(
@@ -220,34 +187,46 @@ export async function creditWatchTime(
     sessionElapsed + HEARTBEAT_SLACK_MS - Number(row.credited_ms ?? 0),
   );
   const credit = Math.min(
-    parsed.reported,
+    reported,
     elapsed + HEARTBEAT_SLACK_MS,
     sessionRemaining,
     HEARTBEAT_MAX_MS,
   );
-  // Compare-and-set on last_beat_at (and last_occurred_at when tracked): two concurrent beats cannot both claim the same interval.
-  const updated = hasEventColumns
-    ? await db
+
+  // Older databases have no per-session event columns. Use the durable viewer/film
+  // watermark in the same transaction to exclude repeated and out-of-order beats.
+  const update = hasEventColumns
+    ? db
         .prepare(
-          "UPDATE watch_time_sessions SET last_beat_at=?,credited_ms=credited_ms+?,last_event_id=COALESCE(?,last_event_id),last_occurred_at=COALESCE(?,last_occurred_at) WHERE viewer_hash=? AND session_id=? AND last_beat_at=? AND (? IS NULL OR last_occurred_at IS NULL OR ?>last_occurred_at)",
+          "UPDATE watch_time_sessions SET last_beat_at=?,credited_ms=credited_ms+?,last_event_id=COALESCE(?,last_event_id),last_occurred_at=? WHERE viewer_hash=? AND session_id=? AND film_id=? AND last_beat_at=? AND (last_occurred_at IS NULL OR ?>last_occurred_at)",
         )
         .bind(
-          at,
+          atServer,
           credit,
           eventId,
-          occurredAt,
+          normalizedOccurredAt,
           viewer,
-          parsed.session,
+          session,
+          filmId,
           row.last_beat_at,
-          occurredAt,
-          occurredAt,
+          normalizedOccurredAt,
         )
-        .run()
-    : await db
+    : db
         .prepare(
-          "UPDATE watch_time_sessions SET last_beat_at=?,credited_ms=credited_ms+? WHERE viewer_hash=? AND session_id=? AND last_beat_at=?",
+          `UPDATE watch_time_sessions SET last_beat_at=?,credited_ms=credited_ms+?
+ WHERE viewer_hash=? AND session_id=? AND film_id=? AND last_beat_at=?
+ AND NOT EXISTS (SELECT 1 FROM watch_film_progress WHERE viewer_hash=? AND film_id=? AND occurred_at>=?)`,
         )
-        .bind(at, credit, viewer, parsed.session, row.last_beat_at)
-        .run();
-  return wroteRow(updated) ? credit : 0;
+        .bind(
+          atServer,
+          credit,
+          viewer,
+          session,
+          filmId,
+          row.last_beat_at,
+          viewer,
+          filmId,
+          normalizedOccurredAt,
+        );
+  return commit(update, credit);
 }

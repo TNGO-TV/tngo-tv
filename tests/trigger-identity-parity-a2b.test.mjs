@@ -681,6 +681,21 @@ test("02/W37: Repeating a pending Trigger channel invitation supersedes prior pe
     .run();
 
   const rawToken = decodeURIComponent(secondABody.acceptancePath.split("#invite=")[1]);
+  const originalBatch = f.db.batch.bind(f.db);
+  const ready = Promise.withResolvers();
+  const resume = Promise.withResolvers();
+  f.db.batch = async (statements) => {
+    f.db.batch = originalBatch;
+    ready.resolve();
+    await resume.promise;
+    return originalBatch(statements);
+  };
+  const racingInvite = invite("trigger:invitee_alpha", "ticket:a-3");
+  assert.equal(
+    await Promise.race([ready.promise.then(() => true), racingInvite.then(() => false)]),
+    true,
+    "replacement must reach the batch before acceptance",
+  );
   const accepted = await context.withCustomerContext(
     {
       user: {
@@ -705,6 +720,25 @@ test("02/W37: Repeating a pending Trigger channel invitation supersedes prior pe
   );
   assert.equal(accepted.status, 201, await accepted.clone().text());
 
+  resume.resolve();
+  const replacement = await racingInvite;
+  assert.equal(replacement.status, 409, "membership accepted before replacement batch");
+  assert.equal(
+    f.raw
+      .prepare(
+        "SELECT count(*) n FROM channel_memberships WHERE account_user_id='trigger:invitee_alpha' AND status='active'",
+      )
+      .get().n,
+    1,
+  );
+  assert.equal(
+    f.raw
+      .prepare(
+        "SELECT count(*) n FROM account_identity_bindings WHERE evidence_reference='ticket:a-3'",
+      )
+      .get().n,
+    0,
+  );
   const remainingPendingAlpha = f.raw
     .prepare(
       `SELECT COUNT(*) AS n FROM channel_invitations ci

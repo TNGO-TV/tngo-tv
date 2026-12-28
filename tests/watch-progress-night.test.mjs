@@ -25,7 +25,26 @@ async function setup() {
       return { meta: { changes: Number(raw.prepare(this.sql).run(...this.args).changes) } };
     }
   }
-  const db = { prepare: (sql) => new Statement(sql) },
+  let tail = Promise.resolve();
+  const db = {
+      prepare: (sql) => new Statement(sql),
+      batch(statements) {
+        const task = tail.then(async () => {
+          raw.exec("BEGIN");
+          try {
+            const results = [];
+            for (const stmt of statements) results.push(await stmt.run());
+            raw.exec("COMMIT");
+            return results;
+          } catch (err) {
+            raw.exec("ROLLBACK");
+            throw err;
+          }
+        });
+        tail = task.catch(() => {});
+        return task;
+      },
+    },
     domain = await load("lib/domain/social.ts");
   const films = new Map([
     ["film", { id: "film", title: "", shortForm: false, durationMs: 100000 }],
@@ -189,4 +208,56 @@ test("Progress HTTP uses the trusted viewer, enforces browser origin and rejects
   } finally {
     f.raw.close();
   }
+});
+
+test("W34: 0254 retries, stale beats and lost writes preserve one interval and its resume", async (t) => {
+  const f = await setup();
+  t.after(() => f.raw.close());
+  let now = Date.parse("2026-12-06T12:00:00Z");
+  t.mock.method(Date, "now", () => now);
+  const start = now;
+  const beat = (offset, position) =>
+    f.service.saveWatchProgress("a", "film", {
+      ...progress(position),
+      occurredAt: new Date(start + offset).toISOString(),
+      session: "session_aaaaaaaaaaaaaaaa",
+      watchedMs: 15000,
+      eventId: "beat_" + offset,
+    });
+  await beat(0, 0);
+  now += 15000;
+  await beat(15000, 15000);
+  now += 2000;
+  assert.equal((await beat(15000, 15000)).creditedMs, 0);
+  now = start + 30000;
+  await Promise.all([beat(30000, 30000), beat(30000, 30000)]);
+  now += 2000;
+  assert.equal((await beat(20000, 20000)).creditedMs, 0);
+  assert.equal(
+    f.raw.prepare("SELECT credited_ms FROM watch_time_sessions").get().credited_ms,
+    30000,
+  );
+  assert.equal((await f.service.readWatchProgress("a", "film")).positionMs, 30000);
+});
+test("W34: credit failure rolls back resume and the same heartbeat can retry", async (t) => {
+  const f = await setup();
+  t.after(() => f.raw.close());
+  let now = Date.parse("2026-12-06T12:00:00Z");
+  t.mock.method(Date, "now", () => now);
+  const beat = (position) =>
+    f.service.saveWatchProgress("a", "film", {
+      ...progress(position),
+      session: "session_aaaaaaaaaaaaaaaa",
+      watchedMs: 15000,
+    });
+  await beat(5000);
+  now += 15000;
+  f.raw.exec(
+    "CREATE TEMP TRIGGER stop_update BEFORE UPDATE ON watch_time_sessions BEGIN SELECT RAISE(ABORT,'fixture failure'); END",
+  );
+  await assert.rejects(beat(20000), /fixture failure/);
+  assert.equal((await f.service.readWatchProgress("a", "film")).positionMs, 5000);
+  f.raw.exec("DROP TRIGGER stop_update");
+  assert.equal((await beat(20000)).creditedMs, 15000);
+  assert.equal((await f.service.readWatchProgress("a", "film")).positionMs, 20000);
 });
