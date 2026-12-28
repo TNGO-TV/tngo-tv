@@ -231,3 +231,56 @@ test("W32: lost batch response never abandons a promoted object", async (t) => {
   assert.ok(bytes.has(row.object_key));
   assert.deepEqual(removed, []);
 });
+
+test("W32: an application without files never requires the upload manifest", async (t) => {
+  const f = await d1Fixture(t);
+  const db = {
+    ...f.db,
+    prepare(sql) {
+      if (/academy_application_uploads/i.test(sql))
+        throw Error("no such table: academy_application_uploads");
+      return f.db.prepare(sql);
+    },
+  };
+  const notices = [];
+  const service = await loadD1Module("lib/server/academy-instructor-applications.ts", {
+    ...f.deps,
+    getD1: () => db,
+    parseInstructorApplication: () => ({
+      name: "Fixture",
+      email: "member@example.invalid",
+      phone: "+12025550123",
+    }),
+    academyLeadRateLimit: async () => {},
+    vaultExecutiveContact: async () => ({
+      vaulted: true,
+      termsVersion: "2026-12-20",
+      consentedAt: "2026-01-01",
+    }),
+    env: { BUCKET: { put: async () => assert.fail("unexpected storage write") } },
+    notifyAcademyLead: async (id) => notices.push(id),
+    sha256Hex: f.sha256Hex,
+  });
+  const input = { commsTermsAccepted: true, commsTermsVersion: "2026-12-20" };
+  const submitted = await service.createInstructorApplication(input, [], "trigger:fixture");
+  assert.equal(submitted.status, "submitted");
+  assert.deepEqual(notices, [submitted.leadId]);
+  assert.equal(
+    f.raw
+      .prepare("SELECT attachments_json FROM academy_instructor_applications_d1 WHERE lead_id=?")
+      .get(submitted.leadId).attachments_json,
+    "[]",
+  );
+  const file = new File(["%PDF-", new Uint8Array(1019)], "doc.pdf", { type: "application/pdf" });
+  await assert.rejects(
+    service.createInstructorApplication(input, [file], "trigger:fixture"),
+    /no such table: academy_application_uploads/,
+  );
+  assert.deepEqual(notices, [submitted.leadId]);
+  assert.equal(
+    f.raw
+      .prepare("SELECT count(*) n FROM course_leads WHERE account_user_id='trigger:fixture'")
+      .get().n,
+    1,
+  );
+});
