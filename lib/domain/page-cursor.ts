@@ -4,6 +4,7 @@ export function readPageCursor(
   value: string | null | undefined,
   scope: string,
   invalid: () => never,
+  legacyScope?: string,
 ): PageCursor | null {
   if (!value) return null;
   try {
@@ -19,7 +20,7 @@ export function readPageCursor(
       !Array.isArray(body) ||
       body.length !== 4 ||
       body[0] !== 1 ||
-      body[1] !== scope ||
+      (body[1] !== scope && (legacyScope === undefined || body[1] !== legacyScope)) ||
       !Array.isArray(body[2]) ||
       body[2].length !== 2 ||
       body[3] !== "keyset" ||

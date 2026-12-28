@@ -260,10 +260,19 @@ export async function POST(request: Request) {
                token_sha256, status, expires_at, invited_by,
                accepted_by, accepted_at, revoked_by, revoked_at,
                version, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, NULL, NULL, NULL, NULL, 1, ?, ?)
+            -- Acceptance can win after the preliminary membership read. A null
+            -- primary key aborts this entire replacement batch in that case.
+            VALUES (CASE WHEN NOT EXISTS (
+              SELECT 1 FROM channel_memberships
+              WHERE organization_id=? AND channel_id=? AND account_user_id=?
+                AND status IN ('invited','active','suspended')
+            ) THEN ? END, ?, ?, ?, ?, ?, 'pending', ?, ?, NULL, NULL, NULL, NULL, 1, ?, ?)
           `,
           )
           .bind(
+            auth.organizationId,
+            channel.id,
+            intendedAccount,
             invitationId,
             auth.organizationId,
             channel.id,

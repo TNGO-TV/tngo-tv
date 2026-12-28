@@ -82,14 +82,16 @@ export async function PUT(request: Request) {
     }),
   );
 
-  const upsertProjection = () =>
-    db
-      .prepare(
-        `
+  // An identical replay can repair an absent projection. A conflicting event can never project.
+  const projection = db
+    .prepare(
+      `
       INSERT INTO playback_progress
         (id, user_email, account_user_id, episode_id, position_ms, duration_ms, completed,
          last_event_id, occurred_at, updated_at)
-      VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, ?)
+      SELECT ?, '', ?, ?, ?, ?, ?, ?, ?, ?
+      WHERE EXISTS (SELECT 1 FROM playback_progress_events
+        WHERE id=? AND account_user_id=? AND episode_id=? AND payload_sha256=?)
       ON CONFLICT(account_user_id, episode_id) WHERE account_user_id IS NOT NULL DO UPDATE SET
         position_ms = excluded.position_ms,
         duration_ms = excluded.duration_ms,
@@ -115,20 +117,24 @@ export async function PUT(request: Request) {
            )
          )
     `,
-      )
-      .bind(
-        `progress_${crypto.randomUUID()}`,
-        auth.principal.accountUserId,
-        episodeId,
-        positionMs,
-        durationMs,
-        payload.completed ? 1 : 0,
-        eventId,
-        normalizedOccurredAt,
-        now,
-      );
+    )
+    .bind(
+      `progress_${crypto.randomUUID()}`,
+      auth.principal.accountUserId,
+      episodeId,
+      positionMs,
+      durationMs,
+      payload.completed ? 1 : 0,
+      eventId,
+      normalizedOccurredAt,
+      now,
+      eventId,
+      auth.principal.accountUserId,
+      episodeId,
+      payloadSha256,
+    );
 
-  const receipt = await db
+  const record = db
     .prepare(
       `
       INSERT OR IGNORE INTO playback_progress_events
@@ -143,8 +149,9 @@ export async function PUT(request: Request) {
       payloadSha256,
       normalizedOccurredAt,
       now,
-    )
-    .run();
+    );
+  // A lost commit response must not release an accepted event ID for reuse.
+  const [receipt] = await db.batch([record, projection]);
   if (Number(receipt.meta.changes ?? 0) === 0) {
     const existing = await db
       .prepare(
@@ -158,8 +165,6 @@ export async function PUT(request: Request) {
       .bind(eventId, auth.principal.accountUserId)
       .first<{ payloadSha256: string }>();
     if (existing?.payloadSha256 === payloadSha256) {
-      // An identical replay repairs an absent or older projection without regressing newer state.
-      await upsertProjection().run();
       return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
     }
     return apiError(
@@ -167,16 +172,6 @@ export async function PUT(request: Request) {
       "That progress event identifier has already been used with different data.",
       409,
     );
-  }
-
-  try {
-    await upsertProjection().run();
-  } catch (reason) {
-    await db
-      .prepare("DELETE FROM playback_progress_events WHERE id = ? AND account_user_id = ?")
-      .bind(eventId, auth.principal.accountUserId)
-      .run();
-    throw reason;
   }
 
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
