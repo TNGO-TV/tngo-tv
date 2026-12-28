@@ -10,12 +10,20 @@ import { storyEditDeps } from "./support/story-edit-deps.mjs";
 async function setup() {
   const f = await socialFixture();
   const db = f.db;
+  for (const file of [
+    "0103_member_accounts",
+    "0105_account_profile_preferences",
+    "0106_account_social_preferences",
+  ])
+    f.raw.exec(await readFile("drizzle/" + file + ".sql", "utf8"));
+  const prefs = await load("lib/server/account-preferences.ts");
   const service = await load("lib/server/social-community.ts", {
+    ...prefs,
     ...f.domain,
     ...f.service,
     getD1: () => db,
   });
-  return { ...f, community: service, db };
+  return { ...f, community: service, db, prefs };
 }
 test("Threaded comments enforce parent target, author ownership and bidirectional blocks", async () => {
   const f = await setup();
@@ -411,6 +419,7 @@ test("Story reactions notify enabled owners at the Story destination, respecting
     await f.community.saveSocialSettings(a.id, {
       privacy: "public",
       comments: "everyone",
+      expectedRevision: (await f.prefs.readAccountPreferences(f.db, "account-0")).revision,
       notifications: { ...disabled, flip: true },
     });
     await react("flip", false);

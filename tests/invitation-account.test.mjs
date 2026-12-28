@@ -58,8 +58,10 @@ async function fixture() {
     async batch(statements) {
       raw.exec("BEGIN");
       try {
-        for (const s of statements) await s.run();
+        const results = [];
+        for (const s of statements) results.push({ meta: await s.run() });
         raw.exec("COMMIT");
+        return results;
       } catch (e) {
         raw.exec("ROLLBACK");
         throw e;
@@ -412,6 +414,8 @@ test("comment privacy and Social notification choices are preserved and updated 
   await f.preferences.saveAccountPreferences(f.db, user.accountUserId, {
     privacy: "private",
     comments: "everyone",
+    expectedRevision: (await f.preferences.readAccountPreferences(f.db, user.accountUserId))
+      .revision,
     notifications: { ...notifications, comment: true, hit: true, flip: true },
   });
   stored = JSON.parse(

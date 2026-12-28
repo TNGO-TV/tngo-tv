@@ -12,7 +12,6 @@ const origin = "https://tngo.tv";
 async function fixture({ invalid = null } = {}) {
   const raw = new DatabaseSync(":memory:");
   raw.exec(`PRAGMA foreign_keys=ON;
-    CREATE TABLE account_deletions(account_user_id TEXT PRIMARY KEY);
     CREATE TABLE official_channel_media(id TEXT PRIMARY KEY); INSERT INTO official_channel_media VALUES('published');
     CREATE TABLE channels(id TEXT,slug TEXT,channel_type TEXT,name TEXT,organization_id TEXT);
     CREATE TABLE channel_memberships(channel_id TEXT,organization_id TEXT,account_user_id TEXT,status TEXT,role TEXT);
@@ -23,6 +22,9 @@ async function fixture({ invalid = null } = {}) {
     "0076_watch_film_actions",
     "0081_social_phase1",
     "0083_social_stories_comments_settings",
+    "0103_member_accounts",
+    "0105_account_profile_preferences",
+    "0106_account_social_preferences",
     "0166_social_story_edit",
   ]) {
     raw.exec(await readFile(new URL("../drizzle/" + migration + ".sql", import.meta.url), "utf8"));
@@ -56,7 +58,7 @@ async function fixture({ invalid = null } = {}) {
                 assert.match(args[0], /^trigger:user_(first|second)$/);
                 assert.match(args[1], /^deleted_[a-f0-9]{64}$/);
               } else queries.push(sql);
-              return raw.prepare(sql).run(...args);
+              return { meta: raw.prepare(sql).run(...args) };
             },
           };
         },
@@ -109,6 +111,7 @@ async function fixture({ invalid = null } = {}) {
     ...providerBoundary,
   });
   const community = await load("lib/server/social-community.ts", {
+    ...(await load("lib/server/account-preferences.ts")),
     ...social,
     ...http,
     ...domain,
@@ -485,6 +488,7 @@ test("Social B settings and notification receipts use the verified account acros
     const first = await (await f.send("/api/social/settings")).json();
     const second = await (await f.send("/api/social/settings", { user: "second" })).json();
     assert.equal(first.privacy, "followers");
+    assert.match(first.revision, /^[a-f0-9]{24}$/);
     assert.equal(first.settings.comments, "followers");
     assert.equal(first.settings.notifications.hit, false);
     assert.equal(second.privacy, "public");
