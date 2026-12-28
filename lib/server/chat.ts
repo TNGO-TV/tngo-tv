@@ -291,7 +291,7 @@ async function ownDevices(profile: string): Promise<OwnDevice[]> {
 
 const SYNC_DEFAULT_LIMIT = 100;
 const SYNC_MAX_LIMIT = 100;
-const SYNC_CONCURRENCY = 8;
+const SYNC_CONCURRENCY = 4;
 const SYNC_DEFAULT_MAX_BYTES = 1_500_000;
 const SYNC_MIN_BYTES = 64 * 1024;
 const SYNC_MAX_BYTES = 2 * 1024 * 1024;
@@ -303,6 +303,30 @@ function parseSyncCursor(raw: unknown): SyncCursor | null {
   if (typeof raw !== "object" || Array.isArray(raw)) throw new SocialError("CHAT_INVALID");
   const obj = raw as Record<string, unknown>;
   return { joinedAt: whole(obj.joinedAt), chatId: opaqueId(obj.chatId) };
+}
+
+const wireBytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength;
+
+// Never split an encrypted entry. Catch up the earlier generation before the current one.
+function fitPrefix(view: ChatView, budget: number) {
+  const logs = view.previous ? [view.previous, view.log] : [view.log];
+  const batches = logs.map((log) => log.entries);
+  for (const log of logs) log.entries = [];
+  let left = budget - wireBytes(view) - 2;
+  if (left < 0) return false;
+  for (const [index, log] of logs.entries()) {
+    const entries = batches[index];
+    for (const entry of entries) {
+      left -= wireBytes(entry) + (log.entries.length ? 1 : 0);
+      if (left < 0) {
+        log.more = true;
+        return log.entries.length > 0;
+      }
+      log.entries.push(entry);
+    }
+    if (log.more) return true;
+  }
+  return true;
 }
 
 /** Everything a device needs to catch up, paginated cleanly with bounded work and byte caps. */
@@ -329,22 +353,39 @@ async function sync(profile: string, device: string, payload: Payload, logs: Cha
     .prepare("UPDATE chat_devices SET seen_at=? WHERE id=? AND seen_at<?")
     .bind(at, device, at - 60 * 60 * 1000)
     .run();
-  const membershipRows = cursor
-    ? await db
-        .prepare(
-          `SELECT chat_id, joined_at FROM chat_members
+  // A focused retry uses the identical membership checks. Never infer removal from
+  // an omission in a moving index or from a log transport error.
+  const v2 = payload.version === 2;
+  let focus: string[] | undefined;
+  if (payload.focus !== undefined) {
+    if (!v2 || !Array.isArray(payload.focus) || !payload.focus.length || payload.focus.length > 20)
+      throw new SocialError("CHAT_INVALID");
+    focus = Array.from(new Set(payload.focus.map((id) => opaqueId(id))))
+      .sort()
+      .reverse();
+  }
+  const membershipRows = focus
+    ? {
+        results: focus
+          .filter((id) => !cursor || id < cursor.chatId)
+          .map((chat_id) => ({ chat_id, joined_at: 0 })),
+      }
+    : cursor
+      ? await db
+          .prepare(
+            `SELECT chat_id, joined_at FROM chat_members
            WHERE profile_id=? AND (joined_at < ? OR (joined_at = ? AND chat_id < ?))
            ORDER BY joined_at DESC, chat_id DESC LIMIT ?`,
-        )
-        .bind(profile, cursor.joinedAt, cursor.joinedAt, cursor.chatId, limit + 1)
-        .all<{ chat_id: string; joined_at: number }>()
-    : await db
-        .prepare(
-          `SELECT chat_id, joined_at FROM chat_members
+          )
+          .bind(profile, cursor.joinedAt, cursor.joinedAt, cursor.chatId, limit + 1)
+          .all<{ chat_id: string; joined_at: number }>()
+      : await db
+          .prepare(
+            `SELECT chat_id, joined_at FROM chat_members
            WHERE profile_id=? ORDER BY joined_at DESC, chat_id DESC LIMIT ?`,
-        )
-        .bind(profile, limit + 1)
-        .all<{ chat_id: string; joined_at: number }>();
+          )
+          .bind(profile, limit + 1)
+          .all<{ chat_id: string; joined_at: number }>();
 
   const fetched = membershipRows.results ?? [];
   const hasMoreRows = fetched.length > limit;
@@ -352,7 +393,23 @@ async function sync(profile: string, device: string, payload: Payload, logs: Cha
 
   const chats: ChatView[] = [];
   const closed: string[] = [];
-  let bytesUsed = 0;
+  const unavailable: string[] = [];
+  const common = {
+    version: 2,
+    devices: await ownDevices(profile),
+    packages: await packagesLeft(device),
+  };
+  // Reserve the entire envelope including a maximal ASCII cursor and array separators.
+  let bytesUsed = wireBytes({
+    ...common,
+    chats,
+    closed,
+    unavailable,
+    hasMore: false,
+    snapshotComplete: false,
+    nextCursor: { joinedAt: Number.MAX_SAFE_INTEGER, chatId: "x".repeat(200) },
+  });
+  if (bytesUsed >= maxBytes) throw new SocialError("CHAT_SYNC_TOO_LARGE", 413);
   let lastCursor: SyncCursor | null = null;
   let truncatedByBytes = false;
 
@@ -362,23 +419,28 @@ async function sync(profile: string, device: string, payload: Payload, logs: Cha
       chunk.map(async (row) => {
         try {
           const chat = await chatDetails(profile, row.chat_id);
-          const after = places.get(chat.id + "." + chat.generation) ?? null;
-          const log = await ask<ChatLogView>(logs, chat, { action: "read", device, after });
-          // A device still on the encryption before this one first reads what is
-          // left there, so moving a chat to a newer standard loses nothing.
-          const before = places.get(chat.id + "." + (chat.generation - 1));
-          const previous =
-            before === undefined
-              ? null
-              : await ask<ChatLogView>(
-                  logs,
-                  { id: chat.id, generation: chat.generation - 1 },
-                  { action: "read", device, after: before },
-                );
-          return { row, view: { ...chat, log, previous } as ChatView, denied: false };
+          try {
+            const after = places.get(chat.id + "." + chat.generation) ?? null;
+            const log = await ask<ChatLogView>(logs, chat, { action: "read", device, after });
+            // A device still on the encryption before this one first reads what is
+            // left there, so moving a chat to a newer standard loses nothing.
+            const before = places.get(chat.id + "." + (chat.generation - 1));
+            const previous =
+              before === undefined
+                ? null
+                : await ask<ChatLogView>(
+                    logs,
+                    { id: chat.id, generation: chat.generation - 1 },
+                    { action: "read", device, after: before },
+                  );
+            return { row, view: { ...chat, log, previous } as ChatView, denied: false };
+          } catch (error) {
+            if (!v2) throw error;
+            return { row, view: null, denied: false };
+          }
         } catch (error) {
           // One chat being closed to us must not hold up the others.
-          if (error instanceof SocialError && [403, 404].includes(error.status)) {
+          if (error instanceof SocialError && error.code === "CHAT_MEMBERSHIP_REQUIRED") {
             return { row, view: null, denied: true };
           }
           throw error;
@@ -386,33 +448,48 @@ async function sync(profile: string, device: string, payload: Payload, logs: Cha
       }),
     );
     for (const item of resolved) {
-      if (item.denied) {
-        closed.push(item.row.chat_id);
-        lastCursor = { joinedAt: item.row.joined_at, chatId: item.row.chat_id };
-        continue;
+      let view = item.view;
+      const left = maxBytes - bytesUsed - 1;
+      let bytes = wireBytes(view ?? item.row.chat_id);
+      if (view && bytes > left && !lastCursor) {
+        if (!fitPrefix(view, left)) {
+          if (!v2) throw new SocialError("CHAT_SYNC_TOO_LARGE", 413);
+          view = null;
+        }
+        bytes = wireBytes(view ?? item.row.chat_id);
       }
-      if (!item.view) continue;
-      const estimatedBytes = JSON.stringify(item.view).length;
-      if (chats.length > 0 && bytesUsed + estimatedBytes > maxBytes) {
+      if (bytes > left) {
+        if (!lastCursor) throw new SocialError("CHAT_SYNC_TOO_LARGE", 413);
         truncatedByBytes = true;
         break;
       }
-      bytesUsed += estimatedBytes;
-      chats.push(item.view);
+      bytesUsed += bytes + 1;
+      if (view) chats.push(view);
+      else (item.denied ? closed : unavailable).push(item.row.chat_id);
       lastCursor = { joinedAt: item.row.joined_at, chatId: item.row.chat_id };
     }
   }
 
   const hasMore = truncatedByBytes || hasMoreRows;
   const nextCursor = hasMore ? lastCursor : null;
+  if (
+    !common.devices.some((known) => known.id === device) ||
+    !(await db
+      .prepare(
+        "SELECT 1 AS active FROM chat_devices WHERE id=? AND profile_id=? AND revoked_at IS NULL",
+      )
+      .bind(device, profile)
+      .first())
+  )
+    throw new SocialError("CHAT_DEVICE_REVOKED", 403);
   return {
+    ...common,
     chats,
     closed,
+    unavailable,
     hasMore,
     nextCursor,
-    snapshotComplete: !hasMore,
-    devices: await ownDevices(profile),
-    packages: await packagesLeft(device),
+    snapshotComplete: !focus && !hasMore && !unavailable.length,
   };
 }
 

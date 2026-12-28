@@ -54,6 +54,7 @@ export type ChatHost = {
   /** Whether someone can see the screen right now. */
   visible: () => boolean;
   /** Broadcast revocation or local erasure to sibling tabs in the same browser (04/C13). */
+  notifySummary?: (accountId: string) => void;
   notifyInvalidated?: (accountId: string, reason: "revoked" | "erased") => void;
 };
 
@@ -77,8 +78,39 @@ export function createChatSession(host: ChatHost) {
     syncing: Promise<void> | null = null,
     again = false;
   const listeners = new Set<() => void>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function scheduleExpiry() {
+    clearTimeout(timer);
+    const deadline = state.chats.reduce(
+      (at, chat) => Math.min(at, chat.nextExpiry ?? Infinity),
+      Infinity,
+    );
+    if (!Number.isFinite(deadline)) return;
+    timer = setTimeout(
+      () => {
+        // Redact immediately even if an offline sync holds the storage lock.
+        const cutoff = Date.now();
+        show({
+          chats: state.chats.map((chat) =>
+            (chat.nextExpiry ?? Infinity) <= cutoff
+              ? { ...chat, preview: "", unread: 0, nextExpiry: undefined }
+              : chat,
+          ),
+        });
+        void sweep();
+      },
+      Math.max(0, deadline - Date.now()),
+    );
+  }
+  async function sweep() {
+    const active = client;
+    if (!active) return;
+    const chats = await active.chats().catch(() => null);
+    if (chats && client === active) show({ chats });
+  }
   const show = (change: Partial<ChatSession>) => {
     state = { ...state, ...change, version: state.version + 1 };
+    if (change.chats) scheduleExpiry();
     for (const listener of listeners) listener();
   };
   const replaceState = (next: Partial<ChatSession>) => {
@@ -86,6 +118,7 @@ export function createChatSession(host: ChatHost) {
     for (const listener of listeners) listener();
   };
   function stop() {
+    clearTimeout(timer);
     run++;
     starting = null;
     client?.close();
@@ -203,7 +236,9 @@ export function createChatSession(host: ChatHost) {
     if (!client) throw new ChatError("CHAT_UNAVAILABLE");
     const active = client;
     try {
-      return await action(active);
+      const result = await action(active);
+      if (client !== active) throw new ChatError("CHAT_CLOSED");
+      return result;
     } catch (error) {
       if (client === active) {
         const errCode = codeOf(error);
@@ -218,7 +253,10 @@ export function createChatSession(host: ChatHost) {
     } finally {
       if (client === active) {
         const chats = await active.chats().catch(() => state.chats);
-        if (client === active) show({ chats, devices: active.devices() });
+        if (client === active) {
+          show({ chats, devices: active.devices() });
+          if (accountId) host.notifySummary?.(accountId);
+        }
       }
     }
   }
@@ -237,12 +275,7 @@ export function createChatSession(host: ChatHost) {
     sync,
     act,
     /** Refreshes local previews/unread counts on visibility changes so expired timers clear immediately (04/C2). */
-    async sweep() {
-      const active = client;
-      if (!active) return;
-      const chats = await active.chats().catch(() => null);
-      if (chats && client === active) show({ chats });
-    },
+    sweep,
     /** Invalidates this tab immediately when another tab revokes or erases local storage (04/C13). */
     invalidate(reason: "revoked" | "erased") {
       if (reason === "revoked") {
@@ -256,12 +289,19 @@ export function createChatSession(host: ChatHost) {
     /** A chat's newest messages. Seeing them marks them as read only when visibly focused. */
     async read(chatId: string, pages: number, options?: { acknowledge?: boolean }) {
       if (!client) return null;
-      const history = await client.history(chatId, pages);
+      const active = client;
+      const history = await active.history(chatId, pages);
+      if (active !== client) return null;
       const unread = state.chats.find((chat) => chat.id === chatId)?.unread;
       const shouldAcknowledge =
         options?.acknowledge !== undefined ? options.acknowledge : host.visible();
       if (unread && shouldAcknowledge && host.visible()) await act((chat) => chat.read(chatId));
-      return history;
+      if (active !== client) return null;
+      const cutoff = Date.now();
+      return {
+        ...history,
+        items: history.items.filter((item) => item.expiresAt === null || item.expiresAt > cutoff),
+      };
     },
     /** Lets go of everything in memory. What is stored stays. */
     leave() {
