@@ -599,14 +599,9 @@ export async function handleTriggerAuth(
         };
         if (input.commsTermsVersion !== "2026-12-20")
           throw new TriggerAuthError("CONSENT_VERSION_INVALID", 400);
-        if (input.policyAcceptance !== undefined) {
-          if (
-            typeof verifyPinnedSignUpPolicies !== "function" ||
-            !verifyPinnedSignUpPolicies(input.policyAcceptance)
-          )
-            throw new TriggerAuthError("POLICY_VERSION_CHANGED", 409);
-          policyAcceptance = input.policyAcceptance;
-        }
+        if (!verifyPinnedSignUpPolicies(input.policyAcceptance))
+          throw new TriggerAuthError("POLICY_VERSION_CHANGED", 409);
+        policyAcceptance = input.policyAcceptance;
         if (!env.TNGO_VAULT_URL || !env.TNGO_VAULT_INGEST_TOKEN)
           throw new TriggerAuthError("VAULT_NOT_CONFIGURED");
       } else if (input.mode !== "sign-in") throw new TriggerAuthError("AUTH_MODE_INVALID", 400);
@@ -645,6 +640,13 @@ export async function handleTriggerAuth(
       // Atomic consume prevents concurrent callback replay across isolates.
       const flow = await state<Flow>(env, `flow:${flowId}`, "POST");
       if (!flow || flow.state !== pending.state) throw new TriggerAuthError("AUTH_FLOW_USED", 400);
+      // Consume stale or pre-policy signups once, before exchanging a code or writing contacts.
+      if (
+        flow.contact &&
+        (flow.contact.commsTermsVersion !== "2026-12-20" ||
+          !verifyPinnedSignUpPolicies(flow.policyAcceptance))
+      )
+        throw new TriggerAuthError("POLICY_VERSION_CHANGED", 409);
       const code = url.searchParams.get("code");
       if (
         !code ||
@@ -691,12 +693,6 @@ export async function handleTriggerAuth(
       )
         throw new TriggerAuthError("AUTH_TOKEN_INVALID", 401);
       if (flow.contact) {
-        if (
-          flow.policyAcceptance !== undefined &&
-          typeof verifyPinnedSignUpPolicies === "function" &&
-          !verifyPinnedSignUpPolicies(flow.policyAcceptance)
-        )
-          throw new TriggerAuthError("POLICY_VERSION_CHANGED", 409);
         if (!identity.confirmedEmail) throw new TriggerAuthError("AUTH_EMAIL_MISSING");
         await vaultExecutiveContact(
           env,
@@ -707,6 +703,7 @@ export async function handleTriggerAuth(
             displayName: identity.user.fullName,
           },
           (input, init) => fetchImpl(input, { ...init, redirect: "manual" }),
+          flow.policyAcceptance,
         );
       }
       const accessExp = access.expiresAt;

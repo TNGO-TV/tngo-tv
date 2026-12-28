@@ -1,3 +1,4 @@
+import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 import { isolatedTriggerBoundary } from "./support/trigger-identity-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -60,7 +61,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
   const provider = async (input, init) => {
     if (String(input).startsWith(identity.env.TNGO_VAULT_URL)) {
       vaults.push(JSON.parse(init.body));
-      return Response.json({ ok: true });
+      return new Response(null, { status: 204 });
     }
     return identity.issuer.fetch(input, init);
   };
@@ -107,8 +108,15 @@ test("a signed-out invite survives sign-up and email verification and returns to
   // eslint-disable-next-line no-unused-vars
   const Link = ({ prefetch, ...props }) => React.createElement("a", props);
   const accessKit = await load("app/access-kit/access-shell.tsx", { React, Link });
+  const { pinnedSignUpPolicies } = await loadD1Module("app/legal/pinned-policies.ts");
+  const { terms, privacy } = pinnedSignUpPolicies();
+  const policyAcceptance = {
+    terms: { version: terms.version, sha256: terms.sha256 },
+    privacy: { version: privacy.version, sha256: privacy.sha256 },
+  };
   const { SignUpFrame } = await load("app/account/sign-up-frame.tsx", {
     ...hookDeps,
+    pinnedSignUpPolicies,
     ...accessKit,
     Link,
     ...signUpFlow,
@@ -152,6 +160,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
       phoneNumber: "+12025550123",
       commsTermsAccepted: true,
       commsTermsVersion: "2026-12-20",
+      policyAcceptance,
     },
   ]);
   assert.equal(assigned.mock.calls.length, 1);
@@ -171,4 +180,5 @@ test("a signed-out invite survives sign-up and email verification and returns to
   assert.equal(vaults[0].email, "user_invitee@tngo.test");
   assert.equal(vaults[0].phoneNumber, "+12025550123");
   assert.equal(vaults[0].termsAccepted, true);
+  assert.deepEqual(vaults[0].policyAcceptance, policyAcceptance);
 });
