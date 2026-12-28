@@ -73,7 +73,6 @@ test("CHPAGE tied membership boundaries preserve strict ordering across small by
 test("CHPAGE a single busy log yields a bounded prefix, then catches up without skipping", async (t) => {
   const { f, a, b, id } = await pair(t);
   const db = f.logs.get(id + ".1").storage.db;
-  let after = db.prepare("SELECT max(seq) AS n FROM accepted").get().n ?? 0;
   const expected = [];
   for (let i = 0; i < 5; i++)
     expected.push(
@@ -83,7 +82,7 @@ test("CHPAGE a single busy log yields a bounded prefix, then catches up without 
         )
         .get(b.id, Buffer.alloc(18000).toString("base64"), Date.now()).seq,
     );
-  after = expected[0] - 1;
+  let after = expected[0] - 1;
   const got = [];
   for (let i = 0; i < 5; i++) {
     const response = await page(f, a, {
@@ -265,8 +264,18 @@ test("CHPAGE relay pages stay bounded before a large log reaches the Worker", as
   assert.equal(first.more, true);
   assert.ok(Buffer.byteLength(JSON.stringify(first)) <= 2 * 1024 * 1024);
   const second = log.handle({ action: "read", device: a.id, after: first.entries.at(-1).seq });
+  assert.equal(second.more, true);
+  const third = log.handle({ action: "read", device: a.id, after: second.entries.at(-1).seq });
+  assert.equal(third.more, false);
+  const pages = [first, second, third];
+  // At 96,000 bytes per entry, 15 fit under the 1,500,000 byte body target.
   assert.deepEqual(
-    [...first.entries, ...second.entries].map((e) => e.seq),
+    pages.map((p) => p.entries.length),
+    [15, 15, 2],
+  );
+  for (const p of pages) assert.ok(Buffer.byteLength(JSON.stringify(p)) <= 2 * 1024 * 1024);
+  assert.deepEqual(
+    pages.flatMap((p) => p.entries.map((e) => e.seq)),
     seqs,
   );
 });
