@@ -524,7 +524,28 @@ const worker = {
               },
             );
             const issuerAdapter = env.TRIGGER_ACCOUNT_ADMIN
-              ? (id: string) => completeTriggerAccountErasure(env, id)
+              ? async (id: string) => {
+                  // Only a confirmed user intent claimed by this queue may touch the vault.
+                  const now = new Date().toISOString();
+                  const intent = await env.DB.prepare(
+                    `SELECT requested_at FROM account_deletions d
+                    WHERE account_user_id=? AND last_stage='intent_pending'
+                      AND purged_at IS NULL AND clerk_deleted_at IS NULL
+                      AND requested_at<=? AND lease_until>? AND lease_until<=?
+                      AND (next_retry_at IS NULL OR next_retry_at<=?)
+                      AND NOT EXISTS (SELECT 1 FROM account_erasure_acknowledgements a
+                                      WHERE a.account_user_id=d.account_user_id)`,
+                  )
+                    .bind(id, now, now, new Date(Date.now() + 300000).toISOString(), now)
+                    .first<{ requested_at: string }>();
+                  if (
+                    !/^trigger:[A-Za-z0-9_-]{1,64}$/.test(id) ||
+                    !intent ||
+                    new Date(intent.requested_at).toISOString() !== intent.requested_at
+                  )
+                    throw new Error("User deletion request not verified");
+                  return completeTriggerAccountErasure(env, id);
+                }
               : null;
             return runAccountPurgeBatch(env.DB, issuerAdapter, undefined, hooks);
           },

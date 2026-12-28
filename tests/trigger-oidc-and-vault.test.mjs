@@ -214,6 +214,7 @@ test("Offsite Executive Contact Vault client is strictly write-only + purge, enf
       body: init.body,
       redirect: init.redirect,
     });
+    if (init.method === "DELETE") return new Response(null, { status: 204 });
     return Response.json({ ok: true }, { status: 200 });
   };
   const vaultEnv = {

@@ -73,6 +73,10 @@ export function toProductionConfig(config) {
     ...(out.migrations ?? []).filter((m) => !history.some((known) => known.tag === m.tag)),
     ...structuredClone(history),
   ];
+  out.services = [
+    ...(out.services ?? []).filter((s) => s.binding !== "TRIGGER_ACCOUNT_ADMIN"),
+    { binding: "TRIGGER_ACCOUNT_ADMIN", service: "tngo-erasure-admin" },
+  ];
   out.send_email = [
     ...(out.send_email ?? []).filter((b) => b.name !== PRODUCTION.email.name),
     structuredClone(PRODUCTION.email),

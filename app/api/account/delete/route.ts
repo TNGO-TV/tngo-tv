@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       }
       // W04: Issuer-wide session revocation evidence comes strictly from the issuer receipt,
       // never from local browser cookie clearing (forgetTriggerWebSession).
-      const sessionsStatus = receipt.steps.sessions ?? "issuer_account_deleted";
+      const sessionsStatus = receipt.steps.sessions;
       const result = await requestAccountDeletion(db, user, async (accountUserId) => {
         if (accountUserId !== receipt.userId) throw new Error("Identity mismatch");
         return {

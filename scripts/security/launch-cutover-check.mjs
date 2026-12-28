@@ -148,6 +148,11 @@ export function offline(x) {
     ],
     "DO",
   );
+  same(
+    c.services,
+    [{ binding: "TRIGGER_ACCOUNT_ADMIN", service: "tngo-erasure-admin" }],
+    "private user deletion retry service",
+  );
   same(c.send_email, [{ name: "EMAIL", allowed_sender_addresses: ["no-reply@tngo.tv"] }], "email");
   check(
     c.assets?.binding === "ASSETS" &&
@@ -166,6 +171,7 @@ export function offline(x) {
           "rules",
           "migrations",
           "send_email",
+          "services",
         ].includes(key),
         "unexpected binding group",
       );
@@ -179,6 +185,7 @@ export function offline(x) {
     "IMAGES",
     "CHAT_LOG",
     "TRIGGER_AUTH_STATE",
+    "TRIGGER_ACCOUNT_ADMIN",
     "EMAIL",
     "TNGO_E2EE_ENABLED",
   ]) {

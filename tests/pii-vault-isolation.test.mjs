@@ -911,7 +911,7 @@ test("native vault ingest and purge reject every redirect and Location without f
       }),
     });
   for (const method of ["POST", "DELETE"]) {
-    for (const status of method === "DELETE" ? [200, 204, 404] : [200, 204]) {
+    for (const status of method === "DELETE" ? [204] : [200, 204]) {
       upstreamStatus = status;
       location = null;
       const before = calls.length;
@@ -921,6 +921,12 @@ test("native vault ingest and purge reject every redirect and Location without f
       assert.equal(calls.length, before + 1);
     }
     for (const [status, header] of [
+      ...(method === "DELETE"
+        ? [
+            [200, null],
+            [404, null],
+          ]
+        : []),
       ...[300, 301, 302, 303, 304, 305, 306, 307, 308, 399].map((status) => [status, null]),
       [301, "https://unapproved.privacy.test"],
       [307, "/different-path"],

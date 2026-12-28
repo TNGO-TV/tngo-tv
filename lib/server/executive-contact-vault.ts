@@ -213,7 +213,7 @@ export async function purgeExecutiveContact(
   if ((response.status >= 300 && response.status < 400) || response.headers.has("location")) {
     throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);
   }
-  if (response.status === 200 || response.status === 204 || response.status === 404) {
+  if (response.status === 204) {
     return { purged: true };
   }
   throw new ExecutiveVaultError("VAULT_UNAVAILABLE", 503);

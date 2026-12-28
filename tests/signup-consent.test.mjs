@@ -294,8 +294,12 @@ test(
         TNGO_VAULT_INGEST_TOKEN: "isolated-fixture",
       },
       outbound: (request) => {
-        assert.equal(new URL(request.url).origin, "https://vault.fixture.invalid");
-        return Response.json({ ok: true });
+        assert.equal(request.method, "DELETE");
+        assert.equal(
+          request.url,
+          "https://vault.fixture.invalid/v1/tngo-vault/contacts/trigger%3Afixture_signup",
+        );
+        return new Response(null, { status: 204 });
       },
       env: {
         TRIGGER_ACCOUNT_ADMIN: {
