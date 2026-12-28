@@ -489,7 +489,7 @@ test(
       outbound: async (request) => {
         assert.equal(new URL(request.url).origin, "https://vault.fixture.invalid");
         vaults.push(await request.json());
-        return Response.json({ ok: vaultAvailable }, { status: vaultAvailable ? 200 : 503 });
+        return new Response(null, { status: vaultAvailable ? 204 : 503 });
       },
     });
     const browser = await launchBrowser(chromium, worker.browserOptions);
@@ -599,6 +599,10 @@ test(
     assert.equal(vaults.length, 2);
     assert.equal(vaults[1].accountUserId, vaults[0].accountUserId);
     assert.equal(vaults[1].termsAccepted, true);
+    assert.deepEqual(vaults[1].policyAcceptance, vaults[0].policyAcceptance);
+    for (const key of ["terms", "privacy"]) {
+      assert.match(vaults[1].policyAcceptance[key].sha256, /^[a-f0-9]{64}$/);
+    }
     assert.equal(authorizations.length, 2);
     assert.notEqual(
       new URL(authorizations[0]).searchParams.get("state"),

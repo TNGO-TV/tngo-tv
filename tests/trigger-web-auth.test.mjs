@@ -4,8 +4,8 @@ import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 const origin = "https://tngo.tv",
   issuer = "https://customer-auth.tervory.com";
 const b64 = (value) => Buffer.from(value).toString("base64url");
-async function fixture() {
-  const mod = await loadD1Module("lib/server/trigger-web-auth.ts", { logError: () => {} });
+async function fixture(overrides = {}) {
+  const mod = await loadD1Module("lib/server/trigger-web-auth.ts", { logError: () => {}, ...overrides });
   const objects = new Map(),
     calls = [];
   const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
@@ -64,7 +64,7 @@ async function fixture() {
     revocationFails = false,
     refresh = null,
     accessTtl = 3600,
-    vaultFails = false;
+    vaultStatus = 204;
   async function token(extra = {}) {
     const payload = {
       iss: issuer,
@@ -114,7 +114,7 @@ async function fixture() {
     if (String(url) === issuer + "/revoke")
       return new Response(null, { status: revocationFails ? 503 : 200 });
     if (String(url).startsWith(env.TNGO_VAULT_URL))
-      return Response.json({ ok: !vaultFails }, { status: vaultFails ? 503 : 200 });
+      return new Response(null, { status: vaultStatus });
     throw Error("Unexpected external request " + url);
   };
   const request = (path, { method = "GET", body, cookie, site = origin } = {}) =>
@@ -163,10 +163,22 @@ async function fixture() {
     setAccessTtl: (v) => (accessTtl = v),
     setClaims: (v) => (claims = v),
     setRevocationFailure: (v) => (revocationFails = v),
-    setVaultFailure: (v) => (vaultFails = v),
+    setVaultStatus: (v) => (vaultStatus = v),
   };
 }
+// Tank's encrypted signup payload at 734feade. Changing either document requires coordinated review.
+const pins = {
+  terms: {
+    version: "review-20261224-v6",
+    sha256: "653295d1d5fa77494e349663a79536334a69acafde3072883ac2fcf44e4b9102",
+  },
+  privacy: {
+    version: "review-20261224-v6",
+    sha256: "f6f4c7dd8cfc15c2336848e7234a1adf53f6f9e5db82b77a39eecde79f1e4c02",
+  },
+};
 const contact = {
+  policyAcceptance: pins,
   mode: "sign-up",
   returnTo: "/account",
   phoneNumber: "+12025550123",
@@ -277,6 +289,9 @@ test("pending consent and provider tokens are encrypted server-side; vault hando
   assert.equal(vaulted.email, details.email);
   assert.equal(vaulted.displayName, details.name);
   assert.equal(vaulted.phoneNumber, contact.phoneNumber);
+  assert.deepEqual(vaulted.policyAcceptance, pins);
+  assert.equal(vaulted.termsVersion, contact.commsTermsVersion);
+  assert.doesNotMatch(JSON.stringify(response.headers.getSetCookie()), /policyAcceptance|sha256/);
   const dump2 = JSON.stringify([...f.objects.values()].map((o) => [...o.values.values()]));
   assert.doesNotMatch(dump2, /fixture-refresh-token|opaque-member|member@fixture|Fixture Member/);
   assert.equal(
@@ -289,9 +304,78 @@ test("pending consent and provider tokens are encrypted server-side; vault hando
     "trigger:opaque-member",
   );
 });
+test("W21: a published date without owner approval cannot authorize signup", async () => {
+  for (const missing of ["terms", "privacy"]) {
+    const documents = Object.entries(pins).map(([documentKey, pin]) => ({
+      documentKey,
+      sha256: pin.sha256,
+      publishedAt: "2026-12-24T00:00:00Z",
+      ...(documentKey === missing
+        ? {}
+        : { approval: { kind: "owner", by: "Test owner", date: "2026-12-24" } }),
+    }));
+    const f = await fixture({ manifest: { releases: [{ version: pins.terms.version, documents }] } });
+    const flow = await f.login(contact);
+    assert.equal(flow.response.status, 503);
+    assert.equal(flow.cookie, undefined);
+    assert.equal(f.calls.length, 0);
+  }
+});
+
+test("W21: missing, stale, swapped or expanded signup evidence stops before discovery", async () => {
+  const f = await fixture();
+  for (const policyAcceptance of [
+    undefined,
+    null,
+    { terms: pins.terms },
+    { ...pins, terms: pins.privacy },
+    { ...pins, privacy: { ...pins.privacy, version: "old" } },
+    { ...pins, terms: { ...pins.terms, sha256: "0".repeat(64) } },
+    { ...pins, email: "extra@fixture.invalid" },
+    { ...pins, privacy: { ...pins.privacy, marketing: true } },
+  ]) {
+    const flow = await f.login({ ...contact, policyAcceptance });
+    assert.equal(flow.response.status, 409);
+    assert.equal(flow.body.error, "POLICY_VERSION_CHANGED");
+    assert.equal(flow.cookie, undefined);
+  }
+  assert.equal(f.calls.length, 0);
+});
+
+test("W21: a changed policy during sign-up or a legacy flow cannot write or mint a session", async () => {
+  for (const legacy of [false, true]) {
+    let starting = true;
+    const f = await fixture({
+      verifyPinnedSignUpPolicies: (value) => starting || (legacy && value !== undefined),
+    });
+    const flow = await f.login(legacy ? { ...contact, policyAcceptance: undefined } : contact);
+    starting = false;
+    f.setClaims(details);
+    const before = f.calls.length;
+    const response = await f.callback(flow);
+    assert.equal(response.status, 409);
+    assert.equal(response.headers.has("set-cookie"), false);
+    assert.equal(f.calls.length, before);
+  }
+});
+
+test("W21: ambiguous success or vault refusal never retries without the policy pair", async () => {
+  for (const status of [200, 202, 400, 409]) {
+    const f = await fixture();
+    f.setVaultStatus(status);
+    f.setClaims(details);
+    const response = await f.callback(await f.login(contact));
+    assert.ok(response.status >= 400);
+    assert.equal(response.headers.has("set-cookie"), false);
+    const uploads = f.calls.filter((c) => c.url.startsWith(f.env.TNGO_VAULT_URL));
+    assert.equal(uploads.length, 1);
+    assert.deepEqual(JSON.parse(uploads[0].options.body).policyAcceptance, pins);
+  }
+});
+
 test("failed vault acknowledgement never mints a session", async () => {
   const f = await fixture();
-  f.setVaultFailure(true);
+  f.setVaultStatus(503);
   f.setClaims(details);
   const response = await f.callback(await f.login(contact));
   assert.equal(response.status, 503);

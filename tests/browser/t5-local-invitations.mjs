@@ -98,8 +98,10 @@ try {
               checkerAccountId(identity) === body.accountUserId && identity.email === body.email,
           ),
         );
+        assert.match(body.policyAcceptance.terms.sha256, /^[a-f0-9]{64}$/);
+        assert.match(body.policyAcceptance.privacy.sha256, /^[a-f0-9]{64}$/);
         vaultedContacts.push(body);
-        return Response.json({ vaulted: true });
+        return new Response(null, { status: 204 });
       },
     },
   );

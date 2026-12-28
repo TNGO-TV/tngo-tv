@@ -13,7 +13,12 @@ export type PinnedSignUpPolicySelection = {
   privacy: { version: string; sha256: string };
 };
 
-type DeclaredDocument = { documentKey: string; sha256: string; publishedAt?: string };
+type DeclaredDocument = {
+  documentKey: string;
+  sha256: string;
+  publishedAt?: string | null;
+  approval?: { kind?: string; by?: string; date?: string } | null;
+};
 
 function resolveApprovedPublishedPolicy(key: "terms" | "privacy"): PinnedPolicyDocument {
   // Select the latest owner-approved published document while keeping unapproved releases inactive.
@@ -21,7 +26,14 @@ function resolveApprovedPublishedPolicy(key: "terms" | "privacy"): PinnedPolicyD
     const declared = (release.documents as DeclaredDocument[] | undefined)?.find(
       (doc) => doc.documentKey === key && Boolean(doc.publishedAt),
     );
-    if (declared?.publishedAt && /^[a-f0-9]{64}$/.test(declared.sha256)) {
+    if (declared?.publishedAt) {
+      if (
+        declared.approval?.kind !== "owner" ||
+        !declared.approval.by?.trim() ||
+        !declared.approval.date ||
+        !/^[a-f0-9]{64}$/.test(declared.sha256)
+      )
+        throw new Error(`Missing owner approval for ${key}`);
       return {
         documentKey: key,
         version: release.version,
@@ -49,12 +61,17 @@ export function verifyPinnedSignUpPolicies(
 ): accepted is PinnedSignUpPolicySelection {
   if (!accepted || typeof accepted !== "object" || Array.isArray(accepted)) return false;
   const candidate = accepted as Record<string, unknown>;
+  if (Object.keys(candidate).length !== 2) return false;
   const current = pinnedSignUpPolicies();
   for (const key of ["terms", "privacy"] as const) {
     const entry = candidate[key];
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
     const item = entry as Record<string, unknown>;
-    if (item.version !== current[key].version || item.sha256 !== current[key].sha256) {
+    if (
+      Object.keys(item).length !== 2 ||
+      item.version !== current[key].version ||
+      item.sha256 !== current[key].sha256
+    ) {
       return false;
     }
   }
