@@ -120,6 +120,9 @@ async function state<T>(
     const response = await env.TRIGGER_AUTH_STATE!.getByName(await digest(key)).fetch(
       new Request("https://trigger-state.internal/record", {
         method,
+        ...(method === "DELETE" && leaseToken
+          ? { headers: { "x-trigger-lease": leaseToken } }
+          : {}),
         ...(value === undefined
           ? {}
           : {
@@ -130,7 +133,7 @@ async function state<T>(
       }),
     );
     if (response.status === 404) return null;
-    if (method === "PUT" && leaseToken !== undefined && response.status === 409) {
+    if (leaseToken !== undefined && response.status === 409) {
       throw new TriggerAuthError("TRIGGER_LEASE_STALE");
     }
     if (!response.ok) throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
@@ -205,7 +208,7 @@ async function claimRenewal(env: TriggerWebEnvironment, key: string): Promise<st
       .TRIGGER_AUTH_STATE!.getByName(await digest(key))
       .fetch(new Request("https://trigger-state.internal/record", { method: "PATCH" }));
     if (response.status !== 204) return null;
-    return response.headers.get("x-trigger-lease") || "legacy-lease";
+    return response.headers.get("x-trigger-lease") || null;
   } catch {
     throw new TriggerAuthError("TRIGGER_STATE_UNAVAILABLE");
   }
@@ -218,7 +221,21 @@ async function renewSession(
   fetchImpl: typeof fetch,
 ): Promise<StoredSession | null> {
   const key = `session:${value}`;
-  const usable = record.accessExp! + RENEW_GRACE > Date.now() ? record : null;
+  // Re-read after every delayed failure. Grace never overrides logout or a newer lease.
+  const currentSession = async () => {
+    const current = await state<StoredSession>(env, key, "GET");
+    if (
+      !current ||
+      current.revoked ||
+      current.sub !== record.sub ||
+      current.exp !== record.exp ||
+      current.exp <= Date.now() ||
+      current.accessExp === undefined ||
+      current.accessExp + RENEW_GRACE <= Date.now()
+    )
+      return null;
+    return current;
+  };
   if (!record.refreshToken) return record.accessExp! > Date.now() ? record : null;
   const leaseToken = await claimRenewal(env, key);
   if (!leaseToken) {
@@ -228,9 +245,19 @@ async function renewSession(
       if (!latest || latest.revoked) return null;
       if (latest.accessExp! > record.accessExp!) return latest;
     }
-    return usable;
+    return currentSession();
   }
   const deadline = AbortSignal.timeout(RENEWAL_BUDGET_MS);
+  const refuse = async () => {
+    try {
+      await state(env, key, "DELETE", undefined, undefined, leaseToken);
+      return null;
+    } catch (error) {
+      if (error instanceof TriggerAuthError && error.message === "TRIGGER_LEASE_STALE")
+        return currentSession();
+      throw error;
+    }
+  };
   let response: Response;
   try {
     const doc = await discovery(env, fetchImpl, deadline);
@@ -246,15 +273,22 @@ async function renewSession(
       }),
     });
   } catch {
-    return usable;
+    return currentSession();
   }
-  if (response.status === 400 || response.status === 401) {
-    await state(env, key, "DELETE");
-    return null;
+  if (deadline.aborted) return currentSession();
+  if (response.status === 400 || response.status === 401) return refuse();
+  if (!response.ok) return currentSession();
+  let tokens: { access_token?: string; refresh_token?: string };
+  try {
+    tokens = (await response.json()) as typeof tokens;
+  } catch (error) {
+    if (
+      deadline.aborted ||
+      (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError"))
+    )
+      return currentSession();
+    throw error;
   }
-  if (!response.ok) return usable;
-  if (deadline.aborted) return usable;
-  const tokens = (await response.json()) as { access_token?: string; refresh_token?: string };
   const access =
     typeof tokens.access_token === "string"
       ? await verifyTriggerJwt(tokens.access_token, configuration(env), {
@@ -262,11 +296,10 @@ async function renewSession(
           signal: deadline,
         })
       : null;
-  if (deadline.aborted) return usable;
+  if (deadline.aborted) return currentSession();
   // The old refresh token is spent, so an answer that does not verify ends the session.
   if (!access || access.user.accountUserId !== record.sub) {
-    await state(env, key, "DELETE");
-    return null;
+    return refuse();
   }
   const renewed: StoredSession = {
     ...record,
@@ -277,21 +310,13 @@ async function renewSession(
   // A sign-out or newer renewal during our flight wins atomically via leaseToken verification.
   const latest = await state<StoredSession>(env, key, "GET");
   if (!latest || latest.revoked) return null;
+  if (deadline.aborted) return currentSession();
   try {
-    await state<StoredSession>(
-      env,
-      key,
-      "PUT",
-      renewed,
-      record.exp,
-      leaseToken === "legacy-lease" ? undefined : leaseToken,
-    );
+    await state<StoredSession>(env, key, "PUT", renewed, record.exp, leaseToken);
     return renewed;
   } catch (error) {
     if (error instanceof TriggerAuthError && error.message === "TRIGGER_LEASE_STALE") {
-      const current = await state<StoredSession>(env, key, "GET");
-      if (!current || current.revoked) return null;
-      return current.accessExp! > record.accessExp! ? current : usable;
+      return currentSession();
     }
     throw error;
   }
