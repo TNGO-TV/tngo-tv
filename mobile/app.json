@@ -56,6 +56,11 @@
               "scheme": "https",
               "host": "tngo.tv",
               "pathPrefix": "/invite"
+            },
+            {
+              "scheme": "https",
+              "host": "tngo.tv",
+              "pathPrefix": "/r/"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]
@@ -63,6 +68,14 @@
       ]
     },
     "plugins": [
+      [
+        "expo-audio",
+        {
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
       [
         "expo-video",
         {

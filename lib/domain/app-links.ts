@@ -30,7 +30,10 @@ export function appleAppSiteAssociation(teamId = APPLE_TEAM_ID) {
         ? [
             {
               appIDs: [`${teamId}.${IOS_BUNDLE_ID}`],
-              components: [{ "/": "/invite", comment: "Invitations open in the app." }],
+              components: [
+                { "/": "/invite", comment: "Invitations open in the app." },
+                { "/": "/r/*", comment: "Range module links open in the app." },
+              ],
             },
           ]
         : [],

@@ -54,6 +54,7 @@ export function HomeScreen({
           <Copy kind="h2" mode="dark">
             {trailer?.title || "Live broadcasts"}
           </Copy>
+          <Action label="On The Range" mode="dark" onPress={() => open("/on-the-range")} />
           <Action
             label="Range Day"
             secondary

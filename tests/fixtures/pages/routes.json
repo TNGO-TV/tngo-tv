@@ -427,6 +427,15 @@
       "checkPath": "/live-shopping/no-such-show",
       "expectStatus": 404
     },
+    "/on-the-range": {
+      "route": "/on-the-range",
+      "source": "app/on-the-range/page.tsx"
+    },
+    "/r/[drillId]": {
+      "route": "/r/[drillId]",
+      "source": "app/r/[drillId]/page.tsx",
+      "checkPath": "/r/PST-01"
+    },
     "/shooting-sports": {
       "route": "/shooting-sports",
       "source": "app/shooting-sports/page.tsx"
