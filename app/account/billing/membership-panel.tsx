@@ -82,8 +82,17 @@ export default function MembershipPanel() {
       <h2>Membership</h2>
       {data && (
         <>
-          <p>{membershipStatus(data)}</p>
-          {!data.status && <PlanChoice returnTo="/account/billing" />}
+          {data.complimentary && (
+            <p>
+              Complimentary membership ·{" "}
+              {data.complimentary.periodEnd
+                ? "Until " + date(data.complimentary.periodEnd)
+                : "Until revoked"}
+              . No charge for this access.
+            </p>
+          )}
+          {(data.status || !data.complimentary) && <p>{membershipStatus(data)}</p>}
+          {!data.status && !data.complimentary && <PlanChoice returnTo="/account/billing" />}
           {data.periodEnd && (
             <p>
               {data.cancelAtPeriodEnd

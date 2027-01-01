@@ -383,6 +383,7 @@ export const OWNERSHIP_MANIFEST: Record<string, OwnershipManifestEntry> = {
   instructor_booking_operations: { kind: "exact", columns: ["account_user_id"] },
   instructor_booking_payment_contracts: { kind: "exact", columns: ["customer_account_user_id"] },
   instructor_booking_records: { kind: "exact", columns: ["customer_account_user_id"] },
+  invitation_membership_decisions: { kind: "exact", columns: ["actor_id"] },
   invitation_delivery_queue: { kind: "exact", columns: ["email", "actor"] },
   invitation_waitlist: { kind: "exact", columns: ["email"] },
   invitations: { kind: "exact", columns: ["email", "invited_by", "accepted_user_id"] },

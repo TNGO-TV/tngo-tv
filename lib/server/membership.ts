@@ -1,4 +1,4 @@
-import { getMembership as readMembership } from "./membership-state";
+import { complimentaryMembership, getMembership as readMembership } from "./membership-state";
 import { getD1 } from "../../db";
 import {
   MEMBERSHIP_PLANS,
@@ -12,7 +12,7 @@ import {
   stripeTestConfigurationStatus,
 } from "./stripe-academy";
 
-export { MEMBERSHIP_PAST_DUE_GRACE_MS, } from "./membership-state";
+export { MEMBERSHIP_PAST_DUE_GRACE_MS } from "./membership-state";
 
 export const MEMBERSHIP_PRICE_PENDING = false;
 export const membershipPlan = "tngo_membership";
@@ -139,6 +139,7 @@ export async function membershipCheckout(
     .bind(accountUserId)
     .first<{ status: string }>();
   if (row && row.status !== "canceled") return existingMembership;
+  if (await complimentaryMembership(db, accountUserId)) return existingMembership;
   const now = Math.floor(Date.now() / 1000);
   await db
     .prepare(

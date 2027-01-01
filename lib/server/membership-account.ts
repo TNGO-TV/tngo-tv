@@ -1,11 +1,17 @@
 import { getD1 } from "../../db";
 import { CommerceError } from "../domain/commerce-policy";
-import { membershipState, type MembershipStateRow } from "./membership-state";
+import {
+  complimentaryMembership,
+  membershipState,
+  type MembershipStateRow,
+} from "./membership-state";
 import { stripeRequest } from "./stripe-academy";
 
-async function accountSubscription(account: string) {
-  return getD1()
-    .withSession("first-primary")
+async function accountSubscription(
+  account: string,
+  session = getD1().withSession("first-primary"),
+) {
+  return session
     .prepare(
       `SELECT stripe_customer_id AS customer,stripe_subscription_id AS subscription,
    version,status,current_period_end AS periodEnd,cancel_at_period_end AS cancelAtPeriodEnd FROM memberships WHERE account_user_id=?`,
@@ -32,8 +38,10 @@ type ProviderInvoice = {
   hosted_invoice_url: string | null;
 };
 export async function membershipAccount(account: string) {
-  const row = await accountSubscription(account);
+  const session = getD1().withSession("first-primary");
+  const row = await accountSubscription(account, session);
   const membership = membershipState(row);
+  const gift = membership.active ? null : await complimentaryMembership(session, account);
   const invoices: {
     id: string;
     number: string;
@@ -88,6 +96,7 @@ export async function membershipAccount(account: string) {
   }
   return {
     ...membership,
+    ...(gift ? { complimentary: gift } : {}),
     status: row?.status ?? null,
     version: row?.version ?? 0,
     invoices,

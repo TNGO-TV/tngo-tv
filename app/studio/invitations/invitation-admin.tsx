@@ -17,6 +17,9 @@ type Invite = {
   acceptedAt?: string | null;
   updatedAt?: string | null;
   expiresAt: string;
+  revision: number | null;
+  decision: "grant" | "revoke" | null;
+  membershipEnds: number | null;
 };
 type Data = {
   invites: Invite[];
@@ -84,6 +87,41 @@ export function InvitationAdmin() {
       await load();
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function membership(event: FormEvent<HTMLFormElement>, invite: Invite) {
+    event.preventDefault();
+    if (busy) return;
+    const days = Number(new FormData(event.currentTarget).get("days"));
+    const revoke = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "revoke";
+    const recipient = invite.accountUserId ?? invite.id;
+    if (
+      !window.confirm(
+        (revoke
+          ? "Revoke complimentary membership"
+          : "Grant complimentary membership " +
+            (days ? "for " + days + " days from today" : "until revoked")) +
+          " for " +
+          recipient +
+          "? Existing billing stays unchanged.",
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      await action({
+        action: revoke ? "revokeMembership" : "grantMembership",
+        id: invite.id,
+        revision: invite.revision ?? 0,
+        days: revoke ? 0 : days,
+        confirm: true,
+      });
+      setMessage(revoke ? "Complimentary membership revoked." : "Complimentary membership saved.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Please refresh and try again.");
     } finally {
       setBusy(false);
     }
@@ -158,6 +196,10 @@ export function InvitationAdmin() {
         </div>
       )}
       <h2>Invitations</h2>
+      <p>
+        For VIPs, invite a Viewer. For brand teams, invite a Brand. Complimentary access begins
+        after acceptance and keeps existing billing and verification requirements unchanged.
+      </p>
       <div className="invitationList">
         {data?.invites.map((invite) => (
           <article key={invite.id}>
@@ -227,6 +269,31 @@ export function InvitationAdmin() {
                   is the intended recipient.
                 </label>
                 <button disabled={busy}>Bind verified recipient</button>
+              </form>
+            )}
+            {["invited", "accepted"].includes(invite.status) && (
+              <form onSubmit={(event) => void membership(event, invite)}>
+                <p>
+                  {invite.decision === "grant"
+                    ? (invite.status === "invited" ? "Pending acceptance" : "Complimentary") +
+                      " · " +
+                      (invite.membershipEnds
+                        ? "Ends " + new Date(invite.membershipEnds).toLocaleString()
+                        : "Until revoked")
+                    : "No complimentary access"}
+                </p>
+                <label>
+                  Days from today (0 for unlimited)
+                  <input name="days" type="number" min="0" max="36500" defaultValue="0" required />
+                </label>
+                <button disabled={busy} value="grant">
+                  Grant complimentary membership
+                </button>
+                {invite.decision === "grant" && (
+                  <button disabled={busy} value="revoke" formNoValidate>
+                    Revoke complimentary access
+                  </button>
+                )}
               </form>
             )}
             <div className="invitationActions">
