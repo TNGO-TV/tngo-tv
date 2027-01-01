@@ -1,6 +1,6 @@
 {
   "lib/server/brand-studio.ts": {
-    "sha256": "35efd3d39797c0df5a6271ec3f7d187bc97d3657d995d63e66969195267cec5c",
+    "sha256": "c4f5a515536a3a9db1024e40b3a07ffbe469934ab661fbf0f824fb0ef919c94f",
     "reason": "Reviewed account-ID prerequisite: internal server-built mutation/receipt guards contain fixed SQL fragments only; verified account IDs and every actor, channel and receipt value remain separately bound parameters. No request-deserialized guard or interpolated identity."
   },
   "lib/server/channel-artwork-mutations.ts": {

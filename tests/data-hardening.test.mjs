@@ -14,20 +14,20 @@ test("ZIP64 download streams more than 10k owned rows and 20 MiB, with CRC verif
     const statement = f.raw.prepare("INSERT INTO export_test VALUES(?,?,?)");
     f.raw.exec("BEGIN");
     for (let i = 0; i < 10501; i++)
-      statement.run("clerk:user_Export", `row-${i}:` + "x".repeat(2048), "private");
-    statement.run("clerk:user_Other", "other-account", "private");
+      statement.run("trigger:user_Export", `row-${i}:` + "x".repeat(2048), "private");
+    statement.run("trigger:user_Other", "other-account", "private");
     f.raw.exec("COMMIT");
     const data = await load("lib/server/account-data.ts");
     const service = await load("lib/server/account-export.ts", {
       ...data,
       ownedAccountScopes: () => [
-        { table: "export_test", where: "account_user_id=?", values: ["clerk:user_Export"] },
+        { table: "export_test", where: "account_user_id=?", values: ["trigger:user_Export"] },
       ],
     });
     const { accountJsonZipStream } = await load("lib/domain/account-zip.ts");
     const stream = accountJsonZipStream(
       service.streamAccountJson(f.db, {
-        accountUserId: "clerk:user_Export",
+        accountUserId: "trigger:user_Export",
         email: "export@fixture.invalid",
       }),
     );
@@ -125,7 +125,7 @@ test("due purge redacts shared instructor identity while preserving other learne
       id: "shared-course",
       organization_id: "org_tngo",
       channel_id: "course-channel",
-      instructor_user_id: "clerk:user_Instructor",
+      instructor_user_id: "trigger:user_Instructor",
       instructor_name: "Synthetic Instructor",
       slug: "neutral-course",
       title: "Neutral course",
@@ -133,13 +133,13 @@ test("due purge redacts shared instructor identity while preserving other learne
     });
     insert(f.raw, "enrolments", {
       id: "student-entitlement",
-      account_user_id: "clerk:user_Learner",
+      account_user_id: "trigger:user_Learner",
       course_id: "shared-course",
       status: "active",
       source: "free",
     });
     insert(f.raw, "account_deletions", {
-      account_user_id: "clerk:user_Instructor",
+      account_user_id: "trigger:user_Instructor",
       email: "instructor@fixture.invalid",
       requested_at: "2000-01-01",
       purge_after: "2000-02-01",
@@ -153,20 +153,20 @@ test("due purge redacts shared instructor identity while preserving other learne
     assert.deepEqual(
       await service.redactSharedAccountData(
         f.db,
-        { accountUserId: "clerk:user_Instructor", email: "instructor@fixture.invalid" },
+        { accountUserId: "trigger:user_Instructor", email: "instructor@fixture.invalid" },
         await accountTables(f.db),
       ),
       [],
     );
     const row = f.raw.prepare("SELECT * FROM courses WHERE id=?").get("shared-course");
-    assert.match(row.instructor_user_id, /^clerk:user_deleted_/);
+    assert.match(row.instructor_user_id, /^trigger:user_deleted_/);
     assert.equal(row.instructor_name, "Deleted instructor");
     assert.equal(row.status, "published");
     assert.equal(row.title, "Neutral course");
     assert.equal(
       f.raw.prepare("SELECT account_user_id FROM enrolments WHERE id=?").get("student-entitlement")
         .account_user_id,
-      "clerk:user_Learner",
+      "trigger:user_Learner",
     );
   } finally {
     f.raw.close();
@@ -184,21 +184,21 @@ test("billing keysets traverse tied timestamps beyond the old cap and refuse for
       "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor,created_at) VALUES(?,'advertising',?,'Neutral invoice',100,'2000-01-01')",
     );
     for (let i = 0; i < 225; i++)
-      add.run("order-" + String(i).padStart(4, "0"), "clerk:user_Paged");
-    add.run("foreign", "clerk:user_Other");
+      add.run("order-" + String(i).padStart(4, "0"), "trigger:user_Paged");
+    add.run("foreign", "trigger:user_Other");
     let cursor = null;
     const ids = [];
     do {
-      const rows = await service.billingOrders(f.db, "clerk:user_Paged", cursor);
+      const rows = await service.billingOrders(f.db, "trigger:user_Paged", cursor);
       ids.push(...rows.map((r) => r.id));
       cursor = rows.nextCursor;
     } while (cursor);
     assert.equal(ids.length, 225);
     assert.equal(new Set(ids).size, 225);
     assert.ok(!ids.includes("foreign"));
-    const first = await service.billingOrders(f.db, "clerk:user_Paged");
+    const first = await service.billingOrders(f.db, "trigger:user_Paged");
     await assert.rejects(
-      service.billingOrders(f.db, "clerk:user_Other", first.nextCursor),
+      service.billingOrders(f.db, "trigger:user_Other", first.nextCursor),
       /INVALID_CURSOR/,
     );
   } finally {
@@ -209,16 +209,16 @@ test("shared financial attribution cannot change before the due acknowledged del
   const f = await studiosFixture();
   try {
     f.raw.exec(
-      "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor) VALUES('privacy-order','advertising','clerk:user_Redact','Neutral invoice',100)",
+      "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor) VALUES('privacy-order','advertising','trigger:user_Redact','Neutral invoice',100)",
     );
-    const subject = "clerk:user_deleted_" + "a".repeat(64),
+    const subject = "trigger:user_deleted_" + "a".repeat(64),
       email = subject + "@deleted.invalid";
     assert.throws(
       () => f.raw.prepare("UPDATE billing_orders SET account_user_id=?").run(subject),
       /Immutable/,
     );
     insert(f.raw, "account_deletions", {
-      account_user_id: "clerk:user_Redact",
+      account_user_id: "trigger:user_Redact",
       email: "redact@fixture.invalid",
       requested_at: "2000-01-01",
       purge_after: "2000-02-01",
@@ -234,7 +234,7 @@ test("shared financial attribution cannot change before the due acknowledged del
     f.raw.prepare("UPDATE billing_orders SET account_user_id=?").run(subject);
     assert.equal(f.raw.prepare("SELECT amount_minor FROM billing_orders").get().amount_minor, 100);
     assert.throws(
-      () => f.raw.exec("UPDATE billing_orders SET account_user_id='clerk:user_Other'"),
+      () => f.raw.exec("UPDATE billing_orders SET account_user_id='trigger:user_Other'"),
       /Immutable/,
     );
   } finally {
@@ -287,7 +287,7 @@ test("shared membership and immutable creator attribution redact only the depart
     .get();
   assert.equal(membership.status, "revoked");
   assert.match(membership.user_email, /@deleted.invalid$/);
-  assert.match(membership.account_user_id, /^clerk:user_deleted_/);
+  assert.match(membership.account_user_id, /^trigger:user_deleted_/);
   assert.equal(
     f.raw.prepare("SELECT status FROM channel_memberships WHERE id='member_brand_viewer'").get()
       .status,
@@ -354,12 +354,12 @@ test("mixed invoice sources retain distinct continuation keys when native IDs co
   const f = await studiosFixture();
   try {
     f.raw.exec(
-      "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor,beneficiary_account_user_id,status) VALUES('same-native-id','advertising','clerk:user_Paged','Neutral invoice',100,'clerk:user_Paged','paid')",
+      "INSERT INTO billing_orders(id,kind,account_user_id,title,amount_minor,beneficiary_account_user_id,status) VALUES('same-native-id','advertising','trigger:user_Paged','Neutral invoice',100,'trigger:user_Paged','paid')",
     );
     insert(f.raw, "billing_settlements", {
       id: "same-native-id",
       order_id: "same-native-id",
-      account_user_id: "clerk:user_Paged",
+      account_user_id: "trigger:user_Paged",
       amount_minor: 50,
     });
     const service = await load("lib/server/billing/invoices.ts", {
@@ -369,7 +369,7 @@ test("mixed invoice sources retain distinct continuation keys when native IDs co
     });
     const response = await service.invoices({
       db: f.db,
-      user: { accountUserId: "clerk:user_Paged" },
+      user: { accountUserId: "trigger:user_Paged" },
       request: new Request("http://localhost/api/billing/invoices"),
     });
     const { rows } = await response.json();

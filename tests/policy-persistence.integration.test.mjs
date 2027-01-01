@@ -20,7 +20,7 @@ async function fixture() {
       });
   }
   const context = {
-    user: { accountUserId: "clerk:user_fixture", email: "policy@fixture.test", provider: "clerk" },
+    user: { accountUserId: "trigger:user_fixture", email: "policy@fixture.test", provider: "trigger" },
     canUseOwnerMembership: true,
   };
   let beforeWrite = null;
@@ -53,7 +53,7 @@ async function fixture() {
   const channel = raw.prepare("SELECT id,slug FROM channels WHERE slug='pof-usa'").get();
   insert(raw, "organization_memberships", {
     id: "policy-owner",
-    account_user_id: "clerk:user_fixture",
+    account_user_id: "trigger:user_fixture",
     organization_id: "org_tngo",
     user_email: context.user.email,
     role: "owner",
@@ -255,7 +255,7 @@ test("actor-bound access and authentication apply on retry, legacy headers canno
     f.activate();
     const b = f.body(await f.present());
     assert.equal((await f.submit(b)).status, 201);
-    f.context.user = { ...f.context.user, accountUserId: "clerk:user_other" };
+    f.context.user = { ...f.context.user, accountUserId: "trigger:user_other" };
     assert.equal((await f.submit(b)).status, 403);
     f.context.user = null;
     assert.equal((await f.submit(b)).status, 401);
@@ -394,7 +394,7 @@ test("actor-scoped keys allow independent accounts; reordered items replay canon
     const b = f.body(await f.present());
     const first = await (await f.submit(b)).json();
     assert.deepEqual(await (await f.submit({ ...b, items: [...b.items].reverse() })).json(), first);
-    f.context.user = { ...f.context.user, accountUserId: "clerk:user_second" };
+    f.context.user = { ...f.context.user, accountUserId: "trigger:user_second" };
     const other = f.body(await f.present(), f.account, b.idempotencyKey);
     assert.equal((await f.submit(other)).status, 201);
     assert.equal(f.count("policy_receipt_batches"), 2);

@@ -1,7 +1,7 @@
-// A public cache hit can finish before loading Clerk or the application route graph.
+// A public cache hit can finish before loading authentication or the application route graph.
 import type { OwnerBackupEnv } from "./owner-backup";
 import type router from "vinext/server/app-router-entry";
-import type { handleCustomerAuthentication as authenticate } from "../lib/server/clerk-customer";
+import type { handleCustomerAuthentication as authenticate } from "../lib/server/customer-authentication";
 
 export const handler: typeof router = {
   async fetch(...args) {
@@ -11,7 +11,7 @@ export const handler: typeof router = {
 };
 
 export const handleCustomerAuthentication: typeof authenticate = async (...args) => {
-  const { handleCustomerAuthentication } = await import("../lib/server/clerk-customer");
+  const { handleCustomerAuthentication } = await import("../lib/server/customer-authentication");
   return handleCustomerAuthentication(...args);
 };
 

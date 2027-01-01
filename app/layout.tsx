@@ -1,7 +1,10 @@
 import { publicRobots } from "../lib/domain/public-indexing";
 import { SkipLink } from "./ui/skip-link";
 import { env } from "cloudflare:workers";
-import { clerkConfiguration, type ClerkEnvironment } from "../lib/server/clerk-configuration";
+import {
+  customerConfiguration,
+  type CustomerEnvironment,
+} from "../lib/server/customer-configuration";
 import { CustomerSession } from "./account/account-panel";
 import type { Metadata, Viewport } from "next";
 import { ReferralOrigin } from "./outbound-link";
@@ -51,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <body>{children}</body>
       </html>
     );
-  const config = clerkConfiguration(env as ClerkEnvironment);
+  const config = customerConfiguration(env as CustomerEnvironment);
   // Phones get the phone frame in the first HTML; the browser corrects any wrong guess.
   const requestHeaders = await headers();
   const device = deviceFromRequest(requestHeaders);

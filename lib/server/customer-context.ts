@@ -3,7 +3,6 @@ import type { CustomerUser } from "../auth/customer";
 
 export type CustomerContext = {
   user: CustomerUser | null;
-  clerkSessionPresent: boolean;
   studioReturnTo?: string;
   db?: D1Database;
   canUseOwnerMembership?: boolean;
@@ -30,7 +29,7 @@ export function ownerIdentityAllowed(
   request?: Request,
 ): boolean {
   const context = getCustomerContext();
-  if (!context) return isHttpLoopback(request) && !accountUserId.startsWith("clerk:");
+  if (!context) return isHttpLoopback(request) && !accountUserId.includes(":");
   return Boolean(
     context.user &&
     context.canUseOwnerMembership &&

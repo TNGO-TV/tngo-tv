@@ -53,7 +53,7 @@ function assertAccount(user: Account) {
     !actual ||
     actual.accountUserId !== user.accountUserId ||
     actual.email !== user.email ||
-    !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(user.accountUserId) ||
+    !/^(?:trigger:[A-Za-z0-9._:@-]+)$/.test(user.accountUserId) ||
     user.accountUserId.length > 200
   )
     throw new CommerceError("ACCOUNT_REQUIRED", 401);

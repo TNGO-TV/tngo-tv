@@ -5,7 +5,7 @@ export type CustomerUser = {
   email: string;
   displayName: string;
   fullName: string | null;
-  provider: "clerk" | "trigger";
+  provider: "trigger";
 };
 
 export function safeAccountReturnTo(value: unknown): string {

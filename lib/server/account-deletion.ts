@@ -168,7 +168,7 @@ export async function disableLocalAccountAccess(
 export async function requestAccountDeletion(
   db: D1Database,
   user: { accountUserId: string; email: string },
-  deleteClerk: (id: string) => Promise<unknown>,
+  deleteIdentity: (id: string) => Promise<unknown>,
 ) {
   const at = new Date().toISOString(),
     purge = new Date(Date.now() + 30 * 86400000).toISOString();
@@ -215,7 +215,7 @@ export async function requestAccountDeletion(
     .prepare("SELECT purge_after FROM account_deletions WHERE account_user_id=?")
     .bind(user.accountUserId)
     .first<{ purge_after: string }>();
-  const deleted = await completeClerkDeletion(db, user.accountUserId, deleteClerk);
+  const deleted = await completeIdentityDeletion(db, user.accountUserId, deleteIdentity);
   return {
     deleted,
     ...(!deleted ? { pending: true } : {}),
@@ -392,14 +392,14 @@ export async function purgeAccountPrivateData(
 /** The historical function/column name is retained for compatibility. Completion
  * requires explicit subject-bound vault, issuer, AND issuer-wide session revocation
  * acknowledgements — never HTTP 404 and never local browser cookie clearing alone. */
-export async function completeClerkDeletion(
+export async function completeIdentityDeletion(
   db: D1Database,
   userId: string,
-  deleteClerk: (id: string) => Promise<unknown>,
+  deleteIdentity: (id: string) => Promise<unknown>,
 ) {
   let ack: AccountErasureAcknowledgement;
   try {
-    const raw = await deleteClerk(userId);
+    const raw = await deleteIdentity(userId);
     if (
       !raw ||
       typeof raw !== "object" ||
@@ -516,7 +516,7 @@ function ageSeconds(oldestIso: string | null | undefined, nowMs: number): number
  */
 export async function runAccountPurgeBatch(
   db: D1Database,
-  deleteClerk?: ((id: string) => Promise<unknown>) | null,
+  deleteIdentity?: ((id: string) => Promise<unknown>) | null,
   at = new Date().toISOString(),
   hooks: AccountErasureHooks = {},
 ) {
@@ -570,9 +570,9 @@ export async function runAccountPurgeBatch(
       .run();
   };
 
-  let clerkCompleted = 0;
+  let identityCompleted = 0;
   let leasedSkipped = 0;
-  const issuerAdapterConfigured = typeof deleteClerk === "function";
+  const issuerAdapterConfigured = typeof deleteIdentity === "function";
 
   if (issuerAdapterConfigured) {
     const pending = hasQueueCols
@@ -603,8 +603,8 @@ export async function runAccountPurgeBatch(
         leasedSkipped++;
         continue;
       }
-      if (await completeClerkDeletion(db, row.id, deleteClerk)) {
-        clerkCompleted++;
+      if (await completeIdentityDeletion(db, row.id, deleteIdentity)) {
+        identityCompleted++;
       } else {
         await scheduleBackoff(
           row.id,
@@ -708,7 +708,7 @@ export async function runAccountPurgeBatch(
   ];
 
   return {
-    clerkCompleted,
+    identityCompleted,
     purged,
     privateDataPurged,
     pendingDomains: [...pendingDomains],

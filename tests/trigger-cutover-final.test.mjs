@@ -17,7 +17,7 @@ test("0248 preserves populated billing, immutable guards, foreign keys and repea
   try {
     db.exec("PRAGMA foreign_keys=ON");
     for (const file of readdirSync("drizzle")
-      .filter((f) => /^\d{4}_.+\.sql$/.test(f) && !f.startsWith("0248_"))
+      .filter((f) => /^\d{4}_.+\.sql$/.test(f) && !f.startsWith("0248_") && f < "0259_")
       .sort())
       db.exec(readFileSync("drizzle/" + file, "utf8"));
     db.exec(`INSERT INTO billing_availability(id,instructor_account_user_id,title,starts_at,ends_at,amount_minor) VALUES('slot','clerk:user_teacher','Lesson','2099-01-01T10:00:00Z','2099-01-01T11:00:00Z',12000);

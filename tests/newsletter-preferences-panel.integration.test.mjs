@@ -56,7 +56,7 @@ const button = (tree, text) => element(tree, "button", (node) => textOf(node) ==
 const domain = await load("lib/domain/newsletter-preferences.ts", {});
 const scope = "a".repeat(64);
 const preference = (subscribed = false, overrides = {}) => ({
-  accountUserId: "clerk:user_a",
+  accountUserId: "trigger:user_a",
   version: subscribed ? 1 : 0,
   subscribed,
   updatedAt: subscribed ? "2026-10-07T12:00:00.000Z" : null,
@@ -80,7 +80,7 @@ async function harness(initialProps = {}) {
     tree,
     timerId = 0;
   let props = {
-    accountId: "user_a",
+    accountId: "trigger:user_a",
     email: "person@example.test",
     sessionId: "session-a",
     ...initialProps,
@@ -380,7 +380,7 @@ test("accepted save with failed verification offers read retry without resubmitt
 test("malformed and wrong-account GET responses never render a preference or enable changes", async () => {
   for (const value of [
     null,
-    preference(false, { accountUserId: "clerk:user_other" }),
+    preference(false, { accountUserId: "trigger:user_other" }),
     preference(false, { preferenceScope: "invalid" }),
     preference(false, { subscribed: "yes" }),
     preference(false, { version: -1 }),
@@ -405,11 +405,11 @@ test("account and session changes discard consent and reject late reads or saves
   const ui = await harness();
   try {
     ui.render();
-    ui.setProps({ accountId: "user_b" });
+    ui.setProps({ accountId: "trigger:user_b" });
     assert.equal(ui.requests[0].options.signal.aborted, true);
     await ui.response(0, preference(true));
     assert.doesNotMatch(textOf(ui.tree), /Current preference/);
-    await ui.response(1, preference(false, { accountUserId: "clerk:user_b" }));
+    await ui.response(1, preference(false, { accountUserId: "trigger:user_b" }));
     ui.consent();
     ui.click("Subscribe to updates");
     ui.setProps({ accountId: "trigger:next" });

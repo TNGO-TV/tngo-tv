@@ -23,7 +23,7 @@ export function bindingPlan(entries) {
       typeof recordId !== "string" ||
       !/^[A-Za-z0-9_.:-]{1,200}$/.test(recordId) ||
       typeof accountUserId !== "string" ||
-      !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:@-]+)$/.test(accountUserId) ||
+      !/^(?:trigger:[A-Za-z0-9._:@-]+)$/.test(accountUserId) ||
       accountUserId.length > 200 ||
       typeof evidenceReference !== "string" ||
       !/^[A-Za-z0-9_./:#-]{3,200}$/.test(evidenceReference)

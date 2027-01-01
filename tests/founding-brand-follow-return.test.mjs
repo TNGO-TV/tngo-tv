@@ -75,7 +75,7 @@ test("a signed-out Follow returns to the same channel and completes exactly once
     context.exports.BrandFollow({ slug }).props.onClick();
     await new Promise((resolve) => setImmediate(resolve));
     assert.deepEqual(redirects, ["/sign-in?return_to=%2Fbrands%2Fhardy-rifles"]);
-    user = { accountUserId: "clerk:user_follower" };
+    user = { accountUserId: "trigger:user_follower" };
     context.exports.BrandFollow({ slug: "pof-usa" });
     context.exports.BrandFollow({ slug });
     await new Promise((resolve) => setImmediate(resolve));

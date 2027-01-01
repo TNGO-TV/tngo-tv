@@ -752,7 +752,7 @@ test("02/W37: Repeating a pending Trigger channel invitation supersedes prior pe
 test("02/W07: handleCustomerAuthentication lets application errors propagate instead of turning them into 503 AUTH_UNAVAILABLE", async () => {
   logCalls.length = 0;
   const context = await loadD1Module("lib/server/customer-context.ts", { AsyncLocalStorage });
-  const boundary = await loadD1Module("lib/server/clerk-customer.ts", {
+  const boundary = await loadD1Module("lib/server/customer-authentication.ts", {
     ...context,
     triggerConfiguration: () => ({
       issuer: "https://issuer.invalid",
@@ -800,7 +800,7 @@ test("02/W07: handleCustomerAuthentication lets application errors propagate ins
 
   // 3. AbortError during auth is not logged as an auth outage.
   logCalls.length = 0;
-  const abortBoundary = await loadD1Module("lib/server/clerk-customer.ts", {
+  const abortBoundary = await loadD1Module("lib/server/customer-authentication.ts", {
     ...context,
     triggerConfiguration: () => ({
       issuer: "https://issuer.invalid",

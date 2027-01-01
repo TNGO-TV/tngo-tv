@@ -104,7 +104,7 @@ test("Academy channels are the owner's five, in order, with no default", async (
 
 test("instructor sign-up records a D1 instructor lead with a hashed claim token and private attachments", async (t) => {
   const f = await fixture(t);
-  const result = await f.service.createInstructorApplication(valid, [pdf()], "clerk:user_1");
+  const result = await f.service.createInstructorApplication(valid, [pdf()], "trigger:user_1");
   assert.equal(result.status, "submitted");
   assert.match(result.id, /^lead_[0-9a-f-]{36}$/);
   assert.equal(result.leadId, result.id);
@@ -115,7 +115,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
   assert.equal(lead.kind, "instructor");
   assert.equal(lead.organization_id, "org_tngo");
   assert.equal(lead.email, "");
-  assert.equal(lead.account_user_id, "clerk:user_1");
+  assert.equal(lead.account_user_id, "trigger:user_1");
   assert.equal(lead.email_status, "sent");
   assert.equal(f.vaulted.length, 1);
   assert.equal(f.vaulted[0].email, "sam@example.com");
@@ -146,7 +146,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
     ["sampleVideoUrl", { sampleVideoUrl: "javascript:alert(1)" }],
   ]) {
     await assert.rejects(
-      () => f.service.createInstructorApplication({ ...valid, ...patch }, [], "clerk:user_1"),
+      () => f.service.createInstructorApplication({ ...valid, ...patch }, [], "trigger:user_1"),
       (e) => e.field === field,
     );
   }
@@ -155,7 +155,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
       f.service.createInstructorApplication(
         valid,
         [new File(["x"], "a.exe", { type: "application/x-msdownload" })],
-        "clerk:user_1",
+        "trigger:user_1",
       ),
     (e) => e.field === "certificationFiles",
   );
@@ -165,7 +165,7 @@ test("instructor sign-up records a D1 instructor lead with a hashed claim token 
       f.service.createInstructorApplication(
         valid,
         [new File([new Uint8Array(16)], "fake.pdf", { type: "application/pdf" })],
-        "clerk:user_1",
+        "trigger:user_1",
       ),
     (e) => e.field === "certificationFiles",
   );
@@ -183,10 +183,10 @@ test("sign-up intake is rate limited per verified account independent of contact
     await f.service.createInstructorApplication(
       { ...valid, email: i % 2 ? "SAM@example.com" : "sam@example.com" },
       [],
-      "clerk:user_1",
+      "trigger:user_1",
     );
   await assert.rejects(
-    () => f.service.createInstructorApplication(valid, [], "clerk:user_1"),
+    () => f.service.createInstructorApplication(valid, [], "trigger:user_1"),
     (e) => e.status === 429,
   );
   assert.equal(f.raw.prepare("SELECT count(*) n FROM course_leads").get().n, 10);
@@ -195,29 +195,29 @@ test("sign-up intake is rate limited per verified account independent of contact
       f.service.createInstructorApplication(
         { ...valid, email: "other@example.com" },
         [],
-        "clerk:user_1",
+        "trigger:user_1",
       ),
     (e) => e.status === 429,
   );
   await f.service.createInstructorApplication(
     { ...valid, email: "other@example.com" },
     [],
-    "clerk:user_2",
+    "trigger:user_2",
   );
 });
 
 test("onboarding requires an explicit subject binding and records the onboarding details", async (t) => {
   const f = await fixture(t);
   await assert.rejects(
-    () => f.service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {}),
+    () => f.service.submitInstructorOnboarding("trigger:user_1", "sam@example.com", {}),
     (e) => e.field === "displayName" || e.field === "channels",
   );
-  const created = await f.service.createInstructorApplication(valid, [], "clerk:user_1");
+  const created = await f.service.createInstructorApplication(valid, [], "trigger:user_1");
   // Rehearse an existing pre-cutover unbound row; new submissions require a subject.
   f.raw.prepare("UPDATE course_leads SET account_user_id=NULL WHERE id=?").run(created.id);
   await assert.rejects(
     () =>
-      f.service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {
+      f.service.submitInstructorOnboarding("trigger:user_1", "sam@example.com", {
         ...onboardingInput,
       }),
     (e) => e.field === "application",
@@ -225,7 +225,7 @@ test("onboarding requires an explicit subject binding and records the onboarding
   );
   await assert.rejects(
     () =>
-      f.service.submitInstructorOnboarding("clerk:user_1", "sam@example.com", {
+      f.service.submitInstructorOnboarding("trigger:user_1", "sam@example.com", {
         ...onboardingInput,
         leadToken: "x".repeat(72),
       }),
@@ -234,7 +234,7 @@ test("onboarding requires an explicit subject binding and records the onboarding
   );
   await assert.rejects(
     () =>
-      f.service.submitInstructorOnboarding("clerk:user_3", "intruder@example.com", {
+      f.service.submitInstructorOnboarding("trigger:user_3", "intruder@example.com", {
         ...onboardingInput,
         leadToken: created.leadToken,
       }),
@@ -248,8 +248,8 @@ test("onboarding requires an explicit subject binding and records the onboarding
   // Trusted operator mapping uses the exact record and verified subject; no contact join.
   f.raw
     .prepare("UPDATE course_leads SET account_user_id=? WHERE id=? AND account_user_id IS NULL")
-    .run("clerk:user_1", created.leadId);
-  const result = await f.service.submitInstructorOnboarding("clerk:user_1", "", {
+    .run("trigger:user_1", created.leadId);
+  const result = await f.service.submitInstructorOnboarding("trigger:user_1", "", {
     ...onboardingInput,
     leadToken: created.leadToken,
   });
@@ -259,7 +259,7 @@ test("onboarding requires an explicit subject binding and records the onboarding
   assert.equal(result.stageName, "Review");
   assert.equal(
     f.raw.prepare("SELECT account_user_id FROM course_leads").get().account_user_id,
-    "clerk:user_1",
+    "trigger:user_1",
   );
   const onboarding = JSON.parse(
     f.raw.prepare("SELECT onboarding_json FROM academy_instructor_applications_d1").get()
@@ -271,7 +271,7 @@ test("onboarding requires an explicit subject binding and records the onboarding
   assert.equal(
     (
       await f.service.findInstructorApplication({
-        accountUserId: "clerk:user_1",
+        accountUserId: "trigger:user_1",
         email: "sam@example.com",
       })
     ).status,
@@ -279,7 +279,7 @@ test("onboarding requires an explicit subject binding and records the onboarding
   );
   assert.equal(
     await f.service.findInstructorApplication({
-      accountUserId: "clerk:user_2",
+      accountUserId: "trigger:user_2",
       email: "sam@example.com",
       leadToken: created.leadToken,
     }),
@@ -287,7 +287,7 @@ test("onboarding requires an explicit subject binding and records the onboarding
   );
   await assert.rejects(
     () =>
-      f.service.submitInstructorOnboarding("clerk:user_2", "other@example.com", {
+      f.service.submitInstructorOnboarding("trigger:user_2", "other@example.com", {
         displayName: "Other",
         bio: "Someone else entirely.",
         channel: "advanced-skills",
@@ -382,7 +382,7 @@ test("Teach on TNGO routes require same-origin posts and a signed-in account for
     },
   });
   const signedIn = (origin) =>
-    asCustomer("sam@example.com", "clerk:user_1", () => onboardingRoute.POST(onboard(origin)));
+    asCustomer("sam@example.com", "trigger:user_1", () => onboardingRoute.POST(onboard(origin)));
   const onboard = (origin, headers = {}) =>
     new Request("https://tngo.tv/api/academy/instructor-onboarding", {
       method: "POST",
@@ -415,7 +415,8 @@ test("instructor contact vault requires an authenticated subject and explicit cu
     null,
     "",
     "trigger:bad@email.invalid",
-    "clerk:user_",
+    "trigger:",
+    "clerk:user_retired",
     "trigger:" + "x".repeat(181),
   ])
     await assert.rejects(

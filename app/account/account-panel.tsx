@@ -1,7 +1,7 @@
 "use client";
 
 // Vinext's browser runtime cannot load Next SDK server-action dependencies.
-// Keep browser components on Clerk's framework-independent React SDK.
+// Use the verified browser session.
 import { usePathname } from "next/navigation";
 import { TriggerProvider, SignIn, SignUp, useAuth, useTrigger, useUser } from "./trigger-session";
 import {
@@ -427,7 +427,7 @@ function TriggerHeaderAccount() {
   useEffect(() => {
     if (!isLoaded) return;
     rememberHeaderName(isSignedIn ? (name ?? "") || null : null);
-    // Public pages run without Clerk; their menu's "Sign out" comes here to finish.
+    // Public pages run without Trigger; their menu's "Sign out" comes here to finish.
     if (isSignedIn && new URLSearchParams(window.location.search).get("sign_out") === "1")
       void signOut({ redirectUrl: "/" });
   }, [isLoaded, isSignedIn, name, signOut]);
@@ -634,7 +634,7 @@ function SignInEntry({ destination }: { destination: string }) {
 
 function LoadedSignIn({ destination, signedIn }: { destination: string; signedIn: boolean }) {
   // A newly completed sign-in belongs to the mounted widget. On a fresh visit
-  // with an existing session Clerk would immediately leave the page again.
+  // with an existing session Trigger would immediately leave the page again.
   const [arrivedSignedIn] = useState(signedIn);
   if (arrivedSignedIn && signedIn)
     return (

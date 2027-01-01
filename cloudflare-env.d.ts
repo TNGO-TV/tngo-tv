@@ -20,7 +20,6 @@ declare global {
       CREATOR_SIGNUP_MODE?: string;
       MUX_TOKEN_ID?: string;
       MUX_TOKEN_SECRET?: string;
-      CLERK_WEBHOOK_SECRET?: string;
       TURNSTILE_SECRET_KEY?: string;
       NOTION_TOKEN?: string;
       POSTHOG_PROJECT_KEY?: string;

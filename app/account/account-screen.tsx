@@ -3,7 +3,10 @@ import { AccountFrame } from "./account-frame";
 import { SignInFrame } from "./sign-in-frame";
 import { SignUpFrame } from "./sign-up-frame";
 import { AccessShell } from "../access-kit/access-shell";
-import { clerkConfiguration, type ClerkEnvironment } from "../../lib/server/clerk-configuration";
+import {
+  customerConfiguration,
+  type CustomerEnvironment,
+} from "../../lib/server/customer-configuration";
 import { safeAccountReturnTo } from "../../lib/auth/customer";
 import "./account.css";
 type Props = {
@@ -14,7 +17,7 @@ type Props = {
 };
 const INVITATION_RETURN = "/invite/accept";
 export function AccountScreen({ mode, returnTo, member }: Props) {
-  const config = clerkConfiguration(env as ClerkEnvironment),
+  const config = customerConfiguration(env as CustomerEnvironment),
     destination = safeAccountReturnTo(returnTo);
   if (mode === "account" && member)
     return <AccountFrame enabled={config.enabled} member={member} />;

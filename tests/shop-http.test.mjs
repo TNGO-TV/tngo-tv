@@ -217,7 +217,7 @@ test("Shop sign-in resumes through account orders while legacy return-path restr
   assert.equal(safeAccountReturnTo("/account/orders"), "/account/orders");
   assert.equal(safeAccountReturnTo("//other.invalid/shop"), "/account");
   assert.equal(safeAccountReturnTo("/shop\\cart"), "/account");
-  const { isCustomerPath } = await loadD1Module("lib/server/clerk-customer.ts");
+  const { isCustomerPath } = await loadD1Module("lib/server/customer-authentication.ts");
   for (const path of [
     "/shop",
     "/shop/cart",

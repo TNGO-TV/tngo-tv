@@ -90,10 +90,7 @@ async function authority(target: PolicyTarget) {
     !user ||
     typeof user.accountUserId !== "string" ||
     user.accountUserId.length > 200 ||
-    !(
-      (user.provider === "clerk" && /^clerk:user_[A-Za-z0-9]+$/.test(user.accountUserId)) ||
-      (user.provider === "trigger" && /^trigger:[A-Za-z0-9._:-]{1,180}$/.test(user.accountUserId))
-    )
+    !(user.provider === "trigger" && /^trigger:[A-Za-z0-9._:-]{1,180}$/.test(user.accountUserId))
   )
     fail("POLICY_SESSION_REQUIRED", 401);
   const db = getD1();

@@ -2,8 +2,8 @@ import { loadSplitRoute } from "./support/split-route-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { d1Fixture, loadD1Module } from "./support/academy-d1-fixture.mjs";
-const account = "clerk:user_Customer",
-  instructor = "clerk:user_Instructor";
+const account = "trigger:user_Customer",
+  instructor = "trigger:user_Instructor";
 async function setup(t) {
   const f = await d1Fixture(t);
   const calls = [];
@@ -92,7 +92,7 @@ test("real migrations enforce slots, money, overlap and concurrent reservations"
   );
   const result = await Promise.allSettled([
     f.core.reserveBooking(f.db, account, f.slot),
-    f.core.reserveBooking(f.db, "clerk:user_Other", f.slot),
+    f.core.reserveBooking(f.db, "trigger:user_Other", f.slot),
   ]);
   assert.equal(result.filter((r) => r.status === "fulfilled").length, 1);
   assert.equal((await f.core.listAvailability(f.db)).length, 0);
@@ -103,7 +103,7 @@ test("server sets amount, currency and return URLs; foreign accounts cannot pay 
   const f = await setup(t);
   const order = await f.core.reserveBooking(f.db, account, f.slot);
   await assert.rejects(
-    () => f.core.startBillingPayment(f.db, order, "clerk:user_Other", "other@example.invalid"),
+    () => f.core.startBillingPayment(f.db, order, "trigger:user_Other", "other@example.invalid"),
     /ORDER_NOT_FOUND/,
   );
   await f.core.startBillingPayment(f.db, order, account, "customer@example.invalid");
@@ -113,7 +113,7 @@ test("server sets amount, currency and return URLs; foreign accounts cannot pay 
   assert.equal(call.params.success_url, "https://tngo.tv/account/bookings");
   assert.equal(f.raw.prepare("SELECT status FROM billing_orders").get().status, "open");
   await assert.rejects(
-    () => f.core.cancelBillingOrder(f.db, order, "clerk:user_Other"),
+    () => f.core.cancelBillingOrder(f.db, order, "trigger:user_Other"),
     /ORDER_NOT_FOUND/,
   );
 });
@@ -185,7 +185,7 @@ test("advertising uses owner-recorded amount and a scoped invoice record", async
   });
   const orders = await f.core.billingOrders(f.db, account);
   assert.equal(orders.find((o) => o.id === invoice.id).amount_minor, 15000);
-  assert.equal((await f.core.billingOrders(f.db, "clerk:user_Other")).length, 0);
+  assert.equal((await f.core.billingOrders(f.db, "trigger:user_Other")).length, 0);
   await assert.rejects(
     () =>
       f.core.createAdvertisingInvoice(f.db, { account, title: "Advertising", amountMinor: 1.5 }),
@@ -282,7 +282,7 @@ test("signed-out routes and non-owner writes deny before account data access", a
   );
   assert.equal(denied, 0);
   const invoice = await f.core.createAdvertisingInvoice(f.db, {
-    account: "clerk:user_Other",
+    account: "trigger:user_Other",
     title: "Advertising",
     amountMinor: 100,
   });

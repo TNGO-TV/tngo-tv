@@ -189,7 +189,7 @@ export function createCombinedInvitationJourney(t) {
   const webAuth = load("lib/server/trigger-web-auth.ts");
   env.TRIGGER_AUTH_STATE = isolatedTriggerState(webAuth.TriggerAuthState, env);
   const cookies = new Map();
-  const authentication = load("lib/server/clerk-customer.ts");
+  const authentication = load("lib/server/customer-authentication.ts");
   const context = load("lib/server/customer-context.ts");
   const providerObjects = new Map();
   let lastSession,

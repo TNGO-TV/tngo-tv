@@ -74,7 +74,6 @@ export async function handleCustomerAuthentication(
     withCustomerContext(
       {
         user: null,
-        clerkSessionPresent: false,
         studioReturnTo: new URL(request.url).pathname,
         db: env.DB,
       },
@@ -174,7 +173,6 @@ export async function handleCustomerAuthentication(
         displayName: "TNGO member",
         provider: "trigger",
       },
-      clerkSessionPresent: false,
       canUseOwnerMembership: config.ownerSubjects.has(sub.slice(8)),
       db: env.DB,
       studioReturnTo: path,

@@ -2,7 +2,7 @@ import { getD1 } from "../../../../../db";
 import { requestId } from "../../../../../lib/server/request";
 import { requireStudioOwner } from "../../../../../lib/server/studio";
 
-const NEWSROOM_SUBJECT_PATTERN = /^(?:trigger:[A-Za-z0-9._:-]{1,180}|clerk:[A-Za-z0-9_-]{1,180})$/;
+const NEWSROOM_SUBJECT_PATTERN = /^(?:trigger:[A-Za-z0-9._:-]{1,180})$/;
 
 export async function POST(request: Request) {
   const auth = await requireStudioOwner(request, { sameOrigin: true });

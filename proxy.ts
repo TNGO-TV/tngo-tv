@@ -5,8 +5,7 @@ import { joinPath } from "./lib/auth/join";
 import { clearCheckoutCookie, JOIN_COOKIE, resumeCheckout } from "./lib/server/account-join";
 import { getCustomerContext } from "./lib/server/customer-context";
 
-// Customer authentication is verified once in the Worker. The browser talks to Clerk's own
-// frontend API domain directly; there is no Clerk proxy route on tngo.tv.
+// The Worker verifies customer sessions.
 export default async function proxy(request: NextRequest) {
   const url = new URL(request.url);
   if (

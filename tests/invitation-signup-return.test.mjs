@@ -127,7 +127,7 @@ test("a signed-out invite survives sign-up and email verification and returns to
     ...accessKit,
     safeAccountReturnTo,
     env: {},
-    clerkConfiguration: () => ({ enabled: true }),
+    customerConfiguration: () => ({ enabled: true }),
   });
   const { default: SignUpPage } = await load("app/sign-up/page.tsx", {
     React,

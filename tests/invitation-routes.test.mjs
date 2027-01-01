@@ -68,7 +68,7 @@ test("invitation/account settings returns survive sign-in safely; off-site and t
   assert.equal(safeAccountReturnTo("/account/settings"), "/account/settings");
   for (const path of ["//attacker.invalid", "/invite#invite=secret", "/account/settings/unknown"])
     assert.equal(safeAccountReturnTo(path), "/account");
-  const clerk = await load("lib/server/clerk-customer.ts");
+  const clerk = await load("lib/server/customer-authentication.ts");
   for (const path of ["/api/invitations/accept", "/api/funnel"])
     assert.equal(clerk.isCustomerPath(path), true);
 });

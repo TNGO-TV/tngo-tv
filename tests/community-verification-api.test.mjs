@@ -8,7 +8,7 @@ const scope = (account) =>
     .update(JSON.stringify(["tngo-private-community-profile-v1", account]))
     .digest("hex");
 async function fixture() {
-  const user = { accountUserId: "clerk:user_Owner", email: "owner@example.test" };
+  const user = { accountUserId: "trigger:user_Owner", email: "owner@example.test" };
   let context = { user, canUseOwnerMembership: true };
   let membership = true;
   let failure;
@@ -135,7 +135,7 @@ test("verification API rejects absent identity and forged legacy headers before 
     assert.equal((await f.member.POST(f.request("POST", { version: 0 }, forged))).status, 401);
     assert.equal((await f.owner.GET(f.request("GET", undefined, forged))).status, 401);
     assert.equal(
-      (await f.owner.PATCH(f.request("PATCH", { accountUserId: "clerk:user_A" }, forged))).status,
+      (await f.owner.PATCH(f.request("PATCH", { accountUserId: "trigger:user_A" }, forged))).status,
       401,
     );
   }
@@ -163,7 +163,7 @@ test("member API takes identity only from session, keeps participation closed an
   f.failure(
     new f.domain.CommunityVerificationError("VERIFICATION_INVALID", "Invalid request.", 400),
   );
-  const malicious = { version: 0, accountUserId: "clerk:user_Victim", verified: true };
+  const malicious = { version: 0, accountUserId: "trigger:user_Victim", verified: true };
   assert.equal((await f.member.POST(f.request("POST", malicious))).status, 400);
   // Input validation belongs to the service: the route forwards the body but never uses its target as the actor.
   assert.deepEqual(f.calls.at(-1).args, [f.user.accountUserId, malicious]);
@@ -186,7 +186,7 @@ test("member writes enforce real origin and bounded JSON checks before calling s
 test("owner routes require subject-bound owner permission and active organization membership", async () => {
   const f = await fixture();
   f.context({
-    user: { ...f.user, accountUserId: "clerk:user_Imposter" },
+    user: { ...f.user, accountUserId: "trigger:user_Imposter" },
     canUseOwnerMembership: false,
   });
   assert.equal((await f.owner.GET(f.request("GET"))).status, 403);
@@ -235,14 +235,14 @@ test("owner review forwards authenticated reviewer and decision separately, with
   });
   const decision = { version: 1, decision: "rejected" };
   const patch = await f.owner.PATCH(
-    f.request("PATCH", { accountUserId: "clerk:user_Member", ...decision }),
+    f.request("PATCH", { accountUserId: "trigger:user_Member", ...decision }),
   );
   assert.equal(patch.status, 200);
   assert.equal(patch.headers.get("cache-control"), "private, no-store");
   assert.deepEqual(await patch.json(), { verification: f.result, participationOpen: false });
   assert.deepEqual(f.calls.at(-1), {
     name: "review",
-    args: ["clerk:user_Member", f.user.accountUserId, decision],
+    args: ["trigger:user_Member", f.user.accountUserId, decision],
   });
 });
 
@@ -253,7 +253,7 @@ test("API preserves expected domain errors and hides unexpected service details"
   );
   for (const response of [
     await f.member.POST(f.request("POST", {})),
-    await f.owner.PATCH(f.request("PATCH", { accountUserId: "clerk:user_A" })),
+    await f.owner.PATCH(f.request("PATCH", { accountUserId: "trigger:user_A" })),
   ]) {
     assert.equal(response.status, 409);
     assert.equal(response.headers.get("cache-control"), "no-store");

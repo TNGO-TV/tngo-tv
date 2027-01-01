@@ -41,14 +41,11 @@ export async function POST(request: Request) {
     if (denied) return denied;
   }
   const user = nativeBearer
-    ? context?.user && (context.user.provider === "trigger" || context.clerkSessionPresent)
+    ? context?.user && context.user.provider === "trigger"
       ? context.user
       : null
     : context?.user;
-  if (
-    !user ||
-    (!user.accountUserId.startsWith("trigger:") && !user.accountUserId.startsWith("clerk:"))
-  ) {
+  if (!user || !user.accountUserId.startsWith("trigger:")) {
     return apiError("SIGN_IN_REQUIRED", "Sign in.", 401);
   }
   if (!nativeBearer && !(await accountScopeMatches(request, user.accountUserId))) {

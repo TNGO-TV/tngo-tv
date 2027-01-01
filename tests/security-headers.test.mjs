@@ -12,11 +12,7 @@ const requiredHosts = [
   "https://*.mux.com",
   "https://js.stripe.com",
   "https://checkout.stripe.com",
-  "https://*.protect.clerk.com",
-  "https://clerk.tngo.tv",
-  "https://clerk.tngo.tv",
   "https://challenges.cloudflare.com",
-  "https://img.clerk.com",
   "https://us.i.posthog.com",
   "https://us-assets.i.posthog.com",
   "https://static.cloudflareinsights.com",
@@ -42,6 +38,7 @@ test("public pages get the security headers and keep stricter policies", () => {
   assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' /);
   assert.doesNotMatch(csp, /cloudflarestream|videodelivery/);
   for (const host of requiredHosts) assert.ok(csp.includes(host), host);
+  assert.doesNotMatch(csp, /clerk/i);
   const directives = new Map(
     csp.split("; ").map((value) => {
       const [name, ...sources] = value.split(" ");

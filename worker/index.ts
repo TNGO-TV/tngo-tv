@@ -36,12 +36,12 @@ import {
 } from "./render-modules";
 import { indexablePublicRequest } from "../lib/domain/public-indexing";
 
-import type { ClerkEnvironment } from "../lib/server/clerk-configuration";
+import type { CustomerEnvironment } from "../lib/server/customer-configuration";
 import type { TriggerEnvironment } from "../lib/server/trigger-customer";
 import type { ExecutiveVaultEnvironment } from "../lib/server/executive-contact-vault";
 
 interface Env
-  extends OwnerBackupEnv, ClerkEnvironment, TriggerEnvironment, ExecutiveVaultEnvironment {
+  extends OwnerBackupEnv, CustomerEnvironment, TriggerEnvironment, ExecutiveVaultEnvironment {
   TNGO_PUBLIC_INDEXING_ENABLED?: string;
   TNGO_EMBED_CLIENTS?: string;
   ASSETS: Fetcher;

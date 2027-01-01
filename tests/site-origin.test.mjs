@@ -19,7 +19,10 @@ test("TNGO is one host: no section subdomains, host routing or link rewriting", 
   assert.doesNotMatch(worker, /HTMLRewriter|sectionRequest|sectionDocument|site-origin/);
   const headers = await readFile(new URL("../worker/security-headers.ts", import.meta.url), "utf8");
   assert.doesNotMatch(headers, /publicSectionLink|a\[href/);
-  const clerk = await readFile(new URL("../lib/server/clerk-customer.ts", import.meta.url), "utf8");
+  const clerk = await readFile(
+    new URL("../lib/server/customer-authentication.ts", import.meta.url),
+    "utf8",
+  );
   assert.match(
     clerk,
     /const CUSTOMER_ORIGINS = \["https:\/\/tngo\.tv", "https:\/\/shop\.tngo\.tv"\];/,

@@ -8,7 +8,7 @@ import { actorEmail, actorUserId, apiError, requireSameOrigin } from "./request"
 import { BrandStudioInputError, brandStudioError, readBoundedJson } from "./brand-studio";
 import { sha256Hex } from "./crypto";
 import { channelSecretEncryptionConfigured, sealChannelSecret } from "./channel-secret-envelope";
-const CANONICAL_CREATOR_SUBJECT = /^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/;
+const CANONICAL_CREATOR_SUBJECT = /^(?:trigger:[A-Za-z0-9._:-]{1,180})$/;
 
 export async function submitCreatorApplication(request: Request) {
   const originError = requireSameOrigin(request);

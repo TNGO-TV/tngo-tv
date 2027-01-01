@@ -13,7 +13,7 @@ const env = {
 };
 async function fixture({ session = null, bearer = null, failure = false, db } = {}) {
   const calls = [];
-  const { handleCustomerAuthentication } = await load("lib/server/clerk-customer.ts", {
+  const { handleCustomerAuthentication } = await load("lib/server/customer-authentication.ts", {
     ...context,
     ...access,
     readTriggerWebSession: async (request) => {
@@ -195,7 +195,7 @@ test("missing configuration stays anonymous and never activates legacy headers",
   assert.equal(f.calls.length, 0);
 });
 test("customer route matching is exact rather than accepting similar prefixes", async () => {
-  const { isCustomerPath } = await load("lib/server/clerk-customer.ts");
+  const { isCustomerPath } = await load("lib/server/customer-authentication.ts");
   for (const path of [
     "/accountant",
     "/brand-studio-other",
@@ -247,7 +247,7 @@ test("public brand pages retain verified context without making signed-out reads
     (await (await anonymous.run(anonymous.request("/brands/local-other-brand"))).json()).user,
     null,
   );
-  const { isCustomerPath } = await load("lib/server/clerk-customer.ts");
+  const { isCustomerPath } = await load("lib/server/customer-authentication.ts");
   assert.equal(isCustomerPath("/brands-secret"), false);
 });
 

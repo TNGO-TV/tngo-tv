@@ -41,9 +41,9 @@ const labels: Record<string, string> = {
 };
 export default function CreatorSubscriptionPanel() {
   const enabled = useCustomerSessionEnabled();
-  return enabled ? <ClerkSubscriptionPanel /> : <AccountSubscriptions />;
+  return enabled ? <SignedInSubscriptionPanel /> : <AccountSubscriptions />;
 }
-function ClerkSubscriptionPanel() {
+function SignedInSubscriptionPanel() {
   const { isLoaded, isSignedIn, userId, sessionId } = useAuth();
   if (!isLoaded) return <p role="status">Checking your subscription account…</p>;
   if (!isSignedIn || !userId || !sessionId) return <p>Sign in to view your subscription.</p>;

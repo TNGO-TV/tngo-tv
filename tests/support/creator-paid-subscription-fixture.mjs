@@ -1,6 +1,6 @@
 // Inserts synthetic Creator subscription evidence for a channel in an in-memory
 // test database. The production insert trigger only admits 'creating' rows from a
-// verified Clerk contributor; fixtures need a finished state, so the trigger is
+// verified Trigger contributor; fixtures need a finished state, so the trigger is
 // removed for the insert and restored byte-for-byte from the migration.
 import { readFileSync } from "node:fs";
 
@@ -52,7 +52,7 @@ export function payCreatorChannel(raw, channelId, options = {}) {
       .run(
         id,
         channelId,
-        "clerk:user_fixturepaid" + n,
+        "trigger:user_fixturepaid" + n,
         `paid${n}@fixture.test`,
         stamp,
         "fixture-" + n,

@@ -5,16 +5,16 @@ import { d1Fixture, loadD1Module } from "./support/academy-d1-fixture.mjs";
 async function setup(t) {
   const f = await d1Fixture(t);
   f.raw.exec(
-    "INSERT INTO billing_availability(id,instructor_account_user_id,title,starts_at,ends_at,amount_minor) VALUES('slot','clerk:user_Creator','Session','2099-01-01T10:00:00Z','2099-01-01T11:00:00Z',10000)",
+    "INSERT INTO billing_availability(id,instructor_account_user_id,title,starts_at,ends_at,amount_minor) VALUES('slot','trigger:user_Creator','Session','2099-01-01T10:00:00Z','2099-01-01T11:00:00Z',10000)",
   );
   f.raw.exec(
-    "INSERT INTO billing_orders(id,kind,account_user_id,beneficiary_account_user_id,slot_id,title,amount_minor,status,stripe_payment_intent_id) VALUES('order','booking','clerk:user_Customer','clerk:user_Creator','slot','Session',10000,'paid','pi_Payout')",
+    "INSERT INTO billing_orders(id,kind,account_user_id,beneficiary_account_user_id,slot_id,title,amount_minor,status,stripe_payment_intent_id) VALUES('order','booking','trigger:user_Customer','trigger:user_Creator','slot','Session',10000,'paid','pi_Payout')",
   );
   f.raw.exec(
-    "INSERT INTO billing_settlements(id,order_id,account_user_id,amount_minor) VALUES('settlement','order','clerk:user_Creator',8200)",
+    "INSERT INTO billing_settlements(id,order_id,account_user_id,amount_minor) VALUES('settlement','order','trigger:user_Creator',8200)",
   );
   f.raw.exec(
-    "INSERT INTO billing_connect_accounts(account_user_id,stripe_account_id) VALUES('clerk:user_Creator','acct_Creator')",
+    "INSERT INTO billing_connect_accounts(account_user_id,stripe_account_id) VALUES('trigger:user_Creator','acct_Creator')",
   );
   const calls = [];
   let race = false;
@@ -142,10 +142,10 @@ test("Stripe wrapper accepts real opaque mixed-case IDs and rejects live respons
 });
 test("creator invoice list preserves recipient isolation and does not invoke owner payout authority", async (t) => {
   const f = await setup(t);
-  assert.equal((await f.core.listBillingSettlements(f.db, "clerk:user_Creator")).length, 1);
-  assert.equal((await f.core.listBillingSettlements(f.db, "clerk:user_Other")).length, 0);
+  assert.equal((await f.core.listBillingSettlements(f.db, "trigger:user_Creator")).length, 1);
+  assert.equal((await f.core.listBillingSettlements(f.db, "trigger:user_Other")).length, 0);
   const docs = await loadD1Module("lib/server/billing-documents.ts");
-  let user = { accountUserId: "clerk:user_Creator", email: "creator@example.invalid" };
+  let user = { accountUserId: "trigger:user_Creator", email: "creator@example.invalid" };
   const route = await loadSplitRoute("app/api/billing/[scope]/route.ts", "lib/server/billing", {
     ...f.core,
     ...docs,
@@ -167,7 +167,7 @@ test("creator invoice list preserves recipient isolation and does not invoke own
     params,
   );
   assert.equal(document.headers.get("content-type"), "application/pdf");
-  user = { accountUserId: "clerk:user_Other", email: "other@example.invalid" };
+  user = { accountUserId: "trigger:user_Other", email: "other@example.invalid" };
   assert.equal(
     (
       await route.GET(
@@ -191,7 +191,7 @@ test("account invoices include the signed-in creator payable records and documen
     ...native,
     getD1: () => ({ ...f.db, withSession: () => f.db }),
     getCustomerContext: () => ({
-      user: { accountUserId: "clerk:user_Creator", email: "creator@example.invalid" },
+      user: { accountUserId: "trigger:user_Creator", email: "creator@example.invalid" },
     }),
     CommerceError: class extends Error {},
   });

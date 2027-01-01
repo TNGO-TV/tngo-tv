@@ -20,7 +20,7 @@ export const ANALYTICS_FUNNELS = [
 
 /** Session replay masks these account labels, including text already on the page. */
 export const ACCOUNT_TEXT_MASK =
-  ".invitationPage, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, .sx-messageWorkspace, .sx-messageDialog, .sx-chatWidget, [data-clerk-component], .cl-rootBox, .cl-card, .cl-userButtonPopoverCard";
+  ".invitationPage, .invitationIdentity, .ph-mask, .accountCard, .accountIdentity, .accountVisibleName, .newsletterEmail, .sx-messageWorkspace, .sx-messageDialog, .sx-chatWidget";
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
@@ -88,7 +88,7 @@ export function replayAllowed(path: string, consent: OptionalRecordingConsent): 
 
 const PROJECT_KEY = /^phc_[A-Za-z0-9]{8,200}$/;
 const BLOCKED_KEY =
-  /email|e-mail|name|phone|address|token|secret|password|authorization|cookie|clerk|user.?id|first.?name|last.?name|ip\b|distinct/i;
+  /email|e-mail|name|phone|address|token|secret|password|authorization|cookie|identity|user.?id|first.?name|last.?name|ip\b|distinct/i;
 
 export type AnalyticsEnvironment = "test" | "live";
 
