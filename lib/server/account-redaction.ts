@@ -2,6 +2,7 @@ import { sha256Hex } from "./crypto";
 
 /** Static reviewed attribution columns. Unknown/embedded identities remain pending. */
 const attribution: Record<string, readonly string[]> = {
+  invitation_membership_decisions: ["actor_id"],
   channel_invitations: ["invited_email", "invited_by", "accepted_by", "revoked_by"],
   channel_memberships: [
     "user_email",

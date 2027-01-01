@@ -186,3 +186,73 @@ test("accepted brand gets complimentary billing without a card and paid access s
     1,
   );
 });
+
+test("erasure removes owner attribution without revoking a recipient and missing grant storage fails closed", async (t) => {
+  const { raw, db, close } = await studiosFixture();
+  t.after(close);
+  const actor = "trigger:deleted-owner",
+    recipient = "trigger:recipient",
+    now = new Date().toISOString();
+  insert(raw, "invitations", {
+    id: "i",
+    email: "viewer@example.test",
+    role: "viewer",
+    token_hash: "d".repeat(64),
+    invited_by: "trigger:other",
+    created_at: now,
+    updated_at: now,
+    expires_at: "2099-01-01T00:00:00.000Z",
+  });
+  insert(raw, "account_identity_bindings", {
+    table_name: "invitations",
+    record_id: "i",
+    account_user_id: recipient,
+    evidence_reference: "fixture",
+  });
+  raw
+    .prepare(
+      "UPDATE invitations SET status='accepted',accepted_user_id=?,accepted_at=?,claim_id='claim' WHERE id='i'",
+    )
+    .run(recipient, now);
+  insert(raw, "invitation_membership_decisions", {
+    invitation_id: "i",
+    decision: "grant",
+    actor_id: actor,
+    created_at: Date.now(),
+  });
+  insert(raw, "account_deletions", {
+    account_user_id: actor,
+    email: "",
+    requested_at: "2020-01-01",
+    purge_after: "2020-02-01",
+    clerk_deleted_at: "2020-02-02",
+  });
+  const { redactSharedAccountData } = await load(
+    "lib/server/account-redaction.ts",
+    await load("lib/server/crypto.ts"),
+  );
+  await redactSharedAccountData(
+    db,
+    { accountUserId: actor, email: "" },
+    new Set(["invitation_membership_decisions"]),
+  );
+  assert.notEqual(
+    raw.prepare("SELECT actor_id FROM invitation_membership_decisions").get().actor_id,
+    actor,
+  );
+  const state = await load("lib/server/membership-state.ts");
+  assert.equal((await state.getMembership(db, recipient)).active, true);
+  raw.exec("DROP TABLE invitation_membership_decisions");
+  assert.equal((await state.getMembership(db, recipient)).active, false);
+  await assert.rejects(
+    state.complimentaryMembership(
+      {
+        prepare() {
+          throw Error("database unavailable");
+        },
+      },
+      recipient,
+    ),
+    /database unavailable/,
+  );
+});

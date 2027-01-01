@@ -26,16 +26,27 @@ export async function getMembership(
 }
 
 export async function complimentaryMembership(db: Pick<D1Database, "prepare">, account: string) {
-  const latest = await db
-    .prepare(
-      `
+  let latest;
+  try {
+    latest = await db
+      .prepare(
+        `
     SELECT d.decision,d.expires_at AS ends
     FROM invitations i JOIN invitation_membership_decisions d ON d.invitation_id=i.id
     WHERE i.accepted_user_id=? AND i.status='accepted'
     ORDER BY d.revision DESC LIMIT 1`,
+      )
+      .bind(account)
+      .first<{ decision: string; ends: number | null }>();
+  } catch (error) {
+    // Older deployments have paid memberships only. Never infer a grant from a missing table.
+    if (
+      error instanceof Error &&
+      /no such table: (?:main\.)?invitation_membership_decisions\b/i.test(error.message)
     )
-    .bind(account)
-    .first<{ decision: string; ends: number | null }>();
+      return null;
+    throw error;
+  }
   if (latest?.decision !== "grant" || (latest.ends !== null && latest.ends <= Date.now()))
     return null;
   return {
