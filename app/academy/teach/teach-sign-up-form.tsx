@@ -206,7 +206,13 @@ export function TeachSignUpForm() {
           </span>
         </label>
         <p>
-          <Link href="/terms">Terms of Use</Link> · <Link href="/privacy">Privacy Policy</Link>
+          <Link prefetch={false} href="/legal/terms">
+            Terms of Use
+          </Link>{" "}
+          ·{" "}
+          <Link prefetch={false} href="/legal/privacy">
+            Privacy Policy
+          </Link>
         </p>
         <p>Keep contact details in the Email and Phone fields, not in review notes or links.</p>
         {state.kind === "error" && (
