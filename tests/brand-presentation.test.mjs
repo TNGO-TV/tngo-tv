@@ -134,7 +134,7 @@ test("follow preferences require authentication, same origin, and isolate accoun
         headers: { origin: "https://tngo.local" },
       });
     assert.equal((await GET(request("GET"), context)).status, 401);
-    user = { accountUserId: "clerk:user_a" };
+    user = { accountUserId: "trigger:user_a" };
     assert.equal(
       (
         await PUT(
@@ -146,10 +146,10 @@ test("follow preferences require authentication, same origin, and isolate accoun
     );
     assert.deepEqual(await (await PUT(request("PUT"), context)).json(), { following: true });
     assert.deepEqual(await (await PUT(request("PUT"), context)).json(), { following: true });
-    user = { accountUserId: "clerk:user_b" };
+    user = { accountUserId: "trigger:user_b" };
     assert.deepEqual(await (await GET(request("GET"), context)).json(), { following: false });
     await DELETE(request("DELETE"), context);
-    user = { accountUserId: "clerk:user_a" };
+    user = { accountUserId: "trigger:user_a" };
     assert.deepEqual(await (await GET(request("GET"), context)).json(), { following: true });
     assert.deepEqual(await (await DELETE(request("DELETE"), context)).json(), { following: false });
   } finally {

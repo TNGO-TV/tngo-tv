@@ -20,7 +20,7 @@ test("the built Worker sends the transport and content security policies on publ
       "max-age=31536000; includeSubDomains",
     );
     const csp = response.headers.get("content-security-policy");
-    assert.ok(csp.includes("https://clerk.tngo.tv"));
+    assert.doesNotMatch(csp, /clerk/i);
     assert.ok(!csp.includes("clerk.accounts.dev"));
   }
 });

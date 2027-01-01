@@ -415,7 +415,8 @@ test("instructor contact vault requires an authenticated subject and explicit cu
     null,
     "",
     "trigger:bad@email.invalid",
-    "trigger:user_",
+    "trigger:",
+    "clerk:user_retired",
     "trigger:" + "x".repeat(181),
   ])
     await assert.rejects(

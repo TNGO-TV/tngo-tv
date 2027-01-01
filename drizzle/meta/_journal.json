@@ -1177,6 +1177,13 @@
       "when": 1798815600000,
       "tag": "0258_invitation_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "6",
+      "when": 1798830000000,
+      "tag": "0259_trigger_product_accounts",
+      "breakpoints": true
     }
   ]
 }
