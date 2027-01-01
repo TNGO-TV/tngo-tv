@@ -20,7 +20,29 @@ export async function getMembership(
     )
     .bind(accountUserId)
     .first<MembershipStateRow>();
-  return membershipState(row);
+  const paid = membershipState(row);
+  if (paid.active) return paid;
+  return (await complimentaryMembership(db.withSession("first-primary"), accountUserId)) ?? paid;
+}
+
+export async function complimentaryMembership(db: Pick<D1Database, "prepare">, account: string) {
+  const latest = await db
+    .prepare(
+      `
+    SELECT d.decision,d.expires_at AS ends
+    FROM invitations i JOIN invitation_membership_decisions d ON d.invitation_id=i.id
+    WHERE i.accepted_user_id=? AND i.status='accepted'
+    ORDER BY d.revision DESC LIMIT 1`,
+    )
+    .bind(account)
+    .first<{ decision: string; ends: number | null }>();
+  if (latest?.decision !== "grant" || (latest.ends !== null && latest.ends <= Date.now()))
+    return null;
+  return {
+    active: true,
+    periodEnd: latest.ends === null ? null : new Date(latest.ends).toISOString(),
+    cancelAtPeriodEnd: false,
+  };
 }
 
 export function membershipState(row: MembershipStateRow | null) {

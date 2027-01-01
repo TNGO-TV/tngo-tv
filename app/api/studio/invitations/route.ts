@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const [invites, brands, waitlist] = await Promise.all([
     db
       .prepare(
-        `SELECT b.id,b.accepted_user_id AS accountUserId,b.role,CASE WHEN b.status='invited' AND b.expires_at<=? THEN 'expired' ELSE b.status END status,b.created_at createdAt,b.accepted_at acceptedAt,b.updated_at updatedAt,b.expires_at expiresAt,c.name brand FROM invitations b LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id LEFT JOIN channels c ON c.id=ci.channel_id ORDER BY b.created_at DESC LIMIT 1500`,
+        `SELECT b.id,d.revision,d.decision,d.expires_at AS membershipEnds,b.accepted_user_id AS accountUserId,b.role,CASE WHEN b.status='invited' AND b.expires_at<=? THEN 'expired' ELSE b.status END status,b.created_at createdAt,b.accepted_at acceptedAt,b.updated_at updatedAt,b.expires_at expiresAt,c.name brand FROM invitations b LEFT JOIN invitation_membership_decisions d ON d.revision=(SELECT MAX(revision) FROM invitation_membership_decisions WHERE invitation_id=b.id) LEFT JOIN channel_invitations ci ON ci.id=b.channel_invitation_id LEFT JOIN channels c ON c.id=ci.channel_id ORDER BY b.created_at DESC LIMIT 1500`,
       )
       .bind(new Date().toISOString())
       .all(),
@@ -58,6 +58,8 @@ export async function POST(request: Request) {
         action?: string;
         id?: string;
         confirm?: boolean;
+        revision?: number;
+        days?: number;
         email?: unknown;
         role?: unknown;
         brand?: unknown;
@@ -66,6 +68,53 @@ export async function POST(request: Request) {
       }>(request, 4096),
       db = getD1();
     await invitationRateLimit(db, `owner:invites:${auth.actor}`, 1200);
+    if (input.action === "grantMembership" || input.action === "revokeMembership") {
+      const grant = input.action === "grantMembership";
+      if (
+        input.confirm !== true ||
+        typeof input.id !== "string" ||
+        !input.id ||
+        !Number.isSafeInteger(input.revision) ||
+        typeof input.days !== "number" ||
+        !Number.isSafeInteger(input.days) ||
+        input.days < 0 ||
+        input.days > 36500 ||
+        (!grant && input.days !== 0)
+      )
+        throw new BrandStudioInputError(
+          "MEMBERSHIP_INVALID",
+          "Confirm the invitation and duration.",
+          400,
+        );
+      const now = Date.now();
+      const result = await db
+        .prepare(
+          `
+        INSERT INTO invitation_membership_decisions(invitation_id,actor_id,decision,created_at,expires_at)
+        SELECT i.id,?,?,?,? FROM invitations i
+        WHERE i.id=? AND (i.status='accepted' OR (i.status='invited' AND i.expires_at>?))
+        AND COALESCE((SELECT MAX(revision) FROM invitation_membership_decisions WHERE invitation_id=i.id),0)=?
+        AND EXISTS (SELECT 1 FROM organization_memberships WHERE organization_id='org_tngo' AND account_user_id=? AND status='active' AND role IN ('owner','platform_owner'))`,
+        )
+        .bind(
+          auth.actor,
+          grant ? "grant" : "revoke",
+          now,
+          input.days ? now + input.days * 86400000 : null,
+          input.id,
+          new Date(now).toISOString(),
+          input.revision,
+          auth.actor,
+        )
+        .run();
+      if (!wroteRow(result))
+        throw new BrandStudioInputError(
+          "MEMBERSHIP_CONFLICT",
+          "Invitation unavailable or changed. Refresh and review.",
+          409,
+        );
+      return Response.json({ saved: true }, { headers: { "cache-control": "private, no-store" } });
+    }
     if (input.action === "bind") {
       const account = input.accountUserId ?? "",
         reference = input.evidenceReference ?? "";
