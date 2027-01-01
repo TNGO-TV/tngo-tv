@@ -333,7 +333,7 @@ export async function channelAuditStatement(db: D1Database, input: ChannelAuditI
   const contextAccountId = typeof actorUserId === "function" ? actorUserId() : "";
   const resolvedActor = input.actor.trim() || contextAccountId;
   const resolvedAccountId =
-    contextAccountId || (/^(?:clerk:|trigger:)/.test(resolvedActor) ? resolvedActor : null);
+    contextAccountId || (/^trigger:/.test(resolvedActor) ? resolvedActor : null);
   const statement = db
     .prepare(
       `

@@ -24,7 +24,7 @@ test("shop.tngo.tv host routing, Clerk SSO, HSTS, and SEO indexing are wired cle
   assert.equal(indexablePublicRequest("shop.tngo.tv", "/shop", "true"), true);
   assert.equal(indexablePublicRequest("shop.tngo.tv", "/shop/checkout", "true"), false);
 
-  const clerk = read("lib/server/clerk-customer.ts");
+  const clerk = read("lib/server/customer-authentication.ts");
   assert.ok(clerk.includes('"https://shop.tngo.tv"'));
 
   const headers = read("worker/security-headers.ts");

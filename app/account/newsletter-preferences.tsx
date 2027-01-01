@@ -64,7 +64,7 @@ export function NewsletterPreferences({
   sessionId: string;
 }) {
   if (!accountId || !sessionId) return null;
-  const subject = accountId.startsWith("user_") ? `clerk:${accountId}` : accountId;
+  const subject = accountId;
   return <NewsletterPreferenceForm key={`${subject}:${sessionId}`} accountUserId={subject} />;
 }
 

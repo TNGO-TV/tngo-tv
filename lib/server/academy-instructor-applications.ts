@@ -18,7 +18,7 @@ import {
 } from "./executive-contact-vault";
 
 const contactTermsVersion = "2026-12-20";
-const accountSubject = /^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/;
+const accountSubject = /^(?:trigger:[A-Za-z0-9._:-]{1,180})$/;
 
 /** Operational review fields are allowlisted; alternate contact fields are never copied. */
 function requireContactFreeReview(value: unknown, field = "application"): void {

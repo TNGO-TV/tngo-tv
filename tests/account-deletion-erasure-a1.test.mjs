@@ -753,7 +753,7 @@ test("W04: distinct vault/issuer/sessions evidence recorded; local session clear
 
   // Local-only session clearing must NEVER be accepted as issuer-wide sessionsRevoked.
   assert.equal(
-    await deletion.completeClerkDeletion(f.db, subject, async () => ({
+    await deletion.completeIdentityDeletion(f.db, subject, async () => ({
       accountUserId: subject,
       vaultPurged: true,
       issuerDeleted: true,
@@ -765,12 +765,14 @@ test("W04: distinct vault/issuer/sessions evidence recorded; local session clear
   );
   // Mismatched subject rejected.
   assert.equal(
-    await deletion.completeClerkDeletion(f.db, subject, async () => acknowledged("trigger:other")),
+    await deletion.completeIdentityDeletion(f.db, subject, async () =>
+      acknowledged("trigger:other"),
+    ),
     false,
   );
   // Bare 404 rejected.
   assert.equal(
-    await deletion.completeClerkDeletion(f.db, subject, async () => {
+    await deletion.completeIdentityDeletion(f.db, subject, async () => {
       throw Object.assign(new Error("not found"), { status: 404 });
     }),
     false,
@@ -779,7 +781,7 @@ test("W04: distinct vault/issuer/sessions evidence recorded; local session clear
 
   // Distinct confirmed evidence succeeds and stores distinct statuses + sanitized receipt_json.
   assert.equal(
-    await deletion.completeClerkDeletion(f.db, subject, async () => ({
+    await deletion.completeIdentityDeletion(f.db, subject, async () => ({
       accountUserId: subject,
       vaultPurged: true,
       issuerDeleted: true,

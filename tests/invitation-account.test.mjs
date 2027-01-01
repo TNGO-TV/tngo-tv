@@ -285,7 +285,7 @@ test("purge batch does not accept a legacy 404 as vault and issuer acknowledgeme
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
   assert.equal(retried, user.accountUserId);
-  assert.equal(result.clerkCompleted, 0);
+  assert.equal(result.identityCompleted, 0);
   assert.equal(result.purged, 0);
   assert.equal(result.remaining, 1);
   const completed = await f.deletion.runAccountPurgeBatch(
@@ -293,7 +293,7 @@ test("purge batch does not accept a legacy 404 as vault and issuer acknowledgeme
     acknowledged,
     new Date(Date.now() + 31 * 86400000).toISOString(),
   );
-  assert.equal(completed.clerkCompleted, 1);
+  assert.equal(completed.identityCompleted, 1);
   assert.equal(completed.purged, 1);
   assert.equal(completed.remaining, 0);
   f.raw.close();

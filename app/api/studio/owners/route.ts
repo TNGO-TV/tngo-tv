@@ -65,10 +65,7 @@ async function changeOwner(request: Request, grant: boolean) {
     if (auth.response) return auth.response;
     const payload = await readBoundedJson<{ accountUserId?: unknown }>(request, 2048);
     const accountUserId = typeof payload?.accountUserId === "string" ? payload.accountUserId : "";
-    if (
-      !/^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]+)$/.test(accountUserId) ||
-      accountUserId.length > 200
-    )
+    if (!/^(?:trigger:[A-Za-z0-9._:-]+)$/.test(accountUserId) || accountUserId.length > 200)
       return apiError("INVALID_ACCOUNT", "Enter the verified account ID.");
     const currentAccountId = actorUserId();
     const db = getD1();

@@ -188,7 +188,7 @@ export async function forwardNewsletterToTriggerCrm(
   }
 }
 
-const RECONCILE_SUBJECT_RE = /^(?:clerk:user_[A-Za-z0-9]+|trigger:[A-Za-z0-9._:-]{1,180})$/;
+const RECONCILE_SUBJECT_RE = /^(?:trigger:[A-Za-z0-9._:-]{1,180})$/;
 
 export type NewsletterReconcileResult = {
   state: "suppressed" | "blank_contact" | "unconfigured" | "accepted" | "pending" | "unavailable";

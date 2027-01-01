@@ -1,7 +1,10 @@
 import { env } from "cloudflare:workers";
 import { AccountPanel } from "../../account/account-panel";
 import { CREATOR_ONBOARDING_PATH } from "../../../lib/domain/creator-signup";
-import { clerkConfiguration, type ClerkEnvironment } from "../../../lib/server/clerk-configuration";
+import {
+  customerConfiguration,
+  type CustomerEnvironment,
+} from "../../../lib/server/customer-configuration";
 import "../creators.css";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +13,9 @@ export const metadata = {
   alternates: { canonical: "/creators/sign-up" },
 };
 
-/** Clerk account creation only, then creator onboarding. */
+/** Trigger account creation only, then creator onboarding. */
 export default function CreatorSignUpPage() {
-  const enabled = clerkConfiguration(env as ClerkEnvironment).enabled;
+  const enabled = customerConfiguration(env as CustomerEnvironment).enabled;
   return (
     <>
       <main className="creatorOnboarding creatorSignUp">

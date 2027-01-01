@@ -88,7 +88,7 @@ export function isPublicPageRequest(request: Request) {
 
 export function anonymousPageRequest(request: Request) {
   const query = new URL(request.url).searchParams;
-  if (query.has("__clerk_handshake") || query.has("__clerk_handshake_nonce")) return false;
+  if (Array.from(query.keys()).some((key) => key.startsWith("__"))) return false;
   const identityHeaders = [
     "authorization",
     "oai-authenticated-user-id",
@@ -103,7 +103,7 @@ export function anonymousPageRequest(request: Request) {
     !cookies ||
     cookies.split(";").every((part) => {
       const pair = part.trim();
-      if (!pair.includes("=")) return !/session|auth|token|clerk/i.test(pair);
+      if (!pair.includes("=")) return false;
       return /^(?:ph_[A-Za-z0-9_-]+|_ga(?:_[A-Z0-9]+)?)=/.test(pair);
     })
   );

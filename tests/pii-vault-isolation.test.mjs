@@ -146,7 +146,7 @@ test("Studio owners HTTP response must obey the same vault boundary", async (t) 
     env: {},
     configuredOwnerSubjects: () => [],
     actorUserId: () => "trigger:synthetic-owner",
-    clerkConfiguration: () => ({ enabled: true }),
+    customerConfiguration: () => ({ enabled: true }),
     createClerkClient: () => ({ users: { getUserList: async () => ({ data: [] }) } }),
   });
   const response = await route.GET(request("/api/studio/owners"));

@@ -246,7 +246,7 @@ export async function isolatedTriggerBoundary({
     logError: () => {},
   });
   env.TRIGGER_AUTH_STATE = isolatedTriggerState(auth.TriggerAuthState, env);
-  const boundary = await load("lib/server/clerk-customer.ts", {
+  const boundary = await load("lib/server/customer-authentication.ts", {
     ...context,
     fetch: issuer.fetch,
     readTriggerWebSession: auth.readTriggerWebSession,

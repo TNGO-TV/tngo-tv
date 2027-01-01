@@ -34,10 +34,7 @@ function verifiedAccount(principal: CustomerUser | null) {
     !principal ||
     principal.accountUserId.length > 200 ||
     !(
-      (principal.provider === "clerk" &&
-        /^clerk:user_[A-Za-z0-9]+$/.test(principal.accountUserId)) ||
-      (principal.provider === "trigger" &&
-        /^trigger:[A-Za-z0-9._:-]+$/.test(principal.accountUserId))
+      principal.provider === "trigger" && /^trigger:[A-Za-z0-9._:-]+$/.test(principal.accountUserId)
     )
   )
     throw new NewsletterPreferenceError("AUTHENTICATION_REQUIRED", 401);

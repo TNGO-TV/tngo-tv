@@ -53,7 +53,7 @@ export class ExecutiveVaultError extends Error {
   }
 }
 
-const ACCOUNT_ID_PATTERN = /^(?:trigger|clerk):[A-Za-z0-9._:@-]{1,180}$/;
+const ACCOUNT_ID_PATTERN = /^trigger:[A-Za-z0-9._:@-]{1,180}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const E164_PHONE_PATTERN = /^\+[1-9][0-9]{6,14}$/;
 const TERMS_VERSION_PATTERN = /^[A-Za-z0-9._-]{4,40}$/;

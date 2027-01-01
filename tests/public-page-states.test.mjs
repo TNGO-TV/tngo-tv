@@ -68,7 +68,7 @@ test("public shell omits disabled account runtime and keeps configured children 
   const { default: Root } = await load("app/layout.tsx", {
     env: {},
     embedRequest,
-    clerkConfiguration: () => ({ enabled, publishableKey: "pk_test_fixture" }),
+    customerConfiguration: () => ({ enabled, publishableKey: "pk_test_fixture" }),
     CustomerSession: ({ publishableKey, children }) => {
       calls++;
       assert.equal(publishableKey, "pk_test_fixture");

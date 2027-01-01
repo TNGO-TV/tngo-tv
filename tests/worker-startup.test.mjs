@@ -29,7 +29,7 @@ test("the production Worker's static imports leave the router, sign-in and sched
   for (const source of sources) {
     assert.doesNotMatch(
       source,
-      /\/(?:app-router-entry\.js|clerk-customer\.ts|academy-h5p-lifecycle\.ts|owner-backup\.ts|news-photo\.ts)$/,
+      /\/(?:app-router-entry\.js|customer-authentication\.ts|academy-h5p-lifecycle\.ts|owner-backup\.ts|news-photo\.ts)$/,
     );
   }
 });

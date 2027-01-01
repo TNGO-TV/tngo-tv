@@ -137,7 +137,7 @@ export function OwnersPanel() {
                     <span>
                       {owner.status} ·{" "}
                       {owner.configured
-                        ? "Clerk account configured"
+                        ? "Trigger account configured"
                         : "Sign-in account not configured"}
                     </span>
                   </div>

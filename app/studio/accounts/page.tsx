@@ -120,7 +120,7 @@ export default function AccountsPage() {
           <p>Review the access grants and viewing records held by TNGO.</p>
           <p>
             These are access grants and records, not a count of people. One person can have several
-            grants. Clerk registrations are managed separately.
+            grants.
           </p>
           <p>
             Review TV access, playback links and viewing history alongside channel grants when

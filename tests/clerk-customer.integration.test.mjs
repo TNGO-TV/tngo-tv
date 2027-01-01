@@ -26,7 +26,7 @@ async function fixture(t, { db } = {}) {
     logError: () => {},
   });
   env.TRIGGER_AUTH_STATE = isolatedTriggerState(auth.TriggerAuthState, env);
-  const boundary = await load("lib/server/clerk-customer.ts", {
+  const boundary = await load("lib/server/customer-authentication.ts", {
     ...context,
     fetch: issuer.fetch,
     readTriggerWebSession: auth.readTriggerWebSession,
@@ -56,8 +56,8 @@ async function fixture(t, { db } = {}) {
 
 test("configuration requires issuer, client, organization, secret and private state binding", async (t) => {
   const f = await fixture(t),
-    configuration = await load("lib/server/clerk-configuration.ts");
-  assert.equal(configuration.clerkConfiguration(f.env).enabled, true);
+    configuration = await load("lib/server/customer-configuration.ts");
+  assert.equal(configuration.customerConfiguration(f.env).enabled, true);
   for (const name of [
     "TRIGGER_CUSTOMER_ISSUER",
     "TRIGGER_CUSTOMER_CLIENT_ID",
@@ -66,11 +66,11 @@ test("configuration requires issuer, client, organization, secret and private st
     "TRIGGER_AUTH_STATE",
   ])
     assert.equal(
-      configuration.clerkConfiguration({ ...f.env, [name]: undefined }).enabled,
+      configuration.customerConfiguration({ ...f.env, [name]: undefined }).enabled,
       false,
       name,
     );
-  assert.equal(configuration.clerkConfiguration({}).enabled, false);
+  assert.equal(configuration.customerConfiguration({}).enabled, false);
 });
 test("verified Trigger identity is opaque and never copied into owner headers or contact fields", async (t) => {
   const f = await fixture(t),
