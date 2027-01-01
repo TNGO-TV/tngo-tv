@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { loadD1Module } from "./support/academy-d1-fixture.mjs";
 
-test("pending issuer event contract refuses every legacy signed, tampered and malformed deletion without erasure", async () => {
+test("retired webhook refuses every legacy signed, tampered and malformed deletion without erasure", async () => {
   const domain = await loadD1Module("lib/domain/social.ts");
   const http = await loadD1Module("lib/server/social-http.ts", domain);
   const secret = "fixture-only";
@@ -45,8 +45,9 @@ test("pending issuer event contract refuses every legacy signed, tampered and ma
     [JSON.stringify({ type: "user.updated", data: { id: "user_123" } }), true],
   ]) {
     const response = await send(body, signed);
-    assert.equal(response.status, 503);
-    assert.match(await response.text(), /ACCOUNT_DELETION_NOT_CONFIGURED/);
+    assert.equal(response.status, 410);
+    assert.equal(await response.text(), "");
+    assert.equal(response.headers.get("cache-control"), "no-store");
     assert.deepEqual(erased, []);
   }
 });

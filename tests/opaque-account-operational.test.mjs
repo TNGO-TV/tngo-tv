@@ -38,10 +38,10 @@ test("actual account billing handler serves only the verified Trigger subject wi
   assert.equal((await route.GET(new Request("https://tngo.tv/api/account/billing"))).status, 401);
 });
 
-test("billing subject validation accepts opaque Trigger/legacy identities, rejects contact and malformed identities", async (t) => {
+test("billing subject validation accepts opaque Trigger identities, rejects contact and malformed identities", async (t) => {
   const f = await d1Fixture(t);
   const billing = await loadD1Module("lib/server/customer-billing.ts");
-  for (const account of [subject, "trigger:123456789", "clerk:user_Legacy"])
+  for (const account of [subject, "trigger:123456789"])
     assert.deepEqual((await billing.getCustomerBillingHistory(f.db, account)).orders, []);
   for (const account of [
     "",
@@ -49,6 +49,7 @@ test("billing subject validation accepts opaque Trigger/legacy identities, rejec
     "trigger:member@example.invalid",
     "member@example.invalid",
     "trigger:bad subject",
+    "clerk:user_Legacy",
     "clerk:user_",
     "trigger:" + "a".repeat(181),
   ])
@@ -150,8 +151,8 @@ test("newsletter audit omits contacts and its receipt binds the subject with rep
   const f = await d1Fixture(t);
   const newsletter = await loadD1Module("lib/server/newsletter-preferences.ts", f.deps);
   const principal = {
-    provider: "clerk",
-    accountUserId: "clerk:user_PrivacyAudit",
+    provider: "trigger",
+    accountUserId: "trigger:user_PrivacyAudit",
     email: "synthetic-audit@privacy.invalid",
   };
   const previous = await newsletter.getNewsletterPreference(principal, f.db);
@@ -210,8 +211,8 @@ test("actual Academy enquiry handler retains the account subject without copying
   const f = await d1Fixture(t);
   const context = {
     user: {
-      provider: "clerk",
-      accountUserId: "clerk:user_LeadPrivacy",
+      provider: "trigger",
+      accountUserId: "trigger:user_LeadPrivacy",
       email: "synthetic-lead@privacy.invalid",
     },
   };

@@ -47,7 +47,7 @@ test("request and account boundaries reject browser identity spoofing, plan mani
   for (const extra of [
     { amountMinor: 1 },
     { companyId: 3 },
-    { accountUserId: "clerk:user_other" },
+    { accountUserId: "trigger:user_other" },
     { planId: "instructor" },
   ])
     assert.equal((await f.start({ ...f.startInput, ...extra })).status, 400);
@@ -66,7 +66,7 @@ test("request and account boundaries reject browser identity spoofing, plan mani
     400,
   );
   assert.equal((await f.start({ padding: "x".repeat(3000) })).status, 413);
-  const other = { ...f.user, accountUserId: "clerk:user_other" };
+  const other = { ...f.user, accountUserId: "trigger:user_other" };
   assert.equal(
     (await f.as(other, () => f.routes.account.POST(f.request(f.startInput)))).status,
     403,
@@ -128,8 +128,8 @@ test("signed checkout completion verifies subscription, invoice, payment and cha
   assert.equal(receipt.remotePosting, "not_requested");
   assert.equal(f.raw.prepare("SELECT count(*) n FROM academy_d1_checkouts").get().n, 0);
   assert.equal(f.raw.prepare("SELECT count(*) n FROM enrolments").get().n, 0);
-  const other = await f.as({ ...f.user, accountUserId: "clerk:user_other" }, () =>
-    f.deps.getCreatorSubscriptionBilling(f.db, { ...f.user, accountUserId: "clerk:user_other" }),
+  const other = await f.as({ ...f.user, accountUserId: "trigger:user_other" }, () =>
+    f.deps.getCreatorSubscriptionBilling(f.db, { ...f.user, accountUserId: "trigger:user_other" }),
   );
   assert.deepEqual(other.subscriptions, []);
 });
@@ -151,7 +151,7 @@ test("signature and test-mode validation happen before subscription provider rea
 test("foreign metadata, wrong invoice money and mismatched payment evidence fail without activation", async (t) => {
   for (const [name, mutate] of [
     ["foreign company", (r) => (r.sub.metadata.tngo_company_id = "3")],
-    ["foreign account", (r) => (r.sub.metadata.tngo_account_user_id = "clerk:user_other")],
+    ["foreign account", (r) => (r.sub.metadata.tngo_account_user_id = "trigger:user_other")],
     ["wrong recurrence", (r) => (r.sub.items.data[0].price.recurring.interval = "year")],
     ["invoice currency", (r) => (r.invoice.currency = "zar")],
     ["invoice price", (r) => (r.invoice.total = 9999)],
@@ -234,7 +234,7 @@ test("cancellation survives an uncertain acknowledgement and remains bound to th
     s = await f.body(await f.start()),
     r = f.complete(s.subscriptionId);
   await f.body(await f.notify("invoice.paid", r.invoice));
-  const other = { ...f.user, accountUserId: "clerk:user_other" },
+  const other = { ...f.user, accountUserId: "trigger:user_other" },
     before = f.calls.length;
   assert.equal(
     (
@@ -316,7 +316,7 @@ test("SQL constraints retain fixed price, company, subject, invoice identity and
   for (const sql of [
     "UPDATE creator_subscriptions SET company_id=3,version=version+1",
     "UPDATE creator_subscriptions SET price_minor=1,version=version+1",
-    "UPDATE creator_subscriptions SET account_user_id='clerk:user_other',version=version+1",
+    "UPDATE creator_subscriptions SET account_user_id='trigger:user_other',version=version+1",
     "UPDATE creator_subscription_invoices SET refunded_minor=10001,version=version+1",
     "DELETE FROM creator_subscription_events",
     "DELETE FROM creator_subscriptions",

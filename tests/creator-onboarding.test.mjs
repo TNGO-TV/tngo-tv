@@ -36,7 +36,7 @@ test("creator intake stores private D1 applications, encrypts payouts and makes 
     taxInformation: "private-tax-details",
     consentConfirmed: true,
   };
-  const submit = (body = input, headers = {}, id = "clerk:user_creator", target = service) =>
+  const submit = (body = input, headers = {}, id = "trigger:user_creator", target = service) =>
     asCustomer("creator@fixture.test", id, () =>
       target.submitCreatorApplication(
         new Request("https://fixture.test/api/v1/creator-onboarding", {
@@ -106,7 +106,7 @@ test("creator intake stores private D1 applications, encrypts payouts and makes 
     channelSecretEncryptionConfigured: () => false,
   });
   assert.equal(
-    (await submit({ ...input, handle: "other-creator" }, {}, "clerk:user_other", unconfigured))
+    (await submit({ ...input, handle: "other-creator" }, {}, "trigger:user_other", unconfigured))
       .status,
     503,
   );

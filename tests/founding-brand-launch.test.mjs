@@ -13,7 +13,7 @@ test("the private overview scopes media and review (with rights and update date)
   try {
     const [pof, hardy] = f.deps.launchManufacturerChannels;
     for (const channel of [pof, hardy]) {
-      f.raw.prepare("INSERT INTO brand_channel_follows (channel_id, account_user_id) VALUES (?, ?)").run(channel.id, "clerk:user_private");
+      f.raw.prepare("INSERT INTO brand_channel_follows (channel_id, account_user_id) VALUES (?, ?)").run(channel.id, "trigger:user_private");
     }
     const route = await f.route("app/api/brand-studio/channels/[slug]/overview/route.ts", {
       requireBrandChannel: async (_request, slug) => slug === pof.slug ? { principal: f.auth, channel: pof } : { response: new Response(null, { status: 403 }) },
@@ -30,7 +30,7 @@ test("the private overview scopes media and review (with rights and update date)
     const item = data.media.find(m => m.id === "media_ui_fixture");
     assert.equal(item?.status, "awaiting_review");
     assert.ok("rights" in item && item.updated, "rights and updated date for the review row");
-    assert.equal(JSON.stringify(data).includes("clerk:user_private"), false);
+    assert.equal(JSON.stringify(data).includes("trigger:user_private"), false);
     assert.equal((await request(hardy.slug)).status, 403);
   } finally { f.close(); }
 });

@@ -2,7 +2,7 @@
 export function assessReleaseReadiness({
   production,
   hostedKeys = [],
-  hostedClerkMode = null,
+  hostedTriggerMode = null,
   hostedInstanceMatches = false,
   productionOwnerBound = false,
   browserChecksPassed = false,
@@ -11,10 +11,12 @@ export function assessReleaseReadiness({
   const checks = {
     productionInstance: Boolean(production?.productionInstanceId),
     productionDomain: production?.domain === "tngo.tv" && production?.complete === true,
-    hostedClerkKeys:
-      keys.has("CLERK_PUBLISHABLE_KEY") &&
-      keys.has("CLERK_SECRET_KEY") &&
-      hostedClerkMode === "live" &&
+    hostedTriggerConfiguration:
+      keys.has("TRIGGER_CUSTOMER_ISSUER") &&
+      keys.has("TRIGGER_CUSTOMER_CLIENT_ID") &&
+      keys.has("TRIGGER_CUSTOMER_ORG_ID") &&
+      keys.has("TRIGGER_OWNER_SUBJECTS") &&
+      hostedTriggerMode === "live" &&
       hostedInstanceMatches,
     explicitOwnerBinding: productionOwnerBound,
     developmentBrowserAcceptance: browserChecksPassed,

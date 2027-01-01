@@ -69,7 +69,7 @@ test("billing scope access matrix uses the signed-in account, role and origin", 
       state.user = null;
       state.role = "member";
       assert.equal((await route.GET(new Request(url), params)).status, anonymous);
-      state.user = { accountUserId: "clerk:user_Member", email: "member@fixture.invalid" };
+      state.user = { accountUserId: "trigger:user_Member", email: "member@fixture.invalid" };
       assert.equal((await route.GET(new Request(url), params)).status, member);
       assert.equal(
         (

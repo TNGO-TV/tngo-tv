@@ -8,9 +8,9 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
   const native = await createNativeOrderFixture(t),
     raw = native.raw;
   const user = {
-    accountUserId: "clerk:user_creatorfixture",
+    accountUserId: "trigger:user_creatorfixture",
     email: "creator@subscription.test",
-    provider: "clerk",
+    provider: "trigger",
   };
   const channelId = "creator_subscription_fixture";
   insert(raw, "channels", {
@@ -244,7 +244,7 @@ export async function creatorSubscriptionFixture(t, { role = "brand_admin" } = {
     return Response.json(provider.get(path));
   });
   const as = (account, fn) =>
-    deps.withCustomerContext({ user: account, clerkSessionPresent: true }, fn);
+    deps.withCustomerContext({ user: account }, fn);
   const asUser = (fn) => as(user, fn);
   const request = (body, origin = "https://tngo.tv", suffix = "") =>
     new Request("https://tngo.tv/api/account/subscription" + suffix, {

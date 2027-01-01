@@ -268,7 +268,7 @@ export async function redactSharedAccountData(
     .prepare("PRAGMA table_info(account_deletions)")
     .all<{ name: string }>();
   if (!(deletionColumns.results ?? []).some((c) => c.name === "redaction_user_id")) return [];
-  const subject = `clerk:user_deleted_${await sha256Hex(user.accountUserId)}`,
+  const subject = `trigger:user_deleted_${await sha256Hex(user.accountUserId)}`,
     email = `${subject}@deleted.invalid`;
   await db
     .prepare(

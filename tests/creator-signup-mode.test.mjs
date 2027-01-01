@@ -33,7 +33,7 @@ test("onboarding normalizes handles and validates each step", () => {
 
 
 
-test("Become a creator leads to the Clerk sign-up form only, then onboarding", async () => {
+test("Become a creator leads to the Trigger sign-up form only, then onboarding", async () => {
   const [home, signUp, customer] = await Promise.all(
     ["app/creators/page.tsx", "app/creators/sign-up/page.tsx", "lib/auth/customer.ts"].map((file) =>
       readFile(file, "utf8"),
